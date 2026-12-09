@@ -56,6 +56,9 @@ func interact(target: Interactable) -> void:
 	if not GameState.is_exploring():
 		return
 	interacted.emit(target)
+	if not target.gift_name.is_empty() and Gifts.count() > 0:
+		Gifts.give(target)
+		return
 	target.trigger()
 
 

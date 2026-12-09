@@ -1,0 +1,109 @@
+class_name ToyPiano
+extends RefCounted
+## The sound of the children's keyboard and the floor piano: notes are made
+## in code (no recordings), in two voices, "piano" (a bright, quickly fading
+## tone) and "bells" (a pure ring that lasts), plus a few fun sounds: a drum,
+## a clap and a whistle, and the animals' own voices from AudioService.
+## Songs are simple public-domain tunes, given as note numbers (MIDI).
+
+const RATE := 22050
+const SONGS := {
+	"Twinkle, Twinkle": [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60],
+	"Mary Had a Little Lamb": [64, 62, 60, 62, 64, 64, 64, 62, 62, 62, 64, 67, 67],
+	"Frère Jacques": [60, 62, 64, 60, 60, 62, 64, 60, 64, 65, 67, 64, 65, 67],
+	"Hot Cross Buns": [64, 62, 60, 64, 62, 60, 60, 60, 60, 60, 62, 62, 62, 62, 64, 62, 60],
+}
+## The note names a child sees on the keys (C major, from middle C).
+const NAMES := {60: "C", 62: "D", 64: "E", 65: "F", 67: "G", 69: "A", 71: "B", 72: "C"}
+## Each white key's colour, like a toy rainbow keyboard.
+const KEY_COLORS := {60: Color("f28b82"), 62: Color("fbbc6a"), 64: Color("fde68a"), 65: Color("a8e6a3"), 67: Color("8fd3f4"), 69: Color("a8b8f8"), 71: Color("d7a6f2"), 72: Color("f28b82")}
+
+static var _cache := {}
+static var _players: Array[AudioStreamPlayer] = []
+static var _next := 0
+
+
+## Plays note `midi` in `voice` ("piano" or "bells").
+static func play_note(tree: SceneTree, midi: int, voice := "piano") -> void:
+	_play(tree, _note(midi, voice))
+
+
+## Plays one of the fun sounds: "drum", "clap", "whistle", or an animal
+## ("dog", "meow", "sheep", "cow", "hens", "pig").
+static func play_fun(tree: SceneTree, sound: String) -> void:
+	if sound in ["drum", "clap", "whistle"]:
+		_play(tree, _fun(sound))
+	else:
+		AudioService.play(sound)
+
+
+static func _play(tree: SceneTree, stream: AudioStream) -> void:
+	if _players.is_empty() or not is_instance_valid(_players[0]):
+		_players.clear()
+		for i in 8:
+			var p := AudioStreamPlayer.new()
+			p.bus = "Effects"
+			p.volume_db = -6.0
+			tree.root.add_child(p)
+			_players.append(p)
+	var p := _players[_next]
+	_next = (_next + 1) % _players.size()
+	p.stream = stream
+	p.play()
+
+
+static func _note(midi: int, voice: String) -> AudioStreamWAV:
+	var key := "%s%d" % [voice, midi]
+	if _cache.has(key):
+		return _cache[key]
+	var freq := 440.0 * pow(2.0, (midi - 69) / 12.0)
+	var seconds := 1.4 if voice == "piano" else 2.2
+	var n := int(RATE * seconds)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / RATE
+		var v := 0.0
+		if voice == "piano":
+			var env := minf(t * 200.0, 1.0) * exp(-t * 3.2)
+			v = (sin(TAU * freq * t) + 0.45 * sin(TAU * freq * 2.0 * t) * exp(-t * 4.0) + 0.2 * sin(TAU * freq * 3.0 * t) * exp(-t * 6.0)) * env * 0.42
+		else:
+			var env := minf(t * 300.0, 1.0) * exp(-t * 1.6)
+			v = (sin(TAU * freq * t) + 0.3 * sin(TAU * freq * 4.0 * t) * exp(-t * 3.0)) * env * 0.45
+		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 32000.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = RATE
+	s.data = data
+	_cache[key] = s
+	return s
+
+
+static func _fun(sound: String) -> AudioStreamWAV:
+	if _cache.has(sound):
+		return _cache[sound]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = sound.hash()
+	var seconds: float = {"drum": 0.5, "clap": 0.25, "whistle": 0.7}[sound]
+	var n := int(RATE * seconds)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / RATE
+		var v := 0.0
+		match sound:
+			"drum":
+				var f := 120.0 * exp(-t * 9.0) + 55.0
+				v = sin(TAU * f * t) * exp(-t * 7.0) * 0.9 + rng.randf_range(-1, 1) * exp(-t * 40.0) * 0.25
+			"clap":
+				v = rng.randf_range(-1, 1) * exp(-t * 28.0) * 0.7
+			"whistle":
+				var f := 900.0 + 500.0 * sin(t * 9.0)
+				v = sin(TAU * f * t) * minf(t * 30.0, 1.0) * exp(-t * 2.5) * 0.35
+		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 32000.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = RATE
+	s.data = data
+	_cache[sound] = s
+	return s

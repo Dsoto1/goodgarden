@@ -219,6 +219,13 @@ func _hat(look: Dictionary) -> void:
 		"scarf":
 			MeshKit.sphere(_head, 0.195, Vector3(0, 0.16, 0.04), look.get("hat_color", "cloth_red"), Vector3(1.04, 0.95, 1.05), 12, 6)
 			MeshKit.sphere(_head, 0.06, Vector3(0, 0.03, 0.17), look.get("hat_color", "cloth_red"), Vector3.ONE, 7, 4)
+		"crown":
+			# A daisy crown: a ring of little white and yellow flowers.
+			for k in 9:
+				var a := k * TAU / 9.0
+				var at := Vector3(cos(a) * 0.17, 0.24, sin(a) * 0.17)
+				MeshKit.sphere(_head, 0.035, at, "flower_white" if k % 2 == 0 else "flower_pink", Vector3(1, 0.6, 1), 6, 3)
+				MeshKit.sphere(_head, 0.016, at + Vector3(0, 0.02, 0), "flower_yellow", Vector3.ONE, 5, 3)
 		"hood":
 			MeshKit.sphere(_head, 0.21, Vector3(0, 0.12, 0.05), look.get("hat_color", "monk_brown"), Vector3(1.05, 1.05, 1.08), 12, 6)
 
@@ -233,6 +240,23 @@ func _backpack(chest: Node3D, color: String) -> void:
 	for side: float in [-1.0, 1.0]:
 		var strap := MeshKit.capsule(chest, 0.016, 0.34, Vector3(side * 0.1, 0.02, -0.128), "leather", Vector3(-0.12, 0, 0))
 		strap.scale = Vector3(1.4, 1.0, 0.6)
+
+
+## A little bunch of wildflowers in the right hand, `n` flowers (0: none).
+func hold_flowers(n: int) -> void:
+	var old := _r_hand.get_node_or_null("Flowers")
+	if old:
+		old.free()
+	if n <= 0:
+		return
+	var bunch := Node3D.new()
+	bunch.name = "Flowers"
+	_r_hand.add_child(bunch)
+	var colors := ["flower_pink", "flower_yellow", "flower_white", "flower_blue", "cloth_red"]
+	MeshKit.cylinder(bunch, 0.012, 0.02, 0.22, Vector3(0, 0.08, 0), "leaf", 5)
+	for k in n:
+		var a := k * TAU / float(n) + 0.4
+		MeshKit.sphere(bunch, 0.045, Vector3(cos(a) * 0.04, 0.2 + (k % 2) * 0.03, sin(a) * 0.04), colors[k % colors.size()], Vector3(1, 0.7, 1), 6, 3)
 
 
 func _basket(hand: Node3D) -> void:

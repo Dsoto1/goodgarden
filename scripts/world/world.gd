@@ -42,6 +42,19 @@ func _ready() -> void:
 	roadside.name = "Roadside"
 	add_child(roadside)
 	roadside.build()
+	var wildflowers := Wildflowers.new()
+	wildflowers.name = "Wildflowers"
+	add_child(wildflowers)
+	wildflowers.build()
+	var piano := FloorPiano.new()
+	piano.name = "FloorPiano"
+	piano.position = Vector3(-18.0, 0.0, 2.0)
+	add_child(piano)
+	piano.build()
+	var seeds := SeedGarden.new()
+	seeds.name = "SeedGarden"
+	add_child(seeds)
+	seeds.build()
 	var forest := Forest.new()
 	forest.name = "Forest"
 	add_child(forest)
@@ -58,6 +71,10 @@ func _ready() -> void:
 	_place_player()
 	rig.snap()
 	_build_snowfall()
+	weather = Weather.new()
+	weather.name = "Weather"
+	add_child(weather)
+	weather.build(player)
 	_mark_snow_holes()
 	_apply_snow()
 	Days.day_started.connect(func(_d: int) -> void: _apply_snow())
@@ -355,7 +372,7 @@ func set_mood(new_mood: String) -> void:
 	var m: Dictionary = MOODS[new_mood]
 	var seconds := 0.01 if Settings.get_value("reduced_motion") else 1.6
 	var t := create_tween().set_parallel(true)
-	t.tween_property(sun, "light_energy", m["sun"], seconds)
+	t.tween_property(sun, "light_energy", m["sun"] * (Weather.sun_factor() if new_mood == "outdoor" else 1.0), seconds)
 	t.tween_property(environment, "ambient_light_energy", m["ambient"], seconds)
 	t.tween_property(environment, "ambient_light_color", m["ambient_color"], seconds)
 	for light in get_tree().get_nodes_in_group("chapel_light"):
@@ -378,9 +395,14 @@ func _apply_snow() -> void:
 		(cover as Node3D).visible = snow < 0.5
 	if _snowfall:
 		_snowfall.emitting = Days.snowing() and mood == "outdoor" and not Settings.get_value("reduced_motion")
+	if weather:
+		weather.apply(mood == "outdoor", sky_mat)
+		if mood == "outdoor":
+			sun.light_energy = MOODS["outdoor"]["sun"] * Weather.sun_factor()
 
 
 var _snowfall: CPUParticles3D
+var weather: Weather
 
 
 func _build_snowfall() -> void:

@@ -68,6 +68,24 @@ func snow() -> float:
 	return float(definition().get("snow", 0.0))
 
 
+## True on a rainy day: a day's "weather": "rain", or now and then out of
+## the winter (about one day in ten), never on a festival day.
+func raining(day := -1) -> bool:
+	if day < 0:
+		day = current_day
+	var d := Content.get_day(day) if day != current_day else definition()
+	if d.has("weather"):
+		return str(d["weather"]) == "rain"
+	if day < 4 or day in [82, 83, 84, 110, 166, 167, 250, 251] or float(d.get("snow", 0.0)) > 0.0 or str(d.get("season", "Spring")) == "Winter":
+		return false
+	return (day * 37 + 11) % 10 == 0
+
+
+## The morning after rain: a rainbow, and puddles still on the paths.
+func after_rain() -> bool:
+	return not raining() and raining(current_day - 1)
+
+
 ## True on a day when snow is falling (a day's "snowfall").
 func snowing() -> bool:
 	return bool(definition().get("snowfall", false))

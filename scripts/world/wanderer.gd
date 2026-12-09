@@ -21,6 +21,11 @@ var _face_player := 0.0 # seconds left to stand still, turned toward the child
 var _visit_until := -1.0 # while visiting (hens at scattered grain), when to go home
 var _usual_home: Vector3
 var _usual_radius := 0.0
+## While set, trots along after this (the child), until `_follow_left` runs
+## out or the child leaves the valley; then goes home.
+var follow: Node3D = null
+var _follow_left := 0.0
+var _home_global := Vector3.ZERO
 
 
 func setup(visual: Node3D, seed_value: int) -> Wanderer:
@@ -64,6 +69,27 @@ func visit(world_pos: Vector3, seconds: float, r := 0.6) -> void:
 	_wait = _rng.randf_range(0.0, 0.6)
 
 
+## Trots along after `target` for `seconds` (a dog that comes for a walk).
+func start_following(target: Node3D, seconds: float) -> void:
+	if follow == null:
+		_home_global = global_position
+	follow = target
+	_follow_left = seconds
+
+
+func stop_following() -> void:
+	if follow == null:
+		return
+	follow = null
+	global_position = _home_global
+	_target = position
+	_wait = _rng.randf_range(pause_range.x, pause_range.y)
+
+
+func is_following() -> bool:
+	return follow != null
+
+
 func is_visiting() -> bool:
 	return _visit_until >= 0.0
 
@@ -82,6 +108,9 @@ func _process(delta: float) -> void:
 		_face_player -= delta
 		_turn_to_player(delta)
 		_settle(delta)
+		return
+	if follow != null:
+		_follow(delta)
 		return
 	if not talk_dialogue_id.is_empty() and Dialogue.active_id == talk_dialogue_id:
 		var player := _turn_to_player(delta)
@@ -119,6 +148,29 @@ func _process(delta: float) -> void:
 	else:
 		model.rotation.x = 0.0
 		model.position.y = absf(sin(_t * 8.0)) * 0.02
+
+
+## Keeps a step or two behind the child, hurrying to catch up, and goes home
+## when the walk is over or the child has gone out of the valley.
+func _follow(delta: float) -> void:
+	_follow_left -= delta
+	var at := follow.global_position if is_instance_valid(follow) else global_position
+	var away := Vector2(at.x - global_position.x, at.z - global_position.z)
+	if not is_instance_valid(follow) or _follow_left <= 0.0 or away.length() > 30.0 or not ValleyRegion.BOUNDS.has_point(Vector2(at.x, at.z)):
+		stop_following()
+		return
+	if away.length() < 1.6:
+		_settle(delta)
+		return
+	var pace := clampf(away.length() * 1.3, 1.2, 4.0)
+	var step := away.normalized() * minf(pace * delta, away.length() - 1.5)
+	global_position += Vector3(step.x, 0, step.y)
+	global_position.y = maxf(Terrain.height(global_position.x, global_position.z), 0.0)
+	rotation.y = lerp_angle(rotation.y, atan2(-away.x, -away.y), minf(delta * 8.0, 1.0))
+	if model is FarmAnimal:
+		(model as FarmAnimal).set_moving(true, pace)
+	elif model is CharacterModel:
+		model.animate(delta, pace)
 
 
 func _turn_to_player(delta: float) -> Node3D:

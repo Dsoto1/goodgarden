@@ -34,8 +34,9 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = 0.56
 	add_child(shape)
-	model = CharacterModel.new().build(World.look_for("player"))
+	model = CharacterModel.new().build(current_look())
 	add_child(model)
+	(model as CharacterModel).hold_flowers(Gifts.count())
 	# Child of the player but top-level, so it stays where it was placed in the world.
 	_dest_marker = MeshKit.cylinder(self, 0.35, 0.35, 0.02, Vector3.ZERO, "marker", 16)
 	_dest_marker.top_level = true
@@ -44,6 +45,30 @@ func _ready() -> void:
 	GameState.mode_changed.connect(func(_m: GameState.Mode) -> void:
 		if not GameState.is_exploring():
 			stop())
+
+
+## The child's look: their own, with the hat and shirt they chose at the
+## dress-up peg at home (facts "player.hat" and "player.shirt").
+static func current_look() -> Dictionary:
+	var look: Dictionary = World.look_for("player").duplicate()
+	var hat := str(WorldState.get_fact("player.hat", ""))
+	if not hat.is_empty():
+		look["hat"] = hat
+		look["hat_color"] = {"cap": "cloth_blue", "scarf": "cloth_red"}.get(hat, "cloth_blue")
+	var shirt := str(WorldState.get_fact("player.shirt", ""))
+	if not shirt.is_empty():
+		look["shirt"] = shirt
+	return look
+
+
+## Puts on the chosen clothes at once.
+func refresh_look() -> void:
+	var old := model
+	model = CharacterModel.new().build(current_look())
+	add_child(model)
+	model.transform = old.transform
+	old.queue_free()
+	(model as CharacterModel).hold_flowers(Gifts.count())
 
 
 func facing() -> Vector3:

@@ -11,6 +11,13 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 	var c := r.get_center()
 	var s := minf(r.size.x, r.size.y)
 	match kind:
+		"music":
+			# Two quavers joined by a beam.
+			var notes := [c + Vector2(-0.22, 0.24) * s, c + Vector2(0.2, 0.16) * s]
+			for n: Vector2 in notes:
+				ci.draw_circle(n, 0.1 * s, Color("8a63c9"))
+				ci.draw_line(n + Vector2(0.09, 0) * s, n + Vector2(0.09, -0.48) * s, color, 2.5)
+			ci.draw_line(notes[0] + Vector2(0.09, -0.48) * s, notes[1] + Vector2(0.09, -0.48) * s, color, 4.0)
 		"journal":
 			for side: float in [-1.0, 1.0]:
 				var page := PackedVector2Array([c + Vector2(0, -0.3) * s, c + Vector2(side * 0.42, -0.36) * s, c + Vector2(side * 0.42, 0.3) * s, c + Vector2(0, 0.36) * s])

@@ -86,7 +86,7 @@ var _talk := {} # road -> the traveller's "Say hello"
 
 
 func build() -> void:
-	for i in Terrain.ROADS.size():
+	for i in Terrain.ROADS.size() - 1: # (the Bellhaven road has the village's own sign)
 		_signpost(i)
 	for t: Array in TRAVELLERS:
 		_traveller(t)
@@ -188,6 +188,7 @@ func _traveller(t: Array) -> void:
 	var road: int = t[0]
 	var it := Interactable.create(w, Vector3.ZERO, tr("Say hello"), Callable(), 0.6, 2.0)
 	it.reach = 1.8
+	it.gift_name = tr(["the woodcutter", "the drover", "the fisher girl", "the pedlar", "the pilgrim", "the shepherd boy", "the watchtower keeper"][road])
 	_talk[road] = it
 	var turn := [0]
 	it.action = func() -> void:

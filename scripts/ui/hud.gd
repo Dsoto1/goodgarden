@@ -105,6 +105,9 @@ func _ready() -> void:
 	_map_tile = Icon.Tile.new("map", tr("Map"))
 	_map_tile.pressed.connect(func() -> void: get_tree().call_group("main", "open_map"))
 	_tiles.add_child(_map_tile)
+	var music := Icon.Tile.new("music", tr("Music"))
+	music.pressed.connect(func() -> void: get_tree().call_group("main", "open_keyboard"))
+	_tiles.add_child(music)
 	# Opens the pause menu (keep playing, settings, grown-ups, save and stop).
 	var settings := Icon.Tile.new("pause", tr("Pause"))
 	settings.pressed.connect(func() -> void: get_tree().call_group("main", "open_pause"))
@@ -206,7 +209,7 @@ func refresh() -> void:
 	var target := Interaction.focused
 	_prompt_panel.visible = exploring and target != null
 	if target:
-		_prompt_button.text = tr(target.prompt)
+		_prompt_button.text = tr(target.shown_prompt())
 	# Keep the prompt centered as its text changes width.
 	_prompt_panel.reset_size()
 	_prompt_panel.position = Vector2((size.x - _prompt_panel.size.x) / 2.0, size.y - _prompt_panel.size.y - 24)
@@ -222,7 +225,7 @@ func _speak_prompt_soon(target: Interactable) -> void:
 	await get_tree().create_timer(0.6).timeout
 	if Interaction.focused == target and GameState.is_exploring() and is_instance_valid(target):
 		_spoken_target = target
-		AudioService.narrate(tr(target.prompt))
+		AudioService.narrate(tr(target.shown_prompt()))
 
 
 ## Names a place the first time the child walks into it each day.

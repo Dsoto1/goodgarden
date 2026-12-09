@@ -266,6 +266,34 @@ down grown in week 33; the bean row planted on day 162 is harvested on day
 239. On days 250–251 the friends stand round the long table in the square
 again (`village_region.gd`), as at the Spring Festival.
 
+## Play around the valley ✓
+
+Small, unscored things to do between the letters' jobs. Nothing is counted
+toward the day's work.
+
+- **Dress-up:** the peg board inside the door at home (`DressUpPanel`): a
+  hat (straw, cap, scarf, daisy crown) and a shirt colour, kept as the facts
+  `player.hat` and `player.shirt`.
+- **The little dog comes along:** after a pat the village dog follows the
+  child for a while (`Wanderer.start_following`) and goes home each morning.
+- **Flowers to give:** ten wildflower clumps in the meadows (`Wildflowers`,
+  none in winter); the child carries up to five and gives them to anyone they
+  can talk to (`Gifts`, an interactable's `gift_name`).
+- **Rainy days:** `Days.raining()` (a day's `"weather"`, else days ending in
+  7 outside winter and the special days); rain, puddles to splash in, and a
+  rainbow the day after (`Weather`).
+- **Music:** a giant floor piano by the pond to walk on (`FloorPiano`) and the
+  Music tile's toy keyboard (`ToyKeyboardPanel`): two voices, fun sounds and
+  four songs with a guiding arrow. Notes are synthesised (`ToyPiano`).
+- **Seeds and the home garden:** eight seed pouches, one in each place
+  (`SeedGarden.KINDS`); four beds beside the house to plant, water once a day
+  and pick after three days' watering (flowers go into the child's bunch).
+- **Things I've Found:** a journal page of places, animals petted, wayside
+  wonders and seeds, with a "?" for what is still out there.
+
+Could follow: fishing at the fishing spot, hide-and-seek with the village
+children.
+
 ## Alongside, when it fits
 
 - **Chapel library:** more presentations toward 15–20, when the owner

@@ -1679,7 +1679,7 @@ func test_vertical_slice_end_to_end() -> void:
 	if roadside:
 		eq(roadside.find_children("Traveller_*", "", false, false).size(), Roadside.TRAVELLERS.size(), "a traveller on each road")
 		eq(roadside.find_children("Wonder_*", "", false, false).size(), Roadside.WONDERS.size(), "the wayside wonders are all there")
-		eq(roadside.find_children("Signpost_*", "", false, false).size(), Terrain.ROADS.size(), "a signpost for every road")
+		eq(roadside.find_children("Signpost_*", "", false, false).size(), Terrain.ROADS.size() - 1, "a signpost for every road (the Bellhaven road has the village's own)")
 		eq(roadside.find_children("Bench_*", "", false, false).size(), Roadside.BENCHES.size(), "benches with a view")
 		var nest: Node = roadside.get_node("Wonder_nest")
 		var look: Interactable = nest.find_children("*", "Interactable", false, false)[0]
@@ -1703,6 +1703,55 @@ func test_vertical_slice_end_to_end() -> void:
 		check(WorldState.matches(job["done_when"]), "and the letter's road job is ticked")
 		Days.start_day(day_was)
 		await frames(2)
+	# Fun around the valley: flowers to pick and give, the little dog that
+	# comes along after a pat, rainy days, the toy piano and the home garden.
+	check(Days.raining(27) and not Days.raining(28) and not Days.raining(2), "some days are rainy (never the first few)")
+	check(Weather.sun_factor() == (0.42 if Days.raining() else 1.0), "the sun is dimmer on a rainy day")
+	check(world.get_node_or_null("Wildflowers") != null and world.get_node_or_null("FloorPiano") != null and world.get_node_or_null("SeedGarden") != null, "meadow flowers, the floor piano and the home garden are built")
+	WorldState.set_fact(Gifts.FACT, 0)
+	for i in Gifts.MAX + 2:
+		Gifts.pick(get_tree())
+	eq(Gifts.count(), Gifts.MAX, "the child carries at most a small bunch of flowers")
+	var friend: Interactable = roadside.get_node("Traveller_coast").find_children("*", "Interactable", false, false)[0] if roadside else null
+	check(friend != null and not friend.gift_name.is_empty() and friend.shown_prompt() == Gifts.PROMPT, "carrying flowers, a friend's prompt offers them")
+	if friend:
+		Gifts.give(friend)
+		check(Gifts.count() == 0 and Journal.has_entry("work", "gift_%s_%d" % [friend.gift_name.to_snake_case(), Days.current_day]), "giving the flowers empties the hands and notes it in the journal")
+		check(friend.shown_prompt() != Gifts.PROMPT, "and the prompt goes back to normal")
+	var dog_pat: Interactable = null
+	for it: Node in world.find_children("*", "Interactable", true, false):
+		if (it as Interactable).prompt == "Pet the dog" and it.get_parent() is Wanderer and it.get_parent().get_parent().get_script() == load("res://scripts/world/regions/village_region.gd"):
+			dog_pat = it
+	check(dog_pat != null, "the village's little dog can be petted")
+	if dog_pat:
+		var dog := dog_pat.get_parent() as Wanderer
+		dog_pat.action.call()
+		check(dog.is_following(), "after a pat the little dog comes along")
+		Days.start_day(Days.current_day)
+		await frames(2)
+		check(not dog.is_following(), "and goes home at the start of a new day")
+	var c4 := ToyPiano._note(60, "piano")
+	check(c4 is AudioStreamWAV and c4.data.size() > 1000 and ToyPiano._note(60, "bells") != c4, "the toy piano has notes in two voices")
+	check(ToyPiano._fun("drum") is AudioStreamWAV, "and fun sounds")
+	var home_patch := world.get_node("SeedGarden") as SeedGarden
+	WorldState.set_fact("seeds.poppy", 1)
+	check("poppy" in SeedGarden.found_kinds(), "found seeds can be planted")
+	WorldState.set_fact("garden.plot0.kind", "poppy")
+	WorldState.set_fact("garden.plot0.waters", 0)
+	WorldState.set_fact("garden.plot0.watered_day", -1)
+	var garden_day := Days.current_day
+	for d in 3:
+		home_patch._use(0)
+		home_patch._use(0) # once a day is enough
+		Days.start_day(garden_day + d + 1)
+		await frames(1)
+	eq(home_patch.stage(0), 3, "watered three days, the poppies bloom")
+	WorldState.set_fact(Gifts.FACT, 0)
+	home_patch._use(0)
+	check(Gifts.count() == 3 and str(WorldState.get_fact("garden.plot0.kind", "")) == "" and Journal.has_entry("found", "grew_poppy"), "picking them gives a bunch of flowers and empties the bed")
+	WorldState.set_fact(Gifts.FACT, 0)
+	Days.start_day(garden_day)
+	await frames(2)
 	world.travel_to("home")
 	await frames(2)
 	# Save and stop through the real buttons, as a child or parent would.

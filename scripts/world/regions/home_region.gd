@@ -58,6 +58,7 @@ func build() -> void:
 	_poured = group_node("PouredGlasses")
 	for k in 3:
 		MeshKit.cylinder(_poured, 0.045, 0.04, 0.12, Vector3(1.25 + k * 0.35, 0.9, -1.2), "glass_blue", 8)
+	_dress_up_peg(Vector3(3.86, 0, 1.4))
 	var pour := Interactable.create(self, Vector3(2.75, 0, -1.6), "Pour water for supper", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_pour_water", Vector3(2.75, 1.0, -2.4) + position), 0.6, 1.5)
 	pour.conditions = [{"not": {"fact": "home.poured_day", "is_today": true}}]
@@ -310,3 +311,18 @@ func _ready() -> void:
 	super._ready()
 	Invitations.delivered.connect(func(_id: String) -> void: sync_with_world())
 	Invitations.opened.connect(func(_id: String) -> void: sync_with_world())
+
+
+## A row of pegs by the door with hats hanging on them: the child can dress
+## up (a straw hat, a cap, a scarf, a daisy crown, and a shirt of any colour).
+func _dress_up_peg(at: Vector3) -> void:
+	MeshKit.box(self, Vector3(0.06, 0.16, 1.3), at + Vector3(0, 1.55, 0), "wood_dark")
+	for k in 3:
+		var peg := at + Vector3(-0.08, 1.55, -0.45 + k * 0.45)
+		MeshKit.cylinder(self, 0.025, 0.025, 0.12, peg, "wood", 6).rotation.z = PI / 2.0
+	MeshKit.cylinder(self, 0.2, 0.2, 0.02, at + Vector3(-0.2, 1.42, -0.45), "roof_thatch", 12).rotation.z = PI / 2.0
+	MeshKit.sphere(self, 0.12, at + Vector3(-0.14, 1.45, 0.0), "cloth_blue", Vector3(0.6, 1.0, 1.0), 8, 4)
+	MeshKit.box(self, Vector3(0.04, 0.5, 0.16), at + Vector3(-0.12, 1.28, 0.45), "cloth_red")
+	var it := Interactable.create(self, at + Vector3(-0.7, 0, 0), "Dress up", func() -> void:
+		get_tree().call_group("main", "open_dress_up"), 0.6, 1.8)
+	it.reach = 1.6

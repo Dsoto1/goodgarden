@@ -304,6 +304,24 @@ func open_library() -> void:
 	p.show_shelf()
 
 
+func open_seed_picker(kinds: Array, on_pick: Callable) -> void:
+	var p := SeedPickerPanel.new()
+	_overlay_root.add_child(p)
+	p.show_seeds(kinds, on_pick)
+
+
+func open_keyboard() -> void:
+	var p := ToyKeyboardPanel.new()
+	_overlay_root.add_child(p)
+	p.show_keyboard()
+
+
+func open_dress_up() -> void:
+	var p := DressUpPanel.new()
+	_overlay_root.add_child(p)
+	p.show_peg()
+
+
 func open_journal() -> void:
 	var p := JournalPanel.new()
 	_overlay_root.add_child(p)

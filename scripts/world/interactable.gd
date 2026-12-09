@@ -14,6 +14,9 @@ signal triggered
 @export var enabled := true
 ## WorldState conditions that must hold for this to be offered.
 var conditions: Array = []
+## Someone who can be given flowers (their name): while the child carries a
+## bunch, tapping them gives it instead (see Gifts).
+var gift_name := ""
 ## What happens on use. Regions assign this when they build the object.
 var action: Callable
 ## Optional point the camera frames during an activity started here.
@@ -62,6 +65,13 @@ func set_shape(radius: float, marker_height: float) -> void:
 	add_child(_marker)
 	var gem := MeshKit.sphere(_marker, 0.12, Vector3.ZERO, "marker", Vector3(0.8, 1.3, 0.8), 4, 2)
 	gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## What the prompt button says now ("Give the flowers" while carrying some).
+func shown_prompt() -> String:
+	if not gift_name.is_empty() and Gifts.count() > 0:
+		return Gifts.PROMPT
+	return prompt
 
 
 func is_available() -> bool:

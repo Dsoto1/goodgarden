@@ -8,6 +8,16 @@ var _page: VBoxContainer
 var _heading: Label
 var _prev: Button
 var _next: Button
+var _found_button: Button
+## True while the journal shows "Things I've Found" instead of a day's page.
+var _found := false
+
+## The places on the "Things I've Found" page, in the order a child meets them.
+const FOUND_PLACES := ["garden", "village", "chapel", "farmlands", "wilderness", "lake", "monastery", "coast", "mountains", "city"]
+## Animals the child can pet: kind, what to call it, icon.
+const FOUND_ANIMALS := [["lamb", "Lamb", "sheep"], ["sheep", "Sheep", "sheep"], ["cat", "Cat", "cat"], ["dog", "Dog", "dog"], ["cow", "Cow", "cow"], ["horse", "Horse", "hill"], ["pig", "Pig", "pig"]]
+## What to call each wayside wonder, and its icon.
+const FOUND_WONDERS := {"nest": ["Bird's nest", "egg"], "ladybird": ["Ladybird", "bug"], "strawberries": ["Wild strawberries", "flower"], "snail": ["Snail", "bug"], "mushrooms": ["Fairy ring", "seedling"], "butterflies": ["Butterflies", "flower"], "frog": ["Frog", "water"], "feather": ["Feather", "bird"], "robin": ["Robin", "bird"], "acorns": ["Acorns", "acorn"]}
 
 
 func show_journal() -> void:
@@ -26,6 +36,9 @@ func show_journal() -> void:
 	_next = UiStyle.button(tr("Later"), false, "next")
 	_next.pressed.connect(func() -> void: _turn(1))
 	top.add_child(_next)
+	_found_button = UiStyle.button(tr("Things I've Found"), false, "lens")
+	_found_button.pressed.connect(_toggle_found)
+	top.add_child(_found_button)
 	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
 	hear.focus_mode = Control.FOCUS_NONE
 	hear.pressed.connect(func() -> void: AudioService.narrate(_spoken_page(), true))
@@ -58,8 +71,25 @@ func _turn(delta: int) -> void:
 	AudioService.narrate(_spoken_page())
 
 
+func _toggle_found() -> void:
+	_found = not _found
+	_found_button.text = tr("Back to my days") if _found else tr("Things I've Found")
+	AudioService.play("page")
+	_render()
+	AudioService.narrate(_spoken_page())
+
+
 ## Everything on the page, in order, for reading aloud.
 func _spoken_page() -> String:
+	if _found:
+		var said: Array[String] = [tr("Things I've Found.")]
+		for section: Array in _found_sections():
+			var names: Array[String] = []
+			for item: Array in section[1]:
+				if item[2]:
+					names.append(str(item[0]))
+			said.append(str(section[0]) + ": " + (", ".join(names) if not names.is_empty() else tr("nothing yet")) + ".")
+		return " ".join(said)
 	var parts: Array[String] = [_heading.text + "."]
 	var entries := Journal.entries_for_day(_day)
 	if entries.is_empty():
@@ -84,6 +114,9 @@ func _letter_heading(e: Dictionary) -> String:
 func _render() -> void:
 	for c in _page.get_children():
 		c.queue_free()
+	if _found:
+		_render_found()
+		return
 	_heading.text = tr("%s, week %d") % [Days.weekday_name(_day), (_day - 1) / 7 + 1]
 	var days := Journal.days_with_entries()
 	_prev.disabled = days.is_empty() or days[0] >= _day
@@ -123,3 +156,72 @@ func _add_real_world(e: Dictionary) -> void:
 		tried.button_pressed = e.get("tried", false)
 		tried.toggled.connect(func(on: bool) -> void: Journal.mark_tried(e, on))
 		col.add_child(tried)
+
+
+## Each section of "Things I've Found": [title, [[name, icon, found], ...]].
+func _found_sections() -> Array:
+	var places := []
+	var regions := {}
+	for entry: Dictionary in Content.get_world("regions").get("regions", []):
+		regions[str(entry["id"])] = tr(str(entry["name"]))
+	for id: String in FOUND_PLACES:
+		places.append([regions.get(id, id), MapPanel.PLACE_ICONS.get(id, "road"), Discovery.is_discovered(id)])
+	var animals := []
+	for a: Array in FOUND_ANIMALS:
+		animals.append([tr(a[1]), a[2], WorldState.has_fact("animals.%s.petted_day" % a[0])])
+	var wonders := []
+	for w: Array in Roadside.WONDERS:
+		var id := str(w[0])
+		var shown: Array = FOUND_WONDERS.get(id, [id, "lens"])
+		wonders.append([tr(shown[0]), shown[1], WorldState.has_fact("roads.found." + id)])
+	var seeds := []
+	for kind: String in SeedGarden.KINDS:
+		var name := tr(str(SeedGarden.KINDS[kind][0])).capitalize()
+		if Journal.has_entry("found", "grew_" + kind):
+			name = tr("%s (I grew them!)") % name
+		seeds.append([name, "seedling", SeedGarden.found(kind)])
+	return [
+		[tr("Places I've been"), places],
+		[tr("Animals I've petted"), animals],
+		[tr("Wonders along the roads"), wonders],
+		[tr("Seeds I've found"), seeds],
+	]
+
+
+## A page of everything found so far, with a "?" for what is still out there.
+func _render_found() -> void:
+	_heading.text = tr("Things I've Found")
+	_prev.disabled = true
+	_next.disabled = true
+	for section: Array in _found_sections():
+		var items: Array = section[1]
+		var got := items.filter(func(i: Array) -> bool: return i[2]).size()
+		_page.add_child(UiStyle.label("%s  (%d of %d)" % [section[0], got, items.size()], "SmallLabel"))
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 8)
+		flow.add_theme_constant_override("v_separation", 8)
+		_page.add_child(flow)
+		for item: Array in items:
+			flow.add_child(_found_chip(item))
+
+
+func _found_chip(item: Array) -> Control:
+	var have: bool = item[2]
+	var chip := PanelContainer.new()
+	chip.add_theme_stylebox_override("panel", UiStyle.card(Color("eef3e2") if have else Color("e6dfcf"), 12))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	chip.add_child(row)
+	if have:
+		row.add_child(Icon.Glyph.new(str(item[1]), 26))
+		var l := UiStyle.label(str(item[0]), "SmallLabel")
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.add_theme_color_override("font_color", Color("4f6b3a"))
+		row.add_child(l)
+	else:
+		# Still out there: a "?" keeps the secret.
+		var q := UiStyle.label("  ?  ", "SmallLabel")
+		q.autowrap_mode = TextServer.AUTOWRAP_OFF
+		q.add_theme_color_override("font_color", Color("a39478"))
+		row.add_child(q)
+	return chip

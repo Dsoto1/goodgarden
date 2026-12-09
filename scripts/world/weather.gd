@@ -1,0 +1,157 @@
+class_name Weather
+extends Node3D
+## Rainy days (Days.raining): rain falls round the child out of doors, the sky
+## greys over and the sun softens. Puddles lie on the valley's paths that day
+## and the morning after, and each can be splashed in. The morning after rain
+## a rainbow stands over the valley.
+
+## Where puddles gather (world x/z, on the valley's and village's paths).
+const PUDDLES := [
+	Vector2(1.5, 5.5), Vector2(5.0, 9.0), Vector2(-4.5, -6.0), Vector2(3.5, -19.5), Vector2(8.0, -24.0),
+	Vector2(1.0, -31.0), Vector2(-14.0, -24.5), Vector2(12.0, -2.5),
+]
+
+var _rain: CPUParticles3D
+var _puddles: Array[Node3D] = []
+var _rainbow: MeshInstance3D
+var _splash_count := 0
+
+
+func build(player: Node3D) -> void:
+	_build_rain(player)
+	for k in PUDDLES.size():
+		_puddle(k)
+	_build_rainbow()
+
+
+## Rain on, the sky greyed, puddles and rainbow shown as the day says.
+## `outdoors`: whether the child is out of doors (no rain falls indoors).
+func apply(outdoors: bool, sky: ShaderMaterial) -> void:
+	var rain := Days.raining()
+	_rain.emitting = rain and outdoors and not Settings.get_value("reduced_motion")
+	for p in _puddles:
+		p.visible = rain or Days.after_rain()
+	_rainbow.visible = Days.after_rain()
+	sky.set_shader_parameter("sky_day", Color("8fa6bd") if rain else Color("4d8ed8"))
+	sky.set_shader_parameter("sky_sunset", Color("8fa6bd") if rain else Color("4d8ed8"))
+	sky.set_shader_parameter("horizon_day", Color("dfe2e2") if rain else Color("f3dfbf"))
+	sky.set_shader_parameter("horizon_sunset", Color("dfe2e2") if rain else Color("f3dfbf"))
+	sky.set_shader_parameter("cloud_color", Color("c3c9cf") if rain else Color(1.0, 0.98, 0.94))
+	sky.set_shader_parameter("cloud_density", 1.7 if rain else 0.55)
+	sky.set_shader_parameter("sun_strength", 0.6 if rain else 3.0)
+
+
+## How bright the sun is out of doors today (softer on a rainy day).
+static func sun_factor() -> float:
+	return 0.42 if Days.raining() else 1.0
+
+
+func _build_rain(player: Node3D) -> void:
+	_rain = CPUParticles3D.new()
+	_rain.name = "Rain"
+	_rain.emitting = false
+	_rain.amount = int(700 * clampf(Quality.value("forest_density"), 0.4, 1.0))
+	_rain.lifetime = 1.1
+	_rain.preprocess = 1.1
+	_rain.local_coords = false
+	_rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_rain.emission_box_extents = Vector3(13, 0.5, 13)
+	_rain.direction = Vector3(0.08, -1, 0.04)
+	_rain.spread = 3.0
+	_rain.gravity = Vector3(0, -9.8, 0)
+	_rain.initial_velocity_min = 7.0
+	_rain.initial_velocity_max = 9.0
+	var drop := QuadMesh.new()
+	drop.size = Vector2(0.026, 0.5)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.8, 0.86, 0.95, 0.7)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	drop.material = m
+	_rain.mesh = drop
+	_rain.position = Vector3(0, 8, 0)
+	player.add_child(_rain)
+
+
+func _puddle(k: int) -> void:
+	var at: Vector2 = PUDDLES[k]
+	var root := Node3D.new()
+	root.name = "Puddle%d" % k
+	root.position = Vector3(at.x, Terrain.height(at.x, at.y) + 0.03, at.y)
+	add_child(root)
+	var water := MeshKit.cylinder(root, 0.75, 0.75, 0.01, Vector3.ZERO, "water", 18)
+	water.scale = Vector3(1.0, 1.0, 0.7)
+	water.material_override = Palette.mat("water")
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var it := Interactable.create(root, Vector3.ZERO, "Splash in the puddle", Callable(), 0.7, 0.6)
+	it.reach = 1.4
+	it.action = func() -> void:
+		_splash(root)
+	_puddles.append(root)
+
+
+## A splash: drops fly up and fall, and the child giggles at it.
+func _splash(root: Node3D) -> void:
+	AudioService.play("step")
+	var burst := CPUParticles3D.new()
+	burst.one_shot = true
+	burst.amount = 26
+	burst.lifetime = 0.7
+	burst.explosiveness = 1.0
+	burst.direction = Vector3.UP
+	burst.spread = 55.0
+	burst.initial_velocity_min = 2.0
+	burst.initial_velocity_max = 3.4
+	burst.gravity = Vector3(0, -9.8, 0)
+	var drop := SphereMesh.new()
+	drop.radius = 0.035
+	drop.height = 0.07
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.75, 0.86, 0.98)
+	drop.material = m
+	burst.mesh = drop
+	burst.position = Vector3(0, 0.05, 0)
+	root.add_child(burst)
+	burst.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(burst.queue_free)
+	_splash_count += 1
+	var lines := ["Splash!", "SPLOSH! Your boots are soaked!", "Splish, splash! What fun!", "A big splash! The drops sparkle."]
+	get_tree().call_group("main", "show_caption", tr(lines[_splash_count % lines.size()]), 2.2)
+	WorldState.set_fact("rain.splashed_day", Days.current_day)
+
+
+## A rainbow, standing over the valley to the north the morning after rain.
+func _build_rainbow() -> void:
+	var colors := [Color("e0584f"), Color("f09a3e"), Color("f2d24b"), Color("6cbf5a"), Color("4f8fd8"), Color("8a63c9")]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var band := 2.6
+	var inner := 44.0
+	var steps := 48
+	for b in colors.size():
+		var r0 := inner + (colors.size() - 1 - b) * band
+		var r1 := r0 + band
+		for s in steps:
+			var a0 := PI * float(s) / steps
+			var a1 := PI * float(s + 1) / steps
+			var p := [Vector3(cos(a0) * r0, sin(a0) * r0, 0), Vector3(cos(a0) * r1, sin(a0) * r1, 0),
+				Vector3(cos(a1) * r0, sin(a1) * r0, 0), Vector3(cos(a1) * r1, sin(a1) * r1, 0)]
+			for v: Vector3 in [p[0], p[1], p[2], p[1], p[3], p[2]]:
+				st.set_color(colors[b])
+				st.add_vertex(v)
+	_rainbow = MeshInstance3D.new()
+	_rainbow.name = "Rainbow"
+	_rainbow.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(1, 1, 1, 0.55)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.disable_fog = true
+	_rainbow.material_override = m
+	_rainbow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rainbow.position = Vector3(18, -14, -112)
+	add_child(_rainbow)

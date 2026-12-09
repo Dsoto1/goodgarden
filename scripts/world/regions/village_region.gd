@@ -249,7 +249,16 @@ func _village_life() -> void:
 	dog.pause_range = Vector2(3, 8)
 	dog.position = Vector3(-1.0, 0, 5.6)
 	add_child(dog)
-	AnimalMoments.pettable(dog, "Pet the dog", ["The little dog wags its tail and hops about.", "The dog sits for a pat, then hops with joy."], "dog", -10.0)
+	var pet_dog := AnimalMoments.pettable(dog, "Pet the dog", ["The little dog wags its tail and hops about.", "The dog sits for a pat, then hops with joy."], "dog", -10.0)
+	# After a pat, the little dog comes along for a walk round the valley.
+	var pat := pet_dog.action
+	pet_dog.action = func() -> void:
+		pat.call()
+		if not dog.is_following():
+			dog.start_following(get_tree().get_first_node_in_group("player") as Node3D, 240.0)
+			get_tree().create_timer(3.2).timeout.connect(func() -> void:
+				get_tree().call_group("main", "show_caption", tr("The little dog wants to come along with you!"), 3.5))
+	Days.day_started.connect(func(_d: int) -> void: dog.stop_following())
 	for b: Array in [[Vector3(-10.6, 0, 1.8), "barrel"], [Vector3(11.4, 0, 1.6), "barrel"], [Vector3(9.9, 0, 5.4), "crate"], [Vector3(-16.0, 0, 2.2), "barrel"]]:
 		Props.place(self, b[1], b[0], b[0].x)
 	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-10.2, 0, -1.6), "flower_white"]]:
@@ -448,6 +457,7 @@ func _villager(id: String, look: Dictionary, at: Vector3, wander_radius: float) 
 	MeshKit.solid(w, Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0), 0.0, MeshKit.LAYER_CHARACTER)
 	var talk := Interactable.create(w, Vector3.ZERO, "Talk to %s" % Dialogue.character_name(id), func() -> void: Dialogue.start(id), 0.7, 1.95 * float(look.get("height", 1.0)))
 	talk.reach = 2.2
+	talk.gift_name = Dialogue.character_name(id)
 
 
 func sync_with_world() -> void:

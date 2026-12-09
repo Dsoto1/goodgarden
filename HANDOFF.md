@@ -164,10 +164,15 @@ want them. Confirm with the owner before starting anything large.
    could follow (a letter's job on the road, seasonal travellers). After
    moving a road or a place, check the tests "the … road climbs gently" and
    "the child can walk the … road from the valley".
-3. **More rooms** can follow the `RoomRegion` pattern. Built so far: the
+3. **Play around the valley** (`docs/ROADMAP.md`, "Play around the
+   valley"): dress-up, the dog that follows, flowers to give, rainy days,
+   the floor piano and toy keyboard, seeds and the home garden, and the
+   journal's "Things I've Found" page. Fishing and hide-and-seek could
+   follow.
+4. **More rooms** can follow the `RoomRegion` pattern. Built so far: the
    library, the scriptorium, Captain Mara's cabin, the village bakery and
    workshop, Mrs. Hannah's farmhouse and Mr. Silas's hut.
-4. **Alongside work**, listed in `docs/ROADMAP.md` under "Alongside, when
+5. **Alongside work**, listed in `docs/ROADMAP.md` under "Alongside, when
    it fits": identity art, tablet performance, translation, and the
    theological, educational and child-privacy reviews before release.
 
