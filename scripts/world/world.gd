@@ -38,6 +38,10 @@ func _ready() -> void:
 	# Hundreds of small pieces along the roads: merged into a few meshes per
 	# patch, as the places are (the map's landmarks stay apart).
 	StaticBatch.merge(waysides, 40.0)
+	var roadside := Roadside.new()
+	roadside.name = "Roadside"
+	add_child(roadside)
+	roadside.build()
 	var forest := Forest.new()
 	forest.name = "Forest"
 	add_child(forest)

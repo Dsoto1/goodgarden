@@ -68,7 +68,7 @@ func _spoken_page() -> String:
 		match e["kind"]:
 			"invitation":
 				parts.append(_letter_heading(e) + " " + str(e["text"]))
-			"work":
+			"work", "found":
 				parts.append(str(e["text"]))
 			"real_world":
 				parts.append(tr("For home, with a grown-up:") + " " + str(e["text"]))
@@ -100,6 +100,11 @@ func _render() -> void:
 				_page.add_child(l)
 			"work":
 				_page.add_child(UiStyle.label("• " + e["text"]))
+			"found":
+				# Wayside wonders noticed along the roads.
+				var found := UiStyle.label("✿ " + e["text"])
+				found.add_theme_color_override("font_color", Color("4f6b3a"))
+				_page.add_child(found)
 			"real_world":
 				_add_real_world(e)
 

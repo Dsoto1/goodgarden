@@ -204,9 +204,12 @@ them.
 The roads are walkable too: from the valley the child can walk out to every
 place (a gate stays shut until the place opens), up the mountain road, over
 the stone bridge to the monastery and along the coast road past the mill;
-the map still travels there in a moment. Next for these places: more to do
-along the roads between them (the farmsteads, mills, the watchtower and the
-river bridge are there to see).
+the map still travels there in a moment. Along the roads there is life now: a traveller on
+every road (the woodcutter, a drover with an old ewe, a fisher girl, a
+pedlar, a pilgrim, a shepherd boy with his dog, the watchtower keeper), ten
+wayside wonders to notice and keep in the journal, benches with a view of
+the valley, the sea and Bellhaven, and a signpost on every road that reads
+aloud where it goes.
 
 ## Season two: the wider world ✓
 

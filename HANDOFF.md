@@ -159,10 +159,11 @@ want them. Confirm with the owner before starting anything large.
 1. **A fourth season** could follow the same pattern (season three's
    generator scripts were throwaway Python like season two's; the content
    files are the source of truth).
-2. **Along the roads.** The roads are walkable now (see `Roads` in
-   `docs/ARCHITECTURE.md`); things to meet and do along them could follow.
-   After moving a road or a place, check the tests "the … road climbs
-   gently" and "the child can walk the … road from the valley".
+2. **Along the roads.** The roads are walkable and have travellers,
+   wayside wonders, benches with a view and signposts (`Roadside`). More
+   could follow (a letter's job on the road, seasonal travellers). After
+   moving a road or a place, check the tests "the … road climbs gently" and
+   "the child can walk the … road from the valley".
 3. **More rooms** can follow the `RoomRegion` pattern. Built so far: the
    library, the scriptorium, Captain Mara's cabin, the village bakery and
    workshop, Mrs. Hannah's farmhouse and Mr. Silas's hut.

@@ -1,0 +1,314 @@
+class_name Roadside
+extends Node3D
+## Life along the roads, for a child who walks them rather than taking the
+## map: a traveller on each road who stops to say a friendly word, small
+## wayside wonders to notice (each one noted in the journal), benches with a
+## view, and signposts that say where each road goes. Nothing is required or
+## scored; it is there for whoever stops to look. Built from Roads.walk_line.
+
+## Road indices (Terrain.ROADS / Roads.PLACES).
+const WILD := 0
+const FARM := 1
+const LAKE := 2
+const COAST := 3
+const MONASTERY := 4
+const MOUNTAINS := 5
+const CITY := 6
+
+## Where each road's signpost says it goes.
+const SIGN_NAMES := ["The Wilderness", "The Farm", "The Lake", "The Sea", "The Monastery", "The Mountains", "Bellhaven"]
+const SIGN_SPOKEN := ["This road goes to the wilderness.", "This road goes to Mrs. Hannah's farm.", "This road goes to the lake.",
+	"This road goes along the river to the sea.", "This road goes over the bridge to the monastery.",
+	"This road goes up into the mountains.", "This road goes north to Bellhaven."]
+
+## Travellers: road, metres along, side (left -1, right 1), look, lines, a
+## companion animal ("" for none) and what petting it says.
+const TRAVELLERS := [
+	[WILD, 22.0, 1.0, {"skin": "skin_3", "hair": "hair_brown", "hair_style": "short", "shirt": "cloth_red", "pants": "cloth_brown", "hat": "cap", "height": 1.05},
+		["Good day! I'm the woodcutter. Listen: can you hear the woodpecker? Tap, tap, tap!", "I only cut the old trees, and I plant two for every one. Then there's always a forest."], ""],
+	[FARM, 30.0, -1.0, {"skin": "skin_1", "hair": "hair_red", "hair_style": "tousled", "shirt": "cloth_green", "pants": "cloth_brown", "hat": "straw", "height": 1.0},
+		["Hello! I'm walking this ewe down to Mrs. Hannah. She's a gentle old girl. Would you like to pet her?", "The milestones help me count the way. Only three more to the farm!"], "sheep"],
+	[LAKE, 18.0, 1.0, {"skin": "skin_2", "hair": "hair_blond", "hair_style": "braid", "shirt": "cloth_blue", "skirt": "cloth_cream", "pants": "cloth_cream", "height": 0.92, "carry": "basket"},
+		["Hello! I'm going fishing with Mr. Finn. He says to be quiet, so the fish don't hear us coming.", "I've got bread for the ducks in my basket. Not for the fish: they'd only argue over it!"], ""],
+	[COAST, 50.0, -1.0, {"skin": "skin_4", "hair": "hair_black", "hair_style": "curly", "shirt": "cloth_purple", "pants": "cloth_blue", "hat": "scarf", "height": 1.0},
+		["Ribbons and buttons, thread and pins! I walk from the city to the sea and back, selling as I go.", "Just looking is free, little one. And a smile is the best price of all."], ""],
+	[MONASTERY, 34.0, 1.0, {"skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "cloth_brown", "pants": "cloth_brown", "height": 1.02},
+		["Peace be with you, little traveller. I'm walking to the monastery, to pray and to rest a while.", "Walking slowly is a good way to pray. You notice everything God has made."], ""],
+	[MOUNTAINS, 40.0, -1.0, {"skin": "skin_3", "hair": "hair_brown", "hair_style": "tousled", "shirt": "cloth_gold", "pants": "cloth_brown", "height": 0.9},
+		["Hello! I help Mr. Silas with the sheep. This is my dog. She's the best herder on the mountain!", "When the mist comes down, I follow the trail stones. You marked them, didn't you? Thank you!"], "dog"],
+	[CITY, 22.0, 1.0, {"skin": "skin_1", "hair": "hair_grey", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_brown", "hat": "cap", "height": 1.05},
+		["I keep the old watchtower. No soldiers now, just me and the swallows!", "From the top you can see the sea on a clear day, and the mountains, and your own valley."], ""],
+]
+
+## Wayside wonders: id, road, metres along, side, what it is, the caption,
+## and the journal line. Some only show in the warm months.
+const WONDERS := [
+	["nest", FARM, 20.0, 1.0, "nest", "A bird's nest in the hedge, with three blue eggs! Shh, the mother bird is close by.", "I found a bird's nest with three blue eggs by the farm road."],
+	["ladybird", FARM, 46.0, -1.0, "ladybird", "A ladybird on a leaf. Count her spots: one, two, three, four, five, six, seven!", "I found a ladybird with seven spots by the farm road."],
+	["strawberries", LAKE, 12.0, -1.0, "strawberries", "Wild strawberries, tiny and sweet. Leave some for the birds!", "I found wild strawberries by the lake road."],
+	["snail", WILD, 14.0, -1.0, "snail", "A snail on a stone, carrying its house on its back. Slowly, slowly...", "I found a snail carrying its house by the wilderness road."],
+	["mushrooms", WILD, 36.0, 1.0, "mushrooms", "A ring of mushrooms! Long ago people called it a fairy ring. It grows outward, a little every year.", "I found a ring of mushrooms by the wilderness road."],
+	["butterflies", COAST, 22.0, 1.0, "butterflies", "Butterflies on the wild flowers, drinking the sweet nectar.", "I watched butterflies on the wild flowers by the coast road."],
+	["frog", COAST, 74.0, -1.0, "frog", "A little green frog by a puddle. Ribbit! It hops away to the river.", "I found a little green frog by the coast road."],
+	["feather", MONASTERY, 26.0, -1.0, "feather", "A long white feather. Perhaps a goose flew over on its way south.", "I found a long white feather by the monastery road."],
+	["robin", MOUNTAINS, 22.0, 1.0, "robin", "A robin on a post, singing its heart out. It isn't afraid of you at all.", "I heard a robin singing by the mountain road."],
+	["acorns", CITY, 34.0, -1.0, "acorns", "Acorns under an old oak tree. Each one could grow into a tree as big as this.", "I found acorns under an old oak by the Bellhaven road."],
+]
+## Wonders that only show in spring and summer.
+const WARM_ONLY := ["ladybird", "strawberries", "butterflies", "frog"]
+
+## Benches with a view: road, metres along, side, what to look toward (world
+## x/z), and what the child sees.
+const BENCHES := [
+	[MOUNTAINS, 82.0, 1.0, Vector2(20, -20), "You can see all the way back to your own valley. Look how small the village is from up here!"],
+	[COAST, 100.0, -1.0, Vector2(210, 30), "The sea! It goes on and on, all the way to the sky. Can you see a sail?"],
+	[CITY, 44.0, -1.0, Vector2(26, -130), "Bellhaven, with its towers and red roofs. Listen: you can almost hear the bells."],
+]
+## How far beside the road's middle things stand: beside the verge (wonders,
+## signs, benches), and on the road's edge (travellers).
+const BESIDE := 3.0
+const ON_EDGE := 1.5
+
+var _warm: Array[Node3D] = []
+
+
+func build() -> void:
+	for i in Terrain.ROADS.size():
+		_signpost(i)
+	for t: Array in TRAVELLERS:
+		_traveller(t)
+	for w: Array in WONDERS:
+		_wonder(w)
+	for b: Array in BENCHES:
+		_bench(b)
+	_sync_season()
+	Days.day_started.connect(func(_d: int) -> void: _sync_season())
+
+
+## A point `along` metres along road `i`'s walking line, `side` metres to its
+## right (negative: left), on the ground; and the road's heading there.
+static func spot(i: int, along: float, side: float) -> Dictionary:
+	var line := Roads.walk_line(i)
+	var walked := 0.0
+	var p := line[0]
+	var dir := (line[1] - line[0]).normalized()
+	for k in range(1, line.size()):
+		var seg := line[k - 1].distance_to(line[k])
+		dir = (line[k] - line[k - 1]).normalized()
+		if walked + seg >= along:
+			p = line[k - 1] + dir * (along - walked)
+			break
+		walked += seg
+		p = line[k]
+	var right := Vector2(-dir.y, dir.x)
+	var at := p + right * side
+	return {"pos": Vector3(at.x, Terrain.height(at.x, at.y), at.y), "yaw": atan2(-dir.x, -dir.y), "dir": dir}
+
+
+func _say(text: String) -> void:
+	get_tree().call_group("main", "show_caption", tr(text), 4.5)
+
+
+## A signpost where the road leaves the valley (or the road it branches from).
+func _signpost(i: int) -> void:
+	var at := 3.0 if Roads.is_branch(i) else 0.0
+	if not Roads.is_branch(i):
+		# Just past the valley's edge, where the road comes out.
+		var line := Roads.walk_line(i)
+		var k := 0.0
+		while k < 40.0 and ValleyRegion.BOUNDS.has_point(_point_on(line, k)):
+			k += 0.5
+		at = k + 1.5
+	var s := spot(i, at, -BESIDE)
+	var root := Node3D.new()
+	root.name = "Signpost_" + Roads.PLACES[i]
+	root.position = s["pos"]
+	root.rotation.y = s["yaw"]
+	add_child(root)
+	MeshKit.box(root, Vector3(0.14, 1.9, 0.14), Vector3(0, 0.95, 0), "wood_dark")
+	MeshKit.box(root, Vector3(1.5, 0.42, 0.08), Vector3(0, 1.6, 0), "wood_light")
+	var l := Label3D.new()
+	l.text = tr(SIGN_NAMES[i])
+	l.font_size = 52
+	l.pixel_size = 0.005
+	l.modulate = Color("3b3430")
+	l.position = Vector3(0, 1.6, 0.05)
+	root.add_child(l)
+	var back := l.duplicate() as Label3D
+	back.position = Vector3(0, 1.6, -0.05)
+	back.rotation.y = PI
+	root.add_child(back)
+	var it := Interactable.create(root, Vector3.ZERO, tr("Read the sign"), Callable(), 0.6, 2.0)
+	it.reach = 2.2
+	var spoken: String = SIGN_SPOKEN[i]
+	it.action = func() -> void:
+		AudioService.narrate(tr(spoken), true)
+		_say(spoken)
+
+
+static func _point_on(line: PackedVector2Array, along: float) -> Vector2:
+	var walked := 0.0
+	for k in range(1, line.size()):
+		var seg := line[k - 1].distance_to(line[k])
+		if walked + seg >= along:
+			return line[k - 1].lerp(line[k], (along - walked) / seg)
+		walked += seg
+	return line[line.size() - 1]
+
+
+## A traveller standing at the road's edge, who stops and turns to say a word.
+func _traveller(t: Array) -> void:
+	var s := spot(t[0], t[1], float(t[2]) * ON_EDGE)
+	var w := Wanderer.new().setup(CharacterModel.new().build(t[3]), int(t[1] * 10) + t[0])
+	w.name = "Traveller_" + Roads.PLACES[t[0]]
+	w.position = s["pos"]
+	w.rotation.y = s["yaw"] + PI / 2.0 * float(t[2])
+	w.radius = 0.35
+	w.speed = 0.3
+	w.pause_range = Vector2(4, 9)
+	add_child(w)
+	MeshKit.solid(w, Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0), 0.0, MeshKit.LAYER_CHARACTER)
+	var lines: Array = t[4]
+	var it := Interactable.create(w, Vector3.ZERO, tr("Say hello"), Callable(), 0.6, 2.0)
+	it.reach = 1.8
+	var turn := [0]
+	it.action = func() -> void:
+		w.pause_for(6.0)
+		_say(lines[turn[0] % lines.size()])
+		turn[0] += 1
+	var kind := str(t[5])
+	if kind.is_empty():
+		return
+	var pet := Wanderer.new().setup(AnimalModel.make(kind), int(t[1] * 7) + 3)
+	pet.position = s["pos"] + Vector3(s["dir"].x, 0, s["dir"].y) * 1.4
+	pet.radius = 0.8
+	pet.speed = 0.3
+	pet.pause_range = Vector2(4, 10)
+	add_child(pet)
+	if kind == "sheep":
+		AnimalMoments.pettable(pet, "Pet the sheep", ["The old ewe leans into your hand. Baa!", "Her wool is thick and soft and warm."], "sheep")
+	else:
+		AnimalMoments.pettable(pet, "Pet the dog", ["The sheepdog sits and offers a paw!", "She wags her whole body. What a good dog."], "dog", -10.0)
+
+
+## Something small to notice beside the road. Finding it notes it in the
+## journal, once, and says how many of the wonders the child has found.
+func _wonder(w: Array) -> void:
+	var id := str(w[0])
+	var s := spot(w[1], w[2], float(w[3]) * BESIDE)
+	var root := Node3D.new()
+	root.name = "Wonder_" + id
+	root.position = s["pos"]
+	root.rotation.y = s["yaw"]
+	add_child(root)
+	_wonder_look(root, str(w[4]))
+	if id in WARM_ONLY:
+		_warm.append(root)
+	var caption: String = w[5]
+	var journal: String = w[6]
+	var it := Interactable.create(root, Vector3.ZERO, tr("Look closely"), Callable(), 0.6, 0.9)
+	it.reach = 2.4
+	it.action = func() -> void:
+		AudioService.play("pet")
+		AnimalMoments.hearts(root, Vector3(0, 0.6, 0))
+		var key := "roads.found." + id
+		var first := not WorldState.has_fact(key)
+		if first:
+			WorldState.set_fact(key, Days.current_day)
+			Journal.add("found", tr(journal), id)
+		var n := 0
+		for x: Array in WONDERS:
+			if WorldState.has_fact("roads.found." + str(x[0])):
+				n += 1
+		var tail := ""
+		if first:
+			tail = " " + (tr("You've found every wayside wonder!") if n == WONDERS.size() else tr("That's %d of %d wayside wonders.") % [n, WONDERS.size()])
+		get_tree().call_group("main", "show_caption", tr(caption) + tail, 5.5)
+
+
+func _wonder_look(root: Node3D, kind: String) -> void:
+	match kind:
+		"nest":
+			Props.place(root, "bush", Vector3(0, 0, 0.6), 0.0, 1.1)
+			MeshKit.cylinder(root, 0.22, 0.16, 0.12, Vector3(0, 0.62, 0), "wood", 10)
+			for k in 3:
+				MeshKit.sphere(root, 0.05, Vector3(-0.06 + k * 0.06, 0.7, 0.02 * k), "cloth_blue", Vector3(0.8, 1.0, 0.8), 6, 4)
+			MeshKit.box(root, Vector3(0.08, 0.62, 0.08), Vector3(0, 0.3, 0), "wood_dark")
+		"ladybird":
+			Props.place(root, "fern", Vector3.ZERO, 0.4, 1.2)
+			MeshKit.sphere(root, 0.06, Vector3(0.05, 0.42, 0.05), "cloth_red", Vector3(1.0, 0.6, 1.1), 8, 4)
+			MeshKit.sphere(root, 0.03, Vector3(0.05, 0.43, -0.01), "dark", Vector3.ONE, 6, 3)
+		"strawberries":
+			for k in 9:
+				var a := k * 2.4
+				var r := 0.12 + (k % 3) * 0.1
+				MeshKit.sphere(root, 0.1, Vector3(cos(a) * r, 0.06, sin(a) * r), "leaf", Vector3(1.4, 0.4, 1.4), 6, 3)
+				MeshKit.sphere(root, 0.035, Vector3(cos(a) * r + 0.04, 0.09, sin(a) * r), "cloth_red", Vector3(1, 1.2, 1), 6, 3)
+		"snail":
+			Props.place(root, "rock_flat", Vector3.ZERO, 0.0, 1.0)
+			MeshKit.sphere(root, 0.09, Vector3(0, 0.3, 0), "cloth_gold", Vector3(1, 1, 0.7), 8, 4)
+			MeshKit.sphere(root, 0.04, Vector3(0, 0.24, -0.12), "stone", Vector3(1, 0.8, 2.2), 6, 3)
+		"mushrooms":
+			for k in 7:
+				var a := k * TAU / 7.0
+				Props.place(root, "mushroom", Vector3(cos(a) * 0.7, 0, sin(a) * 0.7), a, 0.9)
+		"butterflies":
+			Props.place(root, "flowers_a", Vector3.ZERO, 0.0, 1.0)
+			Props.place(root, "flowers_b", Vector3(0.6, 0, 0.3), 1.0, 1.0)
+			for k in 2:
+				var b := Wanderer.new().setup(AnimalModel.make("butterfly"), 700 + k)
+				b.gait = "flutter"
+				b.radius = 1.2
+				b.position = Vector3(0.3 * k, 0.6, 0)
+				root.add_child(b)
+		"frog":
+			var puddle := MeshKit.cylinder(root, 0.45, 0.45, 0.02, Vector3(0, 0.02, 0), "water", 14)
+			puddle.material_override = Palette.mat("water")
+			MeshKit.sphere(root, 0.09, Vector3(0.45, 0.08, 0.1), "grass", Vector3(1.1, 0.7, 1.3), 8, 4)
+			for side: float in [-0.04, 0.04]:
+				MeshKit.sphere(root, 0.025, Vector3(0.45 + side, 0.15, 0.02), "white", Vector3.ONE, 6, 3)
+		"feather":
+			var f := MeshKit.box(root, Vector3(0.05, 0.01, 0.34), Vector3(0, 0.02, 0), "white")
+			f.rotation.y = 0.6
+			Props.place(root, "grass_tuft", Vector3(0.2, 0, 0.2), 0.0, 1.0)
+		"robin":
+			MeshKit.box(root, Vector3(0.12, 1.0, 0.12), Vector3(0, 0.5, 0), "wood_dark")
+			var bird := AnimalModel.make("bird")
+			bird.position = Vector3(0, 1.0, 0)
+			root.add_child(bird)
+		"acorns":
+			Props.place(root, "tree_a", Vector3(0, 0, 1.8), 0.4, 1.2)
+			for k in 6:
+				MeshKit.sphere(root, 0.04, Vector3(-0.3 + k * 0.12, 0.04, (k % 2) * 0.15), "wood", Vector3(0.9, 1.2, 0.9), 6, 3)
+
+
+## A bench beside the road with a view: sitting down turns the camera to
+## look out over it for a few moments.
+func _bench(b: Array) -> void:
+	var s := spot(b[0], b[1], float(b[2]) * BESIDE)
+	var target: Vector2 = b[3]
+	var here := Vector2(s["pos"].x, s["pos"].z)
+	var look := (target - here).normalized()
+	var root := Node3D.new()
+	root.name = "Bench_" + Roads.PLACES[b[0]]
+	root.position = s["pos"]
+	root.rotation.y = atan2(look.x, look.y) + PI # the seat faces the view
+	add_child(root)
+	Props.place(root, "garden_bench", Vector3.ZERO, 0.0, 1.0)
+	var text: String = b[4]
+	var it := Interactable.create(root, Vector3.ZERO, tr("Sit and look"), Callable(), 0.8, 1.4)
+	it.reach = 2.4
+	it.action = func() -> void:
+		# Sit quietly, as on the valley's benches: the camera sits with the
+		# child and looks out over the view until they stand up.
+		var view := s["pos"] as Vector3 + Vector3(look.x, 0, look.y) * 40.0 + Vector3(0, 1.0, 0)
+		get_tree().call_group("main", "sit_quietly", view, 42.0, 7.0, rad_to_deg(atan2(-look.x, -look.y)))
+		_say(text)
+
+
+## The warm-weather wonders (strawberries, ladybirds, butterflies, frogs)
+## only show in spring and summer.
+func _sync_season() -> void:
+	var warm := Days.season() in ["Spring", "Summer"]
+	for n in _warm:
+		n.visible = warm

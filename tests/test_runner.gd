@@ -1671,6 +1671,24 @@ func test_vertical_slice_end_to_end() -> void:
 		var goal := Vector3(end.x, Terrain.height(end.x, end.y), end.y)
 		var way := NavigationServer3D.map_get_path(nav_map, from, goal, true)
 		check(way.size() > 1 and way[way.size() - 1].distance_to(goal) < 1.0, "the child can walk the %s road from the valley" % Roads.PLACES[i])
+	# Along the roads: a traveller on each road, wayside wonders, benches with
+	# a view and a signpost per road. Finding a wonder notes it in the journal,
+	# once.
+	var roadside: Node = world.get_node_or_null("Roadside")
+	check(roadside != null, "the roads have life along them")
+	if roadside:
+		eq(roadside.find_children("Traveller_*", "", false, false).size(), Roadside.TRAVELLERS.size(), "a traveller on each road")
+		eq(roadside.find_children("Wonder_*", "", false, false).size(), Roadside.WONDERS.size(), "the wayside wonders are all there")
+		eq(roadside.find_children("Signpost_*", "", false, false).size(), Terrain.ROADS.size(), "a signpost for every road")
+		eq(roadside.find_children("Bench_*", "", false, false).size(), Roadside.BENCHES.size(), "benches with a view")
+		var nest: Node = roadside.get_node("Wonder_nest")
+		var look: Interactable = nest.find_children("*", "Interactable", false, false)[0]
+		var before := Journal.entries().size()
+		look.trigger()
+		look.trigger()
+		check(WorldState.has_fact("roads.found.nest") and Journal.entries().size() == before + 1, "finding the bird's nest notes it in the journal, once")
+		var spot: Dictionary = Roadside.spot(Roadside.FARM, 20.0, 1.0 * Roadside.BESIDE)
+		check(absf((spot["pos"] as Vector3).y - Terrain.height((spot["pos"] as Vector3).x, (spot["pos"] as Vector3).z)) < 0.01, "and the wonders stand on the ground")
 	world.travel_to("home")
 	await frames(2)
 	# Save and stop through the real buttons, as a child or parent would.
