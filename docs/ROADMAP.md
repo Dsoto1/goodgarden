@@ -209,7 +209,10 @@ every road (the woodcutter, a drover with an old ewe, a fisher girl, a
 pedlar, a pilgrim, a shepherd boy with his dog, the watchtower keeper), ten
 wayside wonders to notice and keep in the journal, benches with a view of
 the valley, the sea and Bellhaven, and a signpost on every road that reads
-aloud where it goes.
+aloud where it goes. Six letters in season three send the child down a road
+on an errand: a loaf for the pedlar (day 171), an apple for the drover (177),
+jam for the woodcutter (186), bread for the pilgrim (205), a scarf for the
+shepherd boy (226) and a harvest basket for the watchtower keeper (241).
 
 ## Season two: the wider world ✓
 

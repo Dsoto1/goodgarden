@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_241",
 	"from": "ruth",
-	"body": "Dear friend,\n\nEvery harvest, we make a basket for each neighbour who can't get out to the fields.\n\nWill you help me fill them? Come to the village square.",
+	"body": "Dear friend,\n\nEvery harvest, we make a basket for each neighbour who can't get out to the fields.\n\nWill you help me fill them? Come to the village square.\n\nP.S. The old watchtower keeper on the Bellhaven road lives all alone. Would you take him a harvest basket too?",
 	"signature": "Mrs. Ruth",
 	"suggests": "harvest_baskets",
 	"summary": "Share out harvest baskets for the neighbours.",
@@ -20,10 +20,15 @@
 			"where": "at the coop by your house"
 		},
 		{
-			"text": "Fill the bird feeders",
-			"activity": "grove_bird_feeders",
-			"icon": "bird",
-			"where": "in the grove behind the chapel"
+			"text": "A basket for the keeper",
+			"icon": "apple",
+			"where": "on the road to Bellhaven, by the old watchtower",
+			"done_when": [
+				{
+					"fact": "roads.errand.city_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

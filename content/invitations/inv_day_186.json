@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_186",
 	"from": "hannah",
-	"body": "Dear friend,\n\nThe plum tree is bending under all its fruit, so today is jam day!\n\nCome into the farmhouse kitchen. I'll need a careful helper for the scales.",
+	"body": "Dear friend,\n\nThe plum tree is bending under all its fruit, so today is jam day!\n\nCome into the farmhouse kitchen. I'll need a careful helper for the scales.\n\nP.S. The woodcutter on the wilderness road always brings me kindling. Would you take him a jar of the plum jam we make today?",
 	"signature": "Mrs. Hannah, at the farm",
 	"suggests": "farm_jam_sugar",
 	"summary": "Weigh the sugar for plum jam.",
@@ -20,10 +20,15 @@
 			"where": "from the jug in your kitchen"
 		},
 		{
-			"text": "Set the table",
-			"activity": "home_set_table",
-			"icon": "table",
-			"where": "at home"
+			"text": "Jam for the woodcutter",
+			"icon": "pot",
+			"where": "on the wilderness road",
+			"done_when": [
+				{
+					"fact": "roads.errand.wilderness_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

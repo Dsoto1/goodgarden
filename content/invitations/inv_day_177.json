@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_177",
 	"from": "hannah",
-	"body": "Hello, friend!\n\nThe drovers are coming down the farm road today with a big flock, on their way to market. They'll rest at my farm tonight.\n\nWould you walk down and help me count them in?",
+	"body": "Hello, friend!\n\nThe drovers are coming down the farm road today with a big flock, on their way to market. They'll rest at my farm tonight.\n\nWould you walk down and help me count them in?\n\nP.S. On your way, you'll meet a drover on the farm road, walking an old ewe down to me. Take him one of my apples; he's walked a long way.",
 	"signature": "Mrs. Hannah, at the farm",
 	"suggests": "road_drovers",
 	"summary": "Count the drovers' sheep into pens.",
@@ -20,10 +20,15 @@
 			"where": "at home"
 		},
 		{
-			"text": "Feed the lambs",
-			"activity": "sheepfold_hay",
-			"icon": "sheep",
-			"where": "at the sheepfold"
+			"text": "Take the drover an apple",
+			"icon": "apple",
+			"where": "on the farm road",
+			"done_when": [
+				{
+					"fact": "roads.errand.farmlands_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

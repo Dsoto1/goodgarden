@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_205",
 	"from": "elias",
-	"body": "Dear friend,\n\nThe little seeds we sowed together in the winter have grown into sunflowers, taller than I am!\n\nCome to the monastery garden and measure them with me.",
+	"body": "Dear friend,\n\nThe little seeds we sowed together in the winter have grown into sunflowers, taller than I am!\n\nCome to the monastery garden and measure them with me.\n\nP.S. A pilgrim is walking up the road to us. Would you meet him past the bridge, with a little bread for the way?",
 	"signature": "Brother Elias",
 	"suggests": "abbey_sunflowers",
 	"summary": "Measure the sunflowers at the monastery.",
@@ -20,10 +20,15 @@
 			"where": "at home"
 		},
 		{
-			"text": "Feed the lambs",
-			"activity": "sheepfold_hay",
-			"icon": "sheep",
-			"where": "at the sheepfold"
+			"text": "Bread for the pilgrim",
+			"icon": "bread",
+			"where": "on the monastery road, past the bridge",
+			"done_when": [
+				{
+					"fact": "roads.errand.monastery_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

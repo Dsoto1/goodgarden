@@ -30,7 +30,7 @@ const TRAVELLERS := [
 		["Hello! I'm walking this ewe down to Mrs. Hannah. She's a gentle old girl. Would you like to pet her?", "The milestones help me count the way. Only three more to the farm!"], "sheep"],
 	[LAKE, 18.0, 1.0, {"skin": "skin_2", "hair": "hair_blond", "hair_style": "braid", "shirt": "cloth_blue", "skirt": "cloth_cream", "pants": "cloth_cream", "height": 0.92, "carry": "basket"},
 		["Hello! I'm going fishing with Mr. Finn. He says to be quiet, so the fish don't hear us coming.", "I've got bread for the ducks in my basket. Not for the fish: they'd only argue over it!"], ""],
-	[COAST, 50.0, -1.0, {"skin": "skin_4", "hair": "hair_black", "hair_style": "curly", "shirt": "cloth_purple", "pants": "cloth_blue", "hat": "scarf", "height": 1.0},
+	[COAST, 50.0, -1.0, {"skin": "skin_4", "hair": "hair_black", "hair_style": "bun", "shirt": "cloth_purple", "skirt": "cloth_blue", "pants": "cloth_blue", "hat": "scarf", "height": 1.0, "carry": "basket"},
 		["Ribbons and buttons, thread and pins! I walk from the city to the sea and back, selling as I go.", "Just looking is free, little one. And a smile is the best price of all."], ""],
 	[MONASTERY, 34.0, 1.0, {"skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "cloth_brown", "pants": "cloth_brown", "height": 1.02},
 		["Peace be with you, little traveller. I'm walking to the monastery, to pray and to rest a while.", "Walking slowly is a good way to pray. You notice everything God has made."], ""],
@@ -39,6 +39,18 @@ const TRAVELLERS := [
 	[CITY, 22.0, 1.0, {"skin": "skin_1", "hair": "hair_grey", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_brown", "hat": "cap", "height": 1.05},
 		["I keep the old watchtower. No soldiers now, just me and the swallows!", "From the top you can see the sea on a clear day, and the mountains, and your own valley."], ""],
 ]
+
+## Errands a day's letter sends the child on: day, road, what the child
+## hands over (the prompt), the traveller's thanks and the journal line.
+## Done sets "roads.errand.<place>_day", which ticks the letter's job.
+const ERRANDS := {
+	171: [COAST, "Give the loaf", "A warm loaf from Mr. Tobias! Thank you, little one. I'll eat it by the sea, and think of you.", "I took a warm loaf from Mr. Tobias to the pedlar on the coast road."],
+	177: [FARM, "Give the apple", "An apple from Mrs. Hannah? Just what a tired drover needs. Thank you kindly!", "I took an apple to the drover on the farm road."],
+	186: [WILD, "Give the jam", "Plum jam! Mrs. Hannah's is the best in the land. I'll bring her extra kindling. Thank you!", "I took a jar of plum jam to the woodcutter on the wilderness road."],
+	205: [MONASTERY, "Give the bread", "Bread for the way. God bless you, little traveller. You've made my walk lighter.", "I took bread to the pilgrim on the monastery road."],
+	226: [MOUNTAINS, "Give the scarf", "A scarf from Mr. Silas! Oh, that's warm. Thank you. My dog says thank you too!", "I took a warm scarf to the shepherd boy on the mountain road."],
+	241: [CITY, "Give the basket", "A harvest basket, for me? Nobody's brought me a present in years. Thank you, my friend.", "I took a harvest basket to the watchtower keeper on the Bellhaven road."],
+}
 
 ## Wayside wonders: id, road, metres along, side, what it is, the caption,
 ## and the journal line. Some only show in the warm months.
@@ -70,6 +82,7 @@ const BESIDE := 3.0
 const ON_EDGE := 1.5
 
 var _warm: Array[Node3D] = []
+var _talk := {} # road -> the traveller's "Say hello"
 
 
 func build() -> void:
@@ -82,7 +95,10 @@ func build() -> void:
 	for b: Array in BENCHES:
 		_bench(b)
 	_sync_season()
-	Days.day_started.connect(func(_d: int) -> void: _sync_season())
+	_sync_errands()
+	Days.day_started.connect(func(_d: int) -> void:
+		_sync_season()
+		_sync_errands())
 
 
 ## A point `along` metres along road `i`'s walking line, `side` metres to its
@@ -169,11 +185,22 @@ func _traveller(t: Array) -> void:
 	add_child(w)
 	MeshKit.solid(w, Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0), 0.0, MeshKit.LAYER_CHARACTER)
 	var lines: Array = t[4]
+	var road: int = t[0]
 	var it := Interactable.create(w, Vector3.ZERO, tr("Say hello"), Callable(), 0.6, 2.0)
 	it.reach = 1.8
+	_talk[road] = it
 	var turn := [0]
 	it.action = func() -> void:
 		w.pause_for(6.0)
+		if _errand_due(road):
+			var e: Array = ERRANDS[Days.current_day]
+			WorldState.set_fact(_errand_fact(road), Days.current_day)
+			Journal.add("work", tr(e[3]), "errand_%d" % Days.current_day)
+			AudioService.play("pet")
+			AnimalMoments.hearts(w, Vector3(0, 2.0, 0))
+			_say(e[2])
+			_sync_errands()
+			return
 		_say(lines[turn[0] % lines.size()])
 		turn[0] += 1
 	var kind := str(t[5])
@@ -304,6 +331,24 @@ func _bench(b: Array) -> void:
 		var view := s["pos"] as Vector3 + Vector3(look.x, 0, look.y) * 40.0 + Vector3(0, 1.0, 0)
 		get_tree().call_group("main", "sit_quietly", view, 42.0, 7.0, rad_to_deg(atan2(-look.x, -look.y)))
 		_say(text)
+
+
+static func _errand_fact(road: int) -> String:
+	return "roads.errand.%s_day" % Roads.PLACES[road]
+
+
+## Whether today's letter sends the child to the traveller on `road`, and
+## the errand isn't done yet.
+static func _errand_due(road: int) -> bool:
+	var e: Variant = ERRANDS.get(Days.current_day)
+	return e != null and int(e[0]) == road and int(WorldState.get_fact(_errand_fact(road), -1)) != Days.current_day
+
+
+## On an errand day, that traveller's prompt says what to hand over.
+func _sync_errands() -> void:
+	for road: int in _talk:
+		var it: Interactable = _talk[road]
+		it.prompt = tr(ERRANDS[Days.current_day][1]) if _errand_due(road) else tr("Say hello")
 
 
 ## The warm-weather wonders (strawberries, ladybirds, butterflies, frogs)

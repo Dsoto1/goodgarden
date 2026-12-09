@@ -1689,6 +1689,20 @@ func test_vertical_slice_end_to_end() -> void:
 		check(WorldState.has_fact("roads.found.nest") and Journal.entries().size() == before + 1, "finding the bird's nest notes it in the journal, once")
 		var spot: Dictionary = Roadside.spot(Roadside.FARM, 20.0, 1.0 * Roadside.BESIDE)
 		check(absf((spot["pos"] as Vector3).y - Terrain.height((spot["pos"] as Vector3).x, (spot["pos"] as Vector3).z)) < 0.01, "and the wonders stand on the ground")
+		# A letter's errand down a road: on day 171 the pedlar on the coast
+		# road takes Mr. Tobias's loaf, which ticks the letter's job.
+		var day_was := Days.current_day
+		Days.start_day(171)
+		await frames(2)
+		var pedlar: Node = roadside.get_node("Traveller_coast")
+		var hello: Interactable = pedlar.find_children("*", "Interactable", false, false)[0]
+		eq(hello.prompt, "Give the loaf", "on an errand day the traveller asks for what the letter sent")
+		hello.trigger()
+		check(int(WorldState.get_fact("roads.errand.coast_day", -1)) == 171 and hello.prompt == "Say hello", "handing it over does the letter's errand, once")
+		var job: Dictionary = Content.get_invitation("inv_day_171")["tasks"][2]
+		check(WorldState.matches(job["done_when"]), "and the letter's road job is ticked")
+		Days.start_day(day_was)
+		await frames(2)
 	world.travel_to("home")
 	await frames(2)
 	# Save and stop through the real buttons, as a child or parent would.

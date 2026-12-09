@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_226",
 	"from": "silas",
-	"body": "Good morning!\n\nThe summer's wool is washed and bundled, ready for the brothers at the monastery to spin.\n\nCome up to the mountain, and I'll show you the trail down.",
+	"body": "Good morning!\n\nThe summer's wool is washed and bundled, ready for the brothers at the monastery to spin.\n\nCome up to the mountain, and I'll show you the trail down.\n\nP.S. My young helper is out on the mountain road with his dog, and the wind is cold. Would you take him the warm scarf I've left by the door?",
 	"signature": "Mr. Silas, on the mountain",
 	"suggests": "mtn_wool_trail",
 	"summary": "Carry the wool down to the monastery.",
@@ -20,10 +20,15 @@
 			"where": "at home"
 		},
 		{
-			"text": "Feed the lambs",
-			"activity": "sheepfold_hay",
-			"icon": "sheep",
-			"where": "at the sheepfold"
+			"text": "A scarf for the shepherd",
+			"icon": "heart",
+			"where": "on the mountain road",
+			"done_when": [
+				{
+					"fact": "roads.errand.mountains_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

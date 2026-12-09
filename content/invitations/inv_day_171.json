@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_171",
 	"from": "tobias",
-	"body": "Good morning!\n\nThis week I'm taking my bread along the coast road, all the way to the harbour. Will you help me pack the cart?\n\nCome to the bakery. I've written a list.",
+	"body": "Good morning!\n\nThis week I'm taking my bread along the coast road, all the way to the harbour. Will you help me pack the cart?\n\nCome to the bakery. I've written a list.\n\nP.S. There's a pedlar who walks the coast road, selling ribbons and buttons. Would you take her one of my warm loaves? She'll be glad of it.",
 	"signature": "Mr. Tobias, the baker",
 	"suggests": "road_cart",
 	"summary": "Pack Mr. Tobias's cart for the road.",
@@ -20,10 +20,15 @@
 			"where": "at the coop by your house"
 		},
 		{
-			"text": "Fill the bird feeders",
-			"activity": "grove_bird_feeders",
-			"icon": "bird",
-			"where": "in the grove behind the chapel"
+			"text": "Take a loaf to the pedlar",
+			"icon": "bread",
+			"where": "on the coast road, past the mill",
+			"done_when": [
+				{
+					"fact": "roads.errand.coast_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }
