@@ -75,6 +75,13 @@ func start_following(target: Node3D, seconds: float) -> void:
 		_home_global = global_position
 	follow = target
 	_follow_left = seconds
+	# Home again each morning. A method connection goes away with the wanderer.
+	if not Days.day_started.is_connected(_home_for_the_day):
+		Days.day_started.connect(_home_for_the_day)
+
+
+func _home_for_the_day(_day: int) -> void:
+	stop_following()
 
 
 func stop_following() -> void:

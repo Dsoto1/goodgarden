@@ -258,7 +258,6 @@ func _village_life() -> void:
 			dog.start_following(get_tree().get_first_node_in_group("player") as Node3D, 240.0)
 			get_tree().create_timer(3.2).timeout.connect(func() -> void:
 				get_tree().call_group("main", "show_caption", tr("The little dog wants to come along with you!"), 3.5))
-	Days.day_started.connect(func(_d: int) -> void: dog.stop_following())
 	for b: Array in [[Vector3(-10.6, 0, 1.8), "barrel"], [Vector3(11.4, 0, 1.6), "barrel"], [Vector3(9.9, 0, 5.4), "crate"], [Vector3(-16.0, 0, 2.2), "barrel"]]:
 		Props.place(self, b[1], b[0], b[0].x)
 	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-10.2, 0, -1.6), "flower_white"]]:
