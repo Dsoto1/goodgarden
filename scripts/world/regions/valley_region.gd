@@ -458,7 +458,7 @@ func _sit_and_fish(spot: Node3D, bob: Vector3) -> void:
 	resting.visible = false
 	# Now and then a fish nibbles (see Fishing).
 	var fishing := Fishing.begin(self, rod)
-	get_tree().call_group("main", "sit_quietly", bob + Vector3(0, 0.4, 0), 5.0, 16.0, 200.0, func() -> void:
+	get_tree().call_group("main", "sit_quietly", bob + Vector3(0, -0.2, 0), 5.0, 16.0, 200.0, func() -> void:
 		if is_instance_valid(fishing):
 			fishing.stop()
 		player.model.sit(0.0)

@@ -1752,6 +1752,43 @@ func test_vertical_slice_end_to_end() -> void:
 	WorldState.set_fact(Gifts.FACT, 0)
 	Days.start_day(garden_day)
 	await frames(2)
+	# Hide-and-seek with the village children: everyone hides in a different
+	# place, each can be found once, and finding the last notes the game.
+	var seek: HideAndSeek = world.find_children("HideAndSeek", "", true, false)[0] if not world.find_children("HideAndSeek", "", true, false).is_empty() else null
+	check(seek != null and seek.friends.size() == 3, "three village children play hide-and-seek")
+	if seek:
+		seek.start()
+		seek.hide_all([0, 4, 7])
+		check(seek.hidden.size() == 3 and seek.friends[1].global_position.distance_to(seek.to_global(HideAndSeek.SPOTS[4][0])) < 0.01, "they hide in the village's hiding places")
+		seek.giggle()
+		seek._found(0)
+		seek._found(0)
+		eq(seek.hidden.size(), 2, "finding a friend once counts once")
+		seek._found(1)
+		seek._found(2)
+		check(not seek.playing and Journal.has_entry("work", "hide_seek_%d" % Days.current_day) and int(WorldState.get_fact("play.hide_seek_day", -1)) == Days.current_day, "finding everyone ends the game and notes it")
+		seek.start()
+		seek.hide_all([1, 2, 3])
+		seek.stop()
+		check(seek.hidden.is_empty() and not seek.playing, "and a game can be left part-way")
+	# Fishing: a nibble can be pulled in; the catch is noted once, and pulling
+	# with no nibble catches nothing.
+	var rod := FishingRod.create(Terrain.RIVER_LEVEL)
+	world.add_child(rod)
+	var angler := Fishing.begin(world, rod)
+	eq(angler.pull(), "", "pulling with no nibble catches nothing")
+	angler.bite()
+	check(rod.biting, "a nibble bobs the float")
+	var caught_kind := angler.pull()
+	check(Fishing.FISH.has(caught_kind) and Fishing.caught(caught_kind) and Journal.has_entry("found", "fish_" + caught_kind) and not rod.biting, "pulling it in catches a fish and notes it")
+	var fish_notes := Journal.entries().size()
+	angler.bite()
+	angler.pull()
+	check(Journal.entries().size() <= fish_notes + 1, "each kind is noted only once")
+	check(Fishing.make_fish("trout").get_child_count() > 0 and Fishing.make_fish("boot").get_child_count() > 0, "the catch has a shape to show")
+	angler.stop()
+	rod.queue_free()
+	await frames(1)
 	world.travel_to("home")
 	await frames(2)
 	# Save and stop through the real buttons, as a child or parent would.

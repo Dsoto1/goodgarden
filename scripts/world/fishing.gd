@@ -38,6 +38,9 @@ static func begin(parent: Node, with_rod: FishingRod) -> Fishing:
 	f._rng.randomize()
 	f._wait = f._rng.randf_range(3.0, 6.0)
 	parent.add_child(f)
+	# The view looks over the child's shoulder at the float: nothing between
+	# is cut away, so the child, the rod and the leaping fish all show.
+	CameraRig.set_see_through(false)
 	return f
 
 
@@ -68,10 +71,11 @@ func bite() -> void:
 	if _button == null:
 		_button = UiStyle.button(tr("Pull it in!"), true, "fish")
 		_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_button.grow_vertical = Control.GROW_DIRECTION_END
 		_button.pressed.connect(pull)
 		get_tree().call_group("main", "add_overlay", _button)
-		_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 110)
+		# At the top, clear of the float and the caption.
+		_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 24)
 	_button.visible = true
 	_button.grab_focus()
 
@@ -106,6 +110,7 @@ func _missed() -> void:
 
 
 func stop() -> void:
+	CameraRig.set_see_through(true)
 	if is_instance_valid(rod):
 		rod.biting = false
 	if _button and is_instance_valid(_button):
@@ -136,13 +141,14 @@ func _leap(kind: String) -> void:
 	var at := rod.float_position()
 	var fish := make_fish(kind)
 	fish.top_level = true
+	fish.scale = Vector3.ONE * 2.4
 	rod.add_child(fish)
 	fish.global_position = at + Vector3(0, -0.1, 0)
 	ToyPiano.play_at(rod, "splash", 6.0)
 	var face := rod.global_position - at
 	fish.rotation.y = atan2(face.x, face.z) + PI / 2.0
 	var tw := fish.create_tween()
-	tw.tween_property(fish, "global_position", at + Vector3(0, 0.75, 0), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fish, "global_position", at + Vector3(0, 1.0, 0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	for k in 4:
 		tw.tween_property(fish, "rotation:z", 0.35 if k % 2 == 0 else -0.35, 0.2)
 	tw.tween_property(fish, "rotation:z", -1.2, 0.2)

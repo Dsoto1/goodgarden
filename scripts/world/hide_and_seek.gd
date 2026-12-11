@@ -28,6 +28,8 @@ const SPOTS := [
 	[Vector3(17.0, 0, 10.0), "the tree by the hens"],
 ]
 const HINT_SECONDS := 22.0
+## Seconds between Rosie's "you count" and the counting.
+const COUNT_DELAY := 2.5
 ## Further than this from the square and the game is over.
 const PLAY_RADIUS := 30.0
 
@@ -88,11 +90,20 @@ func start() -> void:
 	_say(tr("Rosie: Yes! You count to ten, and we'll all hide. No peeking!"), 3.0)
 	var spots := range(SPOTS.size())
 	spots.shuffle()
-	get_tree().call_group("main", "count_to_ten", func() -> void:
-		for i in friends.size():
-			_hide(i, spots[i])
-		_hint = HINT_SECONDS
-		_say(tr("Ready or not, here I come! Find Pip, Rosie and Tom."), 4.0))
+	# A moment to hear Rosie, then eyes shut and count.
+	get_tree().create_timer(COUNT_DELAY).timeout.connect(func() -> void:
+		if is_instance_valid(self) and playing:
+			get_tree().call_group("main", "count_to_ten", hide_all.bind(spots)))
+
+
+## Everyone hides (in the first three of `spots`) and the seeking begins.
+func hide_all(spots: Array) -> void:
+	if not playing:
+		return
+	for i in friends.size():
+		_hide(i, spots[i])
+	_hint = HINT_SECONDS
+	_say(tr("Ready or not, here I come! Find Pip, Rosie and Tom."), 4.0)
 
 
 func _hide(i: int, spot: int) -> void:

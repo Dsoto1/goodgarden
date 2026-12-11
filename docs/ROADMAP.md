@@ -291,8 +291,14 @@ toward the day's work.
 - **Things I've Found:** a journal page of places, animals petted, wayside
   wonders and seeds, with a "?" for what is still out there.
 
-Could follow: fishing at the fishing spot, hide-and-seek with the village
-children.
+- **Fishing:** sitting at the riverbank spot, now and then a fish nibbles
+  (the float bobs and plops) and a "Pull it in!" button shows for three
+  seconds. The catch leaps up for a look and is let go (`Fishing`); each
+  kind (and an old boot) is noted once and shows on the found page.
+- **Hide-and-seek:** Pip, Rosie and Tom play in the village square. Ask
+  Rosie: the child counts to ten (`Main.count_to_ten`) while they hide in
+  three of ten hiding places (`HideAndSeek.SPOTS`); a giggle every so often
+  says where one is. Finding everyone notes the game in the journal.
 
 ## Alongside, when it fits
 
