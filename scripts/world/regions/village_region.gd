@@ -271,6 +271,11 @@ func _village_life() -> void:
 	friends.name = "HideAndSeek"
 	add_child(friends)
 	friends.build()
+	# Skipping stones on the river bank below the square.
+	var skipping := StoneSkipping.new()
+	skipping.name = "StoneSkipping"
+	add_child(skipping)
+	skipping.build(friends)
 
 
 func _bench(at: Vector3, yaw: float) -> void:

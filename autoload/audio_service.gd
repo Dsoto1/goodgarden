@@ -11,7 +11,7 @@ extends Node
 signal narration_unavailable
 
 const MIX_RATE := 22050
-const BUSES := ["Ambience", "Effects", "Voice"]
+const BUSES := ["Ambience", "Effects", "Voice", "Music"]
 const AUDIO_DIR := "res://assets/third_party/audio/"
 ## Recorded sounds by name. A name with several files picks one at random each
 ## time, so repeated sounds (placing pieces, footsteps) don't sound mechanical.
@@ -198,7 +198,7 @@ func _tts_supported() -> bool:
 
 func _apply_volumes() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.get_value("volume_master"), 0.0001)))
-	for pair: Array in [["Ambience", "volume_ambience"], ["Effects", "volume_effects"], ["Voice", "volume_voice"]]:
+	for pair: Array in [["Ambience", "volume_ambience"], ["Effects", "volume_effects"], ["Voice", "volume_voice"], ["Music", "volume_music"]]:
 		var idx := AudioServer.get_bus_index(pair[0])
 		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(Settings.get_value(pair[1]), 0.0001)))
 

@@ -167,8 +167,10 @@ want them. Confirm with the owner before starting anything large.
 3. **Play around the valley** (`docs/ROADMAP.md`, "Play around the
    valley"): dress-up, the dog that follows, flowers to give, rainy days,
    the floor piano and toy keyboard, seeds and the home garden, and the
-   journal's "Things I've Found" page, fishing at the riverbank spot and
-   hide-and-seek with the village children.
+   journal's "Things I've Found" page, fishing at the riverbank spot,
+   hide-and-seek and stone skipping with the village children, chore
+   surprises and keepsakes at home, collection stars, background music
+   and the bedtime prayer.
 4. **More rooms** can follow the `RoomRegion` pattern. Built so far: the
    library, the scriptorium, Captain Mara's cabin, the village bakery and
    workshop, Mrs. Hannah's farmhouse and Mr. Silas's hut.

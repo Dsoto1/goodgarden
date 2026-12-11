@@ -39,6 +39,12 @@ var hidden := {}
 var playing := false
 var _ask: Interactable
 var _found_prompts: Array[Interactable] = []
+var _hellos: Array[Interactable] = []
+## What Pip and Tom say when the child says hello.
+const HELLOS := {
+	"Pip": ["Hello! Have you tried skipping stones by the river? I can do five!", "Hi! Rosie's the best at hiding. Ask her for a game!"],
+	"Tom": ["Hello! I like fishing by the big river. You have to be very quiet!", "Hi! Did you know the hens have names? Hetty, Dot and Pearl!"],
+}
 var _hint := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -64,6 +70,11 @@ func build() -> void:
 			_ask = Interactable.create(w, Vector3.ZERO, "Play hide-and-seek", start, 0.6, 1.5)
 			_ask.reach = 2.2
 			_ask.gift_name = "Rosie"
+		else:
+			var hello := Interactable.create(w, Vector3.ZERO, "Say hello to %s" % f[0], _hello.bind(i), 0.6, 1.5)
+			hello.reach = 2.2
+			hello.gift_name = str(f[0])
+			_hellos.append(hello)
 	Days.day_started.connect(func(_d: int) -> void: stop())
 
 
@@ -81,12 +92,19 @@ func _process(delta: float) -> void:
 		giggle()
 
 
+func _hello(i: int) -> void:
+	var who := str(FRIENDS[i][0])
+	friends[i].pause_for(4.0)
+	_say(who + ": " + tr(str((HELLOS[who] as Array).pick_random())), 4.5)
+
+
 ## Rosie's game begins: eyes shut and count to ten.
 func start() -> void:
 	if playing:
 		return
 	playing = true
 	_ask.visible = false
+	_show_hellos(false)
 	_say(tr("Rosie: Yes! You count to ten, and we'll all hide. No peeking!"), 3.0)
 	var spots := range(SPOTS.size())
 	spots.shuffle()
@@ -140,6 +158,7 @@ func _found(i: int) -> void:
 		WorldState.set_fact("play.hide_seek_day", Days.current_day)
 		playing = false
 		_ask.visible = true
+		_show_hellos(true)
 	else:
 		var left := hidden.size()
 		_say(tr("You found %s!") % name + " " + (tr("One more to find.") if left == 1 else tr("%d more to find.") % left), 3.5)
@@ -166,6 +185,13 @@ func stop() -> void:
 	playing = false
 	if _ask:
 		_ask.visible = true
+	_show_hellos(true)
+
+
+func _show_hellos(on: bool) -> void:
+	for h in _hellos:
+		if is_instance_valid(h):
+			h.visible = on
 
 
 func _say(text: String, seconds := 4.0) -> void:

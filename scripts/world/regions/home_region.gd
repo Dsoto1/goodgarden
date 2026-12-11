@@ -14,6 +14,10 @@ var _poured: Node3D # glasses of water on the table, on a day the water is poure
 var _shopping: Node3D # what the child bought at the market today, on the table
 var _nest_eggs: Node3D # eggs waiting in the nest box, until collected today
 var _egg_baskets: Node3D # the baskets of eggs, on a day they are collected
+## The little surprises in the jobs at home (a hidden egg, a supper guest).
+var surprises: HomeSurprises
+## What the child has grown, found and caught, kept by the west wall.
+var keepsakes: HomeKeepsakes
 
 
 func build() -> void:
@@ -118,6 +122,14 @@ func build() -> void:
 	AnimalMoments.pettable(cat, "Pet the cat", ["The cat purrs and rubs against your hand.", "Purr, purr. The cat stays to be petted."], "purr")
 	SoundSpot.calling(cat, "meow", Vector3(0, 0.3, 0), 10.0, Vector2(30, 70), -10.0)
 	_sign_bench(Vector3(-3.9, 0, 6.6))
+	keepsakes = HomeKeepsakes.new()
+	keepsakes.name = "Keepsakes"
+	add_child(keepsakes)
+	keepsakes.build()
+	surprises = HomeSurprises.new()
+	surprises.name = "Surprises"
+	add_child(surprises)
+	surprises.build(self, cat)
 
 	add_clearing(Vector3(0, 0, 0.3), Vector2(8.8, 7.4))
 	add_clearing(Vector3(-6.5, 0, 8.5), Vector2(2.6, 2.4))
@@ -251,6 +263,10 @@ func _build_coop(at: Vector3) -> void:
 		hen.speed = 0.5
 		add_child(hen)
 		hens.append(hen)
+		# Each hen has a name, so the child can say hello to her.
+		var hen_name := str(HomeSurprises.HENS[i])
+		hen.name = hen_name
+		AnimalMoments.pettable(hen, "Pet %s" % hen_name, ["%s clucks softly and fluffs up her feathers." % hen_name, "%s tilts her head at you. Cluck, cluck!" % hen_name], "hens", -8.0)
 	AnimalMoments.grain_bin(self, at + Vector3(1.4, 0, -0.7), at + Vector3(0.4, 0, 2.2), hens)
 	# A nest box on the coop's west side. From the third week the child
 	# collects the eggs and counts them into baskets to share.

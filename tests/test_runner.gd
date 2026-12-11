@@ -20,6 +20,7 @@ var _current := ""
 func _ready() -> void:
 	Settings.persist = false
 	Settings.set_value("reduced_motion", true) # tweens become instant
+	Settings.set_value("bedtime_prayer", false) # its own test says Amen; the others go straight to sleep
 	SaveService.path = SAVE_PATH
 	SaveService.delete_save()
 	var tests := [
@@ -1235,8 +1236,23 @@ func test_vertical_slice_end_to_end() -> void:
 	check(Journal.entries().size() >= 5, "journal persisted")
 	check(Discovery.is_discovered("chapel"), "discoveries persisted")
 
-	# Rest until morning: the beans sprout on day 2.
+	# Rest until morning: the beans sprout on day 2. First, a short prayer
+	# under the night sky with the lullaby; the day ends on "Amen".
+	Settings.set_value("bedtime_prayer", true)
+	WorldState.set_fact("play.hide_seek_day", Days.current_day)
+	var prayer := BedtimePanel.prayer()
+	check(prayer[0] == "Dear God," and prayer[prayer.size() - 1] == "Amen." and " ".join(prayer).contains("hide-and-seek"), "the bedtime prayer gives thanks for the child's own day")
+	var night_seen := [false, false]
+	get_tree().create_timer(0.3).timeout.connect(func() -> void:
+		var night := _find(main, BedtimePanel) as BedtimePanel
+		night_seen[0] = night != null and Days.current_day == 1
+		night_seen[1] = main.music.playing == "lullaby"
+		if night:
+			night._amen())
 	await main.rest_until_morning()
+	check(night_seen[0], "resting brings the night sky and the prayer, and the day waits for Amen")
+	check(night_seen[1], "with the lullaby")
+	Settings.set_value("bedtime_prayer", false)
 	await frames(3)
 	eq(Days.current_day, 2, "day 2 after resting")
 	eq(GardenRegion.growth_stage(WorldState.get_fact("garden.bed_1")), 1, "beans have sprouted")
@@ -1771,6 +1787,7 @@ func test_vertical_slice_end_to_end() -> void:
 		seek.hide_all([1, 2, 3])
 		seek.stop()
 		check(seek.hidden.is_empty() and not seek.playing, "and a game can be left part-way")
+		check(seek._hellos.size() == 2 and seek._hellos.all(func(h: Interactable) -> bool: return h.visible), "Pip and Tom say hello when nobody is hiding")
 	# Fishing: a nibble can be pulled in; the catch is noted once, and pulling
 	# with no nibble catches nothing.
 	var rod := FishingRod.create(Terrain.RIVER_LEVEL)
@@ -1787,11 +1804,45 @@ func test_vertical_slice_end_to_end() -> void:
 	check(Journal.entries().size() <= fish_notes + 1, "each kind is noted only once")
 	check(Fishing.make_fish("trout").get_child_count() > 0 and Fishing.make_fish("boot").get_child_count() > 0, "the catch has a shape to show")
 	var catch_card := angler.show_card("perch", true)
-	check(catch_card is Fishing.CatchCard and catch_card.find_children("*", "Label", true, false).size() == 2, "a picture card shows the catch (and \"New!\" the first time)")
+	check(catch_card is PictureCard and catch_card.find_children("*", "Label", true, false).size() == 2, "a picture card shows the catch (and \"New!\" the first time)")
 	catch_card.queue_free()
 	angler.stop()
 	rod.queue_free()
 	await frames(1)
+	check(Fishing.buddy_today(6) and not Fishing.buddy_today(1), "Tom comes fishing on some days, Saturdays included")
+	# Skipping stones by the village river.
+	var skipping_spots := world.find_children("StoneSkipping", "", true, false)
+	check(not skipping_spots.is_empty(), "a pile of flat stones waits by the village river")
+	if not skipping_spots.is_empty():
+		var skips: int = (skipping_spots[0] as StoneSkipping).throw_stone()
+		check(skips >= 1 and skips <= 7 and int(WorldState.get_fact("play.best_skips", 0)) >= skips, "a skipped stone bounces one to seven times, and the best is kept")
+	# Music: every tune's melody fills its bass bars exactly.
+	for tune: String in MusicBox.TUNES:
+		var tune_beats := MusicBox.beats(tune)
+		eq(float(tune_beats[0]), float(tune_beats[1]), "the %s tune's melody fits its bars" % tune)
+	# Surprises at home: about one chore day in three, something extra happens.
+	var surprise_count := range(1, 85).filter(func(dd: int) -> bool: return HomeSurprises.surprise_day(dd, "eggs")).size()
+	check(surprise_count > 15 and surprise_count < 45, "chore surprises come now and then, not every day")
+	var home_place: Node3D = world.regions["home"]
+	var extras: HomeSurprises = home_place.surprises
+	WorldState.set_fact("home.hidden_egg_day", Days.current_day)
+	extras.sync()
+	check(extras._egg.visible, "an extra egg hides in the yard")
+	var kept_before: int = home_place.keepsakes.shown()
+	extras._found_egg()
+	await frames(1)
+	check(not extras._egg.visible and HomeSurprises.egg_found(HomeSurprises.egg_today(Days.current_day)), "finding the hidden egg puts it in the basket")
+	check(home_place.keepsakes.shown() > kept_before, "and the found egg is kept in the bowl at home")
+	WorldState.set_fact("home.guest_day", Days.current_day)
+	extras.sync()
+	check(extras._guest.visible and extras._guest_talk != null, "on a surprise day someone comes to supper")
+	# Collections: a whole section found earns a star, once.
+	for egg_kind: String in HomeSurprises.EGGS:
+		WorldState.set_fact("eggs.found." + egg_kind, Days.current_day)
+	var stars_node := main.get_node("CollectionStars") as CollectionStars
+	stars_node.check()
+	check(CollectionStars.has_star("eggs") and Journal.has_entry("found", "star_eggs"), "finding every hidden egg earns a star")
+	eq(stars_node.check().size(), 0, "each star is given only once")
 	world.travel_to("home")
 	await frames(2)
 	# Save and stop through the real buttons, as a child or parent would.

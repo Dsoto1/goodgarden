@@ -24,6 +24,10 @@ const BITE_SECONDS := 3.0
 const WAIT := Vector2(5.0, 11.0)
 
 var rod: FishingRod
+## A friend fishing alongside (Tom, on some days), and his rod.
+var buddy: Wanderer
+var buddy_rod: FishingRod
+var _buddy_wait := 0.0
 var _button: Button
 var _wait := 0.0
 var _bite_left := 0.0
@@ -44,6 +48,19 @@ static func begin(parent: Node, with_rod: FishingRod) -> Fishing:
 	return f
 
 
+## Tom comes fishing on every other day, and on Saturdays.
+static func buddy_today(day: int) -> bool:
+	return day % 2 == 0 or (day - 1) % 7 == 5
+
+
+## A friend sits fishing beside the child: cheers at a catch, and now and
+## then catches one too (and lets it go).
+func add_buddy(friend: Wanderer, friend_rod: FishingRod) -> void:
+	buddy = friend
+	buddy_rod = friend_rod
+	_buddy_wait = _rng.randf_range(12.0, 20.0)
+
+
 static func caught(kind: String) -> bool:
 	return WorldState.has_fact("fish." + kind)
 
@@ -52,6 +69,14 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(rod):
 		stop()
 		return
+	if buddy and is_instance_valid(buddy_rod) and _bite_left <= 0.0:
+		_buddy_wait -= delta
+		if _buddy_wait <= 0.0:
+			_buddy_wait = _rng.randf_range(25.0, 40.0)
+			_wait = maxf(_wait, 4.0)
+			_leap_at(buddy_rod, ["minnow", "roach", "perch"].pick_random())
+			_say(tr("Tom caught one! \"Look, a little fish! Off you go, back to your mum.\""), 4.0)
+			return
 	if _bite_left > 0.0:
 		_bite_left -= delta
 		if _bite_left <= 0.0:
@@ -89,6 +114,9 @@ func pull() -> String:
 	_hide_button()
 	var kind := _pick()
 	_leap(kind)
+	if buddy and is_instance_valid(buddy):
+		AnimalMoments.wiggle(buddy.model)
+		AnimalMoments.hearts(buddy, Vector3(0, 1.1, 0))
 	var what := str(FISH[kind][0])
 	if kind == "boot":
 		_say(tr("You pulled up %s. Back it goes into the river, with a splash!") % tr(what), 4.5)
@@ -106,19 +134,9 @@ func pull() -> String:
 ## A picture card of the catch at the top of the screen for a few seconds,
 ## so it's easy to see what came up (and "New!" the first time).
 func show_card(kind: String, first: bool) -> Control:
-	var card := CatchCard.make(kind, first)
-	get_tree().call_group("main", "add_overlay", card)
-	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 20)
-	card.pivot_offset = card.size / 2.0
-	card.scale = Vector2.ONE * 0.6
-	card.modulate.a = 0.0
-	var tw := card.create_tween()
-	tw.tween_property(card, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(card, "modulate:a", 1.0, 0.2)
-	tw.tween_interval(3.6)
-	tw.tween_property(card, "modulate:a", 0.0, 0.4)
-	tw.tween_callback(card.queue_free)
-	return card
+	var picture := FishPicture.new()
+	picture.kind = kind
+	return PictureCard.pop(get_tree(), PictureCard.make(picture, TranslationServer.translate(str(NAMES[kind])), first))
 
 
 func _missed() -> void:
@@ -157,14 +175,18 @@ func _pick() -> String:
 
 ## The catch leaps up out of the water by the float, wriggles, and dives home.
 func _leap(kind: String) -> void:
-	var at := rod.float_position()
+	_leap_at(rod, kind)
+
+
+func _leap_at(from_rod: FishingRod, kind: String) -> void:
+	var at := from_rod.float_position()
 	var fish := make_fish(kind)
 	fish.top_level = true
 	fish.scale = Vector3.ONE * 2.4
-	rod.add_child(fish)
+	from_rod.add_child(fish)
 	fish.global_position = at + Vector3(0, -0.1, 0)
-	ToyPiano.play_at(rod, "splash", 6.0)
-	var face := rod.global_position - at
+	ToyPiano.play_at(from_rod, "splash", 6.0)
+	var face := from_rod.global_position - at
 	fish.rotation.y = atan2(face.x, face.z) + PI / 2.0
 	var tw := fish.create_tween()
 	tw.tween_property(fish, "global_position", at + Vector3(0, 1.0, 0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -173,8 +195,8 @@ func _leap(kind: String) -> void:
 	tw.tween_property(fish, "rotation:z", -1.2, 0.2)
 	tw.parallel().tween_property(fish, "global_position", at + Vector3(0, -0.2, 0), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void:
-		if is_instance_valid(rod):
-			ToyPiano.play_at(rod, "plop", 5.0)
+		if is_instance_valid(from_rod):
+			ToyPiano.play_at(from_rod, "plop", 5.0)
 		fish.queue_free())
 
 
@@ -202,35 +224,6 @@ static func _tinted(m: MeshInstance3D, color: Color) -> void:
 
 func _say(text: String, seconds := 4.0) -> void:
 	get_tree().call_group("main", "show_caption", text, seconds)
-
-
-## The catch card: a drawn picture of the fish and its name.
-class CatchCard:
-	extends PanelContainer
-
-	static func make(kind: String, first: bool) -> CatchCard:
-		var card := CatchCard.new()
-		card.name = "CatchCard"
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_theme_stylebox_override("panel", UiStyle.card(Color("fbf3dc"), 18))
-		var col := VBoxContainer.new()
-		col.alignment = BoxContainer.ALIGNMENT_CENTER
-		card.add_child(col)
-		if first:
-			var new := UiStyle.label(TranslationServer.translate("New!"), "SmallLabel")
-			new.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			new.autowrap_mode = TextServer.AUTOWRAP_OFF
-			new.add_theme_color_override("font_color", Color("c0582f"))
-			col.add_child(new)
-		var picture := FishPicture.new()
-		picture.kind = kind
-		picture.custom_minimum_size = Vector2(220, 120)
-		col.add_child(picture)
-		var label := UiStyle.label(TranslationServer.translate(str(NAMES[kind])), "HeadingLabel")
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.autowrap_mode = TextServer.AUTOWRAP_OFF
-		col.add_child(label)
-		return card
 
 
 ## Short names for the card and the found page.

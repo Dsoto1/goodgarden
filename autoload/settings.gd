@@ -16,6 +16,8 @@ const DEFAULTS := {
 	"volume_ambience": 0.7,
 	"volume_effects": 0.7,
 	"volume_voice": 1.0,
+	"volume_music": 0.6,
+	"bedtime_prayer": true, # a short prayer when the child rests for the night
 	"snap_tolerance": 56.0, # pixels; generous by default for small fingers
 	"scenery_quality": "auto", # auto | high | medium | low (see Quality)
 	"real_world_invitations": true,

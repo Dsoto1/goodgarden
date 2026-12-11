@@ -299,6 +299,26 @@ toward the day's work.
   Rosie: the child counts to ten (`Main.count_to_ten`) while they hide in
   three of ten hiding places (`HideAndSeek.SPOTS`); a giggle every so often
   says where one is. Finding everyone notes the game in the journal.
+- **Friends join in:** Pip and Tom say hello in the square; Pip runs down to
+  skip stones with the child by the river (`StoneSkipping`, best throw kept);
+  Tom fishes beside the child on even days and Saturdays (`Fishing.add_buddy`).
+  Saturday mornings say the friends are out playing.
+- **Chore surprises** (`HomeSurprises`, about one chore day in three): after
+  the eggs, a hen (Hetty, Dot or Pearl, all pettable) hides an extra egg in
+  the yard to find (four kinds, each with a picture card); after pouring
+  water, the cat comes in for a drink; after setting the table, a friend
+  comes to supper. In spring a chick hatches by the coop.
+- **Collections at home** (`HomeKeepsakes`): a side table by the west wall
+  with a vase of the flowers the child has grown, a bowl of found eggs and
+  framed pictures of each fish caught. A whole found-page section earns a
+  star (`CollectionStars`: caption, journal line, fact `stars.<section>`).
+- **Background music** (`MusicBox`, "Music" bus and slider): four short
+  original tunes (morning, village, Sunday and a lullaby) played now and
+  then on the synthesised toy-piano voices, with long quiet gaps.
+- **Bedtime prayer** (`BedtimePanel`): resting for the night shows a night
+  sky and a short prayer that thanks God for things from the child's own
+  day, with the lullaby; "Amen" goes to sleep. A grown-up can turn it off
+  in the grown-ups' panel.
 
 ## Alongside, when it fits
 

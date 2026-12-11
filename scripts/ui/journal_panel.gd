@@ -83,7 +83,7 @@ func _toggle_found() -> void:
 func _spoken_page() -> String:
 	if _found:
 		var said: Array[String] = [tr("Things I've Found.")]
-		for section: Array in _found_sections():
+		for section: Array in found_sections():
 			var names: Array[String] = []
 			for item: Array in section[1]:
 				if item[2]:
@@ -158,37 +158,42 @@ func _add_real_world(e: Dictionary) -> void:
 		col.add_child(tried)
 
 
-## Each section of "Things I've Found": [title, [[name, icon, found], ...]].
-func _found_sections() -> Array:
+## Each section of "Things I've Found": [title, [[name, icon, found], ...], key].
+static func found_sections() -> Array:
 	var places := []
 	var regions := {}
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
-		regions[str(entry["id"])] = tr(str(entry["name"]))
+		regions[str(entry["id"])] = TranslationServer.translate(str(entry["name"]))
 	for id: String in FOUND_PLACES:
 		places.append([regions.get(id, id), MapPanel.PLACE_ICONS.get(id, "road"), Discovery.is_discovered(id)])
 	var animals := []
 	for a: Array in FOUND_ANIMALS:
-		animals.append([tr(a[1]), a[2], WorldState.has_fact("animals.%s.petted_day" % a[0])])
+		animals.append([TranslationServer.translate(a[1]), a[2], WorldState.has_fact("animals.%s.petted_day" % a[0])])
 	var wonders := []
 	for w: Array in Roadside.WONDERS:
 		var id := str(w[0])
 		var shown: Array = FOUND_WONDERS.get(id, [id, "lens"])
-		wonders.append([tr(shown[0]), shown[1], WorldState.has_fact("roads.found." + id)])
+		wonders.append([TranslationServer.translate(shown[0]), shown[1], WorldState.has_fact("roads.found." + id)])
 	var seeds := []
 	for kind: String in SeedGarden.KINDS:
-		var name := tr(str(SeedGarden.KINDS[kind][0])).capitalize()
+		var name := TranslationServer.translate(str(SeedGarden.KINDS[kind][0])).capitalize()
 		if Journal.has_entry("found", "grew_" + kind):
-			name = tr("%s (I grew them!)") % name
+			name = TranslationServer.translate("%s (I grew them!)") % name
 		seeds.append([name, "seedling", SeedGarden.found(kind)])
+	var eggs := []
+	for kind: String in HomeSurprises.EGGS:
+		var egg: Array = HomeSurprises.EGGS[kind]
+		eggs.append([TranslationServer.translate(str(egg[0])).capitalize(), "egg", HomeSurprises.egg_found(kind)])
 	var fish := []
 	for kind: String in Fishing.FISH:
-		fish.append([tr(str(Fishing.NAMES[kind])), "fish", Fishing.caught(kind)])
+		fish.append([TranslationServer.translate(str(Fishing.NAMES[kind])), "fish", Fishing.caught(kind)])
 	return [
-		[tr("Places I've been"), places],
-		[tr("Animals I've petted"), animals],
-		[tr("Wonders along the roads"), wonders],
-		[tr("Seeds I've found"), seeds],
-		[tr("Fish I've caught (and let go)"), fish],
+		[TranslationServer.translate("Places I've been"), places, "places"],
+		[TranslationServer.translate("Animals I've petted"), animals, "animals"],
+		[TranslationServer.translate("Wonders along the roads"), wonders, "wonders"],
+		[TranslationServer.translate("Seeds I've found"), seeds, "seeds"],
+		[TranslationServer.translate("Eggs the hens hid"), eggs, "eggs"],
+		[TranslationServer.translate("Fish I've caught (and let go)"), fish, "fish"],
 	]
 
 
@@ -197,10 +202,13 @@ func _render_found() -> void:
 	_heading.text = tr("Things I've Found")
 	_prev.disabled = true
 	_next.disabled = true
-	for section: Array in _found_sections():
+	for section: Array in found_sections():
 		var items: Array = section[1]
 		var got := items.filter(func(i: Array) -> bool: return i[2]).size()
-		_page.add_child(UiStyle.label("%s  (%d of %d)" % [section[0], got, items.size()], "SmallLabel"))
+		var title := "%s  (%d of %d)" % [section[0], got, items.size()]
+		if got == items.size():
+			title += "  ★ " + tr("All found!")
+		_page.add_child(UiStyle.label(title, "SmallLabel"))
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 8)
 		flow.add_theme_constant_override("v_separation", 8)

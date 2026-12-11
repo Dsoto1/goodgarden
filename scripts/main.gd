@@ -18,6 +18,8 @@ var _talk_target: Node3D
 var _play_seconds := 0.0
 var _rest_reminded := false
 var _theme: Theme
+## Gentle tunes now and then, and the lullaby at bedtime.
+var music: MusicBox
 
 
 func _ready() -> void:
@@ -42,6 +44,13 @@ func _ready() -> void:
 	Dialogue.conversation_started.connect(_on_conversation_started)
 	Dialogue.conversation_ended.connect(_on_conversation_ended)
 	Interaction.interacted.connect(func(t: Interactable) -> void: _talk_target = t)
+	music = MusicBox.new()
+	music.name = "MusicBox"
+	add_child(music)
+	# A star when a whole "Things I've Found" section is complete.
+	var stars := CollectionStars.new()
+	stars.name = "CollectionStars"
+	add_child(stars)
 	show_title()
 
 
@@ -215,6 +224,13 @@ func request_rest() -> void:
 
 
 func rest_until_morning() -> void:
+	# A short prayer under the night sky, with the lullaby, before sleep
+	# (a grown-up can turn it off in the grown-ups' panel).
+	if Settings.get_value("bedtime_prayer"):
+		var night := BedtimePanel.new()
+		_overlay_root.add_child(night)
+		music.play_now("lullaby")
+		await night.finished
 	GameState.push_mode(GameState.Mode.TRANSITION)
 	await _fade_to(1.0)
 	Days.end_day()
@@ -228,6 +244,7 @@ func rest_until_morning() -> void:
 		line += " " + tr("Sunday is a day of rest. Listen: the chapel bells are ringing.")
 	elif Days.weekday() == "saturday":
 		line += " " + tr("Saturday is a free day. Play, explore, or do any work you like.")
+		line += " " + tr("Pip, Rosie and Tom are playing in the village square, and Tom might be fishing by the river.")
 	if Invitations.has_unread():
 		line += " " + tr("A new letter is waiting by the door.")
 	for place in newly_open_places():
