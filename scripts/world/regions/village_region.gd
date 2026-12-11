@@ -266,6 +266,11 @@ func _village_life() -> void:
 	# Low dry-stone walls either side of the road up from the bridge.
 	CraftedProps.stone_wall(self, Vector3(-2.6, 0, 8.0), Vector3(-2.9, 0, 10.6), 1)
 	CraftedProps.stone_wall(self, Vector3(2.0, 0, 8.2), Vector3(2.4, 0, 10.8), 2)
+	# Three village children who play hide-and-seek with the child.
+	var friends := HideAndSeek.new()
+	friends.name = "HideAndSeek"
+	add_child(friends)
+	friends.build()
 
 
 func _bench(at: Vector3, yaw: float) -> void:

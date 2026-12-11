@@ -446,15 +446,21 @@ func _river() -> void:
 ## path from the chapel porch. Sitting to fish is like sitting quietly in the
 ## chapel: the view settles on the float, and nothing is counted.
 ## The child sits on the crate and takes up the rod; standing puts it back.
+## Now and then a fish nibbles and can be pulled in and let go (`Fishing`).
 func _sit_and_fish(spot: Node3D, bob: Vector3) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var resting := spot.get_node("RestingRod") as Node3D
 	var seat := spot.global_transform * Vector3(0.1, 0, 0.62)
 	player.teleport(seat, spot.global_rotation.y)
 	player.model.sit(0.44)
-	player.model.hold(FishingRod.create(Terrain.RIVER_LEVEL))
+	var rod := FishingRod.create(Terrain.RIVER_LEVEL)
+	player.model.hold(rod)
 	resting.visible = false
+	# Now and then a fish nibbles (see Fishing).
+	var fishing := Fishing.begin(self, rod)
 	get_tree().call_group("main", "sit_quietly", bob + Vector3(0, 0.4, 0), 5.0, 16.0, 200.0, func() -> void:
+		if is_instance_valid(fishing):
+			fishing.stop()
 		player.model.sit(0.0)
 		player.model.hold(null)
 		resting.visible = true)

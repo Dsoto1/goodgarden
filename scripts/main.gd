@@ -292,6 +292,52 @@ func sit_quietly(focus: Vector3, distance := 3.2, pitch := 12.0, yaw := 0.0, on_
 	stand.call_deferred("grab_focus")
 
 
+## Hide-and-seek: eyes shut while the numbers count up to ten (each with a
+## rising note), then `on_done`. The child stays still while counting.
+func count_to_ten(on_done: Callable) -> void:
+	GameState.push_mode(GameState.Mode.REFLECTION)
+	var cover := ColorRect.new()
+	cover.color = Color(0.08, 0.06, 0.05, 0.0)
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	_overlay_root.add_child(cover)
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	cover.add_child(col)
+	var eyes := UiStyle.label(tr("Eyes closed! Count to ten..."), "HeadingLabel")
+	eyes.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	eyes.add_theme_color_override("font_color", Color("fbf3dc"))
+	col.add_child(eyes)
+	var number := UiStyle.label("", "TitleLabel")
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.add_theme_color_override("font_color", Color("ffd86b"))
+	number.add_theme_font_size_override("font_size", roundi(150 * UiStyle.text_scale()))
+	col.add_child(number)
+	var tw := create_tween()
+	tw.tween_property(cover, "color:a", 0.9, 0.4)
+	const SCALE := [60, 62, 64, 65, 67, 69, 71, 72, 74, 76]
+	for n in 10:
+		tw.tween_callback(func() -> void:
+			number.text = str(n + 1)
+			ToyPiano.play_note(get_tree(), SCALE[n], "bells")
+			AudioService.narrate(str(n + 1)))
+		tw.tween_interval(0.75)
+	tw.tween_callback(func() -> void:
+		if on_done.is_valid():
+			on_done.call())
+	tw.tween_property(cover, "color:a", 0.0, 0.4)
+	tw.parallel().tween_property(col, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(func() -> void:
+		cover.queue_free()
+		GameState.pop_mode(GameState.Mode.REFLECTION))
+
+
+## Puts a control over the game (the fishing spot's "Pull it in!" button).
+func add_overlay(c: Control) -> void:
+	_overlay_root.add_child(c)
+
+
 func show_caption(text: String, seconds := 4.5) -> void:
 	if hud:
 		hud.show_caption(text, seconds)

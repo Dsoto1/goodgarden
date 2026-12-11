@@ -31,10 +31,21 @@ static func play_note(tree: SceneTree, midi: int, voice := "piano") -> void:
 ## Plays one of the fun sounds: "drum", "clap", "whistle", or an animal
 ## ("dog", "meow", "sheep", "cow", "hens", "pig").
 static func play_fun(tree: SceneTree, sound: String) -> void:
-	if sound in ["drum", "clap", "whistle"]:
+	if sound in ["drum", "clap", "whistle", "giggle", "plop", "splash"]:
 		_play(tree, _fun(sound))
 	else:
 		AudioService.play(sound)
+
+
+## Plays a fun sound from a spot in the world (a giggle from a hiding place).
+static func play_at(where: Node3D, sound: String, unit_size := 6.0) -> void:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = _fun(sound)
+	p.bus = "Effects"
+	p.unit_size = unit_size
+	where.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
 static func _play(tree: SceneTree, stream: AudioStream) -> void:
@@ -84,7 +95,7 @@ static func _fun(sound: String) -> AudioStreamWAV:
 		return _cache[sound]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sound.hash()
-	var seconds: float = {"drum": 0.5, "clap": 0.25, "whistle": 0.7}[sound]
+	var seconds: float = {"drum": 0.5, "clap": 0.25, "whistle": 0.7, "giggle": 0.8, "plop": 0.3, "splash": 0.7}[sound]
 	var n := int(RATE * seconds)
 	var data := PackedByteArray()
 	data.resize(n * 2)
@@ -100,6 +111,19 @@ static func _fun(sound: String) -> AudioStreamWAV:
 			"whistle":
 				var f := 900.0 + 500.0 * sin(t * 9.0)
 				v = sin(TAU * f * t) * minf(t * 30.0, 1.0) * exp(-t * 2.5) * 0.35
+			"giggle":
+				# "Hee-hee-hee": three short bright syllables, each a little lower.
+				var k := int(t / 0.22)
+				var u := t - k * 0.22
+				var f := (820.0 - k * 70.0) * (1.0 + 0.04 * sin(TAU * 28.0 * u)) - u * 500.0
+				var env := minf(u * 60.0, 1.0) * maxf(0.0, 1.0 - u / 0.15)
+				v = (sin(TAU * f * t) + 0.5 * sin(TAU * f * 2.0 * t) + 0.25 * sin(TAU * f * 3.0 * t)) * env * 0.3
+			"plop":
+				# A drop into still water: a quick rising "plip".
+				var f := 260.0 + 1400.0 * t
+				v = sin(TAU * f * t) * minf(t * 200.0, 1.0) * exp(-t * 16.0) * 0.6
+			"splash":
+				v = rng.randf_range(-1, 1) * minf(t * 40.0, 1.0) * exp(-t * 6.0) * 0.35 + sin(TAU * (300.0 + 900.0 * t) * t) * exp(-t * 14.0) * 0.3
 		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 32000.0))
 	var s := AudioStreamWAV.new()
 	s.format = AudioStreamWAV.FORMAT_16_BITS

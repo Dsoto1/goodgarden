@@ -6,6 +6,8 @@ extends Node3D
 const LENGTH := 2.1
 
 var water_y := 0.0
+## True while a fish nibbles: the float dips and bobs quickly.
+var biting := false
 var _line: MeshInstance3D
 var _float: Node3D
 
@@ -24,6 +26,13 @@ static func create(water_level: float) -> FishingRod:
 func _process(_delta: float) -> void:
 	var tip := global_transform * Vector3(0, 0, -LENGTH)
 	var bob := Vector3(tip.x, water_y + 0.02, tip.z)
-	_float.global_position = bob + Vector3(0, sin(Time.get_ticks_msec() * 0.0021) * 0.008, 0)
+	var t := Time.get_ticks_msec()
+	var dip := (-0.045 + sin(t * 0.03) * 0.025) if biting else sin(t * 0.0021) * 0.008
+	_float.global_position = bob + Vector3(0, dip, 0)
 	var drop := maxf(tip.y - bob.y, 0.01)
 	_line.global_transform = Transform3D(Basis.from_scale(Vector3(0.006, drop, 0.006)), (tip + bob) / 2.0)
+
+
+## Where the float rests on the water (world).
+func float_position() -> Vector3:
+	return _float.global_position

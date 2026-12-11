@@ -1,0 +1,161 @@
+class_name HideAndSeek
+extends Node3D
+## Three village children who play hide-and-seek in the square. Ask Rosie
+## to play: the child counts to ten with their eyes shut while the friends
+## hide in three of the village's hiding places (each a little different
+## every game), then finds them. Now and then a hidden friend giggles, so a
+## child who can't find them can listen. Unscored; it ends when everyone is
+## found, or when the child wanders off or the day ends.
+## Built by the village region; positions are the village's own.
+
+## name, look, where they play.
+const FRIENDS := [
+	["Pip", {"skin": "skin_3", "hair": "hair_black", "hair_style": "curly", "shirt": "cloth_gold", "sleeves": "short", "pants": "cloth_blue", "height": 0.7}, Vector3(-3.0, 0, 3.2)],
+	["Rosie", {"skin": "skin_1", "hair": "hair_red", "hair_style": "long", "shirt": "cloth_purple", "sleeves": "short", "skirt": "cloth_cream", "pants": "cloth_cream", "height": 0.7}, Vector3(-3.9, 0, 4.0)],
+	["Tom", {"skin": "skin_4", "hair": "hair_brown", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_brown", "hat": "cap", "hat_color": "cloth_red", "height": 0.66}, Vector3(-2.3, 0, 4.4)],
+]
+## Hiding places: where a friend crouches, and what to call it in a hint.
+const SPOTS := [
+	[Vector3(7.1, 0, 6.9), "the well"],
+	[Vector3(-11.2, 0, 2.4), "the barrels"],
+	[Vector3(10.6, 0, 6.0), "the crates"],
+	[Vector3(-3.1, 0, -13.5), "the bread oven"],
+	[Vector3(9.5, 0, -9.4), "the hand cart"],
+	[Vector3(-17.9, 0, 3.3), "the big tree"],
+	[Vector3(15.2, 0, 6.6), "the washing line"],
+	[Vector3(-3.5, 0, 9.4), "the stone wall"],
+	[Vector3(12.8, 0, -4.8), "the wood pile"],
+	[Vector3(17.0, 0, 10.0), "the tree by the hens"],
+]
+const HINT_SECONDS := 22.0
+## Further than this from the square and the game is over.
+const PLAY_RADIUS := 30.0
+
+var friends: Array[Wanderer] = []
+## Indices into FRIENDS still hidden, and the SPOTS index each hides at.
+var hidden := {}
+var playing := false
+var _ask: Interactable
+var _found_prompts: Array[Interactable] = []
+var _hint := 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func build() -> void:
+	_rng.randomize()
+	for i in FRIENDS.size():
+		var f: Array = FRIENDS[i]
+		var w := Wanderer.new().setup(CharacterModel.new().build(f[1]), 90 + i)
+		w.name = "Friend_" + str(f[0])
+		w.position = f[2]
+		w.radius = 1.2
+		w.speed = 0.9
+		w.pause_range = Vector2(2, 5)
+		add_child(w)
+		friends.append(w)
+		MeshKit.solid(w, Vector3(0.4, 1.2, 0.4), Vector3(0, 0.6, 0), 0.0, MeshKit.LAYER_CHARACTER)
+		var found := Interactable.create(w, Vector3.ZERO, "Found you!", _found.bind(i), 0.6, 1.0)
+		found.reach = 2.3
+		found.visible = false
+		_found_prompts.append(found)
+		if i == 1:
+			_ask = Interactable.create(w, Vector3.ZERO, "Play hide-and-seek", start, 0.6, 1.5)
+			_ask.reach = 2.2
+			_ask.gift_name = "Rosie"
+	Days.day_started.connect(func(_d: int) -> void: stop())
+
+
+func _process(delta: float) -> void:
+	if not playing or hidden.is_empty():
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player and player.global_position.distance_to(global_position) > PLAY_RADIUS:
+		_say(tr("The friends come out of hiding. Let's play again another time!"))
+		stop()
+		return
+	_hint -= delta
+	if _hint <= 0.0:
+		_hint = HINT_SECONDS
+		giggle()
+
+
+## Rosie's game begins: eyes shut and count to ten.
+func start() -> void:
+	if playing:
+		return
+	playing = true
+	_ask.visible = false
+	_say(tr("Rosie: Yes! You count to ten, and we'll all hide. No peeking!"), 3.0)
+	var spots := range(SPOTS.size())
+	spots.shuffle()
+	get_tree().call_group("main", "count_to_ten", func() -> void:
+		for i in friends.size():
+			_hide(i, spots[i])
+		_hint = HINT_SECONDS
+		_say(tr("Ready or not, here I come! Find Pip, Rosie and Tom."), 4.0))
+
+
+func _hide(i: int, spot: int) -> void:
+	var w := friends[i]
+	var at: Vector3 = SPOTS[spot][0]
+	# Tucked down low, peeping toward the square.
+	w.relocate(to_global(at), 0.0, atan2(-at.x, -at.z))
+	(w.model as CharacterModel).sit(0.12)
+	hidden[i] = spot
+	_found_prompts[i].visible = true
+
+
+## Called when the child finds friend `i`.
+func _found(i: int) -> void:
+	if not hidden.has(i):
+		return
+	hidden.erase(i)
+	_found_prompts[i].visible = false
+	var w := friends[i]
+	(w.model as CharacterModel).sit(0.0)
+	w.pause_for(2.0)
+	AnimalMoments.wiggle(w.model)
+	ToyPiano.play_at(w, "giggle")
+	AnimalMoments.hearts(w, Vector3(0, 1.4, 0))
+	var name := str(FRIENDS[i][0])
+	get_tree().create_timer(2.2).timeout.connect(func() -> void:
+		if is_instance_valid(w) and not hidden.has(i):
+			w.relocate(to_global(FRIENDS[i][2]), 1.2))
+	if hidden.is_empty():
+		_say(tr("You found %s! That's everyone. What a good seeker you are!") % name, 4.5)
+		var ref := "hide_seek_%d" % Days.current_day
+		if not Journal.has_entry("work", ref):
+			Journal.add("work", tr("I played hide-and-seek with Pip, Rosie and Tom, and found them all."), ref)
+		WorldState.set_fact("play.hide_seek_day", Days.current_day)
+		playing = false
+		_ask.visible = true
+	else:
+		var left := hidden.size()
+		_say(tr("You found %s!") % name + " " + (tr("One more to find.") if left == 1 else tr("%d more to find.") % left), 3.5)
+		_hint = HINT_SECONDS
+
+
+## A hidden friend giggles, and the caption says where it came from.
+func giggle() -> void:
+	if hidden.is_empty():
+		return
+	var i: int = hidden.keys().pick_random()
+	ToyPiano.play_at(friends[i], "giggle", 9.0)
+	_say(tr("Hee hee! Was that a giggle near %s?") % tr(str(SPOTS[hidden[i]][1])), 3.5)
+
+
+## Everyone comes back to play in the square.
+func stop() -> void:
+	for i in friends.size():
+		if hidden.has(i) and is_instance_valid(friends[i]):
+			(friends[i].model as CharacterModel).sit(0.0)
+			friends[i].relocate(to_global(FRIENDS[i][2]), 1.2)
+		_found_prompts[i].visible = false
+	hidden.clear()
+	playing = false
+	if _ask:
+		_ask.visible = true
+
+
+func _say(text: String, seconds := 4.0) -> void:
+	get_tree().call_group("main", "show_caption", text, seconds)

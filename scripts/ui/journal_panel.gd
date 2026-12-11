@@ -180,11 +180,15 @@ func _found_sections() -> Array:
 		if Journal.has_entry("found", "grew_" + kind):
 			name = tr("%s (I grew them!)") % name
 		seeds.append([name, "seedling", SeedGarden.found(kind)])
+	var fish := []
+	for kind: String in Fishing.FISH:
+		fish.append([tr({"minnow": "Minnow", "roach": "Roach", "perch": "Perch", "trout": "Trout", "carp": "Golden carp", "boot": "An old boot!"}[kind]), "fish", Fishing.caught(kind)])
 	return [
 		[tr("Places I've been"), places],
 		[tr("Animals I've petted"), animals],
 		[tr("Wonders along the roads"), wonders],
 		[tr("Seeds I've found"), seeds],
+		[tr("Fish I've caught (and let go)"), fish],
 	]
 
 
