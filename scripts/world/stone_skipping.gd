@@ -49,14 +49,14 @@ func throw_stone() -> int:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var from := player.global_position + Vector3(0, 0.9, 0) if player else to_global(SPOT + Vector3(0, 0.9, 0))
 	var n := roll_skips()
+	var best := int(WorldState.get_fact("play.best_skips", 0))
+	if n > best:
+		WorldState.set_fact("play.best_skips", n)
 	_skip(from, n, func() -> void:
 		_busy = false
-		var best := int(WorldState.get_fact("play.best_skips", 0))
 		var line := tr(str(COUNT_WORDS[n])) + "! " + "Plip! ".repeat(n).strip_edges()
-		if n > best:
-			WorldState.set_fact("play.best_skips", n)
-			if best > 0:
-				line += " " + tr("That's your best ever!")
+		if n > best and best > 0:
+			line += " " + tr("That's your best ever!")
 		_say(line, 3.5)
 		_pip_joins())
 	return n
