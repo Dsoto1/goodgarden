@@ -31,14 +31,14 @@ var _sky: NightSky
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	GameState.push_mode(GameState.Mode.REFLECTION)
 	_sky = NightSky.new()
-	_sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_sky)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	_card = PanelContainer.new()
 	var box := UiStyle.card(Color(0.1, 0.12, 0.24, 0.78), 22)

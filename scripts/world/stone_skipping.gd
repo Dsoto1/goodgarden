@@ -70,12 +70,21 @@ func _pip_joins() -> void:
 	var pip := friends.friends[0]
 	pip.visit(to_global(SPOT + Vector3(0.9, 0, 0.2)), 25.0, 0.2)
 	_say(tr("Pip: Ooh, skipping stones! Wait for me!"), 3.0)
-	get_tree().create_timer(9.0).timeout.connect(func() -> void:
-		if not is_instance_valid(pip):
-			return
-		var his := roll_skips()
-		_skip(to_global(SPOT + Vector3(0.9, 0.8, 0.2)), his, func() -> void:
-			_say(tr("Pip: %s! Can you do more? Let's both try again!") % tr(str(COUNT_WORDS[his])), 4.0)))
+	_pip_throw_when_here(pip, 40)
+
+
+## Pip throws once he has reached the bank (or gives up waiting after a while).
+func _pip_throw_when_here(pip: Wanderer, tries: int) -> void:
+	if not is_instance_valid(pip) or friends.playing:
+		return
+	var at := to_global(SPOT + Vector3(0.9, 0, 0.2))
+	if tries > 0 and Vector2(pip.global_position.x - at.x, pip.global_position.z - at.z).length() > 1.0:
+		get_tree().create_timer(0.5).timeout.connect(_pip_throw_when_here.bind(pip, tries - 1))
+		return
+	pip.pause_for(4.0)
+	var his := roll_skips()
+	_skip(pip.global_position + Vector3(0, 0.8, 0), his, func() -> void:
+		_say(tr("Pip: %s! Can you do more? Let's both try again!") % tr(str(COUNT_WORDS[his])), 4.0))
 
 
 ## A stone from `from` that skips `n` times across the river, then sinks.
