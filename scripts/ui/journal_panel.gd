@@ -182,7 +182,7 @@ func _found_sections() -> Array:
 		seeds.append([name, "seedling", SeedGarden.found(kind)])
 	var fish := []
 	for kind: String in Fishing.FISH:
-		fish.append([tr({"minnow": "Minnow", "roach": "Roach", "perch": "Perch", "trout": "Trout", "carp": "Golden carp", "boot": "An old boot!"}[kind]), "fish", Fishing.caught(kind)])
+		fish.append([tr(str(Fishing.NAMES[kind])), "fish", Fishing.caught(kind)])
 	return [
 		[tr("Places I've been"), places],
 		[tr("Animals I've petted"), animals],

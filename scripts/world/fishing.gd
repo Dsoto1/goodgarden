@@ -94,12 +94,31 @@ func pull() -> String:
 		_say(tr("You pulled up %s. Back it goes into the river, with a splash!") % tr(what), 4.5)
 	else:
 		_say(tr("You caught %s! Look how it shines. Now off you go, little fish, home to the river.") % tr(what), 5.0)
+	show_card(kind, not caught(kind))
 	if not caught(kind):
 		var line := tr("I fished up an old boot from the river!") if kind == "boot" else tr("I caught %s at the fishing spot, and let it swim home.") % tr(what)
 		Journal.add("found", line, "fish_" + kind)
 	WorldState.set_fact("fish." + kind, Days.current_day)
 	_wait = _rng.randf_range(WAIT.x, WAIT.y) + 3.0
 	return kind
+
+
+## A picture card of the catch at the top of the screen for a few seconds,
+## so it's easy to see what came up (and "New!" the first time).
+func show_card(kind: String, first: bool) -> Control:
+	var card := CatchCard.make(kind, first)
+	get_tree().call_group("main", "add_overlay", card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 20)
+	card.pivot_offset = card.size / 2.0
+	card.scale = Vector2.ONE * 0.6
+	card.modulate.a = 0.0
+	var tw := card.create_tween()
+	tw.tween_property(card, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(card, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(3.6)
+	tw.tween_property(card, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(card.queue_free)
+	return card
 
 
 func _missed() -> void:
@@ -183,3 +202,98 @@ static func _tinted(m: MeshInstance3D, color: Color) -> void:
 
 func _say(text: String, seconds := 4.0) -> void:
 	get_tree().call_group("main", "show_caption", text, seconds)
+
+
+## The catch card: a drawn picture of the fish and its name.
+class CatchCard:
+	extends PanelContainer
+
+	static func make(kind: String, first: bool) -> CatchCard:
+		var card := CatchCard.new()
+		card.name = "CatchCard"
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_theme_stylebox_override("panel", UiStyle.card(Color("fbf3dc"), 18))
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		card.add_child(col)
+		if first:
+			var new := UiStyle.label(TranslationServer.translate("New!"), "SmallLabel")
+			new.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			new.autowrap_mode = TextServer.AUTOWRAP_OFF
+			new.add_theme_color_override("font_color", Color("c0582f"))
+			col.add_child(new)
+		var picture := FishPicture.new()
+		picture.kind = kind
+		picture.custom_minimum_size = Vector2(220, 120)
+		col.add_child(picture)
+		var label := UiStyle.label(TranslationServer.translate(str(NAMES[kind])), "HeadingLabel")
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		col.add_child(label)
+		return card
+
+
+## Short names for the card and the found page.
+const NAMES := {"minnow": "Minnow", "roach": "Roach", "perch": "Perch", "trout": "Trout", "carp": "Golden carp", "boot": "An old boot!"}
+
+
+## Draws one catch, facing left, in its own colours and markings.
+class FishPicture:
+	extends Control
+	var kind := "minnow"
+
+	func _draw() -> void:
+		var c := size / 2.0
+		var s := minf(size.x / 2.2, size.y / 1.2)
+		var ink := Color("3b3430")
+		if kind == "boot":
+			var boot := PackedVector2Array([c + Vector2(-0.1, -0.5) * s, c + Vector2(0.3, -0.5) * s, c + Vector2(0.3, 0.3) * s,
+				c + Vector2(0.15, 0.42) * s, c + Vector2(-0.7, 0.42) * s, c + Vector2(-0.72, 0.22) * s, c + Vector2(-0.3, 0.12) * s, c + Vector2(-0.1, 0.0) * s])
+			draw_colored_polygon(boot, Color("6b4a30"))
+			draw_rect(Rect2(c + Vector2(-0.72, 0.36) * s, Vector2(1.02, 0.08) * s), Color("3e2a1b"))
+			for k in 3:
+				draw_line(c + Vector2(-0.05, -0.3 + k * 0.12) * s, c + Vector2(0.22, -0.3 + k * 0.12) * s, Color("d9c7a8"), 2.0)
+			# A trickle of river water dripping off.
+			draw_circle(c + Vector2(0.38, 0.1) * s, 0.04 * s, Color("6f9fc0"))
+			draw_circle(c + Vector2(0.42, 0.3) * s, 0.03 * s, Color("6f9fc0"))
+			return
+		var color := Color(str(FISH[kind][1]))
+		var length := {"minnow": 0.6, "roach": 0.8, "perch": 0.85, "trout": 0.95, "carp": 1.0}[kind] as float
+		var rx := 0.62 * length
+		var ry := 0.3 * length
+		var body := PackedVector2Array()
+		for i in 24:
+			var a := TAU * i / 24.0
+			body.append(c + Vector2(cos(a) * rx, sin(a) * ry) * s)
+		# The tail, then the body over it, then a paler belly.
+		var tail_at := c + Vector2(rx - 0.05, 0) * s
+		draw_colored_polygon(PackedVector2Array([tail_at, tail_at + Vector2(0.36, -0.26) * s * length, tail_at + Vector2(0.28, 0) * s * length, tail_at + Vector2(0.36, 0.26) * s * length]), color.darkened(0.25))
+		draw_colored_polygon(body, color)
+		var belly := PackedVector2Array()
+		for i in 13:
+			var a := PI * i / 12.0
+			belly.append(c + Vector2(cos(a) * rx * 0.85, 0.06 * length + sin(a) * ry * 0.7) * s)
+		draw_colored_polygon(belly, color.lightened(0.35))
+		# A fin on the back.
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-0.12, -ry + 0.02) * s, c + Vector2(0.05, -ry - 0.16 * length) * s, c + Vector2(0.2, -ry + 0.04) * s]), color.darkened(0.2))
+		match kind:
+			"perch":
+				for k in 4:
+					var x := -0.25 + k * 0.17
+					draw_line(c + Vector2(x, -ry * 0.85) * s, c + Vector2(x - 0.04, ry * 0.5) * s, color.darkened(0.45), maxf(3.0, s * 0.06))
+			"trout":
+				var rng := RandomNumberGenerator.new()
+				rng.seed = 5
+				for k in 14:
+					draw_circle(c + Vector2(rng.randf_range(-rx * 0.7, rx * 0.8), rng.randf_range(-ry * 0.6, ry * 0.2)) * s, 0.025 * s, Color("5a3a24"))
+			"carp":
+				for row in 2:
+					for k in 5:
+						draw_arc(c + Vector2(-0.25 + k * 0.15, -0.08 + row * 0.13) * s, 0.07 * s, 0.3, PI - 0.3, 6, color.darkened(0.2), 2.0)
+			"roach":
+				draw_line(c + Vector2(-rx * 0.8, -0.02) * s, c + Vector2(rx * 0.9, -0.02) * s, Color(1, 1, 1, 0.6), 3.0)
+		# The eye and a smile.
+		var eye := c + Vector2(-rx * 0.62, -ry * 0.25) * s
+		draw_circle(eye, 0.07 * s * length, Color.WHITE)
+		draw_circle(eye + Vector2(-0.015, 0) * s, 0.04 * s * length, ink)
+		draw_arc(c + Vector2(-rx * 0.86, ry * 0.12) * s, 0.06 * s * length, 0.2, 1.6, 6, ink, 2.0)
