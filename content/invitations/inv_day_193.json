@@ -14,10 +14,15 @@
 			"where": "in Mrs. Hannah's farmhouse (walk the farm road, or take the map)"
 		},
 		{
-			"text": "Collect the eggs",
-			"activity": "home_eggs",
-			"icon": "egg",
-			"where": "at the coop by your house"
+			"text": "Skip stones with Pip",
+			"icon": "stone",
+			"where": "on the river bank below the village square",
+			"done_when": [
+				{
+					"fact": "play.skipped_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Feed the lambs",

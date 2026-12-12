@@ -20,15 +20,15 @@
 			"where": "at the sheepfold"
 		},
 		{
-			"text": "Feed the hens",
+			"text": "Give someone flowers",
+			"icon": "flower",
+			"where": "in the meadow, then anyone you meet",
 			"done_when": [
 				{
-					"fact": "home.hens_fed_day",
+					"fact": "play.gift_day",
 					"is_today": true
 				}
-			],
-			"icon": "hen",
-			"where": "by the coop at home"
+			]
 		}
 	]
 }

@@ -25,15 +25,15 @@
 			"where": "in the village"
 		},
 		{
-			"text": "Feed the hens",
+			"text": "Skip stones with Pip",
+			"icon": "stone",
+			"where": "on the river bank below the village square",
 			"done_when": [
 				{
-					"fact": "home.hens_fed_day",
+					"fact": "play.skipped_day",
 					"is_today": true
 				}
-			],
-			"icon": "hen",
-			"where": "by the coop at home"
+			]
 		}
 	]
 }

@@ -14,10 +14,15 @@
 			"where": "in Miss Miriam's garden"
 		},
 		{
-			"text": "Pour water for supper",
-			"activity": "home_pour_water",
-			"icon": "water",
-			"where": "at the jug in your kitchen"
+			"text": "Skip stones with Pip",
+			"icon": "stone",
+			"where": "on the river bank below the village square",
+			"done_when": [
+				{
+					"fact": "play.skipped_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Pet the cat",

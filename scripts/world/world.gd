@@ -77,7 +77,9 @@ func _ready() -> void:
 	weather.build(player)
 	_mark_snow_holes()
 	_apply_snow()
-	Days.day_started.connect(func(_d: int) -> void: _apply_snow())
+	Days.day_started.connect(func(_d: int) -> void:
+		evening = 0.0
+		_apply_snow())
 	SaveService.player_provider = player.save_state
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
 	AudioService.set_ambience("outdoor", 1.0)
@@ -168,7 +170,7 @@ func _build_environment() -> void:
 	sun = DirectionalLight3D.new()
 	# Golden afternoon: a lower, warm sun with longer shadows.
 	sun.rotation_degrees = Vector3(-34, -42, 0)
-	sun.light_color = Color("ffdcae")
+	sun.light_color = SUN_DAY
 	sun.light_energy = MOODS["outdoor"]["sun"]
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = Quality.value("shadow_distance")
@@ -398,9 +400,34 @@ func _apply_snow() -> void:
 	if weather:
 		weather.apply(mood == "outdoor", sky_mat)
 		if mood == "outdoor":
-			sun.light_energy = MOODS["outdoor"]["sun"] * Weather.sun_factor()
+			sun.light_energy = MOODS["outdoor"]["sun"] * Weather.sun_factor() * (1.0 - 0.15 * evening)
+	sun.light_color = SUN_DAY.lerp(SUN_EVENING, evening)
+	# A lower sun, for long evening shadows.
+	sun.rotation_degrees.x = lerpf(-34.0, -20.0, evening)
 
 
+## Once the day's work is done, the light turns slowly golden: the sun warms
+## and the sky's edge goes peach and pink, a gentle sign the day is ending.
+## A new morning brings the daylight back.
+func begin_evening() -> void:
+	if evening > 0.0:
+		return
+	var seconds := 0.01 if Settings.get_value("reduced_motion") else EVENING_SECONDS
+	create_tween().tween_method(set_evening, 0.0, 1.0, seconds)
+
+
+func set_evening(value: float) -> void:
+	evening = value
+	if weather:
+		weather.evening = value
+	_apply_snow()
+
+
+## How far the golden evening light has come (0 is day, 1 is evening).
+var evening := 0.0
+const SUN_DAY := Color("ffdcae")
+const SUN_EVENING := Color("ff8f4a")
+const EVENING_SECONDS := 25.0
 var _snowfall: CPUParticles3D
 var weather: Weather
 

@@ -14,10 +14,15 @@
 			"where": "at the workshop in the village"
 		},
 		{
-			"text": "Feed the lambs",
-			"activity": "sheepfold_hay",
-			"icon": "sheep",
-			"where": "at the sheepfold"
+			"text": "Give someone flowers",
+			"icon": "flower",
+			"where": "in the meadow, then anyone you meet",
+			"done_when": [
+				{
+					"fact": "play.gift_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Feed the hens",

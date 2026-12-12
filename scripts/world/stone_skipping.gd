@@ -50,6 +50,7 @@ func throw_stone() -> int:
 	var from := player.global_position + Vector3(0, 0.9, 0) if player else to_global(SPOT + Vector3(0, 0.9, 0))
 	var n := roll_skips()
 	var best := int(WorldState.get_fact("play.best_skips", 0))
+	WorldState.set_fact("play.skipped_day", Days.current_day) # ticks a letter's "skip stones" job
 	if n > best:
 		WorldState.set_fact("play.best_skips", n)
 	_skip(from, n, func() -> void:

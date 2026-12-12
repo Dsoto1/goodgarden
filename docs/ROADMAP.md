@@ -319,6 +319,14 @@ toward the day's work.
   sky and a short prayer that thanks God for things from the child's own
   day, with the lullaby; "Amen" goes to sleep. A grown-up can turn it off
   in the grown-ups' panel.
+- **Play jobs in the letters:** about a third of the repeated chores in
+  letters from day 8 (82 of 248) are now play: go fishing, skip stones
+  with Pip, give flowers to someone, play hide-and-seek. They tick by the
+  facts `play.fished_day`, `play.skipped_day`, `play.gift_day` and
+  `play.hide_seek_day`.
+- **Evening light:** when the day's work is done the light turns slowly
+  golden over 25 seconds (warmer, lower sun, peach sky edge;
+  `World.begin_evening`); a new morning brings the daylight back.
 
 ## Alongside, when it fits
 

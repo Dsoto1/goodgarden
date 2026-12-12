@@ -170,7 +170,8 @@ want them. Confirm with the owner before starting anything large.
    journal's "Things I've Found" page, fishing at the riverbank spot,
    hide-and-seek and stone skipping with the village children, chore
    surprises and keepsakes at home, collection stars, background music
-   and the bedtime prayer.
+   and the bedtime prayer; play jobs in a third of the letters' chore
+   slots, and golden evening light once the day's work is done.
 4. **More rooms** can follow the `RoomRegion` pattern. Built so far: the
    library, the scriptorium, Captain Mara's cabin, the village bakery and
    workshop, Mrs. Hannah's farmhouse and Mr. Silas's hut.

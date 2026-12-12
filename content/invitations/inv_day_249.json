@@ -14,10 +14,15 @@
 			"where": "in the village square"
 		},
 		{
-			"text": "Pour water for supper",
-			"activity": "home_pour_water",
-			"icon": "water",
-			"where": "from the jug in your kitchen"
+			"text": "Skip stones with Pip",
+			"icon": "stone",
+			"where": "on the river bank below the village square",
+			"done_when": [
+				{
+					"fact": "play.skipped_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Set the table",

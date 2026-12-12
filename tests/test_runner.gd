@@ -1816,6 +1816,18 @@ func test_vertical_slice_end_to_end() -> void:
 	if not skipping_spots.is_empty():
 		var skips: int = (skipping_spots[0] as StoneSkipping).throw_stone()
 		check(skips >= 1 and skips <= 7 and int(WorldState.get_fact("play.best_skips", 0)) >= skips, "a skipped stone bounces one to seven times, and the best is kept")
+		check(TodaysWork.is_done({"done_when": [{"fact": "play.skipped_day", "is_today": true}]}), "skipping stones ticks a letter's play job")
+	check(TodaysWork.is_done({"done_when": [{"fact": "play.fished_day", "is_today": true}]}), "catching a fish ticks a letter's \"go fishing\" job")
+	var play_jobs := 0
+	for inv_day in range(1, 260):
+		for job: Dictionary in Content.get_invitation("inv_day_%03d" % inv_day).get("tasks", []):
+			if str(job.get("done_when", "")).contains("play."):
+				play_jobs += 1
+	check(play_jobs > 40, "some letters ask the child to play, not only to do chores")
+	# Evening: once the day's work is done the light turns golden; morning brings daylight back.
+	world.set_evening(1.0)
+	check(world.sun.light_color.is_equal_approx(World.SUN_EVENING) and world.weather.evening == 1.0, "the evening light turns golden")
+	world.set_evening(0.0)
 	# Music: every tune's melody fills its bass bars exactly.
 	for tune: String in MusicBox.TUNES:
 		var tune_beats := MusicBox.beats(tune)

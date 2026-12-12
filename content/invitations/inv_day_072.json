@@ -14,10 +14,15 @@
 			"where": "by the orchard west of home"
 		},
 		{
-			"text": "Collect the eggs",
-			"activity": "home_eggs",
-			"icon": "egg",
-			"where": "at the coop by your house"
+			"text": "Give someone flowers",
+			"icon": "flower",
+			"where": "in the meadow, then anyone you meet",
+			"done_when": [
+				{
+					"fact": "play.gift_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Feed the lambs",

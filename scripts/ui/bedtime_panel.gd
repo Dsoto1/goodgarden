@@ -13,6 +13,7 @@ signal finished
 ## What to give thanks for, by what happened today (first ones first).
 const THANKS := [
 	["play.hide_seek_day", "playing hide-and-seek with Pip, Rosie and Tom"],
+	["play.skipped_day", "skipping stones with Pip"],
 	["fish", "the fish in the river"],
 	["gift", "friends to give flowers to"],
 	["garden", "the seeds growing in my garden"],

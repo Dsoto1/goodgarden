@@ -34,6 +34,7 @@ static func give(target: Interactable) -> void:
 	var tree := target.get_tree()
 	var who := target.gift_name
 	WorldState.set_fact(FACT, 0)
+	WorldState.set_fact("play.gift_day", Days.current_day) # ticks a letter's "give flowers" job
 	_show_bunch(tree)
 	var owner := target.get_parent()
 	if owner is Wanderer:

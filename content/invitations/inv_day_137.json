@@ -20,10 +20,15 @@
 			"where": "from the jug in your kitchen"
 		},
 		{
-			"text": "Set the table",
-			"activity": "home_set_table",
-			"icon": "table",
-			"where": "at home"
+			"text": "Skip stones with Pip",
+			"icon": "stone",
+			"where": "on the river bank below the village square",
+			"done_when": [
+				{
+					"fact": "play.skipped_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

@@ -14,15 +14,15 @@
 			"where": "in the village square"
 		},
 		{
-			"text": "Feed the hens",
+			"text": "Go fishing by the river",
+			"icon": "fish",
+			"where": "at the fishing spot on the riverbank",
 			"done_when": [
 				{
-					"fact": "home.hens_fed_day",
+					"fact": "play.fished_day",
 					"is_today": true
 				}
-			],
-			"icon": "hen",
-			"where": "by the coop at home"
+			]
 		},
 		{
 			"text": "Fill the bird feeders",

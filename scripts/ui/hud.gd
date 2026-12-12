@@ -276,7 +276,8 @@ func _say_day_done() -> void:
 	while _caption.visible and guard < 12.0:
 		await get_tree().create_timer(0.25).timeout
 		guard += 0.25
-	show_caption(tr("Today's work is done! You can explore, visit the Chapel, or go home and rest in your bed to start a new day."), 8.0)
+	show_caption(tr("Today's work is done! The sun is getting low. You can still play and explore, or go home and rest in your bed to start a new day."), 8.0)
+	get_tree().call_group("mood_listeners", "begin_evening")
 
 
 ## The note's button is as big as its card, so a long list of jobs in large

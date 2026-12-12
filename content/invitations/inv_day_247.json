@@ -14,10 +14,15 @@
 			"where": "in the village square"
 		},
 		{
-			"text": "Set the table",
-			"activity": "home_set_table",
-			"icon": "table",
-			"where": "at home"
+			"text": "Go fishing by the river",
+			"icon": "fish",
+			"where": "at the fishing spot on the riverbank",
+			"done_when": [
+				{
+					"fact": "play.fished_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Feed the lambs",

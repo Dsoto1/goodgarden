@@ -20,15 +20,15 @@
 			"where": "from the jug in your kitchen"
 		},
 		{
-			"text": "Feed the hens",
+			"text": "Hide-and-seek with Rosie",
+			"icon": "heart",
+			"where": "in the village square",
 			"done_when": [
 				{
-					"fact": "home.hens_fed_day",
+					"fact": "play.hide_seek_day",
 					"is_today": true
 				}
-			],
-			"icon": "hen",
-			"where": "by the coop at home"
+			]
 		}
 	]
 }

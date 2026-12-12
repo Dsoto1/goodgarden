@@ -14,10 +14,15 @@
 			"where": "at the market in the village"
 		},
 		{
-			"text": "Set the table",
-			"activity": "home_set_table",
-			"icon": "table",
-			"where": "at home"
+			"text": "Hide-and-seek with Rosie",
+			"icon": "heart",
+			"where": "in the village square",
+			"done_when": [
+				{
+					"fact": "play.hide_seek_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Pet the pig",

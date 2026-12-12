@@ -127,6 +127,7 @@ func pull() -> String:
 		var line := tr("I fished up an old boot from the river!") if kind == "boot" else tr("I caught %s at the fishing spot, and let it swim home.") % tr(what)
 		Journal.add("found", line, "fish_" + kind)
 	WorldState.set_fact("fish." + kind, Days.current_day)
+	WorldState.set_fact("play.fished_day", Days.current_day) # ticks a letter's "go fishing" job
 	_wait = _rng.randf_range(WAIT.x, WAIT.y) + 3.0
 	return kind
 

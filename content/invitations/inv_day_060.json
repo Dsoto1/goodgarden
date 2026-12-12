@@ -14,10 +14,15 @@
 			"where": "in Miss Miriam's garden"
 		},
 		{
-			"text": "Collect the eggs",
-			"activity": "home_eggs",
-			"icon": "egg",
-			"where": "at the coop by your house"
+			"text": "Give someone flowers",
+			"icon": "flower",
+			"where": "in the meadow, then anyone you meet",
+			"done_when": [
+				{
+					"fact": "play.gift_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Pet the lost lamb",

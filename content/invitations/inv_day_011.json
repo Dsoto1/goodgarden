@@ -20,10 +20,15 @@
 			"where": "at the sheepfold"
 		},
 		{
-			"text": "Pour water for supper",
-			"activity": "home_pour_water",
-			"icon": "water",
-			"where": "from the jug in your kitchen"
+			"text": "Go fishing by the river",
+			"icon": "fish",
+			"where": "at the fishing spot on the riverbank",
+			"done_when": [
+				{
+					"fact": "play.fished_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

@@ -24,6 +24,10 @@ func build(player: Node3D) -> void:
 	_build_rainbow()
 
 
+## How golden the evening light is (set by World.set_evening).
+var evening := 0.0
+
+
 ## Rain on, the sky greyed, puddles and rainbow shown as the day says.
 ## `outdoors`: whether the child is out of doors (no rain falls indoors).
 func apply(outdoors: bool, sky: ShaderMaterial) -> void:
@@ -32,11 +36,15 @@ func apply(outdoors: bool, sky: ShaderMaterial) -> void:
 	for p in _puddles:
 		p.visible = rain or Days.after_rain()
 	_rainbow.visible = Days.after_rain()
-	sky.set_shader_parameter("sky_day", Color("8fa6bd") if rain else Color("4d8ed8"))
-	sky.set_shader_parameter("sky_sunset", Color("8fa6bd") if rain else Color("4d8ed8"))
-	sky.set_shader_parameter("horizon_day", Color("dfe2e2") if rain else Color("f3dfbf"))
-	sky.set_shader_parameter("horizon_sunset", Color("dfe2e2") if rain else Color("f3dfbf"))
-	sky.set_shader_parameter("cloud_color", Color("c3c9cf") if rain else Color(1.0, 0.98, 0.94))
+	# Evening (once the day's work is done) warms the sky's edge and clouds.
+	var e := evening * (0.5 if rain else 1.0)
+	var sky_col := (Color("8fa6bd") if rain else Color("4d8ed8")).lerp(Color("6a7fc4"), e * 0.7)
+	var horizon := (Color("dfe2e2") if rain else Color("f3dfbf")).lerp(Color("f7b48c"), e)
+	sky.set_shader_parameter("sky_day", sky_col)
+	sky.set_shader_parameter("sky_sunset", sky_col)
+	sky.set_shader_parameter("horizon_day", horizon)
+	sky.set_shader_parameter("horizon_sunset", horizon)
+	sky.set_shader_parameter("cloud_color", (Color("c3c9cf") if rain else Color(1.0, 0.98, 0.94)).lerp(Color("ffd2b8"), e))
 	sky.set_shader_parameter("cloud_density", 1.7 if rain else 0.55)
 	sky.set_shader_parameter("sun_strength", 0.6 if rain else 3.0)
 

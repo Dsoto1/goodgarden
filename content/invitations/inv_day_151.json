@@ -20,10 +20,15 @@
 			"where": "from the jug in your kitchen"
 		},
 		{
-			"text": "Set the table",
-			"activity": "home_set_table",
-			"icon": "table",
-			"where": "at home"
+			"text": "Give someone flowers",
+			"icon": "flower",
+			"where": "in the meadow, then anyone you meet",
+			"done_when": [
+				{
+					"fact": "play.gift_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

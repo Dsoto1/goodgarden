@@ -20,10 +20,15 @@
 			"where": "from the jug in your kitchen"
 		},
 		{
-			"text": "Fill the bird feeders",
-			"activity": "grove_bird_feeders",
-			"icon": "bird",
-			"where": "in the grove behind the chapel"
+			"text": "Go fishing by the river",
+			"icon": "fish",
+			"where": "at the fishing spot on the riverbank",
+			"done_when": [
+				{
+					"fact": "play.fished_day",
+					"is_today": true
+				}
+			]
 		}
 	]
 }

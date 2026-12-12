@@ -14,10 +14,15 @@
 			"where": "in Mr. Amos's workshop in the village"
 		},
 		{
-			"text": "Collect the eggs",
-			"activity": "home_eggs",
-			"icon": "egg",
-			"where": "at the coop by your house"
+			"text": "Go fishing by the river",
+			"icon": "fish",
+			"where": "at the fishing spot on the riverbank",
+			"done_when": [
+				{
+					"fact": "play.fished_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Pour water for supper",

@@ -14,10 +14,15 @@
 			"where": "at the lake (walk the lake road, or take the map)"
 		},
 		{
-			"text": "Pour water for supper",
-			"activity": "home_pour_water",
-			"icon": "water",
-			"where": "from the jug in your kitchen"
+			"text": "Hide-and-seek with Rosie",
+			"icon": "heart",
+			"where": "in the village square",
+			"done_when": [
+				{
+					"fact": "play.hide_seek_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Set the table",
