@@ -51,6 +51,7 @@ func build(home: Node3D, home_cat: Wanderer) -> void:
 	_egg.name = "HiddenEgg"
 	add_child(_egg)
 	_egg_use = Interactable.create(_egg, Vector3.ZERO, "Pick up the egg", _found_egg, 0.4, 0.6)
+	HappeningHints.register(_egg_use, "egg")
 	_egg_use.reach = 1.5
 	_bowl = Node3D.new()
 	_bowl.name = "CatBowl"
@@ -157,6 +158,7 @@ func sync() -> void:
 			_say(guest_name(today) + ": " + tr(str(GUEST_LINES[id])), 5.0), 0.6, 1.9 * float(look.get("height", 1.0)))
 		_guest_talk.reach = 2.0
 		_guest_talk.gift_name = guest_name(today)
+		HappeningHints.register(_guest_talk, "talk")
 	elif not guest_today:
 		for c in _guest.get_children():
 			c.queue_free()

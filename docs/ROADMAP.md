@@ -349,6 +349,16 @@ toward the day's work.
   ticked off pops its badge with a puff of confetti and a chime, and the
   day's work done brings a confetti shower (`Celebrate`; chime only with
   "Less motion").
+- **Friendlier screens, batch 2:** a little bluebird (`GuideBird`) shows
+  the way to the next job when the letter has just been read or the child
+  has stood still a while, saying "Follow me!" and flying ahead with a
+  sparkle trail; it perches over the spot and leaves once the child is
+  there (grown-ups can turn it off). Something special going on today (the
+  Saturday picnic, kites or snowman, Sunday lunch, a guest or a hidden egg
+  at home) shows a little floating picture, or one waiting at the screen's
+  edge with an arrow when it is out of sight (`HappeningHints`); it goes
+  once the child has been there. The journal's days are postcards, each
+  with a picture and a stamp.
 
 ## Alongside, when it fits
 

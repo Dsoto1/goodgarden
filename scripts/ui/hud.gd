@@ -32,6 +32,7 @@ var _announce_done := false
 var _spoken_target: Interactable
 var _spoken_places := {}
 var _bubbles: SpeechBubbles
+var _hints: HappeningHints
 var _prompt_icon: Icon.Glyph
 var _prompt_label: Label
 var _prompt_card: PanelContainer
@@ -147,6 +148,8 @@ func _ready() -> void:
 	prompt_col.add_child(_prompt_label)
 	_prompt_card = prompt_card
 
+	_hints = HappeningHints.new()
+	add_child(_hints)
 	_bubbles = SpeechBubbles.new()
 	add_child(_bubbles)
 

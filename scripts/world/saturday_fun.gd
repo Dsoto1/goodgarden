@@ -126,6 +126,7 @@ func _build_picnic() -> void:
 		var m := _friend(i, at, atan2(at.x - PICNIC.x, at.z - PICNIC.z))
 		m.sit(0.12)
 	var join := Interactable.create(self, PICNIC + Vector3(0.3, 0, 1.3), "Join the picnic", _join_picnic, 0.8, 1.2)
+	HappeningHints.register(join, "apple")
 	join.reach = 2.4
 
 
@@ -151,6 +152,7 @@ func _build_kites() -> void:
 		_kites.append(kite)
 		_kite_anchors.append(at + Vector3(0.15, 1.0, 0))
 	var fly := Interactable.create(self, KITES + Vector3(0.6, 0, 2.2), "Fly a kite", _fly_kite, 0.8, 1.2)
+	HappeningHints.register(fly, "kite")
 	fly.reach = 2.4
 
 
@@ -244,6 +246,7 @@ func _build_snowman() -> void:
 	_snowman.position = SNOWMAN
 	add_child(_snowman)
 	_snow_use = Interactable.create(self, SNOWMAN + Vector3(0, 0, 1.3), str(SNOW_STEPS[0][0]), _snow_next, 0.8, 1.2)
+	HappeningHints.register(_snow_use, "child")
 	_snow_use.reach = 2.4
 
 

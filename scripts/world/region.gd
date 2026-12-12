@@ -60,6 +60,7 @@ func _build_job_spots() -> void:
 		var focus := position + at + Vector3(0, 0.8, 0)
 		var it := Interactable.create(self, at + Vector3(0, 0, 0.7), str(spot["prompt"]), func() -> void:
 			get_tree().call_group("main", "start_activity_here", activity, focus), 0.7, 1.3)
+		it.set_meta(&"activity", activity) # so the guide bird can find it
 		it.conditions = [{"day_at_least": from_day}, {"not": {"day_at_least": until_day + 1}}, {"can_start": activity}] + spot.get("conditions", [])
 
 

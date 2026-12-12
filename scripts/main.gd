@@ -51,6 +51,10 @@ func _ready() -> void:
 	var stars := CollectionStars.new()
 	stars.name = "CollectionStars"
 	add_child(stars)
+	# A little bird that shows the way to the next job.
+	var bird := GuideBird.new()
+	bird.name = "GuideBird"
+	add_child(bird)
 	show_title()
 
 

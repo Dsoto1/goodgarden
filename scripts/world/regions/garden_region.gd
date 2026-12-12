@@ -56,6 +56,7 @@ func build() -> void:
 	MeshKit.box(_bed_1_ready, Vector3(0.3, 0.12, 0.2), Vector3(BED_X - 3.8, 0.06, z1 + 0.9), "cloth_cream")
 	MeshKit.box(_bed_1_ready, Vector3(0.9, 0.04, 0.06), Vector3(BED_X - 2.9, 0.33, z1 + 0.7), "wood_light")
 	var bed_use := Interactable.create(self, Vector3(BED_X, 0, z1 + 1.2), "Look at the bean row", _on_bed_used, 0.9, 1.1)
+	bed_use.set_meta(&"activity", "garden_bean_row")
 	bed_use.reach = 2.2
 	bed_use.focus_point = position + Vector3(BED_X, 0.3, z1)
 	var focus := Marker3D.new()

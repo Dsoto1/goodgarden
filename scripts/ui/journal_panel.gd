@@ -124,6 +124,7 @@ func _render() -> void:
 	var entries := Journal.entries_for_day(_day)
 	if entries.is_empty():
 		_page.add_child(UiStyle.label(tr("This page is waiting for today's work.")))
+	var cards: GridContainer = null
 	for e in entries:
 		match e["kind"]:
 			"invitation":
@@ -131,15 +132,81 @@ func _render() -> void:
 				var l := UiStyle.label(e["text"])
 				l.add_theme_color_override("font_color", Color("5a4636"))
 				_page.add_child(l)
-			"work":
-				_page.add_child(UiStyle.label("• " + e["text"]))
-			"found":
-				# Wayside wonders noticed along the roads.
-				var found := UiStyle.label("✿ " + e["text"])
-				found.add_theme_color_override("font_color", Color("4f6b3a"))
-				_page.add_child(found)
+			"work", "found":
+				# The day's work and finds, each a postcard with a picture.
+				if cards == null:
+					cards = GridContainer.new()
+					cards.columns = 1 if UiStyle.text_scale() > 1.25 else 2
+					cards.add_theme_constant_override("h_separation", 18)
+					cards.add_theme_constant_override("v_separation", 16)
+					_page.add_child(cards)
+				cards.add_child(postcard(e))
 			"real_world":
 				_add_real_world(e)
+
+
+## The picture on a journal postcard, chosen from its words.
+static func postcard_icon(e: Dictionary) -> String:
+	var kind := PromptIcons.for_prompt(str(e.get("text", "")))
+	if kind == "hand":
+		return "wonder" if e.get("kind") == "found" else "heart"
+	return kind
+
+
+## One journal line as a postcard: a picture on the left, the words, and a
+## little stamp. Finds are green-edged.
+func postcard(e: Dictionary) -> Control:
+	var found: bool = e.get("kind") == "found"
+	var card := PanelContainer.new()
+	card.custom_minimum_size.x = 300 * minf(UiStyle.text_scale(), 1.25)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var box := UiStyle.card(Color("fffdf6"), 10)
+	box.border_color = Color("9fbf86") if found else Color("dcc9a2")
+	box.set_border_width_all(3)
+	box.shadow_color = Color(0, 0, 0, 0.12)
+	box.shadow_size = 4
+	box.shadow_offset = Vector2(0, 3)
+	box.set_content_margin_all(10)
+	card.add_theme_stylebox_override("panel", box)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	card.add_child(row)
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", UiStyle.card(Color("e7f0dc") if found else Color("f5e8cc"), 8))
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(frame)
+	frame.add_child(Icon.Glyph.new(postcard_icon(e), 56))
+	var words := UiStyle.label(str(e["text"]), "SmallLabel")
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	words.custom_minimum_size.x = 150
+	row.add_child(words)
+	var stamp := Stamp.new(Color("6f9a52") if found else Color("c8643c"))
+	stamp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(stamp)
+	return card
+
+
+## A small postage stamp with a scalloped edge and a heart.
+class Stamp:
+	extends Control
+	var ink: Color
+
+	func _init(colour: Color) -> void:
+		ink = colour
+		custom_minimum_size = Vector2(30, 36)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Color("fffaf0"))
+		for k in 6:
+			var y := 3.0 + k * (size.y - 6.0) / 5.0
+			draw_circle(Vector2(0, y), 2.0, Color("fffdf6"))
+			draw_circle(Vector2(size.x, y), 2.0, Color("fffdf6"))
+		draw_rect(r.grow(-4), ink, false, 2.0)
+		Icon.draw(self, "heart", r.grow(-8))
 
 
 func _add_real_world(e: Dictionary) -> void:

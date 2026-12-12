@@ -173,7 +173,7 @@ want them. Confirm with the owner before starting anything large.
    and the bedtime prayer; play jobs in a third of the letters' chore
    slots, golden evening light once the day's work is done, and Saturday
    fun by the pond (picnic, kites, snowman), Sunday lunch at the long
-   table after chapel, and an at-a-glance progress page for grown-ups. UX batch 1 is in: picture prompts, speech bubbles over heads, confetti and chimes when jobs are ticked off (batch 2 next: a guide bird and sparkle trail, "something's happening" hints, a postcard journal). `docs/PLAYTEST.md` has a
+   table after chapel, and an at-a-glance progress page for grown-ups. UX batches 1 and 2 are in: picture prompts, speech bubbles over heads, confetti and chimes when jobs are ticked off; a guide bird to the next job, hints for what's happening today, and a postcard journal (batch 3, for grown-ups, is next). `docs/PLAYTEST.md` has a
    one-page checklist for the first child playtest; `docs/TABLETS.md` has
    the latest performance check.
 4. **More rooms** can follow the `RoomRegion` pattern. Built so far: the

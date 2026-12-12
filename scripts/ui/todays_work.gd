@@ -31,7 +31,7 @@ static func jobs(data: Dictionary) -> Array[Dictionary]:
 	if list.is_empty() and (data.has("suggests") or data.has("done_when")):
 		list = [{"text": data.get("summary", ""), "activity": data.get("suggests", ""), "done_when": data.get("done_when", [])}]
 	for job: Dictionary in list:
-		out.append({"text": str(job.get("text", "")), "where": str(job.get("where", "")), "icon": str(job.get("icon", "seedling")), "done": is_done(job)})
+		out.append({"text": str(job.get("text", "")), "where": str(job.get("where", "")), "icon": str(job.get("icon", "seedling")), "activity": str(job.get("activity", "")), "done": is_done(job)})
 	return out
 
 

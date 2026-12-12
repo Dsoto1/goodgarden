@@ -45,6 +45,7 @@ func build(village: Node3D, at: Vector3, kids: HideAndSeek) -> void:
 	_dish = Node3D.new()
 	add_child(_dish)
 	_sit = Interactable.create(self, table + Vector3(-2.9, 0, 0), "Sit down for lunch", sit_down, 0.8, 1.2)
+	HappeningHints.register(_sit, "pie")
 	_sit.reach = 2.4
 	Discovery.entered.connect(_on_entered)
 	Days.day_started.connect(_on_day)
