@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_128",
 	"from": "finn",
-	"body": "Hello again!\n\nThe whole lake is busy this morning: tadpoles wriggling in the reeds, ducklings following their mother, bees buzzing in the blossom.\n\nCome and see who's woken up!",
+	"body": "Hello again!\n\nThe whole lake is busy this morning! Tadpoles are wriggling in the reeds, and ducklings are following their mother. Bees are buzzing in the blossom.\n\nCome and see who's woken up!",
 	"signature": "Mr. Finn, at the lake",
 	"suggests": "lake_spring_life",
 	"summary": "Find out who lives at the lake in spring.",

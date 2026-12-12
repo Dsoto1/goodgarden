@@ -70,7 +70,7 @@
 				]
 			},
 			"feedback": {
-				"heavy": "Too much! Take a scoop out.",
+				"heavy": "Now the flour side is lower. It's too heavy. Take a scoop out.",
 				"all_good": "Level! The harvest loaf is under way."
 			}
 		}

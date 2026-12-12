@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_043",
 	"from": "ruth",
-	"body": "Good morning, dear!\n\nI was tidying my old chest, and look what I found: a map of our valley, drawn by my grandson Sam when he was little. He lives in Bellhaven now.\n\nCome and see it! We can follow the squares together.",
+	"body": "Good morning, dear!\n\nI was tidying my old chest, and look what I found! It's a map of our valley, drawn by my grandson Sam when he was little. He lives in Bellhaven now.\n\nCome and see it! We can follow the squares together.",
 	"signature": "Mrs. Ruth",
 	"suggests": "community_map",
 	"summary": "Read Sam's old map with Mrs. Ruth.",

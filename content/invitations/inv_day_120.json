@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_120",
 	"from": "elias",
-	"body": "Dear friend,\n\nThe snow is deep this week, and some of the little ones in the village asked me: will winter ever end?\n\nCome to the monastery, and I'll show you something that answers that question.",
+	"body": "Dear friend,\n\nThe snow is deep this week. Some of the little ones in the village asked me: will winter ever end?\n\nCome to the monastery, and I'll show you something that answers that question.",
 	"signature": "Brother Elias",
 	"suggests": "abbey_seasons",
 	"summary": "Put the seasons of the year in order.",

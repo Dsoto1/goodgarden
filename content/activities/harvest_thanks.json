@@ -2,6 +2,7 @@
 	"id": "harvest_thanks",
 	"title": "Giving Thanks",
 	"mode": "task",
+	"prayer": true,
 	"location": "village",
 	"surface": "wood_table",
 	"readiness": {
@@ -120,7 +121,7 @@
 					],
 					"did": [
 						"shared",
-						"forgave",
+						"forgave each other",
 						"worked together"
 					],
 					"gift": [

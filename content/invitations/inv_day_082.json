@@ -8,7 +8,7 @@
 	"done": "What a wonderful supper. Thank you for this season!",
 	"tasks": [
 		{
-			"text": "Give thanks",
+			"text": "Go to the Harvest Supper",
 			"activity": "harvest_thanks",
 			"icon": "heart",
 			"where": "in the village square"

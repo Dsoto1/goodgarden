@@ -70,7 +70,7 @@
 				]
 			},
 			"feedback": {
-				"heavy": "Too much! Take a scoop out.",
+				"heavy": "Now the sugar side is lower. It's too heavy. Take a scoop out.",
 				"all_good": "Level! Plums and sugar, just right."
 			}
 		}

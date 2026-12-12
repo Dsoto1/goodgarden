@@ -72,7 +72,7 @@
 				]
 			},
 			"feedback": {
-				"heavy": "Too much! Take a scoop out.",
+				"heavy": "Now the grain side is lower. It's too heavy. Take a scoop out.",
 				"all_good": "Level! That sack's ready for the hold."
 			}
 		}

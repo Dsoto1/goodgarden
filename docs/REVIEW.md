@@ -138,7 +138,88 @@ not churchgoers.
 
 ## Part 2. Teaching
 
-PART2_PLACEHOLDER
+**Who this part is for:** a primary teacher who knows early reading
+(synthetic phonics) and early maths for ages 5 to 10. Montessori experience
+helps: the activities follow its "work" pattern (one material, a clear aim,
+the child checking their own work, no scores or timers).
+
+**How the teaching works.** About 210 activities use some 20 reusable kinds of
+work: counting into places, sharing fairly, patterns, sorting, measuring with
+units, weighing on a balance, giving change, telling the time, fitting shapes,
+following directions on a grid, building words from letter tiles, labelling
+pictures, and composing a letter from word cards. Every activity has a
+younger and an older level, set by a grown-up. Mistakes get a gentle line and
+a second try, never a cross or a score. `docs/CONTENT_GUIDE.md` has the house
+rules for the wording.
+
+### What to read
+
+- [review/TEACHING_AUDIT.md](review/TEACHING_AUDIT.md): the first-pass audit
+  of every activity for correct maths, text quality, reading level, facts,
+  tone and learning design. Its line numbers refer to the files before the
+  fixes.
+- Play a few days at each level: days 1 to 7 (the first week), day 46
+  (mending a signpost, word building), day 82 (the Harvest Supper) and a
+  market day in Bellhaven (giving change).
+
+### What was fixed
+
+- **Activities that could not be finished:** the spring bean row (the pegs
+  did not fit at the older level) and the wilderness trail (its younger route
+  ended on an empty square).
+- **The older level said the younger numbers** in about 30 places ("Four
+  crates of four: sixteen jars" when the child packed 3 × 8). Counting and
+  sharing lines now take their numbers from the activity itself, in words
+  ("Three crates of eight: twenty-four jars"), and the counting-in-twos and
+  -tens lines say the skip count ("two, four, six").
+- **Jobs that could not be done:** four winter letters asked the child to
+  give flowers when no flowers grow; they now ask for winter play.
+- **The honesty question** at the market stalls now says what the customer
+  meant to pay ("The customer says: 'Here's 5.' Count the coins on the dish.
+  Is it 5?"), and the customer's lines are shown under the customer.
+- **Facts:** no acorns in spring, no bean pods four days after sowing (pods now
+  come after about 40 days), the herb jars show sage, mint and bay leaves, the
+  ladybird is sorted with the flyers, bees eat their honey through the winter,
+  the spring market sells spring vegetables, a mushroom is no longer shelved
+  as a plant.
+- **Wording:** broken letter sentences, two wrong "tomorrow"s, grown-ups named
+  without their title, 20 long letter sentences split, the one "wrong" line
+  and other judging words made gentler ("Over the line! Tap that jar to pour
+  it back"), and British spelling throughout (neighbour, not neighbor).
+- **The balance scale** now draws its weight dots in rows of five on a taller
+  stone, so up to 15 scoops can be counted.
+- Nine activity kinds had tests that never ran; they run now, and one hid a
+  bug in the test itself.
+
+### Still open, for you
+
+1. **Phonics words that can't be sounded letter by letter** (audit 6.1): fish,
+   lamb, mill, hill, well, road, tree and cow are built and sounded one letter
+   at a time ("fff, ih, sss, hh"). Should these become consonant-vowel-consonant
+   words, or should the game add phonogram tiles (sh, ll, ee, oa, ow) voiced as
+   one sound, as the Montessori moveable alphabet does?
+2. **Short vowels** (audit 6, advisory): the reading voice may say letter names
+   ("ay", "oh") instead of the short sounds when a word is sounded out. Please
+   listen on a tablet and say whether this is acceptable.
+3. **"Count them yourself"** (6.3): at the older level a place refuses a piece
+   once full, so the child never needs to count, and counting in tens is 30 to
+   50 single drags. Proposed: let a place take any number and check on a Done
+   button, and end by tapping each group to hear "ten, twenty, thirty". Is that
+   the right next step?
+4. **Labels matched by the first letter alone** (6.4): the older label sets in
+   the city library and the market should include pairs like bun/bug and
+   jam/jug. Agree?
+5. **The rain gauge** pours to lines already drawn, so nothing is measured.
+   Should the child read the jars and pick the rainiest day?
+6. **Reading level:** letters average about grade 2.3 (Flesch-Kincaid) and
+   prompts 1.5; some long two-part intros remain. Every line can be read
+   aloud, and five-year-olds will rely on that. Is the level right for
+   independent reading at 7 to 8?
+7. **Market pictures:** some goods in the Bellhaven stalls (ribbon, cloth,
+   spice, honey, a scarf, rope) show a stand-in picture until new icons are
+   drawn. Is that confusing enough to hold the release?
+8. **The scope and sequence** as a whole (`docs/design/CURRICULUM_ROADMAP.md`):
+   is anything important for ages 5 to 10 missing, or out of order?
 
 ---
 

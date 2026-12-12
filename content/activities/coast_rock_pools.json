@@ -117,7 +117,7 @@
 				"prompt": "Anything alive goes back in the rock pool. Empty shells and pebbles go in the bucket."
 			},
 			"feedback": {
-				"mismatch": "Hmm, is that one alive? Think again.",
+				"mismatch": "Look closely: is it alive? Living things go back in the pool.",
 				"all_good": "Every creature is home, and you've a bucket of treasures!"
 			}
 		}

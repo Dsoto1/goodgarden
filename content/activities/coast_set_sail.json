@@ -52,7 +52,7 @@
 			],
 			"labels": [
 				"load the stores",
-				"wave goodbye",
+				"untie the ropes",
 				"raise the anchor",
 				"hoist the sails",
 				"sail away"
@@ -62,7 +62,7 @@
 			},
 			"feedback": {
 				"out_of_order": "Some cards came back. What must come first?",
-				"all_good": "Load, wave, raise, hoist, and away! That's how a ship sets sail."
+				"all_good": "Load, untie, raise, hoist, and away! That's how a ship sets sail."
 			}
 		}
 	],

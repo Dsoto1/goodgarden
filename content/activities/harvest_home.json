@@ -2,6 +2,7 @@
 	"id": "harvest_home",
 	"title": "Harvest Home",
 	"mode": "task",
+	"prayer": true,
 	"location": "village",
 	"surface": "wood_table",
 	"readiness": {

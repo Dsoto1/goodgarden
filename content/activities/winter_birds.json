@@ -149,7 +149,11 @@
 							170
 						]
 					}
-				]
+				],
+				"feedback": {
+					"mismatch": "Hmm, where does that one spend the winter? Does it fly away, stay awake, or sleep?",
+					"all_good": "You know who goes, who stays, and who sleeps! The robins will need seeds and water all winter."
+				}
 			},
 			"feedback": {
 				"mismatch": "Hmm, does that one stay, or go? Think about where it spends the winter.",

@@ -72,7 +72,7 @@
 				]
 			},
 			"feedback": {
-				"heavy": "Too much! Take a scoop out.",
+				"heavy": "Now the side with the oats is lower. It's too heavy. Take a scoop out.",
 				"all_good": "Level! Into the pot they go."
 			}
 		}

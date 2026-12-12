@@ -71,7 +71,7 @@
 				"hint": "Count the dots on the weight, and the dots on the scoops. Can you make them the same?"
 			},
 			"feedback": {
-				"heavy": "Too much! The flour side is heavier. Take a scoop out.",
+				"heavy": "Now the flour side is lower. It's too heavy. Take a scoop out.",
 				"all_good": "Level! That's an honest bag of flour."
 			}
 		}

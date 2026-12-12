@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_101",
 	"from": "greta",
-	"body": "Hello, my dear!\n\nSam asked me to write: he's been making reading cards for the little ones at the library, but somebody muddled up all the labels!\n\nWould you help put them right? The library is the tall blue building on the high street.",
+	"body": "Hello, my dear!\n\nSam asked me to write to you. He's been making reading cards for the little ones at the library, but somebody muddled up all the labels!\n\nWould you help put them right? The library is the tall blue building on the high street.",
 	"signature": "Mrs. Greta, in Bellhaven",
 	"suggests": "city_library",
 	"summary": "Put the reading cards right in Bellhaven's library.",

@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_131",
 	"from": "miriam",
-	"body": "My dear friend,\n\nThe snow on the mountains is melting fast, and they say the great waterfall in the wilderness has never been so loud!\n\nShall we go and see it together? I'll bring the trail map.",
+	"body": "My dear friend,\n\nThe snow on the mountains is melting fast. They say the great waterfall in the wilderness has never been so loud!\n\nShall we go and see it together? I'll bring the trail map.",
 	"signature": "Miss Miriam",
 	"suggests": "wild_waterfall",
 	"summary": "Follow the trail map to the great waterfall.",

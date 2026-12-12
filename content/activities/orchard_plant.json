@@ -47,7 +47,7 @@
 			"labels": ["seed", "sprout", "young tree", "blossom", "apples"],
 			"older": {"show_dots": false, "labels": [], "prompt": "How does an apple tree grow? Put the pictures in order. There are no words to help this time: look closely."},
 			"feedback": {
-				"out_of_order": "Some pictures are in the wrong place. They've gone back to the table. What comes next?",
+				"out_of_order": "Some pictures came back. What comes next?",
 				"all_good": "Seed, sprout, young tree, blossom, apples! That's how it grows."
 			}
 		}

@@ -95,6 +95,7 @@
 			],
 			"older": {
 				"prompt": "Sort the shapes. Careful: a square has four sides all the same, but a rectangle has two long sides and two short.",
+				"hint": "Count the corners. If it has four, look at the sides. Are all four the same length?",
 				"pieces": [
 					{
 						"kind": "shape_square",

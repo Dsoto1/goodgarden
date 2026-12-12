@@ -70,7 +70,7 @@
 				"prompt": "Fill each jug to its line: full, half, three quarters, and a quarter."
 			},
 			"feedback": {
-				"too_full": "Oops, that one's over the line. Tap it to pour it back.",
+				"too_full": "Over the line! Tap that jug to pour it back.",
 				"all_good": "Every jug filled just right. Mr. Gill will be grateful!"
 			}
 		}

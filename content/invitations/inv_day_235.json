@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_235",
 	"from": "amos",
-	"body": "Hello, friend!\n\nBrother Elias has asked me to build a winter house for the wild bees, and I'm walking out to the monastery with my tools.\n\nWill you meet me there and help?",
+	"body": "Hello, friend!\n\nBrother Elias has asked me to build a house for the wild bees, ready for spring. I'm walking out to the monastery with my tools.\n\nWill you meet me there and help?",
 	"signature": "Mr. Amos",
 	"suggests": "abbey_bee_house",
 	"summary": "Build a house for the wild bees.",

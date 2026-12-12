@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_023",
 	"from": "tobias",
-	"body": "Hello, friend!\n\nI'm making a nature trail in the grove, with signs for the little wonders: the old log, the beetles, the spider's web.\n\nYou're so good with letters. Will you help me make the signs?",
+	"body": "Hello, friend!\n\nI'm making a nature trail in the grove. It will have signs for the little wonders: the old log, the beetles, the spider's web.\n\nYou're so good with letters. Will you help me make the signs?",
 	"signature": "Mr. Tobias, the baker",
 	"suggests": "grove_trail_signs",
 	"summary": "Make signs for the nature trail with Mr. Tobias.",

@@ -2,6 +2,7 @@
 	"id": "spring_festival",
 	"title": "The Spring Festival",
 	"mode": "task",
+	"prayer": true,
 	"location": "village",
 	"surface": "wood_table",
 	"readiness": {

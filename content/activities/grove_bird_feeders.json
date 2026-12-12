@@ -71,7 +71,7 @@
 				"prompt": "Fill each feeder to its line: half, full, and a quarter."
 			},
 			"feedback": {
-				"too_full": "Oops, that one is too full: the seed is over the line. Tap it to pour it back.",
+				"too_full": "Over the line! Tap that feeder to pour it back.",
 				"all_good": "Every feeder is full to its line. The birds will feast!"
 			}
 		}

@@ -47,7 +47,7 @@
 			"primitive": "sort_into_bins",
 			"speaker": "miriam",
 			"prompt": "Put the weeds in the compost basket, and the stones in the bucket.",
-			"hint": "Is it green and growing? Then it's a weed.",
+			"hint": "Is it a little plant we didn't sow? Then it's a weed.",
 			"piece_size": [
 				52,
 				52

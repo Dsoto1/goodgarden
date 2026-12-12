@@ -66,7 +66,7 @@
 					"count": 1
 				},
 				{
-					"kind": "mushroom",
+					"kind": "flower_red",
 					"count": 1
 				},
 				{
@@ -105,7 +105,8 @@
 				"worm": "animal",
 				"leaf_oak": "plant",
 				"leaf_maple": "plant",
-				"mushroom": "plant",
+				"flower_red": "plant",
+				"flower_yellow": "plant",
 				"leaf_round": "plant",
 				"carrot": "plant"
 			},
@@ -140,7 +141,7 @@
 						"count": 1
 					},
 					{
-						"kind": "mushroom",
+						"kind": "flower_yellow",
 						"count": 1
 					},
 					{
@@ -152,7 +153,7 @@
 						"count": 1
 					}
 				],
-				"hint": "Animals move about and find their food. Plants grow where they are and drink from the soil. (A mushroom isn't quite a plant, but it lives on the plant shelf here!)"
+				"hint": "Animals move about and find their food. Plants grow where they are and drink from the soil."
 			},
 			"feedback": {
 				"mismatch": "Hmm, can that one move about on its own?",

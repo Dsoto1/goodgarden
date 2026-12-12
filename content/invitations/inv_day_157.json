@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_157",
 	"from": "silas",
-	"body": "Hello, friend!\n\nThe pack mule came up the trail this morning with supplies for my hut, and the bags are all in a heap.\n\nWould you read my list and put things straight?",
+	"body": "Hello, friend!\n\nThe pack mule came up the trail this morning with supplies for my hut. Now the bags are all in a heap.\n\nWould you read my list and put things straight?",
 	"signature": "Mr. Silas, on the mountain",
 	"suggests": "mountain_hut_stores",
 	"summary": "Read Mr. Silas's list and stock the shepherd's hut.",

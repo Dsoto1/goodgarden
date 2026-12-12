@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_172",
 	"from": "miriam",
-	"body": "Dear friend,\n\nI've been drawing a map of every road out of our valley, to the farm, the lake, the sea and beyond.\n\nCome and learn to read it with me. I'll bring it to your house.",
+	"body": "Dear friend,\n\nI've been drawing a map of every road out of our valley. The roads go to the farm, the lake, the sea and beyond.\n\nCome and learn to read it with me. I'll bring it to your house.",
 	"signature": "Miss Miriam",
 	"suggests": "road_map",
 	"summary": "Learn to read the map of the roads.",

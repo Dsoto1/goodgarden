@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_129",
 	"from": "miriam",
-	"body": "Good morning, my friend!\n\nSpring is here! I'm walking out to the wilderness today with a basket of little flower plants, to make a border along the trail.\n\nWould you come too? We might see the deer and their new fawns.",
+	"body": "Good morning, my friend!\n\nSpring is here! I'm walking out to the wilderness today with a basket of little flower plants. I'm going to make a border along the trail.\n\nWould you come too? We might see the deer in the clearing.",
 	"signature": "Miss Miriam",
 	"suggests": "wild_spring_flowers",
 	"summary": "Plant a border of flowers along the wilderness trail.",

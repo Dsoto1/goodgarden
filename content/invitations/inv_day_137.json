@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_137",
 	"from": "miriam",
-	"body": "Good morning!\n\nI found something wonderful in the wilderness: dozens of little trees, sprung up from the acorns the squirrels buried last autumn!\n\nShall we measure them, so we can watch them grow?",
+	"body": "Good morning!\n\nI found something wonderful in the wilderness! Dozens of little trees have sprung up from the acorns the squirrels buried last autumn!\n\nShall we measure them, so we can watch them grow?",
 	"signature": "Miss Miriam",
 	"suggests": "wild_saplings",
 	"summary": "Measure the young trees in the wilderness.",
