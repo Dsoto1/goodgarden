@@ -93,6 +93,9 @@ func snowing() -> bool:
 
 ## Where an NPC should stand today, as an anchor id placed by a region.
 func npc_anchor(npc_id: String) -> String:
+	var lunch := SundayLunch.anchor_for(npc_id) # at the long table after chapel
+	if not lunch.is_empty():
+		return lunch
 	return str(definition().get("npcs", {}).get(npc_id, ""))
 
 

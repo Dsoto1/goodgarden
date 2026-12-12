@@ -329,6 +329,16 @@ toward the day's work.
   can join the picnic, fly a kite of their own, or help build the snowman,
   and the journal notes it (`play.saturday_day`). The morning caption says
   what is on.
+- **Sunday lunch** (`SundayLunch`): once the child has been to the chapel
+  on a (dry) Sunday and comes out, the long table in the village square is
+  laid; Miss Miriam, Mrs. Ruth and Mr. Tobias stand at it, Pip, Rosie and
+  Tom sit on the benches, and the child can sit down too: grace from the
+  week's cook, the dish (it changes each week), a little table talk, and a
+  journal line.
+- **Grown-ups' progress page:** the grown-ups' panel opens with a few
+  lines at a glance (`ParentPanel.at_a_glance`): the day, letters read,
+  work finished and what was done most often, things found and stars, and
+  the child's play. Counts only, never a score.
 - **Evening light:** when the day's work is done the light turns slowly
   golden over 25 seconds (warmer, lower sun, peach sky edge;
   `World.begin_evening`); a new morning brings the daylight back.

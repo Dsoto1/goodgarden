@@ -172,7 +172,8 @@ want them. Confirm with the owner before starting anything large.
    surprises and keepsakes at home, collection stars, background music
    and the bedtime prayer; play jobs in a third of the letters' chore
    slots, golden evening light once the day's work is done, and Saturday
-   fun by the pond (picnic, kites, snowman). `docs/PLAYTEST.md` has a
+   fun by the pond (picnic, kites, snowman), Sunday lunch at the long
+   table after chapel, and an at-a-glance progress page for grown-ups. `docs/PLAYTEST.md` has a
    one-page checklist for the first child playtest; `docs/TABLETS.md` has
    the latest performance check.
 4. **More rooms** can follow the `RoomRegion` pattern. Built so far: the

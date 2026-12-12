@@ -35,11 +35,73 @@ func show_gate() -> void:
 	field.call_deferred("grab_focus")
 
 
+## A few lines that sum up the child's time in the valley: how far they
+## have come, how much work, what they've found, and what they play. Counts
+## only, never a score.
+static func at_a_glance() -> PackedStringArray:
+	var lines := PackedStringArray()
+	lines.append(TranslationServer.translate("Day %d of the year: %s in %s.") % [Days.current_day, Days.weekday_name(), TranslationServer.translate(Days.season())])
+	var letters := 0
+	var hide_seek := 0
+	var gifts := 0
+	var saturdays := 0
+	for e: Dictionary in Journal.entries():
+		var ref := str(e.get("ref", ""))
+		match str(e.get("kind", "")):
+			"invitation":
+				letters += 1
+			"work":
+				if ref.begins_with("hide_seek_"):
+					hide_seek += 1
+				elif ref.begins_with("gift_"):
+					gifts += 1
+				elif ref.begins_with("saturday_"):
+					saturdays += 1
+	var done := {}
+	for e: Dictionary in Observations.entries():
+		if str(e.get("kind", "")) == "activity_completed" and not str(e.get("activity", "")).is_empty():
+			done[e["activity"]] = int(done.get(e["activity"], 0)) + 1
+	var finished := 0
+	for id: String in done:
+		finished += int(done[id])
+	lines.append(TranslationServer.translate("Letters read: %d. Pieces of work finished: %d (%d different kinds).") % [letters, finished, done.size()])
+	if not done.is_empty():
+		var ids := done.keys()
+		ids.sort_custom(func(a: String, b: String) -> bool: return int(done[a]) > int(done[b]))
+		var names := PackedStringArray()
+		for id: String in ids.slice(0, 3):
+			var def := Content.get_activity(id)
+			names.append("%s (%d)" % [def.title if def else id, int(done[id])])
+		lines.append(TranslationServer.translate("Done most often: %s.") % ", ".join(names))
+	var got := 0
+	var total := 0
+	var stars := PackedStringArray()
+	for section: Array in JournalPanel.found_sections():
+		var items: Array = section[1]
+		total += items.size()
+		got += items.filter(func(i: Array) -> bool: return i[2]).size()
+		if CollectionStars.has_star(str(section[2])):
+			stars.append(str(section[0]))
+	var found_line := TranslationServer.translate("Things found: %d of %d.") % [got, total]
+	if not stars.is_empty():
+		found_line += " " + TranslationServer.translate("Every one found in: %s.") % ", ".join(stars)
+	lines.append(found_line)
+	var fish := Fishing.FISH.keys().filter(func(k: String) -> bool: return Fishing.caught(k)).size()
+	lines.append(TranslationServer.translate("Play: games of hide-and-seek %d; bunches of flowers given %d; Saturdays with friends %d; kinds of fish caught %d; best stone skip %d.") % [hide_seek, gifts, saturdays, fish, int(WorldState.get_fact("play.best_skips", 0))])
+	return lines
+
+
 func _show_page() -> void:
 	for c in content.get_children():
 		content.remove_child(c)
 		c.queue_free()
 	content.add_child(UiStyle.label(tr("What your child has been doing"), "HeadingLabel"))
+	var glance := VBoxContainer.new()
+	glance.add_theme_constant_override("separation", 2)
+	content.add_child(glance)
+	for line in at_a_glance():
+		glance.add_child(UiStyle.label(line, "SmallLabel"))
+	content.add_child(UiStyle.label(tr("Each piece of work:"), "SmallLabel"))
 	var notes := Observations.summarize()
 	if notes.is_empty():
 		notes.append(tr("Nothing yet. Observations appear here as your child works."))

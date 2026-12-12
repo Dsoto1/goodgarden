@@ -21,6 +21,7 @@ var mood := "outdoor"
 
 func _ready() -> void:
 	add_to_group("mood_listeners")
+	add_to_group("world")
 	Style.apply_settings()
 	Quality.apply_viewport(get_viewport())
 	Settings.changed.connect(_on_setting_changed)
@@ -343,6 +344,10 @@ func _spawn_npcs() -> void:
 ## A character's look from content/world/characters.json.
 static func look_for(character_id: String) -> Dictionary:
 	return Content.get_world("characters").get("characters", {}).get(character_id, {}).get("look", {})
+
+
+func place_npcs() -> void:
+	_place_npcs()
 
 
 func _place_npcs() -> void:

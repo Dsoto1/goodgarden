@@ -276,6 +276,11 @@ func _village_life() -> void:
 	skipping.name = "StoneSkipping"
 	add_child(skipping)
 	skipping.build(friends)
+	# Sunday lunch at the long table, after chapel.
+	var lunch := SundayLunch.new()
+	lunch.name = "SundayLunch"
+	add_child(lunch)
+	lunch.build(self, LONG_TABLE, friends)
 
 
 func _bench(at: Vector3, yaw: float) -> void:
@@ -645,8 +650,9 @@ func _harvest_square() -> void:
 
 func _sync_harvest() -> void:
 	_cart.visible = WorldState.has_fact("community.cart_packed") and not WorldState.has_fact("community.cart_sent")
-	_tables.visible = WorldState.has_fact("project.tables")
-	_place_settings.visible = WorldState.has_fact("harvest.table_set")
+	var lunch := SundayLunch.on_now()
+	_tables.visible = WorldState.has_fact("project.tables") or lunch
+	_place_settings.visible = WorldState.has_fact("harvest.table_set") or lunch
 	_feast.visible = WorldState.has_fact("harvest.pies")
 	var festival := Days.current_day in [166, 167, 250, 251] # the Spring Festival and Harvest Home
 	_sam.visible = (WorldState.has_fact("harvest.invitations") and Days.current_day >= 82 and Days.current_day <= 84) or festival

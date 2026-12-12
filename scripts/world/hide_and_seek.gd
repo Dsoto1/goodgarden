@@ -177,6 +177,13 @@ func giggle() -> void:
 
 ## Everyone comes back to play in the square.
 func stop() -> void:
+	if at_lunch:
+		at_lunch = false
+		for i in friends.size():
+			if is_instance_valid(friends[i]):
+				(friends[i].model as CharacterModel).sit(0.0)
+				friends[i].speed = 0.9
+				friends[i].relocate(to_global(FRIENDS[i][2]), 1.2)
 	for i in friends.size():
 		if hidden.has(i) and is_instance_valid(friends[i]):
 			(friends[i].model as CharacterModel).sit(0.0)
@@ -187,6 +194,23 @@ func stop() -> void:
 	if _ask:
 		_ask.visible = not away
 	_show_hellos(not away)
+
+
+## Sunday lunch: everyone sits on the benches at the long table
+## (`seats`: [world position, facing] each) until `stop()`.
+var at_lunch := false
+
+
+func sit_at(seats: Array) -> void:
+	stop()
+	at_lunch = true
+	if _ask:
+		_ask.visible = false
+	for i in mini(friends.size(), seats.size()):
+		var w := friends[i]
+		w.relocate(seats[i][0], 0.0, seats[i][1])
+		w.speed = 0.0
+		(w.model as CharacterModel).sit(0.45)
 
 
 ## On a Saturday with something happening by the pond, the friends are

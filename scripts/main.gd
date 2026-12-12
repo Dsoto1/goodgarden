@@ -241,7 +241,7 @@ func rest_until_morning() -> void:
 	GameState.pop_mode(GameState.Mode.TRANSITION)
 	var line := tr("Good morning! It's %s.") % Days.weekday_name()
 	if Days.is_sunday():
-		line += " " + tr("Sunday is a day of rest. Listen: the chapel bells are ringing.")
+		line += " " + tr("Sunday is a day of rest. Listen: the chapel bells are ringing.") + " " + tr("After chapel, the neighbours share lunch at the long table in the village square.")
 	elif Days.weekday() == "saturday":
 		line += " " + tr("Saturday is a free day. Play, explore, or do any work you like.")
 		var fun := SaturdayFun.morning_line(Days.current_day)

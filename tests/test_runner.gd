@@ -1847,6 +1847,29 @@ func test_vertical_slice_end_to_end() -> void:
 	check(saturday.event == "kites" and saturday._kites.size() == 3 and saturday._child_kite != null, "on kite day the child can fly one too")
 	saturday._on_day(Days.current_day)
 	check(saturday.event == SaturdayFun.event_for(Days.current_day) and (not seek.away or not saturday.event.is_empty()), "the next day the friends are back where they belong")
+	# Sunday lunch: after chapel, everyone gathers at the long table.
+	var lunch: SundayLunch = world.find_children("SundayLunch", "", true, false)[0]
+	check(SundayLunch.MEALS.size() >= 4 and not SundayLunch.on_now() or Days.is_sunday(), "lunch is laid only on a Sunday")
+	var lunch_day := Days.current_day
+	Days.current_day = 14 # a dry Sunday
+	Days.day_started.emit(14)
+	Discovery.enter("chapel")
+	Discovery.enter("village")
+	await frames(2)
+	check(SundayLunch.on_now() and Days.npc_anchor("miriam") == "supper_miriam" and seek.at_lunch, "coming out of chapel on a Sunday, the neighbours and friends gather for lunch")
+	lunch.sit_down()
+	for stand_button in main.find_children("*", "Button", true, false):
+		if (stand_button as Button).text == "Stand up":
+			(stand_button as Button).pressed.emit()
+	await frames(2)
+	check(Journal.has_entry("work", "sunday_lunch_14") and GameState.is_exploring(), "sitting down to lunch is noted, and the child can get up again")
+	Days.current_day = lunch_day
+	Days.day_started.emit(lunch_day)
+	await frames(2)
+	check(not seek.at_lunch and Days.npc_anchor("miriam") != "supper_miriam", "the next day everyone is back in their places")
+	# The grown-ups' page sums things up in a few lines.
+	var glance := ParentPanel.at_a_glance()
+	check(glance.size() >= 4 and " ".join(glance).contains("Letters read"), "the grown-ups' page sums up the child's time in a few lines")
 	# Music notes are made a little at a time, ready before a tune plays.
 	await ToyPiano.prepare_note(get_tree(), 97, "bells")
 	check(ToyPiano.has_note(97, "bells"), "a note can be made ahead of time, a little each frame")
