@@ -48,9 +48,10 @@ static func begin(parent: Node, with_rod: FishingRod) -> Fishing:
 	return f
 
 
-## Tom comes fishing on every other day, and on Saturdays.
+## Tom comes fishing on every other day (but not when the friends are
+## playing by the pond on a Saturday).
 static func buddy_today(day: int) -> bool:
-	return day % 2 == 0 or (day - 1) % 7 == 5
+	return day % 2 == 0 and SaturdayFun.event_for(day).is_empty()
 
 
 ## A friend sits fishing beside the child: cheers at a catch, and now and

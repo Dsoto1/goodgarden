@@ -301,8 +301,7 @@ toward the day's work.
   says where one is. Finding everyone notes the game in the journal.
 - **Friends join in:** Pip and Tom say hello in the square; Pip runs down to
   skip stones with the child by the river (`StoneSkipping`, best throw kept);
-  Tom fishes beside the child on even days and Saturdays (`Fishing.add_buddy`).
-  Saturday mornings say the friends are out playing.
+  Tom fishes beside the child on even days (`Fishing.add_buddy`).
 - **Chore surprises** (`HomeSurprises`, about one chore day in three): after
   the eggs, a hen (Hetty, Dot or Pearl, all pettable) hides an extra egg in
   the yard to find (four kinds, each with a picture card); after pouring

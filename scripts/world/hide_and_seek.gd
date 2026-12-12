@@ -50,6 +50,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func build() -> void:
+	add_to_group("hide_and_seek")
 	_rng.randomize()
 	for i in FRIENDS.size():
 		var f: Array = FRIENDS[i]
@@ -184,8 +185,28 @@ func stop() -> void:
 	hidden.clear()
 	playing = false
 	if _ask:
-		_ask.visible = true
-	_show_hellos(true)
+		_ask.visible = not away
+	_show_hellos(not away)
+
+
+## On a Saturday with something happening by the pond, the friends are
+## there instead of in the square (SaturdayFun has its own of them).
+var away := false
+
+
+func set_away(on: bool) -> void:
+	away = on
+	if on:
+		stop()
+	for w in friends:
+		w.visible = not on
+		w.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+		for c in w.get_children():
+			if c is StaticBody3D:
+				(c as StaticBody3D).collision_layer = 0 if on else MeshKit.LAYER_CHARACTER
+	if _ask:
+		_ask.visible = not on
+	_show_hellos(not on)
 
 
 func _show_hellos(on: bool) -> void:

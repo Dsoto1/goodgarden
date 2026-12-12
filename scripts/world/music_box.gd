@@ -56,6 +56,40 @@ func _ready() -> void:
 		p.bus = "Music"
 		add_child(p)
 		_players.append(p)
+	_prepare_all()
+
+
+## Makes every tune's notes, then the keyboard's, a little each frame, so
+## nothing stalls when a tune starts or a key is first pressed.
+func _prepare_all() -> void:
+	# The short fun sounds first (the stone's plip, a hiding friend's giggle).
+	for sound: String in ["plop", "giggle", "clap", "drum", "splash", "whistle"]:
+		ToyPiano._fun(sound)
+		await get_tree().process_frame
+	for tune: String in ["lullaby", "morning", "village", "sunday"]:
+		for n: Array in notes_of(tune):
+			await ToyPiano.prepare_note(get_tree(), n[0], n[1])
+	for midi in range(48, 85):
+		for voice: String in ["piano", "bells"]:
+			await ToyPiano.prepare_note(get_tree(), midi, voice)
+
+
+## The distinct [midi, voice] notes a tune uses.
+static func notes_of(tune: String) -> Array:
+	var t: Array = TUNES[tune]
+	var out := []
+	for note: Array in t[2]:
+		if int(note[0]) > 0 and not out.has([int(note[0]), "bells"]):
+			out.append([int(note[0]), "bells"])
+	for midi in t[3]:
+		if not out.has([int(midi), "piano"]):
+			out.append([int(midi), "piano"])
+	return out
+
+
+## True when all of a tune's notes are made (so it can start without a stall).
+static func ready_to_play(tune: String) -> bool:
+	return notes_of(tune).all(func(n: Array) -> bool: return ToyPiano.has_note(n[0], n[1]))
 
 
 func _process(delta: float) -> void:
@@ -63,7 +97,7 @@ func _process(delta: float) -> void:
 		_gap -= delta
 		if _gap <= 0.0:
 			var tune := choose()
-			if tune.is_empty():
+			if tune.is_empty() or not ready_to_play(tune):
 				_gap = 10.0
 			else:
 				start(tune)

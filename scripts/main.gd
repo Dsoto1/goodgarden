@@ -244,7 +244,8 @@ func rest_until_morning() -> void:
 		line += " " + tr("Sunday is a day of rest. Listen: the chapel bells are ringing.")
 	elif Days.weekday() == "saturday":
 		line += " " + tr("Saturday is a free day. Play, explore, or do any work you like.")
-		line += " " + tr("Pip, Rosie and Tom are playing in the village square, and Tom might be fishing by the river.")
+		var fun := SaturdayFun.morning_line(Days.current_day)
+		line += " " + (fun if not fun.is_empty() else tr("Pip, Rosie and Tom are playing in the village square."))
 	if Invitations.has_unread():
 		line += " " + tr("A new letter is waiting by the door.")
 	for place in newly_open_places():

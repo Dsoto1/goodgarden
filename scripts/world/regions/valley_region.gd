@@ -122,6 +122,13 @@ func build() -> void:
 	CraftedProps.hay_bale(self, Vector3(32.6, 0, -21.4), 0.3)
 	_lamb_troughs()
 	_orchard_and_pond()
+	# Saturday fun in the meadow by the pond (a picnic, kites, a snowman).
+	var saturday := SaturdayFun.new()
+	saturday.name = "SaturdayFun"
+	add_child(saturday)
+	saturday.build()
+	add_clearing(SaturdayFun.PICNIC, Vector2(5.0, 4.0))
+	add_clearing(SaturdayFun.KITES, Vector2(6.0, 4.0))
 	# A path from the village square out to the sheepfold gate.
 	path([Vector3(14.6, 0, -24.6), Vector3(17.6, 0, -23.4), Vector3(20.8, 0, -22.9), Vector3(23.4, 0, -22.5)], 1.3)
 	CraftedProps.hay_bale(self, Vector3(32.9, 0, -19.6), -0.2)

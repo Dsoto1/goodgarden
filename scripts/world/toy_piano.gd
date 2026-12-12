@@ -7,6 +7,8 @@ extends RefCounted
 ## Songs are simple public-domain tunes, given as note numbers (MIDI).
 
 const RATE := 22050
+## Samples made per frame while preparing a note ahead of time.
+const PREPARE_CHUNK := 2500
 const SONGS := {
 	"Twinkle, Twinkle": [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60],
 	"Mary Had a Little Lamb": [64, 62, 60, 62, 64, 64, 64, 62, 62, 62, 64, 67, 67],
@@ -67,12 +69,43 @@ static func _note(midi: int, voice: String) -> AudioStreamWAV:
 	var key := "%s%d" % [voice, midi]
 	if _cache.has(key):
 		return _cache[key]
-	var freq := 440.0 * pow(2.0, (midi - 69) / 12.0)
-	var seconds := 1.4 if voice == "piano" else 2.2
-	var n := int(RATE * seconds)
+	var data := PackedByteArray()
+	data.resize(_note_length(voice) * 2)
+	_fill(data, midi, voice, 0, _note_length(voice))
+	return _store(key, data)
+
+
+## True once note `midi` in `voice` is made and ready to play at once.
+static func has_note(midi: int, voice: String) -> bool:
+	return _cache.has("%s%d" % [voice, midi])
+
+
+## Makes a note a little at a time (a few thousand samples a frame), so a
+## slow tablet never stalls while a tune or the keyboard gets ready.
+static func prepare_note(tree: SceneTree, midi: int, voice: String) -> void:
+	var key := "%s%d" % [voice, midi]
+	if _cache.has(key):
+		return
+	var n := _note_length(voice)
 	var data := PackedByteArray()
 	data.resize(n * 2)
-	for i in n:
+	var from := 0
+	while from < n:
+		var to := mini(from + PREPARE_CHUNK, n)
+		_fill(data, midi, voice, from, to)
+		from = to
+		await tree.process_frame
+	if not _cache.has(key):
+		_store(key, data)
+
+
+static func _note_length(voice: String) -> int:
+	return int(RATE * (1.4 if voice == "piano" else 2.2))
+
+
+static func _fill(data: PackedByteArray, midi: int, voice: String, from: int, to: int) -> void:
+	var freq := 440.0 * pow(2.0, (midi - 69) / 12.0)
+	for i in range(from, to):
 		var t := float(i) / RATE
 		var v := 0.0
 		if voice == "piano":
@@ -82,6 +115,9 @@ static func _note(midi: int, voice: String) -> AudioStreamWAV:
 			var env := minf(t * 300.0, 1.0) * exp(-t * 1.6)
 			v = (sin(TAU * freq * t) + 0.3 * sin(TAU * freq * 4.0 * t) * exp(-t * 3.0)) * env * 0.45
 		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 32000.0))
+
+
+static func _store(key: String, data: PackedByteArray) -> AudioStreamWAV:
 	var s := AudioStreamWAV.new()
 	s.format = AudioStreamWAV.FORMAT_16_BITS
 	s.mix_rate = RATE

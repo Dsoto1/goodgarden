@@ -1809,7 +1809,7 @@ func test_vertical_slice_end_to_end() -> void:
 	angler.stop()
 	rod.queue_free()
 	await frames(1)
-	check(Fishing.buddy_today(6) and not Fishing.buddy_today(1), "Tom comes fishing on some days, Saturdays included")
+	check(Fishing.buddy_today(2) and not Fishing.buddy_today(1), "Tom comes fishing on some days")
 	# Skipping stones by the village river.
 	var skipping_spots := world.find_children("StoneSkipping", "", true, false)
 	check(not skipping_spots.is_empty(), "a pile of flat stones waits by the village river")
