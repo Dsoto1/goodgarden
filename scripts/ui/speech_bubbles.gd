@@ -65,6 +65,8 @@ func say(text: String, seconds: float) -> bool:
 func texts() -> PackedStringArray:
 	var out := PackedStringArray()
 	for who: String in _open:
+		if not is_instance_valid(_open[who]["bubble"]) or not is_instance_valid(_open[who]["node"]):
+			continue
 		out.append(who + ": " + str((_open[who]["bubble"] as Control).get_meta(&"words", "")))
 	return out
 
@@ -73,14 +75,14 @@ func _process(delta: float) -> void:
 	_t += delta
 	for who: String in _open.keys():
 		var o: Dictionary = _open[who]
-		var bubble := o["bubble"] as Control
-		var node := o["node"] as Node3D
-		if _t > float(o["until"]) or not is_instance_valid(node) or not is_instance_valid(bubble):
-			if is_instance_valid(bubble):
-				bubble.queue_free()
+		# Check before casting: the speaker may have gone (a guest leaving).
+		var gone: bool = not is_instance_valid(o["node"]) or not is_instance_valid(o["bubble"])
+		if gone or _t > float(o["until"]):
+			if is_instance_valid(o["bubble"]):
+				(o["bubble"] as Control).queue_free()
 			_open.erase(who)
 			continue
-		_place(bubble, node)
+		_place(o["bubble"] as Control, o["node"] as Node3D)
 
 
 func _place(bubble: Control, node: Node3D) -> void:
