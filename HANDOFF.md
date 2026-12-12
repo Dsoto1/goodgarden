@@ -171,7 +171,10 @@ want them. Confirm with the owner before starting anything large.
    hide-and-seek and stone skipping with the village children, chore
    surprises and keepsakes at home, collection stars, background music
    and the bedtime prayer; play jobs in a third of the letters' chore
-   slots, and golden evening light once the day's work is done.
+   slots, golden evening light once the day's work is done, and Saturday
+   fun by the pond (picnic, kites, snowman). `docs/PLAYTEST.md` has a
+   one-page checklist for the first child playtest; `docs/TABLETS.md` has
+   the latest performance check.
 4. **More rooms** can follow the `RoomRegion` pattern. Built so far: the
    library, the scriptorium, Captain Mara's cabin, the village bakery and
    workshop, Mrs. Hannah's farmhouse and Mr. Silas's hut.

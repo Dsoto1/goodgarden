@@ -61,6 +61,27 @@ again from Xcode. A paid Apple Developer account ($99 a year) removes that
 limit and allows TestFlight, which sends the app to other families' iPads
 without a cable.
 
+## Performance check (December 2026)
+
+`tools/perf_probe.tscn` on the tablet ("low") tier, compared with the build
+before the play features (fishing onward), with the same imported assets:
+
+| View | Draw calls before | Now | Triangles before | Now |
+| --- | --- | --- | --- | --- |
+| Home | 254 | 259 | 307k | 309k |
+| Garden | 938 | 913 | 740k | 741k |
+| Village | 546 | 517 | 652k | 662k |
+| River | 775 | 752 | 549k | 550k |
+| Overlook | 275 | 272 | 441k | 454k |
+
+The new things at home and in the village hide until needed and add
+nothing measurable. The one real risk was sound: music notes are made in
+GDScript (about 50,000 samples each), which could stall a slow tablet for a
+moment the first time a tune played. They are now made a little each frame
+from startup. When measuring an older commit in a git worktree, copy the
+`*.import` files across (they are git-ignored), or models fail to load and
+the numbers come out too low.
+
 ## Rebuilding
 
 Presets for all of these live in `export_presets.cfg` (see the README). The

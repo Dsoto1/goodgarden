@@ -8,7 +8,7 @@ extends Node3D
 
 ## Where each happening takes place (valley-local, open meadow by the pond).
 const PICNIC := Vector3(-14.0, 0, 9.0)
-const KITES := Vector3(-36.0, 0, -10.0)
+const KITES := Vector3(-36.0, 0, -7.0)
 const SNOWMAN := Vector3(-14.0, 0, 9.0)
 ## Kite colours, one for each friend (and the child's own).
 const KITE_COLOURS := [Color("e8b33c"), Color("a46ac8"), Color("d9564a"), Color("4f8fd0")]
@@ -112,7 +112,7 @@ func _friend(i: int, at: Vector3, facing: float) -> CharacterModel:
 
 func _build_picnic() -> void:
 	Props.place(self, "rug_stripes", PICNIC, 0.3, 1.4)
-	Props.place(self, "food_cake", PICNIC + Vector3(0.0, 0.02, 0.0))
+	Props.place(self, "food_cake", PICNIC + Vector3(0.0, 0.02, 0.0), 0.0, 0.55)
 	Props.place(self, "food_bread_round", PICNIC + Vector3(-0.45, 0.02, 0.2))
 	Props.place(self, "food_apple_red", PICNIC + Vector3(0.4, 0.02, -0.25))
 	Props.place(self, "food_jam", PICNIC + Vector3(0.35, 0.02, 0.3))
@@ -122,7 +122,7 @@ func _build_picnic() -> void:
 	var seats := [Vector3(-1.2, 0, -0.4), Vector3(0.2, 0, -1.25), Vector3(1.2, 0, 0.3)]
 	for i in 3:
 		var at: Vector3 = PICNIC + seats[i]
-		var m := _friend(i, at, atan2(PICNIC.x - at.x, PICNIC.z - at.z))
+		var m := _friend(i, at, atan2(at.x - PICNIC.x, at.z - PICNIC.z))
 		m.sit(0.12)
 	var join := Interactable.create(self, PICNIC + Vector3(0.3, 0, 1.3), "Join the picnic", _join_picnic, 0.8, 1.2)
 	join.reach = 2.4
@@ -144,7 +144,7 @@ func _build_kites() -> void:
 	var spots := [Vector3(-1.6, 0, 0.6), Vector3(0.4, 0, -0.3), Vector3(2.2, 0, 0.8)]
 	for i in 3:
 		var at: Vector3 = KITES + spots[i]
-		var m := _friend(i, at, PI * 0.85)
+		var m := _friend(i, at, 0.7) # looking up at the kites
 		var kite := _make_kite(KITE_COLOURS[i])
 		add_child(kite)
 		_kites.append(kite)
@@ -238,7 +238,7 @@ func _build_snowman() -> void:
 	var spots := [Vector3(-1.4, 0, 0.3), Vector3(0.1, 0, -1.3), Vector3(1.4, 0, 0.2)]
 	for i in 3:
 		var at: Vector3 = SNOWMAN + spots[i]
-		_friend(i, at, atan2(SNOWMAN.x - at.x, SNOWMAN.z - at.z))
+		_friend(i, at, atan2(at.x - SNOWMAN.x, at.z - SNOWMAN.z))
 	_snowman = Node3D.new()
 	_snowman.position = SNOWMAN
 	add_child(_snowman)

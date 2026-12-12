@@ -323,6 +323,12 @@ toward the day's work.
   with Pip, give flowers to someone, play hide-and-seek. They tick by the
   facts `play.fished_day`, `play.skipped_day`, `play.gift_day` and
   `play.hide_seek_day`.
+- **Saturday fun** (`SaturdayFun`, the meadow by the pond): a picnic one
+  week and kites the next (a snowman whenever snow lies; nothing on a rainy
+  Saturday). Pip, Rosie and Tom are there instead of the square; the child
+  can join the picnic, fly a kite of their own, or help build the snowman,
+  and the journal notes it (`play.saturday_day`). The morning caption says
+  what is on.
 - **Evening light:** when the day's work is done the light turns slowly
   golden over 25 seconds (warmer, lower sun, peach sky edge;
   `World.begin_evening`); a new morning brings the daylight back.
