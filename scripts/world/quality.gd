@@ -4,24 +4,24 @@ extends RefCounted
 ## "auto" picks Balanced on phones, tablets and the web, and High elsewhere.
 ## Each tier trims what costs most on a tablet GPU: dense meadow instances and
 ## how far they draw, forest density, the shadow map and which props cast
-## shadows, how far faces keep their eyes and mouths, MSAA, and the 3D
-## resolution (the UI always stays sharp).
+## shadows, how far faces keep their eyes and mouths, how far people are
+## drawn at all, MSAA, and the 3D resolution (the UI always stays sharp).
 
 const TIERS := {
 	"high": {
 		"cover_density": 1.0, "cover_range": 34.0, "forest_density": 1.0,
 		"shadow_distance": 40.0, "shadow_size": 4096, "msaa": Viewport.MSAA_2X,
-		"render_scale": 1.0, "mist": 1.0, "face_range": 22.0, "small_shadows": true, "lod_threshold": 1.0,
+		"render_scale": 1.0, "mist": 1.0, "face_range": 22.0, "small_shadows": true, "lod_threshold": 1.0, "character_range": 0.0,
 	},
 	"medium": {
 		"cover_density": 0.6, "cover_range": 26.0, "forest_density": 0.75,
 		"shadow_distance": 24.0, "shadow_size": 2048, "msaa": Viewport.MSAA_2X,
-		"render_scale": 0.85, "mist": 0.6, "face_range": 15.0, "small_shadows": false, "lod_threshold": 2.5,
+		"render_scale": 0.85, "mist": 0.6, "face_range": 15.0, "small_shadows": false, "lod_threshold": 2.5, "character_range": 70.0,
 	},
 	"low": {
 		"cover_density": 0.3, "cover_range": 20.0, "forest_density": 0.5,
 		"shadow_distance": 16.0, "shadow_size": 1024, "msaa": Viewport.MSAA_DISABLED,
-		"render_scale": 0.7, "mist": 0.3, "face_range": 11.0, "small_shadows": false, "lod_threshold": 5.0,
+		"render_scale": 0.7, "mist": 0.3, "face_range": 11.0, "small_shadows": false, "lod_threshold": 5.0, "character_range": 45.0,
 	},
 }
 

@@ -25,12 +25,13 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 	var best: Interactable = null
 	var best_score := INF
 	for target in _all:
-		if not target.is_available():
-			continue
+		# Distance first: it is cheap, and rules out nearly everything, so the
+		# availability check (tree visibility, world-state conditions) only runs
+		# for the few things in reach.
 		var to := target.global_position - from
 		to.y = 0.0
 		var dist := to.length()
-		if dist > target.reach:
+		if dist > target.reach or not target.is_available():
 			continue
 		# Prefer what the child faces, but never ignore something right beside them.
 		var facing_penalty := 0.0

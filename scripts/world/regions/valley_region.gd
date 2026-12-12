@@ -640,6 +640,7 @@ func _grove() -> void:
 		var d := 0.15 + (k % 5) * 0.12
 		var leaf := MeshKit.box(_grove_leaves, Vector3(0.16, 0.02, 0.11), pile + Vector3(cos(a) * d, 0.03 + (k % 4) * 0.025, sin(a) * d), str(leaf_colours[k % 4]))
 		leaf.rotation = Vector3(0.2 * ((k % 3) - 1), a, 0.15 * ((k % 2) * 2 - 1))
+	StaticBatch.merge(_grove_leaves, INF) # the pile shows and hides as one
 	var sort := Interactable.create(self, pile + Vector3(0.9, 0, 0.6), "Sort the fallen leaves", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "grove_leaves", position + pile + Vector3(0, 0.5, 0)), 0.7, 1.2)
 	sort.conditions = [{"day_at_least": 22}, {"not": {"fact": "grove.leaves_day", "is_today": true}}]

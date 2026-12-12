@@ -82,6 +82,37 @@ from startup. When measuring an older commit in a git worktree, copy the
 `*.import` files across (they are git-ignored), or models fail to load and
 the numbers come out too low.
 
+## Performance pass (December 2026)
+
+Draw calls from `tools/perf_probe.tscn`, before and after the pass. "Medium"
+is what tablets, phones and the web choose by themselves ("auto"):
+
+| View | Low before | Low now | Medium before | Medium now |
+| --- | --- | --- | --- | --- |
+| Home | 270 | 258 | 292 | 272 |
+| Garden | 961 | 789 | 1117 | 912 |
+| Village | 546 | 482 | 761 | 611 |
+| River | 791 | 706 | 862 | 735 |
+| Overlook | 271 | 224 | 309 | 258 |
+
+What changed:
+
+- **People far off** are no longer drawn on the low and medium tiers
+  (`Quality` "character_range": 45 m and 70 m); they are a few pixels there.
+- **The see-through walls and roofs** of the cottage and the chapel (the
+  "cutaway", which hides and shows as one) are merged into a few meshes,
+  and so is the grove's leaf pile.
+- **Faces don't cast shadows** (eyes, brows and mouths are lost inside the
+  head's shadow anyway).
+- **Signs and name boards** stop drawing beyond 30 m (`World.LABEL_RANGE`).
+- **Choosing what is in reach** (`Interaction.update_focus`) checks
+  distance before anything else: 0.44 ms a frame down to 0.05 ms. It was
+  most of the game's steady CPU work.
+
+The game's own CPU work is small: under 1 ms a frame on this machine
+(headless Godot sleeps about 6.9 ms a frame by itself, so subtract that when
+timing frames). The GPU is the budget that matters on a tablet.
+
 ## Rebuilding
 
 Presets for all of these live in `export_presets.cfg` (see the README). The

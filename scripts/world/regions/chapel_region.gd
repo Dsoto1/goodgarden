@@ -92,6 +92,7 @@ func build() -> void:
 	add_discovery_zone(Vector3(0, 1, 2), Vector3(16, 3, 16))
 	# One interior across all three rooms, so the roofs stay lifted while the
 	# child walks between them.
+	StaticBatch.merge(cutaway, 40.0) # the cutaway hides and shows as one
 	add_interior("chapel", Vector3(0, 1.5, -0.2), Vector3(6.6, 3, 9.4), [cutaway]).add_box(Vector3(5.55, 1.5, 0), Vector3(3.9, 3, 4.5)).add_box(Vector3(-5.05, 1.5, 0), Vector3(2.9, 3, 4.5))
 	add_camera_zone(Vector3(0, 1.5, -0.2), Vector3(6.6, 3, 9.4), {"pitch": 56.0, "distance": 9.5, "fov": 44.0}).add_box(Vector3(5.55, 1.5, 0), Vector3(3.9, 3, 4.5)).add_box(Vector3(-5.05, 1.5, 0), Vector3(2.9, 3, 4.5))
 	add_place_zone("chapel_hall", Vector3(0, 1.5, -0.2), Vector3(6.6, 3, 9.4))

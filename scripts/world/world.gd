@@ -83,7 +83,22 @@ func _ready() -> void:
 		_apply_snow())
 	SaveService.player_provider = player.save_state
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
+	_limit_label_range()
 	AudioService.set_ambience("outdoor", 1.0)
+
+
+## Signs and name boards can't be read from far off, and each is a draw of
+## its own: stop drawing them beyond LABEL_RANGE (the map's own labels, on
+## the map layer, keep theirs).
+const LABEL_RANGE := 30.0
+
+
+func _limit_label_range() -> void:
+	for n in find_children("*", "Label3D", true, false):
+		var l := n as Label3D
+		if l.visibility_range_end == 0.0 and l.layers != Waysides.MAP_LAYER:
+			l.visibility_range_end = LABEL_RANGE
+			l.visibility_range_end_margin = 2.0
 
 
 ## A method rather than a lambda, so the connection ends when the world is freed.

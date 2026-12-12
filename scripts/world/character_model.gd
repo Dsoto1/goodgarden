@@ -122,6 +122,16 @@ func build(look: Dictionary) -> CharacterModel:
 	for part: Node in [_eyes, _mouth] + _brows:
 		for g in part.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).visibility_range_end = face_range
+			# A face's shadow is lost inside the head's: no need to draw it.
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Far off, a whole person is a few pixels: on tablets, skip drawing them there.
+	var far: float = Quality.value("character_range")
+	if far > 0.0:
+		for g in find_children("*", "GeometryInstance3D", true, false):
+			var gi := g as GeometryInstance3D
+			if gi.visibility_range_end == 0.0:
+				gi.visibility_range_end = far
+				gi.visibility_range_end_margin = 2.0
 	Style.no_snow(self)
 	return self
 

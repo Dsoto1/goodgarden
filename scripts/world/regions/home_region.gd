@@ -136,6 +136,9 @@ func build() -> void:
 	add_anchor("home_spawn", Vector3(-2.0, 0.1, -0.6), PI)
 	add_anchor("home_door", Vector3(0, 0, 5.0), 0.0)
 	add_discovery_zone(Vector3(0, 1, 2), Vector3(12, 3, 10))
+	# The see-through walls and roof hide and show as one, so their pieces can
+	# be drawn as a few merged meshes.
+	StaticBatch.merge(cutaway, 40.0)
 	add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
 	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 55.0, "distance": 10.5, "height": 0.8, "fov": 42.0})
 
