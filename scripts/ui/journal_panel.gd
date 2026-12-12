@@ -155,7 +155,7 @@ static func postcard_icon(e: Dictionary) -> String:
 
 ## One journal line as a postcard: a picture on the left, the words, and a
 ## little stamp. Finds are green-edged.
-func postcard(e: Dictionary) -> Control:
+static func postcard(e: Dictionary) -> Control:
 	var found: bool = e.get("kind") == "found"
 	var card := PanelContainer.new()
 	card.custom_minimum_size.x = 300 * minf(UiStyle.text_scale(), 1.25)

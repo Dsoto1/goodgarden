@@ -1,38 +1,138 @@
 class_name ParentPanel
 extends ModalPanel
-## Grown-ups' page behind a simple gate: what the child has been choosing and
-## doing (never a score, never a judgement of faith or virtue), plus a few
-## preferences. Everything stays on this device.
+## Grown-ups' page behind a simple gate (press and hold for three seconds):
+## what the child has been choosing and doing this week (never a score, never
+## a judgement of faith or virtue), questions to talk about tonight, a weekly
+## picture to keep, settings in groups, and what the game is. Everything stays
+## on this device.
 
-const GATES := [[7, 8], [6, 9], [8, 4], [9, 7], [12, 3]]
+const HOLD_SECONDS := 3.0
+const TABS := [["week", "This week", "journal"], ["talk", "Talk about it", "talk"], ["settings", "Settings", "settings"], ["about", "About", "book"]]
 
-var _answer := 0
+## Questions for the entries a child's day can hold, by the start of their ref.
+const TALK := [
+	["sunday_lunch_", "Ask what was for Sunday lunch, and who said grace."],
+	["saturday_", "Ask what they did with Pip, Rosie and Tom on Saturday."],
+	["hide_seek_", "Ask where Pip, Rosie and Tom were hiding."],
+	["gift_", "Ask who they gave flowers to, and what that person said."],
+	["fish_", "Ask which fish they caught at the river, and how big it was."],
+	["egg_", "Ask which hen hid an egg, and where they found it."],
+	["seeds_", "Ask what they are growing in the garden at home."],
+	["errand_", "Ask who they helped on the road, and what they carried."],
+]
+
+var tab := "week"
+var _body: VBoxContainer
+var _tab_buttons := {}
+var _hold: HoldButton
 
 
 func show_gate() -> void:
-	open(560)
-	var q: Array = GATES[randi() % GATES.size()]
-	_answer = q[0] * q[1]
+	open(780)
 	content.add_child(UiStyle.label(tr("For grown-ups"), "HeadingLabel"))
-	content.add_child(UiStyle.label(tr("Please type the answer to continue: what is %d × %d?") % [q[0], q[1]]))
-	var field := LineEdit.new()
-	field.custom_minimum_size = Vector2(160, 56)
-	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
-	content.add_child(field)
-	var msg := UiStyle.label("", "SmallLabel")
-	content.add_child(msg)
+	content.add_child(UiStyle.label(tr("Press and hold the button for three seconds to continue.")))
+	_hold = HoldButton.new(tr("Hold here"), HOLD_SECONDS)
+	_hold.held.connect(_show_page)
+	var centre := CenterContainer.new()
+	centre.add_child(_hold)
+	content.add_child(centre)
 	var back := UiStyle.button(tr("Back"))
 	back.pressed.connect(close)
-	var go := UiStyle.button(tr("Continue"), true)
-	var check := func(_t: String = "") -> void:
-		if field.text.strip_edges() == str(_answer):
-			_show_page()
-		else:
-			msg.text = tr("That isn't quite it.")
-	go.pressed.connect(check)
-	field.text_submitted.connect(check)
-	add_buttons([back, go])
-	field.call_deferred("grab_focus")
+	add_buttons([back])
+
+
+## The week the child is in: its first day and today.
+static func week_days() -> Vector2i:
+	var first := ((Days.current_day - 1) / 7) * 7 + 1
+	return Vector2i(first, Days.current_day)
+
+
+## This week in numbers: days played, work finished, letters read, things
+## found, and the work done most often ("favourite").
+static func week_stats() -> Dictionary:
+	var span := week_days()
+	var played := {}
+	var work := 0
+	var letters := 0
+	var found := 0
+	var kinds := {}
+	for e: Dictionary in Journal.entries():
+		var d := int(e.get("day", 0))
+		if d < span.x or d > span.y:
+			continue
+		played[d] = true
+		match str(e.get("kind", "")):
+			"invitation":
+				letters += 1
+			"work":
+				work += 1
+				var ref := str(e.get("ref", ""))
+				if Content.get_activity(ref) != null:
+					kinds[ref] = int(kinds.get(ref, 0)) + 1
+			"found":
+				if not str(e.get("ref", "")).begins_with("star_"):
+					found += 1
+	var favourite := ""
+	var best := 0
+	for id: String in kinds:
+		if int(kinds[id]) > best:
+			best = int(kinds[id])
+			favourite = Content.get_activity(id).title
+	return {"week": (span.x - 1) / 7 + 1, "days": played.size(), "of_days": span.y - span.x + 1, "work": work, "letters": letters, "found": found, "favourite": favourite}
+
+
+## This week's postcards (work and finds), newest first.
+static func week_postcards(limit := 8) -> Array[Dictionary]:
+	var span := week_days()
+	var out: Array[Dictionary] = []
+	var all := Journal.entries()
+	for i in range(all.size() - 1, -1, -1):
+		var e: Dictionary = all[i]
+		var d := int(e.get("day", 0))
+		if d < span.x or d > span.y or not str(e.get("kind", "")) in ["work", "found"] or str(e.get("ref", "")).begins_with("star_"):
+			continue
+		out.append(e)
+		if out.size() >= limit:
+			break
+	return out
+
+
+## Two or three questions for tonight, from what the child actually did in
+## the last few days (the newest first; the special days before the rest).
+static func talk_questions(limit := 3) -> PackedStringArray:
+	var special := PackedStringArray()
+	var general := PackedStringArray()
+	var all := Journal.entries()
+	for i in range(all.size() - 1, -1, -1):
+		var e: Dictionary = all[i]
+		if int(e.get("day", 0)) < Days.current_day - 6:
+			break
+		var ref := str(e.get("ref", ""))
+		var text := str(e.get("text", ""))
+		var q := ""
+		for rule: Array in TALK:
+			if ref.begins_with(str(rule[0])):
+				q = TranslationServer.translate(str(rule[1]))
+		if not q.is_empty():
+			if not special.has(q):
+				special.append(q)
+			continue
+		match str(e.get("kind", "")):
+			"invitation":
+				q = TranslationServer.translate("Ask who wrote them a letter this week, and what it asked them to do.")
+			"work":
+				if not ref.begins_with("star_"):
+					q = TranslationServer.translate("They wrote: “%s” Ask them to show you how, or what was hardest.") % text
+			"found":
+				if not ref.begins_with("star_"):
+					q = TranslationServer.translate("They noticed: “%s” Ask what else they saw.") % text
+		if not q.is_empty() and not general.has(q):
+			general.append(q)
+	var out := special.duplicate()
+	out.append_array(general)
+	if out.is_empty():
+		out.append(TranslationServer.translate("Ask them to show you their cottage and the valley, and what they would like to do first."))
+	return out.slice(0, limit)
 
 
 ## A few lines that sum up the child's time in the valley: how far they
@@ -95,28 +195,144 @@ func _show_page() -> void:
 	for c in content.get_children():
 		content.remove_child(c)
 		c.queue_free()
-	content.add_child(UiStyle.label(tr("What your child has been doing"), "HeadingLabel"))
-	var glance := VBoxContainer.new()
-	glance.add_theme_constant_override("separation", 2)
-	content.add_child(glance)
+	_button_rows.clear()
+	var bar := HBoxContainer.new()
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_theme_constant_override("separation", 8)
+	content.add_child(bar)
+	for t: Array in TABS:
+		var b := UiStyle.button(tr(str(t[1])), false, str(t[2]))
+		b.toggle_mode = true
+		var id := str(t[0])
+		b.pressed.connect(func() -> void: show_tab(id))
+		bar.add_child(b)
+		_tab_buttons[id] = b
+	_body = VBoxContainer.new()
+	_body.add_theme_constant_override("separation", 10)
+	content.add_child(_body)
+	var done := UiStyle.button(tr("Done"), true)
+	done.pressed.connect(close)
+	add_buttons([done])
+	# The first time, say what the game is.
+	if not Settings.get_value("parents_intro_seen"):
+		Settings.set_value("parents_intro_seen", true)
+		show_tab("about")
+	else:
+		show_tab("week")
+
+
+func show_tab(id: String) -> void:
+	tab = id
+	for k: String in _tab_buttons:
+		(_tab_buttons[k] as Button).button_pressed = k == id
+	for c in _body.get_children():
+		_body.remove_child(c)
+		c.queue_free()
+	match id:
+		"week":
+			_week_tab()
+		"talk":
+			_talk_tab()
+		"settings":
+			_settings_tab()
+		"about":
+			_about_tab()
+	refit()
+
+
+func _week_tab() -> void:
+	var s := week_stats()
+	_body.add_child(UiStyle.label(tr("Week %d") % int(s["week"]), "HeadingLabel"))
+	var grid := GridContainer.new()
+	grid.columns = 2 if UiStyle.text_scale() > 1.25 else 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_body.add_child(grid)
+	grid.add_child(stat_card("sun", "%d / %d" % [int(s["days"]), int(s["of_days"])], tr("days played")))
+	grid.add_child(stat_card("seedling", str(s["work"]), tr("pieces of work")))
+	grid.add_child(stat_card("letter", str(s["letters"]), tr("letters read")))
+	grid.add_child(stat_card("lens", str(s["found"]), tr("things found")))
+	if not str(s["favourite"]).is_empty():
+		_body.add_child(UiStyle.label(tr("Done most this week: %s") % str(s["favourite"])))
+	var cards := week_postcards(4)
+	if not cards.is_empty():
+		_body.add_child(UiStyle.label(tr("From the journal:"), "SmallLabel"))
+		var grid_cards := GridContainer.new()
+		grid_cards.columns = 1 if UiStyle.text_scale() > 1.25 else 2
+		grid_cards.add_theme_constant_override("h_separation", 12)
+		grid_cards.add_theme_constant_override("v_separation", 10)
+		_body.add_child(grid_cards)
+		for e in cards:
+			grid_cards.add_child(JournalPanel.postcard(e))
+	var save := UiStyle.button(tr("Save this week as a picture"), false, "card")
+	save.pressed.connect(func() -> void:
+		save.disabled = true
+		var where: String = await WeekSummary.save(get_tree())
+		if is_instance_valid(save):
+			save.disabled = false
+			save.text = tr("Saved: %s") % where if not where.is_empty() else tr("Couldn't save the picture."))
+	_body.add_child(save)
+	_body.add_child(UiStyle.label(tr("Since the start:"), "SmallLabel"))
 	for line in at_a_glance():
-		glance.add_child(UiStyle.label(line, "SmallLabel"))
-	content.add_child(UiStyle.label(tr("Each piece of work:"), "SmallLabel"))
+		_body.add_child(UiStyle.label(line, "SmallLabel"))
 	var notes := Observations.summarize()
 	if notes.is_empty():
 		notes.append(tr("Nothing yet. Observations appear here as your child works."))
+	_body.add_child(UiStyle.label(tr("Each piece of work:"), "SmallLabel"))
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 200
+	scroll.custom_minimum_size.y = 120
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content.add_child(scroll)
+	_body.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	for n in notes:
 		list.add_child(UiStyle.label("• " + n, "SmallLabel"))
-	content.add_child(UiStyle.label(tr("These are observations, not grades. Scripture and prayer are never scored; the game only notes that a material was chosen."), "SmallLabel"))
+	_body.add_child(UiStyle.label(tr("These are observations, not grades. Scripture and prayer are never scored; the game only notes that a material was chosen."), "SmallLabel"))
+
+
+func _talk_tab() -> void:
+	_body.add_child(UiStyle.label(tr("Talk about it tonight"), "HeadingLabel"))
+	_body.add_child(UiStyle.label(tr("A few questions from what your child did in the last few days. Let them tell it their way."), "SmallLabel"))
+	for q in talk_questions():
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", UiStyle.card(Color("fffdf6"), 12))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		card.add_child(row)
+		row.add_child(Icon.Glyph.new("talk", 44))
+		var l := UiStyle.label(q)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		_body.add_child(card)
+
+
+func _group(title: String, about: String) -> VBoxContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UiStyle.card(Color("fffdf6"), 12))
+	_body.add_child(card)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	card.add_child(col)
+	var head := UiStyle.label(title)
+	head.add_theme_color_override("font_color", Color("7a4a24"))
+	col.add_child(head)
+	col.add_child(UiStyle.label(about, "SmallLabel"))
+	return col
+
+
+func _check(col: VBoxContainer, text: String, key: String) -> void:
+	var c := CheckButton.new()
+	c.text = text
+	c.button_pressed = Settings.get_value(key)
+	c.toggled.connect(func(on: bool) -> void: Settings.set_value(key, on))
+	col.add_child(c)
+
+
+func _settings_tab() -> void:
+	var play := _group(tr("Play"), tr("How much help and challenge the work gives."))
 	var level_row := HBoxContainer.new()
-	content.add_child(level_row)
+	play.add_child(level_row)
 	var level_label := UiStyle.label(tr("Work level:"))
 	level_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	level_row.add_child(level_label)
@@ -126,24 +342,14 @@ func _show_page() -> void:
 	level.select(1 if Settings.get_value("work_level") == "older" else 0)
 	level.item_selected.connect(func(i: int) -> void: Settings.set_value("work_level", "older" if i == 1 else "younger"))
 	level_row.add_child(level)
-	content.add_child(UiStyle.label(tr("Older children get bigger numbers and fewer helps in the same work. Bible stories are the same for everyone."), "SmallLabel"))
-	var rw := CheckButton.new()
-	rw.text = tr("Offer real-world invitations")
-	rw.button_pressed = Settings.get_value("real_world_invitations")
-	rw.toggled.connect(func(on: bool) -> void: Settings.set_value("real_world_invitations", on))
-	content.add_child(rw)
-	var prayer := CheckButton.new()
-	prayer.text = tr("A short prayer at bedtime")
-	prayer.button_pressed = Settings.get_value("bedtime_prayer")
-	prayer.toggled.connect(func(on: bool) -> void: Settings.set_value("bedtime_prayer", on))
-	content.add_child(prayer)
-	var bird := CheckButton.new()
-	bird.text = tr("A little bird shows the way to the next job")
-	bird.button_pressed = Settings.get_value("guide_bird")
-	bird.toggled.connect(func(on: bool) -> void: Settings.set_value("guide_bird", on))
-	content.add_child(bird)
+	play.add_child(UiStyle.label(tr("Older children get bigger numbers and fewer helps in the same work. Bible stories are the same for everyone."), "SmallLabel"))
+	_check(play, tr("A little bird shows the way to the next job"), "guide_bird")
+	_check(play, tr("Offer real-world invitations"), "real_world_invitations")
+	var faith := _group(tr("Faith"), tr("Gentle and never scored."))
+	_check(faith, tr("A short prayer at bedtime"), "bedtime_prayer")
+	var time := _group(tr("Time"), tr("A soft reminder to rest; the game never nags or rewards long play."))
 	var row := HBoxContainer.new()
-	content.add_child(row)
+	time.add_child(row)
 	var reminder := UiStyle.label(tr("Gentle rest reminder:"))
 	reminder.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(reminder)
@@ -153,8 +359,78 @@ func _show_page() -> void:
 	opt.select(maxi(0, [0, 15, 30, 45].find(int(Settings.get_value("session_minutes")))))
 	opt.item_selected.connect(func(i: int) -> void: Settings.set_value("session_minutes", opt.get_item_id(i)))
 	row.add_child(opt)
-	content.add_child(UiStyle.label(tr("All progress and observations are stored only on this device."), "SmallLabel"))
-	var done := UiStyle.button(tr("Done"), true)
-	done.pressed.connect(close)
-	add_buttons([done])
-	refit()
+	var comfort := _group(tr("Sound and comfort"), tr("Text size, the reading voice, sounds and less motion are under Settings in the pause menu, so a child can change them too."))
+	var open_settings := UiStyle.button(tr("Open those settings"), false, "settings")
+	open_settings.pressed.connect(func() -> void: get_tree().call_group("main", "open_settings"))
+	comfort.add_child(open_settings)
+	_body.add_child(UiStyle.label(tr("All progress and observations are stored only on this device."), "SmallLabel"))
+
+
+## What the game is, for a grown-up seeing it for the first time.
+static func about_lines() -> PackedStringArray:
+	return PackedStringArray([
+		TranslationServer.translate("The Good Garden is a gentle world for children of about 5 to 10: a valley, a village and the places beyond."),
+		TranslationServer.translate("Each morning a letter asks for a little work (planting, measuring, baking, caring for animals) done with real materials the way a Montessori classroom would, plus small chores and play."),
+		TranslationServer.translate("There are no scores, timers, ads or purchases. Work is noticed, never graded."),
+		TranslationServer.translate("The Christian faith is woven in softly: Bible stories in the chapel, grace at Sunday lunch, a short prayer at bedtime. None of it is ever tested."),
+		TranslationServer.translate("Nothing leaves this device. This page shows what your child has been doing, and questions to talk about together."),
+	])
+
+
+func _about_tab() -> void:
+	_body.add_child(UiStyle.label(tr("What is The Good Garden?"), "HeadingLabel"))
+	for line in about_lines():
+		_body.add_child(UiStyle.label(line))
+
+
+static func stat_card(icon: String, number: String, what: String) -> Control:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UiStyle.card(Color("fffdf6"), 12))
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(col)
+	var pic := Icon.Glyph.new(icon, 36)
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(pic)
+	var n := UiStyle.label(number, "HeadingLabel")
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(n)
+	var w := UiStyle.label(what, "SmallLabel")
+	w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(w)
+	return card
+
+
+## A button that must be held down: a ring fills around it, and only once it
+## is full (after `seconds`) does it say "held". Letting go early empties it.
+class HoldButton:
+	extends Button
+	signal held
+	var seconds := 3.0
+	var progress := 0.0
+	var _down := false
+	var _done := false
+
+	func _init(text_: String, seconds_: float) -> void:
+		text = text_
+		seconds = seconds_
+		custom_minimum_size = Vector2(170, 170)
+		button_down.connect(func() -> void: _down = true)
+		button_up.connect(func() -> void: _down = false)
+
+	func _process(delta: float) -> void:
+		if _done:
+			return
+		progress = clampf(progress + (delta if _down else -delta * 2.0) / seconds, 0.0, 1.0)
+		queue_redraw()
+		if progress >= 1.0:
+			_done = true
+			held.emit()
+
+	func _draw() -> void:
+		var c := Vector2(size.x / 2.0, size.y / 2.0)
+		var r := minf(size.x, size.y) / 2.0 - 6.0
+		draw_arc(c, r, -PI / 2.0, -PI / 2.0 + TAU, 48, Color(0.6, 0.5, 0.35, 0.25), 6.0, true)
+		if progress > 0.0:
+			draw_arc(c, r, -PI / 2.0, -PI / 2.0 + TAU * progress, 48, Color("6f9a52"), 6.0, true)

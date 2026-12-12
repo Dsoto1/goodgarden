@@ -335,10 +335,15 @@ toward the day's work.
   Tom sit on the benches, and the child can sit down too: grace from the
   week's cook, the dish (it changes each week), a little table talk, and a
   journal line.
-- **Grown-ups' progress page:** the grown-ups' panel opens with a few
-  lines at a glance (`ParentPanel.at_a_glance`): the day, letters read,
-  work finished and what was done most often, things found and stars, and
-  the child's play. Counts only, never a score.
+- **Grown-ups' page** (`ParentPanel`): behind a press-and-hold gate (3
+  seconds, a ring fills), with tabs. "This week": days played, work, letters
+  and finds as cards, the work done most, the week's postcards, the lines
+  since the start (`at_a_glance`) and the observations, and "Save this week
+  as a picture" (`WeekSummary`: a one-page PNG, downloaded in a browser,
+  saved to Pictures elsewhere). "Talk about it": two or three questions from
+  what the child did in the last few days (`talk_questions`). "Settings" in
+  groups (Play, Faith, Time, Sound and comfort), and "About" (what the game
+  is), which opens first the very first time. Counts only, never a score.
 - **Evening light:** when the day's work is done the light turns slowly
   golden over 25 seconds (warmer, lower sun, peach sky edge;
   `World.begin_evening`); a new morning brings the daylight back.

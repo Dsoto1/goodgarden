@@ -1870,6 +1870,32 @@ func test_vertical_slice_end_to_end() -> void:
 	# The grown-ups' page sums things up in a few lines.
 	var glance := ParentPanel.at_a_glance()
 	check(glance.size() >= 4 and " ".join(glance).contains("Letters read"), "the grown-ups' page sums up the child's time in a few lines")
+	# The grown-ups' gate: a short press does nothing; holding it opens the page.
+	main.open_parents()
+	await frames(2)
+	var parents: ParentPanel = main.find_children("*", "ParentPanel", true, false)[0]
+	parents._hold._down = true
+	await frames(3)
+	parents._hold._down = false
+	await frames(2)
+	check(parents._body == null, "a quick tap doesn't open the grown-ups' page")
+	parents._hold._down = true
+	parents._hold.progress = 0.999
+	await frames(3)
+	check(parents._body != null and parents.tab == "about", "holding the button opens the page, on what the game is the first time")
+	for parent_tab: String in ["week", "talk", "settings", "about"]:
+		parents.show_tab(parent_tab)
+		await frames(1)
+	check(parents._body.get_child_count() > 0, "every tab of the grown-ups' page fills in")
+	parents.close()
+	await frames(2)
+	var questions := ParentPanel.talk_questions()
+	check(questions.size() >= 1 and questions.size() <= 3, "a few questions to talk about tonight, from what the child did")
+	var week := ParentPanel.week_stats()
+	check(int(week["days"]) >= 1 and int(week["of_days"]) <= 7, "this week's numbers count this week's days")
+	var summary := WeekSummary.build()
+	check(summary.get_child_count() > 0, "the week's picture page is made from the journal")
+	summary.free()
 	# Speech bubbles: a "Name: words" line shows over that person's head.
 	eq(str(SpeechBubbles.split_line("Pip: hi there")), str(["Pip", "hi there"]), "a line is split into who speaks and what they say")
 	check(SpeechBubbles.split_line("Tom caught one! \"Look at it!\"").is_empty(), "a plain sentence has no speaker")
