@@ -37,7 +37,9 @@ The easiest free host is **itch.io**:
 4. Save, then open the page's link in Safari on the iPad. Tap **Share → Add to
    Home Screen** for an app-like icon.
 
-The first load downloads about 20 MB. The game saves in Safari's storage for
+The first load downloads about 40 MB (the game files are 67 MB before the
+host compresses them), so use Wi-Fi the first time; after that it loads from
+the browser's cache. The game saves in Safari's storage for
 that site; clearing Safari's website data clears the garden.
 
 ## iPad, as a real app (needs a Mac)

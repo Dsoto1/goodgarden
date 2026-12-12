@@ -1824,6 +1824,32 @@ func test_vertical_slice_end_to_end() -> void:
 			if str(job.get("done_when", "")).contains("play."):
 				play_jobs += 1
 	check(play_jobs > 40, "some letters ask the child to play, not only to do chores")
+	# Saturday fun by the pond: a picnic or kites by week, a snowman in the snow.
+	check(SaturdayFun.event_for(1) == "" and SaturdayFun.event_for(6) == "picnic" and SaturdayFun.event_for(13) == "kites" and SaturdayFun.event_for(97) == "snowman", "each Saturday has its own happening, and weekdays none")
+	check(not SaturdayFun.morning_line(6).is_empty(), "a Saturday morning says what the friends are doing")
+	var saturday: SaturdayFun = world.find_children("SaturdayFun", "", true, false)[0]
+	saturday._on_day(6)
+	check(saturday.event == "picnic" and saturday._models.size() == 3 and seek != null and seek.away, "the friends picnic by the pond (and are not in the square meanwhile)")
+	saturday._join_picnic()
+	for stand_button in main.find_children("*", "Button", true, false):
+		if (stand_button as Button).text == "Stand up":
+			(stand_button as Button).pressed.emit()
+	await frames(2)
+	check(GameState.is_exploring(), "and the child can stand up from the picnic again")
+	check(int(WorldState.get_fact("play.saturday_day", -1)) == Days.current_day and Journal.has_entry("work", "saturday_%d" % Days.current_day), "joining the picnic is noted in the journal")
+	saturday._on_day(97)
+	var snow_steps := 0
+	for snow_try in 5:
+		snow_steps = saturday._snow_next()
+	check(saturday.event == "snowman" and snow_steps == 4, "the snowman is built in four steps, and no more")
+	saturday._on_day(13)
+	saturday._fly_kite()
+	check(saturday.event == "kites" and saturday._kites.size() == 3 and saturday._child_kite != null, "on kite day the child can fly one too")
+	saturday._on_day(Days.current_day)
+	check(saturday.event == SaturdayFun.event_for(Days.current_day) and (not seek.away or not saturday.event.is_empty()), "the next day the friends are back where they belong")
+	# Music notes are made a little at a time, ready before a tune plays.
+	await ToyPiano.prepare_note(get_tree(), 97, "bells")
+	check(ToyPiano.has_note(97, "bells"), "a note can be made ahead of time, a little each frame")
 	# Evening: once the day's work is done the light turns golden; morning brings daylight back.
 	world.set_evening(1.0)
 	check(world.sun.light_color.is_equal_approx(World.SUN_EVENING) and world.weather.evening == 1.0, "the evening light turns golden")

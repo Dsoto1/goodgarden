@@ -26,9 +26,15 @@ without help tells us what the game needs.
   twelve-week season is ready: a Grove opens in week 4, the child meets
   Mr. Amos in week 5, week 6 is market week, and day 82 is the Harvest
   Supper. Monday to Friday
-  each have a letter and three jobs, Saturday is a free day, Sunday a day
-  of rest. Resting in bed ends the day; the bed
+  each have a letter and three jobs (some of them play: go fishing, skip
+  stones with Pip, give someone flowers, hide-and-seek). Saturday is a free
+  day with something happening by the pond (a picnic, kites, or a snowman
+  in the snow); Sunday is a day of rest. When the jobs are done the light
+  turns golden. Resting in bed ends the day with a short bedtime prayer
+  (switch it off in the grown-ups' panel if you'd rather); the bed
   reminds the child of any job still waiting but lets them choose.
+- **Sound:** there is quiet background music now and then (its own slider
+  in Settings). If the child plays with headphones, check the volume first.
 
 ## While they play
 
@@ -52,8 +58,37 @@ Jot down, for each day:
 7. **Free time.** Without a task, what did they do: explore, the chapel, the
    books, the river, the animals (petting the lambs, cats, the dog, cows,
    horse and pigs, or scattering grain for the hens)?
-8. **Coming back.** Next time, did they want to play, and did they remember
+8. **Play.** Did they find the fun things on their own: fishing at the
+   riverbank, hide-and-seek with Rosie, skipping stones, the floor piano,
+   picking and giving flowers, the hidden egg some mornings? Which ones did
+   they go back to? Could they pull a fish in during its three seconds?
+9. **Bedtime.** Did they read or listen to the prayer, and say or tap
+   "Amen"? Did it feel natural, or did they skip past it?
+10. **Coming back.** Next time, did they want to play, and did they remember
    what they'd planted or made?
+
+## A one-page checklist
+
+Print this, or keep it beside you. Tick or note as you watch; one line per
+moment is enough.
+
+| When | Watch for | Note |
+| --- | --- | --- |
+| The letter | Reads or listens? Knows where to go? | |
+| Walking | Tap-to-walk or keys? Gets stuck anywhere? | |
+| First job | Finds the person or thing? Starts without help? | |
+| The board | Drags pieces easily? Uses Show me / Hear it? | |
+| Free play | What do they choose first? What do they go back to? | |
+| Fishing | Pulls in during the three seconds? Smiles at the card? | |
+| Friends | Plays hide-and-seek? Skips stones with Pip? | |
+| Home | Notices the hidden egg, the supper guest, the keepsake table? | |
+| Journal | Opens it? Looks at "Things I've Found"? | |
+| Evening and bed | Notices the golden light? Goes home to rest? The prayer? | |
+| Mood | Leaning in / smiling — or bored, frustrated, wanting to stop? | |
+| Help given | What did you say, and when? | |
+
+Also note: age ____  work level (younger / older) ____  device (mouse /
+trackpad / touch) ____  minutes played ____  wanted to play again? ____
 
 ## Afterwards
 
@@ -63,6 +98,8 @@ Ask, in their words:
 - "Was anything tricky?"
 - "Who is Miss Miriam / Mr. Tobias / Mrs. Ruth?"
 - "What would you like to do next in the garden?"
+- "Which friend do you like best: Pip, Rosie or Tom? Why?"
+- "What did you find or collect?"
 
 Note their age, the work level used, and the device (mouse, trackpad or
 touch screen). Then send the notes back so the next round of changes can
