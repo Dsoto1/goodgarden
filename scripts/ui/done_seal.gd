@@ -51,10 +51,14 @@ func _draw() -> void:
 	var tick := PackedVector2Array([c + Vector2(-0.42, 0.02) * r, c + Vector2(-0.12, 0.32) * r, c + Vector2(0.44, -0.3) * r])
 	draw_polyline(tick, Color(1, 1, 1, alpha), 0.16 * r, true)
 	var font := UiStyle.font()
-	var banner := Rect2(c.x - 210, c.y + r + 18, 420, 84)
+	# Sized to the words and the grown-ups' text size, so the work's name reads easily.
+	var big := int(36 * UiStyle.text_scale())
+	var small := int(27 * UiStyle.text_scale())
+	var w := clampf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x + 60.0, 420.0, screen.x - 32.0)
+	var banner := Rect2(c.x - w / 2.0, c.y + r + 18, w, big + small + 34)
 	draw_style_box(_banner_box(alpha), banner)
-	draw_string(font, Vector2(banner.position.x, banner.position.y + 38), tr("Done!"), HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, 34, Color(0.25, 0.4, 0.18, alpha))
-	draw_string(font, Vector2(banner.position.x, banner.position.y + 70), title, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, 22, Color(0.35, 0.24, 0.16, alpha))
+	draw_string(font, Vector2(banner.position.x, banner.position.y + 12 + big), tr("Done!"), HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, big, Color(0.25, 0.4, 0.18, alpha))
+	draw_string(font, Vector2(banner.position.x, banner.position.y + 18 + big + small), title, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, small, Color(0.35, 0.24, 0.16, alpha))
 
 
 func _banner_box(alpha: float) -> StyleBoxFlat:

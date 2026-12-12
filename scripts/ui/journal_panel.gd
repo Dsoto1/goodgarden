@@ -44,13 +44,18 @@ func show_journal() -> void:
 	hear.pressed.connect(func() -> void: AudioService.narrate(_spoken_page(), true))
 	top.add_child(hear)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 320
+	# Use the screen: a taller page on a taller screen, never less than before.
+	scroll.custom_minimum_size.y = clampf(get_viewport_rect().size.y - 360.0, 320.0, 560.0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)
 	_page = VBoxContainer.new()
 	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_page.add_theme_constant_override("separation", 14)
-	scroll.add_child(_page)
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_right", 18)
+	pad.add_child(_page)
+	scroll.add_child(pad)
 	var done := UiStyle.button(tr("Close the journal"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done])

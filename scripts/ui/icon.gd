@@ -606,12 +606,12 @@ class Tile:
 	func _init(icon_kind: String, label: String) -> void:
 		kind = icon_kind
 		caption = label
-		custom_minimum_size = Vector2(78, 84)
+		custom_minimum_size = Vector2(88, 90)
 		tooltip_text = label
 
 	func _draw() -> void:
 		var font := get_theme_font("font", "Label")
-		var fsize := int(get_theme_font_size("font_size", "Label") * 0.7)
+		var fsize := int(get_theme_font_size("font_size", "Label") * 0.8)
 		# Large text still fits the tile: the caption shrinks to its width.
 		while fsize > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > size.x - 6:
 			fsize -= 1

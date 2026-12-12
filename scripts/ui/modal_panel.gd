@@ -33,6 +33,11 @@ func refit() -> void:
 func _fit_to_screen() -> void:
 	if not is_inside_tree() or content == null:
 		return
+	# Wrapped labels report a tall height until they have been laid out at
+	# their real width, so measure once the card has had a frame to settle.
+	await get_tree().process_frame
+	if not is_inside_tree() or content == null:
+		return
 	_button_rows = _button_rows.filter(func(r: Control) -> bool: return is_instance_valid(r) and not r.is_queued_for_deletion())
 	var card := content.get_parent() as Control
 	var room := get_viewport_rect().size.y - 24.0
@@ -45,7 +50,12 @@ func _fit_to_screen() -> void:
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", content.get_theme_constant("separation"))
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(inner)
+	# Room on the right so words never run under the scroll bar.
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_right", 18)
+	pad.add_child(inner)
+	scroll.add_child(pad)
 	for c in content.get_children():
 		if c.is_queued_for_deletion():
 			continue
@@ -54,7 +64,10 @@ func _fit_to_screen() -> void:
 			inner.add_child(c)
 	content.add_child(scroll)
 	content.move_child(scroll, 0)
-	scroll.custom_minimum_size.y = maxf(room - card.get_combined_minimum_size().y, 120.0)
+	# Only as tall as what it holds, so a card that just overflows doesn't
+	# grow a stretch of empty paper above its buttons.
+	var spare := room - card.get_combined_minimum_size().y
+	scroll.custom_minimum_size.y = maxf(minf(spare, inner.get_combined_minimum_size().y), 120.0)
 
 
 func close() -> void:

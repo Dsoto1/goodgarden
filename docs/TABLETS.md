@@ -113,6 +113,25 @@ The game's own CPU work is small: under 1 ms a frame on this machine
 (headless Godot sleeps about 6.9 ms a frame by itself, so subtract that when
 timing frames). The GPU is the budget that matters on a tablet.
 
+## Layout pass (December 2026)
+
+Every screen was checked at three shapes: an iPad (1024×768), an iPad with
+the largest text (1.6), and a phone on its side (1560×720). Fixed:
+
+- **Cards that scroll** (`ModalPanel` with large text) measure after one
+  frame, once wrapped words know their width, and the scrolling part is only
+  as tall as what it holds. Before, the journal showed a short page over a
+  stretch of empty paper. Scrolling text keeps a gutter so words never run
+  under the scroll bar.
+- **The journal page** uses the screen's height (320 to 560).
+- **Speech bubbles** move off the jobs card, the place name and the buttons
+  (`SpeechBubbles.avoid`), and hide while a menu or card is open.
+- **The bedtime prayer** is wider on wide screens and its lines scroll on a
+  short one, so "Amen" stays in view on a phone.
+- **The "Done!" banner** has bigger words, sized with the text setting.
+- **The corner buttons** (Journal, Map, Music, Pause) are a little bigger,
+  with bigger captions.
+
 ## Rebuilding
 
 Presets for all of these live in `export_presets.cfg` (see the README). The

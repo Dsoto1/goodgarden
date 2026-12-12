@@ -152,6 +152,7 @@ func _ready() -> void:
 	add_child(_hints)
 	_bubbles = SpeechBubbles.new()
 	add_child(_bubbles)
+	_bubbles.avoid = [_right, _place_chip, _tiles]
 
 	_caption = PanelContainer.new()
 	_caption.custom_minimum_size.x = 520

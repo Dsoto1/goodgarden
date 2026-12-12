@@ -13,6 +13,8 @@ const MAX_WIDTH := 300.0
 ## speaker name -> {"bubble": Control, "node": Node3D, "until": float}
 var _open := {}
 var _t := 0.0
+## HUD cards a bubble must not cover (the jobs card, the place name, the buttons).
+var avoid: Array[Control] = []
 
 
 ## Lets `node` (standing at its feet) speak as `speaker_name`; `height` is
@@ -94,7 +96,8 @@ func _place(bubble: Control, node: Node3D) -> void:
 	if cam.is_position_behind(head):
 		bubble.visible = false
 		return
-	bubble.visible = node.is_visible_in_tree()
+	# A card or menu on top (the pause menu, the journal) hides the bubbles behind it.
+	bubble.visible = node.is_visible_in_tree() and GameState.mode() != GameState.Mode.MENU
 	var p := cam.unproject_position(head)
 	var body := bubble.get_node("Body") as Control
 	body.reset_size()
@@ -102,8 +105,28 @@ func _place(bubble: Control, node: Node3D) -> void:
 	var pos := p - Vector2(s.x / 2.0, s.y + 14.0)
 	pos.x = clampf(pos.x, 8.0, size.x - s.x - 8.0)
 	pos.y = clampf(pos.y, 8.0, size.y - s.y - 120.0)
+	pos = _clear_of_cards(pos, s)
 	bubble.position = pos
 	(bubble.get_node("Tail") as Control).position = Vector2(clampf(p.x - pos.x, 18.0, s.x - 18.0) - 10.0, s.y - 2.0)
+
+
+## Slides a bubble off any HUD card it would cover: below the card when there
+## is room (the tail still points up at the speaker), otherwise beside it.
+func _clear_of_cards(pos: Vector2, s: Vector2) -> Vector2:
+	for c in avoid:
+		if not is_instance_valid(c) or not c.is_visible_in_tree():
+			continue
+		var r := Rect2(c.global_position - global_position, c.size).grow(6.0)
+		if not r.intersects(Rect2(pos, s)):
+			continue
+		if r.end.y + s.y + 8.0 <= size.y and r.position.y < size.y * 0.5:
+			pos.y = r.end.y
+		elif r.position.x > size.x * 0.5:
+			pos.x = r.position.x - s.x
+		else:
+			pos.x = r.end.x
+	pos.x = clampf(pos.x, 8.0, maxf(8.0, size.x - s.x - 8.0))
+	return pos
 
 
 func _find_speaker(who: String) -> Node3D:

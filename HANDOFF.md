@@ -175,7 +175,8 @@ want them. Confirm with the owner before starting anything large.
    fun by the pond (picnic, kites, snowman), Sunday lunch at the long
    table after chapel, and an at-a-glance progress page for grown-ups. UX batches 1 to 3 are in: picture prompts, speech bubbles over heads, confetti and chimes when jobs are ticked off; a guide bird to the next job, hints for what's happening today, a postcard journal; and the grown-ups' page with a hold-to-open gate, this week's cards, questions to talk about, a weekly picture to save, grouped settings and an About tab. `docs/PLAYTEST.md` has a
    one-page checklist for the first child playtest; `docs/TABLETS.md` has
-   the latest performance check.
+   the latest performance and layout passes (iPad, iPad with large text,
+   phone on its side).
 4. **More rooms** can follow the `RoomRegion` pattern. Built so far: the
    library, the scriptorium, Captain Mara's cabin, the village bakery and
    workshop, Mrs. Hannah's farmhouse and Mr. Silas's hut.

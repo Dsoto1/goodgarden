@@ -48,7 +48,8 @@ func _ready() -> void:
 	box.content_margin_top = 22
 	box.content_margin_bottom = 22
 	_card.add_theme_stylebox_override("panel", box)
-	_card.custom_minimum_size.x = 560
+	# Wider on a wide screen, so the lines wrap less.
+	_card.custom_minimum_size.x = clampf(get_viewport_rect().size.x * 0.5, 560.0, 760.0)
 	center.add_child(_card)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
@@ -57,11 +58,20 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", Color("ffe7a3"))
 	col.add_child(title)
+	# The prayer's lines scroll if a short screen (a phone on its side) can't
+	# hold them all, so "Amen" always stays in view.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.add_theme_constant_override("separation", 8)
+	scroll.add_child(lines)
 	for line in prayer():
 		var l := UiStyle.label(line)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_color_override("font_color", Color("f4efe2"))
-		col.add_child(l)
+		lines.add_child(l)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 14)
@@ -73,9 +83,19 @@ func _ready() -> void:
 	amen.pressed.connect(_amen)
 	row.add_child(amen)
 	amen.call_deferred("grab_focus")
+	_fit_lines.call_deferred(scroll, lines, title, row)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.8)
 	AudioService.narrate(" ".join(prayer()))
+
+
+func _fit_lines(scroll: ScrollContainer, lines: Control, title: Control, row: Control) -> void:
+	# Wrapped lines report their real height only once laid out at their width.
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var room := get_viewport_rect().size.y - 24.0 - 44.0 - 16.0 - title.get_combined_minimum_size().y - row.get_combined_minimum_size().y
+	scroll.custom_minimum_size.y = maxf(minf(lines.get_combined_minimum_size().y, room), 80.0)
 
 
 func _amen() -> void:
