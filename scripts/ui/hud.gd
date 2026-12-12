@@ -419,9 +419,12 @@ var _last_bubble := ""
 
 
 func caption_text() -> String:
+	var parts := PackedStringArray()
 	if _caption.visible:
-		return _caption_label.text
-	return _last_bubble if _bubbles and _bubbles.texts().size() > 0 else ""
+		parts.append(_caption_label.text)
+	if _bubbles and _bubbles.texts().size() > 0:
+		parts.append(_last_bubble)
+	return "\n".join(parts)
 
 
 func _notification(what: int) -> void:
