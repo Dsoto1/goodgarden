@@ -147,6 +147,7 @@ func sync() -> void:
 		var id := guest_for(today)
 		var look: Dictionary = HideAndSeek.FRIENDS[1][1] if id == "rosie" else World.look_for(id)
 		var who := CharacterModel.new().build(look)
+		SpeechBubbles.register(who, guest_name(today), float(look.get("height", 1.0)))
 		who.position = Vector3(2.75, 0.1, -1.2)
 		who.rotation.y = -PI / 2.0
 		_guest.add_child(who)

@@ -470,6 +470,7 @@ func _sit_and_fish(spot: Node3D, bob: Vector3) -> void:
 	if Fishing.buddy_today(Days.current_day):
 		tom = Wanderer.new().setup(CharacterModel.new().build(HideAndSeek.FRIENDS[2][1]), 93)
 		tom.name = "FishingFriend"
+		SpeechBubbles.register(tom, "Tom", 0.66)
 		tom.radius = 0.0
 		tom.speed = 0.0
 		spot.add_child(tom)

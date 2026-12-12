@@ -73,6 +73,20 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 					leaf.append(c + Vector2(side * (0.05 + 0.32 * t), -0.05 - 0.22 * t + 0.06 * sin(t * PI)) * s)
 				ci.draw_colored_polygon(leaf, Color("7fb35a"))
 			ci.draw_rect(Rect2(c + Vector2(-0.22, 0.3) * s, Vector2(0.44, 0.12) * s), Color("8a5a3a"))
+		"kite":
+			# A diamond kite with a bowed tail.
+			var top := c + Vector2(0.08, -0.4) * s
+			var kite := PackedVector2Array([top, c + Vector2(0.36, -0.08) * s, c + Vector2(0.02, 0.2) * s, c + Vector2(-0.24, -0.14) * s])
+			ci.draw_colored_polygon(kite, Color("e8b33c"))
+			ci.draw_colored_polygon(PackedVector2Array([top, c + Vector2(0.36, -0.08) * s, c + Vector2(0.06, -0.1) * s]), Color("d9564a"))
+			ci.draw_polyline(kite + PackedVector2Array([kite[0]]), color, 2.0)
+			var tail := PackedVector2Array()
+			for i in 7:
+				var t := i / 6.0
+				tail.append(c + Vector2(0.02 - 0.22 * t + 0.06 * sin(t * 9.0), 0.2 + 0.22 * t) * s)
+			ci.draw_polyline(tail, color, 1.5)
+			for k in [2, 4]:
+				ci.draw_circle(tail[k], 0.04 * s, Color("4f8fd0"))
 		"yes":
 			# A green tick.
 			ci.draw_circle(c, 0.44 * s, Color("dcebc8"))

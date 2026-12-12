@@ -56,6 +56,7 @@ func build() -> void:
 		var f: Array = FRIENDS[i]
 		var w := Wanderer.new().setup(CharacterModel.new().build(f[1]), 90 + i)
 		w.name = "Friend_" + str(f[0])
+		SpeechBubbles.register(w, str(f[0]), float(f[1].get("height", 1.0)))
 		w.position = f[2]
 		w.radius = 1.2
 		w.speed = 0.9

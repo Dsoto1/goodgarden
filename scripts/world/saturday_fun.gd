@@ -96,6 +96,7 @@ func _friend(i: int, at: Vector3, facing: float) -> CharacterModel:
 	var f: Array = HideAndSeek.FRIENDS[i]
 	var m := CharacterModel.new().build(f[1]) as CharacterModel
 	m.name = "Saturday_" + str(f[0])
+	SpeechBubbles.register(m, str(f[0]), float(f[1].get("height", 1.0)))
 	m.position = at
 	m.rotation.y = facing
 	add_child(m)

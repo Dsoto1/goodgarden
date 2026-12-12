@@ -31,6 +31,10 @@ var _was_done := false
 var _announce_done := false
 var _spoken_target: Interactable
 var _spoken_places := {}
+var _bubbles: SpeechBubbles
+var _prompt_icon: Icon.Glyph
+var _prompt_label: Label
+var _done_seen := {} # job text -> done, to celebrate each tick once
 
 
 func _ready() -> void:
@@ -117,10 +121,33 @@ func _ready() -> void:
 	_prompt_panel = PanelContainer.new()
 	_prompt_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(_prompt_panel)
-	_prompt_button = UiStyle.button("", true, "hand")
+	# The prompt: a big picture of what tapping will do, its words beneath.
+	_prompt_button = Button.new()
+	_prompt_button.flat = true
 	_prompt_button.focus_mode = Control.FOCUS_NONE
 	_prompt_button.pressed.connect(func() -> void: Interaction.interact_focused())
 	_prompt_panel.add_child(_prompt_button)
+	var prompt_card := PanelContainer.new()
+	prompt_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt_card.add_theme_stylebox_override("panel", _chip_box(Color("eef5e2"), Color("6f9a52")))
+	_prompt_button.add_child(prompt_card)
+	var prompt_col := VBoxContainer.new()
+	prompt_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	prompt_col.add_theme_constant_override("separation", 2)
+	prompt_card.add_child(prompt_col)
+	_prompt_icon = Icon.Glyph.new("hand", 64)
+	_prompt_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	prompt_col.add_child(_prompt_icon)
+	_prompt_label = UiStyle.label("", "")
+	_prompt_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label.add_theme_color_override("font_color", Color("3f5a2c"))
+	prompt_col.add_child(_prompt_label)
+	prompt_card.resized.connect(func() -> void: _prompt_button.custom_minimum_size = prompt_card.size)
+
+	_bubbles = SpeechBubbles.new()
+	add_child(_bubbles)
 
 	_caption = PanelContainer.new()
 	_caption.custom_minimum_size.x = 520
@@ -144,6 +171,7 @@ func _ready() -> void:
 	Invitations.delivered.connect(func(_id: String) -> void: refresh())
 	Days.day_started.connect(func(_d: int) -> void:
 		_spoken_places.clear()
+		_done_seen.clear()
 		_was_done = false
 		_announce_done = false
 		refresh())
@@ -209,7 +237,13 @@ func refresh() -> void:
 	var target := Interaction.focused
 	_prompt_panel.visible = exploring and target != null
 	if target:
-		_prompt_button.text = tr(target.shown_prompt())
+		var words := tr(target.shown_prompt())
+		if _prompt_label.text != words:
+			_prompt_label.text = words
+			_prompt_icon.kind = PromptIcons.for_prompt(target.shown_prompt(), target.icon)
+			_prompt_icon.queue_redraw()
+			_prompt_button.custom_minimum_size = Vector2.ZERO
+			Celebrate.pop(_prompt_icon)
 	# Keep the prompt centered as its text changes width.
 	_prompt_panel.reset_size()
 	_prompt_panel.position = Vector2((size.x - _prompt_panel.size.x) / 2.0, size.y - _prompt_panel.size.y - 24)
@@ -276,6 +310,7 @@ func _say_day_done() -> void:
 	while _caption.visible and guard < 12.0:
 		await get_tree().create_timer(0.25).timeout
 		guard += 0.25
+	Celebrate.burst(self, Vector2.ZERO, true)
 	show_caption(tr("Today's work is done! The sun is getting low. You can still play and explore, or go home and rest in your bed to start a new day."), 8.0)
 	get_tree().call_group("mood_listeners", "begin_evening")
 
@@ -293,7 +328,10 @@ func _fit_invite() -> void:
 
 ## One line per job: an empty ring, or a green tick once it is done.
 func _show_jobs(jobs: Array) -> void:
-	var key := str(jobs)
+	# Rebuilt when the child is back exploring too, so a job finished during
+	# a board is celebrated once they can see it.
+	var exploring := GameState.is_exploring()
+	var key := str(jobs) + str(exploring)
 	if key == _jobs_key:
 		return
 	_jobs_key = key
@@ -310,14 +348,33 @@ func _show_jobs(jobs: Array) -> void:
 	var badges := HBoxContainer.new()
 	badges.add_theme_constant_override("separation", 8)
 	badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var newly: Array[Control] = []
 	for j: Dictionary in jobs:
-		badges.add_child(TodaysWork.Badge.new(j["icon"], j["done"], 40 * UiStyle.text_scale()))
+		var badge := TodaysWork.Badge.new(j["icon"], j["done"], 40 * UiStyle.text_scale())
+		badges.add_child(badge)
+		var key_text := str(j["text"])
+		if not exploring:
+			continue
+		if j["done"] and _done_seen.has(key_text) and not _done_seen[key_text]:
+			newly.append(badge)
+		_done_seen[key_text] = j["done"]
 	_jobs_box.add_child(badges)
+	if not newly.is_empty():
+		_celebrate_badges.call_deferred(newly)
 	var next: Dictionary = jobs.filter(func(j: Dictionary) -> bool: return not j["done"]).front()
 	var line := UiStyle.label(tr("Next: %s") % tr(next["text"]), "SmallLabel")
 	line.custom_minimum_size.x = 200 * UiStyle.text_scale()
 	_jobs_box.add_child(line)
 
+
+
+## A job just ticked off: its picture pops, with a puff of confetti.
+func _celebrate_badges(badges: Array[Control]) -> void:
+	await get_tree().process_frame
+	for b in badges:
+		if is_instance_valid(b) and b.is_visible_in_tree():
+			Celebrate.pop(b)
+			Celebrate.burst(self, b.get_global_rect().get_center() - get_global_rect().position)
 
 
 func _on_invitation_pressed() -> void:
@@ -335,23 +392,33 @@ func set_quiet(quiet: bool) -> void:
 
 
 func show_caption(text: String, seconds := 4.5) -> void:
+	# Long enough to listen to as well as read.
+	var hold := maxf(seconds, 1.5 + text.split(" ").size() * 0.4)
+	# "Pip: ..." shows over Pip's head when he is in view.
+	if _bubbles and _bubbles.say(text, hold):
+		_last_bubble = text
+		AudioService.narrate(text)
+		return
 	_caption_label.text = text
 	_caption.visible = true
 	_caption.size = Vector2.ZERO
 	_caption.reset_size()
 	_caption.position = Vector2((size.x - _caption.size.x) / 2.0, size.y - _caption.size.y - 110)
 	AudioService.narrate(text)
-	# Long enough to listen to as well as read.
-	seconds = maxf(seconds, 1.5 + text.split(" ").size() * 0.4)
-	_caption_timer = get_tree().create_timer(seconds)
+	_caption_timer = get_tree().create_timer(hold)
 	var this_timer := _caption_timer
 	this_timer.timeout.connect(func() -> void:
 		if _caption_timer == this_timer:
 			_caption.visible = false)
 
 
+var _last_bubble := ""
+
+
 func caption_text() -> String:
-	return _caption_label.text if _caption.visible else ""
+	if _caption.visible:
+		return _caption_label.text
+	return _last_bubble if _bubbles and _bubbles.texts().size() > 0 else ""
 
 
 func _notification(what: int) -> void:

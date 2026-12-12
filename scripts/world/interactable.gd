@@ -12,6 +12,8 @@ signal triggered
 ## Horizontal distance from which the child can use it.
 @export var reach := 2.0
 @export var enabled := true
+## The prompt's picture (an Icon kind); "" picks one from the words.
+var icon := ""
 ## WorldState conditions that must hold for this to be offered.
 var conditions: Array = []
 ## Someone who can be given flowers (their name): while the child carries a
