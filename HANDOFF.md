@@ -39,7 +39,7 @@ Last updated: 2026-12-12 (sixteen Atrium stories; first-pass theology, teaching 
   guide for the world, the map and the places. Its bottom row shows
   in-game mockups of the village, the city, the harbour, the monastery,
   the wilderness and the map.
-- **Tests:** all passing as of the last commit (`tests/test_runner.tscn`).
+- **Tests:** all passing as of the last commit (`tests/test_runner.tscn`, 1387 checks).
 
 ## How to work here
 
