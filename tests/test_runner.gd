@@ -1870,6 +1870,23 @@ func test_vertical_slice_end_to_end() -> void:
 	# The grown-ups' page sums things up in a few lines.
 	var glance := ParentPanel.at_a_glance()
 	check(glance.size() >= 4 and " ".join(glance).contains("Letters read"), "the grown-ups' page sums up the child's time in a few lines")
+	# Speech bubbles: a "Name: words" line shows over that person's head.
+	eq(str(SpeechBubbles.split_line("Pip: hi there")), str(["Pip", "hi there"]), "a line is split into who speaks and what they say")
+	check(SpeechBubbles.split_line("Tom caught one! \"Look at it!\"").is_empty(), "a plain sentence has no speaker")
+	eq(PromptIcons.for_prompt("Say hello to Pip"), "talk", "a hello prompt shows a talking picture")
+	eq(PromptIcons.for_prompt("Sit and fish"), "fish", "a fishing prompt shows a fish")
+	eq(PromptIcons.for_prompt("Wobble the thing"), "hand", "an unknown prompt shows a hand")
+	var bubble_miriam: NPC = world.npcs["miriam"]
+	world.player.teleport(bubble_miriam.global_position + Vector3(-1.5, 0, 2.5), 0.0)
+	world.rig.snap()
+	await frames(3)
+	main.hud.show_caption("Miss Miriam: The beans are nearly ready.")
+	await frames(2)
+	check(main.hud._bubbles.texts().size() == 1 and main.hud.caption_text().contains("nearly ready"), "Miss Miriam's words show in a bubble over her head")
+	Celebrate.burst(main.hud, Vector2(200, 200))
+	Celebrate.burst(main.hud, Vector2.ZERO, true)
+	await frames(2)
+	check(main.hud.find_children("*", "CPUParticles2D", false, false).size() > 0, "ticking off a job throws a little confetti")
 	# Music notes are made a little at a time, ready before a tune plays.
 	await ToyPiano.prepare_note(get_tree(), 97, "bells")
 	check(ToyPiano.has_note(97, "bells"), "a note can be made ahead of time, a little each frame")

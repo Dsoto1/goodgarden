@@ -342,6 +342,13 @@ toward the day's work.
 - **Evening light:** when the day's work is done the light turns slowly
   golden over 25 seconds (warmer, lower sun, peach sky edge;
   `World.begin_evening`); a new morning brings the daylight back.
+- **Friendlier screens, batch 1:** the tap prompt is a picture card (a big
+  icon chosen from the words by `PromptIcons`, the words beneath, read
+  aloud); a "Name: words" line shows in a speech bubble over that person's
+  head (`SpeechBubbles`; the caption bar is kept for the narrator); a job
+  ticked off pops its badge with a puff of confetti and a chime, and the
+  day's work done brings a confetti shower (`Celebrate`; chime only with
+  "Less motion").
 
 ## Alongside, when it fits
 

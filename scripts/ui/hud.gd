@@ -34,6 +34,7 @@ var _spoken_places := {}
 var _bubbles: SpeechBubbles
 var _prompt_icon: Icon.Glyph
 var _prompt_label: Label
+var _prompt_card: PanelContainer
 var _done_seen := {} # job text -> done, to celebrate each tick once
 
 
@@ -136,7 +137,7 @@ func _ready() -> void:
 	prompt_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	prompt_col.add_theme_constant_override("separation", 2)
 	prompt_card.add_child(prompt_col)
-	_prompt_icon = Icon.Glyph.new("hand", 64)
+	_prompt_icon = Icon.Glyph.new("hand", 84)
 	_prompt_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	prompt_col.add_child(_prompt_icon)
 	_prompt_label = UiStyle.label("", "")
@@ -144,7 +145,7 @@ func _ready() -> void:
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.add_theme_color_override("font_color", Color("3f5a2c"))
 	prompt_col.add_child(_prompt_label)
-	prompt_card.resized.connect(func() -> void: _prompt_button.custom_minimum_size = prompt_card.size)
+	_prompt_card = prompt_card
 
 	_bubbles = SpeechBubbles.new()
 	add_child(_bubbles)
@@ -242,9 +243,11 @@ func refresh() -> void:
 			_prompt_label.text = words
 			_prompt_icon.kind = PromptIcons.for_prompt(target.shown_prompt(), target.icon)
 			_prompt_icon.queue_redraw()
-			_prompt_button.custom_minimum_size = Vector2.ZERO
 			Celebrate.pop(_prompt_icon)
-	# Keep the prompt centered as its text changes width.
+	# Keep the prompt centered as its text changes width; the button sizes to its card.
+	var card_size := _prompt_card.get_combined_minimum_size()
+	_prompt_card.size = card_size
+	_prompt_button.custom_minimum_size = card_size
 	_prompt_panel.reset_size()
 	_prompt_panel.position = Vector2((size.x - _prompt_panel.size.x) / 2.0, size.y - _prompt_panel.size.y - 24)
 
