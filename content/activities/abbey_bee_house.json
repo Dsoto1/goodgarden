@@ -30,7 +30,7 @@
 	"intro": [
 		{
 			"speaker": "amos",
-			"text": "Hello! Brother Elias asked me to come and make something special: a little house for the wild bees, so they have somewhere to sleep through the winter."
+			"text": "Hello! Brother Elias asked me to make something special: a little house for the wild bees. When spring comes, they'll have somewhere to lay their eggs."
 		},
 		{
 			"speaker": "amos",
@@ -170,7 +170,7 @@
 	"outro": [
 		{
 			"speaker": "amos",
-			"text": "We'll fill it with hollow stems, and hang it facing the morning sun. The wild bees will be snug till spring."
+			"text": "We'll fill it with hollow stems, and hang it facing the morning sun. In spring, the wild bees will move in."
 		}
 	],
 	"world_effects": [

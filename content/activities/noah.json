@@ -1,0 +1,136 @@
+{
+	"id": "noah",
+	"title": "Noah and the Rainbow",
+	"mode": "reflection",
+	"location": "chapel",
+	"surface": "atrium_felt",
+	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
+	"source": {
+		"reference": "Genesis 6:5-9:17",
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Age-appropriate treatment: the people lost in the flood are mentioned only gently, close to 7:23 (\"Only Noah was left, and those with him in the ark\"), rendered \"were kept safe\". God's word that he will send the flood (6:13, 17) is softened to \"a great flood was coming\"; reviewers may prefer God's own words. Noah's wife stands for the whole family (6:18). The raven (8:7) and Noah's burnt offering (8:20) are left out; Noah's altar is kept as worship. Grown-ups may want to talk about the hard part of this story with older children."
+	},
+	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
+	"concepts": ["listening to a Scripture story", "sequencing a story", "pairs: two by two"],
+	"formation_themes": ["trust", "God's care", "promise", "hope"],
+	"prerequisites": [],
+	"intro": [
+		{
+			"speaker": "narrator",
+			"text": "This is a story from long, long ago, in the first book of the Bible. Let's carry the story box to the table, and listen.",
+			"button": "Listen"
+		}
+	],
+	"steps": [
+		{
+			"id": "story",
+			"primitive": "story_figures",
+			"reference": "Genesis 6:5-9:17",
+			"box": [220, 380, 560, 150],
+			"places": [{"label": "Mountains of Ararat", "pos": [800, 150], "kind": "hills"}],
+			"figures": [
+				{"id": "noah", "label": "Noah", "color": "cloth_brown"},
+				{"id": "wife", "label": "Noah's wife", "color": "cloth_purple"},
+				{"id": "animals", "label": "Animals", "color": "white", "shape": "pairs"},
+				{"id": "ark", "label": "The ark", "color": "wood", "shape": "ark"},
+				{"id": "waves", "label": "The flood", "color": "cloth_blue", "shape": "waves"},
+				{"id": "dove", "label": "Dove", "color": "white", "shape": "dove"},
+				{"id": "rainbow", "label": "Rainbow", "color": "white", "shape": "rainbow"}
+			],
+			"segments": [
+				{
+					"text": "Long ago, the world was full of people who were cruel and did wrong, and it made God very sad. But there was a man named Noah who did what was right, and he walked with God.",
+					"reveal": ["noah"],
+					"show": {"noah": {"pos": [170, 230]}}
+				},
+				{
+					"text": "God told Noah that a great flood was coming. \"Build an ark, a big boat,\" God said. \"Then go into it with your family, and take two of every kind of animal, to keep them alive.\"",
+					"reveal": ["wife"],
+					"show": {"wife": {"pos": [250, 234]}}
+				},
+				{
+					"text": "Noah did everything just as God told him. He built the ark, and the animals came to him, two by two.",
+					"reveal": ["ark", "animals"],
+					"show": {"ark": {"pos": [470, 215]}, "animals": {"pos": [345, 240]}}
+				},
+				{
+					"text": "Then Noah and his family went into the ark with all the animals, and God shut them in.",
+					"into": {"noah": "ark", "wife": "ark", "animals": "ark"}
+				},
+				{
+					"text": "Then the rain came. It rained for forty days and forty nights, and the water rose higher and higher, until it covered the whole earth.",
+					"reveal": ["waves"],
+					"show": {"waves": {"pos": [470, 222]}, "ark": {"pos": [470, 192]}}
+				},
+				{
+					"text": "But the ark floated on top of the water. Only Noah and those with him in the ark were kept safe."
+				},
+				{
+					"text": "God remembered Noah, and all the animals in the ark. He sent a wind, and little by little the water went down. The ark came to rest on the mountains of Ararat.",
+					"hide": ["waves"],
+					"show": {"ark": {"pos": [800, 122]}}
+				},
+				{
+					"text": "Noah opened a window in the ark and sent out a dove. But the dove found nowhere to land, so it came back to him.",
+					"reveal": ["dove"],
+					"show": {"dove": {"pos": [660, 70]}}
+				},
+				{
+					"text": "A week later he sent it out again. In the evening the dove came back with a fresh olive leaf in its beak! Now Noah knew that the water had gone down.",
+					"show": {"dove": {"pos": [715, 88]}}
+				},
+				{
+					"text": "When the earth was dry, God said, \"Come out of the ark.\" So Noah and his family came out, with all the animals. Noah built an altar, and he worshipped God.",
+					"reveal": ["noah", "wife", "animals"],
+					"show": {
+						"noah": {"pos": [540, 240]},
+						"wife": {"pos": [630, 246]},
+						"animals": {"pos": [720, 256]},
+						"dove": {"pos": [470, 170]}
+					}
+				},
+				{
+					"text": "Then God made a promise to Noah, and to every living creature: \"Never again will a flood cover the whole earth.\" And God put a rainbow in the clouds, as the sign of his promise.",
+					"reveal": ["rainbow"],
+					"show": {"rainbow": {"pos": [330, 100]}}
+				}
+			],
+			"wonderings": [
+				"I wonder what it was like inside the ark, with all the animals.",
+				"I wonder how Noah felt when the dove came back with the olive leaf.",
+				"I wonder why God chose a rainbow as the sign of his promise.",
+				"I wonder what you think about when you see a rainbow."
+			]
+		},
+		{
+			"id": "put_away",
+			"primitive": "match_to_outline",
+			"prompt": "When you're ready, put each piece back in its place in the box.",
+			"pieces_from_previous": true,
+			"box": [220, 380, 560, 150],
+			"slots": [
+				{"kind": "figure:noah", "pos": [260, 455]},
+				{"kind": "figure:wife", "pos": [340, 455]},
+				{"kind": "figure:animals", "pos": [420, 455]},
+				{"kind": "figure:ark", "pos": [500, 455]},
+				{"kind": "figure:waves", "pos": [580, 455]},
+				{"kind": "figure:dove", "pos": [660, 455]},
+				{"kind": "figure:rainbow", "pos": [740, 455]}
+			],
+			"feedback": {"mismatch": "That spot is for a different piece.", "all_good": "Every piece is back in its place."}
+		}
+	],
+	"outro": [
+		{
+			"speaker": "narrator",
+			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"button": "Stand up"
+		}
+	],
+	"world_effects": [
+		{"op": "increment", "fact": "chapel.noah.visits"},
+		{"op": "set", "fact": "chapel.noah.last_day", "value": "$day"}
+	],
+	"replay": "free",
+	"real_world_invitation": "rw_rainbow",
+	"journal_line": "I listened to the story of Noah, the ark and the animals, and the rainbow of God's promise."
+}

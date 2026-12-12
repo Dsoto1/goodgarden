@@ -30,7 +30,7 @@
 	"intro": [
 		{
 			"speaker": "miriam",
-			"text": "What a fortnight in Bellhaven: the new book, the market, the singing glasses and the fair!"
+			"text": "What a fortnight in Bellhaven: the new book, the market, the singing glasses, and getting ready for the fair!"
 		},
 		{
 			"speaker": "miriam",
@@ -46,15 +46,15 @@
 			"hint": "Show me",
 			"lines": [
 				"Dear Sam,",
-				"I liked the {thing} at the fair.",
+				"I liked helping with the {thing} for the fair.",
 				"Thank you for the {gift}.",
 				"I will come to the library {when}."
 			],
 			"choices": {
 				"thing": [
 					{
-						"word": "music",
-						"icon": "sun"
+						"word": "picnic",
+						"icon": "apple"
 					},
 					{
 						"word": "bunting",
@@ -67,8 +67,8 @@
 						"icon": "book"
 					},
 					{
-						"word": "picnic",
-						"icon": "apple"
+						"word": "music",
+						"icon": "music"
 					}
 				],
 				"when": [
@@ -86,7 +86,7 @@
 			"older": {
 				"lines": [
 					"Dear Sam,",
-					"Thank you for a wonderful fair.",
+					"Thank you for a wonderful fortnight.",
 					"My favourite part was {thing}.",
 					"I liked reading {book}.",
 					"I hope you will visit the valley {when}."
@@ -94,8 +94,8 @@
 				"choices": {
 					"thing": [
 						"the singing glasses",
-						"the bunting",
-						"the picnic"
+						"hanging the bunting",
+						"shopping for the picnic"
 					],
 					"book": [
 						"the animal stories",

@@ -54,7 +54,6 @@ func start_day(day: int) -> void:
 
 
 func end_day() -> void:
-	Observations.record("day_rested")
 	start_day(current_day + 1)
 
 

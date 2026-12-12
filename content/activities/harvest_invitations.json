@@ -52,7 +52,7 @@
 			],
 			"choices": {
 				"who": [
-					"neighbor",
+					"neighbour",
 					"friend"
 				],
 				"day": [
@@ -85,7 +85,7 @@
 				],
 				"choices": {
 					"who": [
-						"neighbor",
+						"neighbour",
 						"friend",
 						"Sam"
 					],

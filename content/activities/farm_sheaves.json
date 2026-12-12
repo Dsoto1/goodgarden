@@ -36,7 +36,7 @@
 		},
 		{
 			"speaker": "hannah",
-			"text": "We stand them up in little groups, called stooks, so they can dry in the sun. Three sheaves to a stook!"
+			"text": "We stand them up together in little groups, called stooks, so they can dry in the sun."
 		}
 	],
 	"steps": [
@@ -56,11 +56,12 @@
 				"slots": 5,
 				"per_slot": 4,
 				"show_dimples": false,
-				"prompt": "Four sheaves in each stook this time, and five stooks. No dips: count them yourself."
+				"prompt": "Four sheaves in each stook this time, and five stooks. No dips: count them yourself.",
+				"hint": "Count the sheaves as you stand them up. Stop at four, then start the next stook."
 			},
 			"feedback": {
 				"full": "That stook has its sheaves. Try the next one.",
-				"all_good": "Four stooks of three: twelve sheaves, drying in the sun!"
+				"all_good": "{Places} stooks of {each}: {total} sheaves, drying in the sun!"
 			}
 		}
 	],
@@ -71,6 +72,15 @@
 			"button": "Thank you, Mrs. Hannah"
 		}
 	],
+	"older": {
+		"outro": [
+			{
+				"speaker": "hannah",
+				"text": "Twenty sheaves, in five groups of four. Bread for many families, from one field!",
+				"button": "Thank you, Mrs. Hannah"
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

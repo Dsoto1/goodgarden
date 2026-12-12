@@ -27,7 +27,7 @@
 		{
 			"text": "Skip stones with Pip",
 			"icon": "stone",
-			"where": "on the river bank below the village square",
+			"where": "on the riverbank below the village square",
 			"done_when": [
 				{
 					"fact": "play.skipped_day",

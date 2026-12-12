@@ -117,7 +117,7 @@ func _on_dropped(p: DragPiece) -> void:
 	if not matches(p, target):
 		observed.emit("mismatch", {"step": config.get("id", "")})
 		if p.kind == target.accepts:
-			say("turn_it", "Almost! Look at the outline. Tap the shape to turn it until it matches.")
+			say("turn_it", "The shape doesn't sit in the outline yet. Tap it to turn it until it matches.")
 		else:
 			say("wrong_shape", "That shape doesn't fit there. Look at the outline: which shape is the same?")
 		reject(p, p.home)

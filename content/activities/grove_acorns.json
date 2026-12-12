@@ -31,11 +31,11 @@
 	"intro": [
 		{
 			"speaker": "miriam",
-			"text": "These acorns fell from the big oak. Every one could become a great tree, if it has room to grow."
+			"text": "I gathered these acorns under the big oak last autumn. Every one could become a great tree, if it has room to grow."
 		},
 		{
 			"speaker": "miriam",
-			"text": "Use the stick to space the holes, starting from the stone. Then two acorns in each hole, in case one doesn't sprout."
+			"text": "Use the stick to space the holes, starting from the stone. Then a few acorns go in each hole, in case one doesn't sprout."
 		}
 	],
 	"steps": [
@@ -72,10 +72,11 @@
 			"older": {
 				"show_dimples": false,
 				"per_slot": 3,
-				"prompt": "Three acorns in each hole this time. There are no little dips: count them yourself."
+				"prompt": "Three acorns in each hole this time. There are no little dips: count them yourself.",
+				"hint": "Count as you drop them in: one, two, three. Then the next hole."
 			},
 			"feedback": {
-				"full": "That hole has its acorns. Try a hole with an empty dip.",
+				"full": "That hole has its acorns. Try another hole.",
 				"all_good": "Every hole has its acorns."
 			}
 		}

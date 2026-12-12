@@ -1,6 +1,6 @@
 {
 	"id": "pick_apples",
-	"title": "Apples for the Neighbors",
+	"title": "Apples for the Neighbours",
 	"mode": "task",
 	"location": "valley",
 	"surface": "wood_table",
@@ -29,7 +29,7 @@
 	"intro": [
 		{
 			"speaker": "miriam",
-			"text": "The old apple trees by the river are heavy with fruit. Our little trees will give apples like these one day!"
+			"text": "The old apple trees in the orchard are heavy with fruit. Our little trees will give apples like these one day!"
 		},
 		{
 			"speaker": "miriam",
@@ -73,10 +73,19 @@
 	"outro": [
 		{
 			"speaker": "miriam",
-			"text": "And the left-overs go in Tobias's pies. Nothing wasted, everyone fed.",
+			"text": "Every house has the same. Nothing wasted, everyone fed.",
 			"button": "Thank you, Miss Miriam"
 		}
 	],
+	"older": {
+		"outro": [
+			{
+				"speaker": "miriam",
+				"text": "And the left-overs go in Mr. Tobias's pies. Nothing wasted, everyone fed.",
+				"button": "Thank you, Miss Miriam"
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

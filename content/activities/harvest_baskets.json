@@ -76,6 +76,18 @@
 			"text": "The harvest isn't really in until everyone has their share. Shall we carry them round together?"
 		}
 	],
+	"older": {
+		"intro": [
+			{
+				"speaker": "ruth",
+				"text": "Every harvest, we make a basket for each neighbour who can't get out to the fields: old Mrs. Ada, the Millers, and the new family by the river."
+			},
+			{
+				"speaker": "ruth",
+				"text": "This year there's a basket for the chapel too, for anyone who comes by hungry. Will you share the apples so every basket has the same?"
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

@@ -200,6 +200,18 @@
 			"button": "Thank you, Mr. Tobias"
 		}
 	],
+	"older": {
+		"intro": [
+			{
+				"speaker": "tobias",
+				"text": "The cart is ready. But the cart is heavy, and the road is long. Let's plan the way on Sam's map."
+			},
+			{
+				"speaker": "tobias",
+				"text": "We'll go round by the sheepfold and over the bridge. That way is flatter for a heavy cart."
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

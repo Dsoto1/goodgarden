@@ -33,7 +33,7 @@
 		},
 		{
 			"speaker": "elias",
-			"text": "Each herb has a leaf of a different shape. Would you sort them into their jars?"
+			"text": "Each herb has its own leaf: soft grey sage, jagged mint and smooth bay. Would you sort them into their jars?"
 		}
 	],
 	"steps": [
@@ -41,49 +41,49 @@
 			"id": "sort",
 			"primitive": "sort_into_bins",
 			"speaker": "elias",
-			"prompt": "Put each leaf in the jar with the same shape on it.",
-			"hint": "Look at the shape of the leaf's edge.",
+			"prompt": "Put each leaf in the jar with the same leaf on it.",
+			"hint": "Look at the leaf's colour and its edge: soft and crinkly, jagged, or smooth.",
 			"piece_size": [
 				52,
 				52
 			],
 			"pieces": [
 				{
-					"kind": "leaf_oak",
+					"kind": "leaf_sage",
 					"count": 3
 				},
 				{
-					"kind": "leaf_maple",
+					"kind": "leaf_mint",
 					"count": 3
 				},
 				{
-					"kind": "leaf_round",
+					"kind": "leaf_bay",
 					"count": 3
 				}
 			],
 			"bins": [
 				{
-					"kind": "leaf_oak",
+					"kind": "leaf_sage",
 					"label": "sage",
-					"look": "basket",
+					"look": "pot",
 					"pos": [
 						200,
 						170
 					]
 				},
 				{
-					"kind": "leaf_maple",
+					"kind": "leaf_mint",
 					"label": "mint",
-					"look": "basket",
+					"look": "pot",
 					"pos": [
 						500,
 						170
 					]
 				},
 				{
-					"kind": "leaf_round",
+					"kind": "leaf_bay",
 					"label": "bay",
-					"look": "basket",
+					"look": "pot",
 					"pos": [
 						800,
 						170
@@ -93,15 +93,15 @@
 			"older": {
 				"pieces": [
 					{
-						"kind": "leaf_oak",
+						"kind": "leaf_sage",
 						"count": 5
 					},
 					{
-						"kind": "leaf_maple",
+						"kind": "leaf_mint",
 						"count": 4
 					},
 					{
-						"kind": "leaf_round",
+						"kind": "leaf_bay",
 						"count": 6
 					}
 				]

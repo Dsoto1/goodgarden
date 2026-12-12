@@ -118,7 +118,7 @@ func _check() -> void:
 		finish({"cards": cards.size(), "tries": _tries})
 		return
 	observed.emit("mismatch", {"step": config.get("id", ""), "out_of_order": wrong.size()})
-	say("out_of_order", "Some pictures are in the wrong place. They've gone back to the table. What comes next?")
+	say("out_of_order", "Some cards came back to the table. What comes next?")
 	for c in wrong:
 		(c.placed_in as DropSlot).take(c)
 		reject(c, c.home)

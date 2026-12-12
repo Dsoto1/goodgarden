@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_072",
 	"from": "miriam",
-	"body": "Good morning!\n\nThe old apple trees by the orchard are heavy with fruit. Let's pick them and share them with every house.\n\nMeet me by the young apple trees you planted.",
+	"body": "Good morning!\n\nThe old apple trees in the orchard are heavy with fruit. Let's pick them and share them with every house.\n\nMeet me by the young apple trees you planted.",
 	"signature": "Miss Miriam",
 	"suggests": "pick_apples",
 	"summary": "Pick apples and share them fairly.",

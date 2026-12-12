@@ -166,13 +166,19 @@ func _draw() -> void:
 			pan_pts.append(c + Vector2(cos(a) * 96, sin(a) * 26))
 		BoardArt._fill(self, pan_pts, Color("c9a04a"))
 		draw_colored_polygon(BoardArt._ellipse(c, Vector2(96, 9)), Color("e2c26a"))
-	# The weight: a smooth grey stone with dots, one for each small scoop it balances.
+	# The weight: a smooth grey stone with dots, one for each small scoop it
+	# balances, in rows of five (like a die's faces, so they can be counted
+	# by fives); a heavier weight is a taller stone.
 	var lc := _pan_center(-1.0, _angle)
-	var stone := Rect2(lc + Vector2(-62, -68), Vector2(124, 66))
+	var rows := maxi(1, ceili(_weight / 5.0))
+	var stone := Rect2(lc + Vector2(-62, -50 - rows * 18), Vector2(124, 48 + rows * 18))
 	BoardArt._fill(self, BoardArt._round_rect(stone, 18), Color("9a958c"))
 	draw_colored_polygon(BoardArt._round_rect(Rect2(stone.position + Vector2(8, 6), Vector2(stone.size.x - 16, 18)), 9), Color("b3aea5"))
 	for i in _weight:
-		draw_circle(stone.get_center() + Vector2((i - (_weight - 1) / 2.0) * 22.0, 6), 7, Color("f3e6d2"))
+		var row := i / 5
+		var in_row := mini(5, _weight - row * 5)
+		var at := Vector2((i % 5 - (in_row - 1) / 2.0) * 22.0, 6 + (row - (rows - 1) / 2.0) * 18.0)
+		draw_circle(stone.get_center() + at, 7, Color("f3e6d2"))
 	draw_string(font, lc + Vector2(-100, 64), tr(str(config.get("weight_label", "the stone"))), HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color("f3e6d2"))
 	# The supply: an open sack of flour.
 	BoardArt.sack(self, Rect2(_supply + Vector2(-100, -80), Vector2(200, 150)))

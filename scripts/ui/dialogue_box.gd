@@ -42,9 +42,7 @@ func _ready() -> void:
 	top.add_child(spacer)
 	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
 	hear.focus_mode = Control.FOCUS_NONE
-	hear.pressed.connect(func() -> void:
-		Observations.record("read_aloud_requested", "", {"dialogue": Dialogue.active_id})
-		AudioService.narrate(_spoken_line(), true))
+	hear.pressed.connect(func() -> void: AudioService.narrate(_spoken_line(), true))
 	top.add_child(hear)
 	_text = UiStyle.label("", "PromptLabel")
 	col.add_child(_text)

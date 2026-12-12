@@ -44,7 +44,7 @@
 			"id": "sort",
 			"primitive": "sort_into_bins",
 			"speaker": "finn",
-			"prompt": "Put the creatures that live in the water in the lake, and the ones on land in the grass.",
+			"prompt": "Water creatures go in the lake. Land creatures go on the grass.",
 			"hint": "Does it swim? Then it lives in the water.",
 			"piece_size": [
 				56,
@@ -111,7 +111,20 @@
 				"swallow": "sky"
 			},
 			"older": {
-				"prompt": "Sort them by where they live: in the water, on the land, or in the sky.",
+				"prompt": "Sort the creatures. Some live in the lake, some walk or crawl on land, and some fly.",
+				"hint": "Does it live in the water? Does it fly? Or does it walk or crawl on land?",
+				"groups": {
+					"tadpole": "pond",
+					"minnow": "pond",
+					"water_snail": "pond",
+					"duckling": "pond",
+					"rabbit": "land",
+					"worm": "land",
+					"ladybird": "sky",
+					"butterfly": "sky",
+					"bee": "sky",
+					"swallow": "sky"
+				},
 				"pieces": [
 					{
 						"kind": "minnow",
@@ -173,7 +186,7 @@
 					},
 					{
 						"kind": "",
-						"label": "the sky",
+						"label": "the air",
 						"look": "sky",
 						"group": "sky",
 						"pos": [
@@ -184,7 +197,7 @@
 				]
 			},
 			"feedback": {
-				"mismatch": "Think about how it moves. Does it swim, walk, or fly?",
+				"mismatch": "Think about where it lives, and how it moves.",
 				"all_good": "Every creature is home!"
 			}
 		}

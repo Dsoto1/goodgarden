@@ -17,7 +17,8 @@ extends ActivityStep
 ##   names: [String]      a name under each plate ("Mrs. Ruth", ...)
 ##   look: "plate" | "basket"   (default "basket")
 ##   leftover: bool       a "left over" bowl, for a share that isn't even (default false)
-## Feedback keys: "not_shared", "not_equal", "share_more", "all_good"; "{n}" is
+## Feedback keys: "not_shared", "not_equal", "share_more", "all_good"; "{each}"
+## and "{spare}" (and "{Each}", "{Spare}") are the same numbers as words. "{n}" is
 ## each share and "{left}" what is left over.
 ## Result: {"each": int, "left": int}
 
@@ -130,7 +131,8 @@ func check() -> void:
 		observed.emit("share_more", {"step": config.get("id", "")})
 		say("share_more", "There are enough left over to give everyone one more!")
 		return
-	prompt_changed.emit(tr(str(config.get("feedback", {}).get("all_good", "Fair shares: {n} each!"))).replace("{n}", str(counts[0])).replace("{left}", str(left)))
+	var text := tr(str(config.get("feedback", {}).get("all_good", "Fair shares: {n} each!"))).replace("{n}", str(counts[0])).replace("{left}", str(left))
+	prompt_changed.emit(put_number_words(text, {"each": counts[0], "spare": left}))
 	AudioService.play("step")
 	actions_changed.emit([])
 	finish({"each": counts[0], "left": left})

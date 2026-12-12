@@ -5,21 +5,37 @@ extends Node
 ## Deliberately records work, not worth: activities chosen and revisited,
 ## self-corrections, help requested, time spent retelling. It never scores
 ## prayer or Scripture and never infers faith, virtue or obedience.
+##
+## It keeps only what the grown-ups' page shows: no clock times, no list of
+## mistakes, no words attempted. Steps still report every event they notice
+## (tests listen for them), but anything else is dropped here. A later
+## feature that needs more adds it back, with the privacy notes
+## (docs/REVIEW.md).
 
 signal recorded(entry: Dictionary)
 
 const MAX_ENTRIES := 2000
+## Per-activity events the summary reads.
+const ACTIVITY_KINDS := ["activity_started", "activity_completed", "activity_set_aside", "self_correction", "help_requested", "read_aloud_requested", "retold"]
+## Events the summary counts across the whole game.
+const GAME_KINDS := ["real_world_marked"]
 
 var _entries: Array[Dictionary] = []
 
 
+## True when the grown-ups' page uses this kind of event.
+static func keeps(kind: String, activity_id: String) -> bool:
+	return kind in GAME_KINDS or (kind in ACTIVITY_KINDS and not activity_id.is_empty())
+
+
 func record(kind: String, activity_id: String = "", data: Dictionary = {}) -> void:
+	if not keeps(kind, activity_id):
+		return
 	var entry := {
-		"time": int(Time.get_unix_time_from_system()),
 		"day": Days.current_day,
 		"kind": kind,
 		"activity": activity_id,
-		"data": data,
+		"data": _kept_data(kind, data),
 	}
 	_entries.append(entry)
 	if _entries.size() > MAX_ENTRIES:
@@ -49,13 +65,11 @@ func summarize() -> PackedStringArray:
 			continue
 		var stats: Dictionary = by_activity.get_or_add(e["activity"], {
 			"started": 0, "completed": 0, "set_aside": 0, "self_corrections": 0,
-			"help": 0, "read_aloud": 0, "seconds": 0, "retell_seconds": 0,
+			"help": 0, "read_aloud": 0, "retell_seconds": 0,
 		})
 		match e["kind"]:
 			"activity_started": stats["started"] += 1
-			"activity_completed":
-				stats["completed"] += 1
-				stats["seconds"] += int(e["data"].get("seconds", 0))
+			"activity_completed": stats["completed"] += 1
 			"activity_set_aside": stats["set_aside"] += 1
 			"self_correction": stats["self_corrections"] += 1
 			"help_requested": stats["help"] += 1
@@ -92,6 +106,11 @@ func summarize() -> PackedStringArray:
 	return lines
 
 
+## Only the minutes spent retelling are read; every other detail is dropped.
+static func _kept_data(kind: String, data: Dictionary) -> Dictionary:
+	return {"seconds": int(data.get("seconds", 0))} if kind == "retold" else {}
+
+
 static func _plural(n: int) -> String:
 	return "" if n == 1 else "s"
 
@@ -104,9 +123,17 @@ func to_save() -> Array:
 	return _entries.duplicate(true)
 
 
+## Older saves also held clock times, mistakes and durations; loading keeps
+## only what record() would keep now, so the next save no longer has them.
 func from_save(data: Array) -> void:
 	_entries.clear()
 	for e: Variant in data:
-		if e is Dictionary:
-			e["day"] = int(e.get("day", 0))
-			_entries.append(e)
+		if e is Dictionary and keeps(str(e.get("kind", "")), str(e.get("activity", ""))):
+			var kind := str(e["kind"])
+			var data_in: Variant = e.get("data", {})
+			_entries.append({
+				"day": int(e.get("day", 0)),
+				"kind": kind,
+				"activity": str(e.get("activity", "")),
+				"data": _kept_data(kind, data_in if data_in is Dictionary else {}),
+			})

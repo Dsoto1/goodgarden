@@ -53,11 +53,12 @@
 				"slots": 4,
 				"per_slot": 6,
 				"show_dimples": false,
-				"prompt": "Six eggs in each of four boxes. No dips to help: count carefully. How many eggs is that?"
+				"prompt": "Six eggs in each of four boxes. No dips to help: count carefully. How many eggs is that?",
+				"hint": "Count the eggs as you put them in. Stop at six, then start the next box."
 			},
 			"feedback": {
 				"full": "That box is full. Try the next one.",
-				"all_good": "Three boxes of six: eighteen eggs, and not one cracked!"
+				"all_good": "{Places} boxes of {each}: {total} eggs, and not one cracked!"
 			}
 		}
 	],

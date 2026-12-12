@@ -1,0 +1,114 @@
+{
+	"id": "zacchaeus",
+	"title": "Zacchaeus",
+	"mode": "reflection",
+	"location": "chapel",
+	"surface": "atrium_felt",
+	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
+	"source": {
+		"reference": "Luke 19:1-10",
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Zacchaeus is shown with the smaller figure because the text says he was short (19:3). \"Sinner\" (19:7) is kept and explained as \"a man who does wrong\"."
+	},
+	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
+	"concepts": ["listening to a Scripture story", "sequencing a story", "half and four times as much"],
+	"formation_themes": ["being found", "welcome", "a changed heart", "generosity"],
+	"prerequisites": [],
+	"intro": [
+		{
+			"speaker": "narrator",
+			"text": "This is a true story about Jesus and a man named Zacchaeus. Let's carry the story box to the table, and listen.",
+			"button": "Listen"
+		}
+	],
+	"steps": [
+		{
+			"id": "story",
+			"primitive": "story_figures",
+			"reference": "Luke 19:1-10",
+			"box": [220, 380, 560, 150],
+			"road": [[180, 118], [330, 200], [600, 214], [940, 200]],
+			"places": [{"label": "Jericho", "pos": [130, 100], "kind": "city"}],
+			"figures": [
+				{"id": "tree", "label": "Fig tree", "color": "leaf", "shape": "tree"},
+				{"id": "house", "label": "His house", "color": "plaster", "shape": "building"},
+				{"id": "jesus", "label": "Jesus", "color": "cloth_cream"},
+				{"id": "crowd", "label": "Crowd", "color": "cloth_blue", "shape": "crowd"},
+				{"id": "zacchaeus", "label": "Zacchaeus", "color": "cloth_purple", "shape": "short"},
+				{"id": "coins", "label": "Money", "color": "leather", "shape": "coins"}
+			],
+			"segments": [
+				{
+					"text": "In the town of Jericho there lived a man named Zacchaeus. He was the chief tax collector, and he was very rich.",
+					"reveal": ["zacchaeus", "coins"],
+					"show": {"zacchaeus": {"pos": [330, 242]}, "coins": {"pos": [390, 262]}}
+				},
+				{
+					"text": "One day Jesus came walking through Jericho, with a big crowd all around him. Zacchaeus wanted to see who Jesus was. But he was a short man, and he could not see over all the people.",
+					"reveal": ["jesus", "crowd"],
+					"show": {"jesus": {"pos": [170, 214]}, "crowd": {"pos": [245, 222]}}
+				},
+				{
+					"text": "So Zacchaeus ran on ahead, and he climbed up a sycamore-fig tree to see Jesus, because Jesus was coming that way.",
+					"reveal": ["tree"],
+					"show": {"tree": {"pos": [560, 196]}, "zacchaeus": {"pos": [566, 136]}}
+				},
+				{
+					"text": "When Jesus came to the tree, he looked up and said, \"Zacchaeus, come down quickly! I must stay at your house today.\"",
+					"show": {"jesus": {"pos": [480, 226]}, "crowd": {"pos": [400, 232]}}
+				},
+				{
+					"text": "So Zacchaeus hurried down, and he welcomed Jesus gladly.",
+					"reveal": ["house"],
+					"show": {"zacchaeus": {"pos": [620, 242]}, "house": {"pos": [820, 138]}}
+				},
+				{
+					"text": "But the people grumbled. They said, \"He has gone to stay with a sinner, a man who does wrong!\""
+				},
+				{
+					"text": "Zacchaeus stood up and said, \"Look, Lord! I will give half of everything I have to the poor. And if I have cheated anyone, I will pay them back four times as much.\"",
+					"show": {"coins": {"pos": [340, 292]}}
+				},
+				{
+					"text": "Jesus said, \"Today, salvation has come to this house. The Son of Man came to look for the lost, and to save them.\" Jesus often called himself the Son of Man.",
+					"show": {"jesus": {"pos": [745, 230]}, "zacchaeus": {"pos": [805, 250]}}
+				}
+			],
+			"wonderings": [
+				"I wonder how Zacchaeus felt when Jesus called him by his name.",
+				"I wonder why Jesus wanted to stay at Zacchaeus's house.",
+				"I wonder what changed in Zacchaeus's heart.",
+				"I wonder who the lost might be."
+			]
+		},
+		{
+			"id": "put_away",
+			"primitive": "match_to_outline",
+			"prompt": "When you're ready, put each piece back in its place in the box.",
+			"pieces_from_previous": true,
+			"box": [220, 380, 560, 150],
+			"slots": [
+				{"kind": "figure:tree", "pos": [266.7, 455]},
+				{"kind": "figure:house", "pos": [360, 455]},
+				{"kind": "figure:jesus", "pos": [453.3, 455]},
+				{"kind": "figure:crowd", "pos": [546.7, 455]},
+				{"kind": "figure:zacchaeus", "pos": [640, 455]},
+				{"kind": "figure:coins", "pos": [733.3, 455]}
+			],
+			"feedback": {"mismatch": "That spot is for a different piece.", "all_good": "Every piece is back in its place."}
+		}
+	],
+	"outro": [
+		{
+			"speaker": "narrator",
+			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"button": "Stand up"
+		}
+	],
+	"world_effects": [
+		{"op": "increment", "fact": "chapel.zacchaeus.visits"},
+		{"op": "set", "fact": "chapel.zacchaeus.last_day", "value": "$day"}
+	],
+	"replay": "free",
+	"real_world_invitation": "rw_welcome_guest",
+	"journal_line": "I listened to the story of Zacchaeus, who climbed a tree to see Jesus and welcomed him into his house."
+}

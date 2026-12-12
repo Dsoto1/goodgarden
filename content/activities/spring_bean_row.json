@@ -42,14 +42,15 @@
 			"id": "space_holes",
 			"older": {
 				"tolerance": 16,
-				"markers": 6
+				"markers": 6,
+				"stick_length": 120
 			},
 			"primitive": "space_along_line",
 			"speaker": "miriam",
 			"prompt": "Put a peg one stick away from the stone. Then one stick away from that peg, and so on. Lay the stick down to measure.",
 			"hint": "Lay the stick next to the stone. Where does the other end reach? Put a peg there.",
 			"markers": 5,
-			"stick_length": 170,
+			"stick_length": 140,
 			"tolerance": 34,
 			"feedback": {
 				"placed_all": "Now let's check with the stick. Does it fit each space?",
@@ -75,7 +76,7 @@
 			"piece": "bean_seed",
 			"spare": 2,
 			"feedback": {
-				"full": "That hole already has three seeds. Try a hole with an empty dip.",
+				"full": "That hole has its {each} seeds. Try another hole.",
 				"all_good": "Every hole has its seeds. A whole new row, ready to grow!"
 			}
 		}

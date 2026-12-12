@@ -174,10 +174,14 @@ func _atrium(c: Vector3) -> void:
 	Props.place(self, "rug_oval", c + Vector3(-0.95, 0.1, 1.45))
 	Props.place(self, "table_low", c + Vector3(-0.95, 0.1, 1.45))
 	MeshKit.box(self, Vector3(1.2, 0.01, 0.75), c + Vector3(-0.95, 0.44, 1.45), "felt_blue")
+	# Two shelves: the stories of God's people and of Jesus' life along the
+	# east wall, and the parables Jesus told along the north wall.
 	_shelf(c + Vector3(1.6, 0, 0), 4.0)
-	_material_trays(c + Vector3(1.6, 0.88, 0))
-	MeshKit.cylinder(self, 0.12, 0.1, 0.2, c + Vector3(-1.4, 0.15, -1.9), "roof_red", 8)
-	MeshKit.sphere(self, 0.26, c + Vector3(-1.4, 0.45, -1.9), "leaf", Vector3.ONE, 8, 5)
+	_material_trays(c + Vector3(1.6, 0.88, 0), "east", 3.7)
+	_shelf(c + Vector3(-0.3, 0, -1.97), 2.9, true)
+	_material_trays(c + Vector3(-0.3, 0.88, -1.97), "north", 2.7)
+	MeshKit.cylinder(self, 0.12, 0.1, 0.2, c + Vector3(0.95, 0.15, 1.95), "roof_red", 8)
+	MeshKit.sphere(self, 0.26, c + Vector3(0.95, 0.45, 1.95), "leaf", Vector3.ONE, 8, 5)
 
 
 ## The Library: bookshelves, a reading nook with cushions and a lamp, and a
@@ -214,9 +218,11 @@ func _lancet_window(at: Vector3, side: float) -> void:
 	MeshKit.box(self, Vector3(0.16, 0.1, 0.8), at + Vector3(side * 0.03, 1.0, 0), "stone_dark")
 
 
-func _shelf(at: Vector3, length: float) -> void:
-	MeshKit.box(self, Vector3(0.6, 0.85, length), at + Vector3(0, 0.43, 0), "wood", true)
-	MeshKit.box(self, Vector3(0.62, 0.04, length), at + Vector3(0, 0.45, 0), "wood_dark")
+func _shelf(at: Vector3, length: float, along_x := false) -> void:
+	var body := Vector3(length, 0.85, 0.6) if along_x else Vector3(0.6, 0.85, length)
+	var band := Vector3(length, 0.04, 0.62) if along_x else Vector3(0.62, 0.04, length)
+	MeshKit.box(self, body, at + Vector3(0, 0.43, 0), "wood", true)
+	MeshKit.box(self, band, at + Vector3(0, 0.45, 0), "wood_dark")
 
 
 ## A little model on each tray showing its story, so a child who can't read
@@ -245,6 +251,15 @@ func _tray_picture(at: Vector3, kind: String) -> void:
 			MeshKit.box(r, Vector3(0.28, 0.06, 0.12), Vector3(0, 0.05, 0), "wood")
 			MeshKit.cylinder(r, 0.008, 0.008, 0.24, Vector3(0, 0.18, 0), "wood_dark", 4)
 			MeshKit.box(r, Vector3(0.01, 0.14, 0.1), Vector3(0.02, 0.2, 0), "white")
+		"storm":
+			# A little boat tipped on a big blue wave.
+			MeshKit.box(r, Vector3(0.3, 0.05, 0.16), Vector3(0, 0.025, 0), "cloth_blue")
+			var tipped := Node3D.new()
+			tipped.rotation.z = 0.3
+			tipped.position = Vector3(0, 0.05, 0)
+			r.add_child(tipped)
+			MeshKit.box(tipped, Vector3(0.22, 0.05, 0.1), Vector3(0, 0.03, 0), "wood")
+			MeshKit.cylinder(tipped, 0.007, 0.007, 0.2, Vector3(0, 0.15, 0), "wood_dark", 4)
 		"loaves":
 			MeshKit.cylinder(r, 0.13, 0.1, 0.07, Vector3(0, 0.035, 0), "roof_thatch", 10)
 			for p: Vector3 in [Vector3(-0.05, 0.08, -0.03), Vector3(0.05, 0.08, -0.02), Vector3(0, 0.08, 0.05), Vector3(-0.02, 0.11, 0), Vector3(0.06, 0.1, 0.05)]:
@@ -254,6 +269,47 @@ func _tray_picture(at: Vector3, kind: String) -> void:
 			MeshKit.sphere(r, 0.035, Vector3(-0.06, 0.23, 0), "skin_2", Vector3.ONE, 8, 4)
 			MeshKit.cylinder(r, 0.006, 0.006, 0.26, Vector3(-0.12, 0.13, 0), "wood_dark", 4)
 			_little_sheep(r, Vector3(0.08, 0, 0.02), 0.7)
+		"world":
+			# The world God made: blue seas and green land.
+			MeshKit.sphere(r, 0.11, Vector3(0, 0.12, 0), "water", Vector3.ONE, 12, 6)
+			for p: Vector3 in [Vector3(0.05, 0.17, 0.06), Vector3(-0.07, 0.1, 0.06), Vector3(0.02, 0.06, -0.09)]:
+				MeshKit.sphere(r, 0.045, p, "leaf", Vector3(1, 0.6, 1), 6, 3)
+		"ark":
+			MeshKit.box(r, Vector3(0.3, 0.07, 0.13), Vector3(0, 0.05, 0), "wood_dark")
+			MeshKit.box(r, Vector3(0.16, 0.07, 0.09), Vector3(0, 0.12, 0), "wood")
+			MeshKit.box(r, Vector3(0.19, 0.025, 0.12), Vector3(0, 0.17, 0), "roof_red")
+		"manger":
+			for x: float in [-0.08, 0.08]:
+				MeshKit.box(r, Vector3(0.02, 0.1, 0.1), Vector3(x, 0.05, 0), "wood_dark")
+			MeshKit.box(r, Vector3(0.22, 0.06, 0.11), Vector3(0, 0.11, 0), "wood")
+			MeshKit.box(r, Vector3(0.2, 0.02, 0.09), Vector3(0, 0.145, 0), "roof_thatch")
+			MeshKit.sphere(r, 0.05, Vector3(0.02, 0.17, 0), "cloth_cream", Vector3(1.4, 0.7, 0.8), 8, 4)
+			MeshKit.sphere(r, 0.028, Vector3(-0.07, 0.18, 0), "skin_2", Vector3.ONE, 8, 4)
+		"children":
+			# Three little children in a row.
+			for k in 3:
+				var x := (k - 1) * 0.08
+				MeshKit.cylinder(r, 0.026, 0.035, 0.12, Vector3(x, 0.06, 0), ["cloth_red", "cloth_gold", "cloth_green"][k], 8)
+				MeshKit.sphere(r, 0.026, Vector3(x, 0.15, 0), "skin_2", Vector3.ONE, 8, 4)
+		"tree":
+			MeshKit.cylinder(r, 0.015, 0.022, 0.16, Vector3(0, 0.08, 0), "trunk", 6)
+			MeshKit.sphere(r, 0.1, Vector3(0, 0.22, 0), "leaf", Vector3(1, 0.85, 1), 8, 5)
+		"wheat":
+			for k in 5:
+				var p := Vector3((k - 2) * 0.03, 0, (k % 2) * 0.03 - 0.015)
+				MeshKit.cylinder(r, 0.004, 0.004, 0.2, p + Vector3(0, 0.1, 0), "roof_thatch", 4)
+				MeshKit.sphere(r, 0.016, p + Vector3(0, 0.22, 0), "gold", Vector3(1, 2.2, 1), 6, 3)
+		"embrace":
+			# A father with his arms round his son, home again.
+			MeshKit.cylinder(r, 0.04, 0.06, 0.2, Vector3(-0.03, 0.1, 0), "cloth_cream", 8)
+			MeshKit.sphere(r, 0.035, Vector3(-0.03, 0.23, 0), "skin_2", Vector3.ONE, 8, 4)
+			MeshKit.cylinder(r, 0.035, 0.05, 0.17, Vector3(0.05, 0.085, 0), "cloth_red", 8)
+			MeshKit.sphere(r, 0.032, Vector3(0.05, 0.2, 0), "skin_2", Vector3.ONE, 8, 4)
+		"tomb":
+			# A rock tomb with its round stone rolled aside, facing the room.
+			MeshKit.sphere(r, 0.14, Vector3(0, 0.06, 0), "stone", Vector3(1.1, 0.9, 0.8), 10, 5)
+			MeshKit.box(r, Vector3(0.07, 0.09, 0.02), Vector3(0, 0.045, 0.11), "dark")
+			MeshKit.cylinder(r, 0.05, 0.05, 0.02, Vector3(0.11, 0.05, 0.1), "stone_dark", 12).rotation.x = PI / 2.0
 
 
 func _little_sheep(r: Node3D, at: Vector3, s := 1.0) -> void:
@@ -264,20 +320,27 @@ func _little_sheep(r: Node3D, at: Vector3, s := 1.0) -> void:
 		MeshKit.cylinder(r, 0.008 * s, 0.008 * s, 0.06 * s, at + Vector3(x, 0.03, 0) * s, "dark", 4)
 
 
-## One tray per material listed in content/world/atrium_shelf.json, along a
-## shelf running north-south and centred on `base`.
-func _material_trays(base: Vector3) -> void:
-	var items: Array = Content.get_world("atrium_shelf").get("items", [])
+## One tray per material listed in content/world/atrium_shelf.json for
+## `shelf` ("east": a shelf running north-south; "north": one running
+## east-west), spread over `length` metres and centred on `base`.
+func _material_trays(base: Vector3, shelf: String, length: float) -> void:
+	var items: Array = Content.get_world("atrium_shelf").get("items", []).filter(func(it: Dictionary) -> bool: return str(it.get("shelf", "east")) == shelf)
+	if items.is_empty():
+		return
+	var north := shelf == "north"
 	# Trays share the shelf's length, closer together as more are added.
-	var spacing := minf(1.0, 3.7 / items.size())
+	var spacing := minf(1.0, length / items.size())
+	var along := Vector3(1, 0, 0) if north else Vector3(0, 0, 1)
+	# Where the child stands to choose: in front of the tray, on the floor.
+	var stand := Vector3(0, -0.88, 0.9) if north else Vector3(-0.9, -0.88, 0)
 	for i in items.size():
 		var item: Dictionary = items[i]
-		var at := base + Vector3(0, 0, (i - (items.size() - 1) / 2.0) * spacing)
-		MeshKit.box(self, Vector3(0.5, 0.06, spacing * 0.8), at, "wood_light")
-		MeshKit.box(self, Vector3(0.44, 0.02, spacing * 0.7), at + Vector3(0, 0.04, 0), item.get("tray_color", "cloth_cream"))
+		var at := base + along * (i - (items.size() - 1) / 2.0) * spacing
+		MeshKit.box(self, Vector3(spacing * 0.8, 0.06, 0.5) if north else Vector3(0.5, 0.06, spacing * 0.8), at, "wood_light")
+		MeshKit.box(self, Vector3(spacing * 0.7, 0.02, 0.44) if north else Vector3(0.44, 0.02, spacing * 0.7), at + Vector3(0, 0.04, 0), item.get("tray_color", "cloth_cream"))
 		_tray_picture(at + Vector3(0, 0.05, 0), str(item.get("picture", "")))
 		var activity_id := str(item["activity"])
-		var use := Interactable.create(self, at + Vector3(-0.9, -0.88, 0), "Choose %s" % tr(str(item.get("label", activity_id))), func() -> void:
+		var use := Interactable.create(self, at + stand, "Choose %s" % tr(str(item.get("label", activity_id))), func() -> void:
 			# The work happens at the Atrium's low table.
 			get_tree().call_group("main", "start_activity_here", activity_id, position + Vector3(4.6, 0.6, 1.45)), spacing * 0.48, 1.5)
 		use.reach = 1.5

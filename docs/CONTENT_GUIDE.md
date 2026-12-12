@@ -90,6 +90,7 @@ A day's `"npcs"` can send a neighbour somewhere for the day (`"ruth": "sheepfold
 | `real_world_invitation` | id from `content/real_world` |
 | `journal_line` | child-voice sentence added to the Journal |
 | `unavailable_text` | gentle line if the child tries it when it isn't offered |
+| `prayer` | `true` when the heart of the activity is a prayer (a grace, a thank-you to God): it ends like a chapel story, with no "Done!" seal or confetti, and is not counted as work on the grown-ups' page |
 | `review_status`, `source` | editorial tracking, e.g. Scripture reference |
 
 ### Older children
@@ -150,7 +151,11 @@ A place beyond the valley is a `regions.json` entry with `"site"` (a key of `Ter
 
 Answer buttons from a step (numbers to choose) start with none selected, so no answer looks suggested; a single main button (Pay, Continue) starts selected.
 
-**`story_figures`**: `places`, `road`, `figures` (`{"id", "label", "color", "shape"?: "donkey"|"building", "accent"?}`), `box`, `segments` (`{"text", "reveal": [ids], "show": {id: {"pos", "lying"}}}`), `wonderings`, `reference`. Result: `retell_seconds`. Follow it with a `match_to_outline` step using `pieces_from_previous` so the child puts the material away.
+**`story_figures`**: `places`, `road`, `figures` (`{"id", "label", "color", "shape"?, "accent"?, "kind"?}`), `box`, `segments` (`{"text", "reveal": [ids], "hide": [ids], "into": {id: id}, "show": {id: {"pos", "lying"}}}`), `wonderings`, `reference`. Result: `retell_seconds`. Follow it with a `match_to_outline` step using `pieces_from_previous` so the child puts the material away; its slots sit where the figures rest in the box (`box.x + (i + 0.5) * box.w / n`, `box.y + box.h / 2`).
+- `shape` is one of `PieceArt.FIGURE_SHAPES` (a person when left out); `kind` lets look-alike figures (two shepherds) share places in the box.
+- Place `kind` is one of `PLACE_KINDS` in `story_figures.gd` (`city`, `inn`, `house`, `field`, `fold`, `sea`, `hillside`, `pasture`, `hills`, `rocks`, `thorns`, `tomb`, or `label` for words alone).
+- `hide` sends a figure back to the box; `into` takes it out of sight inside another figure (Noah's family into the ark) until a later `reveal` brings it out where that figure now stands.
+- A part is at most 40 words (the validator checks). Keep figures about 100 board units apart, or their labels touch.
 
 Positions are in **board units** (1000 × 560); the workspace scales the board to the screen.
 
@@ -160,7 +165,7 @@ Positions are in **board units** (1000 × 560); the workspace scales the board t
 
 ## Atrium shelf — `content/world/atrium_shelf.json`
 
-`{"items": [{"activity", "label", "tray_color"}]}`. Each item adds a tray to the Chapel shelf. Only `reflection` activities may be listed.
+`{"items": [{"activity", "picture", "label", "tray_color", "shelf"}]}`. Each item adds a tray to the Atrium shelves. `shelf` is `"east"` (stories of God's people and the life of Jesus, in the order they happen) or `"north"` (the parables); `picture` is the tray's picture (`ChapelRegion._tray_picture`). Only `reflection` activities may be listed.
 
 ## Principles to keep (from DESIGN_CONSTITUTION.md)
 

@@ -8,18 +8,25 @@ extends ActivityStep
 ## again, sit with the wondering questions, and retell freely.
 ##
 ## Config:
-##   places: [{"label", "pos": [x,y], "kind": "city"|"inn"|"field"|"house"|"fold"|"hills"|"sea"|"hillside"|"pasture"}]  fixed scenery
+##   places: [{"label", "pos": [x,y], "kind": "city"|"inn"|"field"|"house"|"fold"|"hills"|"sea"|"hillside"|"pasture"|"rocks"|"thorns"|"tomb"}]  fixed scenery
 ##   road: [[x,y], ...]                 path drawn on the felt
 ##   figures: [{"id", "label", "color", "shape"?, "accent"?, "kind"?}]  kind: shared by look-alike figures
 ##   box: [x, y, w, h]                  material box where figures rest
-##   segments: [{"text", "reveal": [ids], "hide": [ids], "show": {id: {"pos": [x,y], "lying": bool}}}]
+##   segments: [{"text", "reveal": [ids], "hide": [ids], "into": {id: id}, "show": {id: {"pos": [x,y], "lying": bool}}}]
 ##                                      "hide" returns a figure to the box (the seed
-##                                      gives way to the grown plant)
+##                                      gives way to the grown plant); "into" takes it
+##                                      out of sight inside another figure (Noah's
+##                                      family into the ark), and a later "reveal"
+##                                      brings it out from there
 ##   wonderings: [String]               open questions; never answered or checked
 ##   reference: String                  e.g. "Luke 10:25-37"
 ## Result: {"retell_seconds": int}
 
 enum Phase { STORY, WONDER, RETELL }
+
+## The scenery _draw() knows; "label" is words alone. The content validator
+## checks stories against this list.
+const PLACE_KINDS := ["city", "inn", "house", "field", "fold", "sea", "hillside", "pasture", "hills", "rocks", "thorns", "tomb", "label"]
 
 var figures: Dictionary = {} # id -> DragPiece
 var _segment := -1
@@ -85,7 +92,7 @@ func _next_segment() -> void:
 	var seg: Dictionary = _segments()[_segment]
 	for id: String in seg.get("reveal", []):
 		if figures.has(id):
-			figures[id].visible = true
+			_bring_out(figures[id])
 	for id: String in seg.get("hide", []):
 		if figures.has(id):
 			var gone: DragPiece = figures[id]
@@ -98,12 +105,51 @@ func _next_segment() -> void:
 			var spot: Dictionary = show[id]
 			tween_to(p, vec(spot.get("pos")) - p.size / 2.0, 0.9)
 			p.set_lying(bool(spot.get("lying", false)))
+	var into: Dictionary = seg.get("into", {})
+	for id: String in into:
+		var host_id := str(into[id])
+		if figures.has(id) and figures.has(host_id):
+			# Where the host is going this part, or where it stands.
+			var host: DragPiece = figures[host_id]
+			var spot := host.position
+			if show.has(host_id):
+				spot = vec(show[host_id].get("pos")) - host.size / 2.0
+			_go_inside(figures[id], host_id, spot)
 	_tell(str(seg.get("text", "")))
 	var last := _segment == _segments().size() - 1
 	actions_changed.emit([
 		{"label": tr("Hear again"), "icon": "speaker", "callback": func() -> void: _tell(str(seg.get("text", "")), true)},
 		{"label": tr("Continue") if not last else tr("Wonder"), "icon": "next" if not last else "wonder", "callback": _next_segment, "primary": true},
 	])
+
+
+## Moves a figure onto another and then out of sight, as if going in.
+func _go_inside(p: DragPiece, host_id: String, spot: Vector2) -> void:
+	p.set_meta(&"inside", true)
+	p.set_meta(&"host", host_id)
+	p.set_lying(false)
+	tween_to(p, spot, 0.6)
+	if reduced_motion:
+		p.visible = false
+		return
+	var t := create_tween()
+	t.tween_interval(0.6)
+	# Brought out again before the move ended: stay in sight.
+	t.tween_callback(func() -> void: p.visible = not p.get_meta(&"inside", false))
+
+
+## Shows a figure; one that went inside another comes out where that one
+## is now (the family steps out of the ark where it came to rest).
+func _bring_out(p: DragPiece) -> void:
+	if p.get_meta(&"inside", false):
+		var old: Tween = p.get_meta(&"move_tween") if p.has_meta(&"move_tween") else null
+		if old and old.is_valid():
+			old.kill()
+		var host: DragPiece = figures.get(str(p.get_meta(&"host", "")))
+		if host:
+			p.position = host.position
+	p.set_meta(&"inside", false)
+	p.visible = true
 
 
 func _tell(text: String, force := false) -> void:
@@ -137,7 +183,7 @@ func _begin_retell() -> void:
 	_retell_start = Time.get_ticks_msec()
 	_retell_part = 0
 	for id: String in figures:
-		figures[id].visible = true
+		_bring_out(figures[id])
 	say("retell", "Now the story pieces are yours. Move them and tell the story your way. You can hear any part again.")
 	_retell_actions()
 
@@ -252,17 +298,43 @@ func _draw() -> void:
 				for p: Vector2 in [Vector2(-100, 30), Vector2(-60, -30), Vector2(20, 40), Vector2(60, -20), Vector2(-20, 5), Vector2(100, 25)]:
 					for k in 3:
 						draw_line(c + p + Vector2(k * 4 - 4, 0), c + p + Vector2(k * 5 - 5, -8), Color("5f8a3f"), 2.0)
+			"rocks":
+				# Rocky ground: a thin skin of soil over grey stones.
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-100, 30), c + Vector2(-70, -26), c + Vector2(60, -34), c + Vector2(104, 22), c + Vector2(40, 40), c + Vector2(-60, 42)]), Color("9a7a5a"))
+				for p: Vector3 in [Vector3(-62, 4, 16), Vector3(-20, -14, 13), Vector3(20, 14, 18), Vector3(62, -8, 14), Vector3(-36, 26, 11), Vector3(76, 20, 10)]:
+					draw_circle(c + Vector2(p.x, p.y), p.z, Color("b7aea0"))
+					draw_arc(c + Vector2(p.x, p.y), p.z, PI * 1.1, PI * 1.6, 6, Color("d6cfc2"), 2.0)
+			"thorns":
+				# A thorny thicket: dark tangled bushes with sharp spikes.
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-100, 34), c + Vector2(-96, -10), c + Vector2(100, -10), c + Vector2(104, 34)]), Color("8a6446"))
+				for p: Vector3 in [Vector3(-66, -8, 30), Vector3(-10, -20, 34), Vector3(50, -6, 30), Vector3(86, 10, 20), Vector3(-90, 14, 18)]:
+					draw_circle(c + Vector2(p.x, p.y), p.z, Color("4f6b3a"))
+					for k in 9:
+						var d := Vector2.from_angle(TAU * k / 9.0 + p.x)
+						draw_line(c + Vector2(p.x, p.y) + d * p.z * 0.8, c + Vector2(p.x, p.y) + d * (p.z + 9.0), Color("3a4f2a"), 2.0)
+			"tomb":
+				# A tomb cut into a rocky hillside, with a dark doorway.
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-120, 50), c + Vector2(-96, -30), c + Vector2(-40, -70), c + Vector2(40, -74), c + Vector2(100, -34), c + Vector2(124, 50)]), Color("a89a7c"))
+				for p: Vector2 in [Vector2(-70, -20), Vector2(60, -40), Vector2(84, 20), Vector2(-90, 30)]:
+					draw_arc(c + p, 14.0, PI * 1.1, PI * 1.7, 6, Color("8d816a"), 2.0)
+				draw_rect(Rect2(c + Vector2(-26, -10), Vector2(52, 60)), Color("3a3128"))
+				draw_circle(c + Vector2(0, -10), 26.0, Color("3a3128"))
 			"hills":
 				# The wilderness: rocky hills with a few thorny shrubs.
 				draw_colored_polygon(PackedVector2Array([c + Vector2(-110, 40), c + Vector2(-50, -40), c + Vector2(0, 10), c + Vector2(50, -55), c + Vector2(120, 40)]), Color("a89a7c"))
 				for p: Vector2 in [Vector2(-70, 28), Vector2(30, 26), Vector2(80, 30)]:
 					draw_circle(c + p, 10.0, Color("7f8a55"))
-		var label_y := 70.0 if place.get("kind", "") in ["field", "fold", "hills", "hillside", "pasture"] else 54.0
+		var label_y := 70.0 if place.get("kind", "") in ["field", "fold", "hills", "hillside", "pasture", "rocks", "thorns"] else 54.0
 		if place.get("kind", "") == "sea":
 			label_y = -48.0
-		elif place.get("kind", "") == "hillside":
+		elif place.get("kind", "") in ["hillside", "tomb"]:
+			# Above the scenery: figures stand in front of a hillside, and the
+			# stone across a tomb's door would cover a label below it.
 			label_y = -82.0
-		draw_string(UiStyle.font(), c + Vector2(-80, label_y), tr(str(place.get("label", ""))), HORIZONTAL_ALIGNMENT_CENTER, 160, 18, Color("f6f1e4"))
+		var label := tr(str(place.get("label", "")))
+		# Long names (and translations) widen the line rather than being cut off.
+		var w := maxf(160.0, UiStyle.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8.0)
+		draw_string(UiStyle.font(), c + Vector2(-w / 2.0, label_y), label, HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("f6f1e4"))
 	var box := _box_rect()
 	BoardArt.wood_box(self, box)
 	if not str(config.get("reference", "")).is_empty():

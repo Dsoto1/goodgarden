@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_015",
 	"from": "ruth",
-	"body": "Good morning, dear!\n\nA new week, and your hens have been so busy. Your nest box is full of eggs!\n\nCould you collect them and count them into baskets? Some are for your kitchen, and some for your neighbors. Mr. Tobias would love some for his cakes.",
+	"body": "Good morning, dear!\n\nA new week, and your hens have been so busy. Your nest box is full of eggs!\n\nCould you collect them and count them into baskets? Some are for your kitchen, and some for your neighbours. Mr. Tobias would love some for his cakes.",
 	"signature": "Mrs. Ruth",
 	"suggests": "home_eggs",
 	"summary": "Collect the eggs from the hens, and count them into baskets.",

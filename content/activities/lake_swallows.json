@@ -54,11 +54,12 @@
 				"slots": 8,
 				"per_slot": 2,
 				"show_dimples": false,
-				"prompt": "Two swallows in each nest, eight nests. Count in twos: two, four, six..."
+				"prompt": "Two swallows in each nest, eight nests. Count in twos: two, four, six...",
+				"hint": "Count the swallows as you put them in. Stop at two, then start the next nest."
 			},
 			"feedback": {
 				"full": "That nest has its pair. Try the next one.",
-				"all_good": "Two, four, six, eight, ten! Five pairs of swallows, home again."
+				"all_good": "{Skip}! {Places} pairs of swallows, home again."
 			}
 		}
 	],

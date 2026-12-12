@@ -71,9 +71,21 @@
 	"outro": [
 		{
 			"speaker": "elias",
-			"text": "From a seed you could hide in your fingernail, to this! Every summer it amazes me."
+			"text": "From a seed no bigger than your fingernail, to this! Every summer it amazes me."
 		}
 	],
+	"older": {
+		"intro": [
+			{
+				"speaker": "elias",
+				"text": "Do you remember the seeds we sowed in the winter? Look at them now: sunflowers, taller than me!"
+			},
+			{
+				"speaker": "elias",
+				"text": "Let's measure them with the blocks, and see how much taller the tallest one grew."
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

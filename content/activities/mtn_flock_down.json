@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "silas",
-			"text": "Will you help me count them into the pens? Three in each: a ewe and her two half-grown lambs."
+			"text": "Will you help me count them into the pens, the same number in each?"
 		}
 	],
 	"steps": [
@@ -54,11 +54,12 @@
 				"slots": 5,
 				"per_slot": 4,
 				"show_dimples": false,
-				"prompt": "Four sheep in each of five pens. No dips this time: count in fours. How many in all?"
+				"prompt": "Four sheep in each of five pens. No dips this time: count in fours. How many in all?",
+				"hint": "Count the sheep as you put them in. Stop at four, then start the next pen."
 			},
 			"feedback": {
 				"full": "That pen is full. Try the next one.",
-				"all_good": "Four pens of three: twelve sheep, safe and sound!"
+				"all_good": "{Places} pens of {each}: {total} sheep, safe and sound!"
 			}
 		}
 	],

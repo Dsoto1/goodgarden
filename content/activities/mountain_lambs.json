@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "silas",
-			"text": "Each new mother and her lamb need a pen of their own for a few days. Would you help me settle them? Two in each pen: a ewe and her lamb."
+			"text": "Each new mother and her lambs need a pen of their own for a few days. Would you help me settle them?"
 		}
 	],
 	"steps": [
@@ -54,11 +54,12 @@
 				"slots": 6,
 				"per_slot": 3,
 				"show_dimples": false,
-				"prompt": "Some ewes have twins! Three in each pen this time: a mother and two lambs. Six pens."
+				"prompt": "Some ewes have twins! Three in each pen this time: a mother and two lambs. Six pens.",
+				"hint": "Count the sheep as you put them in. Stop at three, then start the next pen."
 			},
 			"feedback": {
 				"full": "That pen has its family. Try the next one.",
-				"all_good": "Four snug pens, eight sheep. Listen to those little bleats!"
+				"all_good": "{Places} snug pens, {total} sheep. Listen to those little bleats!"
 			}
 		}
 	],

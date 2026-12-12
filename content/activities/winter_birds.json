@@ -43,8 +43,8 @@
 			"id": "sort",
 			"primitive": "sort_into_bins",
 			"speaker": "miriam",
-			"prompt": "Put the creatures that fly away south in the sky, and the ones that stay here in the snowy meadow.",
-			"hint": "The swallows fly south. The robins and ducks stay with us.",
+			"prompt": "Who flies away south, and who stays here? Sort them.",
+			"hint": "The swallows fly south. The robins and rabbits stay with us.",
 			"piece_size": [
 				56,
 				46
@@ -59,7 +59,7 @@
 					"count": 3
 				},
 				{
-					"kind": "duckling",
+					"kind": "rabbit",
 					"count": 1
 				}
 			],
@@ -88,16 +88,14 @@
 			"groups": {
 				"swallow": "away",
 				"bird": "stay",
-				"duckling": "stay",
 				"rabbit": "stay",
-				"bee": "sleep",
 				"ladybird": "sleep",
 				"butterfly": "sleep",
 				"worm": "sleep"
 			},
 			"older": {
-				"prompt": "Sort the creatures: some fly away south, some stay awake all winter, and some sleep until spring.",
-				"hint": "Swallows fly south. Robins, ducks and rabbits stay awake. Bees, ladybirds and butterflies rest until spring.",
+				"prompt": "Some creatures fly away south. Some stay awake all winter. Some sleep until spring.",
+				"hint": "Swallows fly south. Robins and rabbits stay awake. Ladybirds and butterflies rest until spring.",
 				"pieces": [
 					{
 						"kind": "swallow",
@@ -108,15 +106,7 @@
 						"count": 2
 					},
 					{
-						"kind": "duckling",
-						"count": 1
-					},
-					{
 						"kind": "rabbit",
-						"count": 1
-					},
-					{
-						"kind": "bee",
 						"count": 1
 					},
 					{
@@ -163,7 +153,7 @@
 			},
 			"feedback": {
 				"mismatch": "Hmm, does that one stay, or go? Think about where it spends the winter.",
-				"all_good": "You know who stays! The robins and ducks will need seeds and water all winter."
+				"all_good": "You know who stays! The robins will need seeds and water all winter."
 			}
 		}
 	],

@@ -18,7 +18,10 @@ extends ActivityStep
 ##   supply_label: text      name under the supply (default "seed bowl")
 ##   spare: int              extra pieces in the supply (default 2)
 ##   show_dimples: bool      default true; false for children ready for less support
-## Feedback keys: "full" and "all_good"; "{n}" in them becomes the place's count.
+## Feedback keys: "full" and "all_good"; "{n}" in them becomes the place's
+## count. Number words fit both levels: "{each}" (pieces in each place),
+## "{places}", "{total}" and "{skip}" (counting on by each place: "five, ten,
+## fifteen"); "{Each}" and the rest start a sentence.
 ## Result: {"slots": int, "per_slot": int, "pieces": int} (+ "counts" when given)
 
 var holes: Array[DropSlot] = []
@@ -173,12 +176,20 @@ func _dimple(i: int, n: int) -> Vector2:
 
 
 func count_word(n: int) -> String:
-	var words := ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
-	return tr(words[n]) if n < words.size() else str(n)
+	return number_word(n)
 
 
 func say_count(key: String, fallback: String, n: int) -> void:
-	prompt_changed.emit(tr(str(config.get("feedback", {}).get(key, fallback))).replace("{n}", str(n)))
+	var text := tr(str(config.get("feedback", {}).get(key, fallback))).replace("{n}", str(n))
+	prompt_changed.emit(put_number_words(text, number_values()))
+
+
+## The step's numbers for "{each}", "{places}", "{total}" and "{skip}".
+func number_values() -> Dictionary:
+	var steps := PackedStringArray()
+	for i in holes.size():
+		steps.append(number_word(_per_slot * (i + 1)))
+	return {"each": _per_slot, "places": holes.size(), "total": _needed(), "skip": ", ".join(steps)}
 
 
 func _check() -> void:

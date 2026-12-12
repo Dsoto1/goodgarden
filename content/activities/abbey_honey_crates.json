@@ -9,11 +9,11 @@
 			5,
 			9
 		],
-		"math": "equal groups of 4",
+		"math": "equal groups of 4 (older: 8)",
 		"reading": "pre-reader friendly"
 	},
 	"concepts": [
-		"counting in fours",
+		"counting in fours (older: eights)",
 		"equal groups"
 	],
 	"formation_themes": [
@@ -33,7 +33,7 @@
 		},
 		{
 			"speaker": "elias",
-			"text": "Four jars in each crate, so they don't rattle. Will you pack them?"
+			"text": "The jars must fit snugly in each crate, so they don't rattle. Will you pack them?"
 		}
 	],
 	"steps": [
@@ -53,11 +53,12 @@
 				"slots": 3,
 				"per_slot": 8,
 				"show_dimples": false,
-				"prompt": "Eight jars in each crate: three crates. No dips to help: count carefully."
+				"prompt": "Eight jars in each crate: three crates. No dips to help: count carefully.",
+				"hint": "Count the jars as you put them in. Stop at eight, then start the next crate."
 			},
 			"feedback": {
 				"full": "That crate is full. Try the next one.",
-				"all_good": "Four crates of four: sixteen jars of honey for the market!"
+				"all_good": "{Places} crates of {each}: {total} jars of honey for the market!"
 			}
 		}
 	],

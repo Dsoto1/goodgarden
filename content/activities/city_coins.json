@@ -36,7 +36,7 @@
 		},
 		{
 			"speaker": "greta",
-			"text": "Before the market opens, I count my coins. Will you help? Piles of five, then we count the piles."
+			"text": "Before the market opens, I count my coins. Will you help? We make little piles, then we count the piles."
 		}
 	],
 	"steps": [
@@ -57,11 +57,12 @@
 				"per_slot": 10,
 				"show_dimples": false,
 				"spare": 3,
-				"prompt": "Piles of ten this time. Count them yourself."
+				"prompt": "Piles of ten this time. Count them yourself.",
+				"hint": "Count the coins as you put them on. Stop at ten, then start the next pile."
 			},
 			"feedback": {
 				"full": "That pile has its {n}. Start another.",
-				"all_good": "Five, ten, fifteen, twenty! Ready for the market."
+				"all_good": "{Skip}! Ready for the market."
 			}
 		}
 	],

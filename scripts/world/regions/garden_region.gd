@@ -201,9 +201,9 @@ func _describe_bed() -> String:
 		1: return tr("Tiny green loops are pushing up through the soil!")
 		2: return tr("The baby bean plants have opened their first leaves.")
 		_:
-			if WorldState.get_fact("garden.watered") != null:
+			if has_pods(bed):
 				return tr("The bean plants are climbing their poles, and little green beans are hanging down!")
-			return tr("The bean plants are climbing their poles.")
+			return tr("The bean plants are climbing their poles. The beans come later, after the flowers.")
 
 
 ## The first season's row ("garden.bed_1") grows until the harvest; from the
@@ -225,6 +225,17 @@ static func active_bed() -> Variant:
 ## 0 = just sown, 1 = sprouts, 2 = seedlings, 3 = climbing plants.
 static func growth_stage(bed: Dictionary) -> int:
 	return clampi(Days.current_day - int(bed.get("planted_day", Days.current_day)), 0, 3)
+
+
+## Days from sowing until the first beans hang down. The plants grow fast in
+## the game, but pods take weeks, as they do in a real garden (the first row
+## is picked on day 71).
+const POD_DAYS := 40
+
+
+## True once a watered row has had time to grow beans.
+static func has_pods(bed: Dictionary) -> bool:
+	return WorldState.get_fact("garden.watered") != null and Days.current_day - int(bed.get("planted_day", Days.current_day)) >= POD_DAYS
 
 
 func sync_with_world() -> void:
@@ -278,15 +289,15 @@ func sync_with_world() -> void:
 		MeshKit.box(_bed_1_plants, Vector3(0.06, 1.5, 0.04), stick_at + Vector3(0, 0.75, 0), "wood_light")
 		for k in 7:
 			MeshKit.box(_bed_1_plants, Vector3(0.1, 0.015, 0.05), stick_at + Vector3(0.02, 0.2 + k * 0.2, 0), "wood_dark")
-	# Watered today: dark, damp soil round each plant. Once watered, the
-	# climbing beans hang with pods.
+	# Watered today: dark, damp soil round each plant. Weeks after sowing,
+	# the watered plants hang with pods.
 	var watered: Variant = WorldState.get_fact("garden.watered")
 	if watered != null:
 		for f: Variant in positions:
 			var x := BED_X - BED_LENGTH / 2.0 + 0.2 + float(f) * (BED_LENGTH - 0.4)
 			if int(watered) == Days.current_day:
 				MeshKit.sphere(_bed_1_plants, 0.3, Vector3(x, 0.285, z1), "soil_dark", Vector3(1.0, 0.03, 0.8), 10, 2)
-			if stage >= 3:
+			if stage >= 3 and has_pods(bed):
 				for k in 3:
 					var pod := MeshKit.cylinder(_bed_1_plants, 0.018, 0.025, 0.2, Vector3(x + 0.12 - k * 0.12, 0.65 + k * 0.28, z1 + 0.12), "leaf_light", 5)
 					pod.rotation.z = 0.25

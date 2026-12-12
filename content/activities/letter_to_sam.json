@@ -75,7 +75,7 @@
 						"icon": "sheep"
 					},
 					{
-						"word": "neighbors",
+						"word": "neighbours",
 						"icon": "heart"
 					}
 				],
@@ -89,7 +89,7 @@
 			"older": {
 				"lines": [
 					"Dear Sam,",
-					"My name is on this letter, and I live in the {where}.",
+					"I am your new friend, and I live in the {where}.",
 					"This week I {did}, and it was {how}.",
 					"Your grandma {grandma}.",
 					"Please come {when}!"
@@ -121,7 +121,7 @@
 				}
 			},
 			"feedback": {
-				"all_good": "Your letter is ready to send. Mrs. Ruth will put it in the mail cart to Bellhaven."
+				"all_good": "Your letter is ready to send. Mrs. Ruth will put it in the post cart to Bellhaven."
 			}
 		}
 	],

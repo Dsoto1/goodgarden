@@ -14,12 +14,12 @@
 			"where": "at Mrs. Hannah's farm (take the map)"
 		},
 		{
-			"text": "Give someone flowers",
-			"icon": "flower",
-			"where": "in the meadow, then anyone you meet",
+			"text": "Skip stones with Pip",
+			"icon": "stone",
+			"where": "on the riverbank below the village square",
 			"done_when": [
 				{
-					"fact": "play.gift_day",
+					"fact": "play.skipped_day",
 					"is_today": true
 				}
 			]

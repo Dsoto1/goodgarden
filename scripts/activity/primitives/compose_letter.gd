@@ -9,13 +9,15 @@ extends ActivityStep
 ##
 ## Control of error: a card only fits a blank of its own colour (a "thing"
 ## where a thing goes, a name where a name goes). When every blank is
-## filled, the whole letter is read aloud, and the child can still change a
-## word before sending it.
+## filled, the whole letter is read aloud (when read-aloud is on), and the
+## child can still change a word before sending it.
 ##
 ## Config:
 ##   lines: [String]    the letter, with blanks written {key}: "Dear {to},"
 ##   choices: {key: [String | {"word": String, "icon": String}]}
-##   signature: String  written at the bottom ("from {child}" by default)
+##   signature: String  written at the bottom, as authored (e.g. "your new
+##                      friend"); there is no default. The game never asks for
+##                      the child's name: adding that needs a privacy review.
 ## Feedback keys: "wrong_place", "read_back", "all_good".
 ## Result: {"words": {key: word}, "text": String}
 
@@ -175,7 +177,7 @@ func _offer_send() -> void:
 		if slot.contents.is_empty():
 			return
 	say("read_back", "Your letter is ready. Listen to it. You can still change a word, or send it.")
-	AudioService.narrate(letter_text(), true)
+	AudioService.narrate(letter_text())
 	actions_changed.emit([{"label": tr("Send it"), "primary": true, "icon": "yes", "callback": send}])
 
 

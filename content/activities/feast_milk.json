@@ -31,7 +31,7 @@
 	"intro": [
 		{
 			"speaker": "ruth",
-			"text": "The cups are on the table. Let's practise pouring, so tomorrow's cups are just right."
+			"text": "The cups are on the table. Let's practise pouring, so Friday's cups are just right."
 		},
 		{
 			"speaker": "ruth",
@@ -72,6 +72,7 @@
 				"prompt": "Fill each cup to its line: three quarters, a quarter, half, and full."
 			},
 			"feedback": {
+				"too_full": "Over the line! Tap that cup to pour it back.",
 				"all_good": "Not a drop spilled!"
 			}
 		}

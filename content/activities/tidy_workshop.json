@@ -43,8 +43,8 @@
 			"id": "sort",
 			"primitive": "sort_into_bins",
 			"speaker": "amos",
-			"prompt": "Put the nails, the screws and the hooks each in their own pot.",
-			"hint": "Nails are smooth. Screws have a twist. Hooks are bent.",
+			"prompt": "Put the nails and the screws each in their own pot.",
+			"hint": "Nails are smooth. Screws have a twist.",
 			"piece_size": [
 				52,
 				52
@@ -122,10 +122,16 @@
 							170
 						]
 					}
-				]
+				],
+				"prompt": "Put the nails, the screws and the hooks each in their own pot.",
+				"hint": "Nails are smooth. Screws have a twist. Hooks are bent.",
+				"feedback": {
+					"mismatch": "Look closely: is it a nail, a screw, or a hook?",
+					"all_good": "All sorted! You've been my good right hand today."
+				}
 			},
 			"feedback": {
-				"mismatch": "Look closely: is it a nail, a screw, or a hook?",
+				"mismatch": "Look closely: is it a nail or a screw?",
 				"all_good": "All sorted! You've been my good right hand today."
 			}
 		}
@@ -133,7 +139,7 @@
 	"outro": [
 		{
 			"speaker": "amos",
-			"text": "When one of us is hurting, the others carry them a little. That's what neighbors are for.",
+			"text": "When one of us is hurting, the others carry them a little. That's what neighbours are for.",
 			"button": "Thank you, Mr. Amos"
 		}
 	],

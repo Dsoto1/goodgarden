@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "elias",
-			"text": "We store them in trays of five, so they don't bruise. Will you fill the trays?"
+			"text": "We store them in trays, so they don't bruise. Will you fill the trays?"
 		}
 	],
 	"steps": [
@@ -54,11 +54,12 @@
 				"slots": 4,
 				"per_slot": 10,
 				"show_dimples": false,
-				"prompt": "Ten apples on each tray, four trays. No dips to help: count in tens."
+				"prompt": "Ten apples on each tray, four trays. No dips to help: count in tens.",
+				"hint": "Count the apples as you put them on. Stop at ten, then start the next tray."
 			},
 			"feedback": {
 				"full": "That tray is full. Try the next one.",
-				"all_good": "Four trays of five: twenty apples, not one bruised!"
+				"all_good": "{Places} trays of {each}: {total} apples, not one bruised!"
 			}
 		}
 	],

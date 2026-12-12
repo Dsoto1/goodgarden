@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "mara",
-			"text": "The fishers sell fish in baskets of five. Will you help count them in?"
+			"text": "The fishers sell their fish by the basket. Will you help count them in?"
 		}
 	],
 	"steps": [
@@ -54,11 +54,12 @@
 				"slots": 3,
 				"per_slot": 10,
 				"show_dimples": false,
-				"prompt": "Ten fish in each basket, three baskets. No dips to help: count in tens."
+				"prompt": "Ten fish in each basket, three baskets. No dips to help: count in tens.",
+				"hint": "Count the fish as you put them in. Stop at ten, then start the next basket."
 			},
 			"feedback": {
 				"full": "That basket is full. Try the next one.",
-				"all_good": "Four baskets of five: twenty fish for the village!"
+				"all_good": "{Places} baskets of {each}: {total} fish for the village!"
 			}
 		}
 	],

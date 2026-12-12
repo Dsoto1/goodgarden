@@ -10,8 +10,12 @@ extends ActivityStep
 ## little and they say what is still missing; too much and they hand it back.
 ##
 ## Honesty (optional, "mistaken_pay"): on the last sale the customer pays one
-## coin too many by mistake. The child is asked to check what was paid;
-## noticing and giving it back is thanked warmly, never scored.
+## coin too many by mistake. The customer says what they meant to give, and
+## the child is asked to count the dish; noticing and giving the extra coin
+## back is thanked warmly, never scored.
+##
+## The customer's own lines ("short", "too_much", "right", "honest") are
+## shown under "The customer", not under the stall keeper's name.
 ##
 ## Config:
 ##   sales: [{"item": String, "price": int, "paid": [int], "icon"?: String}]
@@ -106,6 +110,7 @@ func _next_sale() -> void:
 	_paid.clear()
 	queue_redraw()
 	if sale_index >= sales.size():
+		speaker_changed.emit("")
 		say("all_good", "Every customer has their change, counted right. Thank you for minding the stall!")
 		AudioService.play("step")
 		actions_changed.emit([])
@@ -115,11 +120,14 @@ func _next_sale() -> void:
 		_paid.append(int(v))
 	var mistake: bool = sale_index == sales.size() - 1 and config.get("mistaken_pay", false)
 	if mistake:
-		# The customer gives one coin too many without noticing.
+		# The customer gives one coin too many without noticing, after saying
+		# what they meant to give, so the child can check it.
+		var meant := paid()
 		_paid.append(1)
 		_awaiting_honesty = true
 		queue_redraw()
-		prompt_changed.emit(tr("The %s costs %d. Before you give change, count what the customer gave you. Is it right?") % [tr(str(current()["item"])), price()])
+		speaker_changed.emit("")
+		prompt_changed.emit(tr("The %s costs %d. The customer says: \"Here's %d.\" Count the coins on the dish. Is it %d?") % [tr(str(current()["item"])), price(), meant, meant])
 		actions_changed.emit([
 			{"label": tr("Yes, it's right"), "callback": func() -> void: _check_paid(false)},
 			{"label": tr("That's one too many"), "callback": func() -> void: _check_paid(true)},
@@ -129,6 +137,7 @@ func _next_sale() -> void:
 
 
 func _ask_for_change() -> void:
+	speaker_changed.emit("")
 	var item := tr(str(current()["item"]))
 	prompt_changed.emit(tr(str(config.get("prompt", "The {item} costs {price}. The customer gave you {paid}. Count the change onto the counter, then press Give change."))).replace("{item}", item).replace("{price}", str(price())).replace("{paid}", str(paid())))
 	AudioService.narrate(tr("The %s costs %d. Here is %d.") % [item, price(), paid()])
@@ -141,8 +150,10 @@ func _check_paid(said_too_many: bool) -> void:
 	queue_redraw()
 	if said_too_many:
 		honest = true
+		speaker_changed.emit(tr("The customer"))
 		say("honest", "Oh, I gave you one too many! Thank you for telling me. That's honest of you.")
 	else:
+		speaker_changed.emit("")
 		say("count_again", "Let's count it together... one too many! Let's give that one back.")
 	actions_changed.emit([])
 	await get_tree().create_timer(2.4).timeout
@@ -207,7 +218,9 @@ func give_change() -> void:
 		_next_sale()
 
 
+## A line the customer says as they count their change.
 func say_fill(key: String, fallback: String, n: int) -> void:
+	speaker_changed.emit(tr("The customer"))
 	prompt_changed.emit(tr(str(config.get("feedback", {}).get(key, fallback))).replace("{n}", str(n)).replace("{price}", str(price())).replace("{item}", tr(str(current().get("item", "")))))
 
 
@@ -222,7 +235,8 @@ func show_hint() -> void:
 	var words: Array[String] = [str(price())]
 	for k in range(price() + 1, paid() + 1):
 		words.append(str(k))
-	prompt_changed.emit(tr("Count on from the price: %s. That's %d coins back.") % [", ".join(words), change_due()])
+	speaker_changed.emit("")
+	prompt_changed.emit(tr("Count on from the price: %s. That's %d back.") % [", ".join(words), change_due()])
 
 
 func supports_hint() -> bool:

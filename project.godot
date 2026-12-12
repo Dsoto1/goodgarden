@@ -38,6 +38,10 @@ SaveService="*res://autoload/save_service.gd"
 
 general/text_to_speech=true
 
+[debug]
+
+file_logging/enable_file_logging.pc=false
+
 [display]
 
 window/size/viewport_width=1280

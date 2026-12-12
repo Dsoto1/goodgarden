@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "elias",
-			"text": "Three seeds in each pot, please. Then we must be patient."
+			"text": "A few seeds in each pot, please. Then we must be patient."
 		}
 	],
 	"steps": [
@@ -54,11 +54,12 @@
 				"slots": 6,
 				"per_slot": 4,
 				"show_dimples": false,
-				"prompt": "Four seeds in each pot this time, and six pots. Count them yourself."
+				"prompt": "Four seeds in each pot this time, and six pots. Count them yourself.",
+				"hint": "Count the seeds as you drop them in. Stop at four, then start the next pot."
 			},
 			"feedback": {
 				"full": "That pot has its seeds. Try the next one.",
-				"all_good": "Five pots of three: fifteen seeds, sleeping until spring."
+				"all_good": "{Places} pots of {each}: {total} seeds, tucked up warm."
 			}
 		}
 	],

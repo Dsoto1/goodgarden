@@ -22,7 +22,7 @@
 	"steps": [
 		{
 			"id": "sort_grain",
-			"older": {"pieces": [{"kind": "grain", "count": 12}, {"kind": "chaff", "count": 8}, {"kind": "pebble", "count": 5}], "bins": [{"kind": "grain", "label": "grain sack", "look": "sack", "pos": [190, 170]}, {"kind": "chaff", "label": "chaff basket", "look": "basket", "pos": [500, 170]}, {"kind": "pebble", "label": "stone pot", "look": "pot", "pos": [810, 170]}], "prompt": "Sort everything: grain in the sack, chaff in the basket, and little stones in the pot.", "hint": "Grain is round and golden. Chaff is light and flat. Stones are grey and hard."},
+			"older": {"pieces": [{"kind": "grain", "count": 12}, {"kind": "chaff", "count": 8}, {"kind": "pebble", "count": 5}], "bins": [{"kind": "grain", "label": "grain sack", "look": "sack", "pos": [190, 170]}, {"kind": "chaff", "label": "chaff basket", "look": "basket", "pos": [500, 170]}, {"kind": "pebble", "label": "stone pot", "look": "pot", "pos": [810, 170]}], "prompt": "Grain goes in the sack. Chaff goes in the basket. Little stones go in the pot.", "hint": "Grain is round and golden. Chaff is light and flat. Stones are grey and hard.", "feedback": {"mismatch": "Look closely. Is that grain, chaff, or a little stone?", "all_good": "All sorted! Clean grain, ready for the millstones."}},
 			"primitive": "sort_into_bins",
 			"speaker": "tobias",
 			"prompt": "Put the grain in the sack, and the chaff in the basket.",

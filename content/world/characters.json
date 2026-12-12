@@ -3,7 +3,7 @@
 	"characters": {
 		"miriam": {
 			"name": "Miss Miriam",
-			"role": "Neighbor and gardener; the child's primary guide.",
+			"role": "Neighbour and gardener; the child's primary guide.",
 			"look": {
 				"skin": "skin_1",
 				"hair": "hair_grey",
@@ -37,7 +37,7 @@
 		},
 		"ruth": {
 			"name": "Mrs. Ruth",
-			"role": "A neighbor often found at the well.",
+			"role": "A neighbour often found at the well.",
 			"look": {
 				"skin": "skin_3",
 				"hair": "hair_black",

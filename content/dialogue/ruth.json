@@ -80,7 +80,7 @@
 		"bread": {
 			"reply": "You're welcome, Mrs. Ruth!",
 			"mood": "joy",
-			"text": "Was it you who filled our bread basket? Two rolls, one for me and one for my husband. Thank you, little one."
+			"text": "Was it you who filled our bread basket? The rolls were still warm. Thank you, little one."
 		},
 		"sheep_wonder": {
 			"mood": "gentle",

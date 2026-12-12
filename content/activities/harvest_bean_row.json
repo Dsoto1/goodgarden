@@ -53,11 +53,12 @@
 				"slots": 5,
 				"per_slot": 5,
 				"show_dimples": false,
-				"prompt": "Five pods in each of five baskets. No dips to help: count in fives. How many in all?"
+				"prompt": "Five pods in each of five baskets. No dips to help: count in fives. How many in all?",
+				"hint": "Count the pods as you put them in. Stop at five, then start the next basket."
 			},
 			"feedback": {
 				"full": "That basket is full. Try the next one.",
-				"all_good": "Four baskets of five: twenty pods, from one little row!"
+				"all_good": "{Places} baskets of {each}: {total} pods, from one little row!"
 			}
 		}
 	],

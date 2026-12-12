@@ -18,7 +18,7 @@
 		{
 			"id": "buy",
 			"primitive": "pay_with_coins",
-			"older": {"buy": [{"item": "jam", "price": 4}, {"item": "bun", "price": 7, "icon": "bun"}], "purse": [1, 1, 2, 2, 5, 5], "mistaken_change": true, "prompt": "The {item} costs {n}. Make {n} with your coins. If you put more, I'll give you change."},
+			"older": {"buy": [{"item": "jam", "price": 7}, {"item": "bun", "price": 4, "icon": "bun"}], "purse": [1, 1, 2, 2, 5, 5], "mistaken_change": true, "prompt": "The {item} costs {n}. Make {n} with your coins. If you put more, I'll give you change."},
 			"speaker": "tobias",
 			"prompt": "The {item} costs {n}. Put that many coins on the dish, then press Pay.",
 			"hint": "Show me",

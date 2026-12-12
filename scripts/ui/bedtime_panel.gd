@@ -12,7 +12,7 @@ signal finished
 
 ## What to give thanks for, by what happened today (first ones first).
 const THANKS := [
-	["play.hide_seek_day", "playing hide-and-seek with Pip, Rosie and Tom"],
+	["play.hide_seek_day", "hide-and-seek with my friends"],
 	["play.skipped_day", "skipping stones with Pip"],
 	["fish", "the fish in the river"],
 	["gift", "friends to give flowers to"],
@@ -119,7 +119,9 @@ static func prayer() -> Array[String]:
 	if things.size() == 1:
 		lines.append(tr_.call("Thank you for %s.") % things[0])
 	elif things.size() > 1:
-		lines.append(tr_.call("Thank you for %s, and for %s.") % [", ".join(things.slice(0, things.size() - 1)), things[things.size() - 1]])
+		# "for" before each one, so a thing with commas in it doesn't run
+		# into the next when the prayer is read aloud.
+		lines.append(tr_.call("Thank you for %s, and for %s.") % [", for ".join(things.slice(0, things.size() - 1)), things[things.size() - 1]])
 	lines.append(tr_.call("Please bless %s and everyone in the valley,") % _someone_to_bless())
 	lines.append(tr_.call("and help me to be kind tomorrow."))
 	lines.append(tr_.call("Keep us all safe tonight."))

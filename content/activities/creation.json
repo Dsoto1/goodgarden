@@ -1,0 +1,131 @@
+{
+	"id": "creation",
+	"title": "The Story of Creation",
+	"mode": "reflection",
+	"location": "chapel",
+	"surface": "atrium_felt",
+	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
+	"source": {
+		"reference": "Genesis 1:1-2:3",
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Follows the seven days of Genesis 1, one part for each day, with its refrain (\"there was evening, and there was morning\"). Day two follows the Hebrew text, which does not say \"God saw that it was good\" of it (the Greek Septuagint, used by the Orthodox churches, does). \"Gave them the earth to look after\" renders 1:26-28 (\"rule over\", \"subdue\") in the sense of stewardship (compare 2:15); reviewers may prefer other wording."
+	},
+	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
+	"concepts": ["listening to a Scripture story", "sequencing: the seven days", "counting days"],
+	"formation_themes": ["wonder", "creation", "gratitude", "rest"],
+	"prerequisites": [],
+	"intro": [
+		{
+			"speaker": "narrator",
+			"text": "This is the very first story in the Bible: how God made the world. Let's carry the story box to the table, and listen.",
+			"button": "Listen"
+		}
+	],
+	"steps": [
+		{
+			"id": "story",
+			"primitive": "story_figures",
+			"reference": "Genesis 1:1-2:3",
+			"box": [170, 380, 660, 150],
+			"places": [{"label": "", "pos": [500, 175], "kind": "sea"}],
+			"figures": [
+				{"id": "light", "label": "Light", "color": "white", "shape": "light"},
+				{"id": "sky", "label": "Sky", "color": "cloth_blue", "shape": "sky"},
+				{"id": "plants", "label": "Land and plants", "color": "leaf", "shape": "tree"},
+				{"id": "sun", "label": "Sun", "color": "cloth_gold", "shape": "sun"},
+				{"id": "moon", "label": "Moon and stars", "color": "cloth_cream", "shape": "moon"},
+				{"id": "fish", "label": "Fish", "color": "cloth_blue", "shape": "fishes"},
+				{"id": "bird", "label": "Birds", "color": "cloth_blue", "shape": "bird"},
+				{"id": "animals", "label": "Animals", "color": "white", "shape": "animals"},
+				{"id": "man", "label": "Man", "color": "cloth_tan"},
+				{"id": "woman", "label": "Woman", "color": "cloth_green"}
+			],
+			"segments": [
+				{
+					"text": "In the beginning, God made the heavens and the earth. At first the earth was empty and dark, and there was deep water everywhere. And the Spirit of God was moving over the waters."
+				},
+				{
+					"text": "God said, \"Let there be light!\" And there was light. God saw that the light was good. He called the light \"day\" and the darkness \"night\". There was evening, and there was morning: the first day.",
+					"reveal": ["light"],
+					"show": {"light": {"pos": [120, 130]}}
+				},
+				{
+					"text": "God said, \"Let there be a sky between the waters.\" And God made the sky, high above the waters below. There was evening, and there was morning: the second day.",
+					"reveal": ["sky"],
+					"show": {"sky": {"pos": [215, 110]}}
+				},
+				{
+					"text": "God said, \"Let dry land appear!\" And the waters came together into seas. Then God made plants and trees grow from the earth. God saw that it was good. There was evening, and there was morning: the third day.",
+					"reveal": ["plants"],
+					"show": {"plants": {"pos": [300, 205]}}
+				},
+				{
+					"text": "God made lights in the sky: the sun for the day, and the moon and stars for the night. God saw that it was good. There was evening, and there was morning: the fourth day.",
+					"reveal": ["sun", "moon"],
+					"show": {"sun": {"pos": [420, 95]}, "moon": {"pos": [520, 95]}}
+				},
+				{
+					"text": "God filled the seas with fish and great sea creatures, and the sky with birds. God saw that it was good, and he blessed them. There was evening, and there was morning: the fifth day.",
+					"reveal": ["fish", "bird"],
+					"show": {"fish": {"pos": [610, 175]}, "bird": {"pos": [650, 85]}}
+				},
+				{
+					"text": "God made animals of every kind to live on the land: big ones and small ones, wild ones and tame ones. God saw that it was good.",
+					"reveal": ["animals"],
+					"show": {"animals": {"pos": [760, 235]}}
+				},
+				{
+					"text": "Then God said, \"Let us make people in our image, like us.\" So God made people in his own image. He made them man and woman. He blessed them, and gave them the earth to look after.",
+					"reveal": ["man", "woman"],
+					"show": {"man": {"pos": [840, 200]}, "woman": {"pos": [900, 205]}}
+				},
+				{
+					"text": "God looked at everything he had made, and it was very good. There was evening, and there was morning: the sixth day."
+				},
+				{
+					"text": "On the seventh day, God's work was finished, and he rested. God blessed the seventh day and made it holy, a day of rest."
+				}
+			],
+			"wonderings": [
+				"I wonder which day you like best.",
+				"I wonder what it was like when the first light shone.",
+				"I wonder why everything God made was very good.",
+				"I wonder how people are like God.",
+				"I wonder why God rested on the seventh day."
+			]
+		},
+		{
+			"id": "put_away",
+			"primitive": "match_to_outline",
+			"prompt": "When you're ready, put each piece back in its place in the box.",
+			"pieces_from_previous": true,
+			"box": [170, 380, 660, 150],
+			"slots": [
+				{"kind": "figure:light", "pos": [203, 455]},
+				{"kind": "figure:sky", "pos": [269, 455]},
+				{"kind": "figure:plants", "pos": [335, 455]},
+				{"kind": "figure:sun", "pos": [401, 455]},
+				{"kind": "figure:moon", "pos": [467, 455]},
+				{"kind": "figure:fish", "pos": [533, 455]},
+				{"kind": "figure:bird", "pos": [599, 455]},
+				{"kind": "figure:animals", "pos": [665, 455]},
+				{"kind": "figure:man", "pos": [731, 455]},
+				{"kind": "figure:woman", "pos": [797, 455]}
+			],
+			"feedback": {"mismatch": "That spot is for a different piece.", "all_good": "Every piece is back in its place."}
+		}
+	],
+	"outro": [
+		{
+			"speaker": "narrator",
+			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"button": "Stand up"
+		}
+	],
+	"world_effects": [
+		{"op": "increment", "fact": "chapel.creation.visits"},
+		{"op": "set", "fact": "chapel.creation.last_day", "value": "$day"}
+	],
+	"replay": "free",
+	"real_world_invitation": "rw_creation_walk",
+	"journal_line": "I listened to the story of creation and set out the light, the sky, the land, the sun and moon, the fish and birds, the animals and the people."
+}

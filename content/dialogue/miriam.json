@@ -147,7 +147,7 @@
 		"watered": {
 			"reply": "You're welcome, Miss Miriam!",
 			"mood": "joy",
-			"text": "Thank you for watering the beans! Look, there are little green beans hanging down now."
+			"text": "Thank you for watering the beans! Look how they've perked up."
 		},
 		"orchard_offer": {
 			"mood": "joy",

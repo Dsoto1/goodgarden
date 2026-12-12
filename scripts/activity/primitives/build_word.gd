@@ -60,9 +60,10 @@ func current_word() -> String:
 	return words[word_index] if word_index >= 0 and word_index < words.size() else ""
 
 
-## Says the word whole, as the picture does when tapped.
-func say_word() -> void:
-	AudioService.narrate(current_word(), true)
+## Says the word whole, as the picture does when tapped. `asked` is true when
+## the child asked to hear it; otherwise the read-aloud switch decides.
+func say_word(asked := true) -> void:
+	AudioService.narrate(current_word(), asked)
 
 
 ## Says the word slowly, one sound at a time, then whole.
@@ -126,7 +127,7 @@ func _next_word() -> void:
 		add_child(t)
 		tiles.append(t)
 	prompt_changed.emit(tr(str(config.get("prompt", "Listen to the word. Which sounds do you hear? Put each letter in its place."))))
-	say_word()
+	say_word(false)
 	queue_redraw()
 
 
@@ -178,7 +179,7 @@ func _on_dropped(p: DragPiece) -> void:
 		observed.emit("mismatch", {"step": config.get("id", ""), "word": current_word()})
 		var text := tr(str(config.get("feedback", {}).get("wrong", "Listen again: {word}. That sound goes somewhere else.")))
 		prompt_changed.emit(text.replace("{word}", current_word()))
-		AudioService.narrate(sound_out(current_word()), true)
+		AudioService.narrate(sound_out(current_word()))
 		reject(p, p.home)
 		return
 	target.put(p)
@@ -199,7 +200,7 @@ func _word_done() -> void:
 	finished.append(word)
 	var text := tr(str(config.get("feedback", {}).get("word_done", "{word}! You made the word.")))
 	prompt_changed.emit(text.replace("{word}", word.capitalize()))
-	AudioService.narrate(sound_out(word), true)
+	AudioService.narrate(sound_out(word))
 	AudioService.play("step")
 	Sparkle.burst(self, slots[slots.size() / 2].center())
 	queue_redraw()

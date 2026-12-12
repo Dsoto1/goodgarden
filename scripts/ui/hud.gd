@@ -29,6 +29,9 @@ var _jobs_key := ""
 ## last one (by any route) is announced once.
 var _was_done := false
 var _announce_done := false
+## The day's work was finished by a story or a prayer, so it is said
+## without confetti.
+var _announce_quietly := false
 var _spoken_target: Interactable
 var _spoken_places := {}
 var _bubbles: SpeechBubbles
@@ -234,10 +237,13 @@ func refresh() -> void:
 	# activity has handed control back.
 	if done and not _was_done:
 		_announce_done = true
+		# The finishing facts are written while the activity is still current.
+		var by: ActivityDefinition = ActivityRunner.current
+		_announce_quietly = by != null and by.ends_quietly()
 	_was_done = done
 	if _announce_done and exploring:
 		_announce_done = false
-		_say_day_done()
+		_say_day_done(_announce_quietly)
 	_map_tile.visible = Discovery.map_unlocked()
 	var target := Interaction.focused
 	_prompt_panel.visible = exploring and target != null
@@ -311,13 +317,14 @@ func todays_work_done() -> bool:
 
 ## Waits for whatever the last job said (a lamb's hop, the hens' grain) to
 ## be read, then says the day's work is done.
-func _say_day_done() -> void:
+func _say_day_done(quiet := false) -> void:
 	await get_tree().process_frame
 	var guard := 0.0
 	while _caption.visible and guard < 12.0:
 		await get_tree().create_timer(0.25).timeout
 		guard += 0.25
-	Celebrate.burst(self, Vector2.ZERO, true)
+	if not quiet:
+		Celebrate.burst(self, Vector2.ZERO, true)
 	show_caption(tr("Today's work is done! The sun is getting low. You can still play and explore, or go home and rest in your bed to start a new day."), 8.0)
 	get_tree().call_group("mood_listeners", "begin_evening")
 
@@ -362,7 +369,7 @@ func _show_jobs(jobs: Array) -> void:
 		var key_text := str(j["text"])
 		if not exploring:
 			continue
-		if j["done"] and _done_seen.has(key_text) and not _done_seen[key_text]:
+		if j["done"] and _done_seen.has(key_text) and not _done_seen[key_text] and not _ends_quietly(j):
 			newly.append(badge)
 		_done_seen[key_text] = j["done"]
 	_jobs_box.add_child(badges)
@@ -373,6 +380,12 @@ func _show_jobs(jobs: Array) -> void:
 	line.custom_minimum_size.x = 200 * UiStyle.text_scale()
 	_jobs_box.add_child(line)
 
+
+
+## A job whose activity is a prayer gets its tick, but no pop or confetti.
+static func _ends_quietly(job: Dictionary) -> bool:
+	var def := Content.get_activity(str(job.get("activity", "")))
+	return def != null and def.ends_quietly()
 
 
 ## A job just ticked off: its picture pops, with a puff of confetti.

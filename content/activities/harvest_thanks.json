@@ -30,7 +30,7 @@
 	"intro": [
 		{
 			"speaker": "miriam",
-			"text": "Everyone is here: the neighbors, the travellers, and, look, even Sam from Bellhaven! Before we eat, we give thanks."
+			"text": "Everyone is here: the neighbours, the travellers, and, look, even Sam from Bellhaven! Before we eat, we give thanks."
 		},
 		{
 			"speaker": "miriam",
@@ -68,7 +68,7 @@
 				],
 				"people": [
 					{
-						"word": "neighbors",
+						"word": "neighbours",
 						"icon": "heart"
 					},
 					{
@@ -108,10 +108,10 @@
 					"food": [
 						"beans",
 						"apples",
-						"bread"
+						"wheat"
 					],
 					"people": [
-						"neighbors",
+						"neighbours",
 						"friends"
 					],
 					"time": [
@@ -150,7 +150,7 @@
 		},
 		{
 			"speaker": "amos",
-			"text": "To good work, good neighbors, and a good God!"
+			"text": "To good work, good neighbours, and a good God!"
 		},
 		{
 			"speaker": "miriam",

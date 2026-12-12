@@ -71,7 +71,8 @@
 			"older": {
 				"per_slot": 3,
 				"show_dimples": false,
-				"prompt": "Three nails in each post this time. No dips: count them yourself."
+				"prompt": "Three nails in each post this time. No dips: count them yourself.",
+				"hint": "Count the nails as you put them in. Stop at three, then start the next post."
 			},
 			"feedback": {
 				"full": "That post has its nails. Try another.",

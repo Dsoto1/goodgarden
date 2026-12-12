@@ -79,6 +79,14 @@
 			"text": "Blue and yellow, like stars in the night sky. They'll look beautiful by lantern light."
 		}
 	],
+	"older": {
+		"outro": [
+			{
+				"speaker": "miriam",
+				"text": "Blue and yellow like stars in the night sky, and red like a warm fire. They'll look beautiful by lantern light."
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

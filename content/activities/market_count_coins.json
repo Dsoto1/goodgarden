@@ -57,14 +57,27 @@
 				"per_slot": 10,
 				"show_dimples": false,
 				"spare": 3,
-				"prompt": "Make piles of ten coins this time. There are no dips: count them yourself."
+				"prompt": "Make piles of ten coins this time. There are no dips: count them yourself.",
+				"hint": "Count the coins as you put them on. Stop at ten, then start the next pile."
 			},
 			"feedback": {
 				"full": "That pile has its {n}. Start another pile.",
-				"all_good": "Three piles! Five, ten, fifteen."
+				"all_good": "{Places} piles! {Skip}."
 			}
 		}
 	],
+	"older": {
+		"intro": [
+			{
+				"speaker": "tobias",
+				"text": "What a busy morning! The cash box is full of coins, all jumbled. Let's count them."
+			},
+			{
+				"speaker": "tobias",
+				"text": "The easy way is to make little piles of ten. Then we count the piles: ten, twenty, thirty!"
+			}
+		]
+	},
 	"outro": [
 		{
 			"speaker": "tobias",

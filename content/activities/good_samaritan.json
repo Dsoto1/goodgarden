@@ -7,11 +7,11 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 10:25-37",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation."
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Luke 10:25-29 is shortened: the teacher's question about eternal life, and Jesus' reply, are folded into one sentence that keeps the two great commandments."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "retelling in one's own words"],
-	"formation_themes": ["compassion", "love of neighbor"],
+	"formation_themes": ["compassion", "love of neighbour"],
 	"prerequisites": [],
 	"intro": [
 		{
@@ -33,7 +33,7 @@
 				{"label": "The inn", "pos": [745, 115], "kind": "inn"}
 			],
 			"figures": [
-				{"id": "traveler", "label": "Traveler", "color": "cloth_cream"},
+				{"id": "traveler", "label": "Traveller", "color": "cloth_cream"},
 				{"id": "priest", "label": "Priest", "color": "white", "accent": "cloth_gold"},
 				{"id": "levite", "label": "Levite", "color": "cloth_blue"},
 				{"id": "samaritan", "label": "Samaritan", "color": "cloth_red"},
@@ -42,10 +42,10 @@
 			],
 			"segments": [
 				{
-					"text": "One day, a man asked Jesus, \"Who is my neighbor?\" Jesus answered by telling a story."
+					"text": "One day, a teacher of God's law said to Jesus, \"God's law says: love God with all your heart, and love your neighbour as yourself. But who is my neighbour?\" Jesus answered by telling a story."
 				},
 				{
-					"text": "A man was walking along the road, down from Jerusalem toward Jericho.",
+					"text": "A man was walking along the road, down from Jerusalem towards Jericho.",
 					"reveal": ["traveler"],
 					"show": {"traveler": {"pos": [190, 135]}}
 				},
@@ -69,7 +69,7 @@
 					"show": {"samaritan": {"pos": [500, 200]}, "donkey": {"pos": [575, 225]}}
 				},
 				{
-					"text": "He knelt down and put bandages on the man's hurts. He lifted him onto his donkey and took him to an inn, a house where travelers sleep. There he looked after him.",
+					"text": "He knelt down and put bandages on the man's hurts. He lifted him onto his donkey and took him to an inn, a house where travellers sleep. There he looked after him.",
 					"reveal": ["innkeeper"],
 					"show": {
 						"traveler": {"pos": [765, 220], "lying": true},
@@ -82,14 +82,14 @@
 					"text": "The next day, he gave the innkeeper two coins and said, \"Please look after him. If you need more, I will pay you when I come back.\""
 				},
 				{
-					"text": "Then Jesus asked, \"Which one was a neighbor to the hurt man?\" The man said, \"The one who was kind to him.\" And Jesus said, \"Go and do the same.\""
+					"text": "Then Jesus asked, \"Which one was a neighbour to the hurt man?\" The teacher said, \"The one who was kind to him.\" And Jesus said, \"Go and do the same.\""
 				}
 			],
 			"wonderings": [
 				"I wonder how the man felt when the Samaritan stopped to help him.",
 				"I wonder what the Samaritan was thinking when he stopped.",
-				"I wonder who is a neighbor.",
-				"I wonder who might need a neighbor near you."
+				"I wonder who is a neighbour.",
+				"I wonder who might need a neighbour near you."
 			]
 		},
 		{

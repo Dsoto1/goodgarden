@@ -213,7 +213,9 @@ func _next_step() -> void:
 	_board.add_child(step)
 	var ctx := results.duplicate()
 	ctx["pieces"] = _handed
-	_speaker.text = Dialogue.character_name(str(cfg.get("speaker", ""))) if cfg.has("speaker") else ""
+	var own_speaker := Dialogue.character_name(str(cfg.get("speaker", ""))) if cfg.has("speaker") else ""
+	_speaker.text = own_speaker
+	step.speaker_changed.connect(func(name: String) -> void: _speaker.text = name if not name.is_empty() else own_speaker)
 	_set_prompt_buttons([])
 	step.begin(cfg, ctx)
 	_update_controls()

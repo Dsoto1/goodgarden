@@ -79,7 +79,7 @@
 					"Dear Mr. Amos,",
 					"I am {feel} that your hand is {hurt}.",
 					"I will {help} until it is better.",
-					"We are {pray} for you.",
+					"We are {pray}.",
 					"Get well {when}!"
 				],
 				"choices": {
@@ -92,12 +92,12 @@
 						"hurt"
 					],
 					"help": [
-						"tidy your nails",
+						"sort your nails",
 						"carry wood",
 						"fetch water"
 					],
 					"pray": [
-						"praying",
+						"praying for you",
 						"thinking of you"
 					],
 					"when": [

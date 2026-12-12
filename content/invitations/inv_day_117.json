@@ -14,12 +14,12 @@
 			"where": "at the monastery (take the map)"
 		},
 		{
-			"text": "Give someone flowers",
-			"icon": "flower",
-			"where": "in the meadow, then anyone you meet",
+			"text": "Hide-and-seek with Rosie",
+			"icon": "heart",
+			"where": "in the village square",
 			"done_when": [
 				{
-					"fact": "play.gift_day",
+					"fact": "play.hide_seek_day",
 					"is_today": true
 				}
 			]

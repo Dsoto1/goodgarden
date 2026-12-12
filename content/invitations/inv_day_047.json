@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_047",
 	"from": "tobias",
-	"body": "Good morning!\n\nThe neighbors want to send food to families in Bellhaven who need it. The cart goes soon!\n\nWill you read our list and pack it? You're such a good list-reader.",
+	"body": "Good morning!\n\nThe neighbours want to send food to families in Bellhaven who need it. The cart goes soon!\n\nWill you read our list and pack it? You're such a good list-reader.",
 	"signature": "Mr. Tobias, the baker",
 	"suggests": "pack_cart",
 	"summary": "Read the list and pack the cart for Bellhaven.",

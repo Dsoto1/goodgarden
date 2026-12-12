@@ -60,7 +60,7 @@
 			"piece": "bean_seed",
 			"spare": 2,
 			"feedback": {
-				"full": "That hole already has three seeds. Try a hole with an empty dip.",
+				"full": "That hole already has three seeds. Try another hole.",
 				"all_good": "Three, three, three, three. Every hole has its seeds."
 			}
 		}

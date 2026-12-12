@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 15:3-7",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 18:12-14."
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 18:12-14. Luke 15:7 (\"one sinner who repents\") is put as \"one person who turns back to God\". The Catechesis of the Good Shepherd's Found Sheep ends at 15:6, and reviewers may prefer that for the youngest."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "one and many"],
@@ -35,7 +35,7 @@
 				{"id": "flock", "label": "The flock", "color": "white", "shape": "flock"},
 				{"id": "lost", "label": "Lost sheep", "color": "white", "shape": "sheep"},
 				{"id": "friend_a", "label": "Friend", "color": "cloth_green"},
-				{"id": "friend_b", "label": "Neighbor", "color": "cloth_blue"}
+				{"id": "friend_b", "label": "Neighbour", "color": "cloth_blue"}
 			],
 			"segments": [
 				{
@@ -50,7 +50,7 @@
 				},
 				{"text": "The shepherd counted his sheep: ninety-seven, ninety-eight, ninety-nine... One was missing!"},
 				{
-					"text": "So he left the other sheep safe together, and he went out into the wild hills to look for the lost one. He looked and looked until he found it.",
+					"text": "So he left the ninety-nine sheep together, and he went out into the wild hills to look for the lost one. He looked and looked until he found it.",
 					"show": {"shepherd": {"pos": [690, 185]}}
 				},
 				{
@@ -58,11 +58,11 @@
 					"show": {"shepherd": {"pos": [330, 195]}, "lost": {"pos": [330, 140]}, "flock": {"pos": [230, 185]}}
 				},
 				{
-					"text": "He called his friends and neighbors together and said, \"Be happy with me! I have found my sheep that was lost!\"",
+					"text": "He called his friends and neighbours together and said, \"Be happy with me! I have found my sheep that was lost!\"",
 					"reveal": ["friend_a", "friend_b"],
 					"show": {"friend_a": {"pos": [440, 200]}, "friend_b": {"pos": [510, 205]}}
 				},
-				{"text": "And Jesus said that there is joy like this in heaven over one who is found."}
+				{"text": "And Jesus said that in heaven there is joy like this over one person who turns back to God."}
 			],
 			"wonderings": [
 				"I wonder how the lost sheep felt when the shepherd found it.",

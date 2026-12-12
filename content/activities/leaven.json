@@ -37,7 +37,7 @@
 			],
 			"segments": [
 				{
-					"text": "Jesus told another story about the Kingdom of God. He said it is like leaven: a little bit of special dough that makes a whole bowl of bread dough puff up and rise."
+					"text": "Jesus told a story about the Kingdom of God. He said it is like leaven: a little bit of special dough that makes a whole bowl of bread dough puff up and rise."
 				},
 				{
 					"text": "A woman took a little leaven, just a small piece.",
@@ -50,7 +50,7 @@
 					"show": {"flour": {"pos": [570, 235]}}
 				},
 				{
-					"text": "She mixed the leaven all through the flour, until it was hidden and no one could see it anymore.",
+					"text": "She mixed the leaven all through the flour, until it was hidden and no one could see it any more.",
 					"hide": ["leaven"],
 					"show": {"woman": {"pos": [455, 215]}, "flour": {"pos": [545, 235]}}
 				},

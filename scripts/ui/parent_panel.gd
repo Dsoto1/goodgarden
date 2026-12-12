@@ -3,8 +3,8 @@ extends ModalPanel
 ## Grown-ups' page behind a simple gate (press and hold for three seconds):
 ## what the child has been choosing and doing this week (never a score, never
 ## a judgement of faith or virtue), questions to talk about tonight, a weekly
-## picture to keep, settings in groups, and what the game is. Everything stays
-## on this device.
+## picture to keep, settings in groups, and what the game is. The game sends
+## nothing anywhere; what it keeps stays on this device (docs/REVIEW.md).
 
 const HOLD_SECONDS := 3.0
 const TABS := [["week", "This week", "journal"], ["talk", "Talk about it", "talk"], ["settings", "Settings", "settings"], ["about", "About", "book"]]
@@ -27,12 +27,25 @@ var _tab_buttons := {}
 var _hold: HoldButton
 
 
-func show_gate() -> void:
+## The gate in front of this page. With `then`, the same gate stands in front
+## of something else only a grown-up should decide (starting a new garden
+## erases the old one): `why` says what, and passing it calls `then`.
+func show_gate(why := "", then := Callable()) -> void:
 	open(780)
 	content.add_child(UiStyle.label(tr("For grown-ups"), "HeadingLabel"))
+	if not why.is_empty():
+		content.add_child(UiStyle.label(why))
 	content.add_child(UiStyle.label(tr("Press and hold the button for three seconds to continue.")))
 	_hold = HoldButton.new(tr("Hold here"), HOLD_SECONDS)
-	_hold.held.connect(_show_page)
+	# Holding a button is how a child hears it, so the gate stays silent
+	# rather than reading out how to pass it.
+	_hold.set_meta(&"spoken", "")
+	if then.is_valid():
+		_hold.held.connect(func() -> void:
+			close()
+			then.call())
+	else:
+		_hold.held.connect(_show_page)
 	var centre := CenterContainer.new()
 	centre.add_child(_hold)
 	content.add_child(centre)
@@ -56,6 +69,7 @@ static func week_stats() -> Dictionary:
 	var letters := 0
 	var found := 0
 	var kinds := {}
+	var stories := PackedStringArray()
 	for e: Dictionary in Journal.entries():
 		var d := int(e.get("day", 0))
 		if d < span.x or d > span.y:
@@ -65,9 +79,15 @@ static func week_stats() -> Dictionary:
 			"invitation":
 				letters += 1
 			"work":
-				work += 1
+				# Bible stories and prayers are never counted as work done.
 				var ref := str(e.get("ref", ""))
-				if Content.get_activity(ref) != null:
+				var def := Content.get_activity(ref)
+				if def != null and def.ends_quietly():
+					if def.is_reflection() and not stories.has(def.title):
+						stories.append(def.title)
+					continue
+				work += 1
+				if def != null:
 					kinds[ref] = int(kinds.get(ref, 0)) + 1
 			"found":
 				if not str(e.get("ref", "")).begins_with("star_"):
@@ -78,7 +98,7 @@ static func week_stats() -> Dictionary:
 		if int(kinds[id]) > best:
 			best = int(kinds[id])
 			favourite = Content.get_activity(id).title
-	return {"week": (span.x - 1) / 7 + 1, "days": played.size(), "of_days": span.y - span.x + 1, "work": work, "letters": letters, "found": found, "favourite": favourite}
+	return {"week": (span.x - 1) / 7 + 1, "days": played.size(), "of_days": span.y - span.x + 1, "work": work, "letters": letters, "found": found, "favourite": favourite, "stories": stories}
 
 
 ## This week's postcards (work and finds), newest first.
@@ -113,6 +133,10 @@ static func talk_questions(limit := 3) -> PackedStringArray:
 		for rule: Array in TALK:
 			if ref.begins_with(str(rule[0])):
 				q = TranslationServer.translate(str(rule[1]))
+		# A Bible story from the chapel: an invitation to listen, never a test.
+		var story: ActivityDefinition = Content.get_activity(ref) if q.is_empty() and str(e.get("kind", "")) == "work" else null
+		if story != null and story.is_reflection():
+			q = TranslationServer.translate("Ask them to tell you the story of “%s” in their own words, and just listen.") % TranslationServer.translate(story.title)
 		if not q.is_empty():
 			if not special.has(q):
 				special.append(q)
@@ -158,9 +182,17 @@ static func at_a_glance() -> PackedStringArray:
 				elif ref.begins_with("saturday_"):
 					saturdays += 1
 	var done := {}
+	var stories := PackedStringArray()
 	for e: Dictionary in Observations.entries():
-		if str(e.get("kind", "")) == "activity_completed" and not str(e.get("activity", "")).is_empty():
-			done[e["activity"]] = int(done.get(e["activity"], 0)) + 1
+		if str(e.get("kind", "")) != "activity_completed" or str(e.get("activity", "")).is_empty():
+			continue
+		# Bible stories and prayers are never counted as work done.
+		var quiet := Content.get_activity(e["activity"])
+		if quiet != null and quiet.ends_quietly():
+			if quiet.is_reflection() and not stories.has(quiet.title):
+				stories.append(quiet.title)
+			continue
+		done[e["activity"]] = int(done.get(e["activity"], 0)) + 1
 	var finished := 0
 	for id: String in done:
 		finished += int(done[id])
@@ -173,6 +205,8 @@ static func at_a_glance() -> PackedStringArray:
 			var def := Content.get_activity(id)
 			names.append("%s (%d)" % [def.title if def else id, int(done[id])])
 		lines.append(TranslationServer.translate("Done most often: %s.") % ", ".join(names))
+	if not stories.is_empty():
+		lines.append(TranslationServer.translate("Bible stories chosen: %s.") % ", ".join(stories))
 	var got := 0
 	var total := 0
 	var stars := PackedStringArray()
@@ -254,6 +288,8 @@ func _week_tab() -> void:
 	grid.add_child(stat_card("lens", str(s["found"]), tr("things found")))
 	if not str(s["favourite"]).is_empty():
 		_body.add_child(UiStyle.label(tr("Done most this week: %s") % str(s["favourite"])))
+	if not (s["stories"] as PackedStringArray).is_empty():
+		_body.add_child(UiStyle.label(tr("Bible stories chosen: %s") % ", ".join(s["stories"])))
 	var cards := week_postcards(4)
 	if not cards.is_empty():
 		_body.add_child(UiStyle.label(tr("From the journal:"), "SmallLabel"))
@@ -264,14 +300,16 @@ func _week_tab() -> void:
 		_body.add_child(grid_cards)
 		for e in cards:
 			grid_cards.add_child(JournalPanel.postcard(e))
-	var save := UiStyle.button(tr("Save this week as a picture"), false, "card")
-	save.pressed.connect(func() -> void:
-		save.disabled = true
-		var where: String = await WeekSummary.save(get_tree())
-		if is_instance_valid(save):
-			save.disabled = false
-			save.text = tr("Saved: %s") % where if not where.is_empty() else tr("Couldn't save the picture."))
-	_body.add_child(save)
+	if WeekSummary.can_save():
+		var save := UiStyle.button(tr("Save this week as a picture"), false, "card")
+		save.pressed.connect(func() -> void:
+			save.disabled = true
+			var where: String = await WeekSummary.save(get_tree())
+			if is_instance_valid(save):
+				save.disabled = false
+				save.text = tr("Saved %s") % where if not where.is_empty() else tr("Couldn't save the picture."))
+		_body.add_child(save)
+		_body.add_child(UiStyle.label(WeekSummary.where_it_goes(), "SmallLabel"))
 	_body.add_child(UiStyle.label(tr("Since the start:"), "SmallLabel"))
 	for line in at_a_glance():
 		_body.add_child(UiStyle.label(line, "SmallLabel"))
@@ -288,7 +326,7 @@ func _week_tab() -> void:
 	scroll.add_child(list)
 	for n in notes:
 		list.add_child(UiStyle.label("• " + n, "SmallLabel"))
-	_body.add_child(UiStyle.label(tr("These are observations, not grades. Scripture and prayer are never scored; the game only notes that a material was chosen."), "SmallLabel"))
+	_body.add_child(UiStyle.label(tr("These are observations, not grades. Scripture and prayer are never scored; the game only notes which story was chosen and roughly how long it was retold."), "SmallLabel"))
 
 
 func _talk_tab() -> void:
@@ -363,7 +401,7 @@ func _settings_tab() -> void:
 	var open_settings := UiStyle.button(tr("Open those settings"), false, "settings")
 	open_settings.pressed.connect(func() -> void: get_tree().call_group("main", "open_settings"))
 	comfort.add_child(open_settings)
-	_body.add_child(UiStyle.label(tr("All progress and observations are stored only on this device."), "SmallLabel"))
+	_body.add_child(UiStyle.label(tr("All progress and observations are kept only on this device (in a web browser: in this browser)."), "SmallLabel"))
 
 
 ## What the game is, for a grown-up seeing it for the first time.
@@ -371,9 +409,9 @@ static func about_lines() -> PackedStringArray:
 	return PackedStringArray([
 		TranslationServer.translate("The Good Garden is a gentle world for children of about 5 to 10: a valley, a village and the places beyond."),
 		TranslationServer.translate("Each morning a letter asks for a little work (planting, measuring, baking, caring for animals) done with real materials the way a Montessori classroom would, plus small chores and play."),
-		TranslationServer.translate("There are no scores, timers, ads or purchases. Work is noticed, never graded."),
+		TranslationServer.translate("There are no ads or purchases, and work is noticed, never graded."),
 		TranslationServer.translate("The Christian faith is woven in softly: Bible stories in the chapel, grace at Sunday lunch, a short prayer at bedtime. None of it is ever tested."),
-		TranslationServer.translate("Nothing leaves this device. This page shows what your child has been doing, and questions to talk about together."),
+		TranslationServer.translate("The game sends nothing over the internet. Your child's garden stays on this device, and words are read aloud only with a voice that runs on this device. This page shows what your child has been doing, and questions to talk about together."),
 	])
 
 

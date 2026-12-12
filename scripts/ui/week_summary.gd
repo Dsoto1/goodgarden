@@ -3,7 +3,8 @@ extends RefCounted
 ## A one-page picture of the child's week for grown-ups to keep or share:
 ## the days played, a few numbers, the week's postcards and questions to talk
 ## about. Drawn off screen and saved as a PNG (downloaded in a browser, in the
-## Pictures folder elsewhere). Nothing is sent anywhere.
+## Pictures folder elsewhere). The game sends it nowhere; where it is saved,
+## the family decides who sees it, so the page is told where it goes first.
 
 const SIZE := Vector2i(1200, 900)
 
@@ -57,13 +58,29 @@ static func build() -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(spacer)
-	var foot := UiStyle.label(TranslationServer.translate("Made on this device from the child's own journal. Nothing was sent anywhere."), "SmallLabel")
+	var foot := UiStyle.label(TranslationServer.translate("Made from your child's journal in The Good Garden."), "SmallLabel")
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(foot)
 	return root
 
 
-## Draws the page and saves it. Returns where it went ("" if it couldn't).
+## False where the picture has nowhere a grown-up could find it: the iPad
+## app has no Pictures folder Godot can reach (it would need a share sheet).
+static func can_save() -> bool:
+	return not OS.has_feature("ios")
+
+
+## Where the picture will go, said before it is saved.
+static func where_it_goes() -> String:
+	if OS.has_feature("web"):
+		return TranslationServer.translate("Your browser downloads it, like any other file.")
+	if OS.has_feature("android"):
+		return TranslationServer.translate("It goes to this tablet's Pictures folder, where photo apps can see it.")
+	return TranslationServer.translate("It goes to your Pictures folder.")
+
+
+## Draws the page and saves it. Returns where it went, without the full path
+## ("" if it couldn't).
 static func save(tree: SceneTree) -> String:
 	var img := await render(tree)
 	if img == null:
@@ -71,12 +88,14 @@ static func save(tree: SceneTree) -> String:
 	var name := "GoodGarden-week-%d.png" % int(ParentPanel.week_stats()["week"])
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), name, "image/png")
-		return TranslationServer.translate("downloaded as %s") % name
+		return TranslationServer.translate("as a download: %s") % name
 	var dir := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
 	if dir.is_empty() or not DirAccess.dir_exists_absolute(dir):
 		dir = ProjectSettings.globalize_path("user://")
-	var path := dir.path_join(name)
-	return path if img.save_png(path) == OK else ""
+	if img.save_png(dir.path_join(name)) != OK:
+		return ""
+	var folder := dir.trim_suffix("/").trim_suffix("\\").get_file()
+	return TranslationServer.translate("in %s: %s") % [folder, name]
 
 
 ## The page as an image (null where nothing is drawn, as in tests).

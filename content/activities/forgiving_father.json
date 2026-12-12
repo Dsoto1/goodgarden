@@ -1,0 +1,139 @@
+{
+	"id": "forgiving_father",
+	"title": "The Forgiving Father",
+	"mode": "reflection",
+	"location": "chapel",
+	"surface": "atrium_felt",
+	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
+	"source": {
+		"reference": "Luke 15:11-32",
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Often called the Prodigal Son. The older son is out in the field from the start (15:25). The ending is left open, as in the text: we are not told whether the older brother went in. In the Good Shepherd approach this parable is usually presented to older children (6 and up)."
+	},
+	"readiness": {"ages": [6, 10], "reading": "narration provided; text optional"},
+	"concepts": ["listening to a parable", "sequencing a story"],
+	"formation_themes": ["forgiveness", "the Father's love", "coming home", "joy"],
+	"prerequisites": [],
+	"intro": [
+		{
+			"speaker": "narrator",
+			"text": "This is a story Jesus told. Let's carry the story box to the table, and listen.",
+			"button": "Listen"
+		}
+	],
+	"steps": [
+		{
+			"id": "story",
+			"primitive": "story_figures",
+			"reference": "Luke 15:11-32",
+			"box": [220, 380, 560, 150],
+			"road": [[195, 176], [400, 214], [600, 206], [720, 180]],
+			"places": [
+				{"label": "Home", "pos": [150, 110], "kind": "house"},
+				{"label": "The field", "pos": [560, 300], "kind": "field"},
+				{"label": "A far country", "pos": [820, 120], "kind": "hills"}
+			],
+			"figures": [
+				{"id": "feast", "label": "The feast", "color": "cloth_cream", "shape": "feast"},
+				{"id": "father", "label": "Father", "color": "cloth_cream"},
+				{"id": "older", "label": "Older son", "color": "cloth_blue"},
+				{"id": "younger", "label": "Younger son", "color": "cloth_red"},
+				{"id": "coins", "label": "His share", "color": "leather", "shape": "coins"},
+				{"id": "pigs", "label": "Pigs", "color": "white", "shape": "pigs"}
+			],
+			"segments": [
+				{
+					"text": "Jesus told a story. There was a father who had two sons.",
+					"reveal": ["father", "older", "younger"],
+					"show": {"father": {"pos": [150, 218]}, "younger": {"pos": [250, 226]}, "older": {"pos": [560, 282]}}
+				},
+				{
+					"text": "The younger son said, \"Father, give me my share of everything you own.\" So the father divided what he had between his two sons.",
+					"reveal": ["coins"],
+					"show": {"coins": {"pos": [310, 258]}}
+				},
+				{
+					"text": "Soon the younger son packed up everything he had, and went far away to another country. There he wasted all his money on wild living.",
+					"show": {"younger": {"pos": [710, 236]}, "coins": {"pos": [775, 266]}}
+				},
+				{
+					"text": "When his money was all gone, a famine came, and he was hungry. So he took a job feeding pigs. He wished he could eat the pigs' food, but no one gave him anything.",
+					"hide": ["coins"],
+					"reveal": ["pigs"],
+					"show": {"pigs": {"pos": [850, 262]}}
+				},
+				{
+					"text": "At last he came to his senses. He thought, \"My father's workers have more than enough bread, and here I am, starving!\""
+				},
+				{
+					"text": "\"I will go home to my father and say, 'Father, I have sinned against God and against you. I am not good enough to be called your son any more. Make me one of your workers.'\""
+				},
+				{
+					"text": "So he got up and went home. While he was still a long way off, his father saw him, and his heart was full of love. He ran to his son, threw his arms around him and kissed him.",
+					"show": {"younger": {"pos": [440, 224]}, "father": {"pos": [350, 218]}}
+				},
+				{
+					"text": "The son said, \"Father, I have sinned against God and against you. I am not good enough to be called your son any more.\""
+				},
+				{
+					"text": "But the father said to his workers, \"Quick! Bring the best robe and put it on him. Put a ring on his finger, and sandals on his feet.\""
+				},
+				{
+					"text": "\"Let's have a feast and celebrate! This son of mine was dead, and is alive again. He was lost, and is found.\" And they began to celebrate.",
+					"reveal": ["feast"],
+					"show": {"feast": {"pos": [130, 264]}, "younger": {"pos": [215, 228]}, "father": {"pos": [300, 222]}}
+				},
+				{
+					"text": "The older son was out in the field. When he came near the house, he heard music and dancing. He was angry, and he would not go in.",
+					"show": {"older": {"pos": [450, 236]}}
+				},
+				{
+					"text": "His father came out and begged him to come in. But the older son said, \"All these years I have worked for you, and I never disobeyed you.\"",
+					"show": {"father": {"pos": [370, 222]}}
+				},
+				{
+					"text": "\"But you never gave me even a little goat for a party with my friends. When this son of yours comes home, after wasting your money, you have a feast for him!\""
+				},
+				{
+					"text": "The father said, \"My son, you are always with me, and everything I have is yours. But we had to celebrate and be glad, because your brother was dead, and is alive again. He was lost, and is found.\""
+				}
+			],
+			"wonderings": [
+				"I wonder how the father felt when he saw his son coming home.",
+				"I wonder why the father ran.",
+				"I wonder how the younger son felt in his father's arms.",
+				"I wonder how the older brother felt.",
+				"I wonder if the older brother went in to the feast."
+			]
+		},
+		{
+			"id": "put_away",
+			"primitive": "match_to_outline",
+			"prompt": "When you're ready, put each piece back in its place in the box.",
+			"pieces_from_previous": true,
+			"box": [220, 380, 560, 150],
+			"slots": [
+				{"kind": "figure:feast", "pos": [266.7, 455]},
+				{"kind": "figure:father", "pos": [360, 455]},
+				{"kind": "figure:older", "pos": [453.3, 455]},
+				{"kind": "figure:younger", "pos": [546.7, 455]},
+				{"kind": "figure:coins", "pos": [640, 455]},
+				{"kind": "figure:pigs", "pos": [733.3, 455]}
+			],
+			"feedback": {"mismatch": "That spot is for a different piece.", "all_good": "Every piece is back in its place."}
+		}
+	],
+	"outro": [
+		{
+			"speaker": "narrator",
+			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"button": "Stand up"
+		}
+	],
+	"world_effects": [
+		{"op": "increment", "fact": "chapel.forgiving_father.visits"},
+		{"op": "set", "fact": "chapel.forgiving_father.last_day", "value": "$day"}
+	],
+	"replay": "free",
+	"real_world_invitation": "rw_forgiven",
+	"journal_line": "I listened to the story of the father who ran to welcome his son home, and had a feast to celebrate."
+}

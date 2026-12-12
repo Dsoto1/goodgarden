@@ -18,7 +18,7 @@
 		"size: big and small"
 	],
 	"formation_themes": [
-		"helping neighbors",
+		"helping neighbours",
 		"order"
 	],
 	"prerequisites": [
@@ -46,6 +46,13 @@
 			{
 				"speaker": "tobias",
 				"text": "I've laid the first few in a pattern: big, big, small. Can you carry it on?"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "tobias",
+				"text": "Try walking on it! Hop, hop, step, hop, hop, step. No more muddy feet.",
+				"button": "Thank you, Mr. Tobias"
 			}
 		]
 	},

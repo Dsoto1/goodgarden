@@ -196,7 +196,7 @@ func answer_difference(n: int) -> void:
 		_done()
 	else:
 		observed.emit("compare_retry", {"step": config.get("id", "")})
-		say_n("wrong_difference", "Not quite. The tallest has {n} blocks. How many more is that than the shortest?", tallest_height())
+		say_n("wrong_difference", "Count again. The tallest has {n} blocks. How many more is that than the shortest?", tallest_height())
 
 
 func _done() -> void:

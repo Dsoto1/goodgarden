@@ -43,7 +43,7 @@ func _build() -> void:
 	walker.position = cell_center(at) - walker.size / 2.0
 	walker.home = walker.position
 	walker.dropped.connect(_on_dropped)
-	walker.tapped.connect(func(_p: DragPiece) -> void: _say_step())
+	walker.tapped.connect(func(_p: DragPiece) -> void: _say_step(true))
 	add_child(walker)
 	_next_step()
 
@@ -90,12 +90,14 @@ func _next_step() -> void:
 	_say_step()
 
 
-func _say_step() -> void:
+## Shows and reads the next direction; `asked` is true when the child tapped
+## the walker to hear it again.
+func _say_step(asked := false) -> void:
 	if step_index >= steps.size():
 		return
 	var text := direction_text(step_index)
 	prompt_changed.emit(text + " " + tr("Move the walker, one square at a time."))
-	AudioService.narrate(text, true)
+	AudioService.narrate(text, asked)
 
 
 func _on_dropped(p: DragPiece) -> void:

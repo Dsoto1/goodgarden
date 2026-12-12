@@ -78,6 +78,14 @@
 			"text": "Gold and red, like the autumn leaves. Our friends will see it as they come in from the roads."
 		}
 	],
+	"older": {
+		"outro": [
+			{
+				"speaker": "ruth",
+				"text": "Gold and red like the autumn leaves, and blue like the sky. Our friends will see it as they come in from the roads."
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

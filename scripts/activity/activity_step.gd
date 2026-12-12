@@ -16,6 +16,9 @@ signal observed(kind: String, data: Dictionary)
 signal prompt_changed(text: String)
 ## Step-specific buttons: [{"label": String, "callback": Callable, "primary": bool}].
 signal actions_changed(actions: Array)
+## Someone other than the step's speaker is talking (a customer at the
+## stall): the name to show over the text, or "" for the step's own speaker.
+signal speaker_changed(name: String)
 
 const BOARD_SIZE := Vector2(1000, 560)
 
@@ -108,6 +111,32 @@ func finish(result: Dictionary = {}) -> void:
 		return
 	is_done = true
 	completed.emit(result)
+
+
+## A number as a beginning reader says it: "seven", "twenty-four".
+static func number_word(n: int) -> String:
+	const ONES := ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+	const TENS := ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+	if n < 0 or n >= 100:
+		return str(n)
+	if n < 20:
+		return TranslationServer.translate(ONES[n])
+	var word := TranslationServer.translate(TENS[n / 10])
+	return word if n % 10 == 0 else "%s-%s" % [word, TranslationServer.translate(ONES[n % 10])]
+
+
+## Fills "{key}" with each value as a word, and "{Key}" with the same word
+## starting with a capital, so one feedback line fits every level's numbers
+## ("{Places} crates of {each}" reads "Three crates of eight").
+static func put_number_words(text: String, values: Dictionary) -> String:
+	for key: String in values:
+		var word: String = values[key] if values[key] is String else number_word(int(values[key]))
+		text = text.replace("{%s}" % key, word).replace("{%s}" % _initial_capital(key), _initial_capital(word))
+	return text
+
+
+static func _initial_capital(s: String) -> String:
+	return s if s.is_empty() else s[0].to_upper() + s.substr(1)
 
 
 ## Feedback text from config with a built-in fallback.

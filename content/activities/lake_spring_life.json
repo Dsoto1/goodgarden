@@ -42,7 +42,7 @@
 			"id": "sort",
 			"primitive": "sort_into_bins",
 			"speaker": "finn",
-			"prompt": "Put the creatures that live in the water in the lake, and the ones that live on land in the grass.",
+			"prompt": "Water creatures go in the lake. Land creatures go on the grass.",
 			"hint": "Does it swim? Then it lives in the lake.",
 			"piece_size": [
 				56,
@@ -109,8 +109,20 @@
 				"swallow": "sky"
 			},
 			"older": {
-				"prompt": "Sort the creatures by where they live: in the lake, on the land, or in the sky.",
-				"hint": "Does it swim, walk or crawl, or fly?",
+				"prompt": "Sort the creatures. Some live in the lake, some walk or crawl on land, and some fly.",
+				"hint": "Does it live in the water? Does it fly? Or does it walk or crawl on land?",
+				"groups": {
+					"tadpole": "water",
+					"minnow": "water",
+					"duckling": "water",
+					"water_snail": "water",
+					"rabbit": "land",
+					"worm": "land",
+					"ladybird": "sky",
+					"bee": "sky",
+					"butterfly": "sky",
+					"swallow": "sky"
+				},
 				"pieces": [
 					{
 						"kind": "tadpole",
@@ -176,7 +188,7 @@
 					},
 					{
 						"kind": "",
-						"label": "the sky",
+						"label": "the air",
 						"look": "sky",
 						"group": "sky",
 						"pos": [

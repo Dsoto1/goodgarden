@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_115",
 	"from": "elias",
-	"body": "Good morning, friend!\n\nIn our store room, the dried herbs from summer have got all mixed up. Brother Thomas can't tell the mint from the sage!\n\nWould you come and help us sort them?",
+	"body": "Good morning, friend!\n\nIn our storeroom, the dried herbs from summer have got all mixed up. Brother Thomas can't tell the mint from the sage!\n\nWould you come and help us sort them?",
 	"signature": "Brother Elias",
 	"suggests": "abbey_herbs",
 	"summary": "Sort the dried herbs into their jars.",
@@ -16,7 +16,7 @@
 		{
 			"text": "Skip stones with Pip",
 			"icon": "stone",
-			"where": "on the river bank below the village square",
+			"where": "on the riverbank below the village square",
 			"done_when": [
 				{
 					"fact": "play.skipped_day",

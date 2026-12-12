@@ -57,7 +57,10 @@
 			"older": {
 				"total": 12,
 				"plates": 4,
-				"prompt": "Three pies, each cut into quarters: twelve slices. Share them so every table has the same."
+				"prompt": "Three pies, each cut into quarters: twelve slices. Share them so every table has the same.",
+				"feedback": {
+					"all_good": "Fair shares: {n} slices each! That's three quarters of a pie for every table."
+				}
 			},
 			"feedback": {
 				"all_good": "Fair shares: {n} slices each! That's half a pie for every table."
@@ -71,6 +74,25 @@
 			"button": "Thank you, Mr. Tobias"
 		}
 	],
+	"older": {
+		"intro": [
+			{
+				"speaker": "tobias",
+				"text": "Three apple pies, made with the apples you picked! I've cut each one into four slices: quarters."
+			},
+			{
+				"speaker": "tobias",
+				"text": "Let's share the slices fairly among the tables."
+			}
+		],
+		"outro": [
+			{
+				"speaker": "tobias",
+				"text": "Three quarters each: nearly a whole pie! And sharing makes everything taste better!",
+				"button": "Thank you, Mr. Tobias"
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

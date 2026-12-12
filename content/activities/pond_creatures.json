@@ -24,7 +24,7 @@
 			"id": "sort_creatures",
 			"primitive": "sort_into_bins",
 			"speaker": "ruth",
-			"prompt": "Put the creatures that live in the pond in the water, and the ones that live on land in the grass.",
+			"prompt": "Pond creatures go in the water. Land creatures go on the grass.",
 			"hint": "Does it swim? Then it lives in the pond.",
 			"piece_size": [56, 46],
 			"pieces": [
@@ -37,8 +37,9 @@
 			],
 			"groups": {"tadpole": "pond", "minnow": "pond", "water_snail": "pond", "duckling": "pond", "rabbit": "land", "ladybird": "land", "worm": "land", "butterfly": "sky", "bee": "sky", "swallow": "sky"},
 			"older": {
-				"prompt": "Sort the creatures by where they live: in the pond, on the land, or in the sky.",
-				"hint": "Does it swim, walk or crawl, or fly?",
+				"prompt": "Sort the creatures. Some live in the pond, some walk or crawl on land, and some fly.",
+				"hint": "Does it live in the water? Does it fly? Or does it walk or crawl on land?",
+				"groups": {"tadpole": "pond", "minnow": "pond", "water_snail": "pond", "duckling": "pond", "rabbit": "land", "worm": "land", "ladybird": "sky", "butterfly": "sky", "bee": "sky", "swallow": "sky"},
 				"pieces": [
 					{"kind": "tadpole", "count": 1}, {"kind": "minnow", "count": 1}, {"kind": "water_snail", "count": 1}, {"kind": "duckling", "count": 1},
 					{"kind": "rabbit", "count": 1}, {"kind": "ladybird", "count": 1}, {"kind": "worm", "count": 1},
@@ -47,7 +48,7 @@
 				"bins": [
 					{"kind": "", "label": "the pond", "look": "pond", "group": "pond", "pos": [190, 170]},
 					{"kind": "", "label": "the land", "look": "meadow", "group": "land", "pos": [500, 170]},
-					{"kind": "", "label": "the sky", "look": "sky", "group": "sky", "pos": [810, 170]}
+					{"kind": "", "label": "the air", "look": "sky", "group": "sky", "pos": [810, 170]}
 				]
 			},
 			"feedback": {

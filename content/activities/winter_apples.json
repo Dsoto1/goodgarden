@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "hannah",
-			"text": "Winter is coming. We need to keep apples in the cellar, so there's fruit for everyone until spring. Five in each crate, please."
+			"text": "Winter is coming. We need to keep apples in the cellar, so there's fruit for everyone until spring. Will you pack the crates, please?"
 		}
 	],
 	"steps": [
@@ -54,11 +54,12 @@
 				"slots": 3,
 				"per_slot": 10,
 				"show_dimples": false,
-				"prompt": "Ten apples in each crate: three crates. No dips to help, so count carefully."
+				"prompt": "Ten apples in each crate: three crates. No dips to help, so count carefully.",
+				"hint": "Count the apples as you put them in. Stop at ten, then start the next crate."
 			},
 			"feedback": {
 				"full": "That crate is full. Try the next one.",
-				"all_good": "Four crates of five: twenty apples, safe for the winter!"
+				"all_good": "{Places} crates of {each}: {total} apples, safe for the winter!"
 			}
 		}
 	],

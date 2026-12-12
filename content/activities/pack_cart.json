@@ -30,7 +30,7 @@
 	"intro": [
 		{
 			"speaker": "tobias",
-			"text": "The neighbors want to send food to the families in Bellhaven who need it. The cart goes tomorrow."
+			"text": "The neighbours want to send food to the families in Bellhaven who need it. The cart goes on Monday."
 		},
 		{
 			"speaker": "tobias",
@@ -43,7 +43,7 @@
 			"primitive": "fill_order",
 			"speaker": "tobias",
 			"note_title": "For Bellhaven:",
-			"note_from": "the neighbors",
+			"note_from": "the neighbours",
 			"basket_label": "the cart",
 			"prompt": "Read the list. Put the right things in the cart's basket, then press Done.",
 			"hint": "Show me",
@@ -102,7 +102,7 @@
 	"outro": [
 		{
 			"speaker": "tobias",
-			"text": "There, it's packed. Tomorrow we'll work out the best way to take it to the Bellhaven road.",
+			"text": "There, it's packed. On Monday we'll work out the best way to take it to the Bellhaven road.",
 			"button": "Thank you, Mr. Tobias"
 		}
 	],

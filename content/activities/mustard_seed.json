@@ -42,7 +42,7 @@
 					"text": "Jesus wanted people to know what the Kingdom of God is like. He said, \"What is it like? What story can we tell?\""
 				},
 				{
-					"text": "\"It is like a mustard seed. A mustard seed is one of the smallest seeds of all. It is smaller than a crumb!\"",
+					"text": "\"It is like a mustard seed, the smallest of all the seeds.\" A mustard seed is tiny: no bigger than a pinhead!",
 					"reveal": ["sower", "seed"],
 					"show": {"sower": {"pos": [300, 160]}, "seed": {"pos": [365, 190]}}
 				},

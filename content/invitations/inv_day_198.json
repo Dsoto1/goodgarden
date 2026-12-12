@@ -4,7 +4,7 @@
 	"body": "Good morning!\n\nThe new book is bound and wrapped in cloth. It's ready to go to Bellhaven, and I'd like you to carry it.\n\nCome to the scriptorium, and I'll show you the way on the map.",
 	"signature": "Brother Elias",
 	"suggests": "book_journey",
-	"summary": "Carry the new book toward Bellhaven.",
+	"summary": "Carry the new book towards Bellhaven.",
 	"done": "The book is on its way!",
 	"tasks": [
 		{

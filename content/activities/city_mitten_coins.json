@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "greta",
-			"text": "Would you please count the coins? Stack them in fives, so they're easy to count."
+			"text": "Would you please count the coins? Stack them up in little piles, so they're easy to count."
 		}
 	],
 	"steps": [
@@ -54,11 +54,12 @@
 				"slots": 5,
 				"per_slot": 10,
 				"show_dimples": false,
-				"prompt": "Make stacks of ten coins: five stacks. No dips to help, so count carefully."
+				"prompt": "Make stacks of ten coins: five stacks. No dips to help, so count carefully.",
+				"hint": "Count the coins as you stack them. Stop at ten, then start the next stack."
 			},
 			"feedback": {
 				"full": "That stack is done. Try the next one.",
-				"all_good": "Four stacks of five: twenty coins! Enough for lots of mittens."
+				"all_good": "{Places} stacks of {each}: {total} coins! Enough for lots of mittens."
 			}
 		}
 	],

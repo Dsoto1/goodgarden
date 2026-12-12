@@ -52,7 +52,6 @@ func snapshot() -> Dictionary:
 		player = player_provider.call()
 	return {
 		"schema_version": SCHEMA_VERSION,
-		"saved_at": Time.get_datetime_string_from_system(true),
 		"days": Days.to_save(),
 		"world": WorldState.to_save(),
 		"invitations": Invitations.to_save(),

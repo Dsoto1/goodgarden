@@ -70,7 +70,8 @@
 				"extra": [
 					"cat"
 				],
-				"prompt": "Read each word, and put it under its picture. One word doesn't belong here!"
+				"prompt": "Read each word, and put it under its picture. One word doesn't belong here!",
+				"hint": "Tap a label to hear its sounds. Which picture is that word?"
 			},
 			"feedback": {
 				"wrong": "Listen again. Does that sound match?",

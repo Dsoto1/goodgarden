@@ -4,6 +4,19 @@ A short guide for a grown-up watching a child (5–10) play The Good Garden for
 the first time. The point is to watch, not to teach: what the child does
 without help tells us what the game needs.
 
+## About the notes
+
+The notes describe a child, so treat them with care:
+
+- **Ask first.** Get the parent's or guardian's agreement, and tell the child
+  in simple words: "I'm going to write down what you like and what's tricky,
+  so the game can get better." Stop if they'd rather not.
+- **No names.** Write an age, not a name. No school, photos, video or voice
+  recordings.
+- **Who sees them.** Only the people making the game, only to improve it.
+  The notes are deleted once the next round of changes is done, or sooner if
+  the family asks.
+
 ## Before you start
 
 - **Windows:** unzip `GoodGarden-Windows.zip` and open `GoodGarden.exe`. The
@@ -15,9 +28,9 @@ without help tells us what the game needs.
   **System Settings → Privacy & Security** and choose **Open Anyway**.
 - **Tablet:** see [TABLETS.md](TABLETS.md) for Android, and for iPad (in
   Safari, or as an app built on a Mac).
-- Words are read aloud with the computer's own reading voice. If the game
-  says there is no reading voice, the child can still play; a grown-up can
-  read the letters aloud.
+- Words are read aloud with the device's own reading voice, never an online
+  one. If the game says there is no reading voice, the child can still play;
+  a grown-up can read the letters aloud.
 - The game saves by itself. The **Pause** tile (bottom right) holds Settings,
   the grown-ups' panel (work level: younger / older), **Save and go to the
   main menu**, and **Save and close the game**. The title screen has
@@ -101,6 +114,6 @@ Ask, in their words:
 - "Which friend do you like best: Pip, Rosie or Tom? Why?"
 - "What did you find or collect?"
 
-Note their age, the work level used, and the device (mouse, trackpad or
-touch screen). Then send the notes back so the next round of changes can
-follow what children actually do.
+Note their age (not their name), the work level used, and the device
+(mouse, trackpad or touch screen). Then send the notes back so the next round
+of changes can follow what children actually do.

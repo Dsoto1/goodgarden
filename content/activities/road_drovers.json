@@ -53,11 +53,12 @@
 				"slots": 5,
 				"per_slot": 5,
 				"show_dimples": false,
-				"prompt": "Five sheep in each of five pens. No dips this time: count in fives. How many sheep came?"
+				"prompt": "Five sheep in each of five pens. No dips this time: count in fives. How many sheep came?",
+				"hint": "Count the sheep as you put them in. Stop at five, then start the next pen."
 			},
 			"feedback": {
 				"full": "That pen has five. Try the next one.",
-				"all_good": "Four pens of five: twenty sheep, all safe for the night!"
+				"all_good": "{Places} pens of {each}: {total} sheep, all safe for the night!"
 			}
 		}
 	],

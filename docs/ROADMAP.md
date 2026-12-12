@@ -14,7 +14,7 @@ Atrium, and save / quit / reload.
 
 Beyond the slice:
 
-- Two weeks of days, each week Monday to Sunday (see below).
+- Three seasons of days, 36 weeks, each week Monday to Sunday (see below).
 - Three jobs a day; the corner note shows them compactly.
 - Farm animals the child can pet (Quaternius CC0) with real CC0 sounds.
 - The mill, the oven, the orchard, the pond and the sheepfold.
@@ -25,10 +25,10 @@ Beyond the slice:
 
 | Design target | Now |
 |---|---|
-| 12 weeks × 5 guided days = 60 guided days | 10 guided days written (weeks 1–2) |
+| 12 weeks × 5 guided days = 60 guided days | 180 guided days written: three seasons of 12 weeks (253 days in all) |
 | 12–15 reusable activity types (`LEARNING_DESIGN.md`) | 20: spacing along a line, counting into slots, matching to outlines, sorting into bins, balance scale, sequence cards, story figures, building words, labelling pictures, measuring with units, pouring to a line, paying with coins, looking closely, continuing a pattern, fitting shapes, giving change, filling an order from a note, writing a letter, following directions on a map, sharing equally |
-| 15–20 Scripture presentations at launch (`CHAPEL_ATRIUM.md`) | 7 (paused at the owner's request) |
-| Regions: homestead, valley/village, farm & mill, forest/grove, Bellhaven later | Forest/grove not built; Bellhaven visible, not reachable |
+| 15–20 Scripture presentations at launch (`CHAPEL_ATRIUM.md`) | 16 drafts on two shelves, awaiting theological review (`docs/REVIEW.md`) |
+| Regions: homestead, valley/village, farm & mill, forest/grove, Bellhaven later | All built: the valley with the Grove, seven places in the wider world (Bellhaven among them) and seven rooms |
 
 ## Decisions (2026-10-22)
 
@@ -367,8 +367,8 @@ toward the day's work.
 
 ## Alongside, when it fits
 
-- **Chapel library:** more presentations toward 15–20, when the owner
-  resumes it.
+- **Atrium presentations:** 15 written (resumed 2026-12-12); up to 20 with
+  Abraham, Moses, David, the Last Supper or Pentecost after review.
 - **Identity art:** custom protagonist and neighbours (`ART_DIRECTION.md`
   "custom first").
 - **Sound:** a CC0 horse voice when one with a clear licence turns up.
@@ -376,4 +376,6 @@ toward the day's work.
 - **Translation:** prepare the text for other languages.
 - **Review before release:** theological and educational review of all
   Scripture and teaching content, and a child-privacy review
-  (`CHRISTIAN_FOUNDATIONS.md`, `PARENT_TEACHER.md`).
+  (`CHRISTIAN_FOUNDATIONS.md`, `PARENT_TEACHER.md`). `docs/REVIEW.md` is
+  the packet for the outside reviewers: what to read, our own first-pass
+  findings and the questions only they can answer.

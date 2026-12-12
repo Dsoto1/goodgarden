@@ -48,7 +48,7 @@
 				"Dear friend,",
 				"Please come to {event}.",
 				"It is in the {place}.",
-				"Walk the {way} to find us!"
+				"Follow the {way} to find us!"
 			],
 			"choices": {
 				"event": [

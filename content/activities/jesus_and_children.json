@@ -1,0 +1,121 @@
+{
+	"id": "jesus_and_children",
+	"title": "Jesus and the Children",
+	"mode": "reflection",
+	"location": "chapel",
+	"surface": "atrium_felt",
+	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
+	"source": {
+		"reference": "Mark 10:13-16",
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 19:13-15 and Luke 18:15-17. The disciples \"rebuked\" those bringing the children; Jesus \"was indignant\" (10:14), rendered \"was not pleased\"."
+	},
+	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
+	"concepts": ["listening to a Scripture story", "sequencing a story"],
+	"formation_themes": ["being welcomed", "being loved", "the Kingdom of God"],
+	"prerequisites": [],
+	"intro": [
+		{
+			"speaker": "narrator",
+			"text": "This is a true story about Jesus and some children. Let's carry the story box to the table, and listen.",
+			"button": "Listen"
+		}
+	],
+	"steps": [
+		{
+			"id": "story",
+			"primitive": "story_figures",
+			"reference": "Mark 10:13-16",
+			"box": [220, 380, 560, 150],
+			"road": [[60, 200], [300, 188], [600, 194], [940, 182]],
+			"places": [],
+			"figures": [
+				{"id": "jesus", "label": "Jesus", "color": "cloth_cream"},
+				{"id": "disciple_a", "label": "Disciple", "color": "cloth_blue", "kind": "disciple"},
+				{"id": "disciple_b", "label": "Disciple", "color": "cloth_brown", "kind": "disciple"},
+				{"id": "mother", "label": "Mother", "color": "cloth_purple"},
+				{"id": "child_a", "label": "Child", "color": "cloth_red", "shape": "child", "kind": "child"},
+				{"id": "child_b", "label": "Child", "color": "cloth_gold", "shape": "child", "kind": "child"},
+				{"id": "child_c", "label": "Child", "color": "cloth_green", "shape": "child", "kind": "child"}
+			],
+			"segments": [
+				{
+					"text": "One day, people were bringing their little children to Jesus, so that he would put his hands on them and bless them.",
+					"reveal": ["jesus", "disciple_a", "disciple_b", "mother", "child_a", "child_b", "child_c"],
+					"show": {
+						"jesus": {"pos": [730, 200]},
+						"disciple_a": {"pos": [655, 206]},
+						"disciple_b": {"pos": [805, 206]},
+						"mother": {"pos": [170, 212]},
+						"child_a": {"pos": [235, 238]},
+						"child_b": {"pos": [285, 244]},
+						"child_c": {"pos": [335, 238]}
+					}
+				},
+				{
+					"text": "But Jesus' friends, the disciples, told them off. They tried to send the children away.",
+					"show": {
+						"disciple_a": {"pos": [440, 218]},
+						"disciple_b": {"pos": [505, 222]},
+						"mother": {"pos": [220, 212]},
+						"child_a": {"pos": [285, 238]},
+						"child_b": {"pos": [330, 244]},
+						"child_c": {"pos": [375, 238]}
+					}
+				},
+				{
+					"text": "When Jesus saw this, he was not pleased. He said, \"Let the little children come to me! Do not stop them, because the Kingdom of God belongs to people like them.\"",
+					"show": {"disciple_a": {"pos": [590, 108]}, "disciple_b": {"pos": [870, 114]}}
+				},
+				{
+					"text": "\"I tell you the truth: whoever does not welcome the Kingdom of God like a little child will never enter it.\""
+				},
+				{
+					"text": "And Jesus took the children in his arms. He put his hands on them, and he blessed them.",
+					"show": {
+						"child_a": {"pos": [670, 268]},
+						"child_b": {"pos": [730, 280]},
+						"child_c": {"pos": [790, 268]},
+						"mother": {"pos": [600, 232]}
+					}
+				}
+			],
+			"wonderings": [
+				"I wonder how the children felt when Jesus said, \"Let them come to me.\"",
+				"I wonder what it is like to be held in Jesus' arms.",
+				"I wonder why the disciples tried to send the children away.",
+				"I wonder what it means to welcome the Kingdom of God like a child."
+			]
+		},
+		{
+			"id": "put_away",
+			"primitive": "match_to_outline",
+			"prompt": "When you're ready, put each piece back in its place in the box.",
+			"pieces_from_previous": true,
+			"box": [220, 380, 560, 150],
+			"slots": [
+				{"kind": "figure:jesus", "pos": [260, 455]},
+				{"kind": "figure:disciple", "pos": [340, 455]},
+				{"kind": "figure:disciple", "pos": [420, 455]},
+				{"kind": "figure:mother", "pos": [500, 455]},
+				{"kind": "figure:child", "pos": [580, 455]},
+				{"kind": "figure:child", "pos": [660, 455]},
+				{"kind": "figure:child", "pos": [740, 455]}
+			],
+			"feedback": {"mismatch": "That spot is for a different piece.", "all_good": "Every piece is back in its place."}
+		}
+	],
+	"outro": [
+		{
+			"speaker": "narrator",
+			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"button": "Stand up"
+		}
+	],
+	"world_effects": [
+		{"op": "increment", "fact": "chapel.jesus_and_children.visits"},
+		{"op": "set", "fact": "chapel.jesus_and_children.last_day", "value": "$day"}
+	],
+	"replay": "free",
+	"real_world_invitation": "rw_blessing",
+	"journal_line": "I listened to the story of Jesus welcoming the children, taking them in his arms and blessing them."
+}

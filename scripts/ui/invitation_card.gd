@@ -28,9 +28,7 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 			list.add_child(row)
 			spoken += "\n" + (row.get_child(2) as Label).text
 	var hear := UiStyle.button(tr("Hear it"))
-	hear.pressed.connect(func() -> void:
-		Observations.record("read_aloud_requested", "", {"invitation": invitation_id})
-		AudioService.narrate(spoken, true))
+	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
 	var keep := UiStyle.button(tr("Keep it in my journal"), true)
 	keep.pressed.connect(close)
 	add_buttons([hear, keep])

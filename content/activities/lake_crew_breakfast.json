@@ -66,7 +66,7 @@
 				"prompt": "Share twenty-two rolls among five crews. What about any left over?"
 			},
 			"feedback": {
-				"all_good": "Five each. Fair winds and full tummies!"
+				"all_good": "{Each} each. Fair winds and full tummies!"
 			}
 		}
 	],

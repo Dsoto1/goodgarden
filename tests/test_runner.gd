@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 450
+const MIN_CHECKS := 700
 
 var _failures := 0
 var _checks := 0
@@ -26,8 +26,10 @@ func _ready() -> void:
 	var tests := [
 		test_content_is_valid, test_validator_catches_errors, test_conditions_and_tokens,
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
-		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
-		test_observations_never_score_reflection, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
+		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
+		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
+		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
+		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
 		test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
@@ -278,8 +280,6 @@ func test_parable_growth_and_put_away() -> void:
 			if p.kind == slot.accepts and p.placed_in == null:
 				_drop(p, slot.center())
 	eq(done.size(), 1, "the rest go back and the material is put away")
-	var shelf: Array = Content.get_world("atrium_shelf").get("items", [])
-	eq(shelf.size(), 7, "seven materials on the Atrium shelf")
 	story.queue_free()
 	put_away.queue_free()
 
@@ -315,6 +315,93 @@ func _story_round_trip(id: String) -> void:
 	eq(done.size(), 1, "%s: the figures all go back in the box" % id)
 	story.queue_free()
 	put_away.queue_free()
+
+
+## The Atrium shelves: stories of God's people and the life of Jesus along
+## one wall, the parables along the other, and every story's figures go back
+## in its box. A few moments happen as told: Noah's family goes into the ark
+## and comes out where it came to rest, the stone is rolled away.
+func test_atrium_stories() -> void:
+	var shelf: Array = Content.get_world("atrium_shelf").get("items", [])
+	eq(shelf.size(), 16, "sixteen materials on the Atrium shelves")
+	var walls := {}
+	for item: Dictionary in shelf:
+		var wall := str(item.get("shelf", ""))
+		walls[wall] = int(walls.get(wall, 0)) + 1
+		var material := Content.get_activity(str(item["activity"]))
+		check(material != null and material.is_reflection(), "%s is a reflection material" % item["activity"])
+	eq(int(walls.get("east", 0)), 9, "God's people and the life of Jesus on the east wall")
+	eq(int(walls.get("north", 0)), 7, "the parables on the north wall")
+	for id: String in ["creation", "noah", "sower", "nativity", "jesus_and_children", "zacchaeus", "forgiving_father", "empty_tomb"]:
+		_story_round_trip(id)
+	# Noah: into the ark, out of sight, and out again from where it came to rest.
+	var def := Content.get_activity("noah")
+	var segs: Array = def.steps[0]["segments"]
+	var into_at := -1
+	var out_at := -1
+	for i in segs.size():
+		if (segs[i] as Dictionary).has("into") and into_at < 0:
+			into_at = i
+		elif into_at >= 0 and "noah" in segs[i].get("reveal", []):
+			out_at = i
+	check(into_at > 0 and out_at > into_at, "Noah's family goes into the ark, and later comes out")
+	var story := _make_step("story_figures", def.steps[0])
+	var noah: DragPiece = story.figures["noah"]
+	var ark: DragPiece = story.figures["ark"]
+	for i in into_at:
+		story._next_segment()
+	check(not noah.visible and not story.figures["wife"].visible and not story.figures["animals"].visible, "in the ark, the family is out of sight")
+	check(noah.position.distance_to(ark.position) < 1.0, "they went into the ark, not back to the box")
+	for i in out_at - into_at - 1:
+		story._next_segment()
+	check(not noah.visible, "still in the ark while the water goes down")
+	check(ark.position.distance_to(noah.position) > 100.0, "the ark has come to rest somewhere else")
+	story._bring_out(noah)
+	check(noah.visible and noah.position.distance_to(ark.position) < 1.0, "the family comes out where the ark came to rest")
+	for i in segs.size() - out_at:
+		story._next_segment()
+	check(story.figures["animals"].visible and story.figures["rainbow"].visible, "out of the ark with the animals, under the rainbow")
+	var waves: DragPiece = story.figures["waves"]
+	check(waves.position.distance_to(waves.home) < 1.0, "the flood goes back in the box when the water goes down")
+	story.queue_free()
+	var retold := _make_step("story_figures", def.steps[0])
+	for i in into_at:
+		retold._next_segment()
+	retold._begin_retell()
+	check(retold.figures["noah"].visible, "every figure is out for retelling, even one inside the ark")
+	retold.queue_free()
+	# The Sower: the plants on rocky ground and among thorns wither and lie down.
+	def = Content.get_activity("sower")
+	story = _make_step("story_figures", def.steps[0])
+	for i in def.steps[0]["segments"].size() - 1:
+		story._next_segment()
+	check(story.figures["rocky"].lying and story.figures["thorny"].lying and not story.figures["wheat"].lying, "two plants wither; the harvest stands")
+	story.queue_free()
+	# The Empty Tomb: the stone is rolled away, and Jesus meets the women.
+	def = Content.get_activity("empty_tomb")
+	story = _make_step("story_figures", def.steps[0])
+	story._next_segment()
+	var stone: DragPiece = story.figures["stone"]
+	var at_door := stone.position
+	for i in def.steps[0]["segments"].size() - 2:
+		story._next_segment()
+	check(stone.position.distance_to(at_door) > 100.0, "the stone is rolled away from the door")
+	check(story.figures["jesus"].visible and story.figures["angel"].visible, "the angel and the risen Jesus are out at the end")
+	story.queue_free()
+	# The Birth of Jesus: the angel goes back, and the shepherds go back to their sheep.
+	def = Content.get_activity("nativity")
+	story = _make_step("story_figures", def.steps[0])
+	for i in def.steps[0]["segments"].size() - 1:
+		story._next_segment()
+	var angel: DragPiece = story.figures["angel"]
+	check(angel.position.distance_to(angel.home) < 1.0, "the angel is back in the box when the angels have gone")
+	var sheep: DragPiece = story.figures["sheep"]
+	check(story.figures["shepherd_a"].position.distance_to(sheep.position) < 120.0, "the shepherds are back with their sheep")
+	story.queue_free()
+	# A grown-up is asked to listen to the story, never to test it.
+	Journal.add("work", "I listened to the story of Zacchaeus.", "zacchaeus")
+	var asks := ParentPanel.talk_questions()
+	check(asks.size() > 0 and asks[0].contains("Zacchaeus") and asks[0].contains("listen"), "the grown-ups' page asks them to listen to the story retold")
 
 
 ## Fishing: the child sits and holds a rod whose float rests on the water,
@@ -638,7 +725,8 @@ func test_fit_shapes() -> void:
 	_drop(tri, Vector2(300, 150))
 	check(tri.placed_in != null, "turned to match, it fits (two triangles share the square)")
 	var other: DragPiece = step.pieces.filter(func(q: DragPiece) -> bool: return q.kind == "shape_triangle" and q != tri)[0]
-	while not step.matches(other, step.outlines[0]) and not step.matches(other, step.outlines[1]):
+	var empty: DropSlot = step.outlines[0] if step.outlines[0].contents.is_empty() else step.outlines[1]
+	while not step.matches(other, empty):
 		step.turn(other)
 	_drop(other, Vector2(300, 150))
 	var square: DragPiece = step.pieces.filter(func(q: DragPiece) -> bool: return q.kind == "shape_square")[0]
@@ -812,6 +900,84 @@ func test_observations_never_score_reflection() -> void:
 	check(text.contains("chosen 1 time"), "reports that the material was chosen")
 	check(not text.contains("completed"), "does not report Scripture work as completion")
 	check(not text.contains("%"), "no percentages")
+
+
+## The pre-release review's fixes (docs/REVIEW.md): the game keeps only what
+## the grown-ups' page shows, the gate doesn't read out how to pass it, one
+## feedback line fits both levels' numbers, the honesty sale can be checked,
+## and beans take weeks to hang from the plants.
+func test_keeps_only_what_it_shows() -> void:
+	Observations.reset()
+	Observations.record("mismatch", "home_set_table", {"word": "hen"})
+	Observations.record("place_discovered", "", {"region": "coast"})
+	Observations.record("read_aloud_requested", "", {"dialogue": "miriam"})
+	Observations.record("activity_completed", "home_set_table", {"seconds": 400})
+	Observations.record("self_correction", "home_set_table", {"step": "a", "piece": "cup"})
+	eq(Observations.entries().size(), 2, "mistakes, places found and readings outside the work are not kept")
+	for e: Dictionary in Observations.entries():
+		check(not e.has("time"), "no clock time is kept")
+		check((e["data"] as Dictionary).is_empty(), "no details beyond what the page shows")
+	Observations.from_save([
+		{"time": 1765500000, "day": 3, "kind": "mismatch", "activity": "build_hen", "data": {"word": "hen"}},
+		{"time": 1765500100, "day": 3, "kind": "retold", "activity": "good_samaritan", "data": {"seconds": 90, "extra": 1}},
+	])
+	eq(Observations.entries().size(), 1, "an older save's mistakes are dropped when it loads")
+	var kept: Dictionary = Observations.entries()[0]
+	check(not kept.has("time") and kept["data"] == {"seconds": 90}, "only the minutes retold stay")
+	check(not SaveService.snapshot().has("saved_at"), "the save carries no clock time")
+	var gate := ParentPanel.new()
+	add_child(gate)
+	gate.show_gate()
+	eq(SpokenButton.words(gate._hold), "", "the grown-ups' gate says nothing when held")
+	gate.close()
+	check(not WeekSummary.where_it_goes().is_empty(), "the weekly picture says where it will go before it is saved")
+	# Number words, so one line fits both levels.
+	eq(ActivityStep.number_word(24), "twenty-four", "numbers are written as words")
+	eq(ActivityStep.put_number_words("{Places} crates of {each}.", {"places": 3, "each": 8}), "Three crates of eight.", "a capital starts the sentence")
+	var crates := _make_step("count_into_slots", {"id": "c", "slots": 3, "per_slot": 2, "feedback": {"all_good": "{Skip}! {Places} crates of {each}: {total} apples."}})
+	var said := [""]
+	crates.prompt_changed.connect(func(t: String) -> void: said[0] = t)
+	crates.say_count("all_good", "", 2)
+	eq(said[0], "Two, four, six! Three crates of two: six apples.", "the count uses the step's own numbers")
+	crates.queue_free()
+	# The honesty sale: the customer says what they meant to give.
+	var sale: ActivityStep = PrimitiveRegistry.create("give_change")
+	sale.reduced_motion = true
+	add_child(sale)
+	var speakers: Array[String] = []
+	sale.prompt_changed.connect(func(t: String) -> void: said[0] = t)
+	sale.speaker_changed.connect(func(n: String) -> void: speakers.append(n))
+	sale.begin({"id": "g", "sales": [{"item": "bun", "price": 4, "paid": [5]}], "mistaken_pay": true}, {})
+	check(said[0].contains("Here's 5") and said[0].contains("Is it 5?"), "the customer says what they meant to pay (%s)" % said[0])
+	sale._check_paid(true)
+	check(speakers.has("The customer"), "the customer's thanks is shown under the customer, not the stall keeper")
+	sale.queue_free()
+	# Beans: quick to sprout, but the pods take weeks.
+	WorldState.set_fact("garden.bed_1", {"holes": 4, "planted_day": 1})
+	WorldState.set_fact("garden.watered", 4)
+	Days.current_day = 4
+	check(not GardenRegion.has_pods(WorldState.get_fact("garden.bed_1")), "no beans to pick four days after sowing")
+	Days.current_day = 45
+	check(GardenRegion.has_pods(WorldState.get_fact("garden.bed_1")), "beans hang down weeks later")
+	# Bible stories and prayers end quietly and are never counted as work.
+	check(Content.get_activity("calming_storm").ends_quietly(), "a chapel story ends quietly")
+	check(ActivityDefinition.from_dict({"id": "grace", "prayer": true}).ends_quietly(), "a prayer ends quietly")
+	check(not Content.get_activity("home_set_table").ends_quietly(), "practical work still gets its seal")
+	Journal.reset()
+	Days.current_day = 3
+	Journal.add("work", "I listened.", "calming_storm")
+	Journal.add("work", "I set the table.", "home_set_table")
+	var week := ParentPanel.week_stats()
+	check(int(week["work"]) == 1, "a story is not a piece of work (%d)" % int(week["work"]))
+	check(Array(week["stories"]) == ["Jesus Calms the Storm"], "the story is listed as chosen")
+	Observations.reset()
+	Observations.record("activity_completed", "calming_storm")
+	Observations.record("activity_completed", "home_set_table")
+	var glance := "\n".join(ParentPanel.at_a_glance())
+	check(glance.contains("Pieces of work finished: 1 (1 different kinds)"), "the story is not counted as work done")
+	check(glance.contains("Bible stories chosen: Jesus Calms the Storm."), "the story is named as chosen")
+	Journal.reset()
+	Observations.reset()
 
 
 ## Real pointer events (as sent by mouse, touch emulation and the gamepad

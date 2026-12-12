@@ -5,7 +5,7 @@
 	"signature": "Mr. Tobias, the baker",
 	"suggests": "market_count_coins",
 	"summary": "Count the coins in piles with Mr. Tobias.",
-	"done": "The coins are counted. Five, ten, fifteen!",
+	"done": "The coins are counted, pile by pile!",
 	"tasks": [
 		{
 			"text": "Count the coins",

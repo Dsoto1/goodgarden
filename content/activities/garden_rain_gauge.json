@@ -70,7 +70,7 @@
 				"prompt": "Fill each jar to its line: a quarter, half, three quarters, and full."
 			},
 			"feedback": {
-				"too_full": "Oops, that one's over the line. Tap it to pour it back.",
+				"too_full": "Over the line! Tap that jar to pour it back.",
 				"all_good": "Now we can see it: which day had the most rain?"
 			}
 		}
@@ -81,6 +81,14 @@
 			"text": "The middle jar has the most. That was the stormy day! The garden drank every drop."
 		}
 	],
+	"older": {
+		"outro": [
+			{
+				"speaker": "miriam",
+				"text": "The last jar is full to the top. That was the stormy day! The garden drank every drop."
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

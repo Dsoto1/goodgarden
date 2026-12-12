@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_022",
 	"from": "miriam",
-	"body": "Good morning, my friend!\n\nBehind the chapel, past the big trees, there is a quiet grove. I have never shown it to you!\n\nThe ground is covered in fallen leaves. Come and find me there, and we'll look at them together.\n\nFollow the path round the chapel.",
+	"body": "Good morning, my friend!\n\nBehind the chapel, past the big trees, there is a quiet grove. I have never shown it to you!\n\nThe ground is covered in last autumn's leaves. Come and find me there, and we'll look at them together.\n\nFollow the path round the chapel.",
 	"signature": "Miss Miriam",
 	"suggests": "grove_leaves",
 	"summary": "Find the grove behind the chapel, and sort the fallen leaves.",

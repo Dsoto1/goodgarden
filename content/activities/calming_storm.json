@@ -1,0 +1,112 @@
+{
+	"id": "calming_storm",
+	"title": "Jesus Calms the Storm",
+	"mode": "reflection",
+	"location": "chapel",
+	"surface": "atrium_felt",
+	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
+	"source": {
+		"reference": "Mark 4:35-41",
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. \"Have you still no faith?\" (4:40) is given as \"Do you still not trust me?\": faith here is trusting Jesus. The cushion (4:38) is kept. Matthew 8:23-27 and Luke 8:22-25 tell the same event."
+	},
+	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
+	"concepts": ["listening to a Gospel story", "sequencing a story", "weather words: wind, waves and calm"],
+	"formation_themes": ["trust", "Jesus is with us", "peace", "who is Jesus?"],
+	"prerequisites": [],
+	"intro": [
+		{
+			"speaker": "narrator",
+			"text": "This is a true story about Jesus and his friends, in a boat on the sea. Let's carry the story box to the table, and listen.",
+			"button": "Listen"
+		}
+	],
+	"steps": [
+		{
+			"id": "story",
+			"primitive": "story_figures",
+			"reference": "Mark 4:35-41",
+			"box": [220, 380, 560, 150],
+			"places": [{"label": "The Sea of Galilee", "pos": [600, 140], "kind": "sea"}],
+			"figures": [
+				{"id": "boat", "label": "The boat", "color": "wood", "shape": "boat"},
+				{"id": "jesus", "label": "Jesus", "color": "cloth_cream", "accent": "cloth_red"},
+				{"id": "friend_a", "label": "Friend", "color": "cloth_brown", "kind": "friend"},
+				{"id": "friend_b", "label": "Friend", "color": "cloth_blue", "kind": "friend"},
+				{"id": "friend_c", "label": "Friend", "color": "cloth_green", "kind": "friend"},
+				{"id": "waves", "label": "The storm", "color": "cloth_blue", "shape": "waves"}
+			],
+			"segments": [
+				{
+					"text": "One evening, Jesus said to his friends, \"Let us go across to the other side of the lake.\" So they got into a boat, and they set off across the Sea of Galilee.",
+					"reveal": ["boat", "jesus", "friend_a", "friend_b", "friend_c"],
+					"show": {
+						"boat": {"pos": [560, 170]},
+						"jesus": {"pos": [605, 146]},
+						"friend_a": {"pos": [500, 146]},
+						"friend_b": {"pos": [540, 146]},
+						"friend_c": {"pos": [575, 146]}
+					}
+				},
+				{
+					"text": "Jesus was tired. He lay down in the back of the boat, with his head on a cushion, and he fell asleep.",
+					"show": {"jesus": {"pos": [620, 156], "lying": true}}
+				},
+				{
+					"text": "Then a great storm came up. The wind howled, and the waves crashed over the side of the boat, until it was nearly full of water!",
+					"reveal": ["waves"],
+					"show": {"waves": {"pos": [560, 178]}}
+				},
+				{
+					"text": "His friends were very frightened. They woke Jesus up and said, \"Teacher, don't you care that we are going to drown?\"",
+					"show": {"friend_c": {"pos": [595, 146]}}
+				},
+				{
+					"text": "Jesus got up. He spoke to the wind, and he said to the waves, \"Peace! Be still!\"",
+					"show": {"jesus": {"pos": [625, 140]}}
+				},
+				{"text": "And the wind stopped, and the sea was very calm.", "hide": ["waves"]},
+				{"text": "Jesus said to his friends, \"Why are you so afraid? Do you still not trust me?\""},
+				{
+					"text": "His friends were full of wonder. They said to each other, \"Who is this? Even the wind and the waves obey him!\""
+				}
+			],
+			"wonderings": [
+				"I wonder what it was like in the boat when the storm came.",
+				"I wonder how Jesus could sleep in the storm.",
+				"I wonder how the friends felt when everything was calm.",
+				"I wonder how you would answer their question: who is this?",
+				"I wonder what makes us afraid, and who is with us then."
+			]
+		},
+		{
+			"id": "put_away",
+			"primitive": "match_to_outline",
+			"prompt": "When you're ready, put each piece back in its place in the box.",
+			"pieces_from_previous": true,
+			"box": [220, 380, 560, 150],
+			"slots": [
+				{"kind": "figure:boat", "pos": [266.7, 455]},
+				{"kind": "figure:jesus", "pos": [360, 455]},
+				{"kind": "figure:friend", "pos": [453.3, 455]},
+				{"kind": "figure:friend", "pos": [546.7, 455]},
+				{"kind": "figure:friend", "pos": [640, 455]},
+				{"kind": "figure:waves", "pos": [733.3, 455]}
+			],
+			"feedback": {"mismatch": "That spot is for a different piece.", "all_good": "Every piece is back in its place."}
+		}
+	],
+	"outro": [
+		{
+			"speaker": "narrator",
+			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"button": "Stand up"
+		}
+	],
+	"world_effects": [
+		{"op": "increment", "fact": "chapel.calming_storm.visits"},
+		{"op": "set", "fact": "chapel.calming_storm.last_day", "value": "$day"}
+	],
+	"replay": "free",
+	"real_world_invitation": "rw_be_still",
+	"journal_line": "I listened to the story of the storm on the sea, when Jesus said to the wind and the waves, \"Peace! Be still!\""
+}

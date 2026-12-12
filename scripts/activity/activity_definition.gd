@@ -39,6 +39,10 @@ var source: Dictionary
 ## "journal_line" replace the usual ones; each step may also carry its own
 ## "older" settings. See at_level().
 var older: Dictionary
+## True when the heart of the activity is a prayer (a grace, a thank-you to
+## God). Like a chapel story it ends quietly: no "Done!" seal and no confetti,
+## so the prayer itself is never the thing accomplished.
+var prayer: bool
 
 
 static func from_dict(data: Dictionary) -> ActivityDefinition:
@@ -63,6 +67,7 @@ static func from_dict(data: Dictionary) -> ActivityDefinition:
 	def.review_status = str(data.get("review_status", ""))
 	def.source = data.get("source", {})
 	def.older = data.get("older", {})
+	def.prayer = bool(data.get("prayer", false))
 	return def
 
 
@@ -91,6 +96,11 @@ func at_level(level: String) -> ActivityDefinition:
 
 func is_reflection() -> bool:
 	return mode == Mode.REFLECTION
+
+
+## Chapel stories and prayers end without a seal, a chime or confetti.
+func ends_quietly() -> bool:
+	return is_reflection() or prayer
 
 
 ## Structural problems only; cross-references are checked by ContentValidator.

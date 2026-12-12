@@ -53,11 +53,12 @@
 				"slots": 5,
 				"per_slot": 4,
 				"show_dimples": false,
-				"prompt": "Four armfuls in each of five bundles. No dips to help: count in fours."
+				"prompt": "Four armfuls in each of five bundles. No dips to help: count in fours.",
+				"hint": "Count the armfuls as you put them in. Stop at four, then start the next bundle."
 			},
 			"feedback": {
 				"full": "That bundle is full. Try the next one.",
-				"all_good": "Sixteen armfuls in four bundles! The barn will smell of summer all winter."
+				"all_good": "{Total} armfuls in {places} bundles! The barn will smell of summer all winter."
 			}
 		}
 	],

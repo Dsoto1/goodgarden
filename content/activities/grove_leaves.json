@@ -35,7 +35,7 @@
 		},
 		{
 			"speaker": "miriam",
-			"text": "Let's sort them. Look at the shape: wavy oak leaves, pointy maple leaves, and round leaves."
+			"text": "Let's sort them. Look at the shape: wavy oak leaves and pointy maple leaves."
 		}
 	],
 	"steps": [
@@ -44,7 +44,7 @@
 			"primitive": "sort_into_bins",
 			"speaker": "miriam",
 			"prompt": "Put each leaf in the basket with the same shape on it.",
-			"hint": "Look at the edges. Are they wavy, pointy, or smooth and round?",
+			"hint": "Look at the edges. Are they wavy or pointy?",
 			"piece_size": [
 				60,
 				60
@@ -122,7 +122,8 @@
 							170
 						]
 					}
-				]
+				],
+				"hint": "Look at the edges. Are they wavy, pointy, or smooth and round?"
 			},
 			"feedback": {
 				"mismatch": "Look closely at the edges of the leaf. Which basket has leaves like it?",
@@ -137,6 +138,18 @@
 			"button": "Thank you, Miss Miriam"
 		}
 	],
+	"older": {
+		"intro": [
+			{
+				"speaker": "miriam",
+				"text": "Welcome to the grove! Look at all the leaves on the ground. Every tree has its own kind of leaf."
+			},
+			{
+				"speaker": "miriam",
+				"text": "Let's sort them. Look at the shape: wavy oak leaves, pointy maple leaves, and round leaves."
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

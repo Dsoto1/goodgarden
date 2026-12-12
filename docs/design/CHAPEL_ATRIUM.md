@@ -28,6 +28,33 @@ Target **15–20 interactive Scripture presentations** at launch; never fewer th
 19. Pentecost
 20. Early church/community sharing
 
+## Built Presentations (2026-12-12)
+Sixteen are on the Atrium shelves (`content/world/atrium_shelf.json`). All are
+drafts: each file's `review_status` says so, and `docs/REVIEW.md` gathers them
+for theological and educational review.
+
+- **East wall**, stories of God's people and the life of Jesus, in the order
+  they happen: The Story of Creation, Noah and the Rainbow, The Birth of
+  Jesus, Jesus Calls the Fishermen, Jesus Calms the Storm, Bread and Fish
+  for Everyone, Jesus and the Children, Zacchaeus, The Empty Tomb.
+- **North wall**, the parables: The Good Shepherd, The Lost Sheep, The Good
+  Samaritan, The Sower, The Mustard Seed, The Leaven, The Forgiving Father.
+
+Still to come from the list above: Abraham, Moses, the Exodus, David, the
+Last Supper, Emmaus, Pentecost and the early church.
+
+## Writing a Presentation
+- Each one is a `story_figures` step (the told story, the figures and the
+  wondering questions) followed by a `match_to_outline` put-away step whose
+  places match the figures (`docs/CONTENT_GUIDE.md`).
+- Keep each part to 40 words or fewer (the validator checks); a long part
+  shrinks the board on a small screen. One part per beat of the story.
+- Follow one Gospel or passage; say in `source.note` what was left out or
+  rendered, so reviewers can see it.
+- Wondering questions are open ("I wonder..."), never quiz questions.
+- Render every part (see `HANDOFF.md`) and check that no label or figure
+  covers another.
+
 ## Interaction Pattern
 - choose material from shelf
 - carry/place on work surface

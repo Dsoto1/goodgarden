@@ -6,6 +6,8 @@ extends RefCounted
 ## Run from the test suite or with tools/validate_content.tscn.
 
 const KNOWN_SURFACES := ["soil_bed", "wood_table", "atrium_felt"]
+const STORY_PART_WORDS := 40
+const STORY_PLACES: Array = preload("res://scripts/activity/primitives/story_figures.gd").PLACE_KINDS
 const KNOWN_EFFECT_OPS := ["set", "increment", "clear"]
 const CONDITION_KEYS := ["fact", "day", "day_at_least", "weekday", "any", "not", "can_start"]
 const THIRD_PARTY_DIR := "res://assets/third_party"
@@ -31,6 +33,8 @@ func run() -> PackedStringArray:
 	for id: String in Content.real_world:
 		_require_text(Content.real_world[id], "text", "real-world invitation %s" % id)
 	for item: Dictionary in Content.get_world("atrium_shelf").get("items", []):
+		if str(item.get("shelf", "east")) not in ["east", "north"]:
+			errors.append("atrium shelf item '%s' is on an unknown shelf '%s'" % [item.get("activity", ""), item.get("shelf", "")])
 		var def := Content.get_activity(str(item.get("activity", "")))
 		if def == null:
 			errors.append("atrium shelf lists unknown activity '%s'" % item.get("activity", ""))
@@ -125,6 +129,8 @@ func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 		if str(step.get("prompt", "")).is_empty() and step.get("primitive") != "story_figures":
 			errors.append("%s/%s: step has no prompt for the child" % [where, step.get("id", i)])
 		_check_audio(step, where)
+		if step.get("primitive") == "story_figures":
+			_check_story(step, def.steps[i + 1] if i + 1 < def.steps.size() else {}, "%s/%s" % [where, step.get("id", i)])
 		seen.append(str(step.get("id", "")))
 	for line: Dictionary in def.intro + def.outro:
 		_check_audio(line, where)
@@ -142,6 +148,47 @@ func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 				errors.append("%s: effect token '$%s' does not match a step" % [where, token])
 	if def.is_reflection() and def.steps.any(func(s: Dictionary) -> bool: return s.has("score")):
 		errors.append("%s: reflection activities must not be scored" % where)
+
+
+## A told story: its figures have shapes the art can draw, its scenery is
+## known, every part names only its own figures, it ends in wondering, and the
+## step that puts it away has one place in the box for each figure.
+func _check_story(step: Dictionary, after: Dictionary, where: String) -> void:
+	var ids := []
+	var kinds := []
+	for f: Dictionary in step.get("figures", []):
+		ids.append(str(f.get("id", "")))
+		kinds.append("figure:%s" % f.get("kind", f.get("id", "")))
+		if str(f.get("shape", "")) not in PieceArt.FIGURE_SHAPES:
+			errors.append("%s: figure '%s' has an unknown shape '%s'" % [where, f.get("id", "?"), f.get("shape", "")])
+	for p: Dictionary in step.get("places", []):
+		if str(p.get("kind", "city")) not in STORY_PLACES:
+			errors.append("%s: unknown place kind '%s'" % [where, p.get("kind", "")])
+	var segments: Array = step.get("segments", [])
+	if segments.is_empty():
+		errors.append("%s: a story needs at least one part" % where)
+	for k in segments.size():
+		var seg: Dictionary = segments[k]
+		var text := str(seg.get("text", ""))
+		if text.is_empty():
+			errors.append("%s: part %d has no words" % [where, k + 1])
+		# A long part pushes the board down to a sliver on a small screen.
+		var words := text.split(" ", false).size()
+		if words > STORY_PART_WORDS:
+			errors.append("%s: part %d has %d words; split it (at most %d)" % [where, k + 1, words, STORY_PART_WORDS])
+		var into: Dictionary = seg.get("into", {})
+		var named: Array = seg.get("reveal", []) + seg.get("hide", []) + (seg.get("show", {}) as Dictionary).keys() + into.keys() + into.values()
+		for id in named:
+			if str(id) not in ids:
+				errors.append("%s: part %d names an unknown figure '%s'" % [where, k + 1, id])
+	if (step.get("wonderings", []) as Array).is_empty():
+		errors.append("%s: a story ends in wondering questions" % where)
+	if after.get("pieces_from_previous", false):
+		var slots: Array = (after.get("slots", []) as Array).map(func(sl: Dictionary) -> String: return str(sl.get("kind", "")))
+		kinds.sort()
+		slots.sort()
+		if slots != kinds:
+			errors.append("%s: the box needs one place for each figure (figures %s, places %s)" % [where, kinds, slots])
 
 
 func _check_day(day: Dictionary) -> void:

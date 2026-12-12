@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "finn",
-			"text": "This morning's catch is for the families in the valley. Four fish in each basket, please."
+			"text": "This morning's catch is for the families in the valley. Would you fill the baskets, please?"
 		}
 	],
 	"steps": [
@@ -54,11 +54,12 @@
 				"slots": 4,
 				"per_slot": 6,
 				"show_dimples": false,
-				"prompt": "Six fish in each basket, four baskets. No dips: count them yourself."
+				"prompt": "Six fish in each basket, four baskets. No dips: count them yourself.",
+				"hint": "Count the fish as you put them in. Stop at six, then start the next basket."
 			},
 			"feedback": {
 				"full": "That basket's full. Try the next one.",
-				"all_good": "Four baskets of four: sixteen fish! Spring is here."
+				"all_good": "{Places} baskets of {each}: {total} fish! Spring is here."
 			}
 		}
 	],

@@ -42,7 +42,7 @@
 			"id": "sort",
 			"primitive": "sort_into_bins",
 			"speaker": "elias",
-			"prompt": "Put the creatures that visit flowers in the meadow, and the pond creatures in the pond.",
+			"prompt": "Flower visitors go in the meadow. Pond creatures go in the pond.",
 			"hint": "Bees and butterflies visit flowers. Tadpoles and snails live in the water.",
 			"piece_size": [
 				56,

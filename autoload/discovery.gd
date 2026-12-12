@@ -37,7 +37,6 @@ func discover(region_id: String) -> void:
 	if _discovered.has(region_id):
 		return
 	_discovered[region_id] = Days.current_day
-	Observations.record("place_discovered", "", {"region": region_id})
 	discovered.emit(region_id)
 
 

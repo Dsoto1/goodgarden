@@ -73,6 +73,7 @@
 				"prompt": "Fill each cup to its line: half, three quarters, a quarter, half."
 			},
 			"feedback": {
+				"too_full": "Over the line! Tap that cup to pour it back.",
 				"all_good": "Every cup is ready. Welcome, travellers!"
 			}
 		}

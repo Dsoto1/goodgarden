@@ -5,7 +5,7 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Last updated: 2026-11-01 (season three, walkable roads, seven rooms).
+Last updated: 2026-12-12 (sixteen Atrium stories; first-pass theology, teaching and privacy reviews and their fixes; the review packet).
 
 ## Where things stand
 
@@ -26,6 +26,11 @@ Last updated: 2026-11-01 (season three, walkable roads, seven rooms).
   jobs. `docs/ROADMAP.md` has the table of who is where and when each
   opens. The child can walk there along the roads (`Roads`) or travel by
   the map.
+- **The Atrium** in the chapel has 16 Scripture presentations on two
+  shelves: stories of God's people and the life of Jesus on the east wall,
+  the parables on the north wall (`docs/design/CHAPEL_ATRIUM.md`). All are
+  drafts until a theological reviewer has read them; `docs/REVIEW.md` is
+  the packet for the outside reviewers (Scripture, teaching, child privacy).
 - **Seven rooms** to step into (`RoomRegion`): the Bellhaven library, the
   scriptorium, Captain Mara's cabin, the village bakery and workshop,
   Mrs. Hannah's farmhouse and Mr. Silas's hut.
@@ -48,13 +53,20 @@ again whenever you add assets or a new `class_name`:
 
 **Tests.** They take about 15–20 minutes, so run them in the background.
 Expect one `SaveService: save is from a newer version (99)` error line: it
-comes from a test that checks future saves are refused.
+comes from a test that checks future saves are refused. Also expect a dozen or so
+"Invalid polygon data, triangulation failed" lines: they come from piece
+outlines drawn by the board tests, are older than December 2026 and fail no
+check; nobody has chased them yet.
 
     godot --headless --path . res://tests/test_runner.tscn
 
 **Content validator:**
 
     godot --headless --path . res://tools/validate_content.tscn
+
+**The reviewers' story script.** After changing an Atrium story, run
+`godot --headless --path . -s res://tools/story_script.gd`; it rewrites
+`docs/review/ATRIUM_STORIES.md` (every story as plain text).
 
 **Looking at the game.** Render screenshots under a virtual display:
 
@@ -86,8 +98,9 @@ comes from a test that checks future saves are refused.
 - **Artlist AI generation** is shared across four games. Get the exact
   price and the owner's go-ahead before every generation, and log it in
   `docs/ARTLIST_SPENDING.md`.
-- **Paused:** new Scripture presentations (parables) and narration
-  recordings. Don't resume them unless the owner asks.
+- **Atrium stories** resumed at the owner's request on 2026-12-12 (15 now;
+  the design target is 15–20). **Narration recordings** stay paused: don't
+  resume them unless the owner asks.
 - **Builds:** no Mac zip or other build unless asked.
 - **Questions:** only bother the owner for major next steps. Otherwise use
   judgement, finish the work and report.
@@ -180,9 +193,18 @@ want them. Confirm with the owner before starting anything large.
 4. **More rooms** can follow the `RoomRegion` pattern. Built so far: the
    library, the scriptorium, Captain Mara's cabin, the village bakery and
    workshop, Mrs. Hannah's farmhouse and Mr. Silas's hut.
-5. **Alongside work**, listed in `docs/ROADMAP.md` under "Alongside, when
-   it fits": identity art, tablet performance, translation, and the
-   theological, educational and child-privacy reviews before release.
+5. **Reviews before release.** First-pass theology, teaching and privacy
+   reviews were done on 2026-12-12 and their clear errors fixed (reports in
+   `docs/review/`). `docs/REVIEW.md` is the packet for the three outside
+   human reviewers: what to read, what was fixed, what is open and the
+   questions only they can answer. Still open in code: a "remove everything"
+   button and a named data folder (privacy F7), keeping web storage (F8),
+   the Android speech `<queries>` entry (F13, needs the Gradle build), and
+   the teaching items listed as open in part 2. The owner must confirm the
+   playtest-notes deletion promise in `docs/PLAYTEST.md`. When a reviewer
+   approves a story, change its `review_status`.
+6. **Alongside work**, listed in `docs/ROADMAP.md` under "Alongside, when
+   it fits": identity art, tablet performance and translation.
 
 Keep this file current. Update it when a thread finishes or a new decision
 is made.

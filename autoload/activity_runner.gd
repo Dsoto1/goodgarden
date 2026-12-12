@@ -17,7 +17,6 @@ const WORKSPACE_SCENE := "res://scenes/activities/activity_workspace.tscn"
 var host: Node
 var current: ActivityDefinition
 var workspace: ActivityWorkspace
-var _started_msec := 0
 
 
 func is_running() -> bool:
@@ -38,7 +37,6 @@ func start(activity_id: String) -> bool:
 		push_warning("ActivityRunner: cannot start '%s' now" % activity_id)
 		return false
 	current = Content.get_activity(activity_id).at_level(str(Settings.get_value("work_level")))
-	_started_msec = Time.get_ticks_msec()
 	GameState.push_mode(GameState.Mode.REFLECTION if current.is_reflection() else GameState.Mode.ACTIVITY)
 	Observations.record("activity_started", current.id)
 	workspace = load(WORKSPACE_SCENE).instantiate()
@@ -63,7 +61,6 @@ func _on_workspace_finished(results: Dictionary) -> void:
 
 func _finish(completed: bool, results: Dictionary) -> void:
 	var def := current
-	var seconds := int((Time.get_ticks_msec() - _started_msec) / 1000.0)
 	if completed:
 		var tokens := {"day": Days.current_day, "activity": def.id}
 		for step_id: String in results:
@@ -72,12 +69,12 @@ func _finish(completed: bool, results: Dictionary) -> void:
 		WorldState.apply_effects(def.world_effects, tokens)
 		WorldState.increment(completion_fact(def.id))
 		WorldState.set_fact("activity.%s.last_day" % def.id, Days.current_day)
-		Observations.record("activity_completed", def.id, {"seconds": seconds})
+		Observations.record("activity_completed", def.id)
 		if not def.journal_line.is_empty():
 			Journal.add("work", tr(def.journal_line), def.id)
 		_offer_real_world_invitation(def)
 	else:
-		Observations.record("activity_set_aside", def.id, {"seconds": seconds})
+		Observations.record("activity_set_aside", def.id)
 	if is_instance_valid(workspace):
 		workspace.queue_free()
 	workspace = null

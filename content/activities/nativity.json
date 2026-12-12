@@ -1,0 +1,134 @@
+{
+	"id": "nativity",
+	"title": "The Birth of Jesus",
+	"mode": "reflection",
+	"location": "chapel",
+	"surface": "atrium_felt",
+	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
+	"source": {
+		"reference": "Luke 2:1-20",
+		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Follows Luke only: no donkey, no inn-keeper and no wise men (Matthew 2), which children may know from nativity plays. Kataluma (2:7) can mean an inn or a guest room, so the text says only that there was no room where the guests were staying. \"Her baby\" renders prototokos (firstborn, 2:7) without taking a side on Mary's later children; \"who was going to marry him\" is Luke 2:5. Luke 2:14 follows the critical text (\"peace to those he favours\"), put as \"the people he loves\"."
+	},
+	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
+	"concepts": ["listening to a Scripture story", "sequencing a story", "places on a map: Nazareth and Bethlehem"],
+	"formation_themes": ["joy", "good news", "wonder", "peace"],
+	"prerequisites": [],
+	"intro": [
+		{
+			"speaker": "narrator",
+			"text": "This is the story of the night Jesus was born. Let's carry the story box to the table, and listen.",
+			"button": "Listen"
+		}
+	],
+	"steps": [
+		{
+			"id": "story",
+			"primitive": "story_figures",
+			"reference": "Luke 2:1-20",
+			"box": [220, 380, 560, 150],
+			"road": [[172, 105], [300, 150], [418, 105]],
+			"places": [
+				{"label": "Nazareth", "pos": [120, 100], "kind": "city"},
+				{"label": "Bethlehem", "pos": [470, 100], "kind": "city"},
+				{"label": "The fields", "pos": [800, 222], "kind": "pasture"}
+			],
+			"figures": [
+				{"id": "mary", "label": "Mary", "color": "cloth_blue"},
+				{"id": "joseph", "label": "Joseph", "color": "cloth_brown"},
+				{"id": "manger", "label": "Baby Jesus", "color": "wood", "shape": "manger"},
+				{"id": "shepherd_a", "label": "Shepherd", "color": "cloth_tan", "kind": "shepherd"},
+				{"id": "shepherd_b", "label": "Shepherd", "color": "cloth_green", "kind": "shepherd"},
+				{"id": "sheep", "label": "Sheep", "color": "white", "shape": "sheep"},
+				{"id": "angel", "label": "Angel", "color": "white", "shape": "angel", "accent": "cloth_gold"}
+			],
+			"segments": [
+				{
+					"text": "Long ago, the emperor, Caesar Augustus, gave an order: everyone in the land must be counted. So everyone went to their own family's town, to have their name written down.",
+					"reveal": ["mary", "joseph"],
+					"show": {"mary": {"pos": [105, 218]}, "joseph": {"pos": [165, 222]}}
+				},
+				{
+					"text": "Joseph belonged to the family of King David, so he went from the town of Nazareth to Bethlehem, the town of David. Mary, who was going to marry him, went with him. She was going to have a baby.",
+					"show": {"mary": {"pos": [415, 222]}, "joseph": {"pos": [525, 224]}}
+				},
+				{
+					"text": "While they were in Bethlehem, the time came for the baby to be born, and Mary had her baby, a little boy."
+				},
+				{
+					"text": "She wrapped him snugly in cloths and laid him in a manger, the box where the animals eat, because there was no room for them where the guests were staying.",
+					"reveal": ["manger"],
+					"show": {"manger": {"pos": [470, 246]}}
+				},
+				{
+					"text": "Nearby, there were shepherds out in the fields, keeping watch over their sheep at night.",
+					"reveal": ["shepherd_a", "shepherd_b", "sheep"],
+					"show": {"shepherd_a": {"pos": [725, 212]}, "shepherd_b": {"pos": [870, 216]}, "sheep": {"pos": [800, 222]}}
+				},
+				{
+					"text": "Suddenly an angel of the Lord stood in front of them, and the glory of the Lord shone all around them. They were very frightened.",
+					"reveal": ["angel"],
+					"show": {"angel": {"pos": [800, 112]}}
+				},
+				{
+					"text": "But the angel said, \"Do not be afraid! I bring you good news of great joy for all the people.\""
+				},
+				{
+					"text": "\"Today, in the town of David, a Saviour has been born for you. He is the Messiah, the Lord. You will find a baby wrapped in cloths and lying in a manger.\""
+				},
+				{
+					"text": "Suddenly there were many, many angels with him, praising God and saying, \"Glory to God in the highest heaven, and on earth peace to the people he loves!\""
+				},
+				{
+					"text": "When the angels had gone back into heaven, the shepherds said, \"Let's go to Bethlehem and see!\" They hurried off, and they found Mary and Joseph, and the baby lying in the manger.",
+					"hide": ["angel"],
+					"show": {"shepherd_a": {"pos": [595, 230]}, "shepherd_b": {"pos": [670, 234]}}
+				},
+				{
+					"text": "The shepherds told everyone what the angel had said about this child, and all who heard it were amazed. But Mary kept all these things, and thought about them in her heart."
+				},
+				{
+					"text": "Then the shepherds went back to their sheep, praising God for everything they had heard and seen.",
+					"show": {"shepherd_a": {"pos": [725, 212]}, "shepherd_b": {"pos": [870, 216]}}
+				}
+			],
+			"wonderings": [
+				"I wonder how Mary felt when she held her baby.",
+				"I wonder what the shepherds thought when they saw the angel.",
+				"I wonder why the good news came first to shepherds.",
+				"I wonder what Mary kept in her heart.",
+				"I wonder what you would bring to the baby."
+			]
+		},
+		{
+			"id": "put_away",
+			"primitive": "match_to_outline",
+			"prompt": "When you're ready, put each piece back in its place in the box.",
+			"pieces_from_previous": true,
+			"box": [220, 380, 560, 150],
+			"slots": [
+				{"kind": "figure:mary", "pos": [260, 455]},
+				{"kind": "figure:joseph", "pos": [340, 455]},
+				{"kind": "figure:manger", "pos": [420, 455]},
+				{"kind": "figure:shepherd", "pos": [500, 455]},
+				{"kind": "figure:shepherd", "pos": [580, 455]},
+				{"kind": "figure:sheep", "pos": [660, 455]},
+				{"kind": "figure:angel", "pos": [740, 455]}
+			],
+			"feedback": {"mismatch": "That spot is for a different piece.", "all_good": "Every piece is back in its place."}
+		}
+	],
+	"outro": [
+		{
+			"speaker": "narrator",
+			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"button": "Stand up"
+		}
+	],
+	"world_effects": [
+		{"op": "increment", "fact": "chapel.nativity.visits"},
+		{"op": "set", "fact": "chapel.nativity.last_day", "value": "$day"}
+	],
+	"replay": "free",
+	"real_world_invitation": "rw_day_you_were_born",
+	"journal_line": "I listened to the story of the night Jesus was born, and the shepherds who came to see him."
+}

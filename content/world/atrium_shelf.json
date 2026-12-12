@@ -1,13 +1,112 @@
 {
 	"id": "atrium_shelf",
-	"comment": "Materials on the Chapel/Atrium shelf. Each item opens a reflection-mode activity; its picture (see ChapelRegion._tray_picture) lets a child find it without reading. Add presentations here as they pass review.",
+	"comment": "Materials on the Chapel/Atrium shelves. \"east\": stories of God's people and the life of Jesus, in the order they happen; \"north\": the parables and sayings of Jesus. Each item opens a reflection-mode activity; its picture (see ChapelRegion._tray_picture) lets a child find it without reading. Add presentations here as they pass review.",
 	"items": [
-		{"activity": "good_samaritan", "picture": "donkey", "label": "The Good Samaritan", "tray_color": "cloth_cream"},
-		{"activity": "mustard_seed", "picture": "mustard", "label": "The Mustard Seed", "tray_color": "cloth_green"},
-		{"activity": "leaven", "picture": "bowl", "label": "The Leaven", "tray_color": "cloth_gold"},
-		{"activity": "lost_sheep", "picture": "sheep", "label": "The Lost Sheep", "tray_color": "cloth_blue"},
-		{"activity": "fishers", "picture": "boat", "label": "Jesus Calls the Fishermen", "tray_color": "cloth_purple"},
-		{"activity": "five_thousand", "picture": "loaves", "label": "Bread and Fish for Everyone", "tray_color": "cloth_red"},
-		{"activity": "good_shepherd", "picture": "shepherd", "label": "The Good Shepherd", "tray_color": "cloth_tan"}
+		{
+			"activity": "creation",
+			"picture": "world",
+			"label": "The Story of Creation",
+			"tray_color": "cloth_green",
+			"shelf": "east"
+		},
+		{
+			"activity": "noah",
+			"picture": "ark",
+			"label": "Noah and the Rainbow",
+			"tray_color": "cloth_blue",
+			"shelf": "east"
+		},
+		{
+			"activity": "nativity",
+			"picture": "manger",
+			"label": "The Birth of Jesus",
+			"tray_color": "cloth_gold",
+			"shelf": "east"
+		},
+		{
+			"activity": "fishers",
+			"picture": "boat",
+			"label": "Jesus Calls the Fishermen",
+			"tray_color": "cloth_purple",
+			"shelf": "east"
+		},
+		{
+			"activity": "calming_storm",
+			"picture": "storm",
+			"label": "Jesus Calms the Storm",
+			"tray_color": "cloth_blue",
+			"shelf": "east"
+		},
+		{
+			"activity": "five_thousand",
+			"picture": "loaves",
+			"label": "Bread and Fish for Everyone",
+			"tray_color": "cloth_red",
+			"shelf": "east"
+		},
+		{
+			"activity": "jesus_and_children",
+			"picture": "children",
+			"label": "Jesus and the Children",
+			"tray_color": "cloth_red",
+			"shelf": "east"
+		},
+		{
+			"activity": "zacchaeus",
+			"picture": "tree",
+			"label": "Zacchaeus",
+			"tray_color": "cloth_green",
+			"shelf": "east"
+		},
+		{
+			"activity": "empty_tomb",
+			"picture": "tomb",
+			"label": "The Empty Tomb",
+			"tray_color": "white",
+			"shelf": "east"
+		},
+		{
+			"activity": "good_shepherd",
+			"picture": "shepherd",
+			"label": "The Good Shepherd",
+			"tray_color": "cloth_tan",
+			"shelf": "north"
+		},
+		{
+			"activity": "lost_sheep",
+			"picture": "sheep",
+			"label": "The Lost Sheep",
+			"tray_color": "cloth_blue",
+			"shelf": "north"
+		},
+		{
+			"activity": "good_samaritan",
+			"picture": "donkey",
+			"label": "The Good Samaritan",
+			"tray_color": "cloth_cream",
+			"shelf": "north"
+		},
+		{"activity": "sower", "picture": "wheat", "label": "The Sower", "tray_color": "cloth_tan", "shelf": "north"},
+		{
+			"activity": "mustard_seed",
+			"picture": "mustard",
+			"label": "The Mustard Seed",
+			"tray_color": "cloth_green",
+			"shelf": "north"
+		},
+		{
+			"activity": "leaven",
+			"picture": "bowl",
+			"label": "The Leaven",
+			"tray_color": "cloth_gold",
+			"shelf": "north"
+		},
+		{
+			"activity": "forgiving_father",
+			"picture": "embrace",
+			"label": "The Forgiving Father",
+			"tray_color": "cloth_purple",
+			"shelf": "north"
+		}
 	]
 }

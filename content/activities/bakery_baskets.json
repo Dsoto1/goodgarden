@@ -1,12 +1,12 @@
 {
 	"id": "bakery_baskets",
-	"title": "Bread for the Neighbors",
+	"title": "Bread for the Neighbours",
 	"mode": "task",
 	"location": "village",
 	"surface": "wood_table",
 	"readiness": {
 		"ages": [5, 7],
-		"math": "numerals 2 to 4, with dots to count; counting out a set of that many",
+		"math": "numerals 2 to 4, with dots to count (older: 4 to 6, without dots); counting out a set of that many",
 		"reading": "numerals only; all text can be read aloud"
 	},
 	"concepts": ["reading numerals", "counting out a set", "one-to-one correspondence", "comparing more and fewer"],
@@ -18,7 +18,7 @@
 	"intro": [
 		{
 			"speaker": "tobias",
-			"text": "These baskets are for our neighbors. Each basket has a number, and little dots to count. That's how many people live in that house."
+			"text": "These baskets are for our neighbours. Each basket has a number, and little dots to count. That's how many people live in that house."
 		}
 	],
 	"steps": [
@@ -53,7 +53,14 @@
 		"intro": [
 			{
 				"speaker": "tobias",
-				"text": "These baskets are for our neighbors. The number on each basket tells how many people live in that house."
+				"text": "These baskets are for our neighbours. The number on each basket tells how many people live in that house."
+			}
+		],
+		"outro": [
+			{
+				"speaker": "tobias",
+				"text": "Every family has bread now! Three rolls are left over: one for you, one for Miss Miriam, and one for me.",
+				"button": "Thank you, Mr. Tobias"
 			}
 		],
 		"journal_line": "I helped Mr. Tobias fill the bread baskets: 4 rolls, 6 rolls and 5 rolls, one for each person."

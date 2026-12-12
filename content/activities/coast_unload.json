@@ -33,7 +33,7 @@
 		},
 		{
 			"speaker": "mara",
-			"text": "The hold is full of all sorts. Would you help sort the cargo? Fruit in the sacks, fish in the barrel, shells in the basket."
+			"text": "The hold is full of all sorts. Would you help sort the cargo? Fruit in the sack, vegetables in one basket, fish in the other."
 		}
 	],
 	"steps": [
@@ -160,7 +160,7 @@
 						"count": 2
 					}
 				],
-				"hint": "Fruit holds the seeds; vegetables are leaves, roots and bulbs; fish swim."
+				"hint": "Fruit holds the seeds; vegetables are leaves, roots, bulbs and tubers; fish swim."
 			},
 			"feedback": {
 				"mismatch": "That doesn't belong there. Look again.",

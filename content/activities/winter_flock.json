@@ -34,7 +34,7 @@
 		},
 		{
 			"speaker": "hannah",
-			"text": "There are three pens. Would you please share the sheep out, the same number in each, so they're not squashed?"
+			"text": "Would you please share the sheep among the pens, the same number in each, so they're not squashed?"
 		}
 	],
 	"steps": [
@@ -65,7 +65,7 @@
 				"prompt": "Share fourteen sheep among four pens. Any left over can sleep by the kitchen fire!"
 			},
 			"feedback": {
-				"all_good": "{n} sheep in each pen. Cosy and fair!"
+				"all_good": "{Each} sheep in each pen. Cosy and fair!"
 			}
 		}
 	],

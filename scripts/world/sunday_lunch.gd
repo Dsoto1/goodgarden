@@ -17,7 +17,7 @@ const SEATS := [[Vector3(-0.67, 0, -0.95), 0.0], [Vector3(0.67, 0, -0.95), 0.0],
 const MEALS := [
 	["miriam", "vegetable soup from the garden", "stew_pot"],
 	["ruth", "an egg and cheese pie", "food_cheese_wheel"],
-	["tobias", "warm bread with butter and honey", "food_bread_round"],
+	["tobias", "bread baked on Saturday, with butter and honey", "food_bread_round"],
 	["miriam", "roast potatoes and carrots", "food_potato"],
 	["ruth", "apple cake with cream", "food_cake"],
 ]
@@ -117,7 +117,7 @@ func sit_down() -> void:
 	var cook := Dialogue.character_name(str(m[0]))
 	var lines := [
 		tr("%s: Let's give thanks. Thank you, God, for this food, for Sunday, and for all of us here together. Amen.") % cook,
-		tr("Today %s made %s. Mmm!") % [cook, tr(str(m[1]))],
+		tr("Today's lunch is from %s: %s. Mmm!") % [cook, tr(str(m[1]))],
 	]
 	var chat := CHAT.duplicate()
 	chat.shuffle()

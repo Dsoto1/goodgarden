@@ -175,6 +175,18 @@
 			"button": "Thank you, Mr. Amos"
 		}
 	],
+	"older": {
+		"intro": [
+			{
+				"speaker": "amos",
+				"text": "The birds in Miss Miriam's garden need somewhere safe to nest. Shall we build them a house?"
+			},
+			{
+				"speaker": "amos",
+				"text": "Here are the pieces I've cut. Two rectangles for the walls, two triangles for the roof, and a plank for the floor."
+			}
+		]
+	},
 	"world_effects": [
 		{
 			"op": "set",

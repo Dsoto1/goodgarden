@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_044",
 	"from": "ruth",
-	"body": "Dear friend,\n\nI've been thinking about Sam all night. He's far away in Bellhaven, and I think he's lonely.\n\nWould you write him a letter? A letter from a new friend might be just the thing. I'll send it with the mail cart.",
+	"body": "Dear friend,\n\nI've been thinking about Sam all night. He's far away in Bellhaven, and I think he's lonely.\n\nWould you write him a letter? A letter from a new friend might be just the thing. I'll send it with the post cart.",
 	"signature": "Mrs. Ruth",
 	"suggests": "letter_to_sam",
 	"summary": "Write a letter to Sam in Bellhaven.",

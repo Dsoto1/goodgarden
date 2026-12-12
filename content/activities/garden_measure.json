@@ -39,5 +39,6 @@
 	"replay": "free",
 	"real_world_invitation": "rw_measure_home",
 	"journal_line": "I measured the bean plants with blocks and found the tallest one.",
+	"older": {"journal_line": "I measured the bean plants with blocks and found how much taller the tallest one was."},
 	"unavailable_text": "The beans need to be planted before they can be measured."
 }

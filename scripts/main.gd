@@ -89,9 +89,14 @@ func show_title() -> void:
 	title.continue_pressed.connect(func() -> void: _with_loading(continue_game))
 	title.new_pressed.connect(func() -> void:
 		if SaveService.has_save():
-			var c := ConfirmCard.new()
-			_overlay_root.add_child(c)
-			c.ask(tr("Start a brand new garden? Your old garden will be gone."), tr("Yes, start over"), tr("Go back"), func() -> void: _with_loading(start_new_game))
+			# Starting over erases the garden and everything noticed in it, so
+			# a grown-up decides, behind the same gate as their own page.
+			var gate := ParentPanel.new()
+			_overlay_root.add_child(gate)
+			gate.show_gate(tr("Starting a new garden erases this one, and everything on the grown-ups' page."), func() -> void:
+				var c := ConfirmCard.new()
+				_overlay_root.add_child(c)
+				c.ask(tr("Start a brand new garden? The old garden will be gone."), tr("Yes, start over"), tr("Go back"), func() -> void: _with_loading(start_new_game)))
 		else:
 			_with_loading(start_new_game))
 	title.settings_pressed.connect(open_settings)
@@ -477,8 +482,9 @@ func _on_activity_started(_def: ActivityDefinition) -> void:
 func _on_activity_finished(def: ActivityDefinition, completed: bool) -> void:
 	if world == null:
 		return
-	# A solid sign the work is finished (practical work only: stories are not "done").
-	if completed and not def.is_reflection():
+	# A solid sign the work is finished (practical work only: stories and
+	# prayers are not "done").
+	if completed and not def.ends_quietly():
 		DoneSeal.show_for(_overlay_root, tr(def.title))
 	if completed and _activity_focus != null:
 		# Linger on the changed world for a moment before handing control back.

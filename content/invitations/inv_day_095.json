@@ -14,12 +14,12 @@
 			"where": "in the bakery"
 		},
 		{
-			"text": "Give someone flowers",
-			"icon": "flower",
-			"where": "in the meadow, then anyone you meet",
+			"text": "Go fishing by the river",
+			"icon": "fish",
+			"where": "at the fishing spot on the riverbank",
 			"done_when": [
 				{
-					"fact": "play.gift_day",
+					"fact": "play.fished_day",
 					"is_today": true
 				}
 			]

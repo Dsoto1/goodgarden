@@ -62,7 +62,7 @@
 				"prompt": "Share twenty slices among six plates. What about any left over?"
 			},
 			"feedback": {
-				"all_good": "Two slices each. Fair and square, and plenty for all!"
+				"all_good": "{Each} slices each. Fair and square, and plenty for all!"
 			}
 		}
 	],

@@ -33,7 +33,7 @@
 		},
 		{
 			"speaker": "ruth",
-			"text": "I want to tell Miriam I'm sorry. Will you help me write a note?"
+			"text": "I want to tell Miss Miriam I'm sorry. Will you help me write a note?"
 		}
 	],
 	"steps": [
@@ -44,7 +44,7 @@
 			"prompt": "Help Mrs. Ruth write her note: choose a word for each coloured space.",
 			"hint": "Show me",
 			"lines": [
-				"Dear Miriam,",
+				"Dear Miss Miriam,",
 				"I am {sorry} my lamb {did}.",
 				"I will help you {fix}.",
 				"Please forgive me."
@@ -73,10 +73,10 @@
 					}
 				]
 			},
-			"signature": "Ruth",
+			"signature": "Mrs. Ruth",
 			"older": {
 				"lines": [
-					"Dear Miriam,",
+					"Dear Miss Miriam,",
 					"I am {sorry} that my lamb {did}.",
 					"It was my fault, because {why}.",
 					"I will help you {fix}.",
@@ -113,7 +113,7 @@
 	"outro": [
 		{
 			"speaker": "ruth",
-			"text": "Miriam read it, and hugged me! She said, \"Of course I forgive you. Let's plant them again together.\""
+			"text": "Miss Miriam read it, and hugged me! She said, \"Of course I forgive you. Let's plant them again together.\""
 		},
 		{
 			"speaker": "ruth",
