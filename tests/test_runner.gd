@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 2350
+const MIN_CHECKS := 2351
 
 var _failures := 0
 var _checks := 0
@@ -1216,6 +1216,8 @@ func test_vertical_slice_end_to_end() -> void:
 	var main: Main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await frames()
+	var picture := _find(main.title, TextureRect) as TextureRect
+	check(picture != null and picture.texture != null and picture.texture.get_width() > 0, "the title has its valley illustration before play")
 	main.start_new_game()
 	await frames(3)
 	var world := main.world

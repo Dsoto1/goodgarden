@@ -10,9 +10,10 @@ signal close_pressed
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# A still illustration opens instantly, before building the 3D world.
+	# On first import Godot parses this script before the SVG has a loader.
+	# Read it when the title opens, still before building the 3D world.
 	var valley := TextureRect.new()
-	valley.texture = preload("res://assets/title_valley.svg")
+	valley.texture = load("res://assets/title_valley.svg")
 	valley.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	valley.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	valley.mouse_filter = Control.MOUSE_FILTER_IGNORE

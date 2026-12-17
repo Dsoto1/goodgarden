@@ -107,7 +107,7 @@ Updated 2026-12-17 after the friendship pass.
   the wilderness and the map.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
-  motion settings, friendship follow-ups and save recovery (2,351 checks).
+  motion settings, friendship follow-ups and save recovery (2,352 checks).
 
 ## How to work here
 
