@@ -17,7 +17,7 @@ func build() -> void:
 	add_clearing(Vector3(0, 0, 8.0), Vector2(7, 28))
 	# The inner wall and its open gate, the cathedral and towers beyond.
 	Props.place(self, "cathedral", Vector3(0, 0, -33.0), 0.0, 1.1)
-	for x: float in [-16.5, -11.0, -5.6, 5.6, 11.0, 16.5]:
+	for x: float in [-12.0, 12.0]:
 		Props.place(self, "city_wall", Vector3(x, 0, -20.5), 0.0)
 	Props.place(self, "city_gate", Vector3(0, 0, -20.5), 0.0)
 	Props.place(self, "tower_red", Vector3(-21.5, 0, -21.0), 0.0)

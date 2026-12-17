@@ -9,17 +9,18 @@ extends Node3D
 
 ## kind: [name, where its pouch waits (anchor, offset), what it gives, colour].
 const KINDS := {
-	"sunflower": ["sunflowers", "monastery_arrive", Vector3(2.4, 0, 2.0), "flowers", "flower_yellow"],
-	"pumpkin": ["pumpkins", "farmlands_arrive", Vector3(-2.6, 0, 2.2), "pumpkin", "cloth_gold"],
+	"sunflower": ["sunflowers", "monastery_arrive", Vector3(3.7, 0, 1.4), "flowers", "flower_yellow"],
+	"pumpkin": ["pumpkins", "farmlands_arrive", Vector3(-3.6, 0, 1.6), "pumpkin", "cloth_gold"],
 	"bean": ["runner beans", "garden_miriam", Vector3(1.6, 0, 1.4), "beans", "flower_pink"],
-	"poppy": ["poppies", "wilderness_arrive", Vector3(2.2, 0, 2.0), "flowers", "cloth_red"],
+	"poppy": ["poppies", "wilderness_arrive", Vector3(2.8, 0, 1.4), "flowers", "cloth_red"],
 	"strawberry": ["strawberries", "lake_arrive", Vector3(2.0, 0, 1.8), "strawberries", "cloth_red"],
-	"lavender": ["lavender", "mountains_arrive", Vector3(-2.2, 0, 2.0), "flowers", "cloth_purple"],
-	"sweetpea": ["sweet peas", "city_arrive", Vector3(2.4, 0, 2.2), "flowers", "flower_pink"],
+	"lavender": ["lavender", "mountains_arrive", Vector3(-3.1, 0, 0.8), "flowers", "cloth_purple"],
+	"sweetpea": ["sweet peas", "city_arrive", Vector3(3.9, 0, 0.5), "flowers", "flower_pink"],
 	"thrift": ["sea pinks", "coast_arrive", Vector3(-2.2, 0, 2.0), "flowers", "flower_pink"],
 }
-## The home patch: four beds beside the house (world x/z).
-const PLOTS := [Vector2(5.6, -1.6), Vector2(6.8, -1.6), Vector2(5.6, -0.4), Vector2(6.8, -0.4)]
+## The home patch beside the garden fence, east of the bridge lane.
+const PATCH := Vector2(9.45, -4.4)
+const PLOTS := [PATCH + Vector2(-0.6, -0.6), PATCH + Vector2(0.6, -0.6), PATCH + Vector2(-0.6, 0.6), PATCH + Vector2(0.6, 0.6)]
 
 var _plots: Array[Node3D] = []
 
@@ -27,7 +28,7 @@ var _plots: Array[Node3D] = []
 func build() -> void:
 	for kind: String in KINDS:
 		_pouch(kind)
-	MeshKit.box(self, Vector3(2.7, 0.12, 2.7), Vector3(6.2, 0.06, -1.0), "wood_dark")
+	MeshKit.box(self, Vector3(2.7, 0.12, 2.7), Vector3(PATCH.x, 0.06, PATCH.y), "wood_dark")
 	for k in PLOTS.size():
 		_plot(k)
 	sync()
@@ -73,7 +74,7 @@ func _pouch(kind: String) -> void:
 		AudioService.play("pet")
 		Journal.add("found", tr("I found a pouch of %s seeds.") % tr(k[0]), "seeds_" + kind)
 		var n := found_kinds().size()
-		_say(tr("A pouch of %s seeds! Plant them in your garden at home.") % tr(k[0]) + " " + tr("That's %d of %d kinds of seed.") % [n, KINDS.size()], 5.5)
+		_say(tr("A pouch of %s seeds! Plant them in the four beds outside Miss Miriam's garden fence.") % tr(k[0]) + " " + tr("That's %d of %d kinds of seed.") % [n, KINDS.size()], 5.5)
 	root.visible = not found(kind)
 
 

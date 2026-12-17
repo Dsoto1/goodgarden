@@ -30,12 +30,16 @@ func build(seed_value: int, density: float) -> void:
 			continue
 		if (clumps.get_noise_2dv(p) + 1.0) * 0.5 < 0.35 + rng.randf() * 0.25:
 			continue
-		if _in_city_view(p) or absf(p.y - Terrain.river_z(p.x)) < 9.0 or Terrain.in_site(p.x, p.y) or h < 0.6 or Terrain.road_distance(p.x, p.y) < 3.5 or Terrain.near_wayside(p.x, p.y):
+		var road_distance := Terrain.road_distance(p.x, p.y)
+		if _in_city_view(p) or absf(p.y - Terrain.river_z(p.x)) < 9.0 or Terrain.in_site(p.x, p.y) or h < 0.6 or road_distance < 3.5 or Terrain.near_wayside(p.x, p.y):
 			continue
 		var s := rng.randf_range(0.9, 1.5) * (1.0 + clampf(d / 120.0, 0.0, 1.5))
 		var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, h - 0.3, p.y))
 		var green := Color.from_hsv(rng.randf_range(0.24, 0.34), rng.randf_range(0.55, 0.82), rng.randf_range(0.3, 0.58))
 		var kind := 0 if (h > 25.0 or rng.randf() < 0.45) else 1
+		# Leave the road open under the widest branches of scaled trees.
+		if road_distance < (1.5 if kind == 0 else 2.0) * s + 1.7:
+			continue
 		var key := Vector3i(floori(p.x / CHUNK), floori(p.y / CHUNK), kind)
 		if not cells.has(key):
 			cells[key] = {"t": [] as Array[Transform3D], "c": [] as Array[Color]}
@@ -92,7 +96,7 @@ static func _round_mesh() -> ArrayMesh:
 		_blob(st, blob[0], blob[1])
 	st.generate_normals()
 	var mesh := st.commit()
-	mesh.surface_set_material(0, Style.material("solid", {"use_vertex_color": true, "wrap": 0.5, "saturation": 1.0}))
+	mesh.surface_set_material(0, Style.material("solid", {"use_vertex_color": true, "wrap": 0.5, "deciduous": true}))
 	return mesh
 
 

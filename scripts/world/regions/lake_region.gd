@@ -50,6 +50,7 @@ func build() -> void:
 		duck.scale = Vector3.ONE * 2.6
 		duck.position = Vector3(shore + 9.0 + k * 1.2, water_y + 0.05, -3.0 + k * 1.5)
 		add_child(duck)
+		preload("res://scripts/world/water_ripples.gd").place(self, duck.position - Vector3.UP * 0.02)
 	neighbour("finn", start + Vector3(-2.0, 0, -1.4), 0.5)
 	add_anchor("lake_finn", start + Vector3(-1.4, 0, -1.0), -PI / 2.0)
 	add_activity_focus(start + Vector3(0, 0.8, 0))

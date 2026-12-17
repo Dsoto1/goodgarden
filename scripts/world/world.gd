@@ -5,8 +5,8 @@ extends Node3D
 ## by the day definition. Also owns the world's mood (outdoor, home, chapel).
 
 const MOODS := {
-	"outdoor": {"sun": 0.93, "ambient": 0.27, "ambient_color": Color("cfdff5"), "chapel_light": 0.0, "sound": "outdoor"},
-	"home": {"sun": 0.6, "ambient": 0.38, "ambient_color": Color("f3e3cc"), "chapel_light": 0.0, "sound": "interior"},
+	"outdoor": {"sun": 0.76, "ambient": 0.28, "ambient_color": Color("c9ddfc"), "chapel_light": 0.0, "sound": "outdoor"},
+	"home": {"sun": 0.61, "ambient": 0.42, "ambient_color": Color("ffeece"), "chapel_light": 0.0, "sound": "interior"},
 	"chapel": {"sun": 0.25, "ambient": 0.25, "ambient_color": Color("e8cfa8"), "chapel_light": 1.6, "sound": "chapel"},
 }
 
@@ -17,6 +17,8 @@ var sun: DirectionalLight3D
 var environment: Environment
 var npcs: Dictionary = {} # id -> NPC
 var mood := "outdoor"
+var _light_transition: Tween
+var air := preload("res://scripts/world/valley_air.gd").new()
 
 
 func _ready() -> void:
@@ -30,6 +32,7 @@ func _ready() -> void:
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
 		_load_region(entry)
 	_build_roads()
+	preload("res://scripts/world/contact_shade.gd").build(self)
 	_bake_navigation()
 	_grow_ground_cover()
 	var waysides := Waysides.new()
@@ -76,12 +79,13 @@ func _ready() -> void:
 	weather.name = "Weather"
 	add_child(weather)
 	weather.build(player)
+	add_child(air)
 	_mark_snow_holes()
 	_apply_snow()
 	Days.day_started.connect(_start_morning)
 	SaveService.player_provider = player.save_state
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
-	_limit_label_range()
+	_limit_detail_range()
 	AudioService.set_ambience("outdoor", 1.0)
 
 
@@ -91,21 +95,42 @@ func _ready() -> void:
 const LABEL_RANGE := 30.0
 
 
-func _limit_label_range() -> void:
+func _limit_detail_range() -> void:
 	for n in find_children("*", "Label3D", true, false):
 		var l := n as Label3D
 		if l.visibility_range_end == 0.0 and l.layers != Waysides.MAP_LAYER:
 			l.visibility_range_end = LABEL_RANGE
 			l.visibility_range_end_margin = 2.0
+	# The lower follow camera can see right across the village. Keep the
+	# skyline, skip small props inside distant homes and on the far roads.
+	# Leave character parts and the map layer at their own ranges.
+	var tier := Quality.tier()
+	if tier == "high":
+		return
+	for region: Region in regions.values():
+		for mi: MeshInstance3D in region.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null or mi.visibility_range_end != 0.0 or mi.layers == Waysides.MAP_LAYER or mi.skin != null:
+				continue
+			if mi.get_parent() is BoneAttachment3D or mi.get_parent() is Skeleton3D:
+				continue
+			var extent := (mi.mesh.get_aabb().size * mi.global_basis.get_scale()).length()
+			if extent > 0.0 and extent < 1.45:
+				mi.visibility_range_end = (27.0 if tier == "low" else 37.0) + extent * 10.0
+				mi.visibility_range_end_margin = 3.0
 
 
 ## A method rather than a lambda, so the connection ends when the world is freed.
 func _on_setting_changed(key: String) -> void:
 	if key == "reduced_motion":
 		Style.apply_settings()
+		if Settings.get_value("reduced_motion") and _sunset and _sunset.is_running():
+			_sunset.kill()
+			set_evening(1.0)
+		_apply_snow()
 	elif key == "scenery_quality":
 		Quality.apply_viewport(get_viewport())
-		sun.directional_shadow_max_distance = Quality.value("shadow_distance")
+		_shadow_quality()
+		air.refresh(mood == "outdoor")
 
 
 func _exit_tree() -> void:
@@ -172,12 +197,12 @@ func _build_environment() -> void:
 	environment.ambient_light_color = MOODS["outdoor"]["ambient_color"]
 	environment.ambient_light_energy = MOODS["outdoor"]["ambient"]
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = 1.07
+	environment.adjustment_saturation = 1.08
 	environment.fog_enabled = true
-	# Hazy distance: far hills turn soft blue, like aerial perspective in a painting.
-	environment.fog_light_color = Color("9fbde3")
-	environment.fog_density = 0.0019
-	environment.fog_aerial_perspective = 0.4
-	environment.fog_sky_affect = 0.15
+	environment.fog_aerial_perspective = 0.24
+	environment.fog_sky_affect = 0.08
 	var we := WorldEnvironment.new()
 	we.environment = environment
 	add_child(we)
@@ -187,9 +212,20 @@ func _build_environment() -> void:
 	sun.light_color = SUN_DAY
 	sun.light_energy = MOODS["outdoor"]["sun"]
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = Quality.value("shadow_distance")
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
+	_shadow_quality()
+
+
+func _shadow_quality() -> void:
+	var high := Quality.tier() == "high"
+	RenderingServer.global_shader_parameter_set(&"gg_detail", 1.0 if high else (0.6 if Quality.tier() == "medium" else 0.0))
+	sun.directional_shadow_max_distance = Quality.value("shadow_distance")
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high else DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_split_1 = 0.38
+	sun.directional_shadow_blend_splits = high
+	sun.shadow_bias = 0.044
+	sun.shadow_normal_bias = 1.0
+	sun.shadow_blur = 1.4 if high else 1.0
 
 
 ## The sea beyond the river's mouth, and the lake in the south-eastern hills.
@@ -202,7 +238,7 @@ func _water_bodies() -> void:
 	plane.subdivide_depth = 24
 	sea.mesh = plane
 	sea.position = Vector3(Terrain.SEA_X - 40.0 + 450.0, Terrain.SEA_LEVEL, 0)
-	sea.material_override = Palette.mat("water")
+	sea.material_override = Style.material("water", {"sea_x": Terrain.SEA_X})
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
 	var lake := MeshInstance3D.new()
@@ -214,7 +250,7 @@ func _water_bodies() -> void:
 	disc.radial_segments = 48
 	lake.mesh = disc
 	lake.position = Vector3(Terrain.LAKE.x, Terrain.LAKE_LEVEL, Terrain.LAKE.y)
-	lake.material_override = Palette.mat("water")
+	lake.material_override = Style.material("water", {"lake_radius": Terrain.LAKE_RADIUS})
 	lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(lake)
 
@@ -390,24 +426,19 @@ func set_mood(new_mood: String) -> void:
 		return
 	mood = new_mood
 	var m: Dictionary = MOODS[new_mood]
-	var seconds := 0.01 if Settings.get_value("reduced_motion") else 1.6
-	var t := create_tween().set_parallel(true)
-	t.tween_property(sun, "light_energy", m["sun"] * (Weather.sun_factor() if new_mood == "outdoor" else 1.0), seconds)
-	t.tween_property(environment, "ambient_light_energy", m["ambient"], seconds)
-	t.tween_property(environment, "ambient_light_color", m["ambient_color"], seconds)
-	for light in get_tree().get_nodes_in_group("chapel_light"):
-		t.tween_property(light, "light_energy", m["chapel_light"], seconds)
 	AudioService.set_ambience(m["sound"], 2.5 if new_mood == "chapel" else 1.5)
-	_apply_snow()
+	_apply_snow(true)
 	get_tree().call_group("hud", "set_quiet", new_mood == "chapel")
 
 
 ## The winter weeks: snow lies over the land as deep as the day says (the
 ## shaders read gg_snow), the grass is under it, and on snowy days flakes
 ## drift down around the child (not indoors, and not with "Less motion").
-func _apply_snow() -> void:
+func _apply_snow(blend := false) -> void:
 	var snow := Days.snow()
 	RenderingServer.global_shader_parameter_set(&"gg_snow", snow)
+	RenderingServer.global_shader_parameter_set(&"gg_autumn", 1.0 if Days.season() == "Autumn" else 0.0)
+	RenderingServer.global_shader_parameter_set(&"gg_rain", 1.0 if Days.raining() else 0.0)
 	# The land below the horizon, beyond the edge of the world, is snowy too.
 	var sky_mat := environment.sky.sky_material as ShaderMaterial
 	sky_mat.set_shader_parameter("ground_color", GROUND_BELOW.lerp(Color("cfd6e2"), snow))
@@ -415,13 +446,48 @@ func _apply_snow() -> void:
 		(cover as Node3D).visible = snow < 0.5
 	if _snowfall:
 		_snowfall.emitting = Days.snowing() and mood == "outdoor" and not Settings.get_value("reduced_motion")
+		_snowfall.visible = _snowfall.emitting
 	if weather:
 		weather.apply(mood == "outdoor", sky_mat)
-		if mood == "outdoor":
-			sun.light_energy = MOODS["outdoor"]["sun"] * Weather.sun_factor() * (1.0 - 0.15 * evening)
+	air.refresh(mood == "outdoor")
+	_refresh_light(blend)
+
+
+## Keep the cool sky fill independent of the sun. A rainy afternoon can
+## still be readable, and coming out of a room never resets the sunset.
+func _refresh_light(blend: bool, keep_transition := false) -> void:
+	var rain := Days.raining()
+	var outside := mood == "outdoor"
+	var m: Dictionary = MOODS[mood]
+	var direct: float = m.sun
+	var bounce: float = m.ambient
+	var sky_fill: Color = m.ambient_color
+	if outside:
+		direct *= Weather.sun_factor() * (1.0 - 0.20 * evening - 0.20 * Days.snow())
+		bounce += (0.16 if rain else 0.0) + 0.035 * evening
+		sky_fill = sky_fill.lerp(Color("bfb7ea"), evening)
+	RenderingServer.global_shader_parameter_set(&"gg_dusk", evening)
+	environment.fog_density = 0.008 if rain else lerpf(0.0042, 0.0051, evening)
+	environment.fog_light_color = Color("a5c3d4") if rain else Color("a2c6e5").lerp(Color("efadb2"), evening)
 	sun.light_color = SUN_DAY.lerp(SUN_EVENING, evening)
-	# A lower sun, for long evening shadows.
-	sun.rotation_degrees.x = lerpf(-34.0, -20.0, evening)
+	sun.rotation_degrees = Vector3(lerpf(-41.0, -16.5, evening), lerpf(-42.0, -153.0, evening), 0.0)
+	if _light_transition and _light_transition.is_running():
+		if keep_transition:
+			return
+		_light_transition.kill()
+	if blend and not Settings.get_value("reduced_motion"):
+		_light_transition = create_tween().set_parallel(true)
+		_light_transition.tween_property(sun, "light_energy", direct, 0.8)
+		_light_transition.tween_property(environment, "ambient_light_energy", bounce, 0.8)
+		_light_transition.tween_property(environment, "ambient_light_color", sky_fill, 0.8)
+		for lamp in get_tree().get_nodes_in_group("chapel_light"):
+			_light_transition.tween_property(lamp, "light_energy", m.chapel_light, 0.8)
+	else:
+		sun.light_energy = direct
+		environment.ambient_light_energy = bounce
+		environment.ambient_light_color = sky_fill
+		for lamp in get_tree().get_nodes_in_group("chapel_light"):
+			lamp.light_energy = m.chapel_light
 
 
 ## Resting before the sunset finishes must not turn the new morning gold.
@@ -429,7 +495,9 @@ func _start_morning(_day: int) -> void:
 	if _sunset:
 		_sunset.kill()
 		_sunset = null
-	set_evening(0.0)
+	evening = 0.0
+	weather.evening = 0.0
+	_apply_snow()
 
 
 ## Once the day's work is done, the light turns slowly golden: the sun warms
@@ -444,17 +512,20 @@ func begin_evening() -> void:
 
 
 func set_evening(value: float) -> void:
-	evening = value
+	evening = clampf(value, 0.0, 1.0)
 	if weather:
-		weather.evening = value
-	_apply_snow()
+		weather.evening = evening
+		weather.paint_sky(environment.sky.sky_material)
+	# A door can open halfway through sunset. Let the room finish its
+	# blend instead of snapping to full lamplight on the very next frame.
+	_refresh_light(false, true)
 
 
 ## How far the golden evening light has come (0 is day, 1 is evening).
 var evening := 0.0
 var _sunset: Tween
-const SUN_DAY := Color("ffdcae")
-const SUN_EVENING := Color("ff8f4a")
+const SUN_DAY := Color("ffe7c6")
+const SUN_EVENING := Color("ffab60")
 const EVENING_SECONDS := 25.0
 var _snowfall: CPUParticles3D
 var weather: Weather

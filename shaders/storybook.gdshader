@@ -5,6 +5,9 @@ render_mode specular_disabled, cull_back;
 
 #include "res://shaders/storybook_common.gdshaderinc"
 #include "res://shaders/patterns.gdshaderinc"
+#include "res://shaders/daylight.gdshaderinc"
+uniform bool window_pane = false;
+uniform bool deciduous = false;
 
 // 0 none, 1 wood, 2 stone, 3 shingles, 4 thatch, 5 plaster, 6 path, 7 soil, 8 cloth, 9 cobble, 10 awning stripes.
 uniform int pattern = 0;
@@ -42,10 +45,24 @@ void fragment() {
 		pat_strength = UV2.y;
 	}
 	float detail = 1.0;
-	if (pat > 0) {
-		detail = mix(1.0, pattern_value(pat, world_pos, world_normal), pat_strength);
+	if (pat > 0 && pat < 10) {
+		float near = 1.0 - smoothstep(14.0, 46.0, length(VERTEX));
+		if (near > 0.0) {
+			detail = mix(1.0, pattern_value(pat, world_pos, world_normal), pat_strength * near);
+		}
 	}
 	ALBEDO = grade(c.rgb) * detail;
+	if (deciduous) {
+		ALBEDO = leaf_color(ALBEDO, world_pos, false);
+	}
+	if (pat == 6 || pat == 9) {
+		if (pat == 9) {
+			float wear = p_noise(world_pos.xz * 0.62);
+			ALBEDO *= mix(vec3(0.83,0.88,0.97), vec3(1.02,0.98,0.92), wear);
+		}
+		ALBEDO *= mix(vec3(1.0), vec3(0.69, 0.75, 0.83), gg_rain);
+		ALBEDO = mix(ALBEDO, SNOW, gg_snow * 0.32);
+	}
 	if (pat == 10) {
 		// Market awning stripes: alternate the colour with cream.
 		vec3 a = abs(world_normal);
@@ -58,5 +75,15 @@ void fragment() {
 	} else if (pat != 6 && pat != 7 && pat != 9) {
 		ALBEDO = mix(ALBEDO, SNOW, snow_amount(world_pos, world_normal));
 	}
+	ALBEDO *= outdoor_light(world_pos, TIME);
+	if (snow_cover > 0.0 && world_normal.y > 0.62) {
+		ALBEDO *= underfoot(world_pos);
+	}
 	EMISSION = emission_color;
+	if (window_pane) {
+		float lamplight = clamp(0.10 + 0.86 * gg_dusk + 0.27 * gg_rain, 0.0, 1.0);
+		float glint = smoothstep(0.82, 0.97, fract((world_pos.x + world_pos.z - world_pos.y * 0.66) * 1.46));
+		ALBEDO *= mix(vec3(0.62, 0.82, 0.99), vec3(0.88, 0.52, 0.22), lamplight);
+		EMISSION = c.rgb * vec3(1.0,0.65,0.28) * lamplight + glint * vec3(0.12,0.13,0.14);
+	}
 }

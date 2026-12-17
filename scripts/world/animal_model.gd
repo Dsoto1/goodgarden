@@ -53,4 +53,8 @@ static func make(kind: String) -> Node3D:
 				var wing := MeshKit.box(root, Vector3(0.09, 0.005, 0.07), Vector3(0.05 * side, 0, 0), "flower_yellow")
 				wing.name = "Wing%d" % (0 if side < 0 else 1)
 	Style.no_snow(root)
+	# A hopping bird moves as one piece, as do cats and hens. Keep wing
+	# pivots and all skinned animals independent for their animation.
+	if kind in ["bird", "cat", "chicken"]:
+		StaticBatch.merge(root, INF)
 	return root

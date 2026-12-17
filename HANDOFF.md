@@ -5,7 +5,24 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-17 after a gameplay and artwork review.
+Updated 2026-12-17 after the gameplay, activity art and valley scenery passes.
+
+## Valley scenery
+
+- Keep the shop signs and door markers attached to the buildings in
+  `village_art.gd`. Doorways must stay open when a cutaway hides the roof.
+  The cottage and chapel front walls use separate permanent colliders.
+- The home seed patch is outside Miriam's fence, east of the bridge lane.
+  Use `Roads.clearings()` as well as local path segments for new scenery.
+  `tests/path_clearance.gd` checks walking space, the doors, job props,
+  seed locations, wildflowers and a sample of ground cover.
+- The new seasonal effects share time, weather and motion settings.
+  Check dusk, the first day after rain, winter and Less motion. The table
+  and chapel garland use the child's existing saved work.
+- A short 640×360 Balanced comparison over the five `perf_probe` views
+  counted 2,905 draws across the five frames, up from 2,819 before the
+  scenery pass. The village went from 698 to 669. Home and the garden
+  are heavier. Check frame pacing and memory on a tablet before release.
 
 ## Playtest changes
 
@@ -55,7 +72,8 @@ Updated 2026-12-17 after a gameplay and artwork review.
   in-game mockups of the village, the city, the harbour, the monastery,
   the wilderness and the map.
 - **Tests** include the end-to-end first day, all three seasons of letter
-  counts, board input, guide coverage and save recovery (2,012 checks).
+  counts, board input, guide coverage, path clearance, light transitions,
+  motion settings and save recovery (2,057 checks).
 
 ## How to work here
 
@@ -94,6 +112,10 @@ probe now completes without polygon errors.
 - For a one-off view, write a throwaway `tools/_something.gd` and `.tscn`
   that extend it. Delete them before committing.
 - `tools/board_gallery.tscn` renders the activity boards (`--only=ids`).
+- `tools/lighting_tour.tscn` captures the valley with the HUD hidden.
+  Try `--only=cottage,plaza,bridge,dusk`, `--only=winter,walk` for
+  footprints or `--only=sunset` for a 55-frame lighting sequence. Add
+  `--tier=low --still` to check the Light tier with Less motion.
 - Each render takes several minutes on the CPU renderer.
 - Look at every render before you call a visual change done.
 

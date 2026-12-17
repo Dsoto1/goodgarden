@@ -4,6 +4,9 @@ extends Region
 ## World into its quiet mood (light, sound, a calmer HUD). Nothing here is
 ## scored or timed.
 
+const ChapelArt := preload("res://scripts/world/regions/chapel_art.gd")
+const Hearth := preload("res://scripts/world/hearth.gd")
+
 var light: OmniLight3D
 var _garland: Node3D
 
@@ -23,30 +26,26 @@ func build() -> void:
 			MeshKit.box(self, Vector3(0.36, 2.4, 0.16), Vector3(side * 3.5, 1.2, x), "stone_dark")
 		for z: float in [-3.7, 3.7]:
 			MeshKit.box(self, Vector3(0.4, 0.45, 2.6), Vector3(side * 3.6, 0.22, z), "stone_dark")
-		for z: float in [-2.9, 3.1]:
-			_lancet_window(Vector3(side * 3.64, 0, z), side)
+		for z: float in [-3.31, 3.32]:
+			ChapelArt.window(self, Vector3(side * 3.64, 0.88, z), side * PI / 2, 0.93)
+			ChapelArt.window(self, Vector3(side * 3.36, 0.92, z), -side * PI / 2)
+		for z: float in [-2.95, 2.95]:
+			MeshKit.box(self, Vector3(0.1, 0.61, 4.1), Vector3(side * 3.36, 0.39, z), "wood")
+			MeshKit.box(self, Vector3(0.16, 0.08, 4.1), Vector3(side * 3.35, 0.72, z), "wood_dark")
 		for z: float in [-4.3, 4.4]:
 			MeshKit.box(self, Vector3(0.5, 2.6, 0.55), Vector3(side * 3.85, 1.3, z), "stone_dark")
 			MeshKit.box(self, Vector3(0.42, 0.5, 0.5), Vector3(side * 3.8, 2.75, z), "stone_dark").rotation.z = side * 0.5
 	var cutaway := group_node("Cutaway")
+	# Lift the walls for the camera, but leave the front door as the way out.
 	for x: float in [-2.2, 2.2]:
-		MeshKit.box(cutaway, Vector3(2.6, 3.4, 0.25), Vector3(x, 1.7, 5), "stone", true)
-	MeshKit.box(cutaway, Vector3(1.8, 1.0, 0.25), Vector3(0, 2.9, 5), "stone")
-	# Arched door surround.
-	for x: float in [-1.0, 1.0]:
-		MeshKit.box(cutaway, Vector3(0.24, 2.4, 0.4), Vector3(x, 1.2, 5.05), "stone_dark")
-	var arch := MeshKit.cylinder(cutaway, 1.12, 1.12, 0.4, Vector3(0, 2.4, 5.05), "stone_dark", 16)
-	arch.rotation.x = PI / 2.0
-	arch.scale = Vector3(1.0, 1.0, 0.55)
-	MeshKit.roof(cutaway, 7.8, 2.6, 10.8, Vector3(0, 4.7, 0), "roof_slate")
-	MeshKit.cylinder(cutaway, 0.5, 0.5, 0.06, Vector3(0, 4.2, 5.2), "glass", 12).rotation.x = PI / 2.0
-	# Bell tower behind the nave, visible over the roof from the village.
-	MeshKit.box(self, Vector3(2.2, 7.0, 2.2), Vector3(0, 3.5, -6.2), "stone", true)
-	MeshKit.cone(self, 1.7, 2.6, Vector3(0, 8.3, -6.2), "roof_slate", 4).rotation.y = PI / 4.0
-	MeshKit.sphere(self, 0.35, Vector3(0, 6.2, -5.0), "gold", Vector3(1, 1.1, 1), 8, 4)
-	MeshKit.box(self, Vector3(0.16, 1.2, 0.16), Vector3(0, 10.2, -6.2), "gold")
-	MeshKit.box(self, Vector3(0.7, 0.16, 0.16), Vector3(0, 10.4, -6.2), "gold")
-	MeshKit.box(self, Vector3(2.4, 0.2, 1.4), Vector3(0, 0.1, 5.9), "stone")
+		MeshKit.box(cutaway, Vector3(2.6, 3.4, 0.25), Vector3(x, 1.7, 5), "stone")
+		MeshKit.solid(self, Vector3(2.6, 3.4, 0.25), Vector3(x, 1.7, 5), 0, MeshKit.LAYER_INVISIBLE)
+	ChapelArt.entrance(cutaway)
+	ChapelArt.roof(cutaway, Vector3(0, 3.4, 0), 7.8, 2.6, 10.8)
+	ChapelArt.rose(cutaway, Vector3(0, 4.5, 5.47), 0.88)
+	ChapelArt.belfry(self)
+	MeshKit.box(self, Vector3(2.4, 0.1, 1.08), Vector3(0, 0.05, 5.54), "stone")
+	MeshKit.box(self, Vector3(2.62, 0.06, 0.4), Vector3(0, 0.03, 6.22), "stone_dark")
 	_wing(cutaway, -1.0, 3.1) # Library
 	_wing(cutaway, 1.0, 4.1) # Atrium
 
@@ -66,21 +65,21 @@ func build() -> void:
 			light = l
 
 	# Outside.
-	for f: Array in [[-2.6, 6.2, "flowers_a"], [-2.0, 7.0, "flowers_b"], [2.4, 6.3, "flowers_b"], [3.0, 7.0, "flowers_a"], [-3.6, 5.6, "bush_flowers"], [6.4, 4.2, "bush"]]:
+	for f: Array in [[-4.24, 6.28, "flowers_a"], [-2.74, 6.45, "flowers_b"], [2.54, 6.08, "flowers_b"], [3.39, 6.44, "flowers_a"], [-5.4, 3.1, "bush_flowers"], [6.8, 3.19, "bush"]]:
 		Props.place(self, f[2], Vector3(f[0], 0, f[1]), f[0])
 	# Stepping stones from the village path up to the door.
 	for i in 3:
 		Props.place(self, "stepping_stone" if i % 2 == 0 else "stepping_stone_b", Vector3(0.1 * (i % 2), 0, 7.2 + i * 1.0), i * 0.7)
 	Props.place(self, "tree_a", Vector3(-8.6, 0, 4.6), 0.7)
-	CraftedProps.birdbath(self, Vector3(-3.4, 0, 7.4))
+	CraftedProps.birdbath(self, Vector3(-3.54, 0, 5.88))
 	for side: float in [-1.0, 1.0]:
-		CraftedProps.flower_pot(self, Vector3(side * 1.6, 0, 5.9), "flower_white", 1.1)
+		CraftedProps.flower_pot(self, Vector3(side * 1.68, 0, 5.8), "flower_white", 1.1)
 	Props.place(self, "tree_b", Vector3(-7.2, 0, -4.6), 0.2)
-	MeshKit.box(self, Vector3(1.6, 0.45, 0.5), Vector3(5.4, 0.22, 4.3), "wood", true)
+	_pew(Vector3(5.54, 0, 3.25), true)
 
 	add_clearing(Vector3(0.5, 0, 0), Vector2(15.2, 10.8))
 	add_clearing(Vector3(0, 0, -6.2), Vector2(2.8, 2.8))
-	path([Vector3(0, 0, 5.3), Vector3(0.1, 0, 6.4)], 2.4)
+	path([Vector3(0, 0, 5.3), Vector3(0.1, 0, 8.2)], 2.4)
 	clearings.append({"a": Vector2(position.x, position.z + 6.5), "b": Vector2(position.x, position.z + 10.0), "width": 1.6})
 	add_anchor("chapel_door", Vector3(0, 0, 7.2), 0.0)
 	Days.day_started.connect(func(_d: int) -> void: _ring_if_sunday())
@@ -126,7 +125,7 @@ func sync_with_world() -> void:
 	var count := 12 if pattern.size() == 4 else 10
 	for i in count:
 		var angle := PI * i / (count - 1)
-		var pos := Vector3(-1.13 * cos(angle), 2.18 + 1.02 * sin(angle), 5.32)
+		var pos := Vector3(-1.13 * cos(angle), 2.18 + 1.02 * sin(angle), 5.48)
 		MeshKit.sphere(_garland, 0.23, pos, "pine", Vector3(1, 1, 0.55))
 		var color: String = colors.get(pattern[i % pattern.size()], "flower_yellow")
 		for k in 5:
@@ -144,19 +143,37 @@ func _wing(cutaway: Node3D, side: float, width: float) -> void:
 	MeshKit.box(self, Vector3(width, 0.1, 4.8), Vector3(cx, 0.05, 0), "wood_light")
 	MeshKit.box(self, Vector3(0.25, 3.0, 4.8), Vector3(outer, 1.5, 0), "stone", true)
 	MeshKit.box(self, Vector3(width, 3.0, 0.25), Vector3(cx, 1.5, -2.4), "stone", true)
-	MeshKit.box(cutaway, Vector3(width, 3.0, 0.25), Vector3(cx, 1.5, 2.4), "stone", true)
+	MeshKit.box(cutaway, Vector3(width, 3.0, 0.25), Vector3(cx, 1.5, 2.4), "stone")
+	MeshKit.solid(self, Vector3(width, 3.0, 0.25), Vector3(cx, 1.5, 2.4), 0, MeshKit.LAYER_INVISIBLE)
 	MeshKit.box(self, Vector3(0.4, 0.45, 5.0), Vector3(outer + side * 0.1, 0.22, 0), "stone_dark")
-	_lancet_window(Vector3(outer + side * 0.14, 0, 0), side)
-	MeshKit.roof(cutaway, width + 0.5, 1.3, 5.4, Vector3(cx, 3.65, 0), "roof_slate")
+	ChapelArt.window(self, Vector3(outer + side * 0.14, 0.78, 0), side * PI / 2)
+	ChapelArt.roof(cutaway, Vector3(cx, 3, 0), width + 0.5, 1.3, 5.4)
+	MeshKit.box(cutaway, Vector3(width, 0.44, 0.22), Vector3(cx, 0.22, 2.47), "stone_dark")
+	if side < 0:
+		ChapelArt.window(cutaway, Vector3(cx, 0.65, 2.55), 0, 1.08)
+	else:
+		for x: float in [-0.75, 0.75]:
+			ChapelArt.window(cutaway, Vector3(cx + x, 0.85, 2.55), 0, 0.91)
 
 
 ## The Main Hall: pews either side of a red runner, the altar with its cross
 ## and candles, a lectern with the open Bible, and a cushion for sitting quietly.
 func _main_hall() -> void:
+	ChapelArt.window_light(self)
 	MeshKit.box(self, Vector3(1.0, 0.012, 7.4), Vector3(0, 0.11, 0.9), "cloth_red")
 	for side: float in [-1.0, 1.0]:
+		ChapelArt.window(self, Vector3(side * 1.83, 0.94, -4.84), 0, 1.09)
+		MeshKit.box(self, Vector3(0.055, 0.01, 7.37), Vector3(side * 0.41, 0.12, 0.9), "cloth_gold")
+		for z: float in [-2.58, 4.39]:
+			MeshKit.box(self, Vector3(0.15, 0.01, 0.15), Vector3(side * 0.18, 0.12, z), "cloth_cream", false, PI / 4)
 		for z: float in [1.7, 3.1]:
 			_pew(Vector3(side * 1.65, 0, z))
+	# Ivory hanging behind the cross, with a gold hem on either side.
+	MeshKit.box(self, Vector3(1.52, 0.07, 0.09), Vector3(0, 3.23, -4.8), "wood_dark")
+	MeshKit.box(self, Vector3(1.22, 2.1, 0.02), Vector3(0, 2.15, -4.85), "cloth_cream")
+	for side: float in [-1.0, 1.0]:
+		MeshKit.box(self, Vector3(0.055, 2.1, 0.03), Vector3(side * 0.53, 2.15, -4.84), "cloth_gold")
+		CraftedProps.flower_pot(self, Vector3(side * 1.24, 0.22, -4.16), "flower_white")
 	# Altar.
 	MeshKit.box(self, Vector3(3.2, 0.12, 1.6), Vector3(0, 0.16, -4.1), "stone")
 	MeshKit.box(self, Vector3(1.4, 0.8, 0.7), Vector3(0, 0.6, -4.1), "wood", true)
@@ -166,9 +183,10 @@ func _main_hall() -> void:
 		MeshKit.cylinder(self, 0.06, 0.08, 0.06, Vector3(x, 1.07, -4.2), "gold", 8)
 		MeshKit.cylinder(self, 0.035, 0.035, 0.3, Vector3(x, 1.25, -4.2), "white", 8)
 		MeshKit.sphere(self, 0.03, Vector3(x, 1.43, -4.2), "lantern", Vector3(0.8, 1.4, 0.8), 6, 3)
+		Hearth.lamp(self, Vector3(x, 1.43, -4.2), 0.38, 1.045)
 	MeshKit.box(self, Vector3(0.42, 0.06, 0.3), Vector3(0, 1.07, -4.0), "roof_red")
-	MeshKit.box(self, Vector3(0.12, 1.3, 0.06), Vector3(0, 2.4, -4.82), "wood_dark")
-	MeshKit.box(self, Vector3(0.7, 0.12, 0.06), Vector3(0, 2.65, -4.82), "wood_dark")
+	MeshKit.box(self, Vector3(0.12, 1.3, 0.06), Vector3(0, 2.4, -4.793), "wood_dark")
+	MeshKit.box(self, Vector3(0.7, 0.12, 0.06), Vector3(0, 2.65, -4.78), "wood_dark")
 	# Lectern with the open Bible.
 	MeshKit.box(self, Vector3(0.12, 1.0, 0.12), Vector3(-2.0, 0.6, -3.0), "wood_dark")
 	MeshKit.box(self, Vector3(0.5, 0.06, 0.4), Vector3(-2.0, 0.1, -3.0), "wood_dark")
@@ -185,9 +203,13 @@ func _main_hall() -> void:
 	sit.reach = 1.5
 
 
-func _pew(at: Vector3) -> void:
+func _pew(at: Vector3, outside := false) -> void:
+	var back := -0.22 if outside else 0.22
+	MeshKit.box(self, Vector3(2.08, 0.095, 0.13), at + Vector3(0, 1.04, back), "wood_dark")
 	MeshKit.box(self, Vector3(2.0, 0.08, 0.45), at + Vector3(0, 0.45, 0), "wood")
-	MeshKit.box(self, Vector3(2.0, 0.5, 0.06), at + Vector3(0, 0.78, 0.22), "wood")
+	for x: float in [-0.76, 0.76]:
+		MeshKit.box(self, Vector3(0.1, 0.1, 0.08), at + Vector3(x, 0.77, back), "gold").rotation.z = PI / 4
+	MeshKit.box(self, Vector3(2.0, 0.5, 0.06), at + Vector3(0, 0.78, back), "wood")
 	for x: float in [-0.95, 0.95]:
 		MeshKit.box(self, Vector3(0.07, 0.95, 0.5), at + Vector3(x, 0.48, 0.02), "wood_dark")
 	MeshKit.solid(self, Vector3(2.0, 0.95, 0.55), at + Vector3(0, 0.48, 0.02))
@@ -201,6 +223,11 @@ func _atrium(c: Vector3) -> void:
 	Props.place(self, "rug_oval", c + Vector3(-0.95, 0.1, 1.45))
 	Props.place(self, "table_low", c + Vector3(-0.95, 0.1, 1.45))
 	MeshKit.box(self, Vector3(1.2, 0.01, 0.75), c + Vector3(-0.95, 0.44, 1.45), "felt_blue")
+	# A rose above the stories and a matching pair of small windows.
+	ChapelArt.rose(self, c + Vector3(-0.3, 2.13, -2.24), 0.67)
+	for side: float in [-1.0, 1.0]:
+		ChapelArt.window(self, c + Vector3(-0.3 + side * 1.12, 1.47, -2.24), 0, 0.6)
+		ChapelArt.window(self, c + Vector3(1.9, 1.36, side * 1.06), -PI / 2, 0.72)
 	# Two shelves: the stories of God's people and of Jesus' life along the
 	# east wall, and the parables Jesus told along the north wall.
 	_shelf(c + Vector3(1.6, 0, 0), 4.0)
@@ -226,23 +253,12 @@ func _library(c: Vector3) -> void:
 	MeshKit.cylinder(self, 0.05, 0.08, 0.5, t + Vector3(0, 0.3, 0), "wood_dark", 8)
 	MeshKit.cylinder(self, 0.04, 0.06, 0.3, t + Vector3(0.12, 0.72, -0.05), "gold", 8)
 	MeshKit.cylinder(self, 0.08, 0.15, 0.14, t + Vector3(0.12, 0.92, -0.05), "lantern", 10)
+	Hearth.lamp(self, t + Vector3(0.12, 0.92, -0.05), 0.5, 0.585)
 	Props.place(self, "books", t + Vector3(-0.12, 0.58, 0.1), 0.4)
 	MeshKit.solid(self, Vector3(0.7, 0.6, 0.7), t + Vector3(0, 0.3, 0))
 	var read := Interactable.create(self, c + Vector3(0.1, 0, -0.2), "Choose a book", func() -> void:
 		get_tree().call_group("main", "open_library"), 0.5, 1.3)
 	read.reach = 1.6
-
-
-## Tall pointed window with three bands of coloured glass and a stone surround.
-func _lancet_window(at: Vector3, side: float) -> void:
-	var bands := ["glass_blue", "glass_gold", "glass_red"]
-	for i in 3:
-		MeshKit.box(self, Vector3(0.08, 0.5, 0.56), at + Vector3(0, 1.3 + i * 0.52, 0), bands[i])
-	var tip := MeshKit.box(self, Vector3(0.08, 0.38, 0.38), at + Vector3(0, 2.95, 0), "glass_gold")
-	tip.rotation.x = PI / 4.0
-	for dz: float in [-0.34, 0.34]:
-		MeshKit.box(self, Vector3(0.12, 1.75, 0.1), at + Vector3(side * 0.02, 1.83, dz), "stone_dark")
-	MeshKit.box(self, Vector3(0.16, 0.1, 0.8), at + Vector3(side * 0.03, 1.0, 0), "stone_dark")
 
 
 func _shelf(at: Vector3, length: float, along_x := false) -> void:

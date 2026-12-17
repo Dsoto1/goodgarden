@@ -73,7 +73,6 @@ func build() -> void:
 	var roads := Terrain.road_segments()
 	land.material_override = Style.material("ground", {"wrap": 0.3, "roads": roads, "road_count": roads.size()})
 	add_child(land)
-	_patches()
 
 	# The river winds through the valley from the waterfall in the west, with
 	# a single bridge crossing.
@@ -100,10 +99,10 @@ func build() -> void:
 	# the doors: home to the lane, the lane down to the bridge, over the river
 	# into the square, and along the bank to the chapel.
 	path([Vector3(0.0, 0, 3.9), Vector3(0.6, 0, 5.0), Vector3(2.8, 0, 5.5), Vector3(4.9, 0, 5.0), Vector3(5.7, 0, 4.0)], 1.5)
-	path([Vector3(5.6, 0, 5.4), Vector3(5.8, 0, 2.6), Vector3(5.3, 0, -1.8), Vector3(5.9, 0, -6.2), Vector3(5.5, 0, -9.6), Vector3(5.5, 0, -10.9)], 1.7)
+	path([Vector3(5.6, 0, 5.4), Vector3(5.8, 0, 2.6), Vector3(5.65, 0, -1.8), Vector3(5.9, 0, -6.2), Vector3(5.5, 0, -9.6), Vector3(5.5, 0, -10.9)], 1.7)
 	path([Vector3(5.5, 0, -18.1), Vector3(5.8, 0, -19.6)], 2.0)
 	var bank_path: Array = []
-	for p: Vector3 in [Vector3(0.6, 0, -21.4), Vector3(-2.5, 0, -20.2), Vector3(-6.5, 0, -19.6), Vector3(-10.5, 0, -19.8), Vector3(-14.5, 0, -20.3), Vector3(-18.5, 0, -21.4), Vector3(-21.6, 0, -22.2)]:
+	for p: Vector3 in [Vector3(0.6, 0, -21.4), Vector3(-2.5, 0, -20.2), Vector3(-6.5, 0, -19.6), Vector3(-10.5, 0, -19.8), Vector3(-14.5, 0, -20.3), Vector3(-18.5, 0, -19.5), Vector3(-21.9, 0, -19.8)]:
 		var north_bank := Terrain.river_z(p.x) - Terrain.river_half_width(p.x, true)
 		bank_path.append(Vector3(p.x, 0, minf(p.z, north_bank - 2.2)))
 	path(bank_path, 1.6)
@@ -134,7 +133,7 @@ func build() -> void:
 	CraftedProps.hay_bale(self, Vector3(32.9, 0, -19.6), -0.2)
 	CraftedProps.haystack(self, Vector3(33.4, 0, -25.6))
 	# Life along the road and river.
-	CraftedProps.hand_cart(self, Vector3(7.6, 0, -6.4), 0.25)
+	CraftedProps.hand_cart(self, Vector3(8.0, 0, -7.15), 0.25)
 	var shore := func(x: float) -> float:
 		return Terrain.river_z(x) + Terrain.river_half_width(x, false)
 	CraftedProps.jetty(self, Vector3(15.2, 0, shore.call(15.2) + 0.2), 0.0, 3.0)
@@ -156,6 +155,7 @@ func build() -> void:
 	_community_marks()
 
 	_trees()
+	_patches() # after every trail has been laid
 	_boundary()
 	_sounds()
 
@@ -223,7 +223,7 @@ func _orchard_and_pond() -> void:
 	add_anchor("pond_ruth", POND + Vector3(4.8, 0, -0.6), -PI / 2.0)
 	add_activity_focus(POND + Vector3(0, 0.4, 0))
 	# A path from home's door west past the orchard to the pond.
-	path([Vector3(-1.2, 0, 4.6), Vector3(-4.6, 0, 6.4), Vector3(-9.0, 0, 6.2), Vector3(-13.5, 0, 4.8), Vector3(-17.5, 0, 5.0), Vector3(-20.4, 0, 6.6)], 1.3)
+	path([Vector3(0, 0, 4.9), Vector3(-2.4, 0, 5.55), Vector3(-4.4, 0, 5.4), Vector3(-6.3, 0, 6.2), Vector3(-9.0, 0, 6.2), Vector3(-13.5, 0, 4.8), Vector3(-17.5, 0, 5.0), Vector3(-20.4, 0, 6.6)], 1.3)
 
 
 func _sync_orchard() -> void:
@@ -334,9 +334,16 @@ func _patches() -> void:
 	rng.seed = 99
 	# Undergrowth: bushes, ferns, grass and wildflowers, kept off paths and buildings.
 	var cover := ["bush", "bush_flowers", "fern", "grass_tuft", "grass_wispy", "grass_wispy", "flowers_a", "flowers_b", "clover", "plant"]
+	# Keep whole bushes clear of curved trails, including the approaches
+	# to roads beyond the valley. Don't widen the clearings for grass.
+	var keep_clear := clearings.duplicate(true)
+	keep_clear.append_array(Roads.clearings())
+	for c in keep_clear:
+		if c.has("width"):
+			c["width"] += 1.6
 	for i in 90:
 		var p := Vector3(rng.randf_range(-28, 32), 0, rng.randf_range(-44, 12))
-		if _near_built(p) or _on_path(p):
+		if _near_built(p) or GroundCover._cleared(Vector2(p.x, p.z), keep_clear):
 			continue
 		Props.place(self, cover[rng.randi() % cover.size()], p, rng.randf() * TAU, rng.randf_range(0.8, 1.2))
 
@@ -345,7 +352,7 @@ func _trees() -> void:
 	var spots := [
 		[-15.5, 15.5, 1.0, "tree_a"], [-15, -4, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-16, -5, 1.0, "grove_a_small"],
 		[12, 11, 1.0, "tree_a"], [20, 11, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
-		[-4, -8, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [19, -17.5, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
+		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [19, -17.5, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
 		[-33, -31, 1.0, "grove_b_medium"], [-12, -45, 1.0, "grove_a_small"],
 		[26, -43, 1.0, "tree_a"], [-22, 2.5, 1.0, "grove_a_medium"], [29, -15, 1.0, "tree_b"],
 	]
@@ -380,16 +387,16 @@ func _trees() -> void:
 	add_activity_focus(mill_at + Vector3(0, 1.2, 1.5))
 	# From the lane by home, along the south bank to the ford, and on to the mill.
 	var ford_south := Terrain.river_z(FORD_X) + Terrain.river_half_width(FORD_X, false) + 0.6
-	path([Vector3(5.0, 0, -6.4), Vector3(1.0, 0, -6.0), Vector3(-3.0, 0, -6.2), Vector3(-7.0, 0, -7.0), Vector3(-10.4, 0, ford_south + 0.9),
+	path([Vector3(5.8, 0, -7.5), Vector3(1.0, 0, -7.4), Vector3(-3.0, 0, -7.0), Vector3(-7.0, 0, -7.6), Vector3(-10.4, 0, ford_south + 0.9),
 		Vector3(FORD_X, 0, ford_south + 0.2), Vector3(-15.2, 0, ford_south + 1.2), Vector3(-18.0, 0, mill_at.z + 3.6), Vector3(mill_at.x + 2.4, 0, mill_at.z + 3.6)], 1.3)
 	_flour = group_node("FlourSacks")
 	for k in 3:
-		Props.place(_flour, "sack", mill_at + Vector3(3.3 + k * 0.55, 0, 2.6 + (k % 2) * 0.3), k * 0.7)
+		Props.place(_flour, "sack", mill_at + Vector3(3.3 + k * 0.55, 0, 4.9 + (k % 2) * 0.3), k * 0.7)
 	CraftedProps.grain_field(self, Vector3(25.5, 0, 6.5), Vector2(7.0, 4.4), 0.25, 3)
 	CraftedProps.grain_field(self, Vector3(29.5, 0, -0.5), Vector2(6.0, 4.4), -0.2, 4)
 	var rocks := ["rock", "rock_b", "rock_c"]
 	# Out in the open meadow, clear of buildings, pens and paths.
-	for r: Array in [[-9.5, 12.5], [17, -6], [-29, -38.5], [22, -8.5], [-34.5, 6.5], [2, -45]]:
+	for r: Array in [[-9.5, 12.5], [17, -6], [-29, -38.5], [22, -8.5], [-33.0, 2.7], [2, -45]]:
 		Props.place(self, rocks[rng.randi() % 3], Vector3(r[0], Terrain.height(r[0], r[1]), r[1]), rng.randf() * TAU, rng.randf_range(0.7, 1.2))
 	# Pebbles at the water's edge, lilies in the slow water, reeds on the banks.
 	for i in 14:
@@ -415,33 +422,12 @@ func _trees() -> void:
 ## side keep the avatar on dry land (the bridge is the way across), and
 ## ground cover keeps off the water.
 func _river() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_normal(Vector3.UP)
-	var prev_n := Vector3.ZERO
-	var prev_s := Vector3.ZERO
-	var x := Terrain.FALLS_X + 0.5
-	while x <= 200.0:
-		var c := Terrain.river_z(x)
-		var n := Vector3(x, Terrain.RIVER_LEVEL, c - Terrain.river_half_width(x, true) - 0.6)
-		var s := Vector3(x, Terrain.RIVER_LEVEL, c + Terrain.river_half_width(x, false) + 0.6)
-		if x > Terrain.FALLS_X + 0.5:
-			PathKit._tri(st, prev_n, n, prev_s)
-			PathKit._tri(st, n, s, prev_s)
-		prev_n = n
-		prev_s = s
-		x += 1.0 if absf(x) < 90.0 else 4.0
-	var water := MeshInstance3D.new()
-	water.name = "River"
-	water.mesh = st.commit()
-	water.material_override = Palette.mat("water")
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(water)
+	Waterfall.channel(self, Terrain.FALLS_X + 0.5, 200.0, Terrain.RIVER_LEVEL)
 	# Walls a little inside each bank, in short pieces that turn with the river,
 	# stopping exactly at the bridge's ends (x 4 to 7) and at the stepping
 	# stones, the two ways across.
 	for span: Vector2 in [Vector2(Terrain.FALLS_X, FORD_X - 1.0), Vector2(FORD_X + 1.0, 4.0), Vector2(7.0, 150.0)]:
-		x = span.x
+		var x := span.x
 		while x < span.y - 0.01:
 			var piece := minf(3.0, span.y - x)
 			var mid := x + piece / 2.0
@@ -503,7 +489,7 @@ func _fishing_spot() -> void:
 	var fish := Interactable.create(self, at + Vector3(0.1, 0, -0.55), "Sit and fish", _sit_and_fish.bind(spot, bob), 0.5, 1.2)
 	fish.guide_jobs.append("play.fished_day")
 	fish.reach = 1.6
-	path([Vector3(-21.8, 0, -22.4), Vector3(-25.5, 0, -22.6), Vector3(-29.0, 0, -21.6), Vector3(-31.6, 0, bank - 1.4)], 1.3)
+	path([Vector3(-21.9, 0, -19.8), Vector3(-25.5, 0, -20.2), Vector3(-29.0, 0, -21.0), Vector3(-31.6, 0, bank - 1.4)], 1.3)
 	add_clearing(at + Vector3(0, 0, -0.6), Vector2(3.2, 2.6))
 	add_place_zone("fishing_spot", at + Vector3(0, 1, -0.8), Vector3(5, 3, 4))
 
@@ -598,17 +584,6 @@ func _boundary() -> void:
 
 
 ## Roughly the road network, so undergrowth never sits on a path.
-static func _on_path(p: Vector3) -> bool:
-	var roads := [Rect2(-1, 3.4, 7.5, 2.4), Rect2(4.0, -21, 2.9, 27), Rect2(-22, -23.0, 25, 4.0), Rect2(-32, -23.5, 11, 3.5), Rect2(5, -46, 2, 26),
-		Rect2(-30, 0, 30, 11),
-		Rect2(14, -25.5, 10, 3.6), Rect2(-12.5, -8, 18, 2.6), Rect2(-21, -11, 9, 4),
-		Rect2(-17.5, -24, 6, 3), Rect2(-13.4, -36, 2.2, 13), Rect2(-21, -40.5, 8, 5)]
-	for r: Rect2 in roads:
-		if r.grow(0.8).has_point(Vector2(p.x, p.z)):
-			return true
-	return false
-
-
 static func _near_built(p: Vector3) -> bool:
 	var areas := [Rect2(-6, -4, 12, 14), Rect2(7, -3, 14, 12), Rect2(-13, -48, 40, 34), Rect2(-30, -35, 17, 16), Rect2(-35, -22, 6, 4.5), Rect2(3.5, -20, 4, 28)]
 	for r: Rect2 in areas:
@@ -633,7 +608,7 @@ func _grove() -> void:
 	add_clearing(g + Vector3(-0.5, 0, 0.6), Vector2(13.0, 8.4))
 	add_place_zone("grove", g + Vector3(0, 1, 0), Vector3(18, 3, 11))
 	# Round the chapel's east side, past its back wall, into the grove.
-	path([Vector3(-17.4, 0, -21.6), Vector3(-13.4, 0, -22.8), Vector3(-12.4, 0, -26.5), Vector3(-12.5, 0, -31.5), STONE_PATH[0], STONE_PATH[1], g + Vector3(1.5, 0, 0.6)], 1.3)
+	path([Vector3(-17.4, 0, -19.6), Vector3(-13.4, 0, -22.8), Vector3(-12.4, 0, -26.5), Vector3(-12.5, 0, -31.5), STONE_PATH[0], STONE_PATH[1], g + Vector3(1.5, 0, 0.6)], 1.3)
 	CraftedProps.signpost(self, Vector3(-11.4, 0, -23.6), [["Grove", PI], ["Chapel", PI / 2.0]])
 
 	# Fallen leaves, heaped by the oak: from day 22 the child sorts them.

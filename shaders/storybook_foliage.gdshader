@@ -11,7 +11,7 @@ uniform float alpha_cut = 0.5;
 // point up) and darken toward the root, so they melt into the ground colour.
 uniform bool up_normals = false;
 uniform float root_shade = 1.0;
-global uniform float gg_wind;
+#include "res://shaders/daylight.gdshaderinc"
 
 varying float height_frac;
 varying vec3 world_pos;
@@ -41,6 +41,8 @@ void fragment() {
 		c *= COLOR;
 	}
 	ALBEDO = grade(c.rgb) * mix(root_shade, 1.0, height_frac);
+	ALBEDO = leaf_color(ALBEDO, world_pos, up_normals) * outdoor_light(world_pos, TIME);
+	ALBEDO *= mix(vec3(0.75,0.83,0.94),vec3(1.0),height_frac);
 	// Grass and low plants: frosted at the tips on a frosty morning, then
 	// white all over as the snow deepens (deep snow hides the grass anyway).
 	float frost = snow_free(world_pos) ? 0.0 : clamp(gg_snow * 2.2, 0.0, 0.9) * mix(0.5, 1.0, height_frac) * snow_cover;

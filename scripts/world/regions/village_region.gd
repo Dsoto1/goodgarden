@@ -3,6 +3,9 @@ extends Region
 ## the workshop and houses around its edge, neighbours about their day, and
 ## the north road to an overlook where Bellhaven can be seen.
 
+const VillageArt := preload("res://scripts/world/village_art.gd")
+const Fountain := preload("res://scripts/world/village_fountain.gd")
+
 ## The market square: an even octagon of cobbles (corner radius, metres).
 const SQUARE_RADIUS := 7.4
 ## Stalls in two tidy rows facing each other across the fountain:
@@ -50,7 +53,7 @@ func build() -> void:
 	# open to the road from the bridge.
 	var square := square_outline()
 	_square(square)
-	_fountain(Vector3(0, 0, 0))
+	Fountain.new().build(self, Vector3.ZERO)
 	SoundSpot.looping(self, "fountain", Vector3(0, 1.0, 0), 13.0, -6.0)
 	SoundSpot.calling(self, "hens", Vector3(14.3, 0.4, 9.8), 18.0, Vector2(9, 20), -8.0)
 	Props.place(self, "well", Vector3(6.4, 0, 6.0), -0.6, 0.85)
@@ -82,11 +85,11 @@ func build() -> void:
 		var corner: Vector2 = square[k]
 		_lantern(Vector3(corner.x, 0, corner.y) * 0.92)
 
-	var bakery := _building("market", Vector3(-7.5, 0, -12.5), 0.0, "Bakery", 3.2)
-	_room_door(bakery, -0.6, "Go into the bakery", "village_bakery", "village_bakery_door")
+	var bakery := VillageArt.building(self, "bakery", Vector3(-7.5, 0, -12.5), 0.0)
+	_room_door(bakery, "Go into the bakery", "village_bakery", "village_bakery_door")
 	# Tobias's work outside the bakery: the kneading trough, and the
 	# neighbours' bread baskets waiting on a plank table.
-	CraftedProps.kneading_trough(self, Vector3(-9.6, 0, -9.4), 0.0)
+	CraftedProps.kneading_trough(self, Vector3(-9.5, 0, -9.95), 0.0)
 	# The domed bread oven stands beside the bakery, with wood stacked for the fire.
 	Props.place(self, "bread_oven", Vector3(-3.5, 0, -12.2), -0.25)
 	_baking_day(Vector3(-3.5, 0, -12.2))
@@ -100,13 +103,13 @@ func build() -> void:
 	for i in 3:
 		CraftedProps.bread_basket(self, table + Vector3(0, 0.65, 0) + Vector3(-0.62 + i * 0.62, 0, 0).rotated(Vector3.UP, -0.2), i * 0.9).scale = Vector3.ONE * 0.62
 	# Buildings stand back from the square, so there is a little stroll to each door.
-	var workshop := _building("workshop", Vector3(8.0, 0, -13.0), 0.0, "Workshop", 3.6)
-	_room_door(workshop, -0.8, "Go into the workshop", "village_workshop", "village_workshop_door")
+	var workshop := VillageArt.building(self, "workshop", Vector3(8.0, 0, -13.0), 0.0)
+	_room_door(workshop, "Go into the workshop", "village_workshop", "village_workshop_door")
 	# Houses close round the square at easy angles, as in a village that grew.
-	_building("house_yellow", Vector3(-12.4, 0, -0.3), PI / 2.0 - 0.1, "")
-	_building("house_blue", Vector3(13.0, 0, -0.8), -PI / 2.0 + 0.08, "")
-	_building("house_tall_red", Vector3(-13.4, 0, -10.6), PI / 4.0 + 0.1, "")
-	_building("house_yellow", Vector3(13.8, 0, -10.6), -PI / 4.0, "")
+	VillageArt.building(self, "yellow", Vector3(-12.4, 0, -0.3), PI / 2.0 - 0.1)
+	VillageArt.building(self, "blue", Vector3(13.0, 0, -0.8), -PI / 2.0 + 0.08)
+	VillageArt.building(self, "red", Vector3(-13.4, 0, -10.6), PI / 4.0 + 0.1)
+	VillageArt.building(self, "corner", Vector3(13.8, 0, -10.6), -PI / 4.0)
 	# Two cottages: one by the lane to the sheepfold, one by the river path.
 	var east_cottage := CraftedProps.cottage(self, Vector3(11.6, 0, 6.8), -PI / 2.0 - 0.12, 2, Vector2(3.4, 4.0), "roof_red")
 	add_clearing(east_cottage.position, Vector2(5.2, 5.2))
@@ -114,8 +117,8 @@ func build() -> void:
 	# the path stays open.
 	var west_cottage := CraftedProps.cottage(self, Vector3(-14.0, 0, 4.2), PI / 2.0 + 0.08, 5, Vector2(3.2, 3.2), "roof_thatch")
 	add_clearing(west_cottage.position, Vector2(4.6, 4.6))
-	_bunting(Vector3(-3.0, 3.7, -9.4), Vector3(4.2, 3.7, -9.8))
-	for p: Array in [[-9.4, 3.4], [9.0, -4.6], [-10.6, -4.4], [9.6, -7.4]]:
+	_bunting(bakery.position + Vector3(3.0, 3.47, 2.27), workshop.position + Vector3(-2.43, 3.47, 2.42))
+	for p: Array in [[-9.4, 3.4], [10.4, -4.3], [-10.6, -4.4], [8.9, -3.3]]:
 		_planter(Vector3(p[0], 0, p[1]))
 	Props.place(self, "lumber", Vector3(12.0, 0, -5.4), 0.4, 0.8)
 	Props.place(self, "wheelbarrow", Vector3(13.0, 0, -6.2), 2.2)
@@ -128,25 +131,25 @@ func build() -> void:
 
 	# Short paths from the square to every door.
 	for door: Array in [
-		[Vector3(-4.9, 0, -6.0), Vector3(-6.4, 0, -8.2), Vector3(-7.4, 0, -10.3)], # bakery
-		[Vector3(5.0, 0, -6.4), Vector3(6.8, 0, -8.2), Vector3(8.0, 0, -10.1)], # workshop
-		[Vector3(-7.6, 0, -0.2), Vector3(-9.0, 0, -0.5), Vector3(-10.4, 0, -0.4)], # yellow house
-		[Vector3(7.4, 0, -0.6), Vector3(9.4, 0, -0.9), Vector3(11.1, 0, -0.8)], # blue house
-		[Vector3(-7.4, 0, -3.4), Vector3(-9.4, 0, -5.8), Vector3(-11.0, 0, -7.8), Vector3(-11.8, 0, -9.0)], # tall red house
-		[Vector3(7.2, 0, -3.4), Vector3(9.4, 0, -5.8), Vector3(11.4, 0, -7.8), Vector3(12.4, 0, -9.2)], # corner house
-		[Vector3(6.6, 0, 4.0), Vector3(8.2, 0, 5.8), Vector3(9.4, 0, 6.6)], # east cottage
+		[Vector3(-4.9, 0, -6.0), Vector3(-7.3, 0, -8.2), Vector3(-8.1, 0, -9.55)], # bakery
+		[Vector3(5.0, 0, -6.4), Vector3(6.5, 0, -8.2), Vector3(7.2, 0, -9.39)], # workshop
+		[Vector3(-7.6, 0, -0.2), Vector3(-9.0, 0, 0.25), Vector3(-10.1, 0, 0.6)], # yellow house
+		[Vector3(7.4, 0, -0.6), Vector3(9.4, 0, -1.25), Vector3(10.6, 0, -1.3)], # blue house
+		[Vector3(-7.4, 0, -3.4), Vector3(-9.4, 0, -5.8), Vector3(-10.5, 0, -7.5), Vector3(-10.9, 0, -9.15)], # tall red house
+		[Vector3(7.2, 0, -3.4), Vector3(9.4, 0, -5.8), Vector3(11.4, 0, -7.55), Vector3(12.6, 0, -8.45)], # corner house
+		[Vector3(6.6, 0, 4.0), Vector3(8.2, 0, 5.2), Vector3(9.0, 0, 6.5)], # east cottage
 		[Vector3(-5.6, 0, 5.6), Vector3(-9.0, 0, 5.0), Vector3(-11.8, 0, 4.8)], # west cottage
 	]:
 		path(door, 1.3)
 
 	# North road between the bakery and workshop to the overlook.
-	path([Vector3(0.2, 0, -6.6), Vector3(0.3, 0, -10.5), Vector3(-0.2, 0, -13.0), Vector3(0, 0, -15.2)], 2.0, "cobble")
+	path([Vector3(0.2, 0, -7.0), Vector3(0.3, 0, -10.5), Vector3(-0.2, 0, -13.0), Vector3(0, 0, -15.2)], 2.0, "cobble")
 	# A low wall along the overlook, open in the middle where the road to
 	# Bellhaven goes on north.
-	for x: float in [-3.85, 3.85]:
+	for x: float in [-4.35, 4.35]:
 		MeshKit.box(self, Vector3(4.3, 0.7, 0.6), Vector3(x, 0.35, -17.2), "stone", true)
 	add_clearing(Vector3(0, 0, -15.6), Vector2(8, 2.6))
-	MeshKit.box(self, Vector3(1.6, 0.45, 0.5), Vector3(-2.5, 0.22, -15.8), "wood", true)
+	MeshKit.box(self, Vector3(1.6, 0.45, 0.5), Vector3(-3.0, 0.22, -15.8), "wood", true)
 	var sign_post := MeshKit.box(self, Vector3(0.12, 1.8, 0.12), Vector3(2.0, 0.9, -14.2), "wood")
 	sign_post.name = "SignPost"
 	MeshKit.box(self, Vector3(1.4, 0.4, 0.08), Vector3(2.5, 1.55, -14.2), "wood_light")
@@ -230,7 +233,7 @@ func _square(outline: Array[Vector2]) -> void:
 ## line and hens behind the east cottage, a cat by the fountain, barrels and
 ## pots by the doors, a hand cart, and low stone walls along the road in.
 func _village_life() -> void:
-	CraftedProps.clothesline(self, Vector3(14.6, 0, 4.8), Vector3(14.6, 0, 8.6))
+	CraftedProps.clothesline(self, Vector3(14.6, 0, 5.35), Vector3(14.6, 0, 8.6))
 	for i in 3:
 		var hen := Wanderer.new().setup(AnimalModel.make("chicken"), 70 + i)
 		hen.gait = "hop"
@@ -265,7 +268,7 @@ func _village_life() -> void:
 		Props.place(self, b[1], b[0], b[0].x)
 	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-10.2, 0, -1.6), "flower_white"]]:
 		CraftedProps.flower_pot(self, f[0], f[1])
-	CraftedProps.hand_cart(self, Vector3(8.8, 0, -8.6), 0.6)
+	CraftedProps.hand_cart(self, Vector3(4.0, 0, -10.6), -0.2)
 	# Low dry-stone walls either side of the road up from the bridge.
 	CraftedProps.stone_wall(self, Vector3(-2.6, 0, 8.0), Vector3(-2.9, 0, 10.6), 1)
 	CraftedProps.stone_wall(self, Vector3(2.0, 0, 8.2), Vector3(2.4, 0, 10.8), 2)
@@ -298,72 +301,12 @@ func _bench(at: Vector3, yaw: float) -> void:
 	MeshKit.solid(root, Vector3(1.6, 0.9, 0.5), Vector3(0, 0.45, 0.05))
 
 
-## A KayKit building with an optional painted sign over its front.
-func _building(prop: String, at: Vector3, rot: float, sign_text: String, sign_height := 3.0) -> Node3D:
-	var b := Props.place(self, prop, at, rot)
-	var box := Props.bounds(b)
-	var span := maxf(box.size.x, box.size.z) + 0.6
-	add_clearing(at, Vector2(span, span))
-	if sign_text.is_empty():
-		return b
-	var front := Props.bounds(b).end.z + 0.08
-	var board := MeshKit.box(b, Vector3(1.9, 0.45, 0.05), Vector3(0, sign_height, front), "wood_light")
-	board.name = "SignBoard"
-	var l := Label3D.new()
-	l.text = tr(sign_text)
-	l.font_size = 56
-	l.pixel_size = 0.006
-	l.modulate = Color("3b3430")
-	l.position = Vector3(0, sign_height, front + 0.04)
-	b.add_child(l)
-	return b
-
-
-## The way into a building's room (see RoomRegion), at its front, `offset`
-## along it, with the anchor the child comes back out to.
-func _room_door(b: Node3D, offset: float, prompt: String, room_id: String, anchor: String) -> void:
-	var front := b.position + Vector3(offset, 0, Props.bounds(b).end.z + 0.5).rotated(Vector3.UP, b.rotation.y)
+## The door marker stays at the threshold even where awnings or lights
+## extend past the front wall. The return anchor faces the square.
+func _room_door(b: Node3D, prompt: String, room_id: String, anchor: String) -> void:
+	var front := b.transform * (b.get_node("Entrance") as Node3D).position
 	RoomRegion.door(self, front, prompt, room_id)
 	add_anchor(anchor, front + Vector3(0, 0, 1.2).rotated(Vector3.UP, b.rotation.y), b.rotation.y + PI)
-
-
-## Tiered stone fountain, the heart of the plaza.
-func _fountain(at: Vector3) -> void:
-	MeshKit.cylinder(self, 1.7, 1.8, 0.55, at + Vector3(0, 0.27, 0), "stone", 16, true)
-	# Water surfaces sit a little above the stone they rest in (basin top 0.545,
-	# bowl top 1.73), never level with or inside it.
-	var pool := MeshKit.cylinder(self, 1.5, 1.5, 0.03, at + Vector3(0, 0.565, 0), "water", 16)
-	pool.material_override = Palette.mat("water")
-	MeshKit.cylinder(self, 0.25, 0.32, 1.3, at + Vector3(0, 1.0, 0), "stone", 10)
-	MeshKit.cylinder(self, 0.75, 0.5, 0.22, at + Vector3(0, 1.62, 0), "stone", 12)
-	MeshKit.cylinder(self, 0.65, 0.65, 0.03, at + Vector3(0, 1.75, 0), "water", 12)
-	MeshKit.cylinder(self, 0.1, 0.14, 0.6, at + Vector3(0, 1.98, 0), "stone", 8)
-	MeshKit.sphere(self, 0.16, at + Vector3(0, 2.36, 0), "stone", Vector3.ONE, 8, 4)
-	var spray := GPUParticles3D.new()
-	spray.amount = 40
-	spray.lifetime = 0.9
-	spray.position = at + Vector3(0, 2.4, 0)
-	spray.emitting = not Settings.get_value("reduced_motion")
-	var pm := ParticleProcessMaterial.new()
-	pm.direction = Vector3(0, 1, 0)
-	pm.spread = 35.0
-	pm.initial_velocity_min = 1.2
-	pm.initial_velocity_max = 1.6
-	pm.gravity = Vector3(0, -6, 0)
-	spray.process_material = pm
-	var drop := SphereMesh.new()
-	drop.radius = 0.035
-	drop.height = 0.07
-	drop.radial_segments = 6
-	drop.rings = 3
-	var dm := StandardMaterial3D.new()
-	dm.albedo_color = Color(0.85, 0.94, 1.0, 0.8)
-	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	drop.material = dm
-	spray.draw_pass_1 = drop
-	spray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(spray)
 
 
 ## Market stall: counter, produce, and a striped awning.
@@ -372,13 +315,7 @@ func _stall(at: Vector3, rot: float, awning: String, goods: Array) -> void:
 	root.position = at
 	root.rotation.y = rot
 	add_child(root)
-	MeshKit.box(root, Vector3(1.8, 0.8, 0.7), Vector3(0, 0.4, 0), "wood", true)
-	for x: float in [-0.85, 0.85]:
-		MeshKit.box(root, Vector3(0.08, 2.2, 0.08), Vector3(x, 1.1, -0.35), "wood_dark")
-		MeshKit.box(root, Vector3(0.08, 1.8, 0.08), Vector3(x, 0.9, 0.55), "wood_dark")
-	var canopy := MeshKit.box(root, Vector3(2.1, 0.06, 1.3), Vector3(0, 2.0, 0.1), awning)
-	canopy.rotation.x = -0.32
-	MeshKit.box(root, Vector3(2.1, 0.22, 0.04), Vector3(0, 1.72, 0.72), awning)
+	VillageArt.stall(root, awning)
 	if goods == ["bread"]:
 		CraftedProps.bread_stall_goods(root, Vector3(0, 0.8, 0.05)) # Tobias's bread
 		_stall_labels = Node3D.new()
@@ -440,22 +377,26 @@ func _sync_stall_labels() -> void:
 func _lantern(at: Vector3) -> void:
 	MeshKit.box(self, Vector3(0.1, 2.4, 0.1), at + Vector3(0, 1.2, 0), "wood_dark")
 	MeshKit.box(self, Vector3(0.4, 0.06, 0.06), at + Vector3(0.15, 2.35, 0), "wood_dark")
-	MeshKit.box(self, Vector3(0.2, 0.28, 0.2), at + Vector3(0.3, 2.12, 0), "lantern")
-	MeshKit.box(self, Vector3(0.24, 0.04, 0.24), at + Vector3(0.3, 2.28, 0), "dark")
+	VillageArt.lantern(self, at + Vector3(0.30, 2.09, 0), 0.065)
 
 
 ## A string of little coloured flags between two points.
 func _bunting(a: Vector3, b: Vector3) -> void:
 	var span := b - a
 	var count := int(span.length() / 0.45)
-	var colors := ["awning_red", "flower_yellow", "awning_blue", "cloth_cream", "awning_green"]
+	var colors := ["cloth_red", "flower_yellow", "cloth_blue", "cloth_cream", "cloth_green"]
 	var yaw := atan2(span.x, span.z)
-	MeshKit.box(self, Vector3(0.02, 0.02, span.length()), a + span * 0.5 + Vector3(0, -0.18, 0), "wood_dark", false, yaw)
+	var previous := a
 	for i in count:
-		var t := (i + 0.5) / count
-		var sag := sin(t * PI) * 0.35
-		var flag := MeshKit.roof(self, 0.3, 0.32, 0.02, a + span * t + Vector3(0, -sag - 0.34, 0), colors[i % colors.size()], yaw + PI / 2.0)
+		var t := (i + 1.0) / count
+		var next := a + span * t - Vector3.UP * (sin(t * PI) * 0.47)
+		var mid := (previous + next) * 0.5
+		var length := next.distance_to(previous)
+		var cord := MeshKit.box(self, Vector3(0.026, 0.026, length + 0.01), mid, "wood_dark", false, yaw)
+		cord.rotation.x = asin((previous.y - next.y) / length)
+		var flag := MeshKit.roof(self, 0.32, 0.36, 0.025, mid - Vector3.UP * 0.18, colors[i % colors.size()], yaw + PI / 2.0)
 		flag.rotation.z = PI
+		previous = next
 
 
 func _planter(at: Vector3) -> void:
@@ -561,7 +502,7 @@ func _workshop_yard(at: Vector3) -> void:
 	MeshKit.box(self, Vector3(0.5, 0.01, 0.12), at + Vector3(-0.45, 0.85, 0.1), "stone_dark").rotation.y = 0.3
 	MeshKit.box(self, Vector3(0.12, 0.03, 0.2), at + Vector3(-0.1, 0.85, 0.15), "wood_dark").rotation.y = 0.3
 	MeshKit.cylinder(self, 0.06, 0.06, 0.16, at + Vector3(0.5, 0.92, -0.12), "wood", 8).rotation.z = PI / 2.0
-	CraftedProps.woodpile(self, at + Vector3(1.6, 0, -0.6), 0.2)
+	CraftedProps.woodpile(self, at + Vector3(0.4, 0, -2.2), PI / 2.0)
 	_shape_boxes = group_node("ShapeBoxes")
 	for k in 3:
 		var colour: String = ["cloth_blue", "cloth_red", "cloth_gold"][k]
@@ -583,7 +524,7 @@ func _workshop_yard(at: Vector3) -> void:
 	# Mrs. Ruth's mended window, its coloured panes in a new frame, by her door.
 	_ruth_window = group_node("RuthWindow")
 	# Leaning against the wall by the pantry shelf, waiting to be fitted.
-	var win := Vector3(9.75, 0, 3.75)
+	var win := Vector3(9.95, 0, 4.25)
 	var leaning := Node3D.new()
 	leaning.position = win
 	leaning.rotation = Vector3(-0.22, -0.6, 0)
@@ -600,7 +541,7 @@ func _workshop_yard(at: Vector3) -> void:
 ## place settings, the food, and finally everyone together.
 func _harvest_square() -> void:
 	_cart = group_node("BellhavenCart")
-	var cart := CraftedProps.hand_cart(_cart, Vector3(1.4, 0, -13.4), 0.2)
+	var cart := CraftedProps.hand_cart(_cart, Vector3(3.5, 0, -13.7), 0.2)
 	for k in 5:
 		MeshKit.box(cart, Vector3(0.3, 0.22, 0.3), Vector3(-0.3 + (k % 3) * 0.3, 0.7, -0.3 + (k / 3) * 0.5), "cloth_tan" if k % 2 == 0 else "wood_light")
 	_tables = group_node("SupperTables")

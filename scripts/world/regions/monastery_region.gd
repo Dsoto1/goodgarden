@@ -10,10 +10,15 @@ func build() -> void:
 	area = Rect2(-18, -18, 36, 36)
 	lay_ground(Vector3(0, 0, 16.0), 0.0)
 	# An avenue of cypresses up to the cloister gate, the church beyond.
-	path([Vector3(0, 0, 17.5), Vector3(0, 0, 8.5), Vector3(0, 0, 2.0), Vector3(0, 0, -8.0)], 2.2, "path")
-	path([Vector3(-6.2, 0, 2.0), Vector3(6.2, 0, 2.0)], 1.6, "path")
+	road(Vector3(0, 0, 17.5), Vector3(0, 0, 5.1), 2.2)
+	road(Vector3(0, 0, -1.1), Vector3(0, 0, -7.2), 2.2)
+	# Twin walks circle the fountain and branch out to the two benches.
+	for side: float in [-1.0, 1.0]:
+		path([Vector3(0, 0, 5.1), Vector3(2.3 * side, 0, 4.3), Vector3(2.9 * side, 0, 2.0),
+			Vector3(2.3 * side, 0, -0.3), Vector3(0, 0, -1.1)], 1.55)
+		road(Vector3(2.9 * side, 0, 2.0), Vector3(4.7 * side, 0, 2.0), 1.35)
 	path([Vector3(1.0, 0, 11.0), Vector3(9.0, 0, 11.0)], 1.6, "path")
-	path([Vector3(-1.0, 0, 11.0), Vector3(-9.0, 0, 11.0)], 1.4, "path")
+	path([Vector3(-1.0, 0, 11.0), Vector3(-8.1, 0, 10.6)], 1.4, "path")
 	for z: float in [9.5, 12.5, 15.5]:
 		_cypress(Vector3(-2.2, 0, z))
 		_cypress(Vector3(2.2, 0, z))
@@ -31,17 +36,17 @@ func build() -> void:
 		CraftedProps.stone_wall(self, wall[0], wall[1], int(wall[0].x * 10 + wall[0].z))
 	Props.place(self, "town_fountain", Vector3(0, 0, 2.0), 0.0)
 	add_clearing(Vector3(0, 0, 2.0), Vector2(3.6, 3.6))
-	for v: Vector3 in [Vector3(-1.9, 0, -0.1), Vector3(1.9, 0, 4.1)]:
+	for v: Vector3 in [Vector3(-3.0, 0, -1.8), Vector3(3.0, 0, 5.8)]:
 		Props.place(self, "clay_vase", v, v.x)
-	for b: Array in [[Vector3(-5.6, 0, 2.0), PI / 2.0], [Vector3(5.6, 0, 2.0), -PI / 2.0]]:
+	for b: Array in [[Vector3(-5.9, 0, 2.0), PI / 2.0], [Vector3(5.9, 0, 2.0), -PI / 2.0]]:
 		Props.place(self, "garden_bench", b[0], b[1])
 	# Low hedges along the cloister walks.
-	for h: Array in [[Vector3(-6.2, 0, 1.1), Vector3(-1.4, 0, 1.1)], [Vector3(1.4, 0, 1.1), Vector3(6.2, 0, 1.1)], [Vector3(-6.2, 0, 2.9), Vector3(-1.4, 0, 2.9)], [Vector3(1.4, 0, 2.9), Vector3(6.2, 0, 2.9)]]:
+	for h: Array in [[Vector3(-6.2, 0, 1.1), Vector3(-3.9, 0, 1.0)], [Vector3(3.9, 0, 1.0), Vector3(6.2, 0, 1.1)], [Vector3(-6.2, 0, 2.9), Vector3(-3.9, 0, 3.0)], [Vector3(3.9, 0, 3.0), Vector3(6.2, 0, 2.9)]]:
 		Props.fence(self, "hedge", h[0], h[1])
-	for bed: Vector3 in [Vector3(-3.8, 0, -1.2), Vector3(3.8, 0, -1.2), Vector3(-3.8, 0, 5.0), Vector3(3.8, 0, 5.0)]:
-		MeshKit.box(self, Vector3(3.6, 0.22, 2.8), bed + Vector3(0, 0.11, 0), "soil")
+	for bed: Vector3 in [Vector3(-4.9, 0, -1.2), Vector3(4.9, 0, -1.2), Vector3(-4.9, 0, 5.0), Vector3(4.9, 0, 5.0)]:
+		MeshKit.box(self, Vector3(2.45, 0.22, 2.8), bed + Vector3(0, 0.11, 0), "soil")
 		MeshKit.flowers(self, bed + Vector3(0, 0.22, 0), 1.1, 10, int(bed.x * 7 + bed.z))
-		add_clearing(bed, Vector2(3.8, 3.0))
+		add_clearing(bed, Vector2(2.65, 3.0))
 	# The brothers' vegetable garden to the west, with a well and a cart.
 	for k in 3:
 		var row := Vector3(-12.0, 0, 7.0 + k * 2.4)
@@ -66,7 +71,7 @@ func build() -> void:
 	Props.place(self, "book_stack", desk + Vector3(0.45, 0.82, -0.15), 0.3)
 	Props.place(self, "scroll", desk + Vector3(-0.5, 0.83, 0.18), 0.6)
 	Props.place(self, "book_stand", desk + Vector3(1.6, 0, 0.3), -0.5)
-	Props.place(self, "candle_stand", desk + Vector3(-1.8, 0, 0.6), 0.0)
+	Props.place(self, "candle_stand", desk + Vector3(-1.8, 0, 0.0), 0.0)
 	MeshKit.solid(self, Vector3(1.4, 0.9, 0.7), desk + Vector3(0, 0.45, 0))
 	var awning := MeshKit.box(self, Vector3(2.4, 0.06, 1.6), desk + Vector3(0, 2.2, -0.2), "awning_red")
 	awning.rotation.x = 0.2

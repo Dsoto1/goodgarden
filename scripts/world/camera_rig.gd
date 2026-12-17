@@ -8,7 +8,7 @@ extends Node3D
 ## mockup's play screens, tilted down enough that the ground around the child
 ## (paths, people, the next thing to tap) is easy to see. Interiors push a
 ## higher framing (see Region zones).
-const DEFAULT_FRAMING := {"pitch": 22.0, "distance": 9.0, "yaw": 0.0, "height": 1.5, "fov": 52.0}
+const DEFAULT_FRAMING := {"pitch": 16.5, "distance": 8.35, "yaw": 0.0, "height": 1.85, "fov": 55.0}
 ## How far the view leans toward where the child is walking to.
 const LOOK_AHEAD := 2.0
 
@@ -115,6 +115,8 @@ func _update(delta: float, instant: bool) -> void:
 		see_through_target = _focus["cutaway"]
 	RenderingServer.global_shader_parameter_set(&"gg_view_from", camera.global_position)
 	RenderingServer.global_shader_parameter_set(&"gg_view_to", see_through_target)
+	if target:
+		RenderingServer.global_shader_parameter_set(&"gg_child", target.global_position)
 
 
 ## Turns the see-through cutaway on or off (off for the map's view from above).

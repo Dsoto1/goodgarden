@@ -16,9 +16,9 @@
 		{
 			"region": "village",
 			"at": [
-				8.4,
+				8.1,
 				0,
-				6.8
+				7.55
 			],
 			"prompt": "Look at Mrs. Ruth's map",
 			"activity": "community_map",
@@ -40,9 +40,9 @@
 		{
 			"region": "village",
 			"at": [
-				-6.3,
+				-5.2,
 				0,
-				-7.4
+				-8.0
 			],
 			"prompt": "Share the rolls",
 			"activity": "share_rolls",
@@ -77,9 +77,9 @@
 		{
 			"region": "village",
 			"at": [
-				-1.9,
+				-2.4,
 				0,
-				-12.4
+				-9.6
 			],
 			"prompt": "Plan the cart's way",
 			"activity": "cart_route",
@@ -113,9 +113,9 @@
 		{
 			"region": "village",
 			"at": [
-				12.2,
+				9.8,
 				0,
-				-11.2
+				-8.5
 			],
 			"prompt": "Sort Mr. Amos's nails",
 			"activity": "tidy_workshop",
@@ -125,9 +125,9 @@
 		{
 			"region": "village",
 			"at": [
-				-1.6,
+				-3.5,
 				0,
-				-5.0
+				-5.9
 			],
 			"prompt": "Pour milk for the travellers",
 			"activity": "welcome_travellers",
@@ -161,9 +161,9 @@
 		{
 			"region": "village",
 			"at": [
-				8.4,
+				8.1,
 				0,
-				6.8
+				7.55
 			],
 			"prompt": "Help Mrs. Ruth write a note",
 			"activity": "sorry_note",
@@ -197,9 +197,9 @@
 		{
 			"region": "village",
 			"at": [
-				12.6,
+				7.6,
 				0,
-				-8.8
+				-6.5
 			],
 			"prompt": "Plan the supper tables",
 			"activity": "plan_tables",
@@ -209,9 +209,9 @@
 		{
 			"region": "village",
 			"at": [
-				12.2,
+				9.8,
 				0,
-				-11.2
+				-8.5
 			],
 			"prompt": "Read Mr. Amos's list",
 			"activity": "fetch_for_tables",
@@ -223,7 +223,7 @@
 			"at": [
 				9.2,
 				0,
-				-11.4
+				-8.8
 			],
 			"prompt": "Share out the nails",
 			"activity": "share_work",
@@ -233,9 +233,9 @@
 		{
 			"region": "village",
 			"at": [
-				13.4,
+				8.6,
 				0,
-				-10.2
+				-9.25
 			],
 			"prompt": "Paint the tables",
 			"activity": "paint_tables",
@@ -246,9 +246,9 @@
 		{
 			"region": "village",
 			"at": [
-				-1.6,
+				-3.5,
 				0,
-				-5.0
+				-5.9
 			],
 			"prompt": "Arrange the tables",
 			"activity": "arrange_tables",
@@ -295,9 +295,9 @@
 		{
 			"region": "village",
 			"at": [
-				-6.3,
+				-5.2,
 				0,
-				-7.4
+				-8.0
 			],
 			"prompt": "Count out the supper food",
 			"activity": "supper_list",
@@ -307,9 +307,9 @@
 		{
 			"region": "village",
 			"at": [
-				2.4,
+				3.4,
 				0,
-				-5.2
+				-5.6
 			],
 			"prompt": "Make the bunting",
 			"activity": "make_bunting",
@@ -319,9 +319,9 @@
 		{
 			"region": "village",
 			"at": [
-				-5.6,
+				-6.2,
 				0,
-				-11.0
+				-9.65
 			],
 			"prompt": "Weigh flour for the feast",
 			"activity": "feast_flour",
@@ -472,7 +472,7 @@
 			"at": [
 				6.6,
 				0,
-				11.6
+				12.9
 			],
 			"prompt": "Look at the old map",
 			"activity": "monastery_maps",
@@ -483,9 +483,9 @@
 		{
 			"region": "coast",
 			"at": [
-				16.0,
+				15.7,
 				0,
-				-1.2
+				-2.65
 			],
 			"prompt": "Load the ship's stores",
 			"activity": "coast_supplies",
@@ -496,9 +496,9 @@
 		{
 			"region": "coast",
 			"at": [
-				13.0,
+				12.1,
 				0,
-				5.2
+				5.55
 			],
 			"prompt": "Sort the catch",
 			"activity": "coast_catch",
@@ -522,9 +522,9 @@
 		{
 			"region": "mountains",
 			"at": [
-				-5.2,
+				-4.8,
 				0,
-				3.8
+				1.8
 			],
 			"prompt": "Read Mr. Silas's map",
 			"activity": "mountain_trail",
@@ -681,7 +681,7 @@
 		{
 			"region": "city",
 			"at": [
-				2.2,
+				4.0,
 				0,
 				3.0
 			],
@@ -717,9 +717,9 @@
 		{
 			"region": "city",
 			"at": [
-				-2.2,
+				-4.1,
 				0,
-				11.0
+				11.9
 			],
 			"prompt": "Mend the lantern",
 			"activity": "city_lantern_panes",
@@ -741,9 +741,9 @@
 		{
 			"region": "village",
 			"at": [
-				2.4,
+				3.4,
 				0,
-				-5.2
+				-5.6
 			],
 			"prompt": "Make flags for Lantern Night",
 			"activity": "lantern_flags",
@@ -789,7 +789,7 @@
 		{
 			"region": "city",
 			"at": [
-				0.0,
+				-4.0,
 				0,
 				-15.0
 			],
@@ -1041,9 +1041,9 @@
 		{
 			"region": "coast",
 			"at": [
-				6.0,
+				5.0,
 				0,
-				1.0
+				-1.4
 			],
 			"prompt": "Sort the cargo",
 			"activity": "coast_unload",
@@ -1102,9 +1102,9 @@
 		{
 			"region": "coast",
 			"at": [
-				16.0,
+				15.7,
 				0,
-				-1.2
+				-2.65
 			],
 			"prompt": "Explore the rock pools",
 			"activity": "coast_rock_pools",
@@ -1138,9 +1138,9 @@
 		{
 			"region": "coast",
 			"at": [
-				6.0,
+				5.0,
 				0,
-				1.0
+				-1.4
 			],
 			"prompt": "Count the catch",
 			"activity": "coast_nets",
@@ -1380,7 +1380,7 @@
 		{
 			"region": "city",
 			"at": [
-				0.0,
+				-4.0,
 				0,
 				-15.0
 			],
@@ -1621,7 +1621,7 @@
 		{
 			"region": "city",
 			"at": [
-				2.2,
+				4.0,
 				0,
 				3.0
 			],
@@ -1633,9 +1633,9 @@
 		{
 			"region": "city",
 			"at": [
-				-2.2,
+				-4.1,
 				0,
-				11.0
+				11.9
 			],
 			"prompt": "Hang the bunting",
 			"activity": "city_fair_bunting",
@@ -1658,9 +1658,9 @@
 		{
 			"region": "coast",
 			"at": [
-				6.0,
+				5.0,
 				0,
-				1.0
+				-1.4
 			],
 			"prompt": "Load the provisions",
 			"activity": "sea_provisions",
@@ -1670,9 +1670,9 @@
 		{
 			"region": "coast",
 			"at": [
-				13.0,
+				12.1,
 				0,
-				5.2
+				5.55
 			],
 			"prompt": "Count the catch",
 			"activity": "sea_catch",
@@ -1682,9 +1682,9 @@
 		{
 			"region": "coast",
 			"at": [
-				16.0,
+				15.7,
 				0,
-				-1.2
+				-2.65
 			],
 			"prompt": "Explore the rock pool",
 			"activity": "sea_rock_pool",
@@ -1791,9 +1791,9 @@
 		{
 			"region": "mountains",
 			"at": [
-				-5.2,
+				-4.8,
 				0,
-				3.8
+				1.8
 			],
 			"prompt": "Take the wool down",
 			"activity": "mtn_wool_trail",
@@ -1865,7 +1865,7 @@
 			"at": [
 				6.6,
 				0,
-				11.6
+				12.9
 			],
 			"prompt": "Pick the apples",
 			"activity": "abbey_orchard",
@@ -1924,9 +1924,9 @@
 		{
 			"region": "village",
 			"at": [
-				-6.3,
+				-5.2,
 				0,
-				-7.4
+				-8.0
 			],
 			"prompt": "Fill the harvest baskets",
 			"activity": "harvest_baskets",
@@ -1949,9 +1949,9 @@
 		{
 			"region": "village",
 			"at": [
-				2.4,
+				3.4,
 				0,
-				-5.2
+				-5.6
 			],
 			"prompt": "Make the garland",
 			"activity": "harvest_garland",

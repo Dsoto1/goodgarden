@@ -27,7 +27,8 @@ func build(area: Rect2, clearings: Array[Dictionary], density: float, seed_value
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	# Only the clearings near this area, then near each chunk, are checked.
-	var near := _clearings_in(clearings, area.grow(1.0))
+	# The last chunk may extend beyond the requested area.
+	var near := _clearings_in(clearings + Roads.clearings(), area.grow(CHUNK))
 	var per_cell := {}
 	for layer: Array in LAYERS:
 		var id: String = layer[0]
@@ -64,6 +65,7 @@ func build(area: Rect2, clearings: Array[Dictionary], density: float, seed_value
 func fringe_paths(clearings: Array[Dictionary], density: float, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	var roads := Roads.clearings()
 	var tuft := _mesh_for("grass_tuft")
 	var pebble := _mesh_for("pebble")
 	var tufts: Array[Transform3D] = []
@@ -79,13 +81,13 @@ func fringe_paths(clearings: Array[Dictionary], density: float, seed_value: int)
 			continue
 		var dir := along / length
 		var side := Vector2(-dir.y, dir.x)
-		var half := float(c["width"]) * 0.5 - 0.2
+		var half := float(c["width"]) * 0.5 + 0.16
 		var step := 0.4 / density
 		var t := 0.0
 		while t < length:
 			for s: float in [-1.0, 1.0]:
 				var p := a + dir * (t + rng.randf_range(-0.15, 0.15)) + side * s * (half + rng.randf_range(-0.12, 0.25))
-				if _cleared_except(p, clearings, c) or Terrain.river_bank_distance(p.x, p.y) < 0.9:
+				if _cleared(p, roads) or _cleared_except(p, clearings, c) or Terrain.river_bank_distance(p.x, p.y) < 0.9:
 					continue
 				var basis := Basis(Vector3.UP, rng.randf() * TAU)
 				if rng.randf() < 0.05:

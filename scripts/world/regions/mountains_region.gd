@@ -10,11 +10,11 @@ func build() -> void:
 	area = Rect2(-19, -19, 38, 38)
 	# Arrive looking north-east, up the trail to the peaks and the mine.
 	lay_ground(Vector3(-14.0, 0, 14.0), -0.785)
-	path([Vector3(-18.5, 0, 16.0), Vector3(-10.0, 0, 9.0), Vector3(-2.0, 0, 2.0), Vector3(6.0, 0, -5.0), Vector3(13.0, 0, -13.0)], 1.6, "path")
+	path([Vector3(-18.5, 0, 16.0), Vector3(-10.0, 0, 9.0), Vector3(-2.0, 0, 2.0), Vector3(6.0, 0, -5.0), Vector3(10.0, 0, -9.0)], 1.6, "path")
 	path([Vector3(-6.0, 0, 5.5), Vector3(-9.0, 0, -2.0)], 1.2, "path")
 	Props.place(self, "mine", Vector3(13.5, 0, -14.0), -0.8)
-	Props.place(self, "pickaxe", Vector3(10.5, 0, -10.6), 0.5)
-	Props.place(self, "stone_pile", Vector3(11.5, 0, -9.0), 0.8, 1.3)
+	Props.place(self, "pickaxe", Vector3(8.7, 0, -10.7), 0.5)
+	Props.place(self, "stone_pile", Vector3(12.3, 0, -8.7), 0.8, 1.3)
 	Props.place(self, "town_cart", Vector3(15.5, 0, -9.6), 0.6)
 	# Mr. Silas's hut with his camp beside it: tent, fire, firewood, bench.
 	CraftedProps.cottage(self, Vector3(-11.0, 0, -6.0), PI / 2.0 + 0.3, 31, Vector2(3.4, 3.8), "roof_slate")
@@ -26,10 +26,10 @@ func build() -> void:
 	Props.place(self, "camp_workbench", Vector3(-8.0, 0, -10.6), 0.2)
 	CraftedProps.woodpile(self, Vector3(-13.6, 0, -9.6), 0.4)
 	Props.place(self, "fallen_log", Vector3(-15.0, 0, 0.0), 0.3)
-	Props.place(self, "trail_sign", Vector3(-4.0, 0, 5.0), -0.8)
+	Props.place(self, "trail_sign", Vector3(-4.0, 0, 6.0), -0.8)
 	# Cairns marking the trail up.
-	_cairn(Vector3(1.6, 0, 0.0))
-	_cairn(Vector3(9.5, 0, -6.6))
+	_cairn(Vector3(2.4, 0, 0.7))
+	_cairn(Vector3(10.3, 0, -6.2))
 	# A stone pen for the sheep, open to the south.
 	for wall: Array in [[Vector3(4.0, 0, 6.0), Vector3(14.0, 0, 6.0)], [Vector3(14.0, 0, 6.0), Vector3(14.0, 0, 14.0)], [Vector3(4.0, 0, 6.0), Vector3(4.0, 0, 14.0)], [Vector3(4.0, 0, 14.0), Vector3(7.5, 0, 14.0)], [Vector3(10.5, 0, 14.0), Vector3(14.0, 0, 14.0)]]:
 		CraftedProps.stone_wall(self, wall[0], wall[1], int(wall[0].x * 10 + wall[0].z))

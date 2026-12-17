@@ -3,11 +3,13 @@ extends Region
 ## life), and the bed where a day ends. Interior-lite: the roof and front wall
 ## lift away while the child is inside.
 
+const Cottage := preload("res://scripts/world/regions/cottage.gd")
+const Room := preload("res://scripts/world/regions/cottage_room.gd")
+
 var _letter: Node3D
 var _letter_use: Interactable
 var _table_settings: Node3D
 var _vase: Node3D
-var _smoke: GPUParticles3D
 var _blank_boards: Node3D # boards waiting on the sign bench
 var _name_signs: Node3D # the signs the child has made
 var _poured: Node3D # glasses of water on the table, on a day the water is poured
@@ -21,28 +23,9 @@ var keepsakes: HomeKeepsakes
 
 
 func build() -> void:
-	# Floor and walls (8 x 6 m, door facing the camera to the south).
-	MeshKit.box(self, Vector3(8, 0.1, 6), Vector3(0, 0.05, 0), "wood_light")
-	MeshKit.box(self, Vector3(8.2, 2.6, 0.2), Vector3(0, 1.3, -3), "plaster", true)
-	MeshKit.box(self, Vector3(0.2, 2.6, 6), Vector3(-4, 1.3, 0), "plaster", true)
-	MeshKit.box(self, Vector3(0.2, 2.6, 6), Vector3(4, 1.3, 0), "plaster", true)
-	for x: float in [-1.0, 1.0]:
-		MeshKit.box(self, Vector3(0.25, 2.6, 0.25), Vector3(x * 4, 1.3, 3), "wood_dark")
-		MeshKit.box(self, Vector3(0.25, 2.6, 0.25), Vector3(x * 4, 1.3, -3), "wood_dark")
 	var cutaway := group_node("Cutaway")
-	for x: float in [-2.35, 2.35]:
-		MeshKit.box(cutaway, Vector3(3.3, 2.6, 0.2), Vector3(x, 1.3, 3), "plaster", true)
-		MeshKit.box(cutaway, Vector3(0.9, 0.8, 0.06), Vector3(x, 1.5, 3.12), "glass")
-		MeshKit.box(cutaway, Vector3(1.1, 0.1, 0.16), Vector3(x, 1.05, 3.15), "wood_dark")
-	MeshKit.box(cutaway, Vector3(1.4, 0.5, 0.2), Vector3(0, 2.35, 3), "plaster")
-	MeshKit.box(cutaway, Vector3(1.6, 0.14, 0.3), Vector3(0, 2.1, 3.05), "wood_dark")
-	MeshKit.roof(cutaway, 7.0, 1.9, 9.0, Vector3(0, 3.55, 0), "roof_red", PI / 2.0)
-	MeshKit.box(cutaway, Vector3(0.7, 1.6, 0.7), Vector3(2.4, 4.0, -1.2), "stone")
-	for side: float in [-1.0, 1.0]:
-		MeshKit.box(self, Vector3(0.06, 0.8, 0.9), Vector3(side * 4.12, 1.5, 0), "glass")
-	_cottage_details(cutaway)
-	# Doorstep and a little path.
-	MeshKit.box(self, Vector3(1.6, 0.12, 0.8), Vector3(0, 0.06, 3.5), "stone")
+	Cottage.build(self, cutaway)
+	Room.build(self)
 
 	# Bed (end the day).
 	Props.place(self, "bed", Vector3(-3.0, 0.1, -1.9))
@@ -54,14 +37,12 @@ func build() -> void:
 	Props.place(self, "table", Vector3(1.6, 0.1, -1.2))
 	for dx: float in [-1.05, 1.05]:
 		Props.place(self, "stool", Vector3(1.6 + dx, 0.1, -1.2))
-	# A jug on the kitchen counter: pouring water for supper.
-	MeshKit.cylinder(self, 0.09, 0.11, 0.24, Vector3(2.75, 1.04, -2.45), "cloth_blue", 10)
 	_shopping = group_node("Shopping")
-	MeshKit.sphere(_shopping, 0.09, Vector3(2.15, 0.93, -1.0), "bread", Vector3(1, 0.7, 1), 8, 4)
-	MeshKit.sphere(_shopping, 0.05, Vector3(2.35, 0.92, -0.95), "white", Vector3(1, 1.3, 1), 6, 4)
+	MeshKit.sphere(_shopping, 0.09, Vector3(2.04, 0.92, -1.76), "bread", Vector3(1.35, 0.7, 1), 8, 4)
+	MeshKit.sphere(_shopping, 0.05, Vector3(2.22, 0.92, -1.76), "white", Vector3(1, 1.3, 1), 6, 4)
 	_poured = group_node("PouredGlasses")
 	for k in 3:
-		MeshKit.cylinder(_poured, 0.045, 0.04, 0.12, Vector3(1.25 + k * 0.35, 0.9, -1.2), "glass_blue", 8)
+		MeshKit.cylinder(_poured, 0.065, 0.05, 0.16, Vector3(1.25 + k * 0.35, 0.94, -1.51), "glass_blue", 8)
 	_dress_up_peg(Vector3(3.86, 0, 1.4))
 	var pour := Interactable.create(self, Vector3(2.75, 0, -1.6), "Pour water for supper", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_pour_water", Vector3(2.75, 1.0, -2.4) + position), 0.6, 1.5)
@@ -73,32 +54,19 @@ func build() -> void:
 	table.guide_jobs.assign(["home_set_table", "home.table_set_day"])
 	table.reach = 1.8
 	_table_settings = group_node("TableSettings")
-	for dx: float in [-0.4, 0.4]:
-		Props.place(_table_settings, "plate", Vector3(1.6 + dx, 0.86, -0.9))
-		Props.place(_table_settings, "bowl", Vector3(1.6 + dx + 0.22, 0.86, -1.15))
-		MeshKit.box(_table_settings, Vector3(0.12, 0.01, 0.18), Vector3(1.6 + dx - 0.25, 0.86, -0.9), "cloth_red")
+	Room.place_settings(_table_settings)
+	StaticBatch.merge(_table_settings, 40.0)
 	_vase = group_node("Vase")
-	MeshKit.cylinder(_vase, 0.06, 0.08, 0.2, Vector3(1.6, 0.96, -1.45), "cloth_blue", 8)
-	MeshKit.flowers(_vase, Vector3(1.6, 0.76, -1.45), 0.05, 4, 3)
+	MeshKit.cylinder(_vase, 0.06, 0.08, 0.2, Vector3(1.6, 0.96, -1.18), "cloth_blue", 8)
+	MeshKit.flowers(_vase, Vector3(1.6, 0.76, -1.18), 0.05, 4, 3)
 
-	# Today's letter on a little stand by the door.
-	MeshKit.box(self, Vector3(0.6, 0.6, 0.4), Vector3(-1.3, 0.3, 2.5), "wood")
 	_letter = group_node("Letter")
-	MeshKit.box(_letter, Vector3(0.36, 0.03, 0.26), Vector3(-1.3, 0.63, 2.5), "cloth_cream")
-	MeshKit.cylinder(_letter, 0.05, 0.05, 0.02, Vector3(-1.3, 0.65, 2.5), "roof_red", 8)
+	Room.letter_stand(self, _letter)
+	StaticBatch.merge(_letter, 40.0)
 	_letter_use = Interactable.create(self, Vector3(-1.3, 0, 2.2), "Read the letter", func() -> void:
 		get_tree().call_group("main", "open_invitation", Invitations.pending_id), 0.6, 1.1)
 	_letter_use.reach = 1.6
 	_letter_use.add_to_group("letter_stand")
-
-	# Shelf, stove and rug for a lived-in feel.
-	Props.place(self, "bookshelf", Vector3(-0.6, 0.1, -2.85))
-	Props.place(self, "jar", Vector3(2.6, 0.1, -2.6))
-	Props.place(self, "picture", Vector3(1.6, 1.4, -2.88))
-	Props.place(self, "cutting_board", Vector3(3.3, 0.92, -2.4))
-	MeshKit.box(self, Vector3(0.9, 0.9, 0.7), Vector3(3.3, 0.45, -2.4), "dark", true)
-	MeshKit.cylinder(self, 0.1, 0.1, 1.8, Vector3(3.5, 1.8, -2.6), "dark", 6)
-	Props.place(self, "rug_stripes", Vector3(-0.6, 0.1, 0.6))
 
 	# Yard.
 	for f: Array in [[-3.2, 4.0, "flowers_a"], [-2.0, 4.4, "flowers_b"], [-3.6, 3.6, "bush_flowers"], [2.2, 4.3, "flowers_b"], [3.3, 4.0, "flowers_a"], [3.7, 3.6, "bush"]]:
@@ -144,119 +112,7 @@ func build() -> void:
 	# be drawn as a few merged meshes.
 	StaticBatch.merge(cutaway, 40.0)
 	add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
-	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 55.0, "distance": 10.5, "height": 0.8, "fov": 42.0})
-
-
-## Timber framing, a stone footing, shuttered windows with flower boxes, a
-## ridge beam and a smoking chimney: the small things that make it a home.
-func _cottage_details(cutaway: Node3D) -> void:
-	for side: float in [-1.0, 1.0]:
-		var x := side * 4.12
-		MeshKit.box(self, Vector3(0.08, 0.16, 6.2), Vector3(x, 2.5, 0), "wood_dark")
-		MeshKit.box(self, Vector3(0.08, 0.12, 6.2), Vector3(x, 0.95, 0), "wood_dark")
-		MeshKit.box(self, Vector3(0.22, 0.4, 6.3), Vector3(side * 4.05, 0.2, 0), "stone")
-		for z: float in [-2.0, 2.0]:
-			var brace := MeshKit.box(self, Vector3(0.07, 1.6, 0.1), Vector3(x, 1.72, z), "wood_dark")
-			brace.rotation.x = 0.55 * side * signf(z)
-		_window_trim(self, Vector3(x + side * 0.03, 1.5, 0), PI / 2.0, 0.9)
-	MeshKit.box(self, Vector3(8.3, 0.16, 0.08), Vector3(0, 2.5, -3.12), "wood_dark")
-	MeshKit.box(self, Vector3(8.4, 0.4, 0.22), Vector3(0, 0.2, -3.05), "stone")
-	for x: float in [-2.35, 2.35]:
-		MeshKit.box(cutaway, Vector3(3.3, 0.16, 0.08), Vector3(x, 2.5, 3.12), "wood_dark")
-		MeshKit.box(cutaway, Vector3(3.3, 0.4, 0.22), Vector3(x, 0.2, 3.05), "stone")
-		_window_trim(cutaway, Vector3(x, 1.5, 3.14), 0.0, 0.9)
-	_front_door(cutaway)
-	MeshKit.box(cutaway, Vector3(0.3, 0.12, 9.2), Vector3(0, 4.5, 0), "wood_dark").rotation.y = PI / 2.0
-	var smoke := _chimney_smoke()
-	smoke.position = Vector3(2.4, 4.9, -1.2)
-	cutaway.add_child(smoke)
-
-
-## The front door: a framed doorway with a lintel, a plank door on iron
-## hinges swung open, a round handle, a little roofed hood on brackets and a
-## lantern, so it clearly reads as the way in.
-func _front_door(cutaway: Node3D) -> void:
-	for x: float in [-0.75, 0.75]:
-		MeshKit.box(cutaway, Vector3(0.16, 2.2, 0.28), Vector3(x, 1.1, 3.06), "wood_dark")
-	MeshKit.box(cutaway, Vector3(1.7, 0.18, 0.3), Vector3(0, 2.25, 3.06), "wood_dark")
-	# The door, hinged on the left post and swung out, away from the window.
-	var leaf := Node3D.new()
-	leaf.name = "DoorLeaf"
-	leaf.position = Vector3(-0.66, 0.08, 3.24)
-	leaf.rotation.y = -2.0
-	add_child(leaf)
-	for i in 4:
-		MeshKit.box(leaf, Vector3(0.315, 2.0, 0.06), Vector3(0.17 + i * 0.33, 1.0, 0), "wood" if i % 2 == 0 else "wood_light")
-	for y: float in [0.35, 1.65]:
-		MeshKit.box(leaf, Vector3(1.24, 0.14, 0.05), Vector3(0.66, y, -0.05), "wood_dark")
-		MeshKit.box(leaf, Vector3(0.62, 0.06, 0.02), Vector3(0.31, y, 0.04), "dark") # iron strap hinge
-	MeshKit.sphere(leaf, 0.06, Vector3(1.16, 1.0, 0.07), "gold", Vector3.ONE, 8, 4)
-	# A little roofed hood over the door, on two brackets.
-	MeshKit.roof(cutaway, 1.9, 0.42, 0.95, Vector3(0, 2.62, 3.62), "roof_red")
-	for x: float in [-0.78, 0.78]:
-		var bracket := MeshKit.box(cutaway, Vector3(0.08, 0.08, 0.7), Vector3(x, 2.25, 3.42), "wood_dark")
-		bracket.rotation.x = 0.6
-	MeshKit.box(self, Vector3(0.16, 0.22, 0.16), Vector3(1.15, 1.95, 3.24), "lantern")
-	MeshKit.box(self, Vector3(0.06, 0.06, 0.16), Vector3(1.15, 2.1, 3.16), "wood_dark")
-
-
-## Frame, shutters and a flower box around a window centred at `at`.
-func _window_trim(parent: Node3D, at: Vector3, yaw: float, width: float) -> void:
-	var root := Node3D.new()
-	root.position = at
-	root.rotation.y = yaw
-	parent.add_child(root)
-	MeshKit.box(root, Vector3(width + 0.16, 0.08, 0.08), Vector3(0, 0.44, 0.04), "wood_dark")
-	MeshKit.box(root, Vector3(width + 0.16, 0.08, 0.08), Vector3(0, -0.44, 0.04), "wood_dark")
-	MeshKit.box(root, Vector3(0.05, 0.8, 0.06), Vector3(0, 0, 0.05), "wood_dark")
-	for s: float in [-1.0, 1.0]:
-		MeshKit.box(root, Vector3(0.4, 0.82, 0.05), Vector3(s * (width / 2.0 + 0.24), 0, 0.06), "cloth_blue")
-	MeshKit.box(root, Vector3(width + 0.1, 0.18, 0.22), Vector3(0, -0.56, 0.14), "wood")
-	for i in 3:
-		Props.place(root, "flowers_a" if i % 2 == 0 else "flowers_b", Vector3(-0.3 + i * 0.3, -0.48, 0.14), i * 1.7, 0.45)
-
-
-## Soft, slow chimney smoke. Stilled when the child chooses "Less motion".
-func _chimney_smoke() -> GPUParticles3D:
-	var p := GPUParticles3D.new()
-	p.amount = 10
-	p.lifetime = 4.0
-	p.emitting = not Settings.get_value("reduced_motion")
-	var mat := ParticleProcessMaterial.new()
-	mat.direction = Vector3(0.3, 1, 0)
-	mat.spread = 12.0
-	mat.initial_velocity_min = 0.35
-	mat.initial_velocity_max = 0.55
-	mat.gravity = Vector3(0.12, 0.05, 0)
-	mat.scale_min = 0.6
-	mat.scale_max = 1.1
-	var curve := Curve.new()
-	curve.add_point(Vector2(0, 0.4))
-	curve.add_point(Vector2(1, 1.6))
-	var tex := CurveTexture.new()
-	tex.curve = curve
-	mat.scale_curve = tex
-	p.process_material = mat
-	var puff := SphereMesh.new()
-	puff.radius = 0.22
-	puff.height = 0.44
-	puff.radial_segments = 8
-	puff.rings = 4
-	var smoke_mat := StandardMaterial3D.new()
-	smoke_mat.albedo_color = Color(0.95, 0.95, 0.97, 0.45)
-	smoke_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smoke_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	puff.material = smoke_mat
-	p.draw_pass_1 = puff
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_smoke = p
-	Settings.changed.connect(_on_setting_changed)
-	return p
-
-
-func _on_setting_changed(key: String) -> void:
-	if key == "reduced_motion":
-		_smoke.emitting = not Settings.get_value("reduced_motion")
+	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 48.0, "distance": 10.5, "height": 0.91, "fov": 42.0})
 
 
 func _build_coop(at: Vector3) -> void:

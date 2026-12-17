@@ -162,6 +162,9 @@ func build() -> void:
 
 	for z: float in BED_ROWS.values():
 		add_clearing(Vector3(BED_X, 0, z), Vector2(BED_LENGTH + 0.6, 1.8))
+	# Keep the four personal seed plots just outside this fence weed-free.
+	var patch := SeedGarden.PATCH
+	add_clearing(Vector3(patch.x - position.x, 0, patch.y - position.z), Vector2(3.4, 3.4))
 	add_clearing(Vector3(4.6, 0, -4.3), Vector2(2.6, 2.2))
 	# From the lane, through the gate, up to the beds.
 	path([Vector3(-8.4, 0, -0.3), Vector3(-7.0, 0, 0.2), Vector3(-5.0, 0, -0.1), Vector3(-3.4, 0, 0.0)], 1.3)

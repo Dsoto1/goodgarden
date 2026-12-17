@@ -9,6 +9,7 @@ const ACCEL := 14.0
 const ARRIVE_DISTANCE := 0.25
 ## Distance between footstep sounds, in metres.
 const STRIDE := 0.85
+const SnowPrints := preload("res://scripts/world/snow_prints.gd")
 
 var model: CharacterModel
 var camera: Camera3D
@@ -19,6 +20,7 @@ var _pointer_held := false
 var _stuck_time := 0.0
 var _dest_marker: MeshInstance3D
 var _stride := 0.0
+var _prints: SnowPrints
 
 
 func _ready() -> void:
@@ -99,6 +101,8 @@ func walk_to(point: Vector3, use: Interactable = null) -> void:
 
 func teleport(point: Vector3, facing_y: float) -> void:
 	stop()
+	if _prints:
+		_prints.clear_trail()
 	global_position = point
 	rotation.y = facing_y
 	velocity = Vector3.ZERO
@@ -242,6 +246,14 @@ func _footsteps(moved: float) -> void:
 		return
 	_stride = 0.0
 	AudioService.play("foot_" + surface())
+	if Days.snow() < 0.5 or Settings.get_value("reduced_motion"):
+		return
+	var world := get_parent() as World
+	if world and world.mood == "outdoor":
+		if not _prints:
+			_prints = SnowPrints.new()
+			add_child(_prints)
+		_prints.step(global_position, get_real_velocity(), get_floor_normal())
 
 
 func surface() -> String:

@@ -33,13 +33,20 @@ var evening := 0.0
 func apply(outdoors: bool, sky: ShaderMaterial) -> void:
 	var rain := Days.raining()
 	_rain.emitting = rain and outdoors and not Settings.get_value("reduced_motion")
+	_rain.visible = _rain.emitting
 	for p in _puddles:
 		p.visible = rain or Days.after_rain()
 	_rainbow.visible = Days.after_rain()
+	paint_sky(sky)
+
+
+func paint_sky(sky: ShaderMaterial) -> void:
+	var rain := Days.raining()
+	sky.set_shader_parameter("wind_speed", Vector2.ZERO if Settings.get_value("reduced_motion") else Vector2(0.035, 0.015))
 	# Evening (once the day's work is done) warms the sky's edge and clouds.
 	var e := evening * (0.5 if rain else 1.0)
-	var sky_col := (Color("8fa6bd") if rain else Color("4d8ed8")).lerp(Color("6a7fc4"), e * 0.7)
-	var horizon := (Color("dfe2e2") if rain else Color("f3dfbf")).lerp(Color("f7b48c"), e)
+	var sky_col := (Color("879cb0") if rain else Color("488fca")).lerp(Color("726eac"), e)
+	var horizon := (Color("dfe2e2") if rain else Color("fee9bd")).lerp(Color("ff9d74"), e)
 	sky.set_shader_parameter("sky_day", sky_col)
 	sky.set_shader_parameter("sky_sunset", sky_col)
 	sky.set_shader_parameter("horizon_day", horizon)
@@ -70,16 +77,38 @@ func _build_rain(player: Node3D) -> void:
 	_rain.initial_velocity_min = 7.0
 	_rain.initial_velocity_max = 9.0
 	var drop := QuadMesh.new()
-	drop.size = Vector2(0.026, 0.5)
+	drop.size = Vector2(0.028, 0.45)
+	# Soft tails keep the rain from reading as rigid white bars.
+	var tail := GradientTexture2D.new()
+	tail.width = 4
+	tail.height = 32
+	tail.fill_to = Vector2.DOWN
+	tail.gradient = Gradient.new()
+	tail.gradient.offsets = PackedFloat32Array([0.0, 0.77, 1.0])
+	tail.gradient.colors = PackedColorArray([Color(1, 1, 1, 0), Color.WHITE, Color(1, 1, 1, 0)])
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(0.8, 0.86, 0.95, 0.7)
+	m.albedo_texture = tail
+	m.albedo_color = Color(0.83, 0.91, 1.0, 0.79)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	drop.material = m
 	_rain.mesh = drop
+	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_rain.position = Vector3(0, 8, 0)
 	player.add_child(_rain)
+	Settings.changed.connect(_update_drops)
+
+
+## Stopping emission alone leaves drops in flight for another second.
+func _update_drops(key: String) -> void:
+	if key != "reduced_motion":
+		return
+	if Settings.get_value("reduced_motion"):
+		for puddle in _puddles:
+			for child in puddle.get_children():
+				if child is CPUParticles3D:
+					child.hide()
 
 
 func _puddle(k: int) -> void:
@@ -88,10 +117,19 @@ func _puddle(k: int) -> void:
 	root.name = "Puddle%d" % k
 	root.position = Vector3(at.x, Terrain.height(at.x, at.y) + 0.03, at.y)
 	add_child(root)
-	var water := MeshKit.cylinder(root, 0.75, 0.75, 0.01, Vector3.ZERO, "water", 18)
-	water.scale = Vector3(1.0, 1.0, 0.7)
-	water.material_override = Palette.mat("water")
+	# The plaza and cobbles lie up to 0.055 m above ground. Keep the
+	# reflection above them without moving the interaction point.
+	var water := MeshInstance3D.new()
+	var patch := PlaneMesh.new()
+	patch.size = Vector2(2.04, 1.44)
+	water.mesh = patch
+	water.position.y = 0.035
+	water.rotation.y = k * 0.83
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/puddle.gdshader")
+	water.material_override = m
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(water)
 	var it := Interactable.create(root, Vector3.ZERO, "Splash in the puddle", Callable(), 0.7, 0.6)
 	it.reach = 1.4
 	it.action = func() -> void:
@@ -102,6 +140,12 @@ func _puddle(k: int) -> void:
 ## A splash: drops fly up and fall, and the child giggles at it.
 func _splash(root: Node3D) -> void:
 	AudioService.play("step")
+	_splash_count += 1
+	var lines := ["Splash!", "SPLOSH! Your boots are soaked!", "Splish, splash! What fun!", "A big splash! The drops sparkle."]
+	get_tree().call_group("main", "show_caption", tr(lines[_splash_count % lines.size()]), 2.2)
+	WorldState.set_fact("rain.splashed_day", Days.current_day)
+	if Settings.get_value("reduced_motion"):
+		return
 	var burst := CPUParticles3D.new()
 	burst.one_shot = true
 	burst.amount = 26
@@ -112,9 +156,14 @@ func _splash(root: Node3D) -> void:
 	burst.initial_velocity_min = 2.0
 	burst.initial_velocity_max = 3.4
 	burst.gravity = Vector3(0, -9.8, 0)
+	burst.scale_amount_min = 0.55
+	burst.scale_amount_max = 1.35
+	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var drop := SphereMesh.new()
 	drop.radius = 0.035
-	drop.height = 0.07
+	drop.height = 0.09
+	drop.radial_segments = 8
+	drop.rings = 4
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(0.75, 0.86, 0.98)
@@ -124,10 +173,6 @@ func _splash(root: Node3D) -> void:
 	root.add_child(burst)
 	burst.emitting = true
 	get_tree().create_timer(1.2).timeout.connect(burst.queue_free)
-	_splash_count += 1
-	var lines := ["Splash!", "SPLOSH! Your boots are soaked!", "Splish, splash! What fun!", "A big splash! The drops sparkle."]
-	get_tree().call_group("main", "show_caption", tr(lines[_splash_count % lines.size()]), 2.2)
-	WorldState.set_fact("rain.splashed_day", Days.current_day)
 
 
 ## A rainbow, standing over the valley to the north the morning after rain.

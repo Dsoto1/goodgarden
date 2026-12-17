@@ -68,7 +68,7 @@ global uniform vec4 gg_snow_hole_0;
 global uniform vec4 gg_snow_hole_1;
 global uniform vec4 gg_snow_hole_2;
 global uniform vec4 gg_snow_hole_3;
-const vec3 SNOW = vec3(0.84, 0.88, 0.95);
+const vec3 SNOW = vec3(0.66, 0.74, 0.84);
 
 // The rooms indoors stand far off the map (x beyond 900): never any snow.
 bool snow_free(vec3 p) {
@@ -88,7 +88,8 @@ float snow_amount(vec3 p, vec3 world_normal) {
 	}
 	// A frost (low gg_snow) only whitens the flattest tops; deep snow covers more.
 	float lie = smoothstep(mix(0.92, 0.45, gg_snow), mix(0.98, 0.75, gg_snow), world_normal.y);
-	return lie * min(1.0, gg_snow * 1.15) * snow_cover;
+	// Keep some of the tile colour visible through snow on sloping roofs.
+	return lie * min(1.0, gg_snow * 1.15) * snow_cover * mix(0.65, 1.0, smoothstep(0.75, 1.0, world_normal.y));
 }
 
 vec3 grade(vec3 c) {
@@ -99,11 +100,13 @@ vec3 grade(vec3 c) {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float diffuse = clamp((ndl + wrap) / (1.0 + wrap), 0.0, 1.0);
-	float lit = smoothstep(0.02, 0.32, diffuse) * ATTENUATION;
+	// Keep a soft edge, then model the form. The old near-binary ramp
+	// flattened two adjacent sunlit walls into a single patch of colour.
+	float lit = smoothstep(0.0, 0.36, diffuse) * (0.46 + 0.54 * diffuse) * ATTENUATION;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * rim_strength * lit;
 	DIFFUSE_LIGHT += LIGHT_COLOR * (lit + rim) * gg_light_scale;
 	if (LIGHT_IS_DIRECTIONAL) {
-		// Shade is never black: a cool sky fill, like watercolour shadows.
-		DIFFUSE_LIGHT += LIGHT_COLOR * gg_shadow_tint * (1.0 - lit) * 0.22 * gg_light_scale;
+		// Sky fill stays cool as the direct light warms at dusk.
+		DIFFUSE_LIGHT += gg_shadow_tint * clamp(1.0 - lit, 0.0, 1.0) * 0.17;
 	}
 }

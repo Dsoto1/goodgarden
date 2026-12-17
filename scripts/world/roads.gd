@@ -125,6 +125,17 @@ static func walk_line(i: int) -> PackedVector2Array:
 	return line
 
 
+## The ground shader paints the roads, so they have no Region.path()
+## clearings of their own. Include the approaches inside the valley too.
+static func clearings() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in PLACES.size():
+		var line := walk_line(i)
+		for k in range(1, line.size()):
+			out.append({"a": line[k - 1], "b": line[k], "width": VERGE * 2.0})
+	return out
+
+
 ## Whether road `i` leaves another road rather than the valley.
 static func is_branch(i: int) -> bool:
 	var start: Vector2 = Terrain.ROADS[i][0]

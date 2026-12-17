@@ -113,7 +113,9 @@ static func mat(name: String) -> Material:
 	match name:
 		"water":
 			m = Style.material("water")
-		"glass", "glass_blue", "glass_red", "glass_gold", "lantern":
+		"glass", "glass_blue", "glass_red", "glass_gold":
+			m = Style.flat(color(name), {"window_pane": true})
+		"lantern":
 			m = Style.flat(color(name), {"emission_color": color(name) * 0.45})
 		"marker":
 			var s := StandardMaterial3D.new()
@@ -132,7 +134,7 @@ static func mat(name: String) -> Material:
 			m = Style.flat(color(name), {"wrap": 0.8})
 		"leaf", "leaf_light", "leaf_autumn", "pine", "sprout", "grass_dark":
 			# Soft materials let light wrap around, like foliage.
-			m = Style.flat(color(name), {"wrap": 0.5})
+			m = Style.flat(color(name), {"wrap": 0.5, "deciduous": name in ["leaf", "leaf_light"]})
 		_:
 			var params := {}
 			if PATTERNS.has(name):

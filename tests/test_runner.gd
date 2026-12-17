@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 1800
+const MIN_CHECKS := 2012
 
 var _failures := 0
 var _checks := 0
@@ -1189,6 +1189,8 @@ func test_vertical_slice_end_to_end() -> void:
 	await frames(3)
 	var world := main.world
 	check(world != null, "world built")
+	preload("res://tests/path_clearance.gd").run(self, world)
+	check(world.has_node("ContactShade"), "permanent scenery casts contact shadows")
 	eq(GameState.mode(), GameState.Mode.EXPLORE, "exploring after start")
 	eq(Days.current_day, 1, "day 1")
 	check(Invitations.has_unread(), "day 1 letter waiting")
@@ -2142,6 +2144,43 @@ func test_vertical_slice_end_to_end() -> void:
 	await ToyPiano.prepare_note(get_tree(), 97, "bells")
 	check(ToyPiano.has_note(97, "bells"), "a note can be made ahead of time, a little each frame")
 	# Evening: once the day's work is done the light turns golden; morning brings daylight back.
+	var less_motion: bool = Settings.get_value("reduced_motion")
+	var quality: String = Settings.get_value("scenery_quality")
+	var mood := world.mood
+	var today := Days.current_day
+	Days.current_day = 1
+	Settings.set_value("reduced_motion", false)
+	world.set_mood("outdoor")
+	world._start_morning(1)
+	check(world.air.visible, "spring petals appear outside")
+	Settings.set_value("scenery_quality", "low")
+	var light_count := world.air.multimesh.visible_instance_count
+	Settings.set_value("scenery_quality", "high")
+	check(light_count > 0 and light_count < world.air.multimesh.visible_instance_count, "lighter tiers draw fewer petals")
+	Settings.set_value("scenery_quality", quality)
+	var day_direction := world.sun.rotation
+	world.begin_evening()
+	Settings.set_value("reduced_motion", true)
+	check(not world.air.visible and world.evening == 1.0, "Less motion hides petals and finishes the sunset")
+	check(not day_direction.is_equal_approx(world.sun.rotation), "the sun moves over the valley")
+	for chimney in world.find_children("ChimneySmoke*", "CPUParticles3D", true, false):
+		check(not chimney.visible and not chimney.emitting, "Less motion stops the smoke")
+	Settings.set_value("reduced_motion", false)
+	world.set_mood("chapel")
+	check(not world.air.visible, "no fireflies in the chapel")
+	world.set_mood("outdoor")
+	Days.current_day = 7
+	world._start_morning(7)
+	check(world.weather._rain.emitting and not world.air.visible, "rain takes the place of petals")
+	Days.current_day = 110
+	world._start_morning(110)
+	check(world._snowfall.visible and not world.air.visible and not world.weather._rain.visible, "snow replaces leaves and rain")
+	world.set_mood("home")
+	check(not world._snowfall.visible, "snow stays outside")
+	Days.current_day = today
+	Settings.set_value("reduced_motion", less_motion)
+	world.set_mood(mood)
+	world._start_morning(today)
 	world.set_evening(1.0)
 	check(world.sun.light_color.is_equal_approx(World.SUN_EVENING) and world.weather.evening == 1.0, "the evening light turns golden")
 	world.set_evening(0.0)

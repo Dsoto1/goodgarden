@@ -7,7 +7,7 @@ extends Node3D
 ## Where the clumps grow (world x/z, all on the valley floor).
 const CLUMPS := [
 	Vector2(-7.5, 8.5), Vector2(9.0, 10.5), Vector2(-17.0, -3.0), Vector2(22.0, 8.0), Vector2(-27.0, 7.0),
-	Vector2(29.0, -4.0), Vector2(-12.0, 11.0), Vector2(-22.0, 3.0), Vector2(-31.0, 10.0), Vector2(31.0, 11.0),
+	Vector2(29.0, -4.0), Vector2(-12.0, 11.0), Vector2(-22.0, 3.0), Vector2(-31.0, 10.0), Vector2(27.4, 10.9),
 ]
 
 var _clumps: Array[Node3D] = []

@@ -73,6 +73,22 @@ pointing/emulate_mouse_from_touch=true
 
 [shader_globals]
 
+gg_dusk={
+"type": "float",
+"value": 0.0
+}
+gg_rain={
+"type": "float",
+"value": 0.0
+}
+gg_autumn={
+"type": "float",
+"value": 0.0
+}
+gg_detail={
+"type": "float",
+"value": 1.0
+}
 gg_wind={
 "type": "float",
 "value": 1.0
@@ -84,6 +100,10 @@ gg_shadow_tint={
 gg_light_scale={
 "type": "float",
 "value": 0.3183
+}
+gg_child={
+"type": "vec3",
+"value": Vector3(0, -100, 0)
 }
 gg_view_from={
 "type": "vec3",
