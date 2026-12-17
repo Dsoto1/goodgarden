@@ -7,6 +7,7 @@ extends Region
 const BED_X := 0.5
 const BED_LENGTH := 7.0
 const BED_ROWS := {"cabbages": -3.2, "flowers": 0.0, "bed_1": 3.2}
+const FLOWER_BOX := Vector3(-5.52, 0.0, 1.98)
 
 var _bed_1_plants: Node3D
 var _bed_1_ready: Node3D
@@ -166,6 +167,8 @@ func build() -> void:
 	var patch := SeedGarden.PATCH
 	add_clearing(Vector3(patch.x - position.x, 0, patch.y - position.z), Vector2(3.4, 3.4))
 	add_clearing(Vector3(4.6, 0, -4.3), Vector2(2.6, 2.2))
+	# Leave the painted front of Miriam's flower box clear in its close-up.
+	add_clearing(FLOWER_BOX + Vector3.RIGHT * 0.4, Vector2(1.75, 1.65))
 	# From the lane, through the gate, up to the beds.
 	path([Vector3(-8.4, 0, -0.3), Vector3(-7.0, 0, 0.2), Vector3(-5.0, 0, -0.1), Vector3(-3.4, 0, 0.0)], 1.3)
 	add_anchor("garden_gate", Vector3(-7.6, 0, 0), -PI / 2.0)

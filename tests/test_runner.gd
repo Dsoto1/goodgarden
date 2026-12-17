@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 2260
+const MIN_CHECKS := 2350
 
 var _failures := 0
 var _checks := 0
@@ -2294,6 +2294,7 @@ func test_vertical_slice_end_to_end() -> void:
 	await frames(3)
 	if main.world:
 		check(main.world.regions["chapel"]._garland.visible and main.world.regions["village"]._pies.visible, "the harvest work survives a reload")
+		await preload("res://tests/friendship_review.gd").run(self, main)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()

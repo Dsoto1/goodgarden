@@ -8,21 +8,27 @@ signal changed
 var _entries: Array[Dictionary] = []
 
 
-func add(kind: String, text: String, ref: String = "") -> void:
+func add(kind: String, text: String, ref: String = "", details: Dictionary = {}) -> void:
 	# The same invitation or real-world prompt is only journaled once per day.
 	if kind != "work" and has_entry(kind, ref, Days.current_day):
 		return
 	var entry := {"day": Days.current_day, "kind": kind, "text": text, "ref": ref, "tried": false}
+	if not details.is_empty():
+		entry["details"] = details
 	_entries.append(entry)
 	entry_added.emit(entry)
 	changed.emit()
 
 
 func has_entry(kind: String, ref: String, day: int = -1) -> bool:
+	return not find_entry(kind, ref, day).is_empty()
+
+
+func find_entry(kind: String, ref: String, day: int = -1) -> Dictionary:
 	for e in _entries:
 		if e["kind"] == kind and e["ref"] == ref and (day < 0 or e["day"] == day):
-			return true
-	return false
+			return e
+	return {}
 
 
 ## Children may tick a real-world invitation as tried. Not ticking it costs nothing.

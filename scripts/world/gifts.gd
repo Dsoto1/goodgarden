@@ -52,20 +52,25 @@ static func speaker(who: String) -> String:
 	return who.left(1).to_upper() + who.substr(1)
 
 
+static func journal_key(who: String) -> String:
+	return "gift_" + who.to_snake_case()
+
+
 static func _journal_ref(who: String) -> String:
-	return "gift_%s_%d" % [who.to_snake_case(), Days.current_day]
+	return "%s_%d" % [journal_key(who), Days.current_day]
 
 
 ## Keep just one day's bunches, sharing the day stamp with letter jobs.
 static func _todays_gifts() -> Dictionary:
 	if int(WorldState.get_fact("play.gift_day", -1)) != Days.current_day:
 		return {}
-	return WorldState.get_fact(GIVEN, {})
+	var counts: Variant = WorldState.get_fact(GIVEN, {})
+	return counts if counts is Dictionary else {}
 
 
 static func received(who: String) -> int:
 	var gifts := _todays_gifts()
-	if gifts.has(who):
+	if gifts.get(who) is int or gifts.get(who) is float:
 		return clampi(int(gifts[who]), 1, MAX)
 	# Older saves remember the recipient in the journal, but not the count.
 	return 1 if Journal.has_entry("work", _journal_ref(who)) else 0
@@ -79,9 +84,9 @@ static func give(target: Interactable) -> void:
 		return
 	var tree := target.get_tree()
 	var ref := _journal_ref(who)
-	var again := Journal.has_entry("work", ref)
+	var earlier := Journal.find_entry("work", ref)
 	var line := str(THANKS.get(who, "A flower for me? Thank you, my friend!"))
-	if again:
+	if not earlier.is_empty():
 		line = "More flowers! Thank you for thinking of me again."
 	var words := TranslationServer.translate(line)
 	var gifts := _todays_gifts().duplicate()
@@ -90,9 +95,17 @@ static func give(target: Interactable) -> void:
 	WorldState.set_fact(GIVEN, gifts)
 	WorldState.set_fact("play.gift_day", Days.current_day)
 	_show_bunch(tree)
-	if not again:
-		var note := "I gave a flower to %s." if n == 1 else "I gave a bunch of wildflowers to %s."
-		Journal.add("work", TranslationServer.translate(note) % who, ref)
+	# Keep one memory per friend per day. The pin shows the latest bunch,
+	# while the flower box can remember them all, up to its five spaces.
+	var total := n if earlier.is_empty() else mini(MAX, bunch_size(earlier) + n)
+	var note := "I gave a flower to %s." if total == 1 else "I gave a bunch of wildflowers to %s."
+	var text := TranslationServer.translate(note) % who
+	if earlier.is_empty():
+		Journal.add("work", text, ref, {"flowers": total})
+	else:
+		earlier["text"] = text
+		earlier["details"] = {"flowers": total}
+		Journal.changed.emit()
 	# A friend can also appear as a supper guest or at the Saturday picnic.
 	tree.call_group("recipient_" + who.to_snake_case(), "wear", n)
 	var reaction := target.get_node_or_null("NeighbourReaction")
@@ -100,6 +113,26 @@ static func give(target: Interactable) -> void:
 		reaction.thank(words)
 	AudioService.play("pet")
 	tree.call_group("main", "show_caption", "%s: %s" % [speaker(who), words], 4.5)
+
+
+## Older journals recorded the friend but not the size of the bunch.
+static func bunch_size(entry: Dictionary) -> int:
+	var details: Variant = entry.get("details")
+	var n: Variant = details.get("flowers") if details is Dictionary else null
+	return clampi(int(n), 1, MAX) if n is float or n is int else 1
+
+
+## The last version saved only the most recent giving day's bunch sizes.
+## Copy the counts it still knows before another day can overwrite them.
+static func restore_sizes() -> void:
+	var counts: Variant = WorldState.get_fact(GIVEN)
+	var day := int(WorldState.get_fact("play.gift_day", 0))
+	if not counts is Dictionary or day < 1:
+		return
+	for who: String in counts:
+		var e := Journal.find_entry("work", "%s_%d" % [journal_key(who), day], day)
+		if not e.is_empty() and not e.has("details") and (counts[who] is int or counts[who] is float):
+			e["details"] = {"flowers": clampi(int(counts[who]), 1, MAX)}
 
 
 ## The bunch in the child's hand matches how many flowers they carry.

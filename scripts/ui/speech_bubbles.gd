@@ -109,7 +109,7 @@ func _place(bubble: Control, node: Node3D) -> void:
 		bubble.visible = false
 		return
 	# A card or menu on top (the pause menu, the journal) hides the bubbles behind it.
-	bubble.visible = node.is_visible_in_tree() and GameState.mode() != GameState.Mode.MENU
+	bubble.visible = node.is_visible_in_tree() and GameState.mode() not in [GameState.Mode.MENU, GameState.Mode.REFLECTION]
 	var p := cam.unproject_position(head)
 	var body := bubble.get_node("Body") as Control
 	body.reset_size()

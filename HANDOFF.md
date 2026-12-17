@@ -5,7 +5,23 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-17 after the character and kitchen activity pass.
+Updated 2026-12-17 after the friendship pass.
+
+## A morning after a gift
+
+- Give flowers to Miss Miriam and Mr. Tobias, then rest. Look beside the
+  gate inside Miriam's garden and opposite the letter stand at home.
+  Both notes are optional. The letter, jobs and bedtime still work normally.
+- The planter grows over three mornings. Watering can open the next flowers
+  early. Rain does the watering for the day. The bee stays away in rain and
+  snow. Leave the bread for later or share it on the table until bedtime.
+- `friendships.gd` rebuilds these objects on Continue and each morning.
+  Gift entries keep a flower count in `details.flowers`. Old journals still
+  work. A sharing date covers gifts from earlier days, so another gift on
+  the day of sharing can still bring a loaf the next morning.
+- Linger beside any of the 20 friends on a later day. They have a personal
+  line to share once the action prompt finishes. Tapping still starts their
+  usual conversation or game. Check speech timing on a device with a voice.
 
 ## People and kitchen work
 
@@ -91,7 +107,7 @@ Updated 2026-12-17 after the character and kitchen activity pass.
   the wilderness and the map.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
-  motion settings and save recovery (2,286 checks).
+  motion settings, friendship follow-ups and save recovery (2,351 checks).
 
 ## How to work here
 

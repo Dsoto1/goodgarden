@@ -68,6 +68,15 @@ func thank(words: String) -> void:
 	AnimalMoments.hearts(model, Vector3.UP * (model.eye_height() + 0.35))
 
 
+func remember(words: String) -> void:
+	if not model:
+		return
+	_speak(words, "joy", false)
+	var actor := model.get_parent()
+	if actor is Wanderer:
+		actor.pause_for(_duration)
+
+
 func _on_line(line: Dictionary) -> void:
 	if Dialogue.active_id != dialogue_id:
 		return

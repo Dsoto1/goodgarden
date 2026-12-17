@@ -182,17 +182,34 @@ static func bee_skeps(parent: Node3D, pos: Vector3, rot_y := 0.0, count := 3) ->
 	return r
 
 
-## A tin watering can with a long spout.
+## The teal watering can from the counting board, with a brass rose.
+const CAN_TIP := Vector3(0, 0.34, -0.37)
+
+
 static func watering_can(parent: Node3D, pos: Vector3, rot_y := 0.0) -> Node3D:
 	var r := _root(parent, "WateringCan", pos, rot_y)
-	MeshKit.cylinder(r, 0.13, 0.15, 0.28, Vector3(0, 0.14, 0), "stone", 12)
-	MeshKit.cylinder(r, 0.135, 0.135, 0.03, Vector3(0, 0.27, 0), "stone_dark", 12)
-	var spout := MeshKit.cylinder(r, 0.02, 0.035, 0.36, Vector3(0, 0.22, -0.24), "stone", 6)
-	spout.rotation.x = -0.9
-	MeshKit.cylinder(r, 0.05, 0.03, 0.04, Vector3(0, 0.34, -0.37), "stone_dark", 8).rotation.x = -0.9
-	var handle := MeshKit.cylinder(r, 0.12, 0.12, 0.025, Vector3(0, 0.34, 0.03), "stone_dark", 12)
-	handle.rotation.z = PI / 2.0
-	handle.scale = Vector3(1.0, 1.0, 0.25)
+	MeshKit.cylinder(r, 0.14, 0.15, 0.267, Vector3.UP * 0.14, "enamel", 20)
+	MeshKit.cylinder(r, 0.155, 0.151, 0.018, Vector3.UP * 0.01, "enamel_dark", 20)
+	MeshKit.cylinder(r, 0.149, 0.149, 0.023, Vector3.UP * 0.27, "gold", 20)
+	MeshKit.cylinder(r, 0.13, 0.13, 0.013, Vector3.UP * 0.278, "enamel_dark", 20)
+	MeshKit.cylinder(r, 0.021, 0.045, 0.36, Vector3(0, 0.216, -0.228), "enamel", 10).rotation.x = -0.86
+	MeshKit.cylinder(r, 0.058, 0.023, 0.057, CAN_TIP, "gold", 14).rotation.x = -0.86
+	# An open loop, easy to recognise in silhouette even by the bean row.
+	var start := Vector3(0, 0.037, 0.117)
+	for i in range(1, 13):
+		var angle := PI * i / 12
+		var end := Vector3(0, 0.14 - 0.103 * cos(angle), 0.117 + 0.139 * sin(angle))
+		var grip := MeshKit.cylinder(r, 0.02, 0.02, start.distance_to(end) + 0.005, (start + end) / 2, "enamel_dark", 8)
+		grip.quaternion = Quaternion(Vector3.UP, (end - start).normalized())
+		start = end
+	for side: float in [-1.0, 1.0]:
+		var c := Vector3(0.144 * side, 0.14, 0)
+		for i in 6:
+			var a := TAU * i / 6
+			var petal := c + Vector3(0, cos(a), sin(a)) * 0.044
+			MeshKit.sphere(r, 0.021, petal, "cloth_cream", Vector3(0.48, 1.5, 1), 7, 4).rotation.x = a
+		MeshKit.sphere(r, 0.026, c, "flower_yellow", Vector3(0.58, 1, 1))
+	StaticBatch.bake_accessories(r)
 	return r
 
 

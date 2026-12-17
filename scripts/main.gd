@@ -310,6 +310,10 @@ func rest_until_morning() -> void:
 		line += " " + (fun if not fun.is_empty() else tr("Pip, Rosie and Tom are playing in the village square."))
 	if Invitations.has_unread():
 		line += " " + tr("A new letter is waiting by the door.")
+	if Days.weekday() not in ["saturday", "sunday"]:
+		var hint := world.friendships.morning_line()
+		if not hint.is_empty():
+			line += " " + hint
 	for place in newly_open_places():
 		line += " " + tr("Something new: %s is open on the map!") % place
 	show_caption(line, 6.0)

@@ -19,6 +19,7 @@ var npcs: Dictionary = {} # id -> NPC
 var mood := "outdoor"
 var _light_transition: Tween
 var air := preload("res://scripts/world/valley_air.gd").new()
+var friendships := preload("res://scripts/world/friendships.gd").new()
 
 
 func _ready() -> void:
@@ -85,6 +86,8 @@ func _ready() -> void:
 	Days.day_started.connect(_start_morning)
 	SaveService.player_provider = player.save_state
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
+	friendships.name = "Friendships"
+	add_child(friendships)
 	_limit_detail_range()
 	AudioService.set_ambience("outdoor", 1.0)
 

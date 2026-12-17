@@ -28,6 +28,8 @@ const COLORS := {
 	"pine": Color("3f7a52"),
 	"trunk": Color("7a5a3e"),
 	"water": Color("6fa8c7"),
+	"enamel": Color("5d999f"),
+	"enamel_dark": Color("27596c"),
 	"glass": Color("f7e7a8"),
 	"glass_blue": Color("8fb2e8"),
 	"glass_red": Color("e89a8f"),
