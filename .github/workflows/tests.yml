@@ -16,7 +16,7 @@ jobs:
           unzip -q godot.zip
           mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
       - name: Import project
-        run: godot --headless --path . --editor --quit
+        run: godot --headless --path . --import
       - name: Validate content
         run: godot --headless --path . res://tools/validate_content.tscn
       - name: Run tests
