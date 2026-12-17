@@ -15,7 +15,7 @@ extends ActivityStep
 ##   piece: kind             piece kind (default "bean_seed")
 ##   container: how the places look: "hole" (in soil, the default), "plant"
 ##              (a bean plant growing from its hole), "basket" or "trough"
-##   supply_label: text      name under the supply (default "seed bowl")
+##   supply_label: text      name beside the supply (default "seed bowl")
 ##   spare: int              extra pieces in the supply (default 2)
 ##   show_dimples: bool      default true; false for children ready for less support
 ## Feedback keys: "full" and "all_good"; "{n}" in them becomes the place's
@@ -62,7 +62,7 @@ func _build() -> void:
 	for i in total:
 		# Rolls and hay bundles are a little bigger than seeds and drops.
 		var p := DragPiece.create(kind, Vector2(40, 30) if _baskets() else Vector2(30, 22))
-		p.home = _bowl + _bowl_offset(i) - p.size / 2.0
+		p.home = _bowl + _bowl_offset(i, total) - p.size / 2.0
 		p.position = p.home
 		p.dropped.connect(_on_dropped)
 		p.grabbed.connect(_on_grabbed)
@@ -92,7 +92,11 @@ func _count_of(h: DropSlot) -> int:
 	return _counts[holes.find(h)]
 
 
-func _bowl_offset(i: int) -> Vector2:
+func _bowl_offset(i: int, total: int) -> Vector2:
+	# Spread beans or drops in a golden-angle spiral across the whole dish.
+	if config.get("piece", "bean_seed") in ["bean_seed", "water_drop"]:
+		var angle := i * 2.4
+		return Vector2.from_angle(angle) * 49.0 * sqrt(float(i) / maxf(total - 1, 1))
 	var ring := i % 7
 	var layer := i / 7
 	return Vector2(cos(ring * TAU / 7.0 + layer) * (22 + layer * 18), sin(ring * TAU / 7.0 + layer) * (10 + layer * 6))
@@ -248,7 +252,7 @@ func _draw() -> void:
 			var c := h.center()
 			if _container() == "plant":
 				_bean_plant(c, h.contents.size() >= _count_of(h))
-			draw_circle(c, 33, Color("4a2f20").lerp(Color("7a5236"), _cover))
+			_hollow(c)
 			if config.get("show_dimples", true) and _cover < 0.3:
 				for i in _count_of(h):
 					var filled := i < h.contents.size()
@@ -258,14 +262,52 @@ func _draw() -> void:
 			if _cover > 0.0:
 				_mound(c, _cover)
 	# The supply: a bowl of seeds, or a cloth-lined bread tray.
-	BoardArt.bowl(self, _bowl, 74, Color(str(config.get("supply_color", "f3e6d2" if _baskets() else "a8774f"))))
-	draw_string(font, _bowl + Vector2(-100, 100), tr(str(config.get("supply_label", "seed bowl"))), HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color("f3e6d2"))
+	if config.get("piece", "bean_seed") == "bean_seed" and not config.has("supply_color"):
+		_seed_bowl()
+	elif _container() == "plant" and config.get("piece") == "water_drop":
+		_watering_can()
+	else:
+		BoardArt.bowl(self, _bowl, 74, Color(str(config.get("supply_color", "f3e6d2" if _baskets() else "a8774f"))))
+	# The bowl reaches the lower edge of the board. Place the name beside it
+	# so it stays visible, including against a light wooden table.
+	var label := tr(str(config.get("supply_label", "seed bowl")))
+	if not label.is_empty():
+		var tag := Rect2(_bowl + Vector2(138 if _container() == "plant" else 104, -25), Vector2(font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 36, 50))
+		BoardArt._fill(self, BoardArt._round_rect(tag, 8), UiStyle.PAPER)
+		draw_string(font, tag.position + Vector2(0, 34), label, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 28, Color("3b3430"))
+
+
+## Unglazed earth inside the hollow, a broken ring of fresh crumbs on its rim.
+func _hollow(c: Vector2) -> void:
+	draw_circle(c, 36, Color("b47746"), true, -1, true)
+	draw_circle(c - Vector2(0, 2), 34, Color("321d19"), true, -1, true)
+	draw_circle(c + Vector2(0, 3), 29, Color("513020"), true, -1, true)
+	for i in 13:
+		var a := i * TAU / 13.0
+		var crumb := c + Vector2.from_angle(a) * (36 + sin(c.x + i) * 2)
+		var r := 2.8 + cos(i * 2.1)
+		draw_circle(crumb, r, Color("744022"), true, -1, true)
+		draw_circle(crumb - Vector2(1, 1), r * 0.65, Color("cc8e58"), true, -1, true)
+
+
+## A glazed pottery dish. The light interior separates the red beans from the earth.
+func _seed_bowl() -> void:
+	draw_circle(_bowl + Vector2(4, 5), 79, Color("301b1455"), true, -1, true)
+	draw_circle(_bowl, 78, Color("24474f"), true, -1, true)
+	draw_circle(_bowl - Vector2(0, 3), 74, Color("47848a"), true, -1, true)
+	draw_circle(_bowl - Vector2(0, 3), 63, Color("c79865"), true, -1, true)
+	draw_circle(_bowl, 61, Color("ffedc3"), true, -1, true)
+	for i in 32:
+		var at := _bowl + Vector2.from_angle(i * TAU / 32.0) * 68 - Vector2(0, 3)
+		draw_circle(at, 2.5, Color("ffebad"), true, -1, true)
+	draw_arc(_bowl - Vector2(0, 3), 73, PI * 1.05, PI * 1.55, 32, Color("c5eeee"), 2.5, true)
 
 
 ## A little heap of soil over a sown hole, rising as `t` goes 0 to 1.
 func _mound(c: Vector2, t: float) -> void:
 	if t < 0.05:
 		return # still flat: nothing to draw yet
+	draw_circle(c, 36, Color("8e5938", t), true, -1, true)
 	var pts := PackedVector2Array()
 	for i in 17:
 		var a := PI + PI * i / 16.0
@@ -278,17 +320,51 @@ func _mound(c: Vector2, t: float) -> void:
 
 ## A bean plant rising from its hole; it perks up once it has had its water.
 func _bean_plant(c: Vector2, watered: bool) -> void:
-	var lean := 0.0 if watered else 14.0
-	var top := c + Vector2(lean, -120)
-	draw_line(c + Vector2(0, -20), top, Color("5f8a3f"), 5.0)
+	# Thirsty leaves sag off a bent stem. After watering, even the silhouette changes.
+	var tip := c + (Vector2(-5, -173) if watered else Vector2(24, -146))
+	var stem := PackedVector2Array()
+	for i in 17:
+		var t := i / 16.0
+		stem.append((c + Vector2(0, -22)).lerp(tip, t) + Vector2(sin(t * TAU) * 5, 0))
+	draw_polyline(stem, Color("395430"), 8.0, true)
+	draw_polyline(stem, Color("adc864" if watered else "c8b46c"), 4.0, true)
 	for k in 3:
-		var at := c.lerp(top, 0.4 + k * 0.25) + Vector2(0, -10)
 		for side: float in [-1.0, 1.0]:
-			var leaf := PackedVector2Array()
-			for i in 9:
-				var a := TAU * i / 9.0
-				leaf.append(at + Vector2(side * 18 + cos(a) * 16, sin(a) * 8 + (0.0 if watered else 6.0)))
-			draw_colored_polygon(leaf, Color("7fb04a") if watered else Color("9fae6a"))
+			var start := stem[5 + k * 5 + (1 if side > 0 else 0)]
+			var span := Vector2(side * (57 - k * 8), -30 if watered else 18)
+			var midrib := PackedVector2Array()
+			var top := PackedVector2Array()
+			var bottom := PackedVector2Array()
+			for i in 13:
+				var t := i / 12.0
+				var mid := start + span * t - Vector2(0, 11 * sin(t * PI))
+				var wide := Vector2(0, sin(t * PI) * (16 - k * 2))
+				midrib.append(mid)
+				top.append(mid - wide)
+				bottom.insert(0, mid + wide)
+			BoardArt._fill(self, top + bottom.slice(1, -1), Color("60983d" if watered else "949344"), 2.0)
+			draw_colored_polygon(top, Color("a4ce51" if watered else "c2b961"))
+			draw_polyline(midrib, Color("e6eb96"), 1.8, true)
+
+
+## The open top of a watering can, with a wide handle and a flared spout.
+func _watering_can() -> void:
+	var metal := Color("5d999f")
+	var handle := _bowl + Vector2(70, 0)
+	draw_arc(handle, 45, -PI / 2, PI / 2, 20, Color("214751"), 15.0, true)
+	draw_arc(handle, 45, -PI / 2, PI / 2, 20, metal, 9.0, true)
+	var spout := PackedVector2Array()
+	for p: Vector2 in [Vector2(-55, -29), Vector2(-145, -51), Vector2(-155, -69), Vector2(-169, -23), Vector2(-149, -35), Vector2(-55, 17)]:
+		spout.append(_bowl + p)
+	BoardArt._fill(self, spout, metal)
+	draw_line(_bowl + Vector2(-145, -46), _bowl + Vector2(-65, -24), Color("a0d9d1"), 4.0, true)
+	draw_line(_bowl + Vector2(-155, -69), _bowl + Vector2(-169, -23), Color("eab455"), 7.0, true)
+	draw_circle(_bowl + Vector2(3, 5), 78, Color("24474f"), true, -1, true)
+	draw_circle(_bowl, 76, metal, true, -1, true)
+	draw_circle(_bowl, 64, Color("27596c"), true, -1, true)
+	draw_circle(_bowl + Vector2(0, 3), 60, Color(str(config.get("supply_color", "7fb0d0"))), true, -1, true)
+	draw_arc(_bowl, 72, PI, PI * 1.6, 24, Color("a9ddcf"), 3.0, true)
+	draw_arc(_bowl, 54, PI * 1.12, PI * 1.5, 20, Color("c0eeff"), 2.5, true)
 
 
 func _basket(c: Vector2) -> void:

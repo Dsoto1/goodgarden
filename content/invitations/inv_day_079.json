@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_079",
 	"from": "ruth",
-	"body": "Dear friend,\n\nThe tables are in the square, and now every place must be set, so each guest feels welcome.\n\nWill you help me?",
+	"body": "Dear friend,\n\nOnce the tables are ready in the square, let's set a place for each guest so everyone feels welcome.\n\nWill you help me?",
 	"signature": "Mrs. Ruth",
 	"suggests": "set_long_table",
 	"summary": "Set the long table for the supper.",

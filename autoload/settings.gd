@@ -73,6 +73,9 @@ func apply_stored(parsed: Dictionary) -> void:
 			_values[key] = parsed[key]
 		elif parsed.has(key) and DEFAULTS[key] is float and parsed[key] is int:
 			_values[key] = float(parsed[key])
+		elif DEFAULTS[key] is int and parsed.get(key) is float and is_finite(parsed[key]) and parsed[key] == int(parsed[key]):
+			# JSON reads the grown-up's rest reminder back as a float.
+			_values[key] = int(parsed[key])
 	# Older settings files had a single "less detail" switch.
 	if not parsed.has("scenery_quality") and parsed.get("lush_detail", true) == false:
 		_values["scenery_quality"] = "low"

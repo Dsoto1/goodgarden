@@ -65,6 +65,12 @@ pointing/emulate_mouse_from_touch=true
 3d_physics/layer_6="characters"
 3d_physics/layer_7="invisible_blockers"
 
+[navigation]
+
+; Keep the 25 cm bake grid but distinguish close vertices on the hill
+; between the monastery and mountain roads when joining polygon edges.
+3d/merge_rasterizer_cell_scale=0.25
+
 [shader_globals]
 
 gg_wind={

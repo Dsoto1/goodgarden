@@ -128,18 +128,25 @@ func _check() -> void:
 func _draw() -> void:
 	var font := UiStyle.font()
 	var show_dots: bool = config.get("show_dots", true)
+	var ink := Color("56331f")
+	var paper := Color("fff3d5")
 	for i in places.size():
 		var s := places[i]
 		var r := Rect2(s.position, s.size)
 		BoardArt._fill(self, BoardArt._round_rect(r.grow(6), 12), Color(0.25, 0.17, 0.1, 0.25), 1.0)
-		# The place's number, with as many dots as the number.
-		draw_string(font, Vector2(r.position.x, r.end.y + 34), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, Color("f3e6d2"))
+		# Keep the number and counting dots clear on both maple and dark soil.
+		var tag := Rect2(r.get_center().x - 44, r.end.y + 9, 88, 51 if show_dots else 34)
+		BoardArt._fill(self, BoardArt._round_rect(tag, 10), paper, 1.5)
+		draw_string(font, Vector2(r.position.x, r.end.y + 35), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 27, ink)
 		if show_dots:
 			for k in i + 1:
-				draw_circle(Vector2(r.get_center().x + (k - i / 2.0) * 12.0, r.end.y + 48), 4.0, Color("f3e6d2"))
+				draw_circle(Vector2(r.get_center().x + (k - i / 2.0) * 12.0, r.end.y + 48), 4.0, ink, true, -1, true)
 		if i < places.size() - 1:
 			var a := Vector2(r.end.x + 4, r.get_center().y)
 			var b := Vector2(places[i + 1].position.x - 4, r.get_center().y)
-			draw_line(a, b, Color("f3e6d2", 0.7), 3.0)
-			draw_colored_polygon(PackedVector2Array([b, b + Vector2(-8, -6), b + Vector2(-8, 6)]), Color("f3e6d2", 0.7))
+			var head := PackedVector2Array([b + Vector2(-8, -6), b, b + Vector2(-8, 6)])
+			for width in [6.5, 3.5]:
+				var color := ink if width < 4 else paper
+				draw_line(a, b, color, width, true)
+				draw_polyline(head, color, width, true)
 	BoardArt.cloth(self, Rect2(30, 320, BOARD_SIZE.x - 60, 190))

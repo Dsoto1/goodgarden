@@ -13,6 +13,7 @@ func _ready() -> void:
 			out_dir = arg.substr(6)
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	Settings.persist = false
+	Settings.set_value("bedtime_prayer", false) # Let the overnight tour advance unattended.
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--text="):
 			Settings.set_value("text_scale", float(arg.substr(7))) # check layouts with large text
@@ -25,7 +26,7 @@ func _ready() -> void:
 	main.start_new_game()
 	await _settle(30)
 	await shot("02_home_start")
-	main.open_invitation(Invitations.pending_id)
+	Interaction.interact_focused()
 	await _settle(10)
 	await shot("03_letter")
 	_close_modals()
@@ -39,7 +40,7 @@ func _ready() -> void:
 	await shot("04b_characters_closeup")
 	main.world.rig.release_focus()
 	await _at("garden_miriam", Vector3(-2.2, 0, 0.2))
-	Dialogue.start("miriam")
+	Interaction.interact(miriam.talk)
 	Dialogue.advance()
 	await _settle(30)
 	await shot("05_dialogue")

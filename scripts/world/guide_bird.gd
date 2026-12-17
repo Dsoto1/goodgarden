@@ -28,6 +28,7 @@ var _last_player := Vector3.INF
 var _jobs_seen_day := -1
 var _check := 0.0 # the jobs are looked at twice a second, not every frame
 var _job_done := false
+var _lead_point := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -148,15 +149,24 @@ static func place_words(node: Node) -> PackedStringArray:
 ## use, the nearest of equals. Null when nothing fits.
 static func find_spot(job_data: Dictionary, from: Vector3) -> Interactable:
 	var best: Interactable = null
-	var best_score := 0
+	var best_score := -1
 	var best_d := INF
+	var key := str(job_data.get("activity", ""))
+	if key.is_empty():
+		key = str(job_data.get("fact", ""))
+	var giving := key == "play.gift_day" and Gifts.count() > 0
 	for it: Interactable in Interaction._all:
 		if not is_instance_valid(it) or not it.is_available():
 			continue
+		# Use the actual job when known. Guessing from a shared picture can
+		# otherwise send a child to pet the dog instead of playing with Rosie.
+		if giving:
+			if it.gift_name.is_empty():
+				continue
+		elif not key.is_empty() and key != it.get_meta(&"activity", "") and key not in it.guide_jobs:
+			continue
 		var s := match_score(job_data, it.shown_prompt(), it.icon)
-		if not str(job_data.get("activity", "")).is_empty() and str(it.get_meta(&"activity", "")) == str(job_data["activity"]):
-			s += 20 # the very spot that starts this job's work
-		if s < 2:
+		if key.is_empty() and s < 2:
 			continue
 		# A spot in the place the letter names counts for more.
 		var place := place_words(it)
@@ -169,6 +179,19 @@ static func find_spot(job_data: Dictionary, from: Vector3) -> Interactable:
 			best = it
 			best_score = s
 			best_d = d
+	if best == null:
+		return null
+	# Room floors are off the map. Lead to the door the child can use
+	# from here before trying to walk to anything on the other side.
+	var tree := best.get_tree()
+	var destination := best.get_parent() as RoomRegion
+	for exit: Interactable in tree.get_nodes_in_group("room_exits"):
+		var room := exit.get_parent() as RoomRegion
+		var local := room.to_local(from)
+		if room.area.grow(0.5).has_point(Vector2(local.x, local.z)):
+			return best if room == destination else exit
+	if destination:
+		return tree.get_first_node_in_group("room_door_" + destination.region_id) as Interactable
 	return best
 
 
@@ -188,6 +211,7 @@ func show_way() -> bool:
 		return false
 	job = j
 	target = spot
+	_lead_point = _waypoint(p.global_position, spot.global_position)
 	_job_done = false
 	_shown = 0.0
 	_leaving = 0.0
@@ -200,6 +224,35 @@ func show_way() -> bool:
 	var words := TranslationServer.translate(str(j["text"]))
 	get_tree().call_group("main", "show_caption", TranslationServer.translate("Little Bird: Follow me! %s") % words, 4.0)
 	return true
+
+
+## Follow the walking route out of the house and through gates. Going in
+## a straight line to the bean row used to lead straight into a wall.
+func _waypoint(from: Vector3, to: Vector3) -> Vector3:
+	var map := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) > 0:
+		var route := NavigationServer3D.map_get_path(map, from, to, true)
+		var left := AHEAD
+		var point := from
+		for next: Vector3 in route:
+			var distance := point.distance_to(next)
+			if distance >= left:
+				return point.move_toward(next, left)
+			left -= distance
+			point = next
+		if route.size() > 1:
+			return point
+	return from.move_toward(to, AHEAD)
+
+
+## Calling from the letter should always give a useful answer, even if the
+## child is already standing by the work.
+func guide_from_letter() -> void:
+	if show_way():
+		return
+	var j := next_job()
+	if not j.is_empty():
+		get_tree().call_group("main", "show_caption", "%s %s." % [tr(j["text"]), tr(j["where"])])
 
 
 ## Flies off and hides.
@@ -218,7 +271,10 @@ func is_leading() -> bool:
 func _process(delta: float) -> void:
 	_t += delta
 	var p := _player()
-	if p == null:
+	if p == null or not GameState.is_exploring():
+		if visible:
+			hide_now()
+		_idle = 0.0
 		return
 	_check += delta
 	_watch_child(p, delta)
@@ -236,7 +292,7 @@ func _process(delta: float) -> void:
 	_shown += delta
 	if _check >= 0.5:
 		_job_done = TodaysWork.today().filter(func(j: Dictionary) -> bool: return j["text"] == job.get("text") and j["done"]).size() > 0
-	if not GameState.is_exploring() or not is_instance_valid(target) or not target.is_available() or _job_done or _shown > GIVE_UP:
+	if not is_instance_valid(target) or not target.is_available() or _job_done or _shown > GIVE_UP:
 		_fly_off()
 		return
 	var to_target := _flat(target.global_position - p.global_position)
@@ -248,8 +304,9 @@ func _process(delta: float) -> void:
 			_fly_off()
 			return
 	else:
-		var dir := to_target.normalized()
-		goal = p.global_position + dir * AHEAD + Vector3(0, 1.9 + sin(_t * 4.0) * 0.15, 0)
+		if _check >= 0.5:
+			_lead_point = _waypoint(p.global_position, target.global_position)
+		goal = _lead_point + Vector3(0, 1.9 + sin(_t * 4.0) * 0.15, 0)
 	var step := goal - global_position
 	global_position += step * minf(delta * 2.6, 1.0)
 	var heading := _flat(step)
@@ -280,7 +337,7 @@ func _watch_child(p: Node3D, delta: float) -> void:
 	var here := p.global_position
 	var moved := _last_player == Vector3.INF or here.distance_to(_last_player) > 0.05
 	_last_player = here
-	if not GameState.is_exploring() or visible:
+	if visible:
 		_idle = 0.0
 		return
 	if _jobs_seen_day != Days.current_day and _check >= 0.5 and not TodaysWork.today().is_empty():

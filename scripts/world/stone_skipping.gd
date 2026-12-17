@@ -26,6 +26,7 @@ func build(with_friends: HideAndSeek) -> void:
 		s.rotation.y = k * 0.7
 	var use := Interactable.create(self, SPOT + Vector3(0, 0, -0.6), "Skip a stone", throw_stone, 0.5, 0.8)
 	use.reach = 1.8
+	use.guide_jobs.append("play.skipped_day")
 
 
 ## How many skips this throw makes.

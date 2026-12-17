@@ -191,6 +191,7 @@ func _lamb_troughs() -> void:
 	var feed := Interactable.create(self, Vector3(32.0, 0, -21.4), "Feed the lambs", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "sheepfold_hay", position + TROUGHS[1] + Vector3(0, 0.5, 0)), 0.7, 1.4)
 	feed.conditions = [{"day_at_least": 5}]
+	feed.guide_jobs.append("sheepfold_hay")
 	add_anchor("sheepfold_ruth", Vector3(32.2, 0, -23.0), PI / 2.0)
 	add_activity_focus(TROUGHS[1] + Vector3(0, 0.5, 0))
 
@@ -209,6 +210,7 @@ func _orchard_and_pond() -> void:
 	var plant := Interactable.create(self, Vector3(-10.6, 0, 4.6), "Plant the apple trees", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "orchard_plant", position + ORCHARD[1] + Vector3(0, 0.6, 0)), 0.7, 1.4)
 	plant.conditions = [{"day_at_least": 10}, {"fact": "orchard.planted", "exists": false}]
+	plant.guide_jobs.append("orchard_plant")
 	add_anchor("orchard_miriam", Vector3(-10.2, 0, 6.2), -PI / 2.0)
 	add_activity_focus(ORCHARD[1] + Vector3(0, 0.6, 0))
 	add_clearing(ORCHARD[1], Vector2(9.0, 3.0))
@@ -217,6 +219,7 @@ func _orchard_and_pond() -> void:
 	var look := Interactable.create(self, POND + Vector3(4.4, 0, 0.8), "Look in the pond", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "pond_creatures", position + POND + Vector3(0, 0.4, 0)), 0.8, 1.4)
 	look.conditions = [{"day_at_least": 11}]
+	look.guide_jobs.append("pond_creatures")
 	add_anchor("pond_ruth", POND + Vector3(4.8, 0, -0.6), -PI / 2.0)
 	add_activity_focus(POND + Vector3(0, 0.4, 0))
 	# A path from home's door west past the orchard to the pond.
@@ -372,6 +375,7 @@ func _trees() -> void:
 	var mill := Interactable.create(self, mill_at + Vector3(2.4, 0, 3.2), "Help at the mill", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "mill_flour", position + mill_at + Vector3(0, 1.2, 1.5)), 0.8, 1.8)
 	mill.conditions = [{"day_at_least": 8}]
+	mill.set_meta(&"activity", "mill_flour")
 	add_anchor("mill_tobias", mill_at + Vector3(3.6, 0, 3.6), PI * 0.75)
 	add_activity_focus(mill_at + Vector3(0, 1.2, 1.5))
 	# From the lane by home, along the south bank to the ford, and on to the mill.
@@ -497,6 +501,7 @@ func _fishing_spot() -> void:
 	var spot := CraftedProps.fishing_spot(self, at, PI, Terrain.RIVER_LEVEL)
 	var bob: Vector3 = spot.transform * (spot.get_meta("float") as Vector3)
 	var fish := Interactable.create(self, at + Vector3(0.1, 0, -0.55), "Sit and fish", _sit_and_fish.bind(spot, bob), 0.5, 1.2)
+	fish.guide_jobs.append("play.fished_day")
 	fish.reach = 1.6
 	path([Vector3(-21.8, 0, -22.4), Vector3(-25.5, 0, -22.6), Vector3(-29.0, 0, -21.6), Vector3(-31.6, 0, bank - 1.4)], 1.3)
 	add_clearing(at + Vector3(0, 0, -0.6), Vector2(3.2, 2.6))
@@ -644,6 +649,7 @@ func _grove() -> void:
 	var sort := Interactable.create(self, pile + Vector3(0.9, 0, 0.6), "Sort the fallen leaves", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "grove_leaves", position + pile + Vector3(0, 0.5, 0)), 0.7, 1.2)
 	sort.conditions = [{"day_at_least": 22}, {"not": {"fact": "grove.leaves_day", "is_today": true}}]
+	sort.guide_jobs.append("grove_leaves")
 
 	# The nature trail: an old log, a beetle stump, a web, and a fox's den.
 	var log_at: Vector3 = TRAIL["log"][0] + Vector3(0.9, 0, 0.5)
@@ -668,6 +674,7 @@ func _grove() -> void:
 	var signs := Interactable.create(self, bench + Vector3(0, 0, 0.75), "Make signs for the nature trail", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "grove_trail_signs", position + bench + Vector3(0, 0.7, 0)), 0.7, 1.3)
 	signs.conditions = [{"day_at_least": 23}, {"fact": "grove.signs", "exists": false}]
+	signs.guide_jobs.append("grove_trail_signs")
 
 	# The acorn row: a marker stone at its start and a basket of acorns.
 	var row_start: Vector3 = ACORN_ROW[0]
@@ -681,6 +688,7 @@ func _grove() -> void:
 	var plant := Interactable.create(self, basket + Vector3(0.2, 0, 0.6), "Plant the acorns", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "grove_acorns", position + (ACORN_ROW[0] + ACORN_ROW[1]) / 2.0 + Vector3(0, 0.3, 0)), 0.7, 1.0)
 	plant.conditions = [{"day_at_least": 24}, {"fact": "grove.acorns", "exists": false}]
+	plant.guide_jobs.append("grove_acorns")
 
 	# A heap of stones by the path, for the stepping-stone path.
 	_stone_pile = group_node("StonePile")
@@ -691,6 +699,7 @@ func _grove() -> void:
 	var lay := Interactable.create(self, heap + Vector3(0, 0, 0.9), "Lay the stepping stones", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "grove_stone_path", position + (STONE_PATH[0] + STONE_PATH[1]) / 2.0 + Vector3(0, 0.3, 0)), 0.7, 1.0)
 	lay.conditions = [{"day_at_least": 25}, {"fact": "grove.stone_path", "exists": false}]
+	lay.guide_jobs.append("grove_stone_path")
 
 	# Bird feeders on posts under the oak; birds come on a day they're filled.
 	_fed_birds = group_node("FedBirds")
@@ -715,6 +724,7 @@ func _grove() -> void:
 	var feed := Interactable.create(self, FEEDERS[1] + Vector3(0, 0, 1.0), "Fill the bird feeders", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "grove_bird_feeders", position + FEEDERS[1] + Vector3(0, 1.2, 0)), 0.7, 1.6)
 	feed.conditions = [{"day_at_least": 26}, {"not": {"fact": "grove.birds_fed_day", "is_today": true}}]
+	feed.guide_jobs.append("grove_bird_feeders")
 
 	add_anchor("grove_miriam", g + Vector3(-1.6, 0, 1.6), -PI / 2.0)
 	add_anchor("grove_tobias", g + Vector3(5.0, 0, 0.9), PI * 0.75)

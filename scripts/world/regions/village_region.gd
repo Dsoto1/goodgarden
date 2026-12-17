@@ -24,6 +24,9 @@ var _tables: Node3D # the long table and benches for the Harvest Supper
 var _table_pattern: Node3D # the pattern painted along the table's edge
 var _place_settings: Node3D
 var _feast: Node3D # food on the table, from the pies
+var _pies: Node3D
+var _loaves: Node3D
+var _jugs: Node3D
 var _flags_up: Node3D # the harvest bunting the child made, across the square
 var _sam: Node3D # Mrs. Ruth's grandson, come from Bellhaven for the supper
 var _guests: Node3D # friends from the wider world, at the Spring Festival
@@ -385,14 +388,18 @@ func _stall(at: Vector3, rot: float, awning: String, goods: Array) -> void:
 		var label := Interactable.create(root, Vector3(0, 0, 1.2), "Label the market stall", func() -> void:
 			get_tree().call_group("main", "start_activity_here", "market_labels", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
 		label.conditions = [{"day_at_least": 4}, {"fact": "village.stall_labels", "exists": false}]
+		label.guide_jobs.append("market_labels")
 		# From the second week the child can shop here, counting out coins.
 		var shop := Interactable.create(root, Vector3(0.7, 0, 1.2), "Buy food for supper", func() -> void:
 			get_tree().call_group("main", "start_activity_here", "market_buy", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
 		shop.conditions = [{"day_at_least": 8}, {"not": {"fact": "home.bought_day", "is_today": true}}]
+		shop.guide_jobs.append("market_buy")
 		# In the market week Mr. Tobias has work here: weighing, counting, minding.
 		var help := Interactable.create(root, Vector3(-0.7, 0, 1.2), "Help at the bread stall", func() -> void:
 			_start_job(BREAD_STALL_JOBS, root.global_position + Vector3(0, 1.0, 0), tr("Mr. Tobias has everything in hand today.")), 0.7, 1.6)
 		help.conditions = [{"day_at_least": 37}]
+		for job: Array in BREAD_STALL_JOBS:
+			help.guide_jobs.append(job[1])
 		return
 	# The produce, spread along the counter (crates a little smaller).
 	for i in goods.size():
@@ -472,6 +479,11 @@ func _villager(id: String, look: Dictionary, at: Vector3, wander_radius: float) 
 	var talk := Interactable.create(w, Vector3.ZERO, "Talk to %s" % Dialogue.character_name(id), func() -> void: Dialogue.start(id), 0.7, 1.95 * float(look.get("height", 1.0)))
 	talk.reach = 2.2
 	talk.gift_name = Dialogue.character_name(id)
+	talk.guide_jobs.append("npc.%s.greeted_day" % id)
+	if id == "tobias":
+		talk.guide_jobs.append("bakery_baskets")
+	elif id == "ruth":
+		talk.guide_jobs.append("npc.ruth.card")
 
 
 func sync_with_world() -> void:
@@ -533,6 +545,7 @@ func _pantry_shelf(at: Vector3) -> void:
 	var use := Interactable.create(r, Vector3(0, 0, 0.8), "Help Mrs. Ruth label her pantry", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "village_pantry", r.global_position + Vector3(0, 0.9, 0)), 0.7, 1.7)
 	use.conditions = [{"day_at_least": 17}, {"fact": "village.pantry_labels", "exists": false}]
+	use.guide_jobs.append("village_pantry")
 
 
 ## Mr. Amos's yard beside the workshop: a workbench where the child helps
@@ -563,6 +576,8 @@ func _workshop_yard(at: Vector3) -> void:
 	var work := Interactable.create(self, at + Vector3(0, 0, 0.9), "Work with Mr. Amos", func() -> void:
 		_start_job(WORKSHOP_JOBS, position + at + Vector3(0, 0.9, 0), tr("The workbench is tidy. Mr. Amos has no job for you just now.")), 0.7, 1.4)
 	work.conditions = [{"day_at_least": 29}]
+	for job: Array in WORKSHOP_JOBS:
+		work.guide_jobs.append(job[1])
 	add_activity_focus(at + Vector3(0, 0.9, 0))
 	add_clearing(at, Vector2(4.0, 2.4))
 	# Mrs. Ruth's mended window, its coloured panes in a new frame, by her door.
@@ -615,6 +630,27 @@ func _harvest_square() -> void:
 	for p: Array in [["food_grapes", Vector3(-0.8, 0.8, 0.05)], ["food_bread_round", Vector3(0.8, 0.8, 0.05)],
 			["food_apple_red", Vector3(-2.1, 0.8, 0.12)], ["food_pear", Vector3(2.1, 0.8, -0.1)], ["food_honey", Vector3(-0.4, 0.8, -0.2)]]:
 		Props.place(_feast, str(p[0]), t + (p[1] as Vector3), 0.4)
+	# Harvest Home is prepared in stages. Six places for the six guests,
+	# a row of loaves, and the blue milk jugs the child filled.
+	_pies = group_node("HarvestPies")
+	_loaves = group_node("HarvestLoaves")
+	_jugs = group_node("HarvestJugs")
+	for x: float in [-1.5, 0.0, 1.5]:
+		for z: float in [-0.3, 0.3]:
+			var at := t + Vector3(x, 0.81, z)
+			MeshKit.cylinder(_pies, 0.18, 0.15, 0.025, at, "cloth_cream", 12)
+			MeshKit.cylinder(_pies, 0.135, 0.12, 0.06, at + Vector3.UP * 0.04, "bread", 3)
+			MeshKit.cylinder(_pies, 0.11, 0.11, 0.02, at + Vector3.UP * 0.075, "dough", 3)
+		Props.place(_loaves, "food_bread_round" if x == 0 else "food_loaf", t + Vector3(x, 0.8, 0), 0.2)
+	for x: float in [-2.15, -0.75, 0.75, 2.15]:
+		var at := t + Vector3(x, 0.8, 0)
+		MeshKit.cylinder(_jugs, 0.14, 0.12, 0.24, at + Vector3.UP * 0.12, "cloth_blue", 12)
+		MeshKit.cylinder(_jugs, 0.09, 0.14, 0.09, at + Vector3.UP * 0.285, "cloth_blue", 12)
+		MeshKit.cylinder(_jugs, 0.11, 0.09, 0.06, at + Vector3.UP * 0.36, "glass_blue", 12)
+		MeshKit.cylinder(_jugs, 0.086, 0.086, 0.01, at + Vector3.UP * 0.39, "white", 12)
+		MeshKit.box(_jugs, Vector3(0.1, 0.14, 0.055), at + Vector3(0.15, 0.2, 0), "cloth_blue")
+	for course: Node3D in [_pies, _loaves, _jugs]:
+		StaticBatch.merge(course, 12.0)
 	_flags_up = group_node("Bunting")
 	var poles := [Vector3(-5.4, 0, -5.4), Vector3(5.4, 0, 5.4), Vector3(5.4, 0, -5.4), Vector3(-5.4, 0, 5.4)]
 	for p: Vector3 in poles:
@@ -651,9 +687,16 @@ func _harvest_square() -> void:
 func _sync_harvest() -> void:
 	_cart.visible = WorldState.has_fact("community.cart_packed") and not WorldState.has_fact("community.cart_sent")
 	var lunch := SundayLunch.on_now()
-	_tables.visible = WorldState.has_fact("project.tables") or lunch
-	_place_settings.visible = WorldState.has_fact("harvest.table_set") or lunch
-	_feast.visible = WorldState.has_fact("harvest.pies")
+	var spring := Days.current_day in [165, 166, 167]
+	var autumn := Days.current_day >= 246 and Days.current_day <= 251
+	# A child can skip building the table. Never leave a feast floating
+	# over bare cobbles, or bring back last year's pies for the next party.
+	_tables.visible = WorldState.has_fact("project.tables") or lunch or spring or autumn or Days.current_day in [82, 83]
+	_place_settings.visible = lunch or (spring and WorldState.has_fact("season2.festival_table_day")) or (Days.current_day <= 84 and _tables.visible and WorldState.has_fact("harvest.table_set"))
+	_feast.visible = _tables.visible and Days.current_day <= 84 and WorldState.has_fact("harvest.pies")
+	_pies.visible = autumn and WorldState.has_fact("season3.harvest_pies_day")
+	_loaves.visible = autumn and WorldState.has_fact("season3.harvest_loaves_day")
+	_jugs.visible = autumn and WorldState.has_fact("season3.harvest_jugs_day")
 	var festival := Days.current_day in [166, 167, 250, 251] # the Spring Festival and Harvest Home
 	_sam.visible = (WorldState.has_fact("harvest.invitations") and Days.current_day >= 82 and Days.current_day <= 84) or festival
 	_guests.visible = festival
@@ -720,10 +763,12 @@ func _market_week() -> void:
 	var sell := Interactable.create(self, eggs_at + Vector3(-0.9, 0, 0), "Help Mrs. Ruth sell eggs", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "market_sell_eggs", position + eggs_at + Vector3(0, 0.9, 0)), 0.7, 1.4)
 	sell.conditions = [{"day_at_least": 36}, {"not": {"fact": "market.eggs_day", "is_today": true}}]
+	sell.guide_jobs.append("market_sell_eggs")
 	var veg_at: Vector3 = STALLS[2][0]
 	var shop := Interactable.create(self, veg_at + Vector3(-1.3, 0, -0.2), "Do Miss Miriam's shopping", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "market_list", position + veg_at + Vector3(0, 1.0, 0)), 0.7, 1.6)
 	shop.conditions = [{"day_at_least": 38}, {"not": {"fact": "market.list_day", "is_today": true}}]
+	shop.guide_jobs.append("market_list")
 
 
 func _find_anchor(anchor_id: String) -> Node3D:
@@ -742,6 +787,7 @@ func _baking_day(oven: Vector3) -> void:
 	var bake := Interactable.create(self, oven + Vector3(-0.3, 0, 1.4), "Bake bread with Mr. Tobias", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "oven_bake", position + oven + Vector3(0, 0.8, 0.4)), 0.7, 1.7)
 	bake.conditions = [{"day_at_least": 9}, {"fact": "village.flour_day", "exists": true}]
+	bake.guide_jobs.append("oven_bake")
 	add_activity_focus(oven + Vector3(0, 0.8, 0.4))
 	_baking = group_node("BakingDay")
 	var glow := OmniLight3D.new()

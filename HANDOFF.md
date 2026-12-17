@@ -5,7 +5,22 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Last updated: 2026-12-12 (sixteen Atrium stories; first-pass theology, teaching and privacy reviews and their fixes; the review packet).
+Updated 2026-12-17 after a gameplay and artwork review.
+
+## Playtest changes
+
+- The first prompt leads to the letter. A reread offers **Show the way**.
+  The guide checks actual job IDs, missing earlier work and room doors.
+  Test a child's first trip from the cottage to Miriam without coaching.
+- The three illustrated work surfaces live in `assets/boards/`. Keep the
+  edges decorative and the middle quiet. Check the market, bean row, table
+  and letter boards at both work levels and at 1.6× text after art changes.
+- Saving checks a temporary file before replacing the previous garden.
+  Test suspension and a failed save on target devices. On the web, browser
+  storage retention and offline voices still need verification.
+- The Spring Festival and Harvest Home show more of the work the child did.
+  Three chores account for 60 of the 120 side jobs in season three. Vary
+  the circumstances and results of these tasks in the next content pass.
 
 ## Where things stand
 
@@ -14,7 +29,7 @@ Last updated: 2026-12-12 (sixteen Atrium stories; first-pass theology, teaching 
   letter to the Harvest Supper; the second (days 85–168) goes out into the
   wider world, winter into spring, and ends at the Spring Festival; the third
   (days 169–252) walks the open roads, summer into autumn, and ends at
-  Harvest Home, when every friend walks the roads to the valley. 208
+  Harvest Home, when every friend walks the roads to the valley. 217
   activities in `content/activities/` use about 20 reusable activity types.
   `docs/ROADMAP.md` has every season, arc by arc.
 - **The valley** is the home world: home, Miss Miriam's garden, the
@@ -39,7 +54,8 @@ Last updated: 2026-12-12 (sixteen Atrium stories; first-pass theology, teaching 
   guide for the world, the map and the places. Its bottom row shows
   in-game mockups of the village, the city, the harbour, the monastery,
   the wilderness and the map.
-- **Tests:** all passing as of the last commit (`tests/test_runner.tscn`, 1387 checks).
+- **Tests** include the end-to-end first day, all three seasons of letter
+  counts, board input, guide coverage and save recovery (2,012 checks).
 
 ## How to work here
 
@@ -53,10 +69,10 @@ again whenever you add assets or a new `class_name`:
 
 **Tests.** They take about 15–20 minutes, so run them in the background.
 Expect one `SaveService: save is from a newer version (99)` error line: it
-comes from a test that checks future saves are refused. Also expect a dozen or so
-"Invalid polygon data, triangulation failed" lines: they come from piece
-outlines drawn by the board tests, are older than December 2026 and fail no
-check; nobody has chased them yet.
+comes from a test that checks future saves are refused. Godot 4.3's headless
+dummy renderer can report null meshes and resources left at shutdown. Check
+the assertion count and unexpected diagnostics separately. The board drawing
+probe now completes without polygon errors.
 
     godot --headless --path . res://tests/test_runner.tscn
 
@@ -98,7 +114,7 @@ check; nobody has chased them yet.
 - **Artlist AI generation** is shared across four games. Get the exact
   price and the owner's go-ahead before every generation, and log it in
   `docs/ARTLIST_SPENDING.md`.
-- **Atrium stories** resumed at the owner's request on 2026-12-12 (15 now;
+- **Atrium stories** resumed at the owner's request on 2026-12-12 (16 now;
   the design target is 15–20). **Narration recordings** stay paused: don't
   resume them unless the owner asks.
 - **Builds:** no Mac zip or other build unless asked.

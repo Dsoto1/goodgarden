@@ -47,6 +47,13 @@ func run() -> PackedStringArray:
 		if Content.get_activity(str(spot.get("activity", ""))) == null:
 			errors.append("%s starts unknown activity '%s'" % [where, spot.get("activity", "")])
 		_check_conditions(spot.get("conditions", []), where)
+	var steps: Dictionary = Content.get_world("job_spots").get("first_steps", {})
+	for fact: String in steps:
+		var step: Dictionary = steps[fact]
+		_check_jobs({"tasks": [step]}, "first step for %s" % fact)
+		var def := Content.get_activity(str(step.get("activity", "")))
+		if def == null or not def.world_effects.any(func(e: Dictionary) -> bool: return e.get("fact") == fact and e.get("op", "set") != "clear"):
+			errors.append("first step for %s must point to an activity that sets it" % fact)
 	_check_looks()
 	_check_third_party()
 	return errors

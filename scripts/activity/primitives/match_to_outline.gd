@@ -16,6 +16,7 @@ extends ActivityStep
 ##   card: [x, y, w, h]           an open folded card to decorate
 ## Result: {"placed": int}
 
+const TableArt := preload("res://scripts/activity/table_art.gd")
 const SIZES := {
 	"plate": Vector2(96, 96), "bowl_small": Vector2(70, 70), "cup": Vector2(56, 60),
 	"fork": Vector2(26, 104), "spoon": Vector2(26, 104), "knife": Vector2(26, 104),
@@ -64,13 +65,14 @@ func _build() -> void:
 		rng.seed = hash(config.get("id", ""))
 		var order := slots.duplicate()
 		order.shuffle()
-		var cols := 6
+		var cols := 5 if config.has("mats") else 6
 		for i in order.size():
 			var slot: DropSlot = order[i]
 			var p := DragPiece.create(slot.accepts, slot.size, slot.data)
 			var cell := Vector2(tray.size.x / cols, tray.size.y / ceili(order.size() / float(cols)))
 			var c := tray.position + Vector2((i % cols + 0.5) * cell.x, (i / cols + 0.5) * cell.y)
-			p.home = c + Vector2(rng.randf_range(-8, 8), rng.randf_range(-6, 6)) - p.size / 2.0
+			var jitter := Vector2.ZERO if config.has("mats") else Vector2(rng.randf_range(-8, 8), rng.randf_range(-6, 6))
+			p.home = c + jitter - p.size / 2.0
 			p.position = p.home
 			add_child(p)
 			_adopt(p)
@@ -156,12 +158,7 @@ func _place(p: DragPiece, slot: DropSlot) -> void:
 func _draw() -> void:
 	for m: Array in config.get("mats", []):
 		var r := Rect2(m[0], m[1], m[2], m[3])
-		draw_rect(r.grow(4), Color("a85646"))
-		draw_rect(r, Color("efe3c6"))
-		var y := r.position.y + 10
-		while y < r.end.y:
-			draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color("e2d3b0"), 1.0)
-			y += 14
+		TableArt.linen(self, r.grow(4))
 	if config.has("card"):
 		# A folded card lying open, ready to decorate.
 		var cr: Array = config["card"]
@@ -200,4 +197,7 @@ func _draw() -> void:
 		BoardArt.wood_box(self, r)
 		draw_string(ThemeDB.fallback_font, Vector2(r.position.x, r.end.y + 26), tr(str(config.get("box_label", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, Color("f3e6d2"))
 	if not config.has("box") and not config.get("pieces_from_previous", false):
-		BoardArt.cloth(self, _tray_rect())
+		if config.has("mats"):
+			TableArt.linen(self, _tray_rect().grow(11), true)
+		else:
+			BoardArt.cloth(self, _tray_rect())

@@ -7,6 +7,7 @@ extends Node
 
 signal saved(path: String)
 signal loaded(path: String)
+signal autosave_failed
 
 const SCHEMA_VERSION := 2
 const DEFAULT_PATH := "user://saves/garden_1.json"
@@ -30,18 +31,27 @@ func has_save() -> bool:
 
 
 func autosave() -> void:
-	save_game()
+	if not save_game():
+		autosave_failed.emit()
 
 
 func save_game() -> bool:
-	var data := snapshot()
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		push_error("SaveService: could not write %s (%s)" % [path, error_string(FileAccess.get_open_error())])
+	# Keep the last good garden intact until the new one has been written
+	# and checked. The temporary file shares its directory for the rename.
+	var pending := path + ".tmp"
+	var bytes := JSON.stringify(snapshot(), "\t").to_utf8_buffer()
+	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
 		return false
-	file.store_string(JSON.stringify(data, "\t"))
+	var file := FileAccess.open(pending, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_buffer(bytes)
+	file.flush()
+	var error := file.get_error()
 	file.close()
+	if error != OK or FileAccess.get_file_as_bytes(pending) != bytes or DirAccess.rename_absolute(pending, path) != OK:
+		DirAccess.remove_absolute(pending)
+		return false
 	saved.emit(path)
 	return true
 
@@ -65,11 +75,10 @@ func snapshot() -> Dictionary:
 func load_game() -> bool:
 	if not has_save():
 		return false
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not parsed is Dictionary:
-		push_error("SaveService: %s is not a valid save" % path)
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
 		return false
-	var data := migrate(parsed)
+	var data := migrate(json.data)
 	if data.is_empty():
 		return false
 	restore(data)
@@ -87,11 +96,53 @@ func restore(data: Dictionary) -> void:
 	loaded_player = data.get("player", {})
 
 
+## JSON reads all numbers as floats, including the day and schema version.
+static func _number(value: Variant) -> bool:
+	return (value is float or value is int) and is_finite(value)
+
+
+## Validate before changing any service. A partial save must not turn into
+## an empty day-one garden which the next autosave would write over it.
+static func _valid_shape(data: Dictionary, version: int) -> bool:
+	if version == SCHEMA_VERSION and not data.has_all(["world", "days", "invitations", "journal", "observations", "discovery", "player"]):
+		return false
+	if not data.get("world", data.get("flags") if version == 0 else null) is Dictionary:
+		return false
+	for key: String in ["days", "invitations", "discovery", "player"]:
+		if not data.get(key, {}) is Dictionary:
+			return false
+	var day: Variant = data.get("days", {}).get("current_day", 1 if version < SCHEMA_VERSION else null)
+	if not _number(day) or day < 1 or day != int(day):
+		return false
+	for visited: Variant in data.get("discovery", {}).values():
+		if not _number(visited):
+			return false
+	if not data.get("journal", []) is Array or not data.get("observations", []) is Array:
+		return false
+	for entry: Variant in data.get("journal", []):
+		if not entry is Dictionary or not _number(entry.get("day")) or not entry.has_all(["kind", "text", "ref"]):
+			return false
+	var player: Dictionary = data.get("player", {})
+	if player.has("position"):
+		var p: Variant = player["position"]
+		if not p is Array or p.size() != 3 or not _number(player.get("facing", 0)):
+			return false
+		for coord: Variant in p:
+			if not _number(coord):
+				return false
+	return true
+
+
 ## Upgrades older saves to SCHEMA_VERSION. Returns {} for saves from the future.
 func migrate(data: Dictionary) -> Dictionary:
-	var version := int(data.get("schema_version", 0))
+	var raw: Variant = data.get("schema_version", 0)
+	if not _number(raw) or raw < 0 or raw != int(raw):
+		return {}
+	var version := int(raw)
 	if version > SCHEMA_VERSION:
 		push_error("SaveService: save is from a newer version (%d)" % version)
+		return {}
+	if not _valid_shape(data, version):
 		return {}
 	while version < SCHEMA_VERSION:
 		data = _migrations[version].call(data)
@@ -101,8 +152,9 @@ func migrate(data: Dictionary) -> Dictionary:
 
 
 func delete_save() -> void:
-	if has_save():
-		DirAccess.remove_absolute(path)
+	for file: String in [path, path + ".tmp"]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
 
 
 ## Resets every service for a brand-new garden.

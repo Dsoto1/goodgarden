@@ -23,6 +23,7 @@ extends ActivityStep
 
 const SOUNDS := preload("res://scripts/activity/primitives/build_word.gd").SOUNDS
 const PICTURE := Vector2(150, 150)
+const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
 
 var items: Array[String] = []
 var places: Array[DropSlot] = []
@@ -185,12 +186,9 @@ func _draw() -> void:
 	for place in places:
 		if place.contents.is_empty():
 			var r := Rect2(place.position + Vector2(2, 2), place.size - Vector2(4, 4))
-			draw_rect(r, Color(1, 1, 1, 0.12))
-			draw_rect(r, Color(0.25, 0.18, 0.12, 0.55), false, 2.0)
+			LiteracyArt.blank(self, r)
 
 
 func _draw_picture(pic: Control, word: String) -> void:
 	var r := Rect2(Vector2.ZERO, pic.size)
-	BoardArt._fill(pic, BoardArt._round_rect(r, 14), Color("fbf5e8"))
-	Icon.draw(pic, str(config.get("pictures", {}).get(word, word)), r.grow(-22))
-	Icon.draw(pic, "speaker", Rect2(Vector2(r.size.x - 34, 6), Vector2(28, 28)))
+	LiteracyArt.picture(pic, str(config.get("pictures", {}).get(word, word)), r, true)

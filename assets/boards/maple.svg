@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1250" height="700" viewBox="0 0 1000 560">
+  <title>Sunlit maple worktop</title>
+  <defs>
+    <linearGradient id="maple" x2=".35" y2="1">
+      <stop stop-color="#edbc7f"/><stop offset=".43" stop-color="#e4b074"/><stop offset="1" stop-color="#c99159"/>
+    </linearGradient>
+    <linearGradient id="light" x2="1" y2=".2">
+      <stop stop-color="#ffefb2" stop-opacity=".02"/><stop offset=".26" stop-color="#fff3ca" stop-opacity=".18"/><stop offset="1" stop-color="#edbe78" stop-opacity=".02"/>
+    </linearGradient>
+    <g id="grain" fill="none" stroke-linecap="round">
+      <path stroke="#955933" stroke-width="1.8" opacity=".34" d="M0 19Q88 11 182 22T390 24 Q520 13 643 18T913 24L1000 23M0 78 Q85 90 194 78T398 77Q555 92 671 85T1000 78M29 52Q70 47 149 51M360 52Q456 45 563 49T823 45M672 97Q772 90 892 94"/>
+      <path stroke="#fee4a4" stroke-width="3" opacity=".5" d="M0 22Q88 14 182 25T390 27 M494 83Q600 96 764 83 M891 78Q935 72 1000 76M372 55Q456 48 563 52T817 49M66 48Q119 45 178 51"/>
+      <path fill="#aa6941" opacity=".12" d="M0 43 Q83 21 221 42C301 56 413 23 562 37Q324 36 268 56Q169 30 0 52ZM0 97Q232 67 377 95T671 95Q543 121 375 99Q225 77 0 104ZM663 62Q751 48 839 52T1000 46V54Q912 63 799 57T663 62Z"/>
+      <path stroke="#9a6239" opacity=".32" d="M87 63Q117 54 287 69M647 30Q716 38 888 34M264 90L360 100M0 7Q97 7 133 11M794 104Q893 96 950 99"/>
+    </g>
+    <g id="knot" fill="#ad7044">
+      <path d="M-83 0C-11 4-46-18 1-18C34-18 19-5 75-5C25-3 26-14 1-14C-26-14-31 6-83 0M-62 6C-22 3-33 16 3 16C40 16 31 4 76 6C26-1 33 12 3 12Q-30 2-62 6" opacity=".5"/>
+      <ellipse rx="21" ry="8" fill="#f4ca8c"/><ellipse cy="-2" rx="20" ry="7"/>
+      <path fill="#885131" d="M-12-2Q0-7 13-3Q4 4-12-2"/>
+    </g>
+    <g id="joint">
+      <path stroke="#975836" stroke-width="2" d="M0 0H1000"/><path stroke="#ffdc96" stroke-width="2.5" d="M0 2H1000"/>
+      <path fill="#9e5c37" opacity=".4" d="M0-5L218-1H0ZM1000 0H683L1000-4Z"/>
+    </g>
+  </defs>
+  <rect width="1000" height="560" rx="12" fill="url(#maple)"/>
+  <path fill="#975336" opacity=".11" d="M0 112H1000V224H0ZM0 336H1000V448H0Z"/>
+  <g opacity=".77">
+    <use xlink:href="#grain"/><use xlink:href="#grain" transform="translate(1000 112) scale(-1 1)"/>
+    <use xlink:href="#grain" transform="translate(0 336) scale(1 -1)"/>
+    <use xlink:href="#grain" transform="translate(1000 448) scale(-1 -1)"/>
+    <use xlink:href="#grain" y="448"/>
+    <use xlink:href="#knot" x="849" y="52"/><use xlink:href="#knot" transform="translate(187 165) scale(.65)"/>
+    <use xlink:href="#knot" x="675" y="276"/><use xlink:href="#knot" transform="translate(922 375) scale(.74)"/>
+    <use xlink:href="#knot" x="244" y="503"/>
+  </g>
+  <use xlink:href="#joint" y="112"/><use xlink:href="#joint" y="224"/><use xlink:href="#joint" y="336"/><use xlink:href="#joint" y="448"/>
+  <rect width="1000" height="560" rx="12" fill="url(#light)"/>
+  <rect x="4" y="4" width="992" height="552" rx="10" stroke="#864929" stroke-width="8" stroke-opacity=".18" fill="none"/>
+  <rect x="1" y="1" width="998" height="558" rx="12" stroke="#895432" stroke-width="3" fill="none"/>
+</svg>

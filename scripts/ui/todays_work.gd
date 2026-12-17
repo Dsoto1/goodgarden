@@ -31,8 +31,39 @@ static func jobs(data: Dictionary) -> Array[Dictionary]:
 	if list.is_empty() and (data.has("suggests") or data.has("done_when")):
 		list = [{"text": data.get("summary", ""), "activity": data.get("suggests", ""), "done_when": data.get("done_when", [])}]
 	for job: Dictionary in list:
-		out.append({"text": str(job.get("text", "")), "where": str(job.get("where", "")), "icon": str(job.get("icon", "seedling")), "activity": str(job.get("activity", "")), "done": is_done(job)})
+		var done := is_done(job)
+		var step := job if done else _first_step(job)
+		var row_data := {"text": str(step.get("text", "")), "where": str(step.get("where", "")), "icon": str(step.get("icon", "seedling")), "activity": str(step.get("activity", "")), "done": done}
+		var when: Array = step.get("done_when", [])
+		if when.size() == 1 and when[0].has("fact"):
+			row_data["fact"] = when[0].fact
+		if step != job:
+			row_data["goal"] = job["text"]
+		out.append(row_data)
 	return out
+
+
+## Resting can skip a job the next letter depends on. Show the child and
+## guide bird the earliest missing step, keeping the tick for the real goal.
+static func _first_step(job: Dictionary) -> Dictionary:
+	var steps: Dictionary = Content.get_world("job_spots").get("first_steps", {})
+	for condition: Dictionary in job.get("done_when", []):
+		var fact := str(condition.get("fact", ""))
+		if condition.has("equals") and steps.has(fact) and not WorldState.has_fact(fact):
+			job = steps[fact]
+			break
+	var seen := {}
+	while job.has("activity") and not seen.has(job.activity):
+		seen[job.activity] = true
+		var def := Content.get_activity(str(job.activity))
+		if def == null:
+			break
+		for condition: Dictionary in def.prerequisites:
+			var fact := str(condition.get("fact", ""))
+			if condition.get("exists", false) and not WorldState.has_fact(fact) and steps.has(fact):
+				job = steps[fact]
+				break
+	return job
 
 
 static func is_done(job: Dictionary) -> bool:
@@ -63,6 +94,8 @@ static func row(job: Dictionary, label_type: String, edge: float, show_where := 
 	var words := TranslationServer.translate(job["text"])
 	if show_where and not str(job["where"]).is_empty():
 		words += " " + TranslationServer.translate("(%s)") % TranslationServer.translate(job["where"])
+	if show_where and job.has("goal"):
+		words += "\n" + TranslationServer.translate("Then: %s") % TranslationServer.translate(job["goal"])
 	var l := UiStyle.label(words, label_type)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

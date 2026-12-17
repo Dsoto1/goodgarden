@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1250" height="700" viewBox="0 0 1000 560">
+  <title>Garden bed edged in clover and daisies</title>
+  <defs>
+    <radialGradient id="earth" cx=".45" cy=".44" r=".7">
+      <stop stop-color="#a57149"/><stop offset=".73" stop-color="#8e5c3d"/><stop offset="1" stop-color="#64422f"/>
+    </radialGradient>
+    <g id="leaf">
+      <path fill="#385636" d="M0 0Q-42-8-44-50Q4-48 0 0"/>
+      <path fill="#82a23d" d="M0-3Q-40-13-44-50Q3-47 0-3"/>
+      <path fill="#b0c94e" d="M0-3Q-40-13-44-50Q-37-41 0-3"/>
+      <path fill="none" stroke="#e1dd7a" stroke-width="2" d="M2 0L-31-35M-12-14L-14-29M-23-26L-33-28"/>
+    </g>
+    <g id="plant">
+      <ellipse cy="2" rx="45" ry="13" fill="#3d291d" opacity=".35"/>
+      <use xlink:href="#leaf" transform="rotate(-28) scale(.85)"/>
+      <use xlink:href="#leaf" transform="rotate(18) scale(.94)"/>
+      <use xlink:href="#leaf" transform="rotate(71) scale(.82)"/>
+      <use xlink:href="#leaf" transform="rotate(114) scale(.72)"/>
+      <use xlink:href="#leaf" transform="rotate(41) scale(.65)"/>
+    </g>
+    <g id="pair" fill="#fff8db"><ellipse cx="-12" rx="11" ry="6"/><ellipse cx="12" rx="11" ry="6"/></g>
+    <g id="daisy">
+      <circle cy="3" r="20" fill="#653929" opacity=".32"/>
+      <use xlink:href="#pair"/><use xlink:href="#pair" transform="rotate(45)"/><use xlink:href="#pair" transform="rotate(90)"/><use xlink:href="#pair" transform="rotate(135)"/>
+      <circle r="9" fill="#d58028"/><circle cy="-2" r="8" fill="#ffc446"/><circle cx="-3" cy="-4" r="3" fill="#fff6af"/>
+    </g>
+    <g id="pebble">
+      <ellipse cy="5" rx="14" ry="9" fill="#553728"/>
+      <path fill="#c39d74" d="M-14 2Q-12-8-4-9Q8-10 14 1Q10 11-7 9Q-14 8-14 2"/>
+      <path fill="#edd3a6" d="M-12 0Q-5-12 6-4Q-5-6-12 0"/>
+      <path fill="#9e795b" d="M-12 6Q4 7 12-2Q16 3 10 7Q-3 12-12 6"/>
+    </g>
+    <g id="stones"><use xlink:href="#pebble"/><use xlink:href="#pebble" transform="translate(17 11) scale(.48)"/></g>
+    <g id="patch" fill="#683920" opacity=".32">
+      <path d="M0 0q8-6 19 0q-8 8-19 0m42 26q16-9 24 0q-13 5-24 0m78-24q8-7 14-1q-6 7-14 1m47 37q21-13 35 0q-19 8-35 0m64-11q8-7 17 0q-7 6-17 0"/>
+      <circle cx="74" cy="50" r="3"/><circle cx="110" cy="33" r="4"/><circle cx="167" cy="9" r="4"/><circle cx="25" cy="28" r="3"/>
+    </g>
+  </defs>
+  <rect width="1000" height="560" rx="12" fill="url(#earth)"/>
+  <rect x="6" y="6" width="988" height="548" rx="12" stroke="#45251c" stroke-width="12" stroke-opacity=".24" fill="none"/>
+  <path fill="#6e452e" opacity=".34" d="M5 60Q93 26 182 47T383 34Q311 78 179 63T5 114ZM738 23Q889 39 996 23V78Q915 37 738 55ZM2 502Q99 507 261 547H7ZM995 323Q950 381 989 468L998 452Z"/>
+  <use xlink:href="#patch" x="97" y="62"/><use xlink:href="#patch" x="594" y="26"/><use xlink:href="#patch" x="698" y="159"/>
+  <use xlink:href="#patch" x="74" y="336"/><use xlink:href="#patch" x="658" y="361"/><use xlink:href="#patch" x="417" y="499"/>
+  <use xlink:href="#plant" transform="translate(51 5) rotate(178)"/>
+  <use xlink:href="#plant" transform="translate(5 73) rotate(102) scale(.8)"/>
+  <use xlink:href="#plant" transform="translate(112 1) rotate(160) scale(.55)"/>
+  <use xlink:href="#daisy" x="38" y="31"/><use xlink:href="#daisy" transform="translate(79 18) scale(.65)"/>
+  <use xlink:href="#plant" transform="translate(998 53) rotate(-80)"/>
+  <use xlink:href="#plant" transform="translate(936 0) rotate(-127) scale(.74)"/>
+  <use xlink:href="#daisy" transform="translate(962 22) scale(.8)"/>
+  <use xlink:href="#plant" transform="translate(44 558) scale(.84)"/>
+  <use xlink:href="#plant" transform="translate(995 498) rotate(-87) scale(.7)"/>
+  <use xlink:href="#plant" transform="translate(939 556) rotate(-4)"/>
+  <use xlink:href="#daisy" transform="translate(961 528) scale(.97)"/>
+  <use xlink:href="#daisy" transform="translate(921 542) scale(.62)"/>
+  <use xlink:href="#stones" transform="translate(164 32) scale(.68)"/>
+  <use xlink:href="#stones" transform="translate(47 375) rotate(22) scale(.77)"/>
+  <use xlink:href="#stones" transform="translate(950 111) scale(.82)"/>
+  <use xlink:href="#stones" transform="translate(97 536) rotate(-26) scale(.73)"/>
+  <use xlink:href="#stones" transform="translate(865 529) rotate(-15) scale(.61)"/>
+</svg>

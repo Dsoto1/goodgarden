@@ -15,6 +15,8 @@ extends ActivityStep
 ##   feedback: {"crowded", "far", "all_good", "placed_all"} optional text overrides
 ## Result: {"count": int, "positions": Array[float] (0..1 along the row)}
 
+const PEG_GAP := 46.0
+
 var markers: Array[DragPiece] = []
 var stick: DragPiece
 var _row_y := 300.0
@@ -26,7 +28,7 @@ var _tolerance := 20.0
 var _gap_state: Array[int] = [] # per gap: -1 crowded, 0 good, 1 far
 var _checking := false
 var _hint_ghost := -1.0
-var _tray := Vector2(140, 470)
+var _tray := Vector2(172, 470)
 
 
 func _build() -> void:
@@ -39,22 +41,25 @@ func _build() -> void:
 	var count := int(config.get("markers", 4))
 	for i in count:
 		var m := DragPiece.create("marker_peg", Vector2(34, 74))
-		m.home = _tray + Vector2(i * 46, 0) - m.size / 2.0
+		m.home = _tray + Vector2(i * PEG_GAP, 0) - m.size / 2.0
 		m.position = m.home
 		m.dropped.connect(_on_marker_dropped)
-		m.grabbed.connect(func(_p: DragPiece) -> void: _hint_ghost = -1.0)
 		add_child(m)
 		markers.append(m)
 	stick = DragPiece.create("spacing_stick", Vector2(_length, 30))
-	stick.home = Vector2(BOARD_SIZE.x - _length - 60, 450)
+	stick.home = Vector2(BOARD_SIZE.x - _length - 158, 450)
 	stick.position = stick.home
 	stick.dropped.connect(_on_stick_dropped)
+	stick.grabbed.connect(func(_p: DragPiece) -> void:
+		_hint_ghost = -1.0
+		queue_redraw())
 	add_child(stick)
 	queue_redraw()
 
 
 func reset_step() -> void:
 	_checking = false
+	_hint_ghost = -1.0
 	_gap_state.clear()
 	for m in markers:
 		m.placed_in = null
@@ -73,8 +78,12 @@ func show_hint() -> void:
 			anchor = x
 		else:
 			break
+	_measure(anchor)
+
+
+func _measure(anchor: float) -> void:
 	_hint_ghost = anchor + _length
-	stick.set_center(Vector2(anchor + _length / 2.0, _row_y - 52))
+	tween_to(stick, Vector2(anchor, _row_y - 67))
 	queue_redraw()
 
 
@@ -88,6 +97,7 @@ func required_positions() -> Array[float]:
 func _on_marker_dropped(m: DragPiece) -> void:
 	var c := m.center()
 	if absf(c.y - _row_y) <= 60.0 + snap_tolerance and c.x > _from and c.x < _to:
+		_hint_ghost = -1.0
 		m.set_center(Vector2(c.x, _row_y - 18))
 		m.placed_in = "row"
 		AudioService.play("place")
@@ -104,8 +114,8 @@ func _on_stick_dropped(s: DragPiece) -> void:
 	for x in _placed_sorted():
 		if absf(x - left) < absf(best - left):
 			best = x
-	if absf(best - left) <= _length * 0.5 and absf(s.center().y - _row_y) < 120.0:
-		tween_to(s, Vector2(best, _row_y - 67))
+	if absf(best - left) <= _length * 0.5 and absf(s.center().y - _row_y) < 120.0 and best + _length <= _to:
+		_measure(best)
 		AudioService.play("place")
 
 
@@ -164,19 +174,54 @@ func _complete(xs: Array[float]) -> void:
 	finish({"count": markers.size(), "positions": positions})
 
 
+func _stone(at: Vector2) -> void:
+	# A smooth river stone with a quartz seam and a cool, shaded foot.
+	var rim := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28.0
+		rim.append(at + Vector2(24 * cos(a), 20 * sin(a) - 3 * cos(a)) * (1.0 + 0.06 * cos(3.0 * a)))
+	draw_colored_polygon(BoardArt._shadow(rim, 5), Color("20161566"))
+	BoardArt._fill(self, rim, Color("77818b"), 2.0)
+	draw_colored_polygon(BoardArt._ellipse(at - Vector2(2, 5), Vector2(20, 14)), Color("b0bbc2"))
+	draw_polyline(rim.slice(15, 23), Color("e9eee8"), 3.0, true)
+	draw_polyline(PackedVector2Array([at + Vector2(-9, -17), at + Vector2(-5, -6), at + Vector2(6, 3), at + Vector2(11, 15)]), Color("f2f0e38c"), 2.5, true)
+	for q: Vector2 in [Vector2(-13, -5), Vector2(-10, -9), Vector2(13, 2)]:
+		draw_circle(at + q, 1.5, Color("606b75"), true, -1.0, true)
+
+
+## A picture of the first move for children who aren't reading yet. The
+## example sits off the row so they still measure each space themselves.
+func _example() -> void:
+	var start := Vector2((BOARD_SIZE.x - _length) / 2.0, 126)
+	var end := start + Vector2(_length, 0)
+	BoardArt.cloth(self, Rect2(start - Vector2(56, 95), Vector2(_length + 112, 144)))
+	# The arrow follows the same left-to-right direction as the measuring stick.
+	draw_line(start, end - Vector2(25, 0), Color("855737"), 4.0, true)
+	draw_colored_polygon(PackedVector2Array([end - Vector2(32, 9), end - Vector2(15, 0), end - Vector2(32, -9)]), Color("855737"))
+	draw_dashed_line(start, start - Vector2(0, 52), Color("936844"), 3.0)
+	_stone(start)
+	PieceArt.draw_at(self, "spacing_stick", Rect2(start - Vector2(0, 67), stick.size))
+	PieceArt.draw_at(self, "marker_peg", Rect2(end - Vector2(17, 55), Vector2(34, 74)))
+
+
 func _draw() -> void:
-	# Soil row and start stone.
 	BoardArt.soil_row(self, Rect2(_from, _row_y - 34, _to - _from, 68))
-	draw_circle(Vector2(_start_x, _row_y), 20, Color("b7aea0"))
-	draw_circle(Vector2(_start_x - 5, _row_y - 5), 8, Color("cfc7ba"))
-	draw_string(ThemeDB.fallback_font, Vector2(_start_x - 60, _row_y - 44), tr("start"), HORIZONTAL_ALIGNMENT_CENTER, 120, 18, Color("f3e6d2"))
-	draw_string(ThemeDB.fallback_font, Vector2(_tray.x - 40, _tray.y + 62), tr("pegs"), HORIZONTAL_ALIGNMENT_LEFT, 200, 18, Color("f3e6d2"))
+	_stone(Vector2(_start_x, _row_y))
+	var xs := _placed_sorted()
+	if xs.is_empty() and _hint_ghost < 0.0:
+		_example()
+	# Canvas tool rolls keep the loose pieces distinct from those already in the row.
+	var width := (markers.size() - 1) * PEG_GAP
+	_tool_roll(Rect2(_tray - Vector2(40, 57), Vector2(width + 86, 132)), tr("pegs"))
+	_tool_roll(Rect2(stick.home.x - 26, _tray.y - 57, _length + 52, 132), tr("stick"))
+	var tag := Rect2(_start_x - 52, _row_y - 122, 104, 44)
+	BoardArt._fill(self, BoardArt._round_rect(tag, 10), UiStyle.PAPER)
+	draw_string(UiStyle.font(), tag.position + Vector2(0, 31), tr("start"), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 28, UiStyle.INK)
 	if _hint_ghost > 0.0:
 		draw_dashed_line(Vector2(_hint_ghost, _row_y - 50), Vector2(_hint_ghost, _row_y + 30), Color(1, 0.95, 0.7), 4.0, 8.0)
 	if not _checking:
 		return
 	var prev_x := _start_x
-	var xs := _placed_sorted()
 	for i in xs.size():
 		var y := _row_y + 44.0
 		var r := Rect2(prev_x, y - 9, _length, 18)
@@ -192,6 +237,15 @@ func _draw() -> void:
 		else:
 			draw_circle(Vector2(prev_x + _length / 2.0, y), 6, Color("8ccf5a"))
 		prev_x = xs[i]
+
+
+func _tool_roll(r: Rect2, label: String) -> void:
+	var cloth := BoardArt._round_rect(r, 14)
+	draw_colored_polygon(BoardArt._shadow(cloth, 5), Color("21100b4a"))
+	BoardArt._fill(self, cloth, Color("326b6b"))
+	for side: float in [r.position.x + 9, r.end.x - 9]:
+		draw_dashed_line(Vector2(side, r.position.y + 9), Vector2(side, r.end.y - 9), Color("accaba"), 1.5, 5)
+	draw_string(UiStyle.font(), Vector2(r.position.x, r.end.y - 12), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, UiStyle.PAPER)
 
 
 func _hatch(r: Rect2) -> void:

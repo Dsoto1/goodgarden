@@ -5,7 +5,7 @@
 	"signature": "Mr. Tobias, the baker",
 	"suggests": "mill_flour",
 	"summary": "Help Mr. Tobias make flour at the mill.",
-	"done": "The flour is ready for tomorrow's bread, and the table is set. Well done!",
+	"done": "The flour is ready for tomorrow's bread, and you bought food for supper. Well done!",
 	"tasks": [
 		{
 			"text": "Make flour",

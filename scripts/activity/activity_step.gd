@@ -144,15 +144,13 @@ func say(key: String, fallback: String) -> void:
 	prompt_changed.emit(tr(str(config.get("feedback", {}).get(key, fallback))))
 
 
-func tween_to(piece: Control, pos: Vector2, seconds := 0.25) -> void:
+func tween_to(piece: DragPiece, pos: Vector2, seconds := 0.25) -> void:
+	# A newer move replaces one still under way (e.g. when the story is
+	# advanced quickly), so the piece always ends where it was last sent.
+	piece.stop_move()
 	if reduced_motion:
 		piece.position = pos
 		return
-	# A newer move replaces one still under way (e.g. when the story is
-	# advanced quickly), so the piece always ends where it was last sent.
-	var old: Tween = piece.get_meta(&"move_tween") if piece.has_meta(&"move_tween") else null
-	if old and old.is_valid():
-		old.kill()
 	var t := create_tween()
 	t.tween_property(piece, "position", pos, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	piece.set_meta(&"move_tween", t)
@@ -161,10 +159,12 @@ func tween_to(piece: Control, pos: Vector2, seconds := 0.25) -> void:
 ## Gentle "doesn't fit" shake, then slide home.
 func reject(piece: DragPiece, home: Vector2) -> void:
 	AudioService.play("return")
+	piece.stop_move()
 	if reduced_motion:
 		piece.position = home
 		return
 	var t := create_tween()
+	piece.set_meta(&"move_tween", t)
 	var p := piece.position
 	t.tween_property(piece, "position", p + Vector2(10, 0), 0.05)
 	t.tween_property(piece, "position", p - Vector2(10, 0), 0.08)

@@ -24,6 +24,7 @@ func build() -> void:
 		Props.place(root, "flower_a" if k % 2 == 0 else "flower_b", Vector3(0.5, 0, 0.3), k, 1.2)
 		var key := "flowers.picked_%d" % k
 		var it := Interactable.create(root, Vector3.ZERO, "Pick a flower", Callable(), 0.6, 0.9)
+		it.guide_jobs.append("play.gift_day")
 		it.reach = 1.6
 		it.action = func() -> void:
 			if Gifts.count() >= Gifts.MAX:

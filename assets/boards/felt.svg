@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1250" height="700" viewBox="0 0 1000 560">
+  <title>Blue story mat with embroidered olive branches</title>
+  <defs>
+    <radialGradient id="blue" cx=".48" cy=".33" r=".74">
+      <stop stop-color="#486790"/><stop offset=".75" stop-color="#36547c"/><stop offset="1" stop-color="#243d65"/>
+    </radialGradient>
+    <g id="olive" fill="#ecd49c">
+      <path d="M25 26Q44 29 97 26Q42 33 25 26"/>
+      <path d="M39 27Q26 23 28 15Q38 16 39 27M53 27Q39 24 43 16Q52 16 53 27M68 27Q55 25 57 18Q67 18 68 27M84 26Q72 25 72 20Q79 18 84 26"/>
+      <path d="M46 29Q34 28 34 36Q42 38 46 29M61 29Q48 29 49 37Q58 37 61 29M76 29Q64 29 64 35Q72 36 76 29"/>
+      <circle cx="93" cy="26" r="2.7"/>
+    </g>
+    <g id="corner">
+      <use xlink:href="#olive"/><use xlink:href="#olive" transform="matrix(0 1 1 0 0 0)"/>
+      <path fill="#d7b06b" d="M18 13L20 18L25 20L20 22L18 27L16 22L11 20L16 18Z"/>
+    </g>
+  </defs>
+  <rect width="1000" height="560" rx="14" fill="url(#blue)"/>
+  <rect x="6" y="6" width="988" height="548" rx="12" stroke="#152d4e" stroke-width="10" stroke-opacity=".3" fill="none"/>
+  <rect x="11" y="11" width="978" height="538" rx="10" stroke="#c7add0" stroke-opacity=".48" stroke-width="2" fill="none"/>
+  <path stroke="#c9ad77" stroke-width="2" opacity=".75" d="M103 26H897M103 534H897M26 103V457M974 103V457"/>
+  <use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(1000 0) scale(-1 1)"/>
+  <use xlink:href="#corner" transform="translate(0 560) scale(1 -1)"/><use xlink:href="#corner" transform="translate(1000 560) scale(-1 -1)"/>
+</svg>

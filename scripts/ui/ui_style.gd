@@ -64,9 +64,11 @@ static func build_theme(factor: float) -> Theme:
 	t.set_color("font_disabled_color", "Button", Color(INK, 0.4))
 
 	t.set_type_variation("PrimaryButton", "Button")
-	t.set_stylebox("normal", "PrimaryButton", _button_box(LEAF, LEAF_DARK))
-	t.set_stylebox("hover", "PrimaryButton", _button_box(Color("7fae60"), LEAF_DARK))
-	t.set_stylebox("pressed", "PrimaryButton", _button_box(LEAF_DARK, LEAF_DARK))
+	# White lettering needs contrast even when a mouse rests on the button.
+	var edge := Color("284c35")
+	t.set_stylebox("normal", "PrimaryButton", _button_box(Color("386444"), edge))
+	t.set_stylebox("hover", "PrimaryButton", _button_box(Color("487747"), edge))
+	t.set_stylebox("pressed", "PrimaryButton", _button_box(edge, edge))
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(state, "PrimaryButton", Color.WHITE)
 

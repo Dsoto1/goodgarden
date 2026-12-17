@@ -21,13 +21,14 @@ extends ActivityStep
 ## Result: {"heights": [int], "tallest": int (index), "difference": int}
 
 const BASE_Y := 450.0
-const BOX := Rect2(820, 120, 150, 330)
+const BOX_WIDTH := 166.0
 
 var heights: Array[int] = []
 var columns: Array[DropSlot] = []
 var blocks: Array[DragPiece] = []
 var measured := false
 var _unit := 40.0
+var _box: Rect2
 var _plants: Array[Control] = []
 
 
@@ -60,10 +61,15 @@ func _build() -> void:
 	for h in heights:
 		total += h
 	total += int(config.get("spare", 2))
+	# Leave room for three columns of the biggest blocks and make the
+	# box tall enough for every row, including the spare blocks.
+	var per_row := maxi(1, int((BOX_WIDTH - 20) / (_unit + 6)))
+	var margin := (BOX_WIDTH - per_row * (_unit + 6) + 6) * 0.5
+	var box_height := ceili(float(total) / per_row) * (_unit + 4) + 24
+	_box = Rect2(810, BASE_Y - box_height, BOX_WIDTH, box_height)
 	for i in total:
 		var b := DragPiece.create("unit_block", Vector2(_unit, _unit))
-		var per_row := maxi(1, int((BOX.size.x - 20) / (_unit + 6)))
-		b.home = BOX.position + Vector2(12 + (i % per_row) * (_unit + 6), BOX.size.y - 14 - _unit - (i / per_row) * (_unit + 4))
+		b.home = _box.position + Vector2(margin + (i % per_row) * (_unit + 6), _box.size.y - 14 - _unit - (i / per_row) * (_unit + 4))
 		b.position = b.home
 		b.dropped.connect(_on_dropped)
 		b.grabbed.connect(_on_grabbed)
@@ -216,7 +222,7 @@ func _count_word(n: int) -> String:
 
 func _draw() -> void:
 	BoardArt.soil_row(self, Rect2(30, BASE_Y - 6, 770, 60))
-	BoardArt.wood_box(self, BOX)
+	BoardArt.wood_box(self, _box)
 	var font := UiStyle.font()
 	for i in heights.size():
 		var col := columns[i]

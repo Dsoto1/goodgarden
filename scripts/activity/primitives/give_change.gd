@@ -25,8 +25,9 @@ extends ActivityStep
 ## "{item}" are filled in.
 ## Result: {"sales": int, "honest": bool}
 
-const DISH := Vector2(560, 150)
-const COUNTER := Vector2(560, 330)
+const MarketArt := preload("res://scripts/activity/market_art.gd")
+const DISH := Vector2(608, 133)
+const COUNTER := Vector2(703, 324)
 const CASH := Rect2(140, 420, 720, 110)
 
 var sales: Array = []
@@ -36,6 +37,7 @@ var counter: DropSlot
 var honest := false
 var _paid: Array[int] = []
 var _awaiting_honesty := false
+var _counting_change := false
 
 
 func _build() -> void:
@@ -55,7 +57,7 @@ func _build() -> void:
 
 
 func _add_coin(value: int) -> DragPiece:
-	var c := DragPiece.create("coin:%d" % value, Vector2(54, 54) if value >= 5 else Vector2(46, 46), {"value": value})
+	var c := DragPiece.create("coin:%d" % value, BoardArt.coin_size(value), {"value": value})
 	add_child(c)
 	cash.append(c)
 	c.dropped.connect(_on_dropped)
@@ -71,9 +73,9 @@ func _lay_cash() -> void:
 		if c.placed_in == null:
 			loose.append(c)
 	loose.sort_custom(func(a: DragPiece, b: DragPiece) -> bool: return int(a.data["value"]) < int(b.data["value"]))
-	var gap := minf(60.0, (CASH.size.x - 40) / maxf(loose.size(), 1))
+	var gap := minf(72.0, (CASH.size.x - 40) / maxf(loose.size(), 1))
 	for i in loose.size():
-		loose[i].home = CASH.position + Vector2(24 + i * gap, (CASH.size.y - loose[i].size.y) / 2.0)
+		loose[i].home = CASH.get_center() + Vector2((i - (loose.size() - 1) * 0.5) * gap, 0) - loose[i].size / 2.0
 		if not loose[i].dragging:
 			tween_to(loose[i], loose[i].home, 0.15)
 
@@ -137,6 +139,7 @@ func _next_sale() -> void:
 
 
 func _ask_for_change() -> void:
+	_counting_change = true
 	speaker_changed.emit("")
 	var item := tr(str(current()["item"]))
 	prompt_changed.emit(tr(str(config.get("prompt", "The {item} costs {price}. The customer gave you {paid}. Count the change onto the counter, then press Give change."))).replace("{item}", item).replace("{price}", str(price())).replace("{paid}", str(paid())))
@@ -145,6 +148,8 @@ func _ask_for_change() -> void:
 
 
 func _check_paid(said_too_many: bool) -> void:
+	if not _awaiting_honesty:
+		return
 	_awaiting_honesty = false
 	_paid.pop_back()
 	queue_redraw()
@@ -164,6 +169,7 @@ func _check_paid(said_too_many: bool) -> void:
 func _on_grabbed(p: DragPiece) -> void:
 	if p.placed_in is DropSlot:
 		(p.placed_in as DropSlot).take(p)
+		_lay_counter()
 
 
 func _on_dropped(p: DragPiece) -> void:
@@ -179,14 +185,20 @@ func _on_dropped(p: DragPiece) -> void:
 
 
 func _lay_counter() -> void:
+	var count := counter.contents.size()
+	var cols := maxi(5, ceili(count / 2.0))
+	var gap := minf(56.0, 280.0 / cols)
 	for i in counter.contents.size():
 		var c := counter.contents[i]
-		tween_to(c, COUNTER + Vector2(-100 + (i % 7) * 32, -16 + (i / 7) * 30) - c.size / 2.0, 0.12)
+		var row := i / cols
+		var in_row := mini(cols, count - row * cols)
+		var spot := Vector2((i % cols - (in_row - 1) * 0.5) * gap, 10 if count <= cols else -14 + row * 52)
+		tween_to(c, COUNTER + spot - c.size / 2.0, 0.12)
 
 
 ## The "Give change" button: the customer counts it as they take it.
 func give_change() -> void:
-	if is_done or _awaiting_honesty:
+	if not _counting_change:
 		return
 	var given := on_counter()
 	var due := change_due()
@@ -202,6 +214,7 @@ func give_change() -> void:
 		_lay_cash()
 		return
 	# Right: the change goes to the customer, the payment into the cash box.
+	_counting_change = false
 	for c in counter.contents.duplicate():
 		counter.take(c)
 		cash.erase(c)
@@ -231,6 +244,11 @@ func reset_step() -> void:
 
 
 func show_hint() -> void:
+	if _awaiting_honesty:
+		prompt_changed.emit(tr("Count the coins on the dish. Do they add up to %d?") % (paid() - 1))
+		return
+	if not _counting_change:
+		return
 	# Count on from the price to what was paid, one coin at a time.
 	var words: Array[String] = [str(price())]
 	for k in range(price() + 1, paid() + 1):
@@ -240,35 +258,20 @@ func show_hint() -> void:
 
 
 func supports_hint() -> bool:
-	return true
+	return _awaiting_honesty or _counting_change
 
 
 func _draw() -> void:
-	# The stall counter, the item and its price, the customer's dish.
-	BoardArt._fill(self, BoardArt._round_rect(Rect2(40, 40, 300, 280), 14), Color("c79a62"))
-	BoardArt.wood_box(self, CASH)
-	BoardArt.bowl(self, DISH, 90, Color("e9dcc0"))
-	BoardArt._fill(self, BoardArt._round_rect(Rect2(COUNTER - Vector2(150, 70), Vector2(300, 140)), 12), Color("e2c99a"))
+	MarketArt.display(self, current())
+	MarketArt.tray(self, CASH)
+	MarketArt.dish(self, DISH, 99)
+	BoardArt._fill(self, BoardArt._round_rect(Rect2(COUNTER - Vector2(154, 72), Vector2(308, 144)), 12), Color("f6e0af"))
 	var font := UiStyle.font()
-	draw_string(font, Vector2(COUNTER.x - 150, COUNTER.y - 44), tr("change"), HORIZONTAL_ALIGNMENT_CENTER, 300, 22, Color("7a4a26"))
-	draw_string(font, Vector2(DISH.x + 100, DISH.y + 8), tr("the customer paid"), HORIZONTAL_ALIGNMENT_LEFT, 240, 22, Color("3b3430"))
-	var item := current()
-	if item.is_empty():
-		return
-	Icon.draw(self, str(item.get("icon", item["item"])), Rect2(70, 60, 150, 150))
-	var tag := Rect2(230, 90, 90, 90)
-	draw_rect(tag, Color("fbf5e8"))
-	draw_rect(tag, Color("8a5a3a"), false, 2.0)
-	draw_string(font, Vector2(tag.position.x, tag.position.y + 52), str(price()), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 44, Color("3b3430"))
-	for k in price():
-		draw_circle(Vector2(tag.position.x + 14 + (k % 5) * 15, tag.position.y + 66 + (k / 5) * 12), 4, Color("b8392f"))
-	draw_string(font, Vector2(40, 290), tr(str(item["item"])), HORIZONTAL_ALIGNMENT_CENTER, 300, 28, Color("3b3430"))
+	draw_string(font, Vector2(COUNTER.x - 150, COUNTER.y - 44), tr("change"), HORIZONTAL_ALIGNMENT_CENTER, 300, 28, Color("593921"))
+	draw_string(font, Vector2(DISH.x + 119, DISH.y + 8), tr("the customer paid"), HORIZONTAL_ALIGNMENT_LEFT, 265, 28, Color("392317"))
 	# The customer's coins on the dish, drawn (they aren't the child's to move).
 	for i in _paid.size():
-		var v := _paid[i]
-		var r := 27.0 if v >= 5 else 23.0
-		var at := DISH + Vector2(-(_paid.size() - 1) * 28 + i * 56, 0)
-		var metal: Color = {1: Color("c98a4e"), 2: Color("c9ccd1")}.get(v, Color("e0b64c"))
-		draw_circle(at, r, metal)
-		draw_arc(at, r * 0.78, 0, TAU, 20, metal.darkened(0.25), 2.0)
-		draw_string(font, at + Vector2(-r, r * 0.35), str(v), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r), metal.darkened(0.55))
+		var value := _paid[i]
+		var coin_size := BoardArt.coin_size(value)
+		var at := DISH + Vector2(-(_paid.size() - 1) * 30 + i * 60, 0)
+		PieceArt.draw_at(self, "coin:%d" % value, Rect2(at - coin_size / 2.0, coin_size))

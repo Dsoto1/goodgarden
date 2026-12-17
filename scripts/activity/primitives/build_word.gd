@@ -31,6 +31,7 @@ const SOUNDS := {
 }
 const TILE := Vector2(76, 88)
 const BOX := Rect2(60, 400, 880, 140)
+const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
 
 var words: Array[String] = []
 var word_index := -1
@@ -216,27 +217,25 @@ func _draw() -> void:
 	var font := UiStyle.font()
 	for i in finished.size():
 		var r := Rect2(340 + i * 150, 270, 130, 54)
-		BoardArt._fill(self, BoardArt._round_rect(r, 8), Color("c79a62"))
-		draw_string(font, Vector2(r.position.x, r.position.y + 38), finished[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, Color("4a2f20"))
+		var face := LiteracyArt.bevel(self, r)
+		for x: float in [r.position.x + 11, r.end.x - 11]:
+			draw_circle(Vector2(x, face.get_center().y), 3, Color("946741"), true, -1, true)
+		draw_string(font, Vector2(r.position.x, r.position.y + 35), finished[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, Color("4a2f20"))
 	# Without ghost letters each place is still shown, blank: the child can
 	# see how many sounds to listen for.
 	if not config.get("show_letters", true):
 		for slot in slots:
 			if slot.contents.is_empty():
 				var r := Rect2(slot.position + Vector2(2, 2), TILE - Vector2(4, 4))
-				draw_rect(r, Color(1, 1, 1, 0.12))
-				draw_rect(r, Color(0.25, 0.18, 0.12, 0.55), false, 2.0)
+				LiteracyArt.blank(self, r)
 	if _hint_tile and is_instance_valid(_hint_tile):
 		draw_arc(_hint_tile.position + TILE / 2.0, TILE.y * 0.7, 0, TAU, 32, Color(1, 0.95, 0.7), 4.0)
 
 
 func _draw_picture() -> void:
 	var r := Rect2(Vector2.ZERO, _picture.size)
-	BoardArt._fill(_picture, BoardArt._round_rect(r, 14), Color("fbf5e8"))
 	var word := current_word()
 	if word.is_empty():
 		return
 	var kind := str(config.get("pictures", {}).get(word, word))
-	Icon.draw(_picture, kind, r.grow(-30))
-	# A small speaker: tap the picture to hear the word.
-	Icon.draw(_picture, "speaker", Rect2(Vector2(r.size.x - 44, 8), Vector2(36, 36)))
+	LiteracyArt.picture(_picture, kind, r, true)

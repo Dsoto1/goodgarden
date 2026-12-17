@@ -149,6 +149,12 @@ A place beyond the valley is a `regions.json` entry with `"site"` (a key of `Ter
 
 `content/world/job_spots.json` lists where each day's work is started in the world: `{"region", "at": [x, y, z] (region-local), "prompt", "activity", "from_day", "until_day"? (default: that week's Saturday), "look": "crate"|"basket"|"table"|"none", "conditions"?}`. The little prop shows from `from_day` to `until_day`; the prompt only while the activity can be started (the condition `{"can_start": "activity_id"}`, which any condition list may use).
 
+When several jobs share a spot, the one with the most recent start date takes priority. Finishing it makes earlier work available again while its dates still apply.
+
+For jobs that require a fact from an earlier day (`"exists": true`), add a short job row to `first_steps` in the same file, keyed by that fact. For example, `"community.cart_packed"` points to the `pack_cart` activity. A child who rested early sees that step in the letter, corner note and bird's directions. The tick still waits for the requested job. Keep the earlier spot open through the final day of the job that needs it.
+
+The guide bird uses the activity ID or the fact in a single `done_when` condition to find the right destination. Job spots register automatically. For interactions created in a script, add the matching keys to the interaction's `guide_jobs` list. The regression suite checks that the world offers a destination for each letter task.
+
 Answer buttons from a step (numbers to choose) start with none selected, so no answer looks suggested; a single main button (Pay, Continue) starts selected.
 
 **`story_figures`**: `places`, `road`, `figures` (`{"id", "label", "color", "shape"?, "accent"?, "kind"?}`), `box`, `segments` (`{"text", "reveal": [ids], "hide": [ids], "into": {id: id}, "show": {id: {"pos", "lying"}}}`), `wonderings`, `reference`. Result: `retell_seconds`. Follow it with a `match_to_outline` step using `pieces_from_previous` so the child puts the material away; its slots sit where the figures rest in the box (`box.x + (i + 0.5) * box.w / n`, `box.y + box.h / 2`).

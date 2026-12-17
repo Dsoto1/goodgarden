@@ -12,6 +12,7 @@ extends RefCounted
 ## dog, cow, horse, pig), so a day's letter can ask for it.
 static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", level_db := -4.0) -> Interactable:
 	var it := Interactable.create(w, Vector3.ZERO, prompt, Callable(), 0.6, _marker_height(w))
+	it.guide_jobs.append("animals.%s.petted_day" % kind_of(w))
 	it.reach = 1.6
 	it.action = func() -> void:
 		w.pause_for(5.0)
@@ -25,9 +26,7 @@ static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", lev
 		AudioService.play("pet")
 		hearts(w, Vector3(0, _marker_height(w) - 0.4, 0))
 		if not sound.is_empty():
-			w.get_tree().create_timer(0.35).timeout.connect(func() -> void:
-				if is_instance_valid(w):
-					SoundSpot.once(w, sound, Vector3(0, 0.6, 0), 14.0, level_db))
+			w.create_tween().tween_callback(SoundSpot.once.bind(w, sound, Vector3(0, 0.6, 0), 14.0, level_db)).set_delay(0.35)
 		w.get_tree().call_group("main", "show_caption", tr_line(lines.pick_random()), 3.0)
 	return it
 
@@ -41,10 +40,16 @@ static func grain_bin(parent: Node3D, pos: Vector3, scatter_at: Vector3, hens: A
 	var scoop := MeshKit.cylinder(parent, 0.07, 0.06, 0.1, pos + Vector3(0.08, 0.6, 0), "stone_dark", 6)
 	scoop.rotation.z = 1.2
 	var it := Interactable.create(parent, pos, "Scatter grain for the hens", Callable(), 0.6, 1.1)
+	it.guide_jobs.append("home.hens_fed_day")
 	var grain := Node3D.new()
 	grain.name = "Grain"
 	grain.position = scatter_at
 	parent.add_child(grain)
+	# More grain restarts the visit. Leaving the garden cancels the timer.
+	var meal := Timer.new()
+	meal.one_shot = true
+	meal.timeout.connect(grain.hide)
+	parent.add_child(meal)
 	it.action = func() -> void:
 		for c in grain.get_children():
 			c.queue_free()
@@ -58,9 +63,7 @@ static func grain_bin(parent: Node3D, pos: Vector3, scatter_at: Vector3, hens: A
 		for h in hens:
 			if is_instance_valid(h):
 				h.visit(grain.global_position, 12.0, 0.6)
-		parent.get_tree().create_timer(12.0).timeout.connect(func() -> void:
-			if is_instance_valid(grain):
-				grain.visible = false)
+		meal.start(12.0)
 		WorldState.set_fact("home.hens_fed_day", Days.current_day)
 		SoundSpot.once(parent, "hens", scatter_at + Vector3(0, 0.4, 0), 16.0)
 		parent.get_tree().call_group("main", "show_caption", tr_line("Chook, chook! The hens come running for the grain."), 3.5)

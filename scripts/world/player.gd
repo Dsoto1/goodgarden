@@ -125,20 +125,28 @@ func _pointer_at(screen_pos: Vector2, is_press: bool) -> void:
 		return
 	var from := camera.project_ray_origin(screen_pos)
 	var query := PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(screen_pos) * 200.0)
-	query.collide_with_areas = true
+	# Dragging steers on the ground. A tap can also use an object, but an
+	# unavailable one (a read letter, for example) must not swallow the tap.
+	query.collide_with_areas = is_press
 	query.collision_mask = MeshKit.LAYER_GROUND | MeshKit.LAYER_INTERACTABLE
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(query)
+	var skipped: Array[RID] = []
+	while not hit.is_empty() and hit.collider is Interactable and not hit.collider.is_available():
+		skipped.append(hit.rid)
+		query.exclude = skipped
+		hit = space.intersect_ray(query)
 	if hit.is_empty():
 		return
 	var target: Interactable = hit.collider as Interactable
-	if target and is_press and target.is_available():
+	if target:
 		var dist := Vector2(target.global_position.x - global_position.x, target.global_position.z - global_position.z).length()
 		if dist <= target.reach:
 			Interaction.interact(target)
 		else:
 			walk_to(target.approach_point(global_position), target)
 		_pointer_held = false
-	elif target == null:
+	else:
 		walk_to(hit.position)
 
 

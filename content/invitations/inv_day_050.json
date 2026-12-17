@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_050",
 	"from": "tobias",
-	"body": "Hello, my friend!\n\nThe cart is packed and ready. But how will it get to the Bellhaven road? Let's plan the way on Sam's map.\n\nMeet me on the north road.",
+	"body": "Hello, my friend!\n\nHow will our cart get to the Bellhaven road? Once it's packed, let's plan the way on Sam's map.\n\nMeet me on the north road.",
 	"signature": "Mr. Tobias, the baker",
 	"suggests": "cart_route",
 	"summary": "Plan the cart's way to the Bellhaven road.",

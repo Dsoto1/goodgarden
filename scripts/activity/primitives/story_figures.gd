@@ -142,9 +142,7 @@ func _go_inside(p: DragPiece, host_id: String, spot: Vector2) -> void:
 ## is now (the family steps out of the ark where it came to rest).
 func _bring_out(p: DragPiece) -> void:
 	if p.get_meta(&"inside", false):
-		var old: Tween = p.get_meta(&"move_tween") if p.has_meta(&"move_tween") else null
-		if old and old.is_valid():
-			old.kill()
+		p.stop_move()
 		var host: DragPiece = figures.get(str(p.get_meta(&"host", "")))
 		if host:
 			p.position = host.position

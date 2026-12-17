@@ -11,9 +11,9 @@ signal finished(results: Dictionary)
 signal observed(kind: String, data: Dictionary)
 
 const SURFACES := {
-	"soil_bed": {"kind": "soil", "base": Color("8a6446"), "edge": Color("6e4c34"), "grain": Color("7a573c")},
-	"wood_table": {"kind": "wood", "base": Color("c39566"), "edge": Color("9c7049"), "grain": Color("b5875a")},
-	"atrium_felt": {"kind": "felt", "base": Color("41577f"), "edge": Color("2f3f5e"), "grain": Color("4a6190")},
+	"soil_bed": preload("res://assets/boards/garden.svg"),
+	"wood_table": preload("res://assets/boards/maple.svg"),
+	"atrium_felt": preload("res://assets/boards/felt.svg"),
 }
 
 var definition: ActivityDefinition
@@ -73,7 +73,10 @@ func _build_layout() -> void:
 	add_child(column)
 
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiStyle.card(Color("2c3550") if reflective else Color("fbf5e8"), 14))
+	var paper := UiStyle.card(Color("2c3550") if reflective else Color("fbf5e8"), 14)
+	paper.content_margin_top = 10
+	paper.content_margin_bottom = 10
+	card.add_theme_stylebox_override("panel", paper)
 	card.custom_minimum_size.y = 110
 	column.add_child(card)
 	var card_row := HBoxContainer.new()
@@ -83,12 +86,9 @@ func _build_layout() -> void:
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card_row.add_child(text_col)
 	var ink := Color("f3ead8") if reflective else Color("3b3430")
-	_speaker = Label.new()
-	_speaker.add_theme_color_override("font_color", Color(ink, 0.7))
-	_speaker.theme_type_variation = "SmallLabel"
-	text_col.add_child(_speaker)
 	_prompt = Label.new()
 	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_prompt.add_theme_color_override("font_color", ink)
 	_prompt.theme_type_variation = "PromptLabel"
 	_prompt.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -96,6 +96,13 @@ func _build_layout() -> void:
 	var right := VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	card_row.add_child(right)
+	# Put the speaker beside the instructions, with the reading control.
+	# A separate line above the text shrinks every board at large type.
+	_speaker = Label.new()
+	_speaker.add_theme_color_override("font_color", Color(ink, 0.8))
+	_speaker.theme_type_variation = "SmallLabel"
+	_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(_speaker)
 	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
 	hear.pressed.connect(_on_hear_pressed)
 	right.add_child(hear)
@@ -262,6 +269,9 @@ func _update_controls() -> void:
 
 func _set_prompt(text: String) -> void:
 	_prompt.text = text
+	# A board can move from arranging pieces to answering a question
+	# within the same step. Offer only controls that work at this point.
+	_update_controls()
 	AudioService.narrate(text)
 
 
@@ -324,7 +334,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The work surface: a table, garden soil or Atrium felt.
 class Board:
 	extends Control
-	var surface: Dictionary
+	var surface: Texture2D
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_PASS
@@ -332,55 +342,31 @@ class Board:
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
-		var base: Color = surface["base"]
-		var grain: Color = surface["grain"]
-		# A rounded frame with a soft shadow beneath it.
-		draw_rect(r.grow(16), Color(0, 0, 0, 0.18))
-		draw_rect(r.grow(10), surface["edge"])
-		draw_rect(r.grow(10), Color(surface["edge"]).darkened(0.25), false, 3.0)
-		draw_rect(r, base)
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 7
-		match str(surface.get("kind", "wood")):
-			"soil":
-				# Crumbly earth: lighter and darker specks, a few small stones.
-				for i in 420:
-					var p := Vector2(rng.randf() * size.x, rng.randf() * size.y)
-					draw_circle(p, rng.randf_range(1.5, 4.0), base.darkened(0.18) if i % 3 else base.lightened(0.1))
-				for i in 14:
-					var p := Vector2(rng.randf() * size.x, rng.randf() * size.y)
-					draw_circle(p, rng.randf_range(4.0, 7.0), Color("a49480"))
-			"felt":
-				# Soft felt: short fibres in slightly different blues.
-				for i in 900:
-					var p := Vector2(rng.randf() * size.x, rng.randf() * size.y)
-					var d := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(3.0, 7.0)
-					draw_line(p, p + d, grain if i % 2 else base.darkened(0.1), 1.0)
-			_:
-				# Planks: each a slightly different shade, with grain, seams and a knot or two.
-				var plank := 112.0
-				var y := 0.0
-				var row := 0
-				while y < size.y:
-					var shade := base.lightened(0.04) if row % 2 else base.darkened(0.03)
-					draw_rect(Rect2(0, y, size.x, plank), shade)
-					for k in 4:
-						var gy := y + 14.0 + k * 26.0 + rng.randf_range(-4.0, 4.0)
-						var pts := PackedVector2Array()
-						for x in range(0, int(size.x) + 40, 40):
-							pts.append(Vector2(x, gy + sin(x * 0.012 + row + k) * 3.0))
-						draw_polyline(pts, grain, 1.5, true)
-					if row % 2 == 0:
-						# A small knot, stretched along the grain.
-						var knot := Vector2(rng.randf_range(80.0, size.x - 80.0), y + rng.randf_range(30.0, plank - 30.0))
-						var k := PackedVector2Array()
-						for i in 16:
-							var a := TAU * i / 16.0
-							k.append(knot + Vector2(cos(a) * 14.0, sin(a) * 4.0))
-						draw_colored_polygon(k, grain.darkened(0.08))
-					draw_line(Vector2(0, y), Vector2(size.x, y), base.darkened(0.25), 2.0)
-					y += plank
-					row += 1
-		# Light falls from the top-left: a soft darkening toward the edges.
-		for i in 6:
-			draw_rect(Rect2(Vector2.ZERO, size).grow(-i * 6.0), Color(0, 0, 0, 0.025), false, 6.0)
+		# A bevel around the art leaves all 1000 × 560 units for the work.
+		var felt := surface == SURFACES["atrium_felt"]
+		var frame := StyleBoxFlat.new()
+		frame.set_corner_radius_all(18)
+		frame.bg_color = Color("273a59") if felt else Color("945633")
+		frame.border_color = Color("14233c") if felt else Color("56301d")
+		frame.set_border_width_all(3)
+		frame.shadow_color = Color(0.09, 0.05, 0.02, 0.42)
+		frame.shadow_size = 12
+		frame.shadow_offset = Vector2(3, 5)
+		draw_style_box(frame, r.grow(11))
+		var lip := StyleBoxFlat.new()
+		lip.set_corner_radius_all(15)
+		lip.bg_color = Color("3a5376") if felt else Color("c58b53")
+		lip.border_color = Color("61779a") if felt else Color("ffd694")
+		lip.border_width_top = 3
+		lip.border_width_left = 2
+		draw_style_box(lip, r.grow(7))
+		draw_texture_rect(surface, r, false)
+		if surface == SURFACES["soil_bed"]:
+			# A little loose earth. A fixed seed keeps it still across redraws.
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 7
+			for i in 300:
+				var p := Vector2(rng.randf_range(20, size.x - 20), rng.randf_range(16, size.y - 16))
+				if absf(p.x - 500) > 405 and absf(p.y - 280) > 210:
+					continue
+				draw_circle(p, rng.randf_range(1.0, 3.5), Color("452b204d") if i % 3 else Color("f4b4784d"))

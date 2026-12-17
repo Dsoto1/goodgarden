@@ -27,9 +27,16 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 			var row := TodaysWork.row(j, "LetterLabel", 36, true)
 			list.add_child(row)
 			spoken += "\n" + (row.get_child(2) as Label).text
-	var hear := UiStyle.button(tr("Hear it"))
+	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
 	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
-	var keep := UiStyle.button(tr("Keep it in my journal"), true)
+	var keep := UiStyle.button(tr("Keep it in my journal") if mark_read else tr("Close"), true, "journal" if mark_read else "yes")
 	keep.pressed.connect(close)
-	add_buttons([hear, keep])
+	var buttons := [hear, keep]
+	if not mark_read and Settings.get_value("guide_bird") and not GuideBird.next_job().is_empty():
+		var guide := UiStyle.button(tr("Show the way"), false, "bird")
+		guide.pressed.connect(func() -> void:
+			close()
+			get_tree().call_group("guide_bird", "guide_from_letter"))
+		buttons.insert(1, guide)
+	add_buttons(buttons)
 	AudioService.narrate(spoken)

@@ -18,6 +18,9 @@ var _talk_target: Node3D
 var _play_seconds := 0.0
 var _rest_reminded := false
 var _theme: Theme
+var _save_problem: ConfirmCard
+var _handles_close := false
+var _opening_garden := false
 ## Gentle tunes now and then, and the lullaby at bedtime.
 var music: MusicBox
 
@@ -25,6 +28,12 @@ var music: MusicBox
 func _ready() -> void:
 	add_to_group("main")
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Only take over closing when running as the app. A host scene (tests,
+	# screenshot tools) keeps its own window behaviour.
+	if get_parent() == get_tree().root and get_tree().auto_accept_quit:
+		_handles_close = true
+		get_tree().auto_accept_quit = false
+	SaveService.autosave_failed.connect(func() -> void: _warn_save_failed(SaveService.autosave))
 	_apply_theme()
 	Settings.changed.connect(func(key: String) -> void:
 		if key in ["text_scale", "work_level"]:
@@ -56,6 +65,22 @@ func _ready() -> void:
 	bird.name = "GuideBird"
 	add_child(bird)
 	show_title()
+
+
+func _exit_tree() -> void:
+	if _handles_close:
+		get_tree().auto_accept_quit = true
+		_handles_close = false
+
+
+## Save on a system close too, and before a tablet puts the app to sleep.
+## The title and the loading screen have no open garden to write.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _handles_close:
+		quit_game()
+	elif what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("web")):
+		if not _opening_garden and is_instance_valid(world) and SaveService.player_provider.is_valid() and GameState.mode() != GameState.Mode.TRANSITION:
+			SaveService.autosave()
 
 
 func _layer(index: int, mode: Node.ProcessMode) -> Control:
@@ -109,6 +134,9 @@ func show_title() -> void:
 ## camera looks round the valley once, so everything outdoors is drawn (and
 ## its shaders prepared) before play begins, not on first stepping outside.
 func _with_loading(work: Callable) -> void:
+	if _opening_garden:
+		return
+	_opening_garden = true
 	var cover := _loading_cover()
 	_overlay_root.add_child(cover)
 	for i in 3:
@@ -125,6 +153,7 @@ func _with_loading(work: Callable) -> void:
 		world.rig.snap()
 		await get_tree().process_frame
 	cover.queue_free()
+	_opening_garden = false
 
 
 func _loading_cover() -> Control:
@@ -148,12 +177,15 @@ func start_new_game() -> void:
 	SaveService.new_game()
 	_enter_world()
 	Days.start_day(1)
-	SaveService.save_game()
+	SaveService.autosave()
 	show_caption(tr("Day 1. Good morning! A letter is waiting for you by the door."), 6.0)
 
 
 func continue_game() -> bool:
 	if not SaveService.load_game():
+		var card := ConfirmCard.new()
+		_overlay_root.add_child(card)
+		card.ask(tr("This garden couldn't open. Your saved garden hasn't been changed. Ask a grown-up for help."), tr("Try again"), tr("Go back"), _with_loading.bind(continue_game))
 		return false
 	_enter_world()
 	show_caption(tr("Welcome back. It's %s.") % Days.weekday_name())
@@ -184,21 +216,41 @@ func _teardown_world() -> void:
 	for c in _hud_root.get_children() if _hud_root else []:
 		c.queue_free()
 	if is_instance_valid(world):
+		# Pausing at bedtime or while fishing can leave a full-screen card
+		# or a button tied to this world. Never carry it into the next one.
+		for c in _overlay_root.get_children():
+			c.queue_free()
+		CameraRig.set_see_through(true)
 		remove_child(world)
 		world.free()
 	world = null
 	hud = null
+	_talk_target = null
+	_activity_focus = null
+
+
+func _warn_save_failed(retry: Callable) -> void:
+	if is_instance_valid(_save_problem) and not _save_problem.is_queued_for_deletion():
+		return
+	_save_problem = ConfirmCard.new()
+	_overlay_root.add_child(_save_problem)
+	_save_problem.ask(tr("We couldn't save your garden. Ask a grown-up to check for space on this device."), tr("Try again"), tr("Go back"), retry)
 
 
 func quit_to_title() -> void:
-	SaveService.save_game()
+	if not is_instance_valid(world):
+		return
+	if not SaveService.save_game():
+		_warn_save_failed(quit_to_title)
+		return
 	show_title()
 
 
 ## Saves (when a garden is open) and closes the game.
 func quit_game() -> void:
-	if world:
-		SaveService.save_game()
+	if is_instance_valid(world) and SaveService.player_provider.is_valid() and not SaveService.save_game():
+		_warn_save_failed(quit_game)
+		return
 	get_tree().quit()
 
 
@@ -244,7 +296,7 @@ func rest_until_morning() -> void:
 	await _fade_to(1.0)
 	Days.end_day()
 	world.move_player_to_anchor("home_spawn")
-	SaveService.save_game()
+	SaveService.autosave()
 	await get_tree().create_timer(0.4).timeout
 	await _fade_to(0.0)
 	GameState.pop_mode(GameState.Mode.TRANSITION)
@@ -341,7 +393,7 @@ func count_to_ten(on_done: Callable) -> void:
 	number.add_theme_color_override("font_color", Color("ffd86b"))
 	number.add_theme_font_size_override("font_size", roundi(150 * UiStyle.text_scale()))
 	col.add_child(number)
-	var tw := create_tween()
+	var tw := cover.create_tween()
 	tw.tween_property(cover, "color:a", 0.9, 0.4)
 	const SCALE := [60, 62, 64, 65, 67, 69, 71, 72, 74, 76]
 	for n in 10:
@@ -435,7 +487,7 @@ func open_parents() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if world == null:
+	if world == null or _opening_garden:
 		return
 	# Pause anywhere outside protected transitions.
 	if event.is_action_pressed("pause") and GameState.mode() in [GameState.Mode.EXPLORE, GameState.Mode.ACTIVITY, GameState.Mode.REFLECTION, GameState.Mode.DIALOGUE]:
@@ -460,7 +512,19 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_conversation_started(_id: String) -> void:
 	if world and is_instance_valid(_talk_target):
 		var mid := (world.player.global_position + _talk_target.global_position) / 2.0
-		world.rig.focus_on(mid + Vector3(0, 1.0, 0), 6.0, 32.0)
+		# The dialogue card covers the lower part of the view. Frame both
+		# faces above it, turning a little if one person stands behind the other.
+		var across := world.player.global_position - _talk_target.global_position
+		if across.length_squared() > 0.01:
+			world.player.rotation.y = atan2(across.x, across.z)
+		if across.x < 0.0:
+			across = -across
+		var yaw := clampf(rad_to_deg(atan2(-across.z, across.x)), -28.0, 28.0)
+		# Clear scenery only as far as the nearer speaker. A cutaway aimed
+		# at their feet also removes parts of their faces and clothes.
+		var forward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(yaw))
+		var cutaway := mid + Vector3.UP * 1.5 + forward * (0.5 * absf(across.dot(forward)))
+		world.rig.focus_on(mid + Vector3(0, 0.28, 0), 5.2, 29.0, yaw, cutaway)
 
 
 func _on_conversation_ended(_id: String) -> void:
@@ -522,9 +586,15 @@ func _fade_to(alpha: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if world == null or not GameState.is_exploring():
+	if world == null or _opening_garden or get_tree().paused:
+		return
+	# Include active work in the family timer, but wait for a natural pause
+	# in the work, story or conversation before showing the reminder.
+	if GameState.mode() in [GameState.Mode.MENU, GameState.Mode.TRANSITION]:
 		return
 	_play_seconds += delta
+	if not GameState.is_exploring():
+		return
 	var minutes := int(Settings.get_value("session_minutes"))
 	if minutes > 0 and not _rest_reminded and _play_seconds >= minutes * 60.0:
 		_rest_reminded = true

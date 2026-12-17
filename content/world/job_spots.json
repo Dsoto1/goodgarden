@@ -1,6 +1,17 @@
 {
 	"id": "job_spots",
-	"comment": "Where each day's work starts (see Region._build_job_spots).",
+	"comment": "Where each day's work starts (see Region._build_job_spots). If an earlier job was missed, first_steps shows how to make the fact a later job needs.",
+	"first_steps": {
+		"garden.bed_1": {"activity": "garden_bean_row", "text": "Plant beans first", "icon": "seedling", "where": "in Miss Miriam's garden"},
+		"garden.measured": {"activity": "garden_measure", "text": "Measure the beans first", "icon": "measure", "where": "in Miss Miriam's garden"},
+		"village.flour_day": {"activity": "mill_flour", "text": "Make flour first", "icon": "mill", "where": "at the mill"},
+		"npc.ruth.card": {"activity": "thank_you_card", "text": "Make a card first", "icon": "card", "where": "with Miss Miriam in the garden"},
+		"community.cart_packed": {"activity": "pack_cart", "text": "Pack the cart first", "icon": "box", "where": "on the north road out of the village"},
+		"community.fence": {"activity": "mend_fence", "text": "Mend the fence first", "icon": "hammer", "where": "at the sheepfold"},
+		"community.sorry_note": {"activity": "sorry_note", "text": "Help write a note first", "icon": "letter", "where": "at Mrs. Ruth's house"},
+		"project.painted": {"activity": "paint_tables", "text": "Paint the tables first", "icon": "paint", "where": "at Mr. Amos's workshop"},
+		"project.tables": {"activity": "arrange_tables", "text": "Arrange the tables first", "icon": "table", "where": "in the village square"}
+	},
 	"spots": [
 		{
 			"region": "village",
@@ -60,6 +71,7 @@
 			"prompt": "Pack the cart for Bellhaven",
 			"activity": "pack_cart",
 			"from_day": 47,
+			"until_day": 55,
 			"look": "crate"
 		},
 		{
@@ -228,6 +240,7 @@
 			"prompt": "Paint the tables",
 			"activity": "paint_tables",
 			"from_day": 67,
+			"until_day": 83,
 			"look": "crate"
 		},
 		{
@@ -240,6 +253,7 @@
 			"prompt": "Arrange the tables",
 			"activity": "arrange_tables",
 			"from_day": 68,
+			"until_day": 83,
 			"look": "none"
 		},
 		{

@@ -4,6 +4,7 @@ extends Control
 ## a wooden figure. Works the same for mouse and touch (touch arrives as
 ## emulated mouse events). The owning step decides what a drop means.
 
+## Emitted once a press becomes a drag. Most boards empty a slot here.
 signal grabbed(piece: DragPiece)
 signal dropped(piece: DragPiece)
 ## Pressed and released without moving: used to lay figures down / stand them up.
@@ -25,7 +26,6 @@ var lying := false
 
 var _grab_offset := Vector2.ZERO
 var _press_pos := Vector2.ZERO
-var _press_position := Vector2.ZERO
 var _moved := false
 
 ## Small pieces (a seed, a fork) can be picked up from a little around them:
@@ -123,6 +123,10 @@ func settle() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if not draggable:
+		# Fixed examples in a pattern and fitted letters still speak on tap.
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			tapped.emit(self)
+			accept_event()
 		return
 	# Positions come from the event (not the hardware mouse) so touch, mouse and
 	# the gamepad's virtual cursor all drive pieces the same way.
@@ -131,13 +135,11 @@ func _gui_input(event: InputEvent) -> void:
 			dragging = true
 			_moved = false
 			_press_pos = event.global_position
-			_press_position = position
 			_grab_offset = _to_parent(event.global_position) - position
 			z_index = 10
 			move_to_front()
 			_lift(true)
 			AudioService.play("place")
-			grabbed.emit(self)
 		elif dragging:
 			dragging = false
 			z_index = 0
@@ -145,17 +147,27 @@ func _gui_input(event: InputEvent) -> void:
 			if _moved:
 				dropped.emit(self)
 			else:
-				# A tap that wobbled a little doesn't nudge the piece.
-				position = _press_position
 				tapped.emit(self)
 		accept_event()
 	elif event is InputEventMouseMotion and dragging:
-		if event.global_position.distance_to(_press_pos) > TAP_SLOP:
+		accept_event()
+		if not _moved:
+			# A wobbly tap must leave both the picture and its count intact.
+			if event.global_position.distance_to(_press_pos) <= TAP_SLOP:
+				return
 			_moved = true
+			stop_move()
+			grabbed.emit(self)
 		var parent_size: Vector2 = get_parent().size if get_parent() is Control else ActivityStep.BOARD_SIZE
 		var p: Vector2 = _to_parent(event.global_position) - _grab_offset
 		position = p.clamp(-size / 2.0, parent_size - size / 2.0)
-		accept_event()
+
+
+## A new drag can interrupt a piece still sliding into place or back home.
+func stop_move() -> void:
+	var old: Tween = get_meta(&"move_tween") if has_meta(&"move_tween") else null
+	if old and old.is_valid():
+		old.kill()
 
 
 func _to_parent(viewport_point: Vector2) -> Vector2:

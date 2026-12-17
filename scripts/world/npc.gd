@@ -23,6 +23,9 @@ static func create(id: String, look: Dictionary, dialogue: String) -> NPC:
 	npc.talk = Interactable.create(npc, Vector3.ZERO, "Talk to %s" % Dialogue.character_name(id), npc._on_talk, 0.7, 1.95 * float(look.get("height", 1.0)))
 	npc.talk.reach = 2.2
 	npc.talk.gift_name = Dialogue.character_name(id)
+	npc.talk.guide_jobs.append("npc.%s.greeted_day" % id)
+	if id == "miriam":
+		npc.talk.guide_jobs.append("thank_you_card")
 	SpeechBubbles.register(npc, Dialogue.character_name(id), float(look.get("height", 1.0)))
 	return npc
 

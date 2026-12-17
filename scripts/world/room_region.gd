@@ -35,6 +35,7 @@ func room(size: Vector2, exit_anchor: String, exit_prompt: String) -> void:
 	var out := Interactable.create(self, Vector3(0, 0, half.y - 0.3), exit_prompt, func() -> void:
 		(get_parent() as World).move_player_to_anchor(exit_anchor), 0.7, 1.6)
 	out.reach = 1.8
+	out.add_to_group("room_exits")
 
 
 ## A door into a room from outside: the child steps through to the room's
@@ -43,6 +44,7 @@ static func door(region: Region, at: Vector3, prompt: String, room_id: String) -
 	var d := Interactable.create(region, at, prompt, func() -> void:
 		(region.get_parent() as World).travel_to(room_id), 0.7, 1.8)
 	d.reach = 2.0
+	d.add_to_group("room_door_" + room_id)
 	return d
 
 

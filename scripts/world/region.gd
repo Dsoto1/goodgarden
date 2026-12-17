@@ -22,6 +22,7 @@ func _ready() -> void:
 	WorldState.fact_changed.connect(_on_fact_changed)
 	Days.day_started.connect(func(_d: int) -> void: sync_with_world())
 	Days.day_started.connect(func(_d: int) -> void: _sync_job_spots())
+	ActivityRunner.activity_finished.connect(func(_def: ActivityDefinition, _done: bool) -> void: _sync_job_spots())
 	sync_with_world()
 	_sync_job_spots()
 
@@ -33,7 +34,7 @@ func _ready() -> void:
 ## started.
 ##   {"region", "at": [x, y, z], "prompt", "activity", "from_day", "until_day"?,
 ##    "look": "crate"|"basket"|"table"|"none", "conditions"?: [...]}
-var _job_props: Array[Array] = [] # [node, from_day, until_day]
+var _job_spots := {} # local position -> jobs sharing the same spot
 
 
 func _build_job_spots() -> void:
@@ -56,17 +57,39 @@ func _build_job_spots() -> void:
 				MeshKit.box(holder, Vector3(1.0, 0.06, 0.6), at + Vector3(0, 0.7, 0), "wood_light")
 				for x: float in [-0.42, 0.42]:
 					MeshKit.box(holder, Vector3(0.06, 0.7, 0.5), at + Vector3(x, 0.35, 0), "wood_dark")
-		_job_props.append([holder, from_day, until_day])
 		var focus := position + at + Vector3(0, 0.8, 0)
 		var it := Interactable.create(self, at + Vector3(0, 0, 0.7), str(spot["prompt"]), func() -> void:
 			get_tree().call_group("main", "start_activity_here", activity, focus), 0.7, 1.3)
 		it.set_meta(&"activity", activity) # so the guide bird can find it
-		it.conditions = [{"day_at_least": from_day}, {"not": {"day_at_least": until_day + 1}}, {"can_start": activity}] + spot.get("conditions", [])
+		it.conditions = [{"can_start": activity}] + spot.get("conditions", [])
+		if not _job_spots.has(at):
+			_job_spots[at] = []
+		_job_spots[at].append({"prop": holder, "use": it, "from_day": from_day, "until_day": until_day})
 
 
 func _sync_job_spots() -> void:
-	for entry: Array in _job_props:
-		(entry[0] as Node3D).visible = Days.current_day >= int(entry[1]) and Days.current_day <= int(entry[2])
+	# Several letters reuse one workbench. Show one prop and offer the newest
+	# available job first, so today's letter wins over repeatable free work.
+	# When the child finishes it, the previous work is in reach again.
+	for jobs: Array in _job_spots.values():
+		var pick: Dictionary = {}
+		var prop: Node3D
+		for job: Dictionary in jobs:
+			if Days.current_day < job.from_day or Days.current_day > job.until_day:
+				continue
+			if job.prop.get_child_count() > 0:
+				prop = job.prop # a shared basket stays if the new job has no prop
+			if (pick.is_empty() or job.from_day > pick.from_day) and WorldState.matches(job.use.conditions):
+				pick = job
+		if not pick.is_empty() and pick.prop.get_child_count() > 0:
+			prop = pick.prop
+		for job: Dictionary in jobs:
+			job.prop.visible = job.prop == prop
+			var it: Interactable = job.use
+			var active: bool = not pick.is_empty() and it == pick.use
+			if it.enabled != active:
+				it.enabled = active
+				it.collision_layer = MeshKit.LAYER_INTERACTABLE if active else 0
 
 
 ## Construct static geometry, interactables and zones. Override.
@@ -82,6 +105,9 @@ func sync_with_world() -> void:
 
 func _on_fact_changed(_key: String, _value: Variant) -> void:
 	sync_with_world()
+	# can_start is false for all jobs until the current board closes.
+	if not ActivityRunner.is_running():
+		_sync_job_spots()
 
 
 ## Where the camera looks when work is started from a conversation nearby

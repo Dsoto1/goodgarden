@@ -6,6 +6,9 @@ extends RefCounted
 
 
 static func _round_rect(r: Rect2, radius: float) -> PackedVector2Array:
+	# The highlight on a narrow row of soil can be shorter than two arcs.
+	# If neighbouring corners cross, Godot cannot fill the polygon.
+	radius = minf(radius, minf(r.size.x, r.size.y) * 0.5)
 	var pts := PackedVector2Array()
 	var corners := [r.position + Vector2(radius, radius), Vector2(r.end.x - radius, r.position.y + radius), r.end - Vector2(radius, radius), Vector2(r.position.x + radius, r.end.y - radius)]
 	for k in 4:
@@ -58,18 +61,26 @@ static func basket(ci: CanvasItem, r: Rect2) -> void:
 		var a := PI * i / 24.0
 		bowl.append(Vector2(c.x - cos(a) * r.size.x * 0.5, r.position.y + 20 + sin(a) * (r.size.y - 20)))
 	ci.draw_colored_polygon(_shadow(bowl, 6), Color(0, 0, 0, 0.16))
-	_fill(ci, bowl, Color("b07a4f"))
-	# Weave: rows of little offset stitches.
-	for row in int((r.size.y - 30) / 16.0):
-		var y := r.position.y + 34 + row * 16
-		var half := r.size.x * 0.5 * sqrt(maxf(0.0, 1.0 - pow((y - r.position.y - 20) / (r.size.y - 20), 2)))
-		var x := c.x - half + 6 + (row % 2) * 9
-		while x < c.x + half - 10:
-			ci.draw_line(Vector2(x, y), Vector2(x + 12, y + 3), Color("8a5a3a"), 2.0)
-			x += 18
+	_fill(ci, bowl, Color("a5683c"))
+	# Offset the willow strips on each successive row. The bottom rows
+	# follow the taper of the basket and fall into deeper shadow.
+	var rows := maxi(1, int((r.size.y - 31) / 14.0))
+	for row in rows:
+		var y := r.position.y + 35 + row * 14
+		var depth := (y - r.position.y - 15) / (r.size.y - 20)
+		var half := r.size.x * 0.5 * sqrt(maxf(0, 1.0 - depth * depth))
+		var x := c.x - half + 3 + (row % 2) * 11
+		var shade := Color("ebb779").lerp(Color("bb7843"), depth)
+		while x < c.x + half - 17:
+			var a := Vector2(x, y)
+			ci.draw_line(a, a + Vector2(18, 0), shade, 11, true)
+			ci.draw_line(a + Vector2(1, -3), a + Vector2(17, -3), Color("ffe7aa7f"), 2, true)
+			x += 22
 	# The rim.
-	ci.draw_colored_polygon(_ellipse(Vector2(c.x, r.position.y + 20), Vector2(r.size.x * 0.5, 14)), Color("c49a6c"))
-	ci.draw_colored_polygon(_ellipse(Vector2(c.x, r.position.y + 21), Vector2(r.size.x * 0.44, 9)), Color("6b4630"))
+	var rim := Vector2(c.x, r.position.y + 18)
+	_fill(ci, _ellipse(rim, Vector2(r.size.x * 0.5, 15), 56), Color("edb875"))
+	ci.draw_colored_polygon(_ellipse(rim, Vector2(r.size.x * 0.46, 9), 48), Color("684127"))
+	ci.draw_polyline(_ellipse(rim + Vector2(0, -1), Vector2(r.size.x * 0.48, 12), 56), Color("ffe1a3"), 2, true)
 
 
 ## A wide bowl or tray seen from above, filled with `inside`.
@@ -80,6 +91,18 @@ static func bowl(ci: CanvasItem, c: Vector2, radius: float, inside: Color) -> vo
 	ci.draw_circle(c, radius - 12, inside.darkened(0.1))
 	ci.draw_circle(c + Vector2(-3, -3), radius - 14, inside)
 	ci.draw_arc(c, radius - 2, PI * 1.05, PI * 1.6, 12, Color(1, 1, 1, 0.35), 3.0)
+
+
+## The same coins in a child's purse, on a dish and in the cash box.
+static func coin_size(value: int) -> Vector2:
+	return Vector2.ONE * (60 if value >= 5 else 54)
+
+
+static func coin_stamp(ci: CanvasItem, c: Vector2, diameter: float, value: String) -> void:
+	# Keep the numerals legible when a large prompt scales down the board.
+	var font_size := roundi(diameter * (0.65 if value.length() > 1 else 0.82))
+	var baseline := c + Vector2(-diameter / 2.0, font_size * 0.31)
+	ci.draw_string(UiStyle.font(), baseline, value, HORIZONTAL_ALIGNMENT_CENTER, diameter, font_size, Color("24170c"))
 
 
 ## A flat baking stone, speckled.
@@ -124,17 +147,24 @@ static func cloth(ci: CanvasItem, r: Rect2) -> void:
 
 ## A wooden material box, open, with a lip and grain.
 static func wood_box(ci: CanvasItem, r: Rect2) -> void:
-	ci.draw_colored_polygon(_shadow(_round_rect(r.grow(8), 10), 7), Color(0, 0, 0, 0.18))
-	_fill(ci, _round_rect(r.grow(8), 10), Color("7b5338"))
-	_fill(ci, _round_rect(r, 6), Color("c49a6c"), 1.5)
-	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 10)), Color(0, 0, 0, 0.1))
+	var lip := _round_rect(r.grow(8), 12)
+	ci.draw_colored_polygon(_shadow(lip, 8), Color("3e211947"))
+	_fill(ci, _shadow(lip, 4), Color("794527"))
+	_fill(ci, lip, Color("c88647"))
+	_fill(ci, _round_rect(r, 6), Color("b58356"), 2.0)
+	ci.draw_colored_polygon(_round_rect(Rect2(r.position + Vector2(3, 8), r.size - Vector2(5, 10)), 5), Color("e8c392"))
+	ci.draw_line(r.position + Vector2(3, -5), Vector2(r.end.x - 4, r.position.y - 5), Color("ffdfa3"), 2.5, true)
+	for corner: Vector2 in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y)]:
+		var at := corner + (corner - r.get_center()).sign() * 2
+		ci.draw_circle(at, 3.2, Color("6d4126"))
+		ci.draw_circle(at - Vector2.ONE, 1.9, Color("f5c476"))
 	var y := r.position.y + 22
 	var k := 0
 	while y < r.end.y - 6:
 		var pts := PackedVector2Array()
 		for x in range(int(r.position.x) + 6, int(r.end.x) - 4, 30):
 			pts.append(Vector2(x, y + sin(x * 0.02 + k) * 2.0))
-		ci.draw_polyline(pts, Color("b5875a"), 1.5, true)
+		ci.draw_polyline(pts, Color("ba85577a"), 1.5, true)
 		y += 24
 		k += 1
 

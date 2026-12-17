@@ -89,8 +89,14 @@ func add_buttons(buttons: Array, focus_index := -1) -> HBoxContainer:
 	for b: Button in buttons:
 		row.add_child(b)
 	if buttons.size() > 0:
-		(buttons[focus_index] as Button).call_deferred("grab_focus")
+		_focus_button.call_deferred(buttons[focus_index])
 	return row
+
+
+func _focus_button(button: Button) -> void:
+	# The reader may already have turned the page before layout finishes.
+	if is_instance_valid(button) and button.is_visible_in_tree() and not button.is_queued_for_deletion():
+		button.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,6 +1,6 @@
-# The Good Garden — Vertical Slice
+# The Good Garden
 
-A calm, Christian, Montessori-inspired learning adventure for ages 5–10, built in **Godot 4.3** with GDScript. This repository holds the **vertical slice** described in [`docs/design/VERTICAL_SLICE.md`](docs/design/VERTICAL_SLICE.md). It proves the core loop: explore → notice a need → do a hands-on activity → see the world change → keep exploring.
+A calm, Christian, Montessori-inspired learning adventure for ages 5–10, built in **Godot 4.3** with GDScript. Three seasons span 252 days. Children explore the valley, notice a need, work with their hands and return to see the world change. The [original vertical slice](docs/design/VERTICAL_SLICE.md) describes the first of these experiences.
 
 Picking up the work? Read [`HANDOFF.md`](HANDOFF.md) first. Design direction lives in [`docs/design/`](docs/design) (start with `AGENT_START_HERE.md`); progress and next steps are in [`docs/ROADMAP.md`](docs/ROADMAP.md). How the code is organised is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and how to write new days, activities and dialogue is in [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md).
 
@@ -9,7 +9,7 @@ Picking up the work? Read [`HANDOFF.md`](HANDOFF.md) first. Design direction liv
 1. Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard build, not .NET).
 2. Open `project.godot` in the editor and press **Play**, or run `godot --path .` from this folder.
 
-The project uses the **GL Compatibility** renderer so it runs on modest tablets, older laptops and (later) the web.
+The project uses the **GL Compatibility** renderer and targets tablets, older laptops and the web. See the [device checklist](docs/TABLETS.md) before testing on a tablet.
 
 ### Builds
 
@@ -29,12 +29,12 @@ Builds leave out `tests/`, `tools/` and `docs/`. See [docs/PLAYTEST.md](docs/PLA
 |---|---|---|---|
 | Walk | Tap or hold on the ground | WASD / arrows | Left stick / D-pad |
 | Use / talk | Tap the thing (the child walks over), or tap the green prompt | E / Space / Enter | A |
-| Move pieces in an activity | Drag | Mouse | Left stick moves a hand cursor, **X** grabs/drops (keyboard: arrows + **G**) |
-| Journal / Map / Pause | Buttons, top right | J / M / Esc | Y / Back / Start |
+| Move pieces in an activity | Drag | Arrows and **G** | Left stick moves a hand cursor, **X** grabs/drops |
+| Journal / Map / Pause | Buttons, bottom right | J / M / Esc | Y / Back / Start |
 
 The camera follows on its own; the child never has to steer it.
 
-## What's in the slice
+## The first day
 
 | Required (VERTICAL_SLICE.md) | Where |
 |---|---|
@@ -79,7 +79,7 @@ Art is mid-transition from placeholder to final:
 - **Blending and lushness:** a shared storybook shader set lights every source the same way and grades each pack toward one palette. Procedural buildings, paths and soil get painted world-space patterns. Dense instanced meadows (grass, clover, wildflowers) grow everywhere except floors and paths, and leaves, grass and the river move gently unless "Less motion" is on. "Less scenery detail" in Settings thins the meadows for older tablets.
 - Every imported file is listed in `assets/third_party/manifest.json` and summarized in `docs/design/THIRD_PARTY_ASSETS.md`.
 - `assets/props.json` normalizes every imported model (scale to metres, pivot, collision). Regions place props by name with `Props.place()`, so swapping a model is a data change.
-- **Quaternius LowPoly Animated Animals (CC0)** are the farm animals: sheep and lambs, cows, a horse, pigs and the village pug. They breathe, walk and hop. The child can stroke them (and the cats), and scatter grain for the hens. These little moments are never counted or scored.
+- **Quaternius LowPoly Animated Animals (CC0)** provide the sheep and lambs, cows, horse, pigs and village pug. They breathe, walk and hop. The child can pet them and the cats, and scatter grain for the hens.
 - **Still custom or procedural** (the identity pieces ART_DIRECTION.md says should be custom): the cottage shell, Chapel and Atrium shelves, the child's raised beds, the characters, and the activity boards and UI art.
 - **Sound:** CC0 recordings from **Kenney** (placing pieces, footsteps on grass, wood and stone) and **Freesound** (meadow birds, a wood stove at home, the river, waterfall and fountain, sheep, hens, cows, pigs, the dog and the cat, page turns). Petting an animal adds a soft synthesized sparkle of notes. Water and animals are placed in the world, so they grow louder as the child walks closer. The Chapel's quiet pad and the gentle "finished" chime stay synthesized, and any sound without a recording falls back to a synthesized one. Credits: `assets/third_party/audio/freesound/CREDITS.txt`.
 

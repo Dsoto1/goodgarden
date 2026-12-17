@@ -177,7 +177,9 @@ func narrate(text: String, force: bool = false) -> bool:
 	if not (force or Settings.get_value("read_aloud")):
 		return false
 	if not can_narrate():
-		if not _told_no_voice:
+		# Automatic speech must never replace the child's first instruction.
+		# Explain a missing voice when they actually ask to hear something.
+		if force and not _told_no_voice:
 			_told_no_voice = true
 			narration_unavailable.emit()
 		return false
@@ -190,7 +192,7 @@ func narrate(text: String, force: bool = false) -> bool:
 
 
 func stop_narration() -> void:
-	if _tts_supported():
+	if not _voice_id.is_empty() and _tts_supported():
 		DisplayServer.tts_stop()
 
 

@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 1300
+const MIN_CHECKS := 1800
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
+		test_board_review, test_interaction_review, test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -71,7 +71,7 @@ func test_content_is_valid() -> void:
 		printerr("  content: ", e)
 	eq(errors.size(), 0, "authored content has no validation errors")
 	# Every working day asks for three jobs; the day of rest asks for none.
-	for d in range(1, 85):
+	for d in range(1, 253):
 		var weekend := d % 7 == 0 or d % 7 == 6
 		eq(TodaysWork.jobs(Content.get_invitation("inv_day_%03d" % d)).size(), 0 if weekend else 3, "day %d has %s" % [d, "no jobs (weekend)" if weekend else "three jobs"])
 
@@ -755,6 +755,7 @@ func test_give_change() -> void:
 	eq(honest.paid(), 6, "the customer pays one coin too many by mistake")
 	honest._check_paid(true)
 	check(honest.honest and honest.paid() == 5, "saying so gives it back, and is thanked")
+	await wait(2.6)
 	honest.queue_free()
 
 
@@ -1113,6 +1114,13 @@ func test_large_text_fits() -> void:
 	check(UiStyle.text_scale() > 1.0, "younger children start with larger text")
 	Settings.set_value("text_scale", 1.6)
 	eq(UiStyle.text_scale(), UiStyle.MAX_TEXT, "but never larger than the largest setting")
+	var settings := SettingsPanel.new()
+	add_child(settings)
+	settings.show_settings()
+	var slider := settings.find_children("*", "HSlider", true, false)[0] as HSlider
+	slider.value = 1.3
+	check(is_equal_approx(Settings.get_value("text_scale"), 1.3), "text size also changes without a pointer drag")
+	settings.close()
 	Settings.set_value("text_scale", 1.0)
 	# A card taller than the screen scrolls, and its buttons stay in view.
 	var panel := ModalPanel.new()
@@ -1128,6 +1136,14 @@ func test_large_text_fits() -> void:
 	check(card.get_combined_minimum_size().y <= panel.get_viewport_rect().size.y, "and fits on the screen")
 	check(ok.get_parent().get_parent() == panel.content, "its buttons stay outside the scrolling part")
 	panel.close()
+
+
+func test_board_review() -> void:
+	await preload("res://tests/board_review.gd").run(self)
+
+
+func test_interaction_review() -> void:
+	await preload("res://tests/interaction_review.gd").run(self)
 
 
 func test_scenery_quality_and_batching() -> void:
@@ -1176,6 +1192,10 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(GameState.mode(), GameState.Mode.EXPLORE, "exploring after start")
 	eq(Days.current_day, 1, "day 1")
 	check(Invitations.has_unread(), "day 1 letter waiting")
+	check(Interaction.focused != null and Interaction.focused.prompt == "Read the letter", "the morning prompt leads to the letter, not back to bed")
+	check(main.hud.caption_text().contains("Good morning"), "the welcome survives a missing system voice")
+	check(not main.hud._caption.get_rect().intersects(main.hud._prompt_panel.get_rect()), "the greeting leaves the letter button clear")
+	check(SpokenButton.words(main.hud._prompt_button) == "Read the letter", "the action button has words to read aloud")
 	check(world.player.global_position.distance_to(world.anchor("home_spawn").global_position) < 0.5, "child begins at home")
 	var sound_spots := world.find_children("*", "SoundSpot", true, false)
 	check(sound_spots.size() >= 12, "the river, waterfall, fountain, sheep and hens can be heard (%d sound spots)" % sound_spots.size())
@@ -1234,6 +1254,20 @@ func test_vertical_slice_end_to_end() -> void:
 	check(not Invitations.has_unread(), "letter read")
 	check(Journal.has_entry("invitation", "inv_day_001"), "letter kept in the journal")
 	check(not main.hud.todays_work_done(), "before planting, the note still asks for help")
+	main.hud._invite.pressed.emit()
+	await frames(3)
+	var again := _find(main, InvitationCard) as InvitationCard
+	check(again != null, "the corner note opens today's letter again")
+	if again:
+		var help := again.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b.text == "Show the way")
+		check(help.size() == 1, "the child can call the bird again")
+		if help.size():
+			help[0].pressed.emit()
+			var bird := main.get_node("GuideBird") as GuideBird
+			check(bird.is_leading() and bird._lead_point.z > world.player.global_position.z + 1, "the guide leads outside through the doorway")
+		else:
+			again.close()
+	await frames(2)
 
 	# 3-5. Walk to the garden, talk to Miriam, accept.
 	var miriam: NPC = world.npcs["miriam"]
@@ -1542,6 +1576,8 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(Days.weekday(), "saturday", "the sixth day is a Saturday")
 	eq(Invitations.pending_id, "", "no letter on a free day")
 	eq(TodaysWork.today().size(), 0, "Saturday has no jobs")
+	main.hud._invite.pressed.emit()
+	check(GameState.is_exploring() and _find(main, InvitationCard) == null, "the free day card never reopens Friday's jobs")
 	check(main.hud._invite_text.text.contains("free day") and main.hud.caption_text().contains("free day"), "the morning and the corner note say it is a free day")
 	check(fed != null and not fed.visible, "the next day the troughs are empty again")
 	check(ruth.global_position.distance_to(fold_spot.global_position) > 5.0, "and Mrs. Ruth is back home in the village")
@@ -2085,6 +2121,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(main.get_node_or_null("GuideBird") is GuideBird and Settings.get_value("guide_bird"), "the little guide bird is ready, on unless a grown-up turns it off")
 	var bean_spot := GuideBird.find_spot({"text": "Plant beans", "icon": "seedling", "where": "in Miss Miriam's garden", "activity": "garden_bean_row"}, world.player.global_position)
 	check(bean_spot != null and bean_spot.get_meta(&"activity", "") == "garden_bean_row", "the bird leads to the bean row for planting beans")
+	preload("res://tests/interaction_review.gd").check_guide_coverage(self)
 	# Something happening today shows a little picture until the child has been there.
 	var happening := Interactable.create(world, world.player.global_position + Vector3(20, 0, 0), "Look", func() -> void: pass)
 	HappeningHints.register(happening, "kite")
@@ -2108,6 +2145,10 @@ func test_vertical_slice_end_to_end() -> void:
 	world.set_evening(1.0)
 	check(world.sun.light_color.is_equal_approx(World.SUN_EVENING) and world.weather.evening == 1.0, "the evening light turns golden")
 	world.set_evening(0.0)
+	world.begin_evening()
+	Days.day_started.emit(Days.current_day)
+	await frames(3)
+	check(world.evening == 0.0 and world.weather.evening == 0.0, "the new morning cancels yesterday's sunset")
 	# Music: every tune's melody fills its bass bars exactly.
 	for tune: String in MusicBox.TUNES:
 		var tune_beats := MusicBox.beats(tune)
@@ -2137,8 +2178,26 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(stars_node.check().size(), 0, "each star is given only once")
 	world.travel_to("home")
 	await frames(2)
+	# A skipped first harvest doesn't leave the later feasts without a table.
+	var square: Node = world.regions["village"]
+	Days.start_day(165)
+	WorldState.set_fact("season2.festival_table_day", 165)
+	check(square._tables.visible and square._place_settings.visible, "spring festival places are on the long table")
+	Days.start_day(243)
+	WorldState.apply_effects(Content.get_activity("harvest_garland").world_effects, {"garland.unit": ["flower_yellow", "flower_red"], "day": 243})
+	var garland: Node = world.regions["chapel"]._garland
+	check(garland.visible and garland.get_child_count() > 0, "the child's pattern hangs at the chapel")
+	Days.start_day(247)
+	WorldState.set_fact("season3.harvest_pies_day", 247)
+	check(square._tables.visible and square._pies.visible and not square._jugs.visible, "the pies arrive before the milk")
+	WorldState.set_fact("season3.harvest_loaves_day", 248)
+	WorldState.set_fact("season3.harvest_jugs_day", 249)
+	Days.start_day(250)
+	check(square._guests.visible and square._loaves.visible and square._jugs.visible, "the guests find the feast the child prepared")
+	await preload("res://tests/save_review.gd").run(self, main)
 	# Save and stop through the real buttons, as a child or parent would.
 	var day_before := Days.current_day
+	main.sit_quietly(world.player.global_position)
 	main.open_pause()
 	await frames(2)
 	var pause := _find(main, PauseMenu) as PauseMenu
@@ -2156,9 +2215,12 @@ func test_vertical_slice_end_to_end() -> void:
 			yes.pressed.emit()
 			await frames(3)
 	check(main.world == null, "Yes saves and goes back to the main menu")
+	check(main._overlay_root.get_child_count() == 1, "returning to the title clears the old stand-up button")
 	check(SaveService.has_save(), "the garden was saved")
 	check(main.continue_game() and Days.current_day == day_before, "and continues on the same day")
 	await frames(3)
+	if main.world:
+		check(main.world.regions["chapel"]._garland.visible and main.world.regions["village"]._pies.visible, "the harvest work survives a reload")
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()

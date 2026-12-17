@@ -14,6 +14,9 @@ signal triggered
 @export var enabled := true
 ## The prompt's picture (an Icon kind); "" picks one from the words.
 var icon := ""
+## Additional activity ids or facts this spot helps with. A workbench can
+## serve several different letters, even when their words and pictures differ.
+var guide_jobs: Array[String] = []
 ## WorldState conditions that must hold for this to be offered.
 var conditions: Array = []
 ## Someone who can be given flowers (their name): while the child carries a

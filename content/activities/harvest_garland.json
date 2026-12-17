@@ -89,6 +89,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "season3.garland_pattern",
+			"value": "$garland.unit"
+		},
+		{
+			"op": "set",
 			"fact": "season3.harvest_garland_day",
 			"value": "$day"
 		}

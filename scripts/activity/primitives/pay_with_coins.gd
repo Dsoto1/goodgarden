@@ -20,7 +20,8 @@ extends ActivityStep
 ## "{item}" are filled in.
 ## Result: {"bought": [String], "spent": int, "honest": bool}
 
-const DISH := Vector2(500, 250)
+const MarketArt := preload("res://scripts/activity/market_art.gd")
+const DISH := Vector2(696, 197)
 const PURSE := Rect2(140, 400, 720, 120)
 
 var buy: Array = []
@@ -35,7 +36,7 @@ var _awaiting_honesty := false
 
 func _build() -> void:
 	buy = config.get("buy", [{"item": "bun", "price": 3}])
-	dish = DropSlot.create("coin_any", Vector2(200, 120))
+	dish = DropSlot.create("coin_any", Vector2(244, 244))
 	dish.capacity = 99
 	dish.show_outline = false
 	dish.set_center(DISH)
@@ -53,7 +54,7 @@ func _build() -> void:
 
 
 func _add_coin(value: int) -> DragPiece:
-	var c := DragPiece.create("coin:%d" % value, Vector2(54, 54) if value >= 5 else Vector2(46, 46), {"value": value})
+	var c := DragPiece.create("coin:%d" % value, BoardArt.coin_size(value), {"value": value})
 	add_child(c)
 	coins.append(c)
 	c.dropped.connect(_on_dropped)
@@ -75,9 +76,9 @@ func _lay_purse() -> void:
 		if c.placed_in == null and c.draggable:
 			loose.append(c)
 	loose.sort_custom(func(a: DragPiece, b: DragPiece) -> bool: return int(a.data["value"]) < int(b.data["value"]))
-	var gap := minf(62.0, (PURSE.size.x - 40) / maxf(loose.size(), 1))
+	var gap := minf(82.0, (PURSE.size.x - 40) / maxf(loose.size(), 1))
 	for i in loose.size():
-		loose[i].home = PURSE.position + Vector2(24 + i * gap, (PURSE.size.y - loose[i].size.y) / 2.0)
+		loose[i].home = PURSE.get_center() + Vector2((i - (loose.size() - 1) * 0.5) * gap, 0) - loose[i].size / 2.0
 		if not loose[i].dragging:
 			tween_to(loose[i], loose[i].home, 0.15)
 
@@ -115,6 +116,7 @@ func _next_item() -> void:
 func _on_grabbed(p: DragPiece) -> void:
 	if p.placed_in is DropSlot:
 		(p.placed_in as DropSlot).take(p)
+		_lay_dish()
 	queue_redraw()
 
 
@@ -131,15 +133,20 @@ func _on_dropped(p: DragPiece) -> void:
 
 
 func _lay_dish() -> void:
+	# Rows of three leave the numerals visible and the coins easy to pick up.
+	var rows := ceili(dish.contents.size() / 3.0)
 	for i in dish.contents.size():
 		var c := dish.contents[i]
-		var spot := DISH + Vector2(-70 + (i % 6) * 28, -18 + (i / 6) * 26)
+		var row := i / 3
+		var cols := mini(3, dish.contents.size() - row * 3)
+		var spot := DISH + Vector2(i % 3 - (cols - 1) * 0.5, row - (rows - 1) * 0.5) * 56.0
 		tween_to(c, spot - c.size / 2.0, 0.12)
 
 
 ## The Pay button.
 func pay() -> void:
-	if is_done or _awaiting_honesty:
+	# The next item isn't for sale until the shopkeeper has finished speaking.
+	if is_done or bought.size() > buy_index:
 		return
 	var given := on_dish()
 	if given < price():
@@ -149,19 +156,26 @@ func pay() -> void:
 	var change := given - price()
 	spent += price()
 	bought.append(str(current()["item"]))
+	actions_changed.emit([])
 	# The coins are the shopkeeper's now.
 	for c in dish.contents.duplicate():
 		dish.take(c)
 		coins.erase(c)
 		c.queue_free()
 	var last := buy_index == buy.size() - 1
-	var mistake: bool = last and config.get("mistaken_change", false)
-	var back := change + (1 if mistake else 0)
-	_give_change(back)
+	_awaiting_honesty = last and config.get("mistaken_change", false)
 	AudioService.play("step")
-	if mistake:
-		_awaiting_honesty = true
-		prompt_changed.emit(tr("Here is your change. Can you count it? Is it right?"))
+	_give_change(change)
+	if _awaiting_honesty:
+		# Keep this change separate from the child's other coins. The extra
+		# one must be a real, visible 1, even if two 1s would make a 2.
+		var extra := _add_coin(1)
+		extra.set_center(DISH)
+		dish.put(extra)
+		_lay_dish()
+		for c in coins:
+			c.draggable = false
+		prompt_changed.emit(tr("You paid %d. The price was %d. Is the change on the dish right?") % [given, price()])
 		actions_changed.emit([
 			{"label": tr("Yes, it's right"), "callback": func() -> void: _check_change(false)},
 			{"label": tr("That's one too many"), "callback": func() -> void: _check_change(true)},
@@ -184,20 +198,29 @@ func _give_change(amount: int) -> void:
 			left -= v
 			var c := _add_coin(v)
 			c.position = DISH - c.size / 2.0
-			tween_to(c, c.home, 0.35)
+			if _awaiting_honesty:
+				dish.put(c)
+			else:
+				tween_to(c, c.home, 0.35)
 
 
 func _check_change(said_too_many: bool) -> void:
+	if not _awaiting_honesty:
+		return
 	_awaiting_honesty = false
+	actions_changed.emit([])
+	# Whichever answer the child chose, the shopkeeper takes the extra
+	# coin back and the correct change goes into the purse.
+	var extra := dish.contents.back() as DragPiece
+	coins.erase(extra)
+	extra.queue_free()
+	for c in dish.contents.duplicate():
+		dish.take(c)
+	for c in coins:
+		c.draggable = true
+	_lay_purse()
 	if said_too_many:
 		honest = true
-		# The extra coin goes back to the shopkeeper.
-		for c in coins:
-			if int(c.data["value"]) == 1 and c.placed_in == null:
-				coins.erase(c)
-				c.queue_free()
-				break
-		_lay_purse()
 		say("honest", "Oh! You're right, I gave you one too many. Thank you for telling me. That's honest of you.")
 	else:
 		say("count_again", "Let's count it together. One too many! Thank you, I'll take that one back.")
@@ -211,6 +234,8 @@ func say_fill(key: String, fallback: String, n: int) -> void:
 
 
 func reset_step() -> void:
+	if not supports_reset():
+		return
 	for c in dish.contents.duplicate():
 		dish.take(c)
 	_lay_purse()
@@ -218,6 +243,11 @@ func reset_step() -> void:
 
 
 func show_hint() -> void:
+	if _awaiting_honesty:
+		prompt_changed.emit(tr("Count up from %d to %d. How many should come back?") % [price(), price() + on_dish() - 1])
+		return
+	if bought.size() > buy_index:
+		return
 	var need := price() - on_dish()
 	if need > 0:
 		prompt_changed.emit(tr("The %s costs %d. You have %d on the dish. Put %d more.") % [tr(str(current()["item"])), price(), on_dish(), need])
@@ -225,24 +255,15 @@ func show_hint() -> void:
 		prompt_changed.emit(tr("That's enough. Press Pay."))
 
 
+func supports_reset() -> bool:
+	return bought.size() == buy_index
+
+
 func supports_hint() -> bool:
-	return true
+	return _awaiting_honesty or supports_reset()
 
 
 func _draw() -> void:
-	# The counter, the item with its price tag, and the dish.
-	BoardArt._fill(self, BoardArt._round_rect(Rect2(60, 70, 300, 230), 14), Color("c79a62"))
-	BoardArt.wood_box(self, PURSE)
-	BoardArt.bowl(self, DISH, 100, Color("e9dcc0"))
-	var item := current()
-	if item.is_empty():
-		return
-	Icon.draw(self, str(item.get("icon", item["item"])), Rect2(90, 90, 150, 150))
-	var tag := Rect2(250, 120, 90, 90)
-	draw_rect(tag, Color("fbf5e8"))
-	draw_rect(tag, Color("8a5a3a"), false, 2.0)
-	draw_string(UiStyle.font(), Vector2(tag.position.x, tag.position.y + 52), str(price()), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 44, Color("3b3430"))
-	# Dots under the number: count them if the numeral is new.
-	for k in price():
-		draw_circle(Vector2(tag.position.x + 14 + (k % 5) * 15, tag.position.y + 66 + (k / 5) * 12), 4, Color("b8392f"))
-	draw_string(UiStyle.font(), Vector2(60, 290), tr(str(item["item"])), HORIZONTAL_ALIGNMENT_CENTER, 300, 28, Color("3b3430"))
+	MarketArt.display(self, current())
+	MarketArt.tray(self, PURSE)
+	MarketArt.dish(self, DISH, 143)

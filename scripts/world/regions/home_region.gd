@@ -66,9 +66,11 @@ func build() -> void:
 	var pour := Interactable.create(self, Vector3(2.75, 0, -1.6), "Pour water for supper", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_pour_water", Vector3(2.75, 1.0, -2.4) + position), 0.6, 1.5)
 	pour.conditions = [{"not": {"fact": "home.poured_day", "is_today": true}}]
+	pour.guide_jobs.append("home_pour_water")
 	var table := Interactable.create(self, Vector3(1.6, 0, -0.4), "Set the table", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_set_table", Vector3(1.6, 0.8, -1.2) + position), 0.7, 1.5)
 	table.conditions = [{"not": {"fact": "home.table_set_day", "is_today": true}}]
+	table.guide_jobs.assign(["home_set_table", "home.table_set_day"])
 	table.reach = 1.8
 	_table_settings = group_node("TableSettings")
 	for dx: float in [-0.4, 0.4]:
@@ -87,6 +89,7 @@ func build() -> void:
 	_letter_use = Interactable.create(self, Vector3(-1.3, 0, 2.2), "Read the letter", func() -> void:
 		get_tree().call_group("main", "open_invitation", Invitations.pending_id), 0.6, 1.1)
 	_letter_use.reach = 1.6
+	_letter_use.add_to_group("letter_stand")
 
 	# Shelf, stove and rug for a lived-in feel.
 	Props.place(self, "bookshelf", Vector3(-0.6, 0.1, -2.85))
@@ -133,7 +136,8 @@ func build() -> void:
 
 	add_clearing(Vector3(0, 0, 0.3), Vector2(8.8, 7.4))
 	add_clearing(Vector3(-6.5, 0, 8.5), Vector2(2.6, 2.4))
-	add_anchor("home_spawn", Vector3(-2.0, 0.1, -0.6), PI)
+	# Wake facing the stand, in reach of the letter and clear of the bed.
+	add_anchor("home_spawn", Vector3(-0.4, 0.1, 1.1), PI - 0.65)
 	add_anchor("home_door", Vector3(0, 0, 5.0), 0.0)
 	add_discovery_zone(Vector3(0, 1, 2), Vector3(12, 3, 10))
 	# The see-through walls and roof hide and show as one, so their pieces can
@@ -288,6 +292,7 @@ func _build_coop(at: Vector3) -> void:
 	var collect := Interactable.create(self, nest + Vector3(-0.6, 0, 0.6), "Collect the eggs", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_eggs", position + nest + Vector3(0, 0.8, 0)), 0.6, 1.2)
 	collect.conditions = [{"day_at_least": 15}, {"not": {"fact": "home.eggs_day", "is_today": true}}]
+	collect.guide_jobs.append("home_eggs")
 	add_activity_focus(nest + Vector3(0, 0.8, 0))
 
 
@@ -306,6 +311,7 @@ func _sign_bench(at: Vector3) -> void:
 	var make := Interactable.create(self, at + Vector3(0, 0, 0.75), "Make name signs for the animals", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_animal_signs", position + at + Vector3(0, 0.7, 0)), 0.7, 1.4)
 	make.conditions = [{"day_at_least": 2}, {"fact": "home.signs", "exists": false}]
+	make.guide_jobs.append("home_animal_signs")
 	add_activity_focus(at + Vector3(0, 0.7, 0))
 	_name_signs = group_node("NameSigns")
 

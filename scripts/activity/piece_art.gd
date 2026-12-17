@@ -54,13 +54,10 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 	if kind.begins_with("card_icon:"):
 		# A picture card showing a step of some work, drawn from the icon set.
 		var r := Rect2(Vector2(4, 4), size - Vector2(8, 8))
-		_shape(ci, _rect(r), Color("fbf3dc"), outline)
-		if not outline:
-			var label := str(data.get("label", ""))
-			var pic := minf(r.size.x - 16, r.size.y - (34 if not label.is_empty() else 16))
-			Icon.draw(ci, kind.substr(10), Rect2(Vector2(c.x - pic / 2.0, r.position.y + 8), Vector2(pic, pic)))
-			if not label.is_empty():
-				ci.draw_string(UiStyle.font(), Vector2(r.position.x, r.end.y - 8), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 16, Color("5a3d28"))
+		if outline:
+			LiteracyArt.blank(ci, r)
+		else:
+			LiteracyArt.picture(ci, kind.substr(10), r, false, str(data.get("label", "")))
 		return
 	if kind.begins_with("card_plank_"):
 		# A plank stood on end on a card; plank N is N steps tall (1 to 8).
@@ -82,8 +79,7 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 		_shape(ci, _ellipse(c, c * 0.92, 18), metal, outline)
 		if not outline:
 			ci.draw_arc(c, size.x * 0.36, 0, TAU, 20, metal.darkened(0.25), 2.0)
-			var fsize := int(size.y * 0.5)
-			ci.draw_string(UiStyle.font(), Vector2(0, c.y + fsize * 0.35), value, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, metal.darkened(0.55))
+			BoardArt.coin_stamp(ci, c, size.y, value)
 		return
 	# A robin or a sheep as a piece of its own, drawn like the story figures' ones.
 	if kind in ["bird", "sheep"]:
@@ -223,10 +219,15 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 			_shape(ci, _ellipse(c, Vector2(rr.x, rr.y * 0.8), 14), Color("b7aea0") if kind == "stone_big" else Color("9a9184"), outline)
 		"egg":
 			var shell := PackedVector2Array()
-			for k in 24:
-				var a := TAU * k / 24.0
-				shell.append(c + Vector2(cos(a) * size.x * 0.36, sin(a) * size.y * (0.46 if sin(a) < 0 else 0.4)))
-			_shape(ci, shell, Color("f0dcc0"), outline)
+			for k in 32:
+				var a := TAU * k / 32.0
+				shell.append(c + size * Vector2(cos(a) * (0.35 + 0.06 * sin(a)), sin(a) * 0.43))
+			_shape(ci, shell, Color("dbaf80"), outline)
+			if not outline:
+				ci.draw_colored_polygon(_ellipse(c - size * 0.035, size * Vector2(0.29, 0.36), 24), Color("f5dab5"))
+				ci.draw_colored_polygon(_ellipse(c - size * Vector2(0.12, 0.18), size * Vector2(0.075, 0.115), 16), Color("fff7d9"))
+				for p: Vector2 in [Vector2(0.14, 0.08), Vector2(0.22, 0.13), Vector2(0.09, 0.19)]:
+					ci.draw_circle(c + size * p, size.x * 0.026, Color("b37d53"))
 		"leaf_oak":
 			# Wavy edges with round lobes.
 			var oak := PackedVector2Array()
@@ -305,13 +306,7 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 				ci.draw_arc(rc, rr + 3, 0, TAU, 48, Color("b8913a"), 9.0)
 				ci.draw_arc(rc, rr - 4, PI * 1.1, PI * 1.45, 10, Color(1, 1, 1, 0.6), 4.0)
 		"jug":
-			# A blue-and-cream jug with a spout at the top left and a handle.
-			var body := PackedVector2Array([Vector2(size.x * 0.12, size.y * 0.12), Vector2(size.x * 0.7, size.y * 0.16), Vector2(size.x * 0.76, size.y * 0.9), Vector2(size.x * 0.22, size.y * 0.94), Vector2(size.x * 0.18, size.y * 0.3)])
-			_shape(ci, body, Color("6f9fc0"), outline)
-			if not outline:
-				ci.draw_rect(Rect2(size.x * 0.2, size.y * 0.45, size.x * 0.52, size.y * 0.12), Color("f3e6d2"))
-				ci.draw_arc(Vector2(size.x * 0.78, size.y * 0.48), size.y * 0.2, -PI / 2.0, PI / 2.0, 12, Color("4f7aa0"), 7.0)
-				ci.draw_colored_polygon(PackedVector2Array([Vector2(size.x * 0.12, size.y * 0.12), Vector2(0, size.y * 0.06), Vector2(size.x * 0.2, size.y * 0.22)]), Color("6f9fc0"))
+			TableArt.pitcher(ci, size, outline)
 		"unit_block":
 			# A plain wooden cube: every one the same size, for measuring.
 			var r := Rect2(Vector2(1, 1), size - Vector2(2, 2))
@@ -322,10 +317,15 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 				ci.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.2)), Color("eccb95"))
 				ci.draw_rect(r, Color("9c7049"), false, 2.0)
 		"bread_roll":
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.46, size.y * 0.42), 16), Color("d9963f"), outline)
+			_shape(ci, _ellipse(c, Vector2(size.x * 0.46, size.y * 0.42), 24), Color("b45625"), outline)
 			if not outline:
-				ci.draw_circle(c + Vector2(-size.x * 0.1, -size.y * 0.12), size.y * 0.16, Color("eebd72"))
-				ci.draw_line(c + Vector2(-size.x * 0.2, size.y * 0.05), c + Vector2(size.x * 0.2, -size.y * 0.1), Color("a8662a"), 2.0)
+				ci.draw_colored_polygon(_ellipse(c - size * 0.035, size * Vector2(0.40, 0.33), 24), Color("eca040"))
+				ci.draw_colored_polygon(_ellipse(c - size * 0.10, size * Vector2(0.28, 0.22), 16), Color("ffc968"))
+				for k in range(-1, 2):
+					var at := c + size * Vector2(k * 0.19, -0.04)
+					var d := size * Vector2(0.08, -0.15)
+					ci.draw_line(at - d, at + d, Color("ab5628"), 4.5, true)
+					ci.draw_line(at - d + Vector2.ONE, at + d + Vector2.ONE, Color("ffecb2"), 2.5, true)
 		"card_seed", "card_sprout", "card_sapling", "card_blossom", "card_apples":
 			_growth_card(ci, kind, size, outline, str(data.get("label", "")))
 		"tadpole":
@@ -459,44 +459,63 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 					var x := c.x + (k - 1.5) * size.x * 0.2
 					ci.draw_line(Vector2(x - 6, c.y + size.y * 0.18), Vector2(x + 6, c.y - size.y * 0.18), Color("eebd72"), 3.0)
 		"bean_seed":
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.45, size.y * 0.4), 14), Color("8a3b2e"), outline)
+			# A kidney bean, with a pale curved scar on the concave side.
+			var bean := PackedVector2Array()
+			for i in 28:
+				var a := TAU * i / 28.0
+				var x := cos(a)
+				var y := sin(a) - 0.42 * pow(maxf(0.0, sin(a)), 10)
+				bean.append(c + size * Vector2(x * 0.45, y * 0.45 - x * 0.09 + 0.03))
+			_shape(ci, bean, Color("bc4933"), outline)
 			if not outline:
-				ci.draw_circle(c + Vector2(-size.x * 0.12, -size.y * 0.05), size.y * 0.12, Color("f3e6d2"))
+				ci.draw_polyline(bean.slice(16, 21), Color("ffaf73"), 2.0, true)
+				ci.draw_polyline(PackedVector2Array([c + size * Vector2(-0.13, 0.08), c + size * Vector2(-0.03, 0.03), c + size * Vector2(0.09, 0.03)]), Color("ffe1ad"), 2.5, true)
 		"marker_peg":
-			_shape(ci, PackedVector2Array([Vector2(c.x - 5, size.y * 0.25), Vector2(c.x + 5, size.y * 0.25), Vector2(c.x + 5, size.y * 0.85), Vector2(c.x, size.y), Vector2(c.x - 5, size.y * 0.85)]), Color("c49a6c"), outline)
-			_shape(ci, PackedVector2Array([Vector2(c.x - 5, 0), Vector2(c.x + size.x * 0.45, size.y * 0.1), Vector2(c.x - 5, size.y * 0.22)]), Color("e8c15a"), outline)
+			# A whittled stake, wrapped with a folded saffron pennant.
+			var peg := PackedVector2Array()
+			for p: Vector2 in [Vector2(0.31, 0.04), Vector2(0.67, 0.04), Vector2(0.66, 0.8), Vector2(0.5, 1), Vector2(0.32, 0.8)]:
+				peg.append(p * size)
+			_flat(ci, peg, Color("edb864"), outline)
+			var flag := PackedVector2Array()
+			for p: Vector2 in [Vector2(0.34, 0.08), Vector2(0.66, 0.08), Vector2(1.1, 0.13), Vector2(0.94, 0.24), Vector2(1.08, 0.36), Vector2(0.65, 0.31), Vector2(0.34, 0.31)]:
+				flag.append(p * size)
+			if not outline:
+				ci.draw_colored_polygon(PackedVector2Array([peg[1], peg[2], peg[3], size * Vector2(0.51, 0.76), size * Vector2(0.51, 0.04)]), Color("ac683b"))
+				ci.draw_line(size * Vector2(0.39, 0.3), size * Vector2(0.39, 0.76), Color("fff0b2"), 2.0, true)
+				ci.draw_colored_polygon(_ellipse(size * Vector2(0.49, 0.04), size * Vector2(0.18, 0.035), 14), Color("ffe5a0"))
+			_flat(ci, flag, Color("ffb521"), outline)
+			if not outline:
+				ci.draw_colored_polygon(PackedVector2Array([flag[0], flag[1], flag[5], flag[6]]), Color("ffe173"))
+				ci.draw_line(flag[1], flag[5], Color("d67c21"), 2.0, true)
+				ci.draw_circle(size * Vector2(0.5, 0.19), minf(size.x, size.y) * 0.08, Color("a44523"))
 		"spacing_stick":
-			_shape(ci, _rect(Rect2(0, size.y * 0.2, size.x, size.y * 0.6)), Color("d6ad7a"), outline)
+			var ruler := BoardArt._round_rect(Rect2(0, 2, size.x, size.y - 4), 4)
 			if not outline:
-				for x: float in [2.0, size.x - 2.0]:
-					ci.draw_line(Vector2(x, 0), Vector2(x, size.y), INK, 3.0)
-				for i in range(1, 4):
-					ci.draw_line(Vector2(size.x * i / 4.0, size.y * 0.25), Vector2(size.x * i / 4.0, size.y * 0.45), Color(INK, 0.5), 1.5)
+				ci.draw_colored_polygon(BoardArt._shadow(ruler, 4), Color("24100a55"))
+			_flat(ci, ruler, Color("d69748"), outline)
+			if not outline:
+				ci.draw_colored_polygon(BoardArt._round_rect(Rect2(1, 3, size.x - 2, size.y - 10), 3), Color("ffe1a3"))
+				ci.draw_line(Vector2(4, 5), Vector2(size.x - 4, 5), Color("fff5cf"), 2.0)
+				# Fitted brass ends frame the useful length, even on a dark bed.
+				for x: float in [4.0, size.x - 4.0]:
+					ci.draw_line(Vector2(x, 2), Vector2(x, size.y - 2), Color("855333"), 8.0)
+					ci.draw_line(Vector2(x, 3), Vector2(x, size.y - 6), Color("e4aa43"), 5.0)
+					ci.draw_circle(Vector2(x, c.y), 2, Color("644027"))
+				for i in range(1, 12):
+					var x := size.x * i / 12.0
+					ci.draw_line(Vector2(x, 3), Vector2(x, 16 if i % 3 == 0 else 10), Color("70452e"), 2.5 if i % 3 == 0 else 1.5, true)
 		"plate":
-			_shape(ci, _ellipse(c, c * 0.95, 28), Color("f5efe2"), outline)
-			if not outline:
-				ci.draw_arc(c, size.x * 0.32, 0, TAU, 28, Color("c9b99c"), 2.0)
+			TableArt.plate(ci, size, outline)
 		"bowl_small":
 			_shape(ci, _ellipse(c, c * 0.9, 22), Color("8fb0d8"), outline)
 			if not outline:
 				ci.draw_arc(c, size.x * 0.3, 0, TAU, 22, Color("6d8fc0"), 2.0)
 		"cup":
-			_shape(ci, _rect(Rect2(size.x * 0.12, size.y * 0.15, size.x * 0.62, size.y * 0.75)), Color("6d8fc0"), outline)
-			var handle := _ellipse(Vector2(size.x * 0.78, size.y * 0.5), Vector2(size.x * 0.16, size.y * 0.18), 10)
-			if outline:
-				_dashed(ci, handle)
-			else:
-				ci.draw_polyline(handle + PackedVector2Array([handle[0]]), Color("6d8fc0"), 5.0)
-		"fork":
-			_utensil(ci, size, outline, "fork")
-		"spoon":
-			_utensil(ci, size, outline, "spoon")
-		"knife":
-			_utensil(ci, size, outline, "knife")
+			TableArt.cup(ci, size, outline)
+		"fork", "spoon", "knife":
+			TableArt.utensil(ci, kind, size, outline)
 		"napkin":
-			_shape(ci, PackedVector2Array([Vector2(size.x * 0.1, size.y * 0.05), Vector2(size.x * 0.9, size.y * 0.05), Vector2(size.x * 0.9, size.y * 0.95), Vector2(size.x * 0.1, size.y * 0.95)]), Color("c96f5a"), outline)
-			if not outline:
-				ci.draw_line(Vector2(size.x * 0.1, size.y * 0.05), Vector2(size.x * 0.9, size.y * 0.95), Color("a85646"), 2.0)
+			TableArt.napkin(ci, size, outline)
 		"coin":
 			_shape(ci, _ellipse(c, c * 0.9, 16), Color("e0b64c"), outline)
 		_:
@@ -538,8 +557,16 @@ static func _figure(ci: CanvasItem, size: Vector2, outline: bool, data: Dictiona
 		body.append(Vector2(cx + half * 1.2, h * 0.98))
 		body.append(Vector2(cx - half * 1.2, h * 0.98))
 		_shape(ci, body, body_color, outline)
+		if not outline:
+			# Turned wood, with a little light down one side and a painted hem.
+			var bottom := h * 0.92
+			ci.draw_line(Vector2(cx - half * 0.65, top + 6), Vector2(cx - half * 0.8, bottom - 2), Color(1, 0.96, 0.82, 0.32), 3.0, true)
+			ci.draw_line(Vector2(cx + half * 0.7, top + 7), Vector2(cx + half * 0.9, bottom), Color("4c281b38"), 4.0, true)
+			ci.draw_line(Vector2(cx - half, bottom), Vector2(cx + half, bottom), Color("ffe3aaba"), 2.0, true)
 		var head_r := h * (0.13 if small else 0.15 if short else 0.16)
 		_shape(ci, _ellipse(Vector2(cx, top - head_r + 2), Vector2(head_r, head_r), 16), Color("e9c9a4"), outline)
+		if not outline:
+			ci.draw_arc(Vector2(cx, top - head_r + 2), head_r * 0.76, 3.55, 4.82, 12, Color("fff1ccb0"), 2.0, true)
 		if short and not outline:
 			_shape(ci, _ellipse(Vector2(cx, top - head_r * 0.4), Vector2(head_r * 0.78, head_r * 0.58), 12), Color("6b4a2e"), false)
 		if not outline and data.has("accent"):
@@ -864,23 +891,25 @@ static func _pig(ci: CanvasItem, at: Vector2, r: float, outline: bool) -> void:
 		ci.draw_circle(at + Vector2(-r * 1.0, -r * 0.3), 1.5, INK)
 
 
-## A woolly sheep: a cloud of a body, a dark face and legs, facing left.
+const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
+
+
 ## A wooden letter tile from a moveable alphabet: vowels blue, consonants
-## red, as in Montessori classrooms. As an outline (a place in a word) it is a
-## faint dashed tile with the letter ghosted in, for children who trace first.
+## red, as in Montessori classrooms. The empty place shows a faint letter.
 static func _letter_tile(ci: CanvasItem, letter: String, size: Vector2, outline: bool) -> void:
 	var r := Rect2(Vector2(2, 2), size - Vector2(4, 4))
 	var vowel := letter in ["a", "e", "i", "o", "u"]
 	var ink := Color("2f5fa8") if vowel else Color("b8392f")
 	var font := UiStyle.font()
-	var fsize := int(size.y * 0.78)
-	var base := Vector2(0, size.y * 0.5 + fsize * 0.33)
+	var fsize := int(size.y * 0.71)
+	var base := Vector2(0, size.y * 0.5 + fsize * 0.29 - 2)
 	if outline:
-		_dashed(ci, _rect(r))
-		ci.draw_string(font, base, letter, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, Color(ink, 0.22))
+		LiteracyArt.blank(ci, r)
+		ci.draw_string(font, base, letter, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, Color(ink, 0.48))
 		return
-	ci.draw_rect(r, Color("f6ecd6"))
-	ci.draw_rect(r, Color("c9a86e"), false, 2.0)
+	var face := LiteracyArt.bevel(ci, r, Color("ce9655"), 5.0, 10.0)
+	LiteracyArt.panel(ci, face.grow(-5), 6, Color("fff4d8"), Color("e7c998"), 1.0)
+	ci.draw_string(font, base + Vector2.DOWN * 2, letter, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, Color.WHITE)
 	ci.draw_string(font, base, letter, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, ink)
 
 
@@ -891,20 +920,22 @@ static func _letter_tile(ci: CanvasItem, letter: String, size: Vector2, outline:
 static func _word_card(ci: CanvasItem, word: String, size: Vector2, outline: bool, data: Dictionary = {}) -> void:
 	var r := Rect2(Vector2(2, 2), size - Vector2(4, 4))
 	if outline:
-		_dashed(ci, _rect(r))
+		LiteracyArt.blank(ci, r)
 		return
-	ci.draw_rect(r, Color("fffaf0"))
-	ci.draw_rect(r, data.get("tint", Color("c9a86e")), false, 3.0 if data.has("tint") else 2.0)
+	var tint: Color = data.get("tint", LiteracyArt.MAPLE)
+	var face := LiteracyArt.bevel(ci, r, tint, 3, 8, 3.0 if data.has("tint") else 1.8)
 	var left := 0.0
 	var icon := str(data.get("icon", ""))
 	if not icon.is_empty():
-		Icon.draw(ci, icon, Rect2(Vector2(6, 4), Vector2(size.y - 8, size.y - 8)))
+		var center := Vector2(size.y * 0.55, face.get_center().y)
+		ci.draw_circle(center, face.size.y * 0.43, Color(tint, 0.14), true, -1, true)
+		Icon.draw(ci, icon, Rect2(center - Vector2.ONE * 17, Vector2.ONE * 34))
 		left = size.y - 4
-	var fsize := int(size.y * 0.62)
-	var room := size.x - left - 8
+	var fsize := int(size.y * 0.57)
+	var room := size.x - left - 16
 	while fsize > 12 and UiStyle.font().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > room:
 		fsize -= 1
-	ci.draw_string(UiStyle.font(), Vector2(left + 4, size.y * 0.5 + fsize * 0.33), word, HORIZONTAL_ALIGNMENT_CENTER, room, fsize, INK)
+	ci.draw_string(UiStyle.font(), Vector2(left + 8, face.get_center().y + fsize * 0.31), word, HORIZONTAL_ALIGNMENT_CENTER, room, fsize, INK)
 
 
 static func _sheep(ci: CanvasItem, at: Vector2, r: float, outline: bool) -> void:
@@ -971,20 +1002,7 @@ static func _bowl(ci: CanvasItem, cx: float, h: float, size: Vector2, outline: b
 	_shape(ci, pts, Color("b0704a"), outline)
 
 
-static func _utensil(ci: CanvasItem, size: Vector2, outline: bool, kind: String) -> void:
-	var cx := size.x / 2.0
-	var metal := Color("b9bec6")
-	_shape(ci, _rect(Rect2(cx - 3, size.y * 0.4, 6, size.y * 0.58)), metal, outline)
-	match kind:
-		"fork":
-			_shape(ci, _rect(Rect2(cx - size.x * 0.32, size.y * 0.3, size.x * 0.64, size.y * 0.12)), metal, outline)
-			for i in 4:
-				var x := cx - size.x * 0.32 + i * size.x * 0.64 / 3.0
-				_shape(ci, _rect(Rect2(x - 1.5, size.y * 0.02, 3, size.y * 0.3)), metal, outline)
-		"spoon":
-			_shape(ci, _ellipse(Vector2(cx, size.y * 0.2), Vector2(size.x * 0.36, size.y * 0.2), 14), metal, outline)
-		"knife":
-			_shape(ci, PackedVector2Array([Vector2(cx - 4, size.y * 0.42), Vector2(cx - 4, size.y * 0.08), Vector2(cx + 5, size.y * 0.02), Vector2(cx + 5, size.y * 0.42)]), metal, outline)
+const TableArt := preload("res://scripts/activity/table_art.gd")
 
 
 static func _shape(ci: CanvasItem, pts: PackedVector2Array, fill: Color, outline: bool) -> void:

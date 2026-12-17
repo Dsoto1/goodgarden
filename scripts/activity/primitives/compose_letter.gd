@@ -23,6 +23,7 @@ extends ActivityStep
 
 const PAPER := Rect2(110, 14, 780, 350)
 const CARD_H := 46.0
+const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
 const TRAY := Rect2(30, 380, 940, 170)
 const TINTS := [Color("4f7a3a"), Color("5f8fd0"), Color("b8392f"), Color("c9a23a"), Color("7a4a7a")]
 
@@ -219,8 +220,8 @@ func supports_hint() -> bool:
 
 func _draw() -> void:
 	# Writing paper, with the letter's words written in and coloured spaces.
-	BoardArt._fill(self, BoardArt._round_rect(PAPER, 6), Color("fbf5e8"))
-	draw_rect(PAPER, Color("c9a86e"), false, 2.0)
+	LiteracyArt.bevel(self, PAPER, Color("c9a86e"), 3, 7)
+	draw_line(PAPER.position + Vector2(17, 7), PAPER.position + Vector2(17, PAPER.size.y - 10), Color("bd695d66"), 1.5)
 	var font := UiStyle.font()
 	var fsize := 28
 	for i in lines.size():
@@ -238,8 +239,7 @@ func _draw() -> void:
 			var key := rest.substr(open + 1, rest.find("}", open) - open - 1)
 			var bw: float = _blank_w.get(key, 120.0)
 			var box := Rect2(Vector2(x, y - 7), Vector2(bw, CARD_H + 6))
-			draw_rect(box, Color(_tint(key), 0.12))
-			draw_rect(box, _tint(key), false, 2.0)
+			LiteracyArt.panel(self, box, 9, Color(_tint(key), 0.12), _tint(key), 2.5)
 			x += bw + 6
 			rest = rest.substr(rest.find("}", open) + 1)
 	var sig := tr(str(config.get("signature", "")))

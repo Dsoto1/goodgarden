@@ -49,8 +49,10 @@ func pop_zone(framing: Dictionary) -> void:
 
 
 ## Frames a point for conversation or activity. Cleared with release_focus().
-func focus_on(point: Vector3, distance: float, pitch: float, yaw := 0.0) -> void:
+func focus_on(point: Vector3, distance: float, pitch: float, yaw := 0.0, cutaway: Variant = null) -> void:
 	_focus = {"point": point, "distance": distance, "pitch": pitch, "yaw": yaw}
+	if cutaway is Vector3:
+		_focus["cutaway"] = cutaway
 
 
 func release_focus() -> void:
@@ -109,6 +111,8 @@ func _update(delta: float, instant: bool) -> void:
 	# Tell the storybook shaders what to keep in view (see-through cutaway):
 	# the child, or the people and work being framed.
 	see_through_target = target.global_position + Vector3(0, goal["height"], 0) if target and _focus.is_empty() else _look
+	if _focus.has("cutaway"):
+		see_through_target = _focus["cutaway"]
 	RenderingServer.global_shader_parameter_set(&"gg_view_from", camera.global_position)
 	RenderingServer.global_shader_parameter_set(&"gg_view_to", see_through_target)
 

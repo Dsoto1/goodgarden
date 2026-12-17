@@ -190,6 +190,7 @@ func _traveller(t: Array) -> void:
 	it.reach = 1.8
 	it.gift_name = tr(["the woodcutter", "the drover", "the fisher girl", "the pedlar", "the pilgrim", "the shepherd boy", "the watchtower keeper"][road])
 	_talk[road] = it
+	it.guide_jobs.append(_errand_fact(road))
 	var turn := [0]
 	it.action = func() -> void:
 		w.pause_for(6.0)

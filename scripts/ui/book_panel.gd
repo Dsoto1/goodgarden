@@ -92,6 +92,8 @@ func _render_page() -> void:
 
 
 func _clear() -> void:
+	if content.get_child_count() > 0:
+		refit()
 	for c in content.get_children():
 		content.remove_child(c)
 		c.queue_free()

@@ -72,6 +72,7 @@ func build() -> void:
 			_ask = Interactable.create(w, Vector3.ZERO, "Play hide-and-seek", start, 0.6, 1.5)
 			_ask.reach = 2.2
 			_ask.gift_name = "Rosie"
+			_ask.guide_jobs.append("play.hide_seek_day")
 		else:
 			var hello := Interactable.create(w, Vector3.ZERO, "Say hello to %s" % f[0], _hello.bind(i), 0.6, 1.5)
 			hello.reach = 2.2

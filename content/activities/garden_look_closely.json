@@ -7,7 +7,7 @@
 	"readiness": {"ages": [5, 10], "math": "counting small things carefully", "reading": "none required"},
 	"concepts": ["observing closely", "using a magnifying glass", "counting", "recording what you see", "insects"],
 	"formation_themes": ["wonder at creation", "patience"],
-	"prerequisites": [],
+	"prerequisites": [{"fact": "garden.bed_1", "exists": true}],
 	"intro": [
 		{"speaker": "miriam", "text": "Shh, look! There are little visitors on our bean leaves. Here is my magnifying glass."},
 		{"speaker": "miriam", "text": "Move it over the leaf to see up close. Then we'll write down what we notice, like real scientists."}

@@ -83,6 +83,7 @@ func _process(delta: float) -> void:
 	if over != _pouring_into:
 		_pouring_into = over
 		jug.rotation = -0.7 if over >= 0 and not reduced_motion else 0.0
+		queue_redraw()
 		if over >= 0:
 			AudioService.play("place")
 	if over >= 0:
@@ -93,6 +94,7 @@ func _process(delta: float) -> void:
 func _stop_pouring() -> void:
 	_pouring_into = -1
 	jug.rotation = 0.0
+	queue_redraw()
 	tween_to(jug, jug.home)
 	_check()
 
@@ -162,22 +164,40 @@ func supports_hint() -> bool:
 
 func _draw() -> void:
 	# A tray under the glasses catches drips.
-	BoardArt._fill(self, BoardArt._round_rect(Rect2(40, BASE_Y - 4, 680, 34), 10), Color("9c7049"))
+	BoardArt._fill(self, BoardArt._round_rect(Rect2(40, BASE_Y - 4, 680, 29), 10), Color("925835"))
+	draw_line(Vector2(52, BASE_Y + 3), Vector2(708, BASE_Y + 3), Color("f3bf78"), 5.0, true)
+	draw_line(Vector2(57, BASE_Y + 15), Vector2(703, BASE_Y + 15), Color("cd8c56"), 2.0, true)
 	var font := UiStyle.font()
 	var labels: Array = config.get("labels", [])
 	for i in glasses.size():
 		var r := Rect2(glasses[i].position, GLASS)
+		# The rim and edge lines remain visible on both pale wood and dark liquid.
+		var rim := Vector2(r.get_center().x, r.position.y)
+		var edge := Color("355763")
+		draw_colored_polygon(BoardArt._ellipse(Vector2(rim.x + 6, r.end.y - 2), Vector2(55, 7)), Color("522d1c45"))
+		BoardArt._fill(self, BoardArt._round_rect(Rect2(r.position + Vector2(4, 0), r.size - Vector2(8, 0)), 6), Color("dff4f795"), 2.5)
+		draw_polyline(PackedVector2Array([r.position + Vector2(4, 0), Vector2(r.position.x + 4, r.end.y), r.end - Vector2(4, 0), Vector2(r.end.x - 4, r.position.y)]), edge, 3.5, true)
 		# The liquid, then the glass over it.
 		var h := r.size.y * levels[i]
 		if h > 0.0:
 			draw_rect(Rect2(r.position.x + 6, r.end.y - h, r.size.x - 12, h), _liquid_color())
-		draw_rect(Rect2(r.position.x + 4, r.position.y, r.size.x - 8, r.size.y), Color(1, 1, 1, 0.18))
-		draw_line(r.position + Vector2(4, 0), Vector2(r.position.x + 4, r.end.y), Color(1, 1, 1, 0.8), 3.0)
-		draw_line(Vector2(r.end.x - 4, r.position.y), Vector2(r.end.x - 4, r.end.y), Color(1, 1, 1, 0.8), 3.0)
-		draw_line(Vector2(r.position.x + 4, r.end.y), Vector2(r.end.x - 4, r.end.y), Color(1, 1, 1, 0.8), 3.0)
+			draw_line(Vector2(r.position.x + 6, r.end.y - h), Vector2(r.end.x - 6, r.end.y - h), _liquid_color().darkened(0.33), 3, true)
+		draw_line(r.position + Vector2(13, 15), Vector2(r.position.x + 13, r.end.y - 12), Color("ffffffa6"), 5, true)
+		draw_line(r.position + Vector2(20, 15), r.position + Vector2(20, 48), Color("ffffffbf"), 2.5, true)
+		BoardArt._fill(self, BoardArt._ellipse(rim, Vector2(42, 6), 36), Color("cdedf6"), 2)
+		if i == _pouring_into and levels[i] < 1.0:
+			var tip := jug.get_transform() * Vector2(10, 20)
+			if tip.y < rim.y:
+				var stream := PackedVector2Array([tip, Vector2(lerpf(tip.x, rim.x, 0.7), lerpf(tip.y, rim.y, 0.4)), rim])
+				draw_polyline(stream, _liquid_color().darkened(0.3), 10, true)
+				draw_polyline(stream, _liquid_color(), 6, true)
 		# The line to fill to: a painted mark, green once the level is right.
 		var ly := r.end.y - r.size.y * lines[i]
-		draw_line(Vector2(r.position.x - 6, ly), Vector2(r.end.x + 6, ly), Color("4f7a3a") if is_right(i) else Color("b8392f"), 3.0)
+		draw_line(Vector2(r.position.x - 6, ly), Vector2(r.end.x + 6, ly), Color("276038") if is_right(i) else Color("a83124"), 5.0, true)
+		if is_right(i):
+			var at := Vector2(r.end.x + 8, ly)
+			draw_circle(at, 14, Color("276038"), true, -1.0, true)
+			draw_polyline(PackedVector2Array([at + Vector2(-7, 0), at + Vector2(-2, 5), at + Vector2(7, -6)]), Color.WHITE, 3.5, true)
 		if levels[i] > lines[i] + _tol():
 			# Too full: drips over the side.
 			for k in 3:

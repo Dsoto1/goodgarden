@@ -30,7 +30,7 @@
 	"intro": [
 		{
 			"speaker": "tobias",
-			"text": "The neighbours want to send food to the families in Bellhaven who need it. The cart goes on Monday."
+			"text": "The neighbours want to send food to the families in Bellhaven who need it. Let's get the cart ready."
 		},
 		{
 			"speaker": "tobias",
@@ -102,7 +102,7 @@
 	"outro": [
 		{
 			"speaker": "tobias",
-			"text": "There, it's packed. On Monday we'll work out the best way to take it to the Bellhaven road.",
+			"text": "There, it's packed. Next we'll work out the best way to take it to the Bellhaven road.",
 			"button": "Thank you, Mr. Tobias"
 		}
 	],

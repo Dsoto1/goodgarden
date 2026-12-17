@@ -5,7 +5,7 @@ extends Node3D
 ## by the day definition. Also owns the world's mood (outdoor, home, chapel).
 
 const MOODS := {
-	"outdoor": {"sun": 1.15, "ambient": 0.27, "ambient_color": Color("cfdff5"), "chapel_light": 0.0, "sound": "outdoor"},
+	"outdoor": {"sun": 0.93, "ambient": 0.27, "ambient_color": Color("cfdff5"), "chapel_light": 0.0, "sound": "outdoor"},
 	"home": {"sun": 0.6, "ambient": 0.38, "ambient_color": Color("f3e3cc"), "chapel_light": 0.0, "sound": "interior"},
 	"chapel": {"sun": 0.25, "ambient": 0.25, "ambient_color": Color("e8cfa8"), "chapel_light": 1.6, "sound": "chapel"},
 }
@@ -78,9 +78,7 @@ func _ready() -> void:
 	weather.build(player)
 	_mark_snow_holes()
 	_apply_snow()
-	Days.day_started.connect(func(_d: int) -> void:
-		evening = 0.0
-		_apply_snow())
+	Days.day_started.connect(_start_morning)
 	SaveService.player_provider = player.save_state
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
 	_limit_label_range()
@@ -426,14 +424,23 @@ func _apply_snow() -> void:
 	sun.rotation_degrees.x = lerpf(-34.0, -20.0, evening)
 
 
+## Resting before the sunset finishes must not turn the new morning gold.
+func _start_morning(_day: int) -> void:
+	if _sunset:
+		_sunset.kill()
+		_sunset = null
+	set_evening(0.0)
+
+
 ## Once the day's work is done, the light turns slowly golden: the sun warms
 ## and the sky's edge goes peach and pink, a gentle sign the day is ending.
 ## A new morning brings the daylight back.
 func begin_evening() -> void:
-	if evening > 0.0:
+	if evening > 0.0 or (_sunset and _sunset.is_running()):
 		return
 	var seconds := 0.01 if Settings.get_value("reduced_motion") else EVENING_SECONDS
-	create_tween().tween_method(set_evening, 0.0, 1.0, seconds)
+	_sunset = create_tween()
+	_sunset.tween_method(set_evening, 0.0, 1.0, seconds)
 
 
 func set_evening(value: float) -> void:
@@ -445,6 +452,7 @@ func set_evening(value: float) -> void:
 
 ## How far the golden evening light has come (0 is day, 1 is evening).
 var evening := 0.0
+var _sunset: Tween
 const SUN_DAY := Color("ffdcae")
 const SUN_EVENING := Color("ff8f4a")
 const EVENING_SECONDS := 25.0

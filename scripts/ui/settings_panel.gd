@@ -62,8 +62,13 @@ func _slider(text: String, key: String, lo: float, hi: float, step: float) -> vo
 	s.value = Settings.get_value(key)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.custom_minimum_size.y = 44
-	s.drag_ended.connect(func(_changed: bool) -> void: Settings.set_value(key, s.value))
+	# Only defer relayout while a pointer is dragging. Keys, the wheel and
+	# controller buttons change the value without ever emitting drag_ended.
+	s.drag_started.connect(func() -> void: s.set_meta("dragging", true))
+	s.drag_ended.connect(func(_changed: bool) -> void:
+		s.remove_meta("dragging")
+		Settings.set_value(key, s.value))
 	s.value_changed.connect(func(v: float) -> void:
-		if key != "text_scale":
+		if key != "text_scale" or not s.has_meta("dragging"):
 			Settings.set_value(key, v))
 	row.add_child(s)

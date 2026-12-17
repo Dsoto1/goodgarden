@@ -83,6 +83,7 @@ func build() -> void:
 	var water := Interactable.create(self, Vector3(-4.1, 0, -1.7), "Water the beans", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_water", position + Vector3(BED_X, 0.3, BED_ROWS["bed_1"])), 0.6, 1.0)
 	water.conditions = [{"day_at_least": 4}, {"fact": "garden.bed_1", "exists": true}]
+	water.guide_jobs.append("garden_water")
 	# From the second week the beans are tall enough to measure, block by block.
 	var measure_at := Vector3(BED_X + BED_LENGTH / 2.0 + 0.9, 0, BED_ROWS["bed_1"] + 0.5)
 	MeshKit.box(self, Vector3(0.4, 0.25, 0.3), measure_at + Vector3(0, 0.125, -0.5), "wood_light")
@@ -91,11 +92,14 @@ func build() -> void:
 		var id := "garden_measure_again" if Days.current_day >= 19 and ActivityRunner.can_start("garden_measure_again") else "garden_measure"
 		get_tree().call_group("main", "start_activity_here", id, position + Vector3(BED_X, 0.5, BED_ROWS["bed_1"])), 0.6, 1.2)
 	measure.conditions = [{"day_at_least": 9}, {"fact": "garden.bed_1", "exists": true}]
+	measure.set_meta(&"activity", "garden_measure")
+	measure.guide_jobs.append("garden_measure_again")
 	# Miss Miriam's magnifying glass, for looking closely at the bean leaves.
 	var look_at := Vector3(BED_X - BED_LENGTH / 2.0 - 0.9, 0, BED_ROWS["bed_1"] + 0.5)
 	var look := Interactable.create(self, look_at, "Look closely at the bean leaves", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_look_closely", position + Vector3(BED_X, 0.5, BED_ROWS["bed_1"])), 0.6, 1.2)
 	look.conditions = [{"day_at_least": 5}, {"fact": "garden.bed_1", "exists": true}]
+	look.guide_jobs.append("garden_look_closely")
 	# From the third week weeds come up in the bean row; a basket waits for them.
 	_weeds = group_node("Weeds")
 	var weed_at := Vector3(BED_X + 1.8, 0, 1.6)
@@ -111,6 +115,7 @@ func build() -> void:
 	var weed := Interactable.create(self, weed_at, "Pull the weeds", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_weed", position + Vector3(BED_X, 0.5, BED_ROWS["bed_1"])), 0.6, 1.0)
 	weed.conditions = [{"day_at_least": 16}, {"fact": "garden.bed_1", "exists": true}, {"fact": "garden.weeded_day", "exists": false}]
+	weed.guide_jobs.append("garden_weed")
 	# A strip of soil along the south fence, for a flower border in a pattern.
 	MeshKit.box(self, Vector3(BORDER_TO - BORDER_FROM + 0.4, 0.06, 0.5), Vector3((BORDER_FROM + BORDER_TO) / 2.0, 0.03, BORDER_Z), "soil_dark")
 	add_clearing(Vector3((BORDER_FROM + BORDER_TO) / 2.0, 0, BORDER_Z), Vector2(BORDER_TO - BORDER_FROM + 0.6, 0.8))
@@ -124,6 +129,7 @@ func build() -> void:
 	var plant_border := Interactable.create(self, tray_at + Vector3(0, 0, -0.6), "Plant the flower border", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_flower_border", position + Vector3(-0.7, 0.3, BORDER_Z)), 0.6, 1.0)
 	plant_border.conditions = [{"day_at_least": 18}, {"fact": "garden.border", "exists": false}]
+	plant_border.guide_jobs.append("garden_flower_border")
 	add_activity_focus(Vector3(-0.7, 0.3, BORDER_Z))
 	CraftedProps.scarecrow(self, Vector3(3.2, 0, 4.4), 0.3)
 	# The birdhouse from Mr. Amos's workshop, on a post by the north fence.

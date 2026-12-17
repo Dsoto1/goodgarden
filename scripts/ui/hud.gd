@@ -158,14 +158,17 @@ func _ready() -> void:
 	_bubbles.avoid = [_right, _place_chip, _tiles]
 
 	_caption = PanelContainer.new()
-	_caption.custom_minimum_size.x = 520
+	_caption.custom_minimum_size.x = 560
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_caption.visible = false
 	add_child(_caption)
-	_caption_label = UiStyle.label("")
+	_caption_label = UiStyle.label("", "SmallLabel")
 	_caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption_label.custom_minimum_size.x = 480 # autowrap needs a width to measure height
+	_caption_label.custom_minimum_size.x = 520
 	_caption.add_child(_caption_label)
+	_caption.resized.connect(_place_caption)
+	_caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bubbles.avoid.append(_caption)
 
 	Interaction.focus_changed.connect(func(t: Interactable) -> void:
 		refresh()
@@ -175,7 +178,9 @@ func _ready() -> void:
 	Discovery.entered.connect(func(id: String) -> void:
 		refresh()
 		_speak_place(id))
-	Invitations.opened.connect(func(_id: String) -> void: refresh())
+	Invitations.opened.connect(func(_id: String) -> void:
+		_caption.visible = false # stop asking for the letter once it is open
+		refresh())
 	Invitations.delivered.connect(func(_id: String) -> void: refresh())
 	Days.day_started.connect(func(_d: int) -> void:
 		_spoken_places.clear()
@@ -183,8 +188,7 @@ func _ready() -> void:
 		_was_done = false
 		_announce_done = false
 		refresh())
-	AudioService.narration_unavailable.connect(func() -> void:
-		show_caption(tr("This device has no reading voice, so words can't be read aloud. A grown-up can add a voice in the device's settings."), 9.0))
+	AudioService.narration_unavailable.connect(_no_voice)
 	Journal.changed.connect(refresh)
 	ActivityRunner.activity_finished.connect(func(_def: ActivityDefinition, _completed: bool) -> void: refresh())
 	WorldState.fact_changed.connect(func(_key: String, _value: Variant) -> void: refresh())
@@ -208,6 +212,8 @@ func _chip_box(fill := UiStyle.PAPER, edge := UiStyle.PAPER_EDGE) -> StyleBoxFla
 
 func refresh() -> void:
 	var exploring := GameState.is_exploring()
+	if GameState.mode() in [GameState.Mode.DIALOGUE, GameState.Mode.ACTIVITY, GameState.Mode.REFLECTION]:
+		_caption.visible = false
 	for n: Control in [_place_chip, _right, _tiles]:
 		n.visible = exploring
 	_place.text = _place_name()
@@ -225,6 +231,8 @@ func refresh() -> void:
 	_invite_glyph.queue_redraw()
 	_invite_glyph.visible = not listing # each job has its own picture
 	_invite_heading.text = tr("Done today") if done else (tr("Today's jobs") if listing else tr("Today's Invitation"))
+	if not Invitations.has_unread() and TodaysWork.letter().is_empty():
+		_invite_heading.text = tr("A day of rest") if Days.is_sunday() else tr("Free day")
 	_invite_card.add_theme_stylebox_override("panel", _chip_box(Color("e4efd3"), Color("6f9a52")) if done else _chip_box())
 	var spoken := _invite_heading.text + ". "
 	if listing:
@@ -251,6 +259,7 @@ func refresh() -> void:
 		var words := tr(target.shown_prompt())
 		if _prompt_label.text != words:
 			_prompt_label.text = words
+			_prompt_button.set_meta(&"spoken", words)
 			_prompt_icon.kind = PromptIcons.for_prompt(target.shown_prompt(), target.icon)
 			_prompt_icon.queue_redraw()
 			Celebrate.pop(_prompt_icon)
@@ -260,6 +269,7 @@ func refresh() -> void:
 	_prompt_button.custom_minimum_size = card_size
 	_prompt_panel.reset_size()
 	_prompt_panel.position = Vector2((size.x - _prompt_panel.size.x) / 2.0, size.y - _prompt_panel.size.y - 24)
+	_place_caption()
 
 
 ## Says what the prompt button will do once the child has paused by something,
@@ -318,11 +328,14 @@ func todays_work_done() -> bool:
 ## Waits for whatever the last job said (a lamb's hop, the hens' grain) to
 ## be read, then says the day's work is done.
 func _say_day_done(quiet := false) -> void:
+	var day := Days.current_day
 	await get_tree().process_frame
 	var guard := 0.0
 	while _caption.visible and guard < 12.0:
 		await get_tree().create_timer(0.25).timeout
 		guard += 0.25
+	if Days.current_day != day or not is_inside_tree():
+		return
 	if not quiet:
 		Celebrate.burst(self, Vector2.ZERO, true)
 	show_caption(tr("Today's work is done! The sun is getting low. You can still play and explore, or go home and rest in your bed to start a new day."), 8.0)
@@ -399,7 +412,13 @@ func _celebrate_badges(badges: Array[Control]) -> void:
 
 func _on_invitation_pressed() -> void:
 	if Invitations.has_unread():
-		show_caption(tr("Your letter is waiting on the stand by the cottage door."))
+		var stand := get_tree().get_first_node_in_group("letter_stand") as Interactable
+		if stand and stand == Interaction.focused:
+			Interaction.interact_focused()
+		else:
+			show_caption(tr("Your letter is waiting on the stand by the cottage door."))
+	elif TodaysWork.letter().is_empty():
+		show_caption(_invitation_summary())
 	else:
 		get_tree().call_group("main", "reread_invitation")
 
@@ -408,7 +427,10 @@ func _on_invitation_pressed() -> void:
 func set_quiet(quiet: bool) -> void:
 	var a := 0.45 if quiet else 1.0
 	for n: Control in [_right, _tiles, _place_chip]:
-		create_tween().tween_property(n, "modulate:a", a, 0.8)
+		if Settings.get_value("reduced_motion"):
+			n.modulate.a = a
+		else:
+			n.create_tween().tween_property(n, "modulate:a", a, 0.8)
 
 
 func show_caption(text: String, seconds := 4.5) -> void:
@@ -423,13 +445,46 @@ func show_caption(text: String, seconds := 4.5) -> void:
 	_caption.visible = true
 	_caption.size = Vector2.ZERO
 	_caption.reset_size()
-	_caption.position = Vector2((size.x - _caption.size.x) / 2.0, size.y - _caption.size.y - 110)
+	_place_caption()
 	AudioService.narrate(text)
 	_caption_timer = get_tree().create_timer(hold)
 	var this_timer := _caption_timer
 	this_timer.timeout.connect(func() -> void:
 		if _caption_timer == this_timer:
 			_caption.visible = false)
+
+
+## Leave the child and the action button visible. For longer messages use
+## the space above the controls if the two top cards leave too little room.
+func _place_caption() -> void:
+	if not _caption.visible:
+		return
+	var left := _place_chip.get_rect().end.x + 16.0 if _place_chip.visible else 16.0
+	var right := _right.position.x - 16.0 if _right.visible else size.x - 16.0
+	var x := (size.x - _caption.size.x) / 2.0
+	if right - left >= _caption.size.x:
+		_caption.position = Vector2(clampf(x, left, right - _caption.size.x), 16)
+	else:
+		var bottom := _prompt_panel.position.y if _prompt_panel.visible else size.y - 110.0
+		_caption.position = Vector2(x, maxf(16.0, bottom - _caption.size.y - 12.0))
+
+
+## A request to listen may come from a letter or activity above this HUD.
+func _no_voice() -> void:
+	var notice := CanvasLayer.new()
+	notice.layer = 5
+	add_child(notice)
+	var panel := _chip()
+	panel.theme = (get_parent() as Control).theme
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice.add_child(panel)
+	var label := UiStyle.label(tr("No reading voice found. Ask a grown-up to read with you."), "SmallLabel")
+	label.custom_minimum_size.x = 560
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(label)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
+	get_tree().create_timer(4.0).timeout.connect(notice.queue_free)
+	GameState.mode_changed.connect(notice.queue_free.unbind(1), CONNECT_ONE_SHOT)
 
 
 var _last_bubble := ""

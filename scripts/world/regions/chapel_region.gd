@@ -5,6 +5,7 @@ extends Region
 ## scored or timed.
 
 var light: OmniLight3D
+var _garland: Node3D
 
 
 func build() -> void:
@@ -93,6 +94,9 @@ func build() -> void:
 	# One interior across all three rooms, so the roofs stay lifted while the
 	# child walks between them.
 	StaticBatch.merge(cutaway, 40.0) # the cutaway hides and shows as one
+	_garland = Node3D.new()
+	_garland.name = "HarvestGarland"
+	cutaway.add_child(_garland)
 	add_interior("chapel", Vector3(0, 1.5, -0.2), Vector3(6.6, 3, 9.4), [cutaway]).add_box(Vector3(5.55, 1.5, 0), Vector3(3.9, 3, 4.5)).add_box(Vector3(-5.05, 1.5, 0), Vector3(2.9, 3, 4.5))
 	add_camera_zone(Vector3(0, 1.5, -0.2), Vector3(6.6, 3, 9.4), {"pitch": 56.0, "distance": 9.5, "fov": 44.0}).add_box(Vector3(5.55, 1.5, 0), Vector3(3.9, 3, 4.5)).add_box(Vector3(-5.05, 1.5, 0), Vector3(2.9, 3, 4.5))
 	add_place_zone("chapel_hall", Vector3(0, 1.5, -0.2), Vector3(6.6, 3, 9.4))
@@ -107,6 +111,29 @@ func _ring_if_sunday() -> void:
 	await get_tree().create_timer(2.0).timeout
 	if is_inside_tree():
 		SoundSpot.once(self, "bells", Vector3(0, 7.0, -2.0), 140.0, -3.0)
+
+
+## The pattern made with Mrs. Ruth hangs round the doorway. Older gardens
+## recorded the day alone, so they get the original two-colour garland.
+func sync_with_world() -> void:
+	_garland.visible = WorldState.has_fact("season3.harvest_garland_day")
+	if not _garland.visible or _garland.get_child_count() > 0:
+		return
+	var pattern: Variant = WorldState.get_fact("season3.garland_pattern")
+	if not pattern is Array or pattern.is_empty():
+		pattern = ["flower_yellow", "flower_red"]
+	var colors := {"flower_red": "awning_red", "flower_yellow": "flower_yellow", "flower_blue": "flower_blue"}
+	var count := 12 if pattern.size() == 4 else 10
+	for i in count:
+		var angle := PI * i / (count - 1)
+		var pos := Vector3(-1.13 * cos(angle), 2.18 + 1.02 * sin(angle), 5.32)
+		MeshKit.sphere(_garland, 0.23, pos, "pine", Vector3(1, 1, 0.55))
+		var color: String = colors.get(pattern[i % pattern.size()], "flower_yellow")
+		for k in 5:
+			var a := TAU * k / 5
+			MeshKit.sphere(_garland, 0.085, pos + Vector3(cos(a) * 0.09, sin(a) * 0.09, 0.12), color)
+		MeshKit.sphere(_garland, 0.063, pos + Vector3(0, 0, 0.19), "cloth_cream")
+	StaticBatch.merge(_garland, 40.0)
 
 
 ## A single-storey wing off one side of the nave (`side` -1 west, 1 east),
