@@ -5,10 +5,12 @@ extends Region
 
 const Cottage := preload("res://scripts/world/regions/cottage.gd")
 const Room := preload("res://scripts/world/regions/cottage_room.gd")
+const Supper := preload("res://scripts/world/regions/supper.gd")
 
 var _letter: Node3D
 var _letter_use: Interactable
 var _table_settings: Node3D
+var _supper: Supper
 var _vase: Node3D
 var _blank_boards: Node3D # boards waiting on the sign bench
 var _name_signs: Node3D # the signs the child has made
@@ -56,6 +58,9 @@ func build() -> void:
 	_table_settings = group_node("TableSettings")
 	Room.place_settings(_table_settings)
 	StaticBatch.merge(_table_settings, 40.0)
+	_supper = Supper.new()
+	_supper.name = "Supper"
+	add_child(_supper)
 	_vase = group_node("Vase")
 	MeshKit.cylinder(_vase, 0.06, 0.08, 0.2, Vector3(1.6, 0.96, -1.18), "cloth_blue", 8)
 	MeshKit.flowers(_vase, Vector3(1.6, 0.76, -1.18), 0.05, 4, 3)
@@ -184,6 +189,7 @@ func sync_with_world() -> void:
 	_letter_use.enabled = Invitations.has_unread()
 	var set_today := WorldState.matches([{"fact": "home.table_set_day", "is_today": true}])
 	_table_settings.visible = set_today
+	_supper.sync(set_today, eggs_today)
 	# On later days the table is cleared, but a little vase stays as a memory of the work.
 	_vase.visible = WorldState.has_fact("home.table_set_day") and not set_today
 

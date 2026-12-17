@@ -153,6 +153,15 @@ func show_hint() -> void:
 	for p in plates:
 		if p.contents.size() < fewest.contents.size():
 			fewest = p
+	# Don't suggest breaking an equal share to deal out the last few.
+	var each := pieces.size() / plates.size()
+	if plates.all(func(p: DropSlot) -> bool: return p.contents.size() == each):
+		if leftover and left_in_pile() > 0:
+			Sparkle.burst(self, leftover.center())
+			prompt_changed.emit(tr("There aren't enough for another round. Put the rest in the bowl."))
+		else:
+			prompt_changed.emit(tr("Everyone has the same share. Tap Done to check."))
+		return
 	Sparkle.burst(self, fewest.center())
 	prompt_changed.emit(tr("Give one to each, round and round. This one is next."))
 

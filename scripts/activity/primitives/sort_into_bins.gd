@@ -162,7 +162,13 @@ func _draw() -> void:
 			BoardArt.pot(self, r)
 		else:
 			BoardArt.basket(self, r)
-		draw_string(font, Vector2(r.position.x - 20, r.end.y + 24), str(b.data.get("label", "")), HORIZONTAL_ALIGNMENT_CENTER, r.size.x + 40, 18, Color("f3e6d2"))
+		# Paper labels stay legible on both the pale table and the dark soil.
+		var label := str(b.data.get("label", ""))
+		if not label.is_empty():
+			var w := minf(r.size.x + 30, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 24)
+			var tag := Rect2(r.get_center().x - w / 2, r.end.y + 8, w, 34)
+			BoardArt._fill(self, BoardArt._round_rect(tag, 6), UiStyle.PAPER)
+			draw_string(font, tag.position + Vector2(0, 24), label, HORIZONTAL_ALIGNMENT_CENTER, w, 22, Color("3b3430"))
 		# The outline of what belongs here, stitched on the front.
 		if not config.has("groups"):
 			PieceArt.draw_at(self, b.accepts, Rect2(Vector2(r.end.x - 52, r.end.y - 40), Vector2(36, 28)), true)

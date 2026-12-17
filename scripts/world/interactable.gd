@@ -21,7 +21,13 @@ var guide_jobs: Array[String] = []
 var conditions: Array = []
 ## Someone who can be given flowers (their name): while the child carries a
 ## bunch, tapping them gives it instead (see Gifts).
-var gift_name := ""
+var gift_name := "":
+	set(value):
+		gift_name = value
+		if not value.is_empty() and not has_node("NeighbourReaction"):
+			var reaction := preload("res://scripts/world/neighbour_reaction.gd").new()
+			reaction.name = "NeighbourReaction"
+			add_child(reaction)
 ## What happens on use. Regions assign this when they build the object.
 var action: Callable
 ## Optional point the camera frames during an activity started here.

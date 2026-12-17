@@ -10,10 +10,12 @@ extends Control
 signal finished(results: Dictionary)
 signal observed(kind: String, data: Dictionary)
 
+## Autoloads compile this class before the first editor import. Resolve
+## textures when a board opens, once Godot has converted the SVG files.
 const SURFACES := {
-	"soil_bed": preload("res://assets/boards/garden.svg"),
-	"wood_table": preload("res://assets/boards/maple.svg"),
-	"atrium_felt": preload("res://assets/boards/felt.svg"),
+	"soil_bed": "res://assets/boards/garden.svg",
+	"wood_table": "res://assets/boards/maple.svg",
+	"atrium_felt": "res://assets/boards/felt.svg",
 }
 
 var definition: ActivityDefinition
@@ -117,7 +119,7 @@ func _build_layout() -> void:
 	_board_holder.resized.connect(_fit_board)
 	column.add_child(_board_holder)
 	_board = Board.new()
-	_board.surface = SURFACES.get(definition.surface, SURFACES["wood_table"])
+	_board.kind = definition.surface
 	_board.size = ActivityStep.BOARD_SIZE
 	_board_holder.add_child(_board)
 
@@ -334,16 +336,18 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The work surface: a table, garden soil or Atrium felt.
 class Board:
 	extends Control
+	var kind: String
 	var surface: Texture2D
 
 	func _ready() -> void:
+		surface = load(SURFACES.get(kind, SURFACES["wood_table"]))
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		clip_contents = false
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
 		# A bevel around the art leaves all 1000 × 560 units for the work.
-		var felt := surface == SURFACES["atrium_felt"]
+		var felt := kind == "atrium_felt"
 		var frame := StyleBoxFlat.new()
 		frame.set_corner_radius_all(18)
 		frame.bg_color = Color("273a59") if felt else Color("945633")
@@ -361,7 +365,7 @@ class Board:
 		lip.border_width_left = 2
 		draw_style_box(lip, r.grow(7))
 		draw_texture_rect(surface, r, false)
-		if surface == SURFACES["soil_bed"]:
+		if kind == "soil_bed":
 			# A little loose earth. A fixed seed keeps it still across redraws.
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 7

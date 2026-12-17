@@ -36,7 +36,7 @@ func start(activity_id: String) -> bool:
 	if not can_start(activity_id):
 		push_warning("ActivityRunner: cannot start '%s' now" % activity_id)
 		return false
-	current = Content.get_activity(activity_id).at_level(str(Settings.get_value("work_level")))
+	current = Content.get_activity(activity_id).on_day(Days.current_day).at_level(str(Settings.get_value("work_level")))
 	GameState.push_mode(GameState.Mode.REFLECTION if current.is_reflection() else GameState.Mode.ACTIVITY)
 	Observations.record("activity_started", current.id)
 	workspace = load(WORKSPACE_SCENE).instantiate()

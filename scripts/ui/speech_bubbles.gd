@@ -40,6 +40,21 @@ static func split_line(text: String) -> Array:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Interaction.interacted.connect(_on_interacted)
+
+
+func _on_interacted(target: Interactable) -> void:
+	# A second tap can start a conversation, a road errand or a game
+	# before this friend's thanks have faded.
+	if not target.gift_name.is_empty():
+		_dismiss(Gifts.speaker(target.gift_name))
+
+
+func _dismiss(who: String) -> void:
+	if _open.has(who):
+		if is_instance_valid(_open[who]["bubble"]):
+			(_open[who]["bubble"] as Control).queue_free()
+		_open.erase(who)
 
 
 ## Shows `text` as a bubble if its speaker is in view; returns false when the
@@ -52,8 +67,7 @@ func say(text: String, seconds: float) -> bool:
 	if node == null:
 		return false
 	var who := str(parts[0])
-	if _open.has(who):
-		(_open[who]["bubble"] as Control).queue_free()
+	_dismiss(who)
 	var bubble := _make_bubble(who, str(parts[1]))
 	add_child(bubble)
 	_open[who] = {"bubble": bubble, "node": node, "until": _t + seconds}
@@ -80,9 +94,7 @@ func _process(delta: float) -> void:
 		# Check before casting: the speaker may have gone (a guest leaving).
 		var gone: bool = not is_instance_valid(o["node"]) or not is_instance_valid(o["bubble"])
 		if gone or _t > float(o["until"]):
-			if is_instance_valid(o["bubble"]):
-				(o["bubble"] as Control).queue_free()
-			_open.erase(who)
+			_dismiss(who)
 			continue
 		_place(o["bubble"] as Control, o["node"] as Node3D)
 

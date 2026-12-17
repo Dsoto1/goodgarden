@@ -99,6 +99,10 @@ func _on_job_done(def: ActivityDefinition, completed: bool) -> void:
 				WorldState.set_fact("home.cat_in_day", today)
 				_say(tr("Mew! The cat heard the water and came in for a drink too."), 4.5)
 		"home_set_table":
+			# A later change in work level should not change the portion
+			# that the child actually shared with each guest.
+			if def.steps[0].get("supper") == "three_rolls":
+				WorldState.set_fact("home.three_rolls_day", today)
 			if surprise_day(today, "table"):
 				WorldState.set_fact("home.guest_day", today)
 				_say(tr("Knock, knock! %s has come to share your supper tonight.") % guest_name(today), 5.0)

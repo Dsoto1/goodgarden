@@ -2,6 +2,7 @@ extends Node
 ## Renders each hands-on board on its own, half done, without loading the 3D
 ## world: a quick way to review the look of the work surfaces.
 ##   xvfb-run godot --path . --rendering-driver opengl3 --resolution 1280x800 res://tools/board_gallery.tscn -- --out=/abs/dir [--only=id,id] [--older] [--text=1.6]
+## Use --only=home_eggs:178,home_pour_water:179 for date-specific boards.
 
 var out := "user://board_gallery"
 const ALL := ["wild_leaves", "wild_trail", "farm_sheaves", "farm_feed", "lake_fish", "lake_creatures", "city_coins", "city_change", "monastery_copy", "monastery_maps", "coast_supplies", "coast_catch", "mountain_cairn", "mountain_trail", "community_map", "letter_to_sam", "share_rolls", "mend_signpost", "pack_cart", "cart_route", "share_seeds", "get_well_card", "tidy_workshop", "welcome_travellers", "mend_fence", "find_lamb", "sorry_note", "replant_border", "patch_roof", "plan_tables", "fetch_for_tables", "share_work", "paint_tables", "arrange_tables", "harvest_beans", "pick_apples", "harvest_invitations", "supper_list", "make_bunting", "feast_flour", "set_long_table", "feast_milk", "share_pies", "harvest_thanks", "workshop_shapes", "workshop_window", "workshop_order", "workshop_planks", "workshop_birdhouse", "market_sell_eggs", "market_scales", "market_list", "market_count_coins", "market_stall_day", "home_eggs", "garden_weed", "village_pantry", "garden_flower_border", "garden_measure_again", "grove_leaves", "grove_trail_signs", "grove_acorns", "grove_stone_path", "grove_bird_feeders", "home_pour_water", "market_buy", "garden_look_closely", "garden_measure", "market_labels", "home_animal_signs", "garden_bean_row", "garden_water", "bakery_baskets", "home_set_table", "sheepfold_hay", "mill_flour", "oven_bake", "good_shepherd", "orchard_plant", "pond_creatures", "thank_you_card"]
@@ -19,7 +20,6 @@ func _ready() -> void:
 	await get_tree().process_frame
 	SaveService.new_game()
 	Days.current_day = 11
-	WorldState.set_fact("garden.bed_1", {"holes": 4, "planted_day": 1})
 	WorldState.set_fact("village.flour_day", 6)
 	var only := ""
 	for a in OS.get_cmdline_user_args():
@@ -35,7 +35,13 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	# With --only, any activity ids at all (new ones too); otherwise the usual set.
 	var ids: Array = only.split(",") if not only.is_empty() else ALL
-	for id: String in ids:
+	for request: String in ids:
+		var id := request.get_slice(":", 0)
+		Days.current_day = int(request.get_slice(":", 1)) if ":" in request else 11
+		if id == "garden_bean_row":
+			WorldState.clear_fact("garden.bed_1")
+		elif not WorldState.has_fact("garden.bed_1"):
+			WorldState.set_fact("garden.bed_1", {"holes": 4, "planted_day": 1})
 		if not ActivityRunner.start(id):
 			push_error("could not start " + id)
 			continue
@@ -46,9 +52,11 @@ func _ready() -> void:
 				ws.press_primary()
 		await _settle(10)
 		var step := ws.current_step()
+		if ":" in request:
+			await shot(request.replace(":", "_") + "_start")
 		_fill(step, 0.5)
 		await _settle(40)
-		await shot(id)
+		await shot(request.replace(":", "_"))
 		if id == "mill_flour":
 			_fill(step, 1.0)
 			await _settle(150)

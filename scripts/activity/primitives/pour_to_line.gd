@@ -12,6 +12,7 @@ extends ActivityStep
 ## Config:
 ##   lines: [float]     fill line for each glass, 0..1 of its height (a glass
 ##                      per entry; default three at 0.6)
+##   starts: [float]    initial levels to check or top up (default empty)
 ##   labels: [String]   optional word under each glass ("half", "full")
 ##   tolerance: float   how close to the line counts (default 0.06)
 ##   rate: float        how fast the jug pours, glass-heights per second
@@ -48,7 +49,7 @@ func _build() -> void:
 				pour_back(index))
 		add_child(g)
 		glasses.append(g)
-		levels.append(0.0)
+		levels.append(_start_level(i))
 	jug = DragPiece.create("jug", Vector2(120, 150))
 	jug.home = _jug_home
 	jug.position = jug.home
@@ -139,9 +140,14 @@ func _check() -> void:
 	finish({"glasses": glasses.size(), "pour_backs": pour_backs})
 
 
+func _start_level(i: int) -> float:
+	var starts: Array = config.get("starts", [])
+	return clampf(float(starts[i]), 0.0, 1.0) if i < starts.size() else 0.0
+
+
 func reset_step() -> void:
 	for i in levels.size():
-		levels[i] = 0.0
+		levels[i] = _start_level(i)
 	pour_backs = 0
 	prompt_changed.emit(tr(str(config.get("prompt", ""))))
 	queue_redraw()

@@ -9,14 +9,16 @@
 				"hair": "hair_grey",
 				"hair_style": "bun",
 				"eyes": "iris_green",
-				"shirt": "cloth_green",
-				"skirt": "cloth_blue",
-				"pants": "cloth_blue",
+				"shirt": "pine",
+				"skirt": "felt_blue",
+				"pants": "cloth_cream",
 				"apron": "cloth_cream",
 				"hat": "straw",
 				"hat_band": "cloth_red",
 				"height": 0.96,
-				"carry": "basket"
+				"carry": "basket",
+				"outfit": "gardener",
+				"sleeves": "rolled"
 			}
 		},
 		"tobias": {
@@ -27,12 +29,14 @@
 				"hair": "hair_dark",
 				"hair_style": "cropped",
 				"beard": "hair_dark",
-				"shirt": "white",
-				"pants": "cloth_blue",
+				"shirt": "cloth_blue",
+				"pants": "felt_blue",
 				"apron": "cloth_cream",
 				"belt": "leather",
 				"height": 1.0,
-				"build": 1.2
+				"build": 1.2,
+				"outfit": "baker",
+				"sleeves": "rolled"
 			}
 		},
 		"ruth": {
@@ -43,11 +47,12 @@
 				"hair": "hair_black",
 				"hair_style": "braid",
 				"shirt": "cloth_purple",
-				"skirt": "cloth_blue",
-				"pants": "cloth_blue",
+				"skirt": "felt_blue",
+				"pants": "cloth_cream",
 				"hat": "scarf",
 				"hat_color": "cloth_gold",
-				"height": 0.95
+				"height": 0.95,
+				"outfit": "shawl"
 			}
 		},
 		"amos": {
@@ -63,7 +68,9 @@
 				"apron": "leather",
 				"belt": "leather",
 				"height": 1.03,
-				"build": 1.1
+				"build": 1.1,
+				"outfit": "carpenter",
+				"sleeves": "rolled"
 			}
 		},
 		"greta": {
@@ -74,10 +81,11 @@
 				"hair": "hair_red",
 				"hair_style": "bun",
 				"shirt": "cloth_gold",
-				"skirt": "cloth_green",
-				"pants": "cloth_green",
-				"apron": "cloth_cream",
-				"height": 0.97
+				"skirt": "pine",
+				"pants": "cloth_cream",
+				"apron": "cloth_purple",
+				"height": 0.97,
+				"outfit": "merchant"
 			}
 		},
 		"elias": {
@@ -90,9 +98,10 @@
 				"beard": "hair_grey",
 				"shirt": "monk_brown",
 				"pants": "monk_brown",
-				"apron": "monk_brown",
 				"belt": "cloth_cream",
-				"height": 1.0
+				"height": 1.0,
+				"outfit": "scribe",
+				"skirt": "monk_brown"
 			}
 		},
 		"mara": {
@@ -102,12 +111,13 @@
 				"skin": "skin_4",
 				"hair": "hair_black",
 				"hair_style": "braid",
-				"shirt": "cloth_blue",
+				"shirt": "cloth_cream",
 				"pants": "cloth_tan",
-				"vest": "leather",
+				"vest": "felt_blue",
 				"hat": "scarf",
 				"hat_color": "cloth_red",
-				"height": 1.0
+				"height": 1.0,
+				"outfit": "captain"
 			}
 		},
 		"finn": {
@@ -118,10 +128,13 @@
 				"hair": "hair_blond",
 				"hair_style": "tousled",
 				"beard": "hair_blond",
-				"shirt": "cloth_green",
+				"shirt": "pine",
 				"pants": "cloth_brown",
 				"hat": "straw",
-				"height": 1.02
+				"height": 1.02,
+				"outfit": "angler",
+				"vest": "cloth_tan",
+				"sleeves": "rolled"
 			}
 		},
 		"hannah": {
@@ -132,12 +145,14 @@
 				"hair": "hair_brown",
 				"hair_style": "long",
 				"shirt": "cloth_red",
-				"skirt": "cloth_blue",
-				"pants": "cloth_blue",
+				"skirt": "pine",
+				"pants": "cloth_cream",
 				"apron": "cloth_cream",
 				"hat": "straw",
 				"hat_band": "cloth_green",
-				"height": 0.98
+				"height": 0.98,
+				"outfit": "farmer",
+				"sleeves": "rolled"
 			}
 		},
 		"silas": {
@@ -148,10 +163,11 @@
 				"hair": "hair_grey",
 				"hair_style": "short",
 				"beard": "hair_grey",
-				"shirt": "cloth_tan",
+				"shirt": "cloth_cream",
 				"pants": "cloth_brown",
 				"vest": "cloth_red",
-				"height": 1.0
+				"height": 1.0,
+				"outfit": "shepherd"
 			}
 		},
 		"narrator": {"name": ""},
@@ -166,10 +182,11 @@
 				"shirt": "cloth_cream",
 				"sleeves": "short",
 				"pants": "cloth_brown",
-				"vest": "leather",
+				"vest": "felt_blue",
 				"shoes": "shoe",
 				"height": 0.72,
-				"backpack": "cloth_tan"
+				"backpack": "cloth_tan",
+				"outfit": "explorer"
 			}
 		}
 	},

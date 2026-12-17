@@ -39,6 +39,9 @@ var source: Dictionary
 ## "journal_line" replace the usual ones; each step may also carry its own
 ## "older" settings. See at_level().
 var older: Dictionary
+## Alternative boards and narration for specific days of a repeatable job.
+## The original ID, prerequisites and completion effects always stay the same.
+var variations: Array
 ## True when the heart of the activity is a prayer (a grace, a thank-you to
 ## God). Like a chapel story it ends quietly: no "Done!" seal and no confetti,
 ## so the prayer itself is never the thing accomplished.
@@ -67,7 +70,38 @@ static func from_dict(data: Dictionary) -> ActivityDefinition:
 	def.review_status = str(data.get("review_status", ""))
 	def.source = data.get("source", {})
 	def.older = data.get("older", {})
+	def.variations = data.get("variations", [])
 	def.prayer = bool(data.get("prayer", false))
+	return def
+
+
+func _copy() -> ActivityDefinition:
+	var def := ActivityDefinition.new()
+	for prop: Dictionary in get_property_list():
+		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			def.set(prop["name"], get(prop["name"]))
+	return def
+
+
+## Pick the same work even after a restart or a skipped day. Select this
+## before the work level so the new steps can carry their own older settings.
+func on_day(day: int) -> ActivityDefinition:
+	for choice: Dictionary in variations:
+		# Godot parses JSON numbers as floats. Array.has needs the same type.
+		var dates: Array = choice.get("days", [])
+		if day in dates or float(day) in dates:
+			return with_variation(choice)
+	return self
+
+
+func with_variation(choice: Dictionary) -> ActivityDefinition:
+	var def := _copy()
+	def.variations = []
+	def.intro = choice.get("intro", intro)
+	def.steps = choice.get("steps", steps)
+	def.outro = choice.get("outro", outro)
+	def.journal_line = str(choice.get("journal_line", journal_line))
+	def.older = choice.get("older", {})
 	return def
 
 
@@ -77,10 +111,7 @@ static func from_dict(data: Dictionary) -> ActivityDefinition:
 func at_level(level: String) -> ActivityDefinition:
 	if level != "older":
 		return self
-	var def := ActivityDefinition.new()
-	for prop: Dictionary in get_property_list():
-		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			def.set(prop["name"], get(prop["name"]))
+	var def := _copy()
 	def.steps = []
 	for step: Variant in steps:
 		var cfg: Dictionary = (step as Dictionary).duplicate(true)

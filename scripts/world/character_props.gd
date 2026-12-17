@@ -1,0 +1,123 @@
+extends RefCounted
+## Headwear, things the child carries, and the matching flowers the
+## neighbours wear. All the static pieces are baked into their bone's mesh.
+
+const FLOWERS := ["flower_pink", "flower_yellow", "flower_white", "flower_blue", "cloth_red"]
+
+
+static func hat(head: Node3D, look: Dictionary) -> void:
+	var fabric: String = look.get("hat_color", "cloth_red")
+	match look.get("hat", ""):
+		"straw":
+			var brim := Node3D.new()
+			head.add_child(brim)
+			brim.position = Vector3(0, 0.281, 0.015)
+			brim.rotation = Vector3(0.063, 0, -0.062)
+			var band: String = look.get("hat_band", "cloth_green")
+			MeshKit.cylinder(brim, 0.302, 0.302, 0.023, Vector3.ZERO, "cloth_tan", 28)
+			MeshKit.cylinder(brim, 0.29, 0.299, 0.015, Vector3(0, 0.013, 0), "bread", 28)
+			MeshKit.cylinder(brim, 0.19, 0.273, 0.028, Vector3(0, 0.025, 0), "cloth_tan", 28)
+			MeshKit.cylinder(brim, 0.14, 0.182, 0.103, Vector3(0, 0.083, 0), "bread", 20)
+			MeshKit.sphere(brim, 0.144, Vector3(0, 0.127, 0), "cloth_tan", Vector3(1, 0.20, 1), 20, 6)
+			MeshKit.cylinder(brim, 0.177, 0.189, 0.044, Vector3(0, 0.057, 0), band, 20)
+			MeshKit.cylinder(brim, 0.18, 0.183, 0.007, Vector3(0, 0.07, 0), "flower_yellow", 20)
+			if look.get("outfit") == "angler":
+				MeshKit.sphere(brim, 0.09, Vector3(0.117, 0.103, -0.141), "felt_blue", Vector3(0.31, 1, 0.13)).rotation.z = -0.55
+			else:
+				_blossom(brim, Vector3(-0.104, 0.075, -0.156), "flower_white", 0.056, 0.58)
+				_blossom(brim, Vector3(-0.153, 0.055, -0.111), "flower_pink", 0.034, 0.85)
+		"cap":
+			fabric = look.get("hat_color", "cloth_blue")
+			MeshKit.sphere(head, 0.216, Vector3(0, 0.277, 0.008), fabric, Vector3(1.03, 0.55, 1.06), 18, 9).rotation.z = 0.1
+			MeshKit.cylinder(head, 0.212, 0.2, 0.029, Vector3(0, 0.24, 0.002), "felt_blue", 20)
+			MeshKit.sphere(head, 0.173, Vector3(0, 0.241, -0.156), fabric, Vector3(1, 0.105, 0.79), 16, 6).rotation.x = 0.075
+			MeshKit.sphere(head, 0.029, Vector3(-0.02, 0.393, 0.01), "gold", Vector3(1, 0.49, 1))
+			MeshKit.sphere(head, 0.018, Vector3(0, 0.296, -0.221), "gold")
+		"scarf":
+			MeshKit.sphere(head, 0.204, Vector3(0, 0.213, 0.056), fabric, Vector3(1.08, 0.87, 0.95), 18, 9)
+			var wrap := MeshKit.sphere(head, 0.217, Vector3(0, 0.262, -0.004), fabric, Vector3(1.04, 0.37, 0.99), 20, 9)
+			wrap.rotation.z = 0.16
+			var fold := MeshKit.cylinder(head, 0.227, 0.225, 0.016, Vector3(0, 0.264, -0.004), "cloth_cream", 24)
+			fold.scale.z = 0.97
+			fold.rotation.z = 0.16
+			MeshKit.sphere(head, 0.052, Vector3(0, 0.072, 0.229), fabric)
+			for s: int in [-1, 1]:
+				MeshKit.sphere(head, 0.091, Vector3(s * 0.042, 0.012, 0.227), fabric, Vector3(0.43, 1, 0.28)).rotation.z = s * 0.48
+			_blossom(head, Vector3(-0.17, 0.251, -0.146), "cloth_cream", 0.044, 0.74)
+		"crown":
+			for k in 12:
+				var a := k * TAU / 12.0
+				var at := Vector3(-sin(a)*0.204, 0.248 + 0.012*cos(a), -cos(a)*0.196)
+				MeshKit.sphere(head, 0.084, at, "pine", Vector3(1, 0.31, 0.23), 7, 4).rotation = Vector3(0, a, 0.24)
+				_blossom(head, at * Vector3(1.08,1,1.08), FLOWERS[2 if k % 2 == 0 else 0], 0.054 if k % 2 == 0 else 0.043, a)
+		"hood":
+			MeshKit.sphere(head, 0.231, Vector3(0, 0.161, 0.068), look.get("hat_color", "monk_brown"), Vector3(1, 1.05, 1.04), 16, 8)
+
+
+static func backpack(chest: Node3D, color: String) -> void:
+	for s: int in [-1, 1]:
+		var strap := MeshKit.capsule(chest, 0.02, 0.34, Vector3(s * 0.110, 0.023, -0.123), "leather")
+		strap.rotation.x = -0.08
+		strap.scale = Vector3(1, 1, 0.65)
+		MeshKit.box(chest, Vector3(0.042, 0.023, 0.014), Vector3(s * 0.11, -0.033, -0.141), "gold")
+		MeshKit.capsule(chest, 0.02, 0.262, Vector3(s * 0.109, 0.18, 0.015), "leather", Vector3(PI/2,0,0))
+	MeshKit.capsule(chest, 0.154, 0.387, Vector3(0, -0.018, 0.185), "leather").scale.z = 0.61
+	MeshKit.capsule(chest, 0.145, 0.365, Vector3(0, -0.021, 0.201), color).scale.z = 0.62
+	MeshKit.sphere(chest, 0.157, Vector3(0, 0.062, 0.227), "leather", Vector3(1, 0.52, 0.53), 14, 7)
+	MeshKit.sphere(chest, 0.148, Vector3(0, 0.071, 0.238), "cloth_red", Vector3(1, 0.5, 0.53), 14, 7)
+	MeshKit.capsule(chest, 0.067, 0.188, Vector3(0, -0.087, 0.282), "cloth_green", Vector3(0,0,PI/2)).scale.z = 0.52
+	MeshKit.box(chest, Vector3(0.044, 0.083, 0.015), Vector3(0, 0.035, 0.318), "leather")
+	MeshKit.sphere(chest, 0.023, Vector3(0, 0.015, 0.332), "gold", Vector3(1, 1, 0.46))
+	_blossom(chest, Vector3(0, -0.087, 0.32), "flower_white", 0.048, PI)
+	# A picnic blanket, tied down on both sides.
+	MeshKit.cylinder(chest, 0.057, 0.057, 0.375, Vector3(0, 0.146, 0.208), "felt_blue", 14).rotation.z = PI/2
+	for s: int in [-1, 1]:
+		for part in [[0.154, "cloth_cream", 0.012], [0.099, "leather", 0.029]]:
+			MeshKit.cylinder(chest, 0.06, 0.06, part[2], Vector3(s * part[0], 0.146, 0.208), part[1], 14).rotation.z = PI/2
+
+
+static func basket(hand: Node3D) -> void:
+	var trug := Node3D.new()
+	trug.position = Vector3(0.03, -0.133, -0.019)
+	hand.add_child(trug)
+	MeshKit.cylinder(trug, 0.151, 0.109, 0.131, Vector3(0, -0.069, 0), "wood_light", 16)
+	for i in 4:
+		var r := 0.118 + i * 0.013
+		MeshKit.cylinder(trug, r, r, 0.015, Vector3(0,-0.12+i*0.038,0), "wood", 16)
+	for i in 10:
+		var a := PI*(i+0.5)/10.0
+		MeshKit.cylinder(trug, 0.012, 0.012, 0.05, Vector3(0.141*cos(a), 0.137*sin(a), 0), "wood_dark", 7).rotation.z = a
+	for i in 5:
+		var a := TAU*i/5.0
+		var at := Vector3(cos(a)*0.083, 0.011, sin(a)*0.083)
+		MeshKit.sphere(trug, 0.055, at, "roof_red" if i % 2 == 0 else "flower_yellow")
+		MeshKit.sphere(trug, 0.035, at + Vector3(0.019,0.052,0), "pine", Vector3(1, 0.43, 0.67)).rotation.z = 0.51
+
+
+## The first pink flower is the centrepiece even if the player only picks one.
+static func flowers(parent: Node3D, n: int, pin: bool) -> void:
+	var stem := 0.043 if pin else 0.179
+	MeshKit.cylinder(parent, 0.012, 0.015, stem+0.064, Vector3(0, stem*0.5-0.032, 0), "pine", 6)
+	for s: int in [-1, 1]:
+		var at := Vector3(s*0.032, stem-0.047, 0)
+		MeshKit.sphere(parent, 0.054, at, "leaf_light" if s < 0 else "pine", Vector3(0.43,1,0.31), 7, 4).rotation.z = -s*0.97
+	for i in mini(n, FLOWERS.size()):
+		var a := i * 2.4
+		var offset := Vector3.ZERO if i == 0 else Vector3(sin(a)*0.064, cos(a)*0.044, 0.026)
+		_blossom(parent, Vector3(0, stem, -0.024) + offset, FLOWERS[i], 0.056 if i == 0 else 0.042, -offset.x * 7.0)
+	StaticBatch.bake_accessories(parent)
+	for part in parent.get_children():
+		if part is MeshInstance3D and part.mesh:
+			part.visibility_range_end = Quality.value("face_range")
+
+
+static func _blossom(parent: Node3D, at: Vector3, colour: String, radius: float, yaw: float) -> void:
+	var bloom := Node3D.new()
+	bloom.position = at
+	bloom.rotation = Vector3(0.21, yaw, 0.26)
+	parent.add_child(bloom)
+	for i in 5:
+		var a := i*TAU/5.0
+		var p := Vector3(-sin(a),cos(a),0) * radius * 0.58
+		MeshKit.sphere(bloom, radius*0.51, p, colour, Vector3(0.73,1,0.46), 6, 3).rotation.z = a
+	MeshKit.sphere(bloom, radius*0.42, Vector3(0,0,-radius*0.23), "bread" if colour == "flower_yellow" else "gold", Vector3(1,1,0.69), 7, 4)

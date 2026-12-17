@@ -191,7 +191,10 @@ func _ready() -> void:
 	AudioService.narration_unavailable.connect(_no_voice)
 	Journal.changed.connect(refresh)
 	ActivityRunner.activity_finished.connect(func(_def: ActivityDefinition, _completed: bool) -> void: refresh())
-	WorldState.fact_changed.connect(func(_key: String, _value: Variant) -> void: refresh())
+	WorldState.fact_changed.connect(func(key: String, value: Variant) -> void:
+		if key == Gifts.FACT and value == 0:
+			_caption.visible = false # "Who will you give them to?" has its answer.
+		refresh())
 	refresh()
 
 

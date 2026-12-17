@@ -4,8 +4,8 @@ extends RefCounted
 ## hands and feet lofted as smooth tubes with tapering profiles, bound to a
 ## small skeleton. Near each joint the vertices blend between the two bones,
 ## so knees and elbows bend smoothly instead of hinging like separate parts.
-## Clothing is painted as colour regions on the same surface (trousers,
-## shirt, cuffs, belt, vest, shoes), so there are no seams between pieces.
+## The sleeves, boots, vests and pinafores share the body mesh so they
+## follow the same joints and render together in one draw.
 ## A skirt is a flared tube on the same skeleton whose hem is partly weighted
 ## to the thighs, so it sways with each step instead of staying rigid.
 
@@ -66,8 +66,13 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 	var pants: Color = col.call("pants", "cloth_blue")
 	var shoes: Color = col.call("shoes", "shoe")
 	var belt: Color = col.call("belt", "leather")
-	var vest: Variant = Palette.color(look["vest"]) if look.has("vest") else null
-	var long_sleeves: bool = look.get("sleeves", "long") == "long"
+	var child := float(look.get("height", 1.0)) < 0.92
+	var outfit: String = look.get("outfit", "")
+	var under_skirt: bool = look.has("skirt") or look.get("shirt") == "monk_brown"
+	var seat := Palette.color(look.get("skirt", "monk_brown")) if under_skirt else pants
+	var edge := shoes.lerp(Palette.color("cloth_tan"), 0.38)
+	var sole := shoes.darkened(0.45)
+	var sock := Palette.color("cloth_cream")
 	var j := joints(w)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -93,68 +98,107 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 		var bones := _blend([[Bone.HIPS, 0.0], [Bone.SPINE, 0.9], [Bone.CHEST, 1.06], [Bone.NECK, 1.33]], y, 0.06)
 		var c := shirt
 		if y < 0.86:
-			c = pants
-		elif y < 0.92:
+			c = seat
+		elif y < 0.915:
 			c = belt
 		elif y > 1.335:
 			c = skin
-		rings.append({"c": Vector3(0, y, cz), "rx": rx, "rz": rz, "bones": bones, "color": c, "vest": vest != null and y >= 0.92 and y < 1.3})
+		rings.append({"c": Vector3(0, y, cz), "rx": rx, "rz": rz, "bones": bones, "color": c})
 		y += 0.025
-	_tube(st, rings, true, true, vest)
-	if look.has("skirt"):
-		var apron: Variant = Palette.color(look["apron"]) if look.has("apron") else null
-		_skirt(st, Palette.color(look["skirt"]), apron, w, float(look.get("height", 1.0)) < 0.92)
+	_tube(st, rings, true, true)
+	_clothes(st, look, w, child)
 
 	# Legs: hip -> knee -> ankle, then a foot.
 	for side: int in [-1, 1]:
 		var thigh := Bone.L_THIGH if side < 0 else Bone.R_THIGH
-		var hip: Vector3 = j[thigh] + Vector3(0, 0.03, 0)
-		var knee: Vector3 = j[thigh + 1]
-		var ankle: Vector3 = j[thigh + 2]
+		var hip: Vector3 = j[thigh]
+		# Trousers tuck into cuffed boots. For children the breeches
+		# end below the knee, with a stocking between cuff and boot.
+		var boot_top := 0.36 if outfit in ["captain", "angler"] else 0.23
+		var hem := 0.38 if child else boot_top
 		var leg_rings: Array = []
-		var s := 0.0
-		var total := hip.distance_to(ankle)
-		while s <= total + 0.001:
-			var p := hip.lerp(ankle, s / total)
-			var r := _profile(s / total, [[0.0, 0.098], [0.25, 0.088], [0.5, 0.066], [0.62, 0.07], [0.9, 0.05], [1.0, 0.047]]) * w
-			var bones := _blend([[Bone.HIPS, -1.0], [thigh, 0.07], [thigh + 1, 0.39]], s, 0.06)
-			var c := pants if s < total - 0.05 else shoes
-			if s > total - 0.09 and s < total - 0.05:
-				c = pants.darkened(0.18) # trouser cuff
-			leg_rings.append({"c": p, "rx": r, "rz": r * 0.95, "bones": bones, "color": c})
-			s += 0.025
+		for y_leg: float in [0.83, 0.78, 0.7, 0.61, 0.55, 0.51, 0.47, 0.44, 0.41, 0.38, 0.34, 0.29, 0.25]:
+			if y_leg <= hem + 0.025:
+				break
+			var r := _profile(y_leg, [[0.25, 0.066], [0.44, 0.071], [0.61, 0.092], [0.728, 0.093], [0.83, 0.066]]) * w
+			if under_skirt:
+				# Stockings are slimmer than trousers under the pleats.
+				r *= 0.9 - 0.25 * smoothstep(0.48, 0.7, y_leg)
+			_leg_row(leg_rings, hip.x, y_leg, r, pants, thigh)
+		var cuff := pants.darkened(0.26)
+		_leg_row(leg_rings, hip.x, hem + 0.024, 0.08 * w, pants, thigh)
+		_leg_row(leg_rings, hip.x, hem, 0.069 * w, cuff, thigh)
+		if child:
+			_leg_row(leg_rings, hip.x, hem - 0.026, 0.069 * w, cuff, thigh)
+			_leg_row(leg_rings, hip.x, hem - 0.029, 0.057 * w, sock, thigh)
+			_leg_row(leg_rings, hip.x, 0.29, 0.059 * w, sock, thigh)
+			_leg_row(leg_rings, hip.x, boot_top, 0.052 * w, sock, thigh)
+		_leg_row(leg_rings, hip.x, boot_top - 0.005, 0.081 * w, edge, thigh)
+		_leg_row(leg_rings, hip.x, boot_top - 0.04, 0.078 * w, edge, thigh)
+		_leg_row(leg_rings, hip.x, boot_top - 0.045, 0.071 * w, shoes, thigh)
+		_leg_row(leg_rings, hip.x, 0.135, 0.059 * w, shoes, thigh)
+		_leg_row(leg_rings, hip.x, 0.08, 0.057 * w, shoes, thigh)
 		_tube(st, leg_rings, false, false)
-		# Foot: a rounded shoe pointing forward (-Z).
+		# Rounded toe and instep, welt and a flat sole on the foot bone.
 		var foot_rings: Array = []
-		for i in 9:
-			var t := i / 8.0
-			var p := ankle + Vector3(0, -0.035 - 0.012 * t, 0.04 - 0.19 * t)
-			var r := sin(PI * (0.15 + 0.85 * t)) * 0.055 + 0.012
-			foot_rings.append({"c": p, "rx": r * 1.05 * w, "rz": r * 0.75, "bones": _blend([[thigh + 1, -1.0], [thigh + 2, 0.02]], t * 0.2, 0.03), "color": shoes, "axis_z": true})
+		for row: Array in [
+			[0.13, 0.0, 0.042, 0.043, shoes], [0.096, -0.022, 0.067, 0.081, shoes],
+			[0.083, -0.064, 0.074, 0.12, shoes], [0.048, -0.06, 0.081, 0.133, shoes],
+			[0.031, -0.06, 0.082, 0.134, edge], [0.025, -0.06, 0.082, 0.134, sole],
+			[0.002, -0.06, 0.079, 0.13, sole]
+		]:
+			foot_rings.append({"c": Vector3(hip.x, row[0], row[1]), "rx": row[2] * w,
+				"rz": row[3], "bones": [[thigh + 2, 1.0]], "color": row[4]})
 		_tube(st, foot_rings, true, true)
 
 	# Arms: shoulder -> elbow -> wrist, then a soft mitten hand.
 	for side: int in [-1, 1]:
 		var arm := Bone.L_ARM if side < 0 else Bone.R_ARM
-		var shoulder: Vector3 = j[arm] + Vector3(-side * 0.02, 0.02, 0)
+		var shoulder: Vector3 = j[arm] + Vector3(-side * 0.044, 0.009, 0)
 		var elbow: Vector3 = j[arm + 1]
 		var wrist: Vector3 = j[arm + 2]
 		var arm_rings: Array = []
 		var upper := shoulder.distance_to(elbow)
 		var total := upper + elbow.distance_to(wrist)
-		var s := 0.0
-		var sleeve_end := total - 0.02 if long_sleeves else upper * 0.55
-		while s <= total + 0.001:
+		# A rounded shoulder cap, then a gathered sleeve and a turned
+		# hem. The two sides of each material seam sit a few mm apart.
+		var sleeve_end := total - 0.028
+		if look.get("sleeves") == "short":
+			sleeve_end = 0.17
+		elif look.get("sleeves") == "rolled":
+			sleeve_end = upper - 0.02
+		var cuff := shirt.lightened(0.3)
+		if outfit == "captain":
+			cuff = Palette.color("cloth_gold")
+		elif outfit in ["gardener", "farmer", "baker", "carpenter"]:
+			cuff = Palette.color("cloth_cream").darkened(0.12)
+		elif child or outfit == "scribe":
+			cuff = shirt.darkened(0.24)
+		var sleeve := Palette.color("felt_blue") if outfit == "captain" else shirt
+		var rows := [-0.037, -0.028, -0.006, 0.033, 0.072, 0.12, 0.17, 0.23, 0.267, upper, 0.32, 0.38, 0.43, 0.47, 0.51, total]
+		rows = rows.filter(func(v: float) -> bool: return v < sleeve_end - 0.065 or v > sleeve_end + 0.022)
+		for d: float in [-0.061, -0.047, -0.041, -0.006, 0.0, 0.007]:
+			rows.append(sleeve_end + d)
+		rows.sort()
+		for s: float in rows:
 			var p := shoulder.lerp(elbow, s / upper) if s <= upper else elbow.lerp(wrist, (s - upper) / (total - upper))
-			var r := _profile(s / total, [[0.0, 0.07], [0.3, 0.06], [0.5, 0.047], [0.62, 0.05], [1.0, 0.04]]) * w
+			var r := _profile(s, [[-0.037, 0.016], [-0.028, 0.048], [0.033, 0.082], [0.17, 0.074], [0.29, 0.06], [0.39, 0.064], [0.52, 0.05]])
 			var bones := _blend([[Bone.CHEST, -1.0], [arm, 0.05], [arm + 1, upper]], s, 0.05)
-			var c := shirt if s < sleeve_end else skin
-			if s >= sleeve_end - 0.03 and s < sleeve_end:
-				c = shirt.darkened(0.15) # cuff
-				r *= 1.08
-			arm_rings.append({"c": p, "rx": r, "rz": r, "bones": bones, "color": c})
-			s += 0.022
-		_tube(st, arm_rings, false, false)
+			var c := sleeve
+			if s > sleeve_end:
+				c = skin
+				r = _profile(s, [[0.0, 0.06], [upper, 0.049], [0.35, 0.053], [total, 0.034]])
+			elif s >= sleeve_end - 0.042:
+				c = cuff
+				r *= 1.12
+			elif s >= sleeve_end - 0.048:
+				r *= 0.98
+			if outfit == "scribe":
+				r += smoothstep(0.18, 0.47, s) * 0.042
+			# The wrist flattens into the palm inside the cuff.
+			var palm := smoothstep(sleeve_end, total, s)
+			arm_rings.append({"c": p, "rx": r * w * (1.0 - 0.21 * palm), "rz": r * w, "bones": bones, "color": c})
+		_tube(st, arm_rings, true, false)
 		# Hand: a soft palm-shaped mitten, flat toward the thigh like a relaxed hand,
 		# starting inside the cuff so the wrist blends without a seam.
 		var hand_rings: Array = []
@@ -164,7 +208,7 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 			var r := 0.038 + sin(PI * clampf(t * 1.1, 0.0, 1.0)) * 0.016
 			if t > 0.85:
 				r *= 1.0 - (t - 0.85) / 0.15 * 0.8
-			hand_rings.append({"c": p, "rx": r * 0.62, "rz": r * 1.05, "bones": _blend([[arm + 1, -1.0], [arm + 2, 0.02]], t * 0.14, 0.02), "color": skin})
+			hand_rings.append({"c": p, "rx": r * 0.67 * w, "rz": r * 1.05, "bones": _blend([[arm + 1, -1.0], [arm + 2, 0.02]], t * 0.14, 0.02), "color": skin})
 		_tube(st, hand_rings, true, true)
 		# Thumb: a short tube on the front edge of the hand, angled forward.
 		var thumb_rings: Array = []
@@ -181,54 +225,120 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 	return st.commit()
 
 
-## Flared skirt from the waist to the hem. Weights move from the hips toward
-## the thigh on the same side as the hem gets lower (front and back follow
-## both thighs a little), so the cloth swings with the stride.
-## An apron, if worn, is painted as a panel down the front of the skirt.
-static func _skirt(st: SurfaceTool, color: Color, apron: Variant, w: float, child: bool) -> void:
-	var top := 0.9
-	var hem := 0.5 if child else 0.4
-	var rows: Array = []
-	var steps := 12
-	for k in steps + 1:
-		var t := float(k) / steps
-		var y := lerpf(top, hem, t)
-		var r := lerpf(0.188, 0.33, pow(t, 0.8)) * w
+static func _leg_row(rows: Array, x: float, y: float, r: float, color: Color, thigh: int) -> void:
+	var bones := _blend([[Bone.HIPS, 0.0], [thigh, -0.76], [thigh + 1, -0.44]], -y, 0.06)
+	rows.append({"c": Vector3(x, y, 0), "rx": r, "rz": r, "color": color, "bones": bones})
+
+
+## Layered garments share the same loft as the body. Each row gives its
+## height, two radii, angular coverage on each side of the centre and tint.
+static func _clothes(st: SurfaceTool, look: Dictionary, w: float, child: bool) -> void:
+	var outfit: String = look.get("outfit", "")
+	var cream := Palette.color("cloth_cream")
+	var gold := Palette.color("cloth_gold")
+	var robe: bool = look.get("shirt") == "monk_brown"
+	var skirt := look.has("skirt") or robe
+	if look.has("vest"):
+		var vest := Palette.color(look.vest)
+		var edge := gold if outfit == "captain" else vest.darkened(0.22)
+		# Open down the front, with a V at the neck and turned points at the hem.
+		_panel(st, [
+			[1.333, 0.147, 0.096, 2.38, vest], [1.285, 0.19, 0.127, 2.59, vest],
+			[1.218, 0.213, 0.151, 2.73, vest], [1.106, 0.205, 0.158, 2.87, vest],
+			[1.0, 0.18, 0.142, 2.87, vest], [0.921, 0.18, 0.141, 2.81, vest],
+			[0.917, 0.181, 0.143, 2.80, edge], [0.891, 0.183, 0.146, 2.69, edge],
+		], w, true)
+	if skirt:
+		var color := Palette.color(look.get("skirt", "monk_brown"))
+		var hem := 0.47 if child else (0.305 if robe else 0.365)
+		var trim := color.darkened(0.24) if robe else cream.darkened(0.18)
+		if outfit in ["shawl", "merchant"]:
+			trim = gold
+		_panel(st, [
+			[0.898, 0.173, 0.123, PI, color.darkened(0.14)], [0.84, 0.203, 0.162, PI, color],
+			[0.72, 0.235, 0.215, PI, color], [0.59, 0.261, 0.233, PI, color],
+			[hem + 0.066, 0.292, 0.272, PI, color], [hem + 0.063, 0.292, 0.272, PI, trim],
+			[hem + 0.043, 0.298, 0.277, PI, trim], [hem + 0.04, 0.298, 0.277, PI, color],
+			[hem, 0.309, 0.285, PI, color.darkened(0.17)],
+			# Fold the cloth back on the inside. A low view of a walking
+			# or seated character sees the lining through the open hem.
+			[hem + 0.009, 0.296, 0.266, PI, color.darkened(0.48)],
+			[0.57, 0.247, 0.21, PI, color.darkened(0.58)], [0.74, 0.21, 0.16, PI, color.darkened(0.65)],
+		], w)
+	if robe or not look.has("apron"):
+		return
+	var apron := Palette.color(look.apron)
+	var trim := gold if outfit == "merchant" else apron.darkened(0.23)
+	var panel := [
+		[1.166, 0.208, 0.157, 0.55, trim], [1.142, 0.21, 0.161, 0.55, trim],
+		[1.138, 0.21, 0.161, 0.55, apron], [1.09, 0.208, 0.161, 0.57, apron],
+		[1.0, 0.19, 0.15, 0.7, apron], [0.91, 0.182, 0.151, 1.12, apron],
+		[0.84, 0.214, 0.183, 1.0, apron], [0.72, 0.251, 0.235, 0.92, apron],
+	]
+	var hem := 0.49 if skirt else 0.54
+	panel.append_array([
+		[0.605, 0.279, 0.253, 0.83, apron], [hem + 0.045, 0.291, 0.278, 0.8, apron],
+		[hem + 0.04, 0.292, 0.279, 0.8, trim], [hem + 0.022, 0.294, 0.28, 0.78, trim],
+		[hem + 0.018, 0.294, 0.281, 0.77, apron], [hem, 0.295, 0.282, 0.72, apron],
+	])
+	if not skirt:
+		for r: Array in panel:
+			if r[0] < 0.87:
+				r[1] *= 0.87
+				r[2] *= 0.91
+		# The back of the apron is visible above the trousers when
+		# the wearer sits or takes a long stride.
+		panel.append_array([
+			[hem + 0.011, 0.242, 0.248, 0.73, apron.darkened(0.36)],
+			[0.71, 0.204, 0.197, 0.89, apron.darkened(0.42)],
+			[0.835, 0.176, 0.153, 1.0, apron.darkened(0.47)],
+		])
+	_panel(st, panel, w)
+	_panel(st, [
+		[0.94, 0.167, 0.132, PI, trim],
+		[0.933, 0.179, 0.156, PI, trim], [0.893, 0.19, 0.17, PI, trim],
+		[0.885, 0.176, 0.135, PI, trim],
+	], w)
+
+
+## Vest openings face forward, so the panel wraps around from the back.
+## On a long garment, pleats and thigh weights grow towards the hem.
+static func _panel(st: SurfaceTool, profile: Array, w: float, back := false) -> void:
+	var previous: Array = []
+	var steps := 24 if profile[0][3] > 1.2 else 10
+	for ring: Array in profile:
+		var y: float = ring[0]
+		var flare := smoothstep(0.89, 0.37, y)
 		var row: Array = []
-		for i in SIDES:
-			var a := TAU * i / SIDES
-			var x := cos(a)
-			var follow := smoothstep(0.1, 1.0, t) * 0.55
-			var wl := follow * (0.5 - 0.5 * x)
-			var wr := follow * (0.5 + 0.5 * x)
-			# Soft folds: the radius ripples a little toward the hem.
-			var rr := r * (1.0 + 0.04 * t * sin(a * 6.0))
-			var c := color
-			if apron != null and sin(a) < -0.35 and t < 0.92:
-				c = apron
-			if k == steps:
-				c = c.darkened(0.12)
-			row.append({"p": Vector3(x * rr, y, sin(a) * rr * 0.92), "color": c,
-				"bones": [[Bone.HIPS, 1.0 - wl - wr], [Bone.L_THIGH, wl], [Bone.R_THIGH, wr]]})
-		rows.append(row)
-	# Turn the hem under so the inside is not visible from a low camera.
-	var inner: Array = []
-	for v: Dictionary in rows.back():
-		var p: Vector3 = v["p"]
-		inner.append({"p": Vector3(p.x * 0.6, p.y + 0.02, p.z * 0.6), "color": color.darkened(0.3), "bones": v["bones"]})
-	rows.append(inner)
-	for r in rows.size() - 1:
-		for i in SIDES:
-			var a: Dictionary = rows[r][i]
-			var b: Dictionary = rows[r][(i + 1) % SIDES]
-			var c: Dictionary = rows[r + 1][i]
-			var d: Dictionary = rows[r + 1][(i + 1) % SIDES]
-			var outward: Vector3 = (a["p"] + d["p"]) * 0.5
-			outward.y = 0.0
-			if r == rows.size() - 2:
-				outward = Vector3.DOWN
-			_tri(st, a, c, b, outward)
-			_tri(st, b, c, d, outward)
+		for i in steps + 1:
+			var a: float = (2.0 * i / steps - 1.0) * ring[3]
+			var fold := cos(a * 8.0) * flare
+			var x := sin(a)
+			var z := cos(a) * (1.0 if back else -1.0)
+			var point := Vector3(x * ring[1] * w, y, z * ring[2] * w)
+			point.x *= 1.0 + fold * 0.044
+			point.z *= 1.0 + fold * 0.044
+			var color: Color = ring[4]
+			var bones: Array
+			if y < 0.86:
+				var follow := 0.78 * smoothstep(0.878, 0.63, y)
+				# Lift the front over the knees when sitting. Back folds
+				# stay nearer the hips, so they do not turn inside out.
+				follow *= 0.42 + smoothstep(-0.11, 0.53, -z) * 0.58
+				var side := smoothstep(-0.58, 0.58, x)
+				bones = [[Bone.HIPS, 1.0 - follow], [Bone.L_THIGH, follow * (1.0 - side)], [Bone.R_THIGH, follow * side]]
+				color = color.darkened((1.0 - fold) * flare * 0.092)
+			else:
+				bones = _blend([[Bone.HIPS, 0.0], [Bone.SPINE, 0.9], [Bone.CHEST, 1.06], [Bone.NECK, 1.33]], y, 0.06)
+			var v := {"p": point, "bones": bones, "color": color}
+			row.append(v)
+			if not previous.is_empty() and i > 0:
+				var outward := Vector3(x, 0, z)
+				if previous[i]["p"].y < y:
+					outward = -outward + Vector3.DOWN * 0.5
+				_tri(st, previous[i - 1], previous[i], v, outward)
+				_tri(st, previous[i - 1], v, row[i - 1], outward)
+		previous = row
 
 
 ## Piecewise-smooth radius along a limb: points are [t, radius].
@@ -259,20 +369,14 @@ static func _blend(chain: Array, s: float, blend: float) -> Array:
 	return out
 
 
-static func _tube(st: SurfaceTool, rings: Array, cap_start: bool, cap_end: bool, vest: Variant = null) -> void:
+static func _tube(st: SurfaceTool, rings: Array, cap_start: bool, cap_end: bool) -> void:
 	var verts: Array = []
 	for ring: Dictionary in rings:
 		var row: Array = []
 		for i in SIDES:
 			var a := TAU * i / SIDES
 			var off := Vector3(cos(a) * ring["rx"], 0, sin(a) * ring["rz"])
-			if ring.get("axis_z", false):
-				off = Vector3(cos(a) * ring["rx"], sin(a) * ring["rz"], 0)
-			var color: Color = ring["color"]
-			# Open vest: vest colour all round except a strip down the front.
-			if ring.get("vest", false) and not (absf(off.x) < 0.045 and off.z < 0.0):
-				color = vest
-			row.append({"p": ring["c"] + off, "color": color, "bones": ring["bones"]})
+			row.append({"p": ring["c"] + off, "color": ring["color"], "bones": ring["bones"]})
 		verts.append(row)
 	for r in verts.size() - 1:
 		var mid: Vector3 = (rings[r]["c"] + rings[r + 1]["c"]) * 0.5

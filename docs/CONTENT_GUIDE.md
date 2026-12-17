@@ -93,6 +93,12 @@ A day's `"npcs"` can send a neighbour somewhere for the day (`"ruth": "sheepfold
 | `prayer` | `true` when the heart of the activity is a prayer (a grace, a thank-you to God): it ends like a chapel story, with no "Done!" seal or confetti, and is not counted as work on the grown-ups' page |
 | `review_status`, `source` | editorial tracking, e.g. Scripture reference |
 
+### Date-specific activities
+
+Use an optional `variations` array to give a repeated job a different purpose on specific dates. Each entry lists unique `days` and can supply `intro`, `steps`, `outro`, `journal_line` and `older`. Keep the same activity ID, prerequisites and completion effects. Choose the day's board with `on_day(day)` before applying `at_level(level)`. Unlisted dates use the ordinary board. See `home_eggs.json` for the apple cake and sharing activities.
+
+To inspect specific dates, run `tools/board_gallery.tscn -- --only=home_eggs:178,home_pour_water:179`. This captures each board at the start and halfway through. Repeat with `--older` to check both levels.
+
 ### Older children
 
 Hands-on activities serve ages 5 to 10 through a grown-up's **Work level** setting (in "For grown-ups"). An activity may carry an `"older"` object (`intro`, `outro`, `journal_line`) and each step its own `"older"` settings, laid over the usual ones for older children: bigger numbers, no counting dots (`"show_dimples": false`), more kinds to sort, a heavier stone, more loaves. Keep the same work and story, only asking a little more. Bible stories are the same at both levels.

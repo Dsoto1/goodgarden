@@ -36,6 +36,86 @@
 	"world_effects": [
 		{"op": "set", "fact": "home.poured_day", "value": "$day"}
 	],
+	"variations": [
+		{
+			"days": [169, 183, 192, 211, 225, 239],
+			"intro": [{"speaker": "narrator", "text": "Someone has walked a long way to supper. Let's give our walker the biggest drink and save a little for later."}],
+			"steps": [{
+				"id": "pour", "primitive": "pour_to_line",
+				"prompt": "Hold the jug over each glass. Let go at the line. Which glass holds the most?",
+				"lines": [0.5, 0.75, 0.35], "labels": ["you", "walker", "later"], "rate": 0.25, "tolerance": 0.08,
+				"older": {"lines": [0.5, 0.75, 0.25], "rate": 0.35, "tolerance": 0.05, "prompt": "Pour half a glass for you, three quarters for the walker and a quarter for later."},
+				"feedback": {"all_good": "The middle glass holds the most. Just right after a long walk!"}
+			}],
+			"outro": [{"speaker": "narrator", "text": "A cool drink is waiting at the end of the road."}],
+			"journal_line": "I saved the biggest drink for a tired walker."
+		},
+		{
+			"days": [172, 197, 232],
+			"intro": [{"speaker": "narrator", "text": "We're making a fruit drink. Some water is already in the glasses. Can you leave room for the juice?"}],
+			"steps": [{
+				"id": "pour", "primitive": "pour_to_line",
+				"prompt": "Top up each glass to the middle line. Leave the top half empty.",
+				"lines": [0.5, 0.5, 0.5], "starts": [0.25, 0, 0.15], "rate": 0.25, "tolerance": 0.08,
+				"older": {"starts": [0.75, 0.25, 0], "rate": 0.35, "tolerance": 0.05, "prompt": "Leave half of each glass for juice. Tap any glass that's too full to pour it back, then refill it."},
+				"feedback": {"all_good": "Half for water and half for juice!"}
+			}],
+			"outro": [{"speaker": "narrator", "text": "Now we can add the juice without spilling a drop."}],
+			"journal_line": "I filled the glasses halfway with water to leave room for juice."
+		},
+		{
+			"days": [176, 194, 246],
+			"intro": [{"speaker": "narrator", "text": "Our friends have stopped for a sip before supper. One glass is still at its line."}],
+			"steps": [{
+				"id": "pour", "primitive": "pour_to_line",
+				"prompt": "Leave the glass with a tick. Pour a little more water into the other two.",
+				"lines": [0.65, 0.65, 0.65], "starts": [0.65, 0.15, 0.35], "rate": 0.25, "tolerance": 0.08,
+				"older": {"lines": [0.75, 0.5, 0.25], "starts": [0.25, 0.5, 0.1], "rate": 0.3, "tolerance": 0.05, "prompt": "One glass is just right. Top up the other two. Which needs the least water?"},
+				"feedback": {"all_good": "Three drinks ready, and one needed no more water at all."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "Everyone can have another sip with supper."}],
+			"journal_line": "I spotted the glass that was just right and topped up the other two."
+		},
+		{
+			"days": [179, 200, 228],
+			"intro": [{"speaker": "narrator", "text": "The jug slipped! One glass is too full to carry. We can pour that water back into the jug."}],
+			"steps": [{
+				"id": "pour", "primitive": "pour_to_line",
+				"prompt": "Tap the glass that's too full. Now pour to the lines, leaving the glass with a tick alone.",
+				"lines": [0.5, 0.5, 0.5], "starts": [0.85, 0.5, 0.15], "rate": 0.25, "tolerance": 0.08,
+				"older": {"lines": [0.25, 0.5, 0.75], "starts": [0.5, 0.5, 0.25], "rate": 0.3, "tolerance": 0.05, "prompt": "Find the glass over its line. Tap it to pour back, then make a quarter, a half and three quarters."},
+				"feedback": {"all_good": "Now there's room at the top of each glass."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "The glasses are ready to carry. A little wobble won't spill the water now."}],
+			"journal_line": "I poured water back into the jug and tried again."
+		},
+		{
+			"days": [186, 204, 218],
+			"intro": [{"speaker": "narrator", "text": "A little nose is peeping in at the door. Let's save some fresh water for the cat's bowl."}],
+			"steps": [{
+				"id": "pour", "primitive": "pour_to_line",
+				"prompt": "Top up our two drinks. Pour just a little in the last glass for the cat.",
+				"lines": [0.6, 0.6, 0.3], "starts": [0.2, 0.25, 0], "labels": ["you", "friend", "cat"], "rate": 0.25, "tolerance": 0.08,
+				"older": {"lines": [0.75, 0.75, 0.25], "starts": [0.5, 0.25, 0], "rate": 0.3, "tolerance": 0.05, "prompt": "Fill our glasses to three quarters. Measure a quarter of a glass for the cat's bowl."},
+				"feedback": {"all_good": "The smallest drink is for the cat."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "Here's a little bowl by the table. Listen for a mew!"}],
+			"journal_line": "I measured a little water for the cat's bowl at supper."
+		},
+		{
+			"days": [190, 214, 242],
+			"intro": [{"speaker": "narrator", "text": "A friend has started the supper tray. Will you check what's left to pour?"}],
+			"steps": [{
+				"id": "pour", "primitive": "pour_to_line",
+				"prompt": "Two glasses are ready. Find the one that still needs a drink and fill it to its line.",
+				"lines": [0.4, 0.6, 0.75], "starts": [0.4, 0, 0.75], "rate": 0.25, "tolerance": 0.08,
+				"older": {"lines": [0.25, 0.5, 0.75], "starts": [0.25, 0.75, 0.5], "rate": 0.35, "tolerance": 0.05, "prompt": "Check all three glasses. Tap one to pour back if it's too full. Top up any that need more."},
+				"feedback": {"all_good": "All three marks have a tick."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "You finished the tray together. It's ready for supper."}],
+			"journal_line": "I checked the water lines and helped a friend finish the tray."
+		}
+	],
 	"replay": "free",
 	"real_world_invitation": "rw_pour_home",
 	"journal_line": "I poured water for supper, stopping each glass at its line.",

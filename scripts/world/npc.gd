@@ -8,7 +8,6 @@ var npc_id: String
 var dialogue_id: String
 var model: CharacterModel
 var talk: Interactable
-var _face_target: Variant = null
 
 
 static func create(id: String, look: Dictionary, dialogue: String) -> NPC:
@@ -30,41 +29,17 @@ static func create(id: String, look: Dictionary, dialogue: String) -> NPC:
 	return npc
 
 
-func _ready() -> void:
-	Dialogue.conversation_ended.connect(_on_conversation_ended)
-	Dialogue.line_shown.connect(_on_line_shown)
-
-
-func _on_conversation_ended(_id: String) -> void:
-	_face_target = null
-	model.set_expression("smile")
-
-
-## Shows the mood of this character's own lines in the current conversation.
-func _on_line_shown(line: Dictionary) -> void:
-	if Dialogue.active_id == dialogue_id and line.get("speaker", "") == npc_id:
-		model.set_expression(str(line.get("mood", "smile")))
-
-
 func _on_talk() -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if player:
-		_face_target = player.global_position
 	Dialogue.start(dialogue_id)
 
 
 func _process(delta: float) -> void:
-	var talking: bool = Dialogue.active_id == dialogue_id
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	# Look at the child when they come near, as a friendly neighbour would.
-	var near := player != null and player.global_position.distance_to(global_position) < 4.5
-	model.look_at_point(player.global_position + Vector3(0, 1.0, 0) if near else null)
-	if near and _face_target == null:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	# Keep listening when the child pauses to choose a reply.
+	var near := player != null and player.global_position.distance_squared_to(global_position) < 4.5 * 4.5
+	model.look_at_point(player.global_position + Vector3.UP * player.model.eye_height() if near else null)
+	if near:
 		var to := player.global_position - global_position
-		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(delta * 2.0, 1.0))
-	model.set_talking(1.0 if talking else 0.0)
-	model.gesture(0.5 + 0.5 * sin(Time.get_ticks_msec() / 900.0) if talking else 0.0)
+		var turn := 6.0 if Dialogue.active_id == dialogue_id else 2.0
+		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(delta * turn, 1.0))
 	model.animate(delta, 0.0, Settings.get_value("reduced_motion"))
-	if _face_target != null:
-		var to: Vector3 = _face_target - global_position
-		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(delta * 6.0, 1.0))

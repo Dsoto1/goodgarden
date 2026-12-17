@@ -21,6 +21,7 @@ var _stuck_time := 0.0
 var _dest_marker: MeshInstance3D
 var _stride := 0.0
 var _prints: SnowPrints
+var _giving := 0.0
 
 
 func _ready() -> void:
@@ -77,7 +78,28 @@ func facing() -> Vector3:
 	return -global_transform.basis.z
 
 
+## A tap from close by may arrive while the child is facing away. Turn to
+## their friend, offer the flowers, then leave them free to walk on.
+func give_flowers_to(friend: CharacterModel) -> void:
+	stop()
+	var to := friend.global_position - global_position
+	rotation.y = atan2(-to.x, -to.z)
+	_giving = 1.0
+	model.look_at_point(friend.global_position + Vector3.UP * friend.eye_height())
+	model.set_expression("joy")
+	friend.receive_from(model)
+
+
+func _finish_giving() -> void:
+	_giving = 0.0
+	model.gesture(0.0)
+	model.look_at_point(null)
+	model.set_expression("smile")
+
+
 func stop() -> void:
+	if _giving > 0.0:
+		_finish_giving()
 	_walk_target = null
 	_path.clear()
 	_pending_use = null
@@ -182,6 +204,12 @@ func _physics_process(delta: float) -> void:
 		_footsteps(get_real_velocity().length() * delta)
 	if horizontal.length() > 0.2:
 		rotation.y = lerp_angle(rotation.y, atan2(-horizontal.x, -horizontal.z), minf(delta * 10.0, 1.0))
+	if _giving > 0.0:
+		_giving -= delta
+		if _giving <= 0.0 or horizontal.length() > 0.2:
+			_finish_giving()
+		else:
+			model.gesture(smoothstep(0.22, 0.7, _giving) * 0.6)
 	_check_stuck(delta, desired)
 	model.animate(delta, Vector3(velocity.x, 0, velocity.z).length(), Settings.get_value("reduced_motion"))
 	if GameState.is_exploring():

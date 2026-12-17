@@ -8,12 +8,31 @@ extends RefCounted
 
 const MAX := 5
 const FACT := "player.flowers"
-const THANKS := [
-	"Flowers, for me? Thank you! I'll put them in water straight away.",
-	"Oh, how lovely! They smell of summer. Thank you, my dear.",
-	"What a kind thought. You've made my whole day brighter!",
-	"For me? Thank you! I'll keep one in my button hole all day.",
-]
+const GIVEN := "play.gift_counts"
+## A flower can come from a seed bed, even in winter. Each friend notices
+## something different, whether the child brought one flower or five.
+const THANKS := {
+	"Miss Miriam": "Thank you! Shall we let the bees have a sniff, too?",
+	"Mr. Tobias": "I usually wear flour. Today I get to wear a flower! Thank you!",
+	"Mrs. Ruth": "Thank you, dear. My grandson used to pick flowers for me, too.",
+	"Mr. Amos": "Thank you! I think I'll carve a little flower like this one.",
+	"Mrs. Greta": "Oh, thank you! Even my sweetest spices don't smell this good.",
+	"Brother Elias": "Thank you. I'll draw a flower just like this in my book.",
+	"Captain Mara": "A little garden to take to sea! Thank you, shipmate.",
+	"Mr. Finn": "Thank you! I wonder what the ducks will think of my new flower.",
+	"Mrs. Hannah": "Thank you! I hope my hens don't try to peck the petals.",
+	"Mr. Silas": "A little bit of the valley, all the way up here! Thank you.",
+	"Pip": "Thanks! Do you think a butterfly will land on me now?",
+	"Rosie": "For me? Oh, thank you! I want to wear this all day!",
+	"Tom": "Thanks! Look, I'm a walking garden!",
+	"the woodcutter": "Thank you! I can smell the meadow through all this pine.",
+	"the drover": "Thank you! My ewe thinks you've brought her lunch.",
+	"the fisher girl": "A flower for me? Thanks! I'll show Mr. Finn.",
+	"the pedlar": "Thank you! I have a ribbon just this colour in my basket.",
+	"the pilgrim": "Thank you, little traveller. I'll remember you in my prayers.",
+	"the shepherd boy": "Thanks! Even my dog wants a sniff!",
+	"the watchtower keeper": "Thank you! The swallows will see me coming today.",
+}
 const PROMPT := "Give the flowers"
 
 
@@ -29,22 +48,58 @@ static func pick(tree: SceneTree) -> int:
 	return n
 
 
+static func speaker(who: String) -> String:
+	return who.left(1).to_upper() + who.substr(1)
+
+
+static func _journal_ref(who: String) -> String:
+	return "gift_%s_%d" % [who.to_snake_case(), Days.current_day]
+
+
+## Keep just one day's bunches, sharing the day stamp with letter jobs.
+static func _todays_gifts() -> Dictionary:
+	if int(WorldState.get_fact("play.gift_day", -1)) != Days.current_day:
+		return {}
+	return WorldState.get_fact(GIVEN, {})
+
+
+static func received(who: String) -> int:
+	var gifts := _todays_gifts()
+	if gifts.has(who):
+		return clampi(int(gifts[who]), 1, MAX)
+	# Older saves remember the recipient in the journal, but not the count.
+	return 1 if Journal.has_entry("work", _journal_ref(who)) else 0
+
+
 ## Gives the bunch to whoever `target` belongs to (named `who`).
 static func give(target: Interactable) -> void:
-	var tree := target.get_tree()
+	var n := count()
 	var who := target.gift_name
+	if n <= 0 or who.is_empty():
+		return
+	var tree := target.get_tree()
+	var ref := _journal_ref(who)
+	var again := Journal.has_entry("work", ref)
+	var line := str(THANKS.get(who, "A flower for me? Thank you, my friend!"))
+	if again:
+		line = "More flowers! Thank you for thinking of me again."
+	var words := TranslationServer.translate(line)
+	var gifts := _todays_gifts().duplicate()
+	gifts[who] = n
 	WorldState.set_fact(FACT, 0)
-	WorldState.set_fact("play.gift_day", Days.current_day) # ticks a letter's "give flowers" job
+	WorldState.set_fact(GIVEN, gifts)
+	WorldState.set_fact("play.gift_day", Days.current_day)
 	_show_bunch(tree)
-	var owner := target.get_parent()
-	if owner is Wanderer:
-		(owner as Wanderer).pause_for(5.0)
+	if not again:
+		var note := "I gave a flower to %s." if n == 1 else "I gave a bunch of wildflowers to %s."
+		Journal.add("work", TranslationServer.translate(note) % who, ref)
+	# A friend can also appear as a supper guest or at the Saturday picnic.
+	tree.call_group("recipient_" + who.to_snake_case(), "wear", n)
+	var reaction := target.get_node_or_null("NeighbourReaction")
+	if reaction:
+		reaction.thank(words)
 	AudioService.play("pet")
-	AnimalMoments.hearts(owner as Node3D, Vector3(0, 2.0, 0))
-	tree.call_group("main", "show_caption", "%s: %s" % [who.left(1).to_upper() + who.substr(1), TranslationServer.translate(THANKS.pick_random())], 4.5)
-	var ref := "gift_%s_%d" % [who.to_snake_case(), Days.current_day]
-	if not Journal.has_entry("work", ref):
-		Journal.add("work", TranslationServer.translate("I gave a bunch of wildflowers to %s.") % who, ref)
+	tree.call_group("main", "show_caption", "%s: %s" % [speaker(who), words], 4.5)
 
 
 ## The bunch in the child's hand matches how many flowers they carry.

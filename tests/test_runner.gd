@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 2012
+const MIN_CHECKS := 2260
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_interaction_review, test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_character_poses, test_interaction_review, test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -1142,6 +1142,37 @@ func test_board_review() -> void:
 	await preload("res://tests/board_review.gd").run(self)
 
 
+func test_chores_review() -> void:
+	preload("res://tests/chores_review.gd").run(self)
+
+
+func test_character_poses() -> void:
+	var child := CharacterModel.new().build(World.look_for("player"))
+	var guide := CharacterModel.new().build(World.look_for("miriam"))
+	add_child(child)
+	add_child(guide)
+	check(child.eye_height() < guide.eye_height(), "the child looks up to the guide")
+	child.set_expression("joy")
+	guide.set_expression("concern")
+	child.animate(0.3, 0.0)
+	guide.animate(0.3, 0.0)
+	var smile: Vector4 = child._face_ink.get_shader_parameter("mood")
+	var concern: Vector4 = guide._face_ink.get_shader_parameter("mood")
+	check(smile.x > 1.0 and concern.x < 0.0, "each person has an independent expression")
+	var carry := guide._skeleton.get_bone_pose_rotation(BodyMesh.Bone.R_ARM)
+	guide.gesture(1.0)
+	guide.animate(0.1, 0)
+	eq(guide._skeleton.get_bone_pose_rotation(BodyMesh.Bone.R_ARM), carry, "the basket stays level during a wave")
+	var wave := guide._skeleton.get_bone_pose_rotation(BodyMesh.Bone.L_ARM)
+	guide.animate(0.1, 0, true)
+	check(guide._skeleton.get_bone_pose_rotation(BodyMesh.Bone.L_ARM) != wave, "Less motion relaxes the free arm")
+	guide.hold_gift(2)
+	guide.hold_gift(0)
+	check(guide.find_child("GiftFlowers", true, false) == null, "the next day clears the flowers")
+	child.free()
+	guide.free()
+
+
 func test_interaction_review() -> void:
 	await preload("res://tests/interaction_review.gd").run(self)
 
@@ -1277,12 +1308,14 @@ func test_vertical_slice_end_to_end() -> void:
 	await _walk_and_use(world, miriam.talk)
 	check(Discovery.is_discovered("garden"), "garden discovered by walking there")
 	check(Dialogue.is_active(), "conversation started")
+	check(world.player.model._look_target != null and world.rig._focus.distance < 4.0, "the child looks up at Miriam in the close view")
 	Dialogue.advance() # "You found my letter."
 	check(Dialogue.current_line()["choices"].size() == 2, "Miriam offers a choice")
 	Dialogue.choose(0)
 	Dialogue.advance()
 	await frames(3)
 	check(ActivityRunner.is_running(), "planting activity started from conversation")
+	check(world.player.model._look_target == null and miriam.model._conversation_turn == 0, "the conversation releases both poses")
 	eq(GameState.mode(), GameState.Mode.ACTIVITY, "activity mode")
 
 	# 6. Tactile seed spacing and counting with self-correction.
@@ -1938,6 +1971,7 @@ func test_vertical_slice_end_to_end() -> void:
 		Gifts.give(friend)
 		check(Gifts.count() == 0 and Journal.has_entry("work", "gift_%s_%d" % [friend.gift_name.to_snake_case(), Days.current_day]), "giving the flowers empties the hands and notes it in the journal")
 		check(friend.shown_prompt() != Gifts.PROMPT, "and the prompt goes back to normal")
+		preload("res://tests/neighbour_reactions.gd").run(self, friend)
 	var dog_pat: Interactable = null
 	for it: Node in world.find_children("*", "Interactable", true, false):
 		if (it as Interactable).prompt == "Pet the dog" and it.get_parent() is Wanderer and it.get_parent().get_parent().get_script() == load("res://scripts/world/regions/village_region.gd"):

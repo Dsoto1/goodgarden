@@ -15,6 +15,7 @@ var _overlay_root: Control
 var _fade: ColorRect
 var _activity_focus: Variant = null # Vector3 or null
 var _talk_target: Node3D
+var _speaker: CharacterModel
 var _play_seconds := 0.0
 var _rest_reminded := false
 var _theme: Theme
@@ -509,27 +510,50 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # --- Camera framing for conversations and activities --------------------------
 
-func _on_conversation_started(_id: String) -> void:
-	if world and is_instance_valid(_talk_target):
-		var mid := (world.player.global_position + _talk_target.global_position) / 2.0
-		# The dialogue card covers the lower part of the view. Frame both
-		# faces above it, turning a little if one person stands behind the other.
-		var across := world.player.global_position - _talk_target.global_position
-		if across.length_squared() > 0.01:
-			world.player.rotation.y = atan2(across.x, across.z)
-		if across.x < 0.0:
-			across = -across
-		var yaw := clampf(rad_to_deg(atan2(-across.z, across.x)), -28.0, 28.0)
-		# Clear scenery only as far as the nearer speaker. A cutaway aimed
-		# at their feet also removes parts of their faces and clothes.
-		var forward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(yaw))
-		var cutaway := mid + Vector3.UP * 1.5 + forward * (0.5 * absf(across.dot(forward)))
-		world.rig.focus_on(mid + Vector3(0, 0.28, 0), 5.2, 29.0, yaw, cutaway)
+func _on_conversation_started(dialogue_id: String) -> void:
+	if world == null or not is_instance_valid(_talk_target):
+		return
+	var player := world.player
+	var actor := _talk_target.get_parent()
+	if actor is NPC and actor.dialogue_id == dialogue_id:
+		_speaker = actor.model
+	elif actor is Wanderer and actor.talk_dialogue_id == dialogue_id:
+		_speaker = actor.model as CharacterModel
+	var mid := (player.global_position + _talk_target.global_position) / 2.0
+	var across := player.global_position - _talk_target.global_position
+	across.y = 0.0
+	if across.length_squared() > 0.01:
+		player.rotation.y = atan2(across.x, across.z)
+	var side := 1.0 if across.x >= 0.0 else -1.0
+	across *= side
+	# Stand square to the pair, even when one started behind the other.
+	var yaw := rad_to_deg(atan2(-across.z, across.x))
+	if not is_instance_valid(_speaker):
+		world.rig.focus_on(mid + Vector3.UP * 0.28, 5.2, 29.0, clampf(yaw, -28, 28), mid + Vector3.UP * 1.5)
+		return
+	var eyes := _speaker.global_position + Vector3.UP * _speaker.eye_height()
+	player.model.look_at_point(eyes)
+	player.model.conversation_turn(side * 0.48)
+	_speaker.conversation_turn(-side * 0.48)
+	# Keep the two faces in the space above the reply card, including when
+	# the player approaches at maximum reach on a narrower tablet.
+	var viewport := get_viewport().get_visible_rect().size
+	var distance := maxf(2.28, (across.length() + 1.04) * viewport.y / viewport.x)
+	var face_mid := (eyes + player.global_position + Vector3.UP * player.model.eye_height()) * 0.5
+	var aim := face_mid - Vector3.UP * distance * 0.20
+	var toward_camera := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(yaw))
+	world.rig.focus_on(aim, distance, 11.0, yaw, face_mid + toward_camera * 0.32)
 
 
 func _on_conversation_ended(_id: String) -> void:
-	if world and not ActivityRunner.is_running():
-		world.rig.release_focus()
+	if is_instance_valid(_speaker):
+		_speaker.conversation_turn(0.0)
+	_speaker = null
+	if world:
+		world.player.model.look_at_point(null)
+		world.player.model.conversation_turn(0.0)
+		if not ActivityRunner.is_running():
+			world.rig.release_focus()
 
 
 func _on_activity_started(_def: ActivityDefinition) -> void:

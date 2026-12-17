@@ -5,7 +5,25 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-17 after the gameplay, activity art and valley scenery passes.
+Updated 2026-12-17 after the character and kitchen activity pass.
+
+## People and kitchen work
+
+- The child and neighbours share the skinned body. Keep the face shader
+  separate from the static accessories. Each character has a material for
+  its own expression. The neutral default is a smile.
+- Give Miriam flowers, then speak to her. Test quick repeats, walking away,
+  Less motion, 1.6× text and a same-day reload. The flower count is stored
+  in `play.gift_counts` for `play.gift_day`. Older saves use a single
+  flower if the journal records a gift that day.
+- The kitchen activities use 15 variations over 60 third-season dates.
+  Choose the day before applying the work level. Check soup, bread rolls,
+  the daisy and apple cake on the cottage table after completion.
+  `home.three_rolls_day` keeps the larger serving after a work level change.
+- At 640×360 on Balanced, the five fixed views in a short rendering probe
+  totalled 2,652 draw calls and 3.31 million triangles. The previous valley
+  build used 2,905 calls and 3.14 million triangles. Check tablet frame
+  pacing, especially in the garden. These counts cannot predict frame rate.
 
 ## Valley scenery
 
@@ -36,8 +54,8 @@ Updated 2026-12-17 after the gameplay, activity art and valley scenery passes.
   Test suspension and a failed save on target devices. On the web, browser
   storage retention and offline voices still need verification.
 - The Spring Festival and Harvest Home show more of the work the child did.
-  Three chores account for 60 of the 120 side jobs in season three. Vary
-  the circumstances and results of these tasks in the next content pass.
+  Watch for when players recognise a repeated task and try a different
+  strategy. The main letter and its daily completion rules are unchanged.
 
 ## Where things stand
 
@@ -73,7 +91,7 @@ Updated 2026-12-17 after the gameplay, activity art and valley scenery passes.
   the wilderness and the map.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
-  motion settings and save recovery (2,057 checks).
+  motion settings and save recovery (2,286 checks).
 
 ## How to work here
 
@@ -83,7 +101,7 @@ Updated 2026-12-17 after the gameplay, activity art and valley scenery passes.
 **Before the first run on a fresh clone**, build the class cache. Do this
 again whenever you add assets or a new `class_name`:
 
-    godot --headless --path . --editor --quit
+    godot --headless --path . --import
 
 **Tests.** They take about 15–20 minutes, so run them in the background.
 Expect one `SaveService: save is from a newer version (99)` error line: it

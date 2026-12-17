@@ -321,10 +321,12 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 			if not outline:
 				ci.draw_colored_polygon(_ellipse(c - size * 0.035, size * Vector2(0.40, 0.33), 24), Color("eca040"))
 				ci.draw_colored_polygon(_ellipse(c - size * 0.10, size * Vector2(0.28, 0.22), 16), Color("ffc968"))
-				for k in range(-1, 2):
-					var at := c + size * Vector2(k * 0.19, -0.04)
-					var d := size * Vector2(0.08, -0.15)
-					ci.draw_line(at - d, at + d, Color("ab5628"), 4.5, true)
+			# Score the outline as well so it differs from a bowl on the same mat.
+			for k in range(-1, 2):
+				var at := c + size * Vector2(k * 0.19, -0.04)
+				var d := size * Vector2(0.08, -0.15)
+				ci.draw_line(at - d, at + d, OUTLINE if outline else Color("ab5628"), 2.5 if outline else 4.5, true)
+				if not outline:
 					ci.draw_line(at - d + Vector2.ONE, at + d + Vector2.ONE, Color("ffecb2"), 2.5, true)
 		"card_seed", "card_sprout", "card_sapling", "card_blossom", "card_apples":
 			_growth_card(ci, kind, size, outline, str(data.get("label", "")))
@@ -508,8 +510,7 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 			TableArt.plate(ci, size, outline)
 		"bowl_small":
 			_shape(ci, _ellipse(c, c * 0.9, 22), Color("8fb0d8"), outline)
-			if not outline:
-				ci.draw_arc(c, size.x * 0.3, 0, TAU, 22, Color("6d8fc0"), 2.0)
+			ci.draw_arc(c, size.x * 0.3, 0, TAU, 32, OUTLINE if outline else Color("6d8fc0"), 2.0, true)
 		"cup":
 			TableArt.cup(ci, size, outline)
 		"fork", "spoon", "knife":

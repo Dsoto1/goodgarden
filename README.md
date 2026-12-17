@@ -61,7 +61,7 @@ godot --headless --path . res://tests/test_runner.tscn
 godot --headless --path . res://tools/validate_content.tscn
 ```
 
-Run `godot --headless --path . --editor --quit` once first on a fresh clone so Godot builds its class cache. Both commands exit non-zero on failure. Expect one `ERROR: SaveService: save is from a newer version (99)` line in the test output: that test checks that future saves are refused.
+On a fresh clone, run `godot --headless --path . --import` first. It waits for Godot to finish importing assets and building the class cache. Both test commands exit non-zero on failure. The save compatibility test intentionally logs `ERROR: SaveService: save is from a newer version (99)`.
 
 To render review screenshots (needs a display or Xvfb):
 

@@ -83,6 +83,67 @@
 			"value": "$day"
 		}
 	],
+	"variations": [
+		{
+			"days": [176, 204, 218, 232],
+			"intro": [{"speaker": "narrator", "text": "Hetty, Dot and Pearl have been busy! Let's share the eggs with two neighbours."}],
+			"steps": [{
+				"id": "eggs", "primitive": "share_equally",
+				"prompt": "Give each basket one egg at a time. Keep going until all three have the same share.",
+				"piece": "egg", "total": 6, "plates": 3, "names": ["home", "Mrs. Ruth", "Mr. Amos"],
+				"older": {"total": 11, "leftover": true, "prompt": "Share the eggs fairly between three baskets. Put any that can't go round again in the bowl."},
+				"feedback": {"all_good": "{Each} eggs in every basket! That's fair."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "A basket for us, one for Mrs. Ruth and one for Mr. Amos."}],
+			"journal_line": "I collected eggs and shared them fairly with Mrs. Ruth and Mr. Amos.",
+			"older": {"journal_line": "I shared eleven eggs three ways. Two stayed in the bowl for baking."}
+		},
+		{
+			"days": [178, 206, 220, 234, 248],
+			"intro": [{"speaker": "narrator", "text": "We're baking an apple cake. Here's a note for the eggs we need and the apples to go with them."}],
+			"steps": [{
+				"id": "eggs", "primitive": "fill_order",
+				"supper": "apple_cake",
+				"prompt": "Tap the note to hear it. Count the eggs and apples into the basket.",
+				"note_title": "Apple cake", "order": [{"item": "egg", "count": 2}, {"item": "apple", "count": 3}],
+				"extra": ["pear"], "spare": 1,
+				"older": {"pictures": false, "order": [{"item": "egg", "count": 4}, {"item": "apple", "count": 6}], "prompt": "We're baking two apple cakes. Pack what the note asks for. Tap a line to hear it."},
+				"feedback": {"all_good": "All the eggs and apples on the list are here."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "To the kitchen with our basket. Soon the whole house will smell of apples."}],
+			"journal_line": "I collected two eggs and three apples for a cake.",
+			"older": {"journal_line": "I packed twice as many eggs and apples for two cakes."}
+		},
+		{
+			"days": [180, 208, 227, 236],
+			"intro": [{"speaker": "narrator", "text": "Three families have asked for eggs. Each left a basket with a number on it."}],
+			"steps": [{
+				"id": "eggs", "primitive": "count_into_slots",
+				"prompt": "Count the eggs into the baskets. The dots will help you match each number.",
+				"hint": "Look for an empty circle in a basket. It needs one more egg.",
+				"piece": "egg", "container": "basket", "counts": [1, 3, 2], "supply_label": "nest box", "spare": 0,
+				"older": {"counts": [4, 3, 5], "show_dimples": false, "prompt": "Read the number on each basket. Can you fill all three from a dozen eggs?", "hint": "Count aloud as you fill one basket. Stop at the number on its tag."},
+				"feedback": {"full": "That family has enough eggs. Try another basket.", "all_good": "Three baskets filled with {total} eggs in all."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "Each family has just what it asked for. The nest box is empty!"}],
+			"journal_line": "I counted six eggs into three different orders.",
+			"older": {"journal_line": "I filled three families' orders with exactly a dozen eggs."}
+		},
+		{
+			"days": [187, 222, 246, 250],
+			"intro": [{"speaker": "narrator", "text": "Someone will be up early to bake tomorrow. Can we share the eggs with the bakery?"}],
+			"steps": [{
+				"id": "eggs", "primitive": "share_equally",
+				"prompt": "One egg for breakfast, one for the bakery. Give both baskets the same number.",
+				"piece": "egg", "total": 8, "plates": 2, "names": ["breakfast", "bakery"],
+				"older": {"total": 13, "leftover": true, "prompt": "Give breakfast and the bakery equal shares. Save any egg left over in the bowl for a pancake."},
+				"feedback": {"all_good": "{Each} eggs for breakfast and {each} for the bakery."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "Now the baker can start before we even wake up."}],
+			"journal_line": "I saved half our eggs for the baker and half for breakfast.",
+			"older": {"journal_line": "I set aside six eggs for each basket, with one left for a pancake."}
+		}
+	],
 	"replay": "free",
 	"real_world_invitation": "rw_count_out",
 	"journal_line": "I collected the hens' eggs and counted them into baskets to share.",

@@ -111,25 +111,18 @@ func _process(delta: float) -> void:
 		home = _usual_home
 		radius = _usual_radius
 		_target = home
-	if _face_player > 0.0:
-		_face_player -= delta
-		_turn_to_player(delta)
+	var listening := not talk_dialogue_id.is_empty() and Dialogue.active_id == talk_dialogue_id
+	if _face_player > 0.0 or listening:
+		_face_player = maxf(0.0, _face_player - delta)
+		var player := _turn_to_player(delta)
+		if model is CharacterModel:
+			model.look_at_point(player.global_position + Vector3.UP * player.model.eye_height() if player else null)
 		_settle(delta)
 		return
 	if follow != null:
 		_follow(delta)
 		return
-	if not talk_dialogue_id.is_empty() and Dialogue.active_id == talk_dialogue_id:
-		var player := _turn_to_player(delta)
-		if model is CharacterModel:
-			model.look_at_point(player.global_position + Vector3(0, 1.0, 0) if player else null)
-			model.set_talking(1.0)
-			model.gesture(0.6)
-			model.animate(delta, 0.0)
-		return
 	if model is CharacterModel:
-		model.set_talking(0.0)
-		model.gesture(0.0)
 		model.look_at_point(null)
 	if _wait > 0.0:
 		_wait -= delta
@@ -146,7 +139,7 @@ func _process(delta: float) -> void:
 	position += step
 	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(delta * 5.0, 1.0))
 	if model is CharacterModel:
-		model.animate(delta, speed)
+		model.animate(delta, speed, Settings.get_value("reduced_motion"))
 	elif model is FarmAnimal:
 		(model as FarmAnimal).set_moving(true, speed)
 	elif gait == "hop":
@@ -177,11 +170,11 @@ func _follow(delta: float) -> void:
 	if model is FarmAnimal:
 		(model as FarmAnimal).set_moving(true, pace)
 	elif model is CharacterModel:
-		model.animate(delta, pace)
+		model.animate(delta, pace, Settings.get_value("reduced_motion"))
 
 
-func _turn_to_player(delta: float) -> Node3D:
-	var player := get_tree().get_first_node_in_group("player") as Node3D
+func _turn_to_player(delta: float) -> Player:
+	var player := get_tree().get_first_node_in_group("player") as Player
 	if player:
 		var to_player := player.global_position - global_position
 		rotation.y = lerp_angle(rotation.y, atan2(-to_player.x, -to_player.z), minf(delta * 6.0, 1.0))
@@ -192,7 +185,7 @@ func _turn_to_player(delta: float) -> Node3D:
 ## scattered grain peck at the ground.
 func _settle(delta: float) -> void:
 	if model is CharacterModel:
-		model.animate(delta, 0.0)
+		model.animate(delta, 0.0, Settings.get_value("reduced_motion"))
 	elif model is FarmAnimal:
 		(model as FarmAnimal).set_moving(false)
 	else:

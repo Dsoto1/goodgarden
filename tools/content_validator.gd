@@ -113,6 +113,22 @@ func _check_regions() -> Array:
 func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 	errors.append_array(def.validate())
 	var where := "activity %s" % def.id
+	var assigned := {}
+	for choice: Dictionary in def.variations:
+		var days: Array = choice.get("days", [])
+		if days.is_empty():
+			errors.append("%s: a variation needs at least one day" % where)
+			continue
+		for day: Variant in days:
+			if not (day is int or day is float) or day != int(day) or day < 1 or not Content.days.has(int(day)):
+				errors.append("%s: unknown day %s for a variation" % [where, day])
+				continue
+			if assigned.has(int(day)):
+				errors.append("%s: two variations on day %s" % [where, day])
+			assigned[int(day)] = true
+		var board := def.with_variation(choice)
+		_check_activity(board, region_ids)
+		_check_activity(board.at_level("older"), region_ids)
 	if def.surface not in KNOWN_SURFACES:
 		errors.append("%s: unknown surface '%s'" % [where, def.surface])
 	if not def.location.is_empty() and def.location not in region_ids:

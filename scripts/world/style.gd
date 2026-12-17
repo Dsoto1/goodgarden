@@ -8,6 +8,7 @@ extends RefCounted
 
 const SHADERS := {
 	"solid": "res://shaders/storybook.gdshader",
+	"face": "res://shaders/character_face.gdshader",
 	"foliage": "res://shaders/storybook_foliage.gdshader",
 	"ground": "res://shaders/ground.gdshader",
 	"water": "res://shaders/water.gdshader",

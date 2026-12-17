@@ -49,6 +49,113 @@
 	"world_effects": [
 		{"op": "set", "fact": "home.table_set_day", "value": "$day"}
 	],
+	"variations": [
+		{
+			"days": [170, 194, 212, 226],
+			"intro": [{"speaker": "narrator", "text": "Something smells good! There's soup bubbling on the stove. What will we need for supper?"}],
+			"steps": [{
+				"id": "place_settings", "primitive": "match_to_outline",
+				"supper": "soup",
+				"prompt": "Set two places for soup. Put a spoon to the right of each bowl.",
+				"hint": "Watch where this one goes. Which shape will you try next?",
+				"mats": [[110, 40, 360, 250], [530, 40, 360, 250]], "tray": [90, 326, 820, 222],
+				"slots": [
+					{"kind": "napkin", "pos": [174, 174]}, {"kind": "bowl_small", "pos": [275, 174]},
+					{"kind": "spoon", "pos": [358, 174]}, {"kind": "cup", "pos": [412, 90]},
+					{"kind": "napkin", "pos": [594, 174]}, {"kind": "bowl_small", "pos": [695, 174]},
+					{"kind": "spoon", "pos": [778, 174]}, {"kind": "cup", "pos": [832, 90]}
+				],
+				"older": {
+					"prompt": "Set two places for soup. Add a roll above each bowl and a spoon on the right.",
+					"slots": [
+						{"kind": "napkin", "pos": [174, 174]}, {"kind": "bowl_small", "pos": [275, 174]},
+						{"kind": "spoon", "pos": [358, 174]}, {"kind": "cup", "pos": [412, 90]}, {"kind": "bread_roll", "pos": [275, 90]},
+						{"kind": "napkin", "pos": [594, 174]}, {"kind": "bowl_small", "pos": [695, 174]},
+						{"kind": "spoon", "pos": [778, 174]}, {"kind": "cup", "pos": [832, 90]}, {"kind": "bread_roll", "pos": [695, 90]}
+					]
+				},
+				"feedback": {"all_good": "A bowl and spoon for each of us!"}
+			}],
+			"outro": [{"speaker": "narrator", "text": "The soup is ready. Shall we blow on the first spoonful?"}],
+			"journal_line": "I set two places for hot soup with a spoon beside each bowl."
+		},
+		{
+			"days": [172, 191, 214, 236],
+			"intro": [{"speaker": "narrator", "text": "The plates are on the table. Here come warm rolls in a cloth. Can we share them fairly?"}],
+			"steps": [{
+				"id": "place_settings", "primitive": "share_equally",
+				"supper": "rolls",
+				"prompt": "Set out the rolls for supper. Give both plates the same number.",
+				"piece": "bread_roll", "total": 4, "plates": 2, "look": "plate",
+				"older": {"supper": "three_rolls", "total": 7, "leftover": true, "prompt": "Share seven rolls between the two plates. Put any left over in the bowl for tomorrow."},
+				"feedback": {"all_good": "{Each} warm rolls on each plate."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "The table is ready. Let's eat while the rolls are warm."}],
+			"journal_line": "I set out warm rolls for supper, two on each plate.",
+			"older": {"journal_line": "I shared seven rolls between two plates and saved one for tomorrow."}
+		},
+		{
+			"days": [180, 207, 221, 235],
+			"intro": [{"speaker": "narrator", "text": "The dishes are clean and dry. Here's a list of what to carry to the table."}],
+			"steps": [{
+				"id": "place_settings", "primitive": "fill_order",
+				"prompt": "Pack the basket for supper. Tap a line of the list to hear what to bring.",
+				"note_title": "For our table", "spare": 1, "extra": ["spoon"],
+				"order": [{"item": "plate", "count": 2}, {"item": "cup", "count": 2}, {"item": "napkin", "count": 2}],
+				"older": {"pictures": false, "order": [{"item": "plate", "count": 2}, {"item": "cup", "count": 2}, {"item": "napkin", "count": 2}, {"item": "bread_roll", "count": 4}]},
+				"feedback": {"all_good": "That's everything on the list. Off to the table!"}
+			}],
+			"outro": [{"speaker": "narrator", "text": "We can set both places in one trip with our basket."}],
+			"journal_line": "I gathered the plates, cups and napkins for supper in one basket."
+		},
+		{
+			"days": [184, 200, 222, 240, 249],
+			"intro": [{"speaker": "narrator", "text": "I wonder who'll sit across from us tonight. Let's make that place special."}],
+			"steps": [{
+				"id": "place_settings", "primitive": "match_to_outline",
+				"supper": "daisy",
+				"prompt": "Set a plate, cup and napkin on each mat. Leave the daisy by our guest's cup.",
+				"hint": "Look at the shapes on the mats. Here's one that fits.",
+				"mats": [[110, 40, 360, 250], [530, 40, 360, 250]], "tray": [90, 326, 820, 222],
+				"slots": [
+					{"kind": "napkin", "pos": [180, 174]}, {"kind": "plate", "pos": [298, 174]}, {"kind": "cup", "pos": [405, 95]},
+					{"kind": "napkin", "pos": [600, 174]}, {"kind": "plate", "pos": [718, 174]}, {"kind": "cup", "pos": [825, 95]},
+					{"kind": "pressed_daisy", "pos": [825, 192]}
+				],
+				"older": {
+					"prompt": "Set a place for each of us. Add a leaf, a violet and a daisy to the guest's mat.",
+					"slots": [
+						{"kind": "napkin", "pos": [180, 174]}, {"kind": "plate", "pos": [298, 174]}, {"kind": "cup", "pos": [405, 95]},
+						{"kind": "napkin", "pos": [600, 174]}, {"kind": "plate", "pos": [718, 174]}, {"kind": "cup", "pos": [825, 95]},
+						{"kind": "pressed_leaf", "pos": [607, 91]}, {"kind": "pressed_violet", "pos": [707, 84]}, {"kind": "pressed_daisy", "pos": [825, 192]}
+					]
+				},
+				"feedback": {"all_good": "A flower at the table says welcome."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "Is that a knock at the door?"}],
+			"journal_line": "I set a place with a daisy to welcome a supper guest."
+		},
+		{
+			"days": [198, 208, 228, 242, 250],
+			"intro": [{"speaker": "narrator", "text": "Let's make a place where friends can help themselves. Everything got mixed up in the wash!"}],
+			"steps": [{
+				"id": "place_settings", "primitive": "sort_into_bins",
+				"prompt": "Sort the clean things into baskets for the table. Keep the cups, plates and napkins apart.",
+				"hint": "Look at the little picture on each basket. Which one matches?",
+				"pieces": [{"kind": "cup", "count": 2}, {"kind": "plate", "count": 2}, {"kind": "napkin", "count": 2}],
+				"piece_size": [54, 54],
+				"bins": [
+					{"kind": "cup", "label": "cups", "pos": [220, 176]},
+					{"kind": "plate", "label": "plates", "pos": [500, 176]},
+					{"kind": "napkin", "label": "napkins", "pos": [780, 176]}
+				],
+				"older": {"pieces": [{"kind": "cup", "count": 4}, {"kind": "plate", "count": 4}, {"kind": "napkin", "count": 4}]},
+				"feedback": {"all_good": "Three tidy baskets. Everything is easy to find."}
+			}],
+			"outro": [{"speaker": "narrator", "text": "Now friends can pick up a cup, a plate and a napkin as they come in."}],
+			"journal_line": "I sorted the table things so friends could help themselves."
+		}
+	],
 	"replay": "free",
 	"real_world_invitation": "rw_set_table",
 	"journal_line": "I set the table for supper: a napkin, fork, plate, spoon and cup for each place.",

@@ -26,6 +26,34 @@ static func mark_live(node: Node) -> void:
 	node.set_meta(LIVE_META, true)
 
 
+## A character's accessories are all solid, single-surface pieces. Bake
+## them with one common soft light per bone. Unlike scenery, these temporary
+## modelling nodes are never addressed by the game and can be discarded.
+static func bake_accessories(root: Node3D) -> void:
+	var items := []
+	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var xform := part.transform
+		var parent := part.get_parent()
+		while parent != root:
+			xform = (parent as Node3D).transform * xform
+			parent = parent.get_parent()
+		var mat := part.material_override as ShaderMaterial
+		assert(mat != null and mat.shader == Style.shader("solid") and part.mesh.get_surface_count() == 1)
+		items.append([part.mesh, 0, xform, mat])
+	if items.is_empty():
+		return
+	for child in root.get_children():
+		child.free()
+	var batch := MeshInstance3D.new()
+	batch.name = "Batched"
+	batch.mesh = _build(items, true)
+	batch.material_override = Style.material("solid", {
+		"use_vertex_color": true, "vertex_pattern": true, "snow_cover": 0.0,
+		"wrap": 0.36, "rim_strength": 0.09,
+	})
+	root.add_child(batch)
+
+
 ## Merges eligible meshes under `root` into children of `root`. `cell` sizes the
 ## patches (in metres); use INF for something small such as a character's
 ## head. Returns how many meshes were merged.
