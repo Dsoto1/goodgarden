@@ -395,6 +395,10 @@ want them. Confirm with the owner before starting anything large.
    approves a story, change its `review_status`.
 6. **Alongside work**, listed in `docs/ROADMAP.md` under "Alongside, when
    it fits": identity art, tablet performance and translation.
+   `docs/TABLETS.md` ("Route timing at dusk") has a repeatable route
+   probe and a waiting patch: `docs/patches/sky-reflections-off.patch`
+   (about 12% faster frames in a software web test, about 2% darker) for
+   whoever owns `world.gd` to apply or turn down.
 
 Keep this file current. Update it when a thread finishes or a new decision
 is made.

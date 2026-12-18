@@ -113,6 +113,83 @@ The game's own CPU work is small: under 1 ms a frame on this machine
 (headless Godot sleeps about 6.9 ms a frame by itself, so subtract that when
 timing frames). The GPU is the budget that matters on a tablet.
 
+## Route timing at dusk (December 2026)
+
+`tools/route_probe.tscn` walks the same route every time and times every
+frame: from the cottage door, through the busy village square, to the
+chapel door and the garden gate, at dusk (`set_evening(1.0)`), on the
+Balanced (medium) tier with the adaptive budget off. It uses a throwaway
+save under `user://route_probe/`, never a player's save. It prints
+"ROUTE" lines: per stretch, the mean, middle (p50), p95, p99 and worst
+frame, script and physics time, render submission time and draw calls, then
+the 12 longest frames with where they happened.
+
+    xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1024x768 \
+      res://tools/route_probe.tscn -- --tier=medium
+
+Options: `--ablate=shadows,sky,...` switches a cost off for the whole walk;
+`--spot=x,z` stops there and times each `--kinds=` item switched off one at
+a time (15 frames each) and then put back; `--shots=dir` saves a picture per
+kind; `--still` sets reduced motion for picture comparisons; `--laps=2`
+walks it twice. On the web, export with `tools/*` left in and pass the same
+arguments through `GODOT_CONFIG.args` in the exported `index.html`.
+
+**Where it was measured (and the limits).** Tested at commit 1bc4fc8. A
+Linux container with 4 CPU cores and **no GPU**: the web build ran in
+headless Chromium (Playwright) on SwiftShader, which is software WebGL 2, at
+1024×768 and device pixel ratio 1. The native build ran on llvmpipe, which
+is also software. Every frame is far slower than a real tablet, so frame
+counts over 33 ms say nothing. Only the relative changes, and where the
+time goes, carry over. Separate web runs differ by about 15%, so the
+before and after runs were alternated. Nothing was measured on a real iPad
+or Android tablet, and in Safari not at all.
+
+**Where the time goes.** On the web, scripts take about 3 ms a frame,
+physics about 8 ms and render submission about 6 ms. The rest is the
+emulated GPU. Draw calls average about 540 (up to about 765). The garden
+is the slowest stretch. Switched off one at a time near the garden
+(3, −6): half resolution saves about 25%, sun shadows about 17–28% (draws
+621 → 451), the sky about 15%, the sky's reflection about 14%, the people
+about 13%. Ground cover, the forest, glow and colour adjustment made no
+measurable difference.
+
+**The cheapest win: the sky reflection.** The sky shader animates its clouds
+with `TIME`, so Godot rebuilds the sky's reflection map every frame. The
+storybook materials hardly use it. Turning it off
+(`environment.reflected_light_source = REFLECTION_SOURCE_DISABLED` in
+`World._build_environment()`, `docs/patches/sky-reflections-off.patch`)
+gave this on the web route (ms per frame, two runs each, alternated):
+
+| Run | Mean | p50 | p95 | p99 | Worst |
+| --- | --- | --- | --- | --- | --- |
+| Before, run 1 | 653.0 | 615.6 | 841.8 | 1225.0 | 3658.5 |
+| After, run 1 | 571.6 | 540.3 | 765.1 | 1089.7 | 2803.0 |
+| Before, run 2 | 611.2 | 575.1 | 780.8 | 1206.8 | 3070.9 |
+| After, run 2 | 537.4 | 504.1 | 716.3 | 993.7 | 2747.2 |
+
+Each stretch, mean before → after (runs 1 / 2): garden 741 / 683 → 642 /
+602, square 653 / 578 → 543 / 513, chapel 566 / 577 → 526 / 507, cottage
+512 / 476 → 481 / 389. That is about 12% off the mean and middle frame
+and about 9% off p95. Draw calls stay the same. In still pictures the
+world comes out about 3 levels in 255 darker (about 2%), evenly across
+it, and the UI is untouched. Side by side the two look the same. Two
+pictures taken without the change differ by under 0.5 levels.
+`world.gd` was being changed by another session, so this is left as a
+patch, not applied.
+
+**Still open.**
+
+- **A long frame in the garden** near (−5, −10): about 2.7–3.6 s on the
+  web, against 1–1.7 s around it. It happens again on a second lap, so it
+  is not a first-time shader compile. Scripts and draw calls are low
+  there, so the time is in rendering. The worst garden frame was lowest
+  with shadows off, but that is not proven.
+- **Sun shadows** remain the largest single cost after screen size.
+  Changing them changes the art, so they were left alone.
+- **Fill rate.** Rendering at a lower resolution helped most of all, so
+  the screen size matters. On tablets, check `render_scale` under the
+  adaptive budget on real hardware first.
+
 ## Layout pass (December 2026)
 
 Every screen was checked at three shapes: an iPad (1024×768), an iPad with

@@ -1,0 +1,14 @@
+diff --git a/scripts/world/world.gd b/scripts/world/world.gd
+index 36ba3e5..5392e9d 100644
+--- a/scripts/world/world.gd
++++ b/scripts/world/world.gd
+@@ -269,6 +269,9 @@ func _build_environment() -> void:
+ 	environment.background_mode = Environment.BG_SKY
+ 	environment.sky = sky
+ 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
++	# The clouds move, so a sky reflection is rebuilt every frame. The
++	# storybook materials barely use it (about 2% brightness), so skip it.
++	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+ 	environment.ambient_light_color = MOODS["outdoor"]["ambient_color"]
+ 	environment.ambient_light_energy = MOODS["outdoor"]["ambient"]
+ 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
