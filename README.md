@@ -82,6 +82,12 @@ add `--test-only` to skip the export. The script verifies the official Godot
 4.3 downloads with SHA-512. Set `GODOT` to your local Godot 4.3 executable
 to skip downloads if you already have the matching Web templates installed.
 
+For an audio smoke test, install Python Playwright and its Chromium browser,
+then run `python3 tools/check_web_audio.py` against the finished export.
+Set `CHROMIUM` to use a system Chromium executable. This checks the meadow
+sound at the browser output in a fresh profile. Headless Godot tests alone
+cannot detect broken Web Audio routing.
+
 ```sh
 # Unit tests plus an end-to-end playthrough of the required flow
 godot --headless --path . res://tests/test_runner.tscn

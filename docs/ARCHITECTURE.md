@@ -35,7 +35,7 @@ tests/               Headless test runner (unit + end-to-end)
 | LearningObservationService | `Observations` | Local log; `summarize()` gives plain sentences. Reflection activities only report that a material was chosen and time spent retelling. |
 | JournalService | `Journal` | Letters, work, optional real-world invitations (a "We tried it" tick that costs nothing when left blank). |
 | Map/DiscoveryService | `Discovery` | Places walked to; the map unlocks after three and offers travel only there. |
-| AudioService | `AudioService` | Ambient sounds, soft cues, captions and optional on-device narration. Reading starts off. Settings format 2 records the family’s choice. |
+| AudioService | `AudioService` | Ambient sounds, soft cues, captions and optional on-device narration. Reading starts off. Settings format 2 records the family’s choice. The mixer grows via `bus_count` to preserve the Master output on Godot 4.3 Web. |
 | AccessibilitySettings | `Settings` | Per-device JSON in `user://settings.json`, kept separate from the save. |
 | — | `Content` | Loads every JSON under `content/` once at boot. |
 | — | `InputSetup` | Input actions registered in code (keys, gamepad buttons and axes). |
@@ -51,6 +51,13 @@ If localStorage fails and the browser still supplies a persistent filesystem, th
 ## Rendering on tablets
 
 Automatic starts at Balanced on mobile and Web. `frame_budget.gd` samples active exploration and reduces 3D cost after sustained slow frames. Stable faster periods restore detail more gradually. Fixed tiers do not adapt. Interface text and activity controls remain separate from 3D resolution. Balanced and Light render a one-time view behind stationary workspaces, the journal and the chapel window. The camera stays live elsewhere. Terrain shares normals across patch boundaries so the renderer can skip out-of-view hills without seams.
+
+## Garden visitors and the following morning
+
+- `friendships.gd` indexes yesterday’s work in its existing pass over the journal. `kindness_words.gd` maps work references and dated events to the neighbour who was there. Each friend gets one quiet approach response per day. The save reuses `friendship.heard.*` and reads legacy booleans. A reply never starts a dialogue or replaces the next job.
+- `bloom_visits.gd` takes local landing points from the actual flowers. A single visitor travels between points in each garden, or follows a picked bunch. The visitor rests when far away and checks distance on a timer only while it has work. Flower beds reuse their meshes until growth changes.
+- `firefly_clearings.gd` uses one unshadowed batch at dusk. Shader motion uses per-instance points for the three pictures. A quiet visit to the bench can reveal the cross without logging a prayer or making a sound. Free days store only the day of sunset. Other days restore evening from the completed work.
+- `Region._on_fact_changed` skips scenery rebuilds for bookkeeping. Job availability still refreshes for facts used in prerequisites. If future scenery depends on a new kind of fact, check the filter there. Distant walkers accumulate elapsed time and off-camera farm animals suspend only bone animation.
 
 ## Activities: definition → primitive → world
 

@@ -19,6 +19,12 @@ static func run(suite: Node) -> void:
 	Settings.set_value("read_aloud", false)
 	Settings.set_value("volume_voice", 1.0)
 	Settings.set_value("volume_master", 0.8)
+	suite.eq(AudioServer.get_bus_name(0), "Master", "the speakers stay at the head of the mix")
+	for channel: String in ["Ambience", "Effects", "Music"]:
+		var idx := AudioServer.get_bus_index(channel)
+		suite.check(idx > 0 and AudioServer.get_bus_send(idx) == "Master" and not AudioServer.is_bus_mute(idx), channel + " still feeds the speakers with narration off")
+		if idx > 0:
+			suite.check(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(idx)), Settings.get_value("volume_" + channel.to_lower())), channel + " keeps its own volume")
 	var hear := UiStyle.read_button("Hear it")
 	var button := UiStyle.button("Keep going")
 	suite.add_child(button)

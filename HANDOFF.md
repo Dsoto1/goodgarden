@@ -5,10 +5,19 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after the tablet, browser save and chapel window pass.
+Updated 2026-12-18 after the garden visitors, kindness, fireflies and Web sound pass.
+
+## A walk from morning to dusk
+
+- Finish the bean row on day one. Rest, walk up to Miss Miriam and pause without tapping. Once any caption clears, she notices the new sprout. The child tries her gesture. Move away, return or reload that day and listen for repeats. Try giving the same friend flowers on two different days.
+- Water a flower in the four beds outside the garden fence on three days. The next clear, warm morning, wait for the blue butterfly. Pick the flowers while it is visiting and pause with the bunch. Try the prayer garden flowers and the child's bean blossoms too.
+- On a clear evening, wait a few seconds in the clover outside the cottage, beside the four beds or at the prayer garden bench. Look for a heart, flower and cross. Move to scatter the lights. Choose **Sit quietly** at the prayer garden. The cross should fit above the bench and sitting should leave no journal entry. With **Less motion**, the pictures hold still.
+- Evening follows the last job. A day without a letter turns golden after three minutes of active exploration. No work or play closes at sunset. Continue a finished day and check that the light stays gold without replaying the celebration.
+- Walk from the market to the sheepfold on a tablet and check the lambs start moving before they enter view. In a controlled Balanced market view, 3 of 25 farm animation players were active and distant passersby used 74 movement updates in eight frames instead of 272. These counts vary with camera placement. Check real hardware for frame pacing.
 
 ## Check this release
 
+- In the browser, tap inside the title screen and listen for the meadow. Start a garden and check the page turn, footsteps and a few bars of music. Leave **Read words aloud** off. Run `python3 tools/check_web_audio.py` on a local export to check the signal going to the speakers.
 - Try **Automatic** on a tablet. Walk from the cottage to the garden and across the village. Automatic can reduce 3D resolution, distant foliage and shadow work during sustained slow play. The UI stays at screen resolution. **Full** opts out. Compare the same walk on **Light**.
 - Open the journal, chapel window and a table activity. On Balanced and Light each keeps a still view behind the controls. Close each one and check that the live world returns. On the window, select all eight petals with touch and arrow keys. Look for one ring aligned with the long axis. **Keep it** saves and **Back** discards a draft.
 - In a disposable browser profile, reopen a garden from the previous release. Read the letter and close immediately. Reopen in the same profile and verify the journal. Repeat with a new discovery and the last item on the supper table, before pressing Done. In a second tab with an older garden open, make sure a focus change cannot replace newer progress.

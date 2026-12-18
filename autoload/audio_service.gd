@@ -69,7 +69,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for bus_name: String in BUSES:
 		if AudioServer.get_bus_index(bus_name) == -1:
-			AudioServer.add_bus()
+			# In 4.3 the Web sample mixer treats add_bus()'s default -1
+			# as a move ahead of Master, disconnecting the speakers.
+			# Growing the array appends on both native and Web.
+			AudioServer.bus_count += 1
 			var idx := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(idx, bus_name)
 			AudioServer.set_bus_send(idx, "Master")
