@@ -32,6 +32,7 @@ var _tail: Node3D
 var _carrot: Node3D
 var _ears: Array[Node3D] = []
 var _roundabout: Node3D
+var _wreath: Node3D
 var _spin_from := 0.0
 var _spin_to := 0.0
 var _doors: Array[Node3D] = []
@@ -115,6 +116,11 @@ func _animate(t: float, watching: bool) -> void:
 		"good_samaritan": _nibble(t, active)
 		"jesus_and_children":
 			_roundabout.rotation.y = lerpf(_spin_from, _spin_to, beat(3.2)) if active else t * 0.26
+			_wreath.visible = greeting
+			if greeting:
+				# One extra turn as the canopy bursts into flower.
+				_roundabout.rotation.y += TAU * greet_beat(2.5)
+				_wreath.scale.y = maxf(0.01, greet_beat(0.64))
 		"forgiving_father": _welcome(t, active)
 
 
@@ -122,6 +128,9 @@ func _animate(t: float, watching: bool) -> void:
 func _knead(t: float, active: bool) -> void:
 	var height := 1.09 + sin(t * 1.5) * 0.085
 	var press := 0.0
+	if greeting:
+		var rise := greet_beat(1.24)
+		height += 0.47 * rise + 0.31 * sin(PI * rise)
 	if active:
 		press = beat(0.13) - beat(1.94, 0.23)
 		height = lerpf(_before_press, 0.38, beat(0.13)) + 0.89 * beat(1.94, 0.23)
@@ -136,14 +145,25 @@ func _knead(t: float, active: bool) -> void:
 			var age := maxf(play_age - i * 0.115, 0.0)
 			phase = smoothstep(0, 0.81, age) if age < 0.81 else fposmod((age - 0.81) * 0.49, 1.0)
 		var bubble := _bubbles[i]
-		bubble.position.y = 1.02 + 0.265 * height + phase * 0.32
-		bubble.scale = Vector3.ONE * (0.01 + sin(phase * PI) * (1.2 if active else 0.56))
+		bubble.position.y = 1.02 + 0.265 * height + phase * (0.54 if greeting else 0.32)
+		var size := 1.2 if active else 0.56
+		bubble.scale = Vector3.ONE * (0.01 + sin(phase * PI) * (1.95 if greeting else size))
 
 
 ## Each crumb takes a short arc over the blanket. The robin hops to it,
 ## pecks, then lifts its beak with the crumb still held there.
 func _share(t: float, active: bool) -> void:
-	_crumb.visible = active and (reduced or play_age < 1.78)
+	_crumb.visible = greeting or (active and (reduced or play_age < 1.78))
+	_robin.rotation.y = 0
+	if greeting:
+		# Bring a crumb to the highest point on the basket handle.
+		var hop := greet_beat(0.93)
+		_robin.position = Vector3(0.74, 0.18, -0.36).lerp(Vector3(-0.291, 0.816, -0.26), hop)
+		_robin.position.y += 0.49 * sin(PI * hop)
+		_robin.rotation.y = 0.86 * hop
+		_robin.rotation.z = -0.29 * sin(PI * hop) + 0.066 * sin(4.1 * t)
+		_crumb.position = _robin.transform * Vector3(-0.289, 0.134, 0)
+		return
 	if not active:
 		_robin.position = Vector3(0.74, 0.18, -0.36)
 		_robin.rotation.z = 0.2 * pow(maxf(sin(4.1 * t), 0.0), 4)
@@ -168,6 +188,11 @@ func _muzzle() -> Vector3:
 func _nibble(t: float, active: bool) -> void:
 	var dip := 0.0
 	var bite := 0.0
+	var perk := greet_beat(0.52)
+	_head.rotation.y = 0.48 * perk
+	if greeting:
+		# Two eager nods, then ears up in case there's another carrot.
+		dip = 0.62 * absf(sin(TAU * greet_beat(1.48, 0.17))) - 0.19 * perk
 	_carrot.visible = active and (reduced or play_age < 2.6)
 	if active:
 		dip = beat(0.49) - beat(0.61, 0.57)
@@ -181,7 +206,7 @@ func _nibble(t: float, active: bool) -> void:
 	_head.rotation.z = 0.07 * sin(1.8 * t) + dip * 0.79
 	_tail.rotation.x = 0.44 * sin(t * 2.3) + 0.46 * dip
 	for i in 2:
-		_ears[i].rotation.x = (i * 2 - 1) * (0.31 + 0.16 * sin(4.4 * t + i)) + dip * 0.17
+		_ears[i].rotation.x = (i * 2 - 1) * (0.31 + 0.16 * sin(4.4 * t + i) - 0.24 * perk) + dip * 0.17
 	if _carrot.visible:
 		_carrot.position = Vector3(-0.98, 0.48, 0.48).lerp(_muzzle(), beat(0.48))
 		_carrot.scale = Vector3.ONE * maxf(0.01, 1.0 - bite)
@@ -189,11 +214,11 @@ func _nibble(t: float, active: bool) -> void:
 
 
 func _welcome(t: float, active: bool) -> void:
-	var open := beat(0.83, 0.08) if active else 0.0
-	var meet := beat(1.73, 0.78) if active else 0.0
-	_lamplight.visible = active
+	var open := beat(0.83, 0.08) if active else greet_beat(0.64)
+	var meet := beat(1.73, 0.78) if active else greet_beat(1.1, 0.54)
+	_lamplight.visible = active or greeting
 	for i in _garlands.size():
-		_garlands[i].visible = active and i == play_count % 2 and open > 0.01
+		_garlands[i].visible = i == play_count % 2 and open > 0.01
 		_garlands[i].scale.y = maxf(0.01, open)
 	for i in 2:
 		_doors[i].rotation.y = (i * 2 - 1) * open * (2.98 if i == 0 else 2.02)
@@ -482,6 +507,12 @@ func _carousel() -> void:
 	MeshKit.sphere(_roundabout, 0.09, Vector3.UP * 1.65, "gold")
 	MeshKit.roof(_roundabout, 0.164, 0.293, 0.028, Vector3(0.149, 1.785, 0), "enamel").rotation.z = -PI / 2
 	StaticBatch.bake_accessories(_roundabout)
+	_wreath = _part(_roundabout, Vector3.UP * 1.24)
+	for i in 12:
+		var flower := _part(_wreath)
+		flower.rotation.y = i * TAU / 12
+		_flower(flower, Vector3(0, 0, 0.713), 0.096, "flower_pink" if i % 2 else "flower_yellow")
+	StaticBatch.bake_accessories(_wreath)
 
 
 ## An open-fronted clockwork house. The traveller moves along the rail

@@ -116,5 +116,19 @@ support. Less motion gives a still response to a tap and gathers a fig
 in one press. Back leaves the scene ready to play again. The game remembers
 the story visit and keeps no tally of these walks.
 
+## A welcome on the way back
+
+After the child plays, a later walk past the same spot brings a small
+greeting. The lamb comes out to meet a familiar hand. The donkey nods,
+the birds sing and the lilies open in turn. The fig tree has a different
+surprise. Sharing the basket brings that same bluebird to the fence
+beside the child's four seed beds. The lamb and fig tree postcards offer
+new clues. These are quiet changes in the world, with no extra tasks.
+
+The first interaction saves one world fact per story. For Zacchaeus, only
+sharing the basket does this. Older saves keep their story visits and
+gain these memories as the child plays. The game saves neither the number
+of visits to a discovery nor the state of a half-finished game.
+
 ## Sacred Calendar
 Future system may gently reflect Advent, Christmas, Lent, Holy Week, Easter, Pentecost and ordinary seasons. Avoid artificial urgency or streaks.

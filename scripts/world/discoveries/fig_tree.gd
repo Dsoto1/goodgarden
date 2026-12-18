@@ -2,6 +2,7 @@ extends "res://scripts/world/story_discovery.gd"
 ## One fig at a time. Moving the basket is optional. The fruit waits in
 ## the grass for as long as a child needs, and a full basket can be shared.
 
+const Visitor := preload("res://scripts/world/discoveries/garden_bluebird.gd")
 const SPOTS := {
 	"zacchaeus": {
 		"pos": Vector3(-9.2, 0, 2.7), "prompt": "Catch the figs", "icon": "tree",
@@ -26,7 +27,7 @@ var _basket: Node3D
 var _figs: Array[Node3D] = []
 var _gift: Node3D
 var _dish: Node3D
-var _guest: Node3D
+var _guest: Visitor.Bluebird
 var _tip: Label
 var _caught: Array[int] = []
 var _falling := -1
@@ -96,26 +97,32 @@ func _build() -> void:
 	for i in 4:
 		MeshKit.sphere(_dish, 0.08, Vector3(0.107 * cos(i * PI / 2), 0.16, 0.107 * sin(i * PI / 2)), "cloth_purple")
 	StaticBatch.bake_accessories(_dish)
-	_guest = AnimalModel.make("bird")
-	_guest.rotation.y = 2.0
-	_guest.scale *= 1.75
+	_guest = Visitor.Bluebird.new()
+	_guest.rotation.y = -2.88
 	add_child(_guest)
-	for side in [-1, 1]:
-		MeshKit.sphere(_guest, 0.012, Vector3(0.038 * side, 0.146, -0.079), "hair_black")
-		MeshKit.sphere(_guest, 0.058, Vector3(0.057 * side, 0.079, 0.017), "felt_blue", Vector3(0.33, 0.6, 1.15))
 
 
 func _watch() -> void:
 	super()
 	if not _playing() or _tip:
 		return
-	_tip = UiStyle.label(tr("Slide the basket or tap a falling fig."), "SmallLabel")
+	_tip = UiStyle.label("", "SmallLabel")
 	_tip.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_tip.add_theme_stylebox_override("normal", UiStyle.card(Color("fffae9ed"), 14))
 	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_tree().call_group("main", "add_overlay", _tip)
+	_hint()
+
+
+func _hint() -> void:
+	_tip.text = tr("Look for your bluebird by your garden beds.") if _shared else tr("Slide the basket or tap a falling fig.")
 	_tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 16)
-	_tip.visible = not reduced
+	_tip.visible = _shared or not reduced
+
+
+func _forms_memory() -> bool:
+	# It is the invitation to the table that brings a guest home.
+	return _shared
 
 
 func _leave() -> void:
@@ -159,6 +166,7 @@ func _play(index: int) -> void:
 		# Set the empty basket aside so the visitor and dish stay in view.
 		_basket.position.x = -0.22
 		_shared = true
+		_hint()
 		_echo("birds_peck")
 		_primary.text = tr(_view.action)
 	elif _falling >= 0:
@@ -169,6 +177,7 @@ func _play(index: int) -> void:
 		var picks := _available()
 		_falling = picks[clampi(index, 0, picks.size() - 1)]
 		_shared = false
+		_hint()
 		_echo("rustling_figs")
 		_primary.text = tr("Catch the fig")
 
@@ -216,15 +225,16 @@ func _animate(t: float, watching: bool) -> void:
 	if _falling >= 0:
 		_drop_fig()
 	if _tip:
-		_tip.visible = not reduced and _caught.is_empty() and not _shared and not _grounded
+		_tip.visible = _shared or (not reduced and _caught.is_empty() and not _grounded)
 	_gift.visible = watching and _caught.size() == STEMS.size()
 	_gift.position = _basket.position + Vector3(0, 0.19, 0.271)
 	_guest.visible = _shared
 	_dish.visible = _shared
 	if _shared:
 		var flight := 1.0 - beat(0.94)
-		_guest.position = Vector3(1.08 + 0.44 * flight, 0.04 + 1.36 * flight * flight, 0.12)
-		_guest.rotation.x = -0.18 - 0.38 * maxf(0, sin(t * 4.7))
+		_guest.position = Vector3(1.18 + 0.44 * flight, 1.36 * flight * flight, 0.08)
+		var spread := smoothstep(0, 0.42, flight)
+		_guest.pose(t, spread, 0.56 * (1.0 - spread) * maxf(0, sin(t * 4.7)))
 	for i in STEMS.size():
 		var fig := _figs[i]
 		var slot := _caught.find(i)

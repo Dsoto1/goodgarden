@@ -5,7 +5,7 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after the chapel and village story pass.
+Updated 2026-12-18 after adding return visits to the village discoveries.
 
 ## Take a story for a walk
 
@@ -16,7 +16,11 @@ Updated 2026-12-18 after the chapel and village story pass.
   its wool to see it nuzzle and hop.
 - At Zacchaeus's tree, shake down a fig and slide the basket beneath it.
   Let another one fall and pick it up. Share five with the bluebird.
-  All 16 discoveries also work from the large action button or keyboard.
+  Look for the same bird on the fence by the child's four seed beds.
+- Walk away and come back after petting the lost lamb. It bounds out to
+  meet the child. Try petting it where it stops, then check its postcard.
+  Each of the 16 discoveries remembers play across saves. All also work
+  from the large action button or keyboard.
   See `tests/story_discoveries.gd` for input, replay and Less motion checks.
 - All 16 stories have a corresponding village scene. The 46 moments use
   the existing CSB readings and local narration. Test a device voice and
@@ -148,7 +152,7 @@ Updated 2026-12-18 after the chapel and village story pass.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (3,002 checks).
+  and save recovery (3,143 checks).
 
 ## How to work here
 

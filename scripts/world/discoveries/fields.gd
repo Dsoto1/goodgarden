@@ -16,7 +16,7 @@ const SPOTS := {
 	"lost_sheep": {
 		"pos": Vector3(22.3, 0, -4.7), "prompt": "Pet the lost lamb", "action": "Pet the lamb", "icon": "sheep",
 		"focus": Vector3(0, 0.42, 0), "camera": Vector3(2.05, 16, 8), "radius": 0.78,
-		"lawn": Rect2(-0.62, 0.06, 1.24, 0.85),
+		"lawn": Rect2(-1.85, -1.85, 3.7, 3.7),
 		"hint": "Go past the far corner of the vegetable garden towards the river. Look for two little ears."
 	},
 	"sower": {
@@ -33,6 +33,8 @@ var _roots: Node3D
 var _head: Node3D
 var _eyes: Node3D
 var _hearts: Array[Node3D] = []
+var _legs: Array[Node3D] = []
+var _last_step := 0.0
 var _glints: Array[Node3D] = []
 var _kernels: Array[Node3D] = []
 var _turn_from := 0.0
@@ -103,11 +105,22 @@ func _drag(point: Vector2) -> void:
 		_tap(point)
 
 
+func _greet() -> void:
+	match story:
+		"lost_sheep":
+			_last_step = 0.0
+			_echo("lamb_lifted")
+		"good_shepherd":
+			_echo("fold_opens")
+		"sower":
+			_echo("birds_peck")
+
+
 func _animate(t: float, watching: bool) -> void:
 	match story:
 		"creation":
 			var turn := lerpf(_turn_from, _turn_to, beat(1.45))
-			_moving.rotation.y = turn + sin(t * 0.82) * 0.23
+			_moving.rotation.y = turn + sin(t * 0.82) * 0.23 + PI * greet_beat(1.85)
 			_moving.rotation.z = sin(t * 1.52) * 0.06
 			_shimmer(Vector3(0, 0.96, 0), 0.71)
 		"good_shepherd":
@@ -115,6 +128,8 @@ func _animate(t: float, watching: bool) -> void:
 			var swing := 0.075 * sin(t * 4.0)
 			if watching and played >= 0:
 				swing += side * (0.54 if reduced else cos(play_age * 7.8) * 0.84 * exp(-play_age * 1.33))
+			elif greeting:
+				swing += 0.48 if reduced else 0.72 * sin(greeting_age * 8.4) * exp(-greeting_age * 1.23)
 			_moving.rotation.z = swing
 			_other.rotation.z = -1.8 * swing
 			_shimmer(Vector3(0.19, 1.15, 0), 0.39)
@@ -127,10 +142,12 @@ func _animate(t: float, watching: bool) -> void:
 func _shimmer(center: Vector3, width: float) -> void:
 	for i in _glints.size():
 		var star := _glints[i]
-		star.visible = played >= 0 and (reduced or play_age < 2.1)
+		star.visible = (played >= 0 or greeting) and (reduced or (greeting_age if greeting else play_age) < 2.1)
 		if not star.visible:
 			continue
-		var phase := 0.5 if reduced else beat(1.5, 0.11 * i)
+		var phase := greet_beat(1.5, 0.11 * i) if greeting else beat(1.5, 0.11 * i)
+		if reduced:
+			phase = 0.5
 		var angle := TAU * i / _glints.size() + play_count * 0.59 + phase * 0.48
 		star.position = center + Vector3(cos(angle) * width, sin(angle) * 0.4, 0.12) * (0.62 + phase * 0.77)
 		star.scale = Vector3.ONE * maxf(0.01, sin(phase * PI))
@@ -138,6 +155,12 @@ func _shimmer(center: Vector3, width: float) -> void:
 
 
 func _pet(t: float, watching: bool) -> void:
+	if greeting:
+		_run_to_child(t)
+		return
+	spot.position = Vector3.ZERO
+	for leg in _legs:
+		leg.rotation.x = 0.0
 	var emerge := (1.0 if reduced else smoothstep(0.25, 1.8, t)) if watching else 0.0
 	var side := 1 if play_count % 2 else -1
 	var cuddle := 0.0
@@ -157,26 +180,63 @@ func _pet(t: float, watching: bool) -> void:
 		var heart := _hearts[i]
 		var phase := 0.46 if reduced else beat(1.47, 0.22 * i)
 		heart.visible = played >= 0 and phase < 1.0
+		heart.rotation.y = 0.0
 		var x := (-0.33 if i == 0 else 0.19) + side * 0.062 * phase
 		heart.position = Vector3(x, 0.71 + 0.31 * phase + 0.05 * i, 0.43)
 		heart.scale = Vector3.ONE * (0.98 - 0.32 * i) * (0.45 + 0.55 * sin(phase * PI)) * maxf(0.01, 1.0 - smoothstep(0.69, 1.0, phase))
 
 
+## The lamb leaves its flowers in two bounds. Keep a little space for
+## the child's feet and stay in the clearing, even if the child runs on.
+func _run_to_child(t: float) -> void:
+	var child := to_local(world.player.global_position) * Vector3(1, 0, 1)
+	var distance := child.length()
+	var direction := child.normalized() if distance > 0.01 else Vector3.BACK
+	var start := Vector3(0.2, 0, -0.22)
+	var travel := greet_beat(0.94) * (1.0 - smoothstep(GREET_AT, WALK_AWAY, distance))
+	var goal := start.lerp(direction * minf(distance - 0.9, 1.68), travel)
+	var step := greeting_age - _last_step
+	_last_step = greeting_age
+	var feet := _other.position * Vector3(1, 0, 1)
+	feet = goal if reduced else feet.move_toward(goal, step * 4.2)
+	var stride := 0.0 if reduced else sin(TAU * clampf(greeting_age / 0.94, 0.0, 1.0))
+	for i in _legs.size():
+		_legs[i].rotation.x = (0.65 if i in [0, 3] else -0.65) * stride
+	_other.position = feet + Vector3.UP * absf(stride) * 0.27
+	var facing := child - feet
+	var yaw := atan2(facing.x, facing.z)
+	_other.rotation.y = yaw if reduced else lerp_angle(_other.rotation.y, yaw, minf(1.0, step * 11.0))
+	# The same touch target travels with the lamb, away from its old bush.
+	spot.position = feet
+	_head.rotation = Vector3(-0.11 - 0.27 * greet_beat(0.55, 0.6), 0, 0.23 + 0.08 * sin(t * 3.5))
+	_eyes.scale.y = 1.0
+	_moving.position = Vector3(-0.46 + 0.16 * sin(t * 2.5), 0.77 + 0.09 * sin(t * 3.0), 0.05)
+	_moving.rotation.z = 0.44 * sin(t * 4.4)
+	for i in _hearts.size():
+		var heart := _hearts[i]
+		var rise := 0.46 if reduced else greet_beat(1.85, 0.56 + i * 0.28)
+		heart.visible = rise > 0 and rise < 1
+		heart.position = feet + Vector3(-0.27 + 0.49 * i, 0.74 + 0.59 * rise, 0)
+		heart.rotation.y = world.rig.camera.global_rotation.y
+		heart.scale = Vector3.ONE * maxf(0.01, (1.4 - i * 0.38) * sin(PI * rise))
+
+
 func _feed(t: float, watching: bool) -> void:
-	var fed := watching and played >= 0
+	var fed := greeting or (watching and played >= 0)
 	var side := 1.0 if play_count % 2 else -1.0
-	var land := beat(0.61, 0.14)
+	var land := greet_beat(0.73) if greeting else beat(0.61, 0.14)
 	var peck := pow(maxf(0.0, sin(5.1 * t)), 4.0)
 	_moving.rotation.z = sin(t * 1.75) * 0.055 - 0.18 * sin(PI * beat(0.67))
 	_other.position.x = lerpf(0.43, 0.38 - side * 0.13, land)
 	_other.position.y = 0.055 + 0.18 * sin(PI * land)
+	_other.rotation.y = 1.98 - 1.48 * greet_beat(0.73)
 	_other.rotation.x = -(0.1 + (1.06 if fed else 0.48) * peck)
 	if fed and reduced:
 		_other.rotation.x = -0.98 if play_count % 2 else -0.24
 	for i in _kernels.size():
 		var seed := _kernels[i]
 		seed.visible = fed
-		var p := beat(0.66, i * 0.041)
+		var p := 1.0 if greeting else beat(0.66, i * 0.041)
 		var start := Vector3(-0.21 + 0.09 * cos(i), 0.73, 0.03)
 		var end := Vector3(0.16 - side * 0.13 + 0.15 * sin(i * 4.7), 0.06, 0.29 + 0.11 * cos(i))
 		seed.position = start.lerp(end, p) + Vector3.UP * 0.21 * sin(PI * p)
@@ -252,14 +312,16 @@ func _lamb() -> void:
 	for i in 10:
 		var angle := TAU * i / 10
 		MeshKit.sphere(_other, 0.103, Vector3(0.135 * cos(angle), 0.386, 0.192 * sin(angle)), "white")
-	for side in [-1, 1]:
-		for end in [-1, 1]:
-			var ankle := Vector3(side * 0.105, 0.117, end * 0.135)
-			MeshKit.cylinder(_other, 0.047, 0.032, 0.21, ankle, "hair_brown")
-			MeshKit.sphere(_other, 0.046, ankle - Vector3.UP * 0.068, "dark", Vector3(1, 1, 1.2))
 	MeshKit.cylinder(_other, 0.134, 0.149, 0.073, Vector3(0, 0.342, 0.184), "cloth_red", 12)
 	MeshKit.sphere(_other, 0.049, Vector3(0, 0.29, 0.33), "gold")
 	StaticBatch.bake_accessories(_other)
+	for side in [-1, 1]:
+		for end in [-1, 1]:
+			var leg := _group(Vector3(side * 0.105, 0.222, end * 0.135), _other)
+			MeshKit.cylinder(leg, 0.047, 0.032, 0.21, Vector3.DOWN * 0.105, "hair_brown")
+			MeshKit.sphere(leg, 0.046, Vector3.DOWN * 0.173, "dark", Vector3(1, 1, 1.2))
+			StaticBatch.bake_accessories(leg)
+			_legs.append(leg)
 	# Head pivots separately to follow the butterfly, even while hopping.
 	_head = _group(Vector3(0, 0.48, 0.228), _other)
 	MeshKit.sphere(_head, 0.168, Vector3.ZERO, "hair_brown", Vector3(1, 1.04, 0.92), 12, 8)

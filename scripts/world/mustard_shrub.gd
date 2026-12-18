@@ -26,6 +26,7 @@ func _ready() -> void:
 		"radius": 0.82, "reach": 1.7,
 	}
 	set_process(false)
+	set_physics_process(false)
 	set_process_unhandled_input(false)
 	WorldState.fact_changed.connect(_on_fact)
 	_on_fact(VISITS, WorldState.get_fact(VISITS))
@@ -94,6 +95,10 @@ func _play(index: int) -> void:
 	_echo(SONGS[index])
 
 
+func _greet() -> void:
+	_echo(SONGS[0])
+
+
 func _animate(t: float, watching: bool) -> void:
 	for note in _notes:
 		note.hide()
@@ -105,14 +110,15 @@ func _animate(t: float, watching: bool) -> void:
 		_heads[i].rotation = Vector3(0.16 * listen, turn * listen, 0.06 * sin(phase * 3.75) - 0.15 * listen)
 		_wings[i].rotation.z = 0
 		_bills[i].rotation.z = 0
-	if not watching or played < 0:
+	if not greeting and (not watching or played < 0):
 		return
 	# Read the times directly from the song. The chosen bird whistles
 	# twice, then its companion answers the third note.
-	var song: Array = StorySounds.CUES[SONGS[played]]
+	var first := 0 if greeting else played
+	var song: Array = StorySounds.CUES[SONGS[first]]
 	for n in _notes.size():
-		var singer := played if n < 2 else 1 - played
-		var age := play_age - float(song[n][0])
+		var singer := first if n < 2 else 1 - first
+		var age := (greeting_age if greeting else play_age) - float(song[n][0])
 		var length := float(song[n][2])
 		var call := smoothstep(-0.04, 0.07, age) * (1.0 - smoothstep(length - 0.08, length + 0.12, age))
 		if reduced:

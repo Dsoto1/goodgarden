@@ -217,9 +217,18 @@ func _sail(t: float, watching: bool) -> void:
 		cross = sin(progress * PI)
 		wind = 1.0 - beat(1.65, 0.63)
 		x = lerpf(_from.x, _course + x * 0.36, progress)
+	elif greeting:
+		# A fresh breeze brings the boat round to the child's bank.
+		progress = greet_beat(2.2)
+		heading = 1.0
+		cross = sin(progress * PI)
+		wind = 1.0 - 0.77 * greet_beat(1.32, 0.95)
+		x += 0.48 * progress
 	if reduced:
 		wind = 0.0
 	_boat.position = Vector3(x, 0.008 + (0.008 + 0.032 * wind) * sin(t * 3.7), 0.105 * cross)
+	if greeting:
+		_boat.position.z += 0.29 * progress
 	_boat.rotation = Vector3(0.026 + wind * 0.11 * sin(t * 3), -0.16 + 0.095 * sin(t) - 0.28 * cross * heading, (0.018 + wind * 0.156) * cos(t * 3.7))
 	_pennant.rotation = Vector3(0, (PI if heading < 0 else 0.0) + 0.36 * wind * sin(t * 8), 0.62 * (1.0 - wind) + 0.11 * cos(t * 6.1))
 	for i in _ripples.size():
@@ -276,7 +285,7 @@ static func _knot(i: int, j: int) -> Vector3:
 
 func _leap(t: float, watching: bool) -> void:
 	for i in 2:
-		if watching:
+		if watching or greeting:
 			_splash(i, t)
 			continue
 		var u := fposmod(t + 0.57 - i * 0.63, 3.38)
@@ -304,7 +313,10 @@ func _leap(t: float, watching: bool) -> void:
 ## finger can reach them. Each fish has its own takeoff and landing.
 func _splash(i: int, t: float) -> void:
 	var elapsed := t - float(_jumped[i])
-	if reduced:
+	if greeting:
+		# One fish leads and the other answers. They stay nose to nose.
+		elapsed = 0.44 + 0.2 * i if reduced else maxf(0.0, greeting_age - 0.24 * i)
+	elif reduced:
 		_jumped[i] = -10.0
 		elapsed = (0.33 if play_count % 2 else 0.66) if played == i else 2.0
 	var u := clampf(elapsed, 0, 1)
@@ -315,7 +327,7 @@ func _splash(i: int, t: float) -> void:
 	_fish[i].visible = true
 	var pos := Vector3(x - 0.125 * sin(TAU * u), 0.047 + (0.58 - 0.08 * i) * arc + 0.012 * sin(3.2 * t), z)
 	# A second tap mid-leap mustn't teleport the fish down to the surface.
-	_fish[i].position = _launch[i].lerp(pos, smoothstep(0.0, 0.24, u))
+	_fish[i].position = pos if greeting else _launch[i].lerp(pos, smoothstep(0.0, 0.24, u))
 	_fish[i].rotation = Vector3(0, PI if i == 0 else 0.0, tilt)
 	var splash := maxf(1.0 - smoothstep(0.12, 0.74, elapsed), 1.0 - smoothstep(0.0, 0.39, absf(1.0 - elapsed)))
 	_spray[i].position = Vector3(x, 0, z)
@@ -388,9 +400,11 @@ func _fly(t: float, watching: bool) -> void:
 	for i in _glints.size():
 		var delay := 0.092 * (8 - i if _course > 0 else i) + (0.38 if play_count == 1 else 0.0)
 		var brightness := beat(0.19, delay) * (1 - beat(0.67, delay + 0.34))
+		if greeting:
+			brightness = greet_beat(0.24, delay) * (1.0 - greet_beat(0.8, delay + 0.48))
 		if reduced:
 			brightness = 1.0 if (i + play_count) % 2 == 0 else 0.33
-		_glints[i].visible = soaring and brightness > 0.01
+		_glints[i].visible = (soaring or greeting) and brightness > 0.01
 		_glints[i].scale = Vector3.ONE * maxf(0.01, brightness)
 	_dove.position = Vector3(sin(t * 0.87) * 0.24, 0.47 + 0.092 * sin(t * 1.6) + 0.03 * cos(t * 6.7), 0.074 * cos(t))
 	_dove.rotation = Vector3(-0.05, -0.18 + 0.28 * cos(t * 0.87), -0.12 * sin(t * 0.87))
@@ -402,10 +416,16 @@ func _fly(t: float, watching: bool) -> void:
 		_dove.position.y = lerpf(_dove.position.y, 0.655, absf(bank))
 		_dove.rotation.y += 0.72 * bank - _course * crossing
 		_dove.rotation.z -= 0.29 * bank
+	elif greeting:
+		# Glide under the glittering bow and offer the olive leaf.
+		var glide := greet_beat(1.86)
+		_dove.position.z += 0.39 * glide
+		_dove.position.y += 0.39 * sin(PI * glide)
+		_dove.rotation.x += 0.28 * sin(TAU * glide)
 	var flap := 0.23 + 0.66 * cos(t * 6.7 + 0.75)
 	_wings[0].rotation.z = -flap
 	_wings[1].rotation.z = flap
-	_ripples[0].position = Vector3(_dove.position.x, 0.011, 0.015)
+	_ripples[0].position = Vector3(_dove.position.x, 0.011, _dove.position.z if greeting else 0.015)
 	_ripples[0].scale = Vector3(0.39 + 0.09 * sin(t * 1.6), 0.28, 0.24 + 0.063 * sin(t * 1.6))
 
 
@@ -492,9 +512,13 @@ func _manger() -> void:
 func _sleep(t: float, watching: bool) -> void:
 	var singing := watching and played >= 0
 	var nod := beat(0.8) * (1 - beat(0.96, 1.62)) if singing else 0.0
+	if greeting:
+		nod = greet_beat(0.78) * (1.0 - 0.56 * greet_beat(0.95, 1.62))
 	if reduced and singing:
 		nod = 1.0 if play_count % 2 else 0.5
-	_star.rotation.z = 0.19 * sin(1.85 * t) + (0.51 * sin(play_age * 5) * nod if not reduced else 0.0)
+	var age := greeting_age if greeting else play_age
+	var swing := nod * (1.0 - greet_beat(0.88, 1.62))
+	_star.rotation.z = 0.19 * sin(1.85 * t) + (0.51 * sin(age * 5) * swing if not reduced else 0.0)
 	_star.rotation.y = 0.24 * sin(t * 2.7)
 	_baby.scale.y = 1.0 + sin(t * 2.9) * 0.044
 	_lamb.rotation.y = -0.14 - 0.47 * nod
@@ -502,14 +526,16 @@ func _sleep(t: float, watching: bool) -> void:
 	for i in _notes.size():
 		var note := _notes[i]
 		var amount := beat(1.95, i * 0.28) if singing else 0.0
-		if reduced and singing:
+		if greeting:
+			amount = greet_beat(2.26, i * 0.31)
+		if reduced and (singing or greeting):
 			amount = 0.68 - 0.18 * i
 		note.visible = amount > 0.01 and amount < 0.99
 		if not note.visible:
 			continue
 		var side := -1.0 if (i + play_count) % 2 else 1.0
-		var origin := _targets()[played]
-		var top := Vector3(side * (0.48 + 0.123 * i), 1.1, 0.18)
+		var origin := _targets()[1 if greeting else played]
+		var top := Vector3(side * (0.48 + 0.123 * i), 1.7 if greeting else 1.1, 0.18)
 		note.position = origin.lerp(top, amount) + Vector3(0, 0.1, 0.21)
 		note.rotation.z = 0.17 * side + 0.11 * cos(t * 4.2)
 		note.scale = Vector3.ONE * maxf(0.02, sin(PI * amount))
@@ -589,6 +615,10 @@ func _bloom(t: float, watching: bool) -> void:
 			open = 1.0 if _opened & (1 << i) else 0.17
 			if played == i:
 				open = 0.17 + beat(0.68) * 1.08
+		elif greeting:
+			# The lilies unfurl in a wave, ending at the butterfly's perch.
+			var order := i if i < 3 else 7 - i
+			open = 1.0 - 0.62 * greet_beat(0.28) + 0.94 * greet_beat(0.73, 0.28 + 0.22 * order)
 		var flower := _lilies[i]
 		flower.rotation = Vector3(0.54, 0, 0.18 * sin(i * 2.4 + t))
 		flower.scale = Vector3(0.28 + 0.72 * open, 1.28 - 0.28 * open, 0.28 + 0.72 * open)
@@ -602,8 +632,14 @@ func _bloom(t: float, watching: bool) -> void:
 		_butterfly.position = _from.lerp(perch, flight)
 		_butterfly.position.y += sin(flight * PI) * 0.31
 		_butterfly.rotation.y = -side * 0.39
+	elif greeting:
+		var flight := greet_beat(1.85, 0.21)
+		_butterfly.position = _butterfly.position.lerp(_lilies[3].position + Vector3(-0.03, 0.151, 0.084), flight)
+		_butterfly.position.y += 0.29 * sin(PI * flight)
 	var flap := 0.68 + 0.58 * sin(t * 14.5)
 	if watching and played >= 0:
 		flap = lerpf(flap, 0.32 + 0.19 * sin(t * 3), beat(0.57, 1.05))
+	elif greeting:
+		flap = lerpf(flap, 0.32 + 0.19 * sin(t * 3), greet_beat(0.57, 1.65))
 	_wings[0].rotation.z = -flap
 	_wings[1].rotation.z = flap

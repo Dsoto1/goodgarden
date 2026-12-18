@@ -1,6 +1,10 @@
 extends Node3D
-## Each discovery is a little toy. Its play belongs to this visit alone.
-## The physical scene, its button and keyboard input share one action.
+## Each discovery starts fresh, but the village remembers the child's part
+## in it. Approaching a friend again is enough to see the response.
+
+const SHARED_FIGS := "village.zacchaeus.shared"
+const GREET_AT := 4.5
+const WALK_AWAY := 6.0
 
 var story: String
 var world: World
@@ -17,6 +21,9 @@ var _last_sound := -1000
 var play_count := 0
 var played := -1
 var play_age := 0.0
+var greeting := false
+var greeting_age := 0.0
+var _waiting_for_return := false
 
 const StorySounds := preload("res://scripts/activity/story_sounds.gd")
 
@@ -48,7 +55,7 @@ func _install() -> void:
 	spot.reach = float(_view.get("reach", 1.8))
 	_near = Zone.create(self, Vector3.UP, Vector3(28, 5, 28))
 	_near.player_entered.connect(_motion)
-	_near.player_exited.connect(_motion)
+	_near.player_exited.connect(_on_exit)
 	Settings.changed.connect(_settings)
 	_animate(0.0, false)
 	_motion()
@@ -64,7 +71,57 @@ func _settings(key: String) -> void:
 
 
 func _motion() -> void:
-	set_process(visible and not reduced and ((_near != null and _near.inside) or _back != null))
+	var nearby := visible and _near != null and _near.inside
+	set_process(not reduced and (nearby or _back != null))
+	# In Less motion only crossing the threshold changes the still pose.
+	set_physics_process(nearby and _back == null and story != "zacchaeus")
+	if not visible:
+		_walked_away()
+
+
+func _on_exit() -> void:
+	_walked_away()
+	_motion()
+
+
+func memory_key() -> String:
+	return SHARED_FIGS if story == "zacchaeus" else "village.%s.played" % story
+
+
+func _forms_memory() -> bool:
+	return true
+
+
+func _physics_process(_delta: float) -> void:
+	if not GameState.is_exploring() or _back or not visible or not spot:
+		return
+	var distance := global_position.distance_squared_to(world.player.global_position)
+	if distance >= WALK_AWAY * WALK_AWAY:
+		_walked_away()
+	elif not _waiting_for_return and not greeting and distance <= GREET_AT * GREET_AT:
+		if world.mood == "outdoor" and WorldState.get_fact(memory_key(), false):
+			greeting = true
+			greeting_age = 0.0
+			_greet()
+			_animate(_time, false)
+
+
+func _walked_away() -> void:
+	_waiting_for_return = false
+	if greeting:
+		greeting = false
+		greeting_age = 0.0
+		_animate(_time, false)
+
+
+func _greet() -> void:
+	pass
+
+
+func greet_beat(duration: float, delay := 0.0) -> float:
+	if not greeting:
+		return 0.0
+	return 1.0 if reduced else smoothstep(delay, delay + duration, greeting_age)
 
 
 func _process(delta: float) -> void:
@@ -74,6 +131,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	if played >= 0:
 		play_age += delta
+	if greeting:
+		greeting_age += delta
 	if int(_time * 24.0) != frame:
 		_animate(_time, _back != null)
 
@@ -81,6 +140,10 @@ func _process(delta: float) -> void:
 func _watch() -> void:
 	if not GameState.is_exploring() or _back or not spot.enabled:
 		return
+	greeting = false
+	greeting_age = 0.0
+	if _sound:
+		_sound.stop()
 	GameState.push_mode(GameState.Mode.REFLECTION)
 	Interaction.clear_focus()
 	world.player.stop()
@@ -150,6 +213,9 @@ func _act(index: int) -> void:
 	play_age = 0.0
 	_play(index)
 	_animate(_time, true)
+	if _forms_memory() and not WorldState.get_fact(memory_key(), false):
+		WorldState.set_fact(memory_key(), true)
+		SaveService.autosave()
 
 
 func _clear_play() -> void:
@@ -219,6 +285,7 @@ func _leave() -> void:
 	if _sound:
 		_sound.stop()
 	_back = null
+	_waiting_for_return = true
 	_clear_play()
 	world.player.model.show()
 	world.rig.release_focus()
