@@ -3,21 +3,33 @@ name: Tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   godot-tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BUILD_WEB: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Godot 4.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate content, run the Godot suite and build the web release when requested
         run: |
-          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          unzip -q godot.zip
-          mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
-      - name: Import project
-        run: godot --headless --path . --import
-      - name: Validate content
-        run: godot --headless --path . res://tools/validate_content.tscn
-      - name: Run tests
-        run: godot --headless --path . res://tests/test_runner.tscn
+          if [[ "$BUILD_WEB" == true ]]; then
+            bash tools/build_web.sh
+          else
+            bash tools/build_web.sh --test-only
+          fi
+      - name: Save the tested web build
+        if: env.BUILD_WEB == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goodgarden-web-${{ github.sha }}
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 14
