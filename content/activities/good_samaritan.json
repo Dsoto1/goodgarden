@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 10:25-37",
-		"note": "The opening condenses the exchange about eternal life and the two commandments in Luke 10:25–29. The repeated words about seeing the man and Jesus’ last words come from Luke 10:31, 33 and 37 in the World English Bible. The old division gives context without assigning the traveller a people. The wounds are described gently, the animal is pictured as a donkey, and the two denarii become two coins."
+		"note": "The opening condenses the exchange about eternal life and the two commandments in Luke 10:25–29. The contrast between the two men who see the traveller and Jesus’ last words come from Luke 10:31, 33 and 37 in the Christian Standard Bible (CSB). The old division gives context without assigning the traveller a people. The wounds are described gently, the animal is pictured as a donkey, and the two denarii become two coins."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "retelling in one's own words"],
@@ -65,8 +65,8 @@
 					"show": {"levite": {"pos": [290, 85]}}
 				},
 				{
-					"text": "In those days many Jews and Samaritans kept apart. Now a Samaritan came along. When he saw him, he was moved with compassion.",
-					"scripture": {"reference": "Luke 10:33", "text": "When he saw him, he was moved with compassion"},
+					"text": "In those days many Jews and Samaritans kept apart. A Samaritan came along, and when he saw the man, he had compassion.",
+					"scripture": {"reference": "Luke 10:33", "text": "when he saw the man, he had compassion."},
 					"reveal": ["samaritan", "donkey"],
 					"show": {"samaritan": {"pos": [500, 200]}, "donkey": {"pos": [575, 225]}}
 				},
@@ -84,8 +84,8 @@
 					"text": "Next morning he gave the innkeeper two coins. “Please look after him. If you spend more, I’ll pay you back when I return.”"
 				},
 				{
-					"text": "“Which of the three was a neighbour to the hurt man?” Jesus asked. “The one who showed mercy,” said the teacher. Jesus said, “Go and do likewise.”",
-					"scripture": {"reference": "Luke 10:37", "text": "Go and do likewise."}
+					"text": "“Which of the three was a neighbour to the hurt man?” asked Jesus. “The one who showed mercy to him,” said the teacher. Jesus said, “Go and do the same.”",
+					"scripture": {"reference": "Luke 10:37", "text": "Go and do the same."}
 				}
 			],
 			"wonderings": [

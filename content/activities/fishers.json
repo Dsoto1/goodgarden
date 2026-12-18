@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 1:16-20",
-		"note": "Retold from Mark alone, with the call and the first brothers’ response from the World English Bible (WEB). The net opening in the water is a detail of casting. The closing image gathers both pairs of brothers into one scene. The wondering about gathering people opens up the phrase “fishers for men”."
+		"note": "Retold from Mark alone, with the call and the first brothers’ response from the Christian Standard Bible (CSB). The net opening in the water is a detail of casting. The closing image gathers both pairs of brothers into one scene. The wondering about gathering people opens up the phrase “fish for people”."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Gospel story", "sequencing a story", "pairs of brothers"],
@@ -50,13 +50,13 @@
 					"show": {"simon": {"pos": [450, 220]}, "andrew": {"pos": [505, 222]}, "net": {"pos": [540, 119]}}
 				},
 				{
-					"text": "Jesus said to them, “Come after me, and I will make you into fishers for men.”",
-					"scripture": {"reference": "Mark 1:17", "text": "Come after me, and I will make you into fishers for men."},
+					"text": "“Follow me,” Jesus told them, “and I will make you fish for people.”",
+					"scripture": {"reference": "Mark 1:17", "text": "“Follow me,” Jesus told them, “and I will make you fish for people.”"},
 					"show": {"jesus": {"pos": [370, 215]}}
 				},
 				{
-					"text": "Immediately they left their nets, and followed him.",
-					"scripture": {"reference": "Mark 1:18", "text": "Immediately they left their nets, and followed him."},
+					"text": "Immediately they left their nets and followed him.",
+					"scripture": {"reference": "Mark 1:18", "text": "Immediately they left their nets and followed him."},
 					"show": {"jesus": {"pos": [250, 215]}, "simon": {"pos": [310, 220]}, "andrew": {"pos": [365, 222]}}
 				},
 				{
@@ -71,7 +71,7 @@
 				{"text": "Simon and Andrew. James and John. Now four fishermen walked along the shore with Jesus."}
 			],
 			"wonderings": [
-				"I wonder what Simon and Andrew heard in those words, “Come after me.”",
+				"I wonder what Simon and Andrew heard in those words, “Follow me.”",
 				"I wonder what the shore looked like to Zebedee from his boat.",
 				"I wonder how a fisherman might gather people.",
 				"I wonder what it means to follow Jesus."

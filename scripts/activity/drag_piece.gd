@@ -9,6 +9,7 @@ signal grabbed(piece: DragPiece)
 signal dropped(piece: DragPiece)
 ## Pressed and released without moving: used to lay figures down / stand them up.
 signal tapped(piece: DragPiece)
+signal pose_changed
 
 var kind := ""
 ## Extra drawing data (label, color) for PieceArt.
@@ -23,6 +24,9 @@ var placed_in: Variant = null:
 		placed_in = value
 		queue_redraw() # the "inside" outline comes and goes with it
 var lying := false
+## A story illustration can paint the figure at a different scale, while the
+## original control still owns taps, drags, and its position on the board.
+var illustrated_hit: Callable
 
 var _grab_offset := Vector2.ZERO
 var _press_pos := Vector2.ZERO
@@ -57,14 +61,19 @@ func set_center(c: Vector2) -> void:
 func set_lying(value: bool) -> void:
 	lying = value
 	rotation = PI / 2.0 if lying else 0.0
+	pose_changed.emit()
 
 
 func _has_point(point: Vector2) -> bool:
+	if illustrated_hit.is_valid():
+		return illustrated_hit.call(get_transform() * point)
 	var grow := (Vector2(MIN_TOUCH, MIN_TOUCH) - size).max(Vector2.ZERO) / 2.0
 	return Rect2(-grow, size + grow * 2.0).has_point(point)
 
 
 func _draw() -> void:
+	if illustrated_hit.is_valid():
+		return
 	# A soft shadow on the table; it grows and drifts while the piece is lifted.
 	# Felt figures lie flat on the felt, so they only cast one while held.
 	if kind.begins_with("figure:") and not dragging:
@@ -135,7 +144,7 @@ func _gui_input(event: InputEvent) -> void:
 			dragging = true
 			_moved = false
 			_press_pos = event.global_position
-			_grab_offset = _to_parent(event.global_position) - position
+			_grab_offset = size / 2.0 if illustrated_hit.is_valid() else _to_parent(event.global_position) - position
 			z_index = 10
 			move_to_front()
 			_lift(true)

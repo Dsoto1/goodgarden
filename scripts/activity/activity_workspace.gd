@@ -354,6 +354,12 @@ func _set_prompt(text: String) -> void:
 func _open_verse() -> void:
 	if step is StoryFigures and not step.is_done:
 		ScriptureLeaf.show_verse(self, step.scripture, _verse)
+		var page := get_node_or_null("ScripturePage") as ModalPanel
+		if page:
+			# A page can open midway through the rain clearing or a figure
+			# moving. Pause the board's tweens until the reader returns.
+			step.process_mode = Node.PROCESS_MODE_DISABLED
+			page.closed.connect(step.set_process_mode.bind(Node.PROCESS_MODE_INHERIT))
 
 
 func _set_prompt_buttons(actions: Array) -> void:

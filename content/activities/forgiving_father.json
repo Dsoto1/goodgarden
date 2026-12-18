@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 15:11-32",
-		"note": "This retelling of the Prodigal Son weaves in words from Luke 15:20, 24 and 31 in the World English Bible. The older son stands in the field from the start. “Against God” renders “against heaven” in verses 18 and 21. The retelling omits the reference to prostitutes and the killing of the calf. The father’s last words shorten the refrain from verse 24. As in Luke, we never learn whether the older son went inside."
+		"note": "This retelling of the Prodigal Son weaves in words from Luke 15:20, 24 and 31 in the Christian Standard Bible (CSB). The older son stands in the field from the start. “Against God” renders “against heaven” in verses 18 and 21. The retelling omits the reference to prostitutes and the killing of the calf. The father’s last words shorten the refrain from verse 24. As in Luke, we never learn whether the older son went inside."
 	},
 	"readiness": {"ages": [6, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story"],
@@ -68,8 +68,8 @@
 					"text": "He would go home and tell his father he had sinned against God and against him. He would ask for a job."
 				},
 				{
-					"text": "He started home. But while he was still far off, his father saw him and was moved with compassion. He ran, embraced him and kissed him.",
-					"scripture": {"reference": "Luke 15:20", "text": "while he was still far off, his father saw him and was moved with compassion"},
+					"text": "The son started home. While he was still far away, his father saw him and was filled with compassion. He ran to his son, hugged him and kissed him.",
+					"scripture": {"reference": "Luke 15:20", "text": "his father saw him and was filled with compassion."},
 					"show": {"younger": {"pos": [440, 224]}, "father": {"pos": [350, 218]}}
 				},
 				{
@@ -79,9 +79,9 @@
 					"text": "His father called to the servants. “Quick! Bring the best robe for him, a ring for his finger and sandals for his feet!”"
 				},
 				{
-					"text": "“Let’s have a feast! This son of mine was dead and is alive again. He was lost and is found.” And the feast began.",
+					"text": "“Let’s have a feast! This son of mine was dead and is alive again. Look, he was lost and is found!” And the feast began.",
 					"landscape": 1,
-					"scripture": {"reference": "Luke 15:24", "text": "He was lost and is found."},
+					"scripture": {"reference": "Luke 15:24", "text": "he was lost and is found!"},
 					"reveal": ["feast"],
 					"show": {"feast": {"pos": [130, 264]}, "younger": {"pos": [215, 228]}, "father": {"pos": [300, 222]}}
 				},
@@ -97,8 +97,8 @@
 					"text": "“You never gave me even a little goat for a party with my friends. This son of yours wastes your money, and you give him a feast!”"
 				},
 				{
-					"text": "His father answered, “Son, you are always with me, and all that is mine is yours. We had to celebrate. Your brother was lost and is found.”",
-					"scripture": {"reference": "Luke 15:31", "text": "Son, you are always with me, and all that is mine is yours."}
+					"text": "“Son,” his father said, “you are always with me, and everything I have is yours. We had to celebrate. Your brother was lost and is found.”",
+					"scripture": {"reference": "Luke 15:31", "text": "you are always with me, and everything I have is yours."}
 				}
 			],
 			"wonderings": [

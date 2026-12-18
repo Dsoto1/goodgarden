@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Matthew 13:33",
-		"note": "Retold from Matthew, with excerpts from the World English Bible (WEB). Matthew’s single sentence unfolds over six movements. Meal is rendered as flour. The piece of fermented dough shows one way a baker might use yeast. Folding, waiting, bubbles and rising illustrate the hidden work of leaven."
+		"note": "Retold from Matthew, with excerpts from the Christian Standard Bible (CSB). Matthew’s single sentence unfolds over six movements. The three measures of flour are given by weight in the CSB. The piece of fermented dough shows one way a baker might use yeast. Folding, waiting, bubbles and rising illustrate the hidden work of leaven."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a change", "a little changes the whole"],
@@ -37,8 +37,8 @@
 			],
 			"segments": [
 				{
-					"text": "“The Kingdom of Heaven is like yeast,” Jesus said.",
-					"scripture": {"reference": "Matthew 13:33", "text": "The Kingdom of Heaven is like yeast"}
+					"text": "“The kingdom of heaven is like leaven,” Jesus said.",
+					"scripture": {"reference": "Matthew 13:33", "text": "The kingdom of heaven is like leaven"}
 				},
 				{
 					"text": "A woman took a little piece of dough with yeast in it. A baker calls that leaven.",
@@ -46,7 +46,7 @@
 					"show": {"woman": {"pos": [380, 215]}, "leaven": {"pos": [455, 240]}}
 				},
 				{
-					"text": "One measure of flour. Then a second. Then a third. Enough to bake bread for a crowd.",
+					"text": "She poured out the flour. Fifty pounds of it! Enough to bake bread for a crowd.",
 					"reveal": ["flour"],
 					"show": {"flour": {"pos": [570, 235]}}
 				},
@@ -57,8 +57,8 @@
 				},
 				{"text": "The woman’s hands were still. Deep inside the dough, tiny bubbles were forming."},
 				{
-					"text": "The dough rose and rose. The yeast kept working “until it was all leavened.”",
-					"scripture": {"reference": "Matthew 13:33", "text": "until it was all leavened."},
+					"text": "The dough rose and rose. The little piece worked its way through the whole bowl until all of it was leavened.",
+					"scripture": {"reference": "Matthew 13:33", "text": "until all of it was leavened."},
 					"hide": ["flour"],
 					"reveal": ["dough"],
 					"show": {"dough": {"pos": [545, 225]}}

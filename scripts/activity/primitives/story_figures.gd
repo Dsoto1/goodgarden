@@ -26,6 +26,8 @@ extends ActivityStep
 enum Phase { STORY, WONDER, RETELL }
 
 const Scenery := preload("res://scripts/activity/atrium_art.gd")
+const GalileeBoat := preload("res://scripts/activity/galilee_boat.gd")
+const Keepsake := preload("res://scripts/world/regions/chapel_keepsake.gd")
 
 ## The scenery _draw() knows; "label" is words alone. The content validator
 ## checks stories against this list.
@@ -45,6 +47,12 @@ var _light := 0.0
 var _light_change: Tween
 var _water: AudioStreamPlayer
 var _swell: Tween
+var _boat: GalileeBoat
+var _elapsed := 0.0
+var _response: Dictionary = {}
+var _before_response: Dictionary = {}
+var _reading_time := 0.0
+var _heard_voice := false
 
 
 func supports_reset() -> bool:
@@ -75,6 +83,10 @@ func _build() -> void:
 		p.dropped.connect(func(_piece: DragPiece) -> void: AudioService.play("place"))
 		add_child(p)
 		figures[f["id"]] = p
+	if context.get("activity_id") == "calming_storm":
+		_boat = GalileeBoat.new()
+		add_child(_boat)
+		_boat.setup(figures, config.segments, reduced_motion)
 	_next_segment()
 
 
@@ -83,6 +95,8 @@ static func match_size() -> Vector2:
 
 
 func handoff() -> Array[DragPiece]:
+	if _boat:
+		_boat.release()
 	var out: Array[DragPiece] = []
 	for id: String in figures:
 		var p: DragPiece = figures[id]
@@ -105,6 +119,10 @@ func _remember() -> void:
 		var pos := p.position
 		if moving and moving.is_valid():
 			pos = _destinations.get(p, pos)
+		# Going back to the command restores the wave where it was before
+		# the calm. Keep a new placement if the child picked it up again.
+		if pos == p.home and _before_response.has(id):
+			pos = _before_response[id]
 		var inside := bool(p.get_meta(&"inside", false))
 		frame[id] = {
 			"position": pos, "lying": p.lying, "visible": p.visible and not inside,
@@ -156,11 +174,7 @@ func _next_segment() -> void:
 	for id: String in seg.get("reveal", []):
 		if figures.has(id):
 			_bring_out(figures[id])
-	for id: String in seg.get("hide", []):
-		if figures.has(id):
-			var gone: DragPiece = figures[id]
-			_move(gone, gone.home, 0.6)
-			gone.set_lying(false)
+	_return_pieces(seg.get("hide", []))
 	var show: Dictionary = seg.get("show", {})
 	for id: String in show:
 		if figures.has(id):
@@ -185,13 +199,54 @@ func _next_segment() -> void:
 
 
 func _present_segment() -> void:
+	if _boat:
+		_boat.present(_segment, _light)
 	_tell(_segments()[_segment])
+	_before_response.clear()
+	_response = _segments()[_segment].get("after_reading", {})
+	_reading_time = 0.0
+	_heard_voice = false
 	var last := _segment == _segments().size() - 1
 	var actions := []
 	if _segment > 0:
 		actions.append({"label": tr("Back"), "icon": "back", "callback": _back})
 	actions.append({"label": tr("Wonder") if last else tr("Continue"), "icon": "wonder" if last else "next", "callback": _next_segment, "primary": true})
 	actions_changed.emit(actions)
+
+
+func _return_pieces(ids: Array) -> void:
+	for id: String in ids:
+		var piece: DragPiece = figures.get(id)
+		if piece and not piece.dragging:
+			_move(piece, piece.home, 0.6)
+			piece.set_lying(false)
+
+
+## An illustration can answer the last words without turning the page for
+## the child. The voice runs at the device's own speed. Silent readers get
+## a short pause, and opening Scripture suspends the cue.
+func _process(delta: float) -> void:
+	super(delta)
+	if is_done or _phase == Phase.RETELL or GameState.mode() == GameState.Mode.MENU:
+		return
+	if not reduced_motion and (_boat or context.get("activity_id") == "noah"):
+		var frame := int(_elapsed * 30)
+		_elapsed += delta
+		if frame != int(_elapsed * 30):
+			if _boat:
+				_boat.elapsed = _elapsed
+			if _light > 0.0:
+				queue_redraw()
+	if _phase == Phase.STORY and not _response.is_empty():
+		_reading_time += delta
+		if AudioService.is_speaking():
+			_heard_voice = true
+		elif _heard_voice or _reading_time >= 3.5:
+			_transition_to(float(_response.landscape), 2.2)
+			for id: String in _response.get("hide", []):
+				_before_response[id] = figures[id].position
+			_return_pieces(_response.get("hide", []))
+			_response = {}
 
 
 ## Moves a figure onto another and then out of sight, as if going in.
@@ -250,6 +305,8 @@ func _show_wondering() -> void:
 
 
 func _begin_retell() -> void:
+	if _boat:
+		_boat.release()
 	_phase = Phase.RETELL
 	_retell_start = Time.get_ticks_msec()
 	_retell_part = -1
@@ -257,6 +314,7 @@ func _begin_retell() -> void:
 	_history.clear()
 	for id: String in figures:
 		_bring_out(figures[id])
+	Keepsake.watch(figures)
 	say("retell", "Now the story pieces are yours. Move them and tell the story your way. You can hear any part again.")
 	_retell_actions()
 
@@ -280,12 +338,17 @@ func _retell_actions() -> void:
 
 ## Ends the work with the material. Available at any time from the workspace.
 func put_away() -> void:
+	if _boat:
+		_boat.release()
 	var seconds := 0
 	if _phase == Phase.RETELL:
 		seconds = int((Time.get_ticks_msec() - _retell_start) / 1000.0)
 		observed.emit("retold", {"seconds": seconds})
 	actions_changed.emit([])
-	finish({"retell_seconds": seconds})
+	var result := {"retell_seconds": seconds}
+	if _phase == Phase.RETELL and Keepsake.arranged(figures):
+		result["keepsake"] = Keepsake.capture(str(context["activity_id"]), figures)
+	finish(result)
 
 
 func _box_rect() -> Rect2:
@@ -294,7 +357,7 @@ func _box_rect() -> Rect2:
 
 
 func _draw() -> void:
-	Scenery.new().paint(self, config, str(context.get("activity_id", "")), _light)
+	Scenery.new().paint(self, config, str(context.get("activity_id", "")), _light, _elapsed)
 	BoardArt.wood_box(self, _box_rect())
 
 
@@ -306,20 +369,25 @@ func _set_landscape() -> void:
 		if _segments()[i].has("landscape"):
 			target = float(_segments()[i].landscape)
 			break
+	_transition_to(target, 0.9)
+
+
+func _transition_to(target: float, duration: float) -> void:
 	if context.get("activity_id", "") in ["calming_storm", "noah"]:
 		_water_sound(target)
 	if _light_change:
 		_light_change.kill()
 	if reduced_motion or _segment <= 0 or is_equal_approx(target, _light):
-		_light = target
-		queue_redraw()
+		_set_light(target)
 		return
 	_light_change = create_tween()
-	_light_change.tween_method(_set_light, _light, target, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_light_change.tween_method(_set_light, _light, target, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _set_light(value: float) -> void:
 	_light = value
+	if _boat:
+		_boat.wind = value
 	queue_redraw()
 
 

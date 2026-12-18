@@ -106,7 +106,7 @@ settle them alone. They are numbered as in THEOLOGY_NOTES.md.
    a Gospel narrative and a story Jesus tells in it?
 2. **Sunday.** The Lord's Day (the Resurrection), the Christian Sabbath, or
    both? The letters now say the first.
-3. **Which text?** The draft uses the public-domain World English Bible
+3. **Which text?** The draft uses the Christian Standard Bible (CSB)
    for verbatim excerpts. Is this wording appropriate for this audience?
    Where the Hebrew and Greek Old Testaments differ (Genesis
    1:8), or the New Testament manuscripts do (Luke 2:14), which wording should

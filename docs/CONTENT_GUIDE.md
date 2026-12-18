@@ -186,9 +186,10 @@ For example, the storm story gives Jesus' command its own moment.
 
 ```json
 {
-  "text": "Jesus spoke sharply to the wind. Then he said to the sea, “Peace! Be still!”",
-  "scripture": {"reference": "Mark 4:39", "text": "Peace! Be still!"},
-  "show": {"jesus": {"pos": [610, 184]}}
+  "text": "Jesus stood up. He spoke to the wind, then to the sea. “Silence! Be still!”",
+  "scripture": {"reference": "Mark 4:39", "text": "Silence! Be still!"},
+  "after_reading": {"landscape": 0, "hide": ["waves"]},
+  "show": {"jesus": {"pos": [630, 173]}}
 }
 ```
 
@@ -196,18 +197,27 @@ For example, the storm story gives Jesus' command its own moment.
   once in the spoken line, exactly as it appears in the cited verse. Leave
   paraphrases in the ordinary narration. Library books use the same pair of
   fields under `scripture`, keyed by zero-based page number as a string.
-- Copy the complete verse from the [World English Bible](https://ebible.org/Scriptures/engwebp_vpl.zip)
+- Copy the complete verse from the [Christian Standard Bible (CSB)](https://www.biblegateway.com/versions/Christian-Standard-Bible-CSB/)
   into `content/world/scripture.json` under `verses`. Keep punctuation and
   spelling intact. For a thought that crosses a verse boundary, add an array
   of consecutive references in that chapter to `readings`, keyed by the
   cited verse. The reader joins them with spaces and balances quotation marks.
+- Follow [Holman's terms for excerpts](https://csbible.com/permissions/).
+  Keep the CSB label and the publisher credit in the game and the review
+  script. The permission covers up to 1,000 verses, at most half of the work
+  and no complete biblical book. The game uses the device's local voice.
 - The optional `landscape` number on a part sets the scene until the next
   cue. It starts at 0. For the storm, 1 brings wind and waves and 0 stills
   them. Creation advances from 0 to 4. The dove's `show` entry uses `leaf`
   to distinguish its two journeys. Keep the cues with the words they follow.
+- Use `after_reading` for a change at the end of the spoken line. Supply
+  a `landscape` and optionally a list of pieces to `hide`. Give the next
+  part the same cues so the scene also works when the child turns early.
 - Describe adaptations and omissions in `source.note`. Keep the draft status
   pending review. Run the content validator and regenerate the reading script
   with `godot --headless --path . -s res://tools/story_script.gd`.
+
+Scripture quotations marked CSB have been taken from the Christian Standard Bible®, Copyright © 2017 by Holman Bible Publishers. Used by permission. Christian Standard Bible® and CSB® are federally registered trademarks of Holman Bible Publishers.
 
 ## Principles to keep (from DESIGN_CONSTITUTION.md)
 

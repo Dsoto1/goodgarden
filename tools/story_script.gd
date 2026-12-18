@@ -30,7 +30,7 @@ func _init() -> void:
 		"Each reading preserves the punctuation of the source text. The game joins",
 		"the verses of a passage and pairs any open quotation marks at its edges.",
 		"",
-		"[%s (WEB) · source text (ZIP)](%s)" % [_bible.get("translation", ""), _bible.get("source", "")],
+		"[%s](%s) · [Quotation permissions](%s)" % [_bible.translation, _bible.source, _bible.permissions],
 		"",
 		str(_bible.get("license", "")),
 		"",

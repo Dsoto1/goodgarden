@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 2:1-20",
-		"note": "The retelling follows Luke alone. The light around the shepherds, the good news and Mary’s pondering include words from the World English Bible. The telling keeps Mary’s betrothal in Luke 2:5 and uses “a little boy” for her firstborn son in 2:7 without implying later children. It leaves the kind of lodging open and adds no innkeeper, donkey or visitors from Matthew. The angels’ praise in 2:14 is a paraphrase following the reading “peace to those he favours”, rendered “peace to the people he loves”."
+		"note": "The retelling follows Luke alone. The light around the shepherds, the good news and Mary’s pondering include words from the Christian Standard Bible (CSB). The telling keeps Mary’s betrothal in Luke 2:5 and uses “a little boy” for her firstborn son in 2:7 without implying later children. It leaves the kind of lodging open and adds no innkeeper, donkey or visitors from Matthew. The angels’ praise in 2:14 is a paraphrase following the reading “peace to those he favours”, rendered “peace to the people he loves”."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story", "places on a map: Nazareth and Bethlehem"],
@@ -66,15 +66,15 @@
 					"show": {"shepherd_a": {"pos": [725, 212]}, "shepherd_b": {"pos": [870, 216]}, "sheep": {"pos": [800, 222]}}
 				},
 				{
-					"text": "An angel of the Lord stood beside them, and the glory of the Lord shone around them. The shepherds were afraid.",
+					"text": "An angel stood before the shepherds, and the glory of the Lord shone around them. They were afraid.",
 					"landscape": 1,
 					"scripture": {"reference": "Luke 2:9", "text": "the glory of the Lord shone around them"},
 					"reveal": ["angel"],
 					"show": {"angel": {"pos": [800, 112]}}
 				},
 				{
-					"text": "“Don’t be afraid,” the angel said. “I bring you good news of great joy for all the people!”",
-					"scripture": {"reference": "Luke 2:10", "text": "I bring you good news of great joy"}
+					"text": "“Don’t be afraid,” the angel said. “I have good news of great joy that will be for all the people!”",
+					"scripture": {"reference": "Luke 2:10", "text": "good news of great joy that will be for all the people"}
 				},
 				{
 					"text": "“Today in David’s town a Saviour is born for you, Christ the Lord. Here is the sign. A baby wrapped in cloths, lying in a manger.”"
@@ -89,8 +89,8 @@
 					"show": {"shepherd_a": {"pos": [595, 230]}, "shepherd_b": {"pos": [670, 234]}}
 				},
 				{
-					"text": "The shepherds told what the angel had said. Everyone who heard them wondered. But Mary kept all these sayings, pondering them in her heart.",
-					"scripture": {"reference": "Luke 2:19", "text": "But Mary kept all these sayings, pondering them in her heart."}
+					"text": "The shepherds told what the angel had said. Everyone wondered. But Mary was treasuring up all these things in her heart and meditating on them.",
+					"scripture": {"reference": "Luke 2:19", "text": "But Mary was treasuring up all these things in her heart and meditating on them."}
 				},
 				{
 					"text": "Back across the fields went the shepherds, praising God. Everything they had heard and seen was just as the angel had told them.",

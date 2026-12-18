@@ -114,9 +114,12 @@ Updated 2026-12-18 after the village pass.
   shelves: stories of God's people and the life of Jesus on the east wall,
   the parables on the north wall (`docs/design/CHAPEL_ATRIUM.md`). All are
   drafts until a theological reviewer has read them. Gold phrases on the felt
-  and red phrases in two library books open offline World English Bible
-  passages. Back restores the figures, and replay in free retelling leaves
-  them where the child placed them. `docs/REVIEW.md` is
+  and red phrases in two library books link to 58 offline verses from the
+  Christian Standard Bible (CSB). The publisher credit is in the grown-ups’
+  About tab. Back restores the figures. A finished retelling with a moved
+  figure leaves its arrangement on the little blue table. The rose window
+  easel is beside the Atrium doorway. Outside, try the bell, the garden
+  bench and, after The Mustard Seed, the birds near the birdbath. `docs/REVIEW.md` is
   the packet for the outside reviewers (Scripture, teaching, child privacy).
 - **Seven rooms** to step into (`RoomRegion`): the Bellhaven library, the
   scriptorium, Captain Mara's cabin, the village bakery and workshop,
@@ -129,7 +132,7 @@ Updated 2026-12-18 after the village pass.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (2,504 checks).
+  and save recovery (2,532 checks).
 
 ## How to work here
 

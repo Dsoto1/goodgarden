@@ -195,6 +195,8 @@ func _check_readings() -> void:
 	var bible := Content.get_world("scripture")
 	_require_text(bible, "translation", "Scripture")
 	_require_text(bible, "source", "Scripture")
+	_require_text(bible, "license", "Scripture")
+	_require_text(bible, "permissions", "Scripture")
 	var verses: Dictionary = bible.get("verses", {})
 	for ref: String in bible.get("readings", {}):
 		var sequence: Variant = bible.readings[ref]
@@ -248,6 +250,12 @@ func _check_story(step: Dictionary, after: Dictionary, where: String) -> void:
 			errors.append("%s: part %d has %d words; split it (at most %d)" % [where, k + 1, words, STORY_PART_WORDS])
 		var into: Dictionary = seg.get("into", {})
 		var named: Array = seg.get("reveal", []) + seg.get("hide", []) + (seg.get("show", {}) as Dictionary).keys() + into.keys() + into.values()
+		if seg.has("after_reading"):
+			var response: Variant = seg.after_reading
+			if response is Dictionary and typeof(response.get("landscape")) in [TYPE_INT, TYPE_FLOAT] and response.get("hide", []) is Array:
+				named.append_array(response.get("hide", []))
+			else:
+				errors.append("%s: part %d needs a landscape and optional list of figures after reading" % [where, k + 1])
 		for id in named:
 			if str(id) not in ids:
 				errors.append("%s: part %d names an unknown figure '%s'" % [where, k + 1, id])

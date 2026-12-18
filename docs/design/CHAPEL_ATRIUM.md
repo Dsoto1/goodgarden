@@ -59,10 +59,11 @@ Last Supper, Emmaus, Pentecost and the early church.
 
 Each cover shows the name of the story, its passage and three of its wooden
 figures. Let the child turn each part at their own pace. In the storm, the
-sound of water builds under the voices. When Jesus says “Peace! Be still!”
+sound of water builds under the voices. When Jesus says “Silence! Be still!”
 the words appear in gold. A small Bible marked **Mark 4:39** opens the
 verse with the same words in red. The voice reads the passage without
-speaking the verse numbers. The next part brings still water and silence.
+speaking the verse numbers. The boat settles as the voice finishes. With
+speech off, the sea grows calm after a pause. The page stays open.
 
 The Scripture page is optional. It holds the child's place and returns focus
 to the verse button. Back in the telling restores the earlier arrangement
@@ -73,7 +74,24 @@ Wonderings stay open and a child can leave the shelf at any time.
 The library uses the same Bible page for Psalm 23 and Genesis. A Seed's
 Journey is an original nature story. The full texts of the selected verses
 ship with the game and work offline. See [the scripts](../review/ATRIUM_STORIES.md)
-for the distinctions between the World English Bible text and the retellings.
+for the distinctions between the Christian Standard Bible (CSB) text and the retellings.
+
+Scripture quotations marked CSB have been taken from the Christian Standard Bible®, Copyright © 2017 by Holman Bible Publishers. Used by permission. Christian Standard Bible® and CSB® are federally registered trademarks of Holman Bible Publishers.
+
+## A child's work in the chapel
+
+The easel at the Atrium doorway lets children choose the eight colors of the
+rose window. The glass, the preview and the light on the boards all use the
+same pattern. Back discards the draft.
+
+After a child moves or turns figures during free retelling and finishes
+packing, the table shows that arrangement. Only one scene is kept, using
+the story identifier and the positions and poses of its figures. Listening
+or leaving early keeps the previous scene.
+
+The bell rope sounds a single note. The porch bench invites a moment of
+quiet or a flower for the garden. Only the colors of the blooms are saved.
+The two birds from The Mustard Seed can also be found beside the birdbath.
 
 ## Sacred Calendar
 Future system may gently reflect Advent, Christmas, Lent, Holy Week, Easter, Pentecost and ordinary seasons. Avoid artificial urgency or streaks.

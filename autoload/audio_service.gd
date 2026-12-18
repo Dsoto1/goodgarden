@@ -312,6 +312,8 @@ func _synthesize(sound: String) -> AudioStreamWAV:
 			return _wav(sparkle, false)
 		"bells":
 			return _wav(_bells(), false)
+		"bell_pull":
+			return _wav(_bells(1), false)
 		"chapel":
 			return _wav(_pad([110.0, 165.0, 220.0, 277.25, 330.0], 8.0), true)
 	push_warning("AudioService: unknown sound '%s'" % sound)
@@ -352,9 +354,8 @@ func _purr(seconds: float) -> PackedFloat32Array:
 	return out
 
 
-## Two church bells rung in turn, high and low, each note humming away.
-func _bells() -> PackedFloat32Array:
-	var strikes := 6
+## One high note at the porch, or both bells in turn on a Sunday morning.
+func _bells(strikes := 6) -> PackedFloat32Array:
 	var gap := 1.1
 	var ring := 3.0
 	var n := int((gap * (strikes - 1) + ring) * MIX_RATE)

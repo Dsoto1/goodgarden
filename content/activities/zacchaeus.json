@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 19:1-10",
-		"note": "Retold from Luke, with Jesus’ invitation, the welcome and the words about salvation from the World English Bible (WEB). The sycamore is a sycamore-fig. The crowd’s word “sinner” is explained. Verse 8 follows the reading of Zacchaeus’ words as a pledge. The reference to Abraham is omitted. The Son of Man is identified as Jesus."
+		"note": "Retold from Luke, with Jesus’ invitation, the welcome and the words about salvation from the Christian Standard Bible (CSB). The sycamore is a sycamore-fig. The crowd’s word “sinner” is explained. Verse 8 follows the reading of Zacchaeus’ words as a pledge. The reference to Abraham is omitted. The Son of Man is identified as Jesus."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story", "half and four times as much"],
@@ -53,13 +53,13 @@
 					"show": {"tree": {"pos": [560, 196]}, "zacchaeus": {"pos": [566, 136]}}
 				},
 				{
-					"text": "When Jesus reached the tree, he looked up. “Zacchaeus, hurry and come down, for today I must stay at your house.”",
-					"scripture": {"reference": "Luke 19:5", "text": "Zacchaeus, hurry and come down, for today I must stay at your house."},
+					"text": "Jesus stopped under the tree and looked up. “Zacchaeus, hurry and come down because today it is necessary for me to stay at your house.”",
+					"scripture": {"reference": "Luke 19:5", "text": "Zacchaeus, hurry and come down because today it is necessary for me to stay at your house."},
 					"show": {"jesus": {"pos": [480, 226]}, "crowd": {"pos": [326, 232]}}
 				},
 				{
-					"text": "Zacchaeus hurried, came down, and received him joyfully.",
-					"scripture": {"reference": "Luke 19:6", "text": "hurried, came down, and received him joyfully."},
+					"text": "So he quickly came down and welcomed him joyfully.",
+					"scripture": {"reference": "Luke 19:6", "text": "So he quickly came down and welcomed him joyfully."},
 					"reveal": ["house"],
 					"show": {"zacchaeus": {"pos": [620, 242]}, "house": {"pos": [820, 138]}}
 				},
@@ -71,8 +71,8 @@
 					"show": {"coins": {"pos": [260, 292]}}
 				},
 				{
-					"text": "“Today, salvation has come to this house,” said Jesus. He called himself the Son of Man, who came to find and save the lost.",
-					"scripture": {"reference": "Luke 19:9", "text": "Today, salvation has come to this house,"},
+					"text": "“Today salvation has come to this house,” said Jesus. He called himself the Son of Man, who came to find and save the lost.",
+					"scripture": {"reference": "Luke 19:9", "text": "Today salvation has come to this house"},
 					"show": {"jesus": {"pos": [745, 230]}, "zacchaeus": {"pos": [805, 250]}}
 				}
 			],

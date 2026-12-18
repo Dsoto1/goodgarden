@@ -1,0 +1,43 @@
+extends RefCounted
+## Exercise the same buttons and saved fact the chapel uses.
+
+const Workshop := preload("res://scripts/ui/rose_window_panel.gd")
+const Rose := preload("res://scripts/world/regions/rose_window.gd")
+
+
+static func run(suite: Node) -> void:
+	var panel := Workshop.new()
+	panel.theme = UiStyle.build_theme(UiStyle.MAX_TEXT)
+	suite.add_child(panel)
+	panel.show_workshop()
+	await suite.frames(3)
+	suite.eq(panel._petals.size(), 8, "eight reachable petals")
+	suite.check(panel.get_viewport_rect().encloses(panel.content.get_global_rect()), "the glass workshop fits with large text")
+	panel._paints[2].pressed.emit()
+	panel._petals[0].pressed.emit()
+	suite.check(not WorldState.has_fact(Rose.FACT), "trying glass does not change the chapel")
+	panel._undo.pressed.emit()
+	suite.eq(panel._draft, Rose.ORIGINAL, "undo restores the original pane")
+	panel._petals[7].pressed.emit()
+	panel._keep()
+	await suite.frames()
+	WorldState.clear_fact(Rose.FACT)
+	suite.check(SaveService.load_game(), "Keep it saved the design")
+	var kept := Rose.ORIGINAL.duplicate()
+	kept[7] = "green"
+	suite.eq(Rose.design(), kept, "the same pane stays green after reloading")
+	var window := Rose.new()
+	window.sync()
+	var panes: Variant = window.glass.get_shader_parameter("petals")
+	suite.check(panes is PackedVector4Array and panes.size() == 8 and window.light.get_shader_parameter("show_rose") == true, "the child's design reaches the window and switches on its projection")
+	suite.eq(panes, window.light.get_shader_parameter("petals"), "the floor and window show the same design")
+	panel = Workshop.new()
+	suite.add_child(panel)
+	panel.show_workshop()
+	await suite.frames()
+	panel._petals[7].pressed.emit()
+	panel.close()
+	suite.eq(Rose.design(), kept, "Back leaves the last kept window alone")
+	WorldState.set_fact(Rose.FACT, ["no such pane"])
+	suite.eq(Rose.design(), Rose.ORIGINAL, "an incomplete design falls back to the original rose")
+	await suite.frames()

@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Matthew 28:1-10",
-		"note": "This telling follows Matthew. It names Jesus’ death simply and opens with his burial in Matthew 27:57–60. Joseph’s town distinguishes him from Mary’s husband. Sunday is the first day of the week in 28:1. The guards in 28:4 are omitted. The angel’s announcement, Jesus’ greeting and his message to the women include words from the World English Bible. “My brothers” keeps Jesus’ way of speaking about the disciples in 28:10."
+		"note": "This telling follows Matthew. It names Jesus’ death simply and opens with his burial in Matthew 27:57–60. Joseph’s town distinguishes him from Mary’s husband. Sunday is the first day of the week in 28:1. The guards in 28:4 are omitted. The angel’s announcement, Jesus’ greeting and his message to the women include words from the Christian Standard Bible (CSB). “My brothers” keeps Jesus’ way of speaking about the disciples in 28:10."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story"],
@@ -58,8 +58,8 @@
 					"text": "“Don’t be afraid,” the angel told the women. “I know you are looking for Jesus.”"
 				},
 				{
-					"text": "“He is not here, for he has risen, just like he said. Come, see the place where the Lord was lying.”",
-					"scripture": {"reference": "Matthew 28:6", "text": "He is not here, for he has risen, just like he said."},
+					"text": "“He is not here. For he has risen, just as he said. Come and see the place where he lay.”",
+					"scripture": {"reference": "Matthew 28:6", "text": "He is not here. For he has risen, just as he said. Come and see the place where he lay."},
 					"show": {"mary_m": {"pos": [540, 238]}, "mary_o": {"pos": [665, 248]}}
 				},
 				{
@@ -70,19 +70,19 @@
 					"show": {"mary_m": {"pos": [350, 242]}, "mary_o": {"pos": [475, 248]}}
 				},
 				{
-					"text": "On the way, Jesus met them. “Rejoice!” he said. They came close, held on to his feet and worshipped him.",
-					"scripture": {"reference": "Matthew 28:9", "text": "Rejoice!"},
+					"text": "On the way, Jesus met them. “Greetings!” They came close, held on to his feet and worshipped him.",
+					"scripture": {"reference": "Matthew 28:9", "text": "Greetings!"},
 					"reveal": ["jesus"],
 					"show": {"jesus": {"pos": [230, 226]}, "mary_m": {"pos": [335, 244]}, "mary_o": {"pos": [460, 250]}}
 				},
 				{
-					"text": "Then Jesus said to them, “Don’t be afraid. Go tell my brothers that they should go into Galilee, and there they will see me.”",
-					"scripture": {"reference": "Matthew 28:10", "text": "Don’t be afraid. Go tell my brothers that they should go into Galilee, and there they will see me."}
+					"text": "Jesus told them, “Do not be afraid. Go and tell my brothers to leave for Galilee, and they will see me there.”",
+					"scripture": {"reference": "Matthew 28:10", "text": "Do not be afraid. Go and tell my brothers to leave for Galilee, and they will see me there."}
 				}
 			],
 			"wonderings": [
 				"I wonder what it was like to roll that heavy stone into place.",
-				"I wonder where you would stand when the angel says, “Come, see.”",
+				"I wonder where you would stand when the angel says, “Come and see.”",
 				"I wonder what it feels like to carry fear and joy together.",
 				"I wonder what it was like to hear Jesus’ voice on the road."
 			]

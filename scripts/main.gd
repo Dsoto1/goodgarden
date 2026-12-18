@@ -434,6 +434,12 @@ func open_library() -> void:
 	p.show_shelf()
 
 
+func open_rose_window() -> void:
+	var p := preload("res://scripts/ui/rose_window_panel.gd").new()
+	_overlay_root.add_child(p)
+	p.show_workshop()
+
+
 func open_seed_picker(kinds: Array, on_pick: Callable) -> void:
 	var p := SeedPickerPanel.new()
 	_overlay_root.add_child(p)

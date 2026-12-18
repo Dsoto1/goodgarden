@@ -9,6 +9,7 @@ const Hearth := preload("res://scripts/world/hearth.gd")
 
 var light: OmniLight3D
 var _garland: Node3D
+var _rose := preload("res://scripts/world/regions/rose_window.gd").new()
 
 
 func build() -> void:
@@ -42,7 +43,7 @@ func build() -> void:
 		MeshKit.solid(self, Vector3(2.6, 3.4, 0.25), Vector3(x, 1.7, 5), 0, MeshKit.LAYER_INVISIBLE)
 	ChapelArt.entrance(cutaway)
 	ChapelArt.roof(cutaway, Vector3(0, 3.4, 0), 7.8, 2.6, 10.8)
-	ChapelArt.rose(cutaway, Vector3(0, 4.5, 5.47), 0.88)
+	ChapelArt.rose(cutaway, Vector3(0, 4.5, 5.47), 0.88, _rose)
 	ChapelArt.belfry(self)
 	MeshKit.box(self, Vector3(2.4, 0.1, 1.08), Vector3(0, 0.05, 5.54), "stone")
 	MeshKit.box(self, Vector3(2.62, 0.06, 0.4), Vector3(0, 0.03, 6.22), "stone_dark")
@@ -93,6 +94,7 @@ func build() -> void:
 	# One interior across all three rooms, so the roofs stay lifted while the
 	# child walks between them.
 	StaticBatch.merge(cutaway, 40.0) # the cutaway hides and shows as one
+	cutaway.add_child(preload("res://scripts/world/regions/chapel_bell.gd").new())
 	_garland = Node3D.new()
 	_garland.name = "HarvestGarland"
 	cutaway.add_child(_garland)
@@ -107,14 +109,16 @@ func build() -> void:
 func _ring_if_sunday() -> void:
 	if not Days.is_sunday() or not is_inside_tree():
 		return
+	var morning := Days.current_day
 	await get_tree().create_timer(2.0).timeout
-	if is_inside_tree():
+	if is_inside_tree() and Days.current_day == morning:
 		SoundSpot.once(self, "bells", Vector3(0, 7.0, -2.0), 140.0, -3.0)
 
 
 ## The pattern made with Mrs. Ruth hangs round the doorway. Older gardens
 ## recorded the day alone, so they get the original two-colour garland.
 func sync_with_world() -> void:
+	_rose.sync()
 	_garland.visible = WorldState.has_fact("season3.harvest_garland_day")
 	if not _garland.visible or _garland.get_child_count() > 0:
 		return
@@ -159,7 +163,8 @@ func _wing(cutaway: Node3D, side: float, width: float) -> void:
 ## The Main Hall: pews either side of a red runner, the altar with its cross
 ## and candles, a lectern with the open Bible, and a cushion for sitting quietly.
 func _main_hall() -> void:
-	ChapelArt.window_light(self)
+	ChapelArt.window_light(self, _rose.light)
+	_rose.easel(self)
 	MeshKit.box(self, Vector3(1.0, 0.012, 7.4), Vector3(0, 0.11, 0.9), "cloth_red")
 	for side: float in [-1.0, 1.0]:
 		ChapelArt.window(self, Vector3(side * 1.83, 0.94, -4.84), 0, 1.09)
@@ -223,8 +228,9 @@ func _atrium(c: Vector3) -> void:
 	Props.place(self, "rug_oval", c + Vector3(-0.95, 0.1, 1.45))
 	Props.place(self, "table_low", c + Vector3(-0.95, 0.1, 1.45))
 	MeshKit.box(self, Vector3(1.2, 0.01, 0.75), c + Vector3(-0.95, 0.44, 1.45), "felt_blue")
+	preload("res://scripts/world/regions/chapel_keepsake.gd").install(self, c + Vector3(-0.95, 0.445, 1.45))
 	# A rose above the stories and a matching pair of small windows.
-	ChapelArt.rose(self, c + Vector3(-0.3, 2.13, -2.24), 0.67)
+	ChapelArt.rose(self, c + Vector3(-0.3, 2.13, -2.24), 0.67, _rose)
 	for side: float in [-1.0, 1.0]:
 		ChapelArt.window(self, c + Vector3(-0.3 + side * 1.12, 1.47, -2.24), 0, 0.6)
 		ChapelArt.window(self, c + Vector3(1.9, 1.36, side * 1.06), -PI / 2, 0.72)

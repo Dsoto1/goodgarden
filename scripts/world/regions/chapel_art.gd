@@ -2,6 +2,7 @@ extends RefCounted
 ## Carved stone, woodwork and leaded glass for the chapel. The front always
 ## faces +Z. Both the room and its cutaway batch these pieces at build time.
 
+const RoseWindow := preload("res://scripts/world/regions/rose_window.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
 
 
@@ -11,15 +12,13 @@ static func _round(parent: Node3D, pos: Vector3, radius: float, color: String, d
 
 ## Two pools of coloured light across the nave, below the leaded lights.
 ## The child and furniture mask them naturally through the depth test.
-static func window_light(parent: Node3D) -> void:
+static func window_light(parent: Node3D, mat: ShaderMaterial) -> void:
 	var light := MeshInstance3D.new()
 	light.name = "StainedGlassLight"
 	light.position = Vector3(0, 0.13, -1.2)
 	var floor_patch := PlaneMesh.new()
 	floor_patch.size = Vector2(6.5, 4.6)
 	light.mesh = floor_patch
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/stained_light.gdshader")
 	light.material_override = mat
 	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	light.visibility_range_end = 19.0
@@ -27,16 +26,11 @@ static func window_light(parent: Node3D) -> void:
 
 
 ## Eight petals around a golden heart, repeated in the children's room.
-static func rose(parent: Node3D, at: Vector3, size: float) -> void:
+static func rose(parent: Node3D, at: Vector3, size: float, pattern: RoseWindow) -> void:
 	_round(parent, at, size, "stone_dark", 0.12)
 	_round(parent, at + Vector3(0, 0, 0.06), size * 0.92, "plaster")
 	_round(parent, at + Vector3(0, 0, 0.09), size * 0.8, "felt_blue")
-	for i in 8:
-		var a := TAU * i / 8
-		var pos := at + Vector3(-sin(a), cos(a), 0) * size * 0.51 + Vector3(0, 0, 0.12)
-		var pane := MeshKit.sphere(parent, size * 0.17, pos, "glass_red" if i % 2 else "glass_blue", Vector3(1, 1.48, 0.34), 8, 3)
-		pane.rotation.z = a
-	_round(parent, at + Vector3(0, 0, 0.14), size * 0.24, "glass_gold", 0.04, 8)
+	pattern.pane(parent, at + Vector3(0, 0, 0.12), size * 0.834)
 
 
 ## Two narrow lights with a gold diamond where the leading meets.

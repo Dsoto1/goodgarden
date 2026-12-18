@@ -56,7 +56,7 @@ func _draw() -> void:
 		_miniature(cover, _story.steps[0].get("figures", []))
 	_lettering(tr(_story.title), 369, 64, 76, 756, LIGHT)
 	var passage := str(_story.source.get("reference", "")).replace("-", "–")
-	_lettering(passage, 444, 37, 54, 460, GOLD)
+	_lettering(passage + "  ·  CSB", 444, 37, 54, 460, GOLD)
 
 
 func _miniature(cover: Array, pieces: Array) -> void:

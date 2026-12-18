@@ -40,7 +40,7 @@ static func reading_for(excerpt: Dictionary) -> Dictionary:
 	for ref: String in refs:
 		parts.append(bible["verses"][ref])
 	var words := " ".join(parts)
-	# WEB marks speech across verse boundaries. Pair the outer marks only
+	# The CSB marks speech across verse boundaries. Pair the outer marks only
 	# for display when this selection starts or ends inside that speech.
 	if words.count("“") > words.count("”"):
 		words += "”"

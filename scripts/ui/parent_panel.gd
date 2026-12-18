@@ -326,7 +326,7 @@ func _week_tab() -> void:
 	scroll.add_child(list)
 	for n in notes:
 		list.add_child(UiStyle.label("• " + n, "SmallLabel"))
-	_body.add_child(UiStyle.label(tr("These are observations, not grades. Scripture and prayer are never scored; the game only notes which story was chosen and roughly how long it was retold."), "SmallLabel"))
+	_body.add_child(UiStyle.label(tr("Scripture and prayer are never scored. The journal notes which story was chosen and roughly how long it was retold. The little table in the chapel keeps the last scene your child arranged."), "SmallLabel"))
 
 
 func _talk_tab() -> void:
@@ -419,6 +419,9 @@ func _about_tab() -> void:
 	_body.add_child(UiStyle.label(tr("What is The Good Garden?"), "HeadingLabel"))
 	for line in about_lines():
 		_body.add_child(UiStyle.label(line))
+	_body.add_child(UiStyle.label(tr("Scripture in the chapel"), "HeadingLabel"))
+	_body.add_child(UiStyle.label(tr("The stories are retellings. Gold words on the felt and red words in the books are from the CSB. Choose the Bible beside a story to read the passage.")))
+	_body.add_child(UiStyle.label(str(Content.get_world("scripture").license), "SmallLabel"))
 
 
 static func stat_card(icon: String, number: String, what: String) -> Control:

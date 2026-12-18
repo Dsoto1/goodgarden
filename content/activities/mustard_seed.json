@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 4:30-32",
-		"note": "Retold from Mark, with excerpts from the World English Bible (WEB). The smallest seed and the largest garden herb are the contrasts in Jesus’ story. The hand, the first shoot and the sound of wings help a child imagine the growth between them. The birds find shelter as in Mark, with no added account of nesting."
+		"note": "Retold from Mark, with excerpts from the Christian Standard Bible (CSB). The smallest seed and the largest garden herb are the contrasts in Jesus’ story. The hand, the first shoot and the sound of wings help a child imagine the growth between them. The birds find shelter as in Mark, where Jesus describes birds nesting in the shade."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing growth: seed, sprout, plant", "small and great"],
@@ -42,8 +42,8 @@
 					"text": "Jesus wanted to tell people about the Kingdom of God. What could he compare it to?"
 				},
 				{
-					"text": "“It’s like a grain of mustard seed,” he said. In his story, it was the smallest seed of all.",
-					"scripture": {"reference": "Mark 4:31", "text": "It’s like a grain of mustard seed,"},
+					"text": "“It’s like a mustard seed,” Jesus said. In his story, that speck on the farmer’s hand was the smallest seed of all.",
+					"scripture": {"reference": "Mark 4:31", "text": "It’s like a mustard seed"},
 					"reveal": ["sower", "seed"],
 					"show": {"sower": {"pos": [300, 160]}, "seed": {"pos": [365, 190]}}
 				},
@@ -53,19 +53,22 @@
 				},
 				{
 					"text": "For a while, all you could see was earth. Then a curl of green lifted the soil.",
+					"landscape": 0.4,
 					"hide": ["seed"],
 					"reveal": ["sprout"],
 					"show": {"sprout": {"pos": [500, 200]}}
 				},
 				{
 					"text": "Up it grew, taller than all the herbs in the garden. Out stretched its branches, wide and strong.",
+					"landscape": 1,
 					"hide": ["sprout"],
 					"reveal": ["bush"],
 					"show": {"bush": {"pos": [500, 170]}, "sower": {"pos": [330, 185]}}
 				},
 				{
-					"text": "Then came the soft beat of wings. Now, Jesus said, “the birds of the sky can lodge under its shadow.”",
-					"scripture": {"reference": "Mark 4:32", "text": "the birds of the sky can lodge under its shadow."},
+					"text": "Listen. A soft beat of wings. The plant spreads its branches so wide that the birds of the sky can nest in its shade.",
+					"scripture": {"reference": "Mark 4:32", "text": "the birds of the sky can nest in its shade."},
+					"landscape": 1.4,
 					"reveal": ["bird_a", "bird_b"],
 					"show": {"bird_a": {"pos": [455, 115]}, "bird_b": {"pos": [560, 130]}}
 				}

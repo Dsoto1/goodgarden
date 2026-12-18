@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 4:1-9",
-		"note": "Retold from Mark, with excerpts from the World English Bible (WEB). The farmer’s sweep of the hand and the birds’ quick pecks are imagined details. The path stands for the roadside and the grain for the crop. The telling ends with Jesus’ invitation to hear. His explanation in Mark 4:13-20 is left for a later reading."
+		"note": "Retold from Mark, with excerpts from the Christian Standard Bible (CSB). The farmer’s sweep of the hand and the birds’ quick pecks are imagined details. The path stands for the roadside and the grain for the crop. The telling ends with Jesus’ invitation to hear. His explanation in Mark 4:13-20 is left for a later reading."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "what a seed needs to grow"],
@@ -46,8 +46,8 @@
 					"text": "So many people had come to hear Jesus that he got into a boat and sat down to teach. The crowd stood on the shore."
 				},
 				{
-					"text": "Jesus began, “Listen! Behold, the farmer went out to sow.”",
-					"scripture": {"reference": "Mark 4:3", "text": "Listen! Behold, the farmer went out to sow."},
+					"text": "Jesus began, “Listen! Consider the sower who went out to sow.”",
+					"scripture": {"reference": "Mark 4:3", "text": "Listen! Consider the sower who went out to sow."},
 					"reveal": ["sower"],
 					"show": {"sower": {"pos": [110, 112]}}
 				},
@@ -77,14 +77,14 @@
 					"show": {"sower": {"pos": [620, 120]}, "thorny": {"pos": [500, 244], "lying": true}}
 				},
 				{
-					"text": "Some seed fell into good soil. Up came the grain. “Some produced thirty times, some sixty times, and some one hundred times as much.”",
-					"scripture": {"reference": "Mark 4:8", "text": "Some produced thirty times, some sixty times, and some one hundred times as much."},
+					"text": "Some seed fell on good ground. The stalks grew tall and bent under the weight of the grain. The farmer gathered thirty, sixty, and a hundred times as much.",
+					"scripture": {"reference": "Mark 4:8", "text": "thirty, sixty, and a hundred times"},
 					"reveal": ["wheat"],
 					"show": {"sower": {"pos": [860, 114]}, "wheat": {"pos": [775, 238]}}
 				},
 				{
-					"text": "From the boat, Jesus said, “Whoever has ears to hear, let him hear.”",
-					"scripture": {"reference": "Mark 4:9", "text": "Whoever has ears to hear, let him hear."}
+					"text": "From the boat, Jesus said, “Let anyone who has ears to hear listen.”",
+					"scripture": {"reference": "Mark 4:9", "text": "Let anyone who has ears to hear listen."}
 				}
 			],
 			"wonderings": [

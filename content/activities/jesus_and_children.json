@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 10:13-16",
-		"note": "Retold from Mark, with Jesus’ welcome and the blessing scene from the World English Bible (WEB). The disciples scold the people bringing the children. Their position on the path illustrates the rebuke. Jesus’ indignation is expressed as anger. Verse 15 is told in positive form. Mark gives no words for the blessing."
+		"note": "Retold from Mark, with Jesus’ welcome and the blessing scene from the Christian Standard Bible (CSB). The disciples scold the people bringing the children. Their position on the path illustrates the rebuke. Jesus’ indignation is expressed as anger. Verse 15 is told in positive form. Mark gives no words for the blessing."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story"],
@@ -63,16 +63,16 @@
 					}
 				},
 				{
-					"text": "Jesus was angry with the disciples. “Allow the little children to come to me! Don’t forbid them, for God’s Kingdom belongs to such as these.”",
-					"scripture": {"reference": "Mark 10:14", "text": "Allow the little children to come to me! Don’t forbid them, for God’s Kingdom belongs to such as these."},
+					"text": "Jesus was angry with the disciples. “Let the little children come to me. Don’t stop them, because the kingdom of God belongs to such as these.”",
+					"scripture": {"reference": "Mark 10:14", "text": "Let the little children come to me. Don’t stop them, because the kingdom of God belongs to such as these."},
 					"show": {"disciple_a": {"pos": [590, 108]}, "disciple_b": {"pos": [870, 114]}}
 				},
 				{
 					"text": "He told his disciples that anyone who wanted to enter God’s Kingdom must receive it as a little child does."
 				},
 				{
-					"text": "Now the children were close to Jesus. He took them in his arms and blessed them, laying his hands on them.",
-					"scripture": {"reference": "Mark 10:16", "text": "He took them in his arms and blessed them, laying his hands on them."},
+					"text": "Jesus gathered the children into his arms. Then he laid his hands on them and blessed them.",
+					"scripture": {"reference": "Mark 10:16", "text": "he laid his hands on them and blessed them."},
 					"show": {
 						"child_a": {"pos": [670, 268]},
 						"child_b": {"pos": [730, 280]},

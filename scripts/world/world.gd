@@ -92,6 +92,8 @@ func _ready() -> void:
 	_neighbourhood()
 	add_child(window_light)
 	add_child(preload("res://scripts/world/nesting_birds.gd").new())
+	add_child(preload("res://scripts/world/mustard_shrub.gd").new())
+	add_child(preload("res://scripts/world/prayer_garden.gd").new())
 	add_child(preload("res://scripts/world/meadow_friends.gd").new())
 	var ladybird := preload("res://scripts/world/ladybird.gd").new()
 	ladybird.name = "Ladybird"

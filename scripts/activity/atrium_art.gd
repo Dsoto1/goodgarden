@@ -1,6 +1,6 @@
 extends RefCounted
 ## Cloth cutouts behind the movable wooden figures. The scenery has no input or
-## independent clock. Light changes only as the child turns a page.
+## independent clock. The story supplies a page cue and an optional time in seconds.
 
 const CREAM := Color("fff2c9")
 const INK := Color("1a2e48")
@@ -13,12 +13,14 @@ const CYPRESS := Color("27615a")
 var canvas: CanvasItem
 var story: String
 var light: float
+var seconds: float
 
 
-func paint(item: CanvasItem, cfg: Dictionary, id: String, value: float) -> void:
+func paint(item: CanvasItem, cfg: Dictionary, id: String, value: float, elapsed := 0.0) -> void:
 	canvas = item
 	story = id
 	light = value
+	seconds = elapsed
 	_background()
 	var road := PackedVector2Array()
 	for point: Array in cfg.get("road", []):
@@ -59,7 +61,7 @@ func _label(p: Vector2, kind: String, caption: String) -> void:
 		"hills": y = p.y + 85
 		"field", "rocks", "thorns": y = minf(p.y + 80, 362)
 		"sea":
-			y = p.y - 78
+			y = p.y + 166 if story == "calming_storm" else p.y - 78
 			if story == "fishers":
 				p.x -= 67
 		"hillside", "tomb": y = p.y - 99
@@ -135,11 +137,22 @@ func _road(points: PackedVector2Array) -> void:
 
 
 func _glow(p: Vector2, radius: float, strength: float) -> void:
-	if strength <= 0:
+	if strength <= 0 or radius < 5:
 		return
 	for k in 24:
 		var size := radius * (1 - k / 25.0)
 		_oval(p, size, size * 0.62, Color(GOLD, 0.033 * strength))
+
+
+func _rays(p: Vector2, radius: Vector2, strength: float) -> void:
+	if strength < 0.01:
+		return
+	for i in 17:
+		var angle := TAU * i / 17
+		var ray := Vector2.from_angle(angle)
+		var tip := radius * (0.68 + 0.32 * sin(i * 2.5))
+		var edge := PackedVector2Array([p, p + tip * ray, p + tip * ray.rotated(0.19)])
+		canvas.draw_polygon(edge, PackedColorArray([Color(CREAM, 0.54 * strength), Color(GOLD, 0), Color(GOLD, 0)]))
 
 
 func _stars(x: float, y: float, width: float, strength := 1.0) -> void:
@@ -192,17 +205,23 @@ func _background() -> void:
 			var glory := maxf(0, (light - 0.4) / 0.6)
 			_glow(Vector2(470, 243), 93, minf(1, light * 2.5) - 0.42 * glory)
 			_glow(Vector2(800, 126), 143, glory)
+			_rays(Vector2(800, 112), Vector2(146, 84) * glory, glory)
 			for i in 17:
 				var ray := Vector2.from_angle(i * TAU / 17.0)
 				var p := Vector2(800, 115)
-				canvas.draw_line(p + ray * 39, p + ray * (77 - i % 2 * 16), Color(GOLD, 0.78 * glory), 2, true)
+				canvas.draw_line(p + ray * 39, p + ray * (39 + (35 - i % 2 * 13) * glory), Color(GOLD, 0.78 * glory), 2, true)
 		"noah":
+			var storm := smoothstep(0.55, 1.0, light)
+			if storm > 0:
+				_cloud(Vector2(286, 92), 370, 51, Color("405572", storm))
+				_cloud(Vector2(571, 110), 354, 53, Color("516883", storm))
 			_ridge(Vector2(460, 237), 681, 141, Color("7f8d76"))
 			_ridge(Vector2(509, 263), 869, 76, Color("af9c5c"))
 			_trees(Vector2(319, 220))
 			_flowers(Vector2(287, 243))
 		"empty_tomb":
 			_glow(Vector2(130, 96), 89, light)
+			_rays(Vector2(130, 96), Vector2(94, 68) * light, light)
 			_ridge(Vector2(328, 216), 530, 112, Color("566e86").lerp(Color("c59273"), light))
 			_ridge(Vector2(252, 233), 401, 70, CYPRESS.lerp(GREEN, light))
 			_trees(Vector2(300, 217))
@@ -240,64 +259,186 @@ func _background() -> void:
 			_flowers(Vector2(456, 207))
 
 
-func _rain(left: int, width: int, y: int, opacity: float) -> void:
-	for i in 54:
-		var p := Vector2(left + i * width / 54.0, y + 34 * sin(14.61 * i))
-		canvas.draw_line(p, p + Vector2(-6, 18), Color("b7e1ff", opacity * 0.47), 1.8, true)
+# The drops enter and leave the fabric softly, without a flash at the loop point.
+func _rain(left: float, width: float, top: float, height: float, amount: float) -> void:
+	if amount <= 0:
+		return
+	var lines := PackedVector2Array()
+	for i in 94:
+		var t := fposmod(i * 0.618 + seconds * (0.94 + 0.2 * sin(i * 17.3)), 1.0)
+		var x := left + i * width / 94 + (0.5 - t) * 57
+		var p := Vector2(x, top + t * height)
+		lines.append(p)
+		lines.append(p + Vector2(-9, 16) * (0.7 + 0.12 * (i % 4)) * sin(t * PI))
+	canvas.draw_multiline(lines, Color("b9deef", 0.62 * amount), 1.7, true)
+
+
+func _cloud(p: Vector2, width: float, height: float, tint: Color) -> void:
+	var edge := PackedVector2Array()
+	for j in 57:
+		var t := j / 56.0
+		var scallop := sin(PI * (5 * t + 0.2 * sin(t * TAU)))
+		var lobes := 0.54 + 0.46 * sqrt(absf(scallop))
+		var crown := pow(maxf(0, sin(t * PI)), 0.4) * lobes * (0.93 + sin(t * 14) * 0.13)
+		edge.append(p + Vector2(width * (t - 0.5), -height * crown))
+	for j in range(1, 18):
+		var t := j / 18.0
+		edge.append(p + Vector2(width * (0.5 - t), 0.19 * height * sin(t * PI)))
+	_patch(edge, tint, true)
 
 
 func _water(p: Vector2, rx: float, ry: float, wind: float, opacity := 1.0) -> void:
-	var edge := BoardArt._ellipse(p, Vector2(rx, ry), 80)
+	var calm := Color("378493") if story == "calming_storm" else Color("3e9faa")
+	var surface := calm.lerp(Color("204969"), wind)
+	var edge := BoardArt._ellipse(p, Vector2(rx, ry), 96)
 	for i in edge.size():
-		edge[i].y += sin(i * 1.2) * (2 + 4 * wind)
-	_patch(edge, Color(Color("3e9faa").lerp(Color("204969"), wind), opacity), true)
+		var swell := sin(i * TAU / 6.0 + seconds * 2.3)
+		edge[i].y += 1.5 * sin(i) + 4 * wind * swell
+	_patch(edge, Color(surface, opacity), true)
+	if story == "calming_storm":
+		_swells(p, rx, ry, wind)
+		return
 	for i in 3:
 		var y := (i - 1) * 0.45 * ry
 		var pts := PackedVector2Array()
 		for j in 97:
 			var x := (j / 48.0 - 1.0) * rx * (0.72 if i != 1 else 0.88)
-			var crest := 1 - absf(sin(x / 16.0 + i))
-			pts.append(p + Vector2(x, y + sin(x / 28 + i) * 3 - crest * (3 + 14 * wind)))
+			# Vary the wave height, never the clock, as the flood subsides.
+			var crest := 1 - absf(sin(x / 16.0 + i + seconds * 1.8))
+			pts.append(p + Vector2(x, y + sin(x / 28 + i) * 3 - crest * 17 * wind))
 		canvas.draw_polyline(pts, Color(INK, 0.23 * opacity), 5, true)
 		_stitch(pts, Color("b1e7dc", 0.9 * opacity))
 		for j in range(7 + 4 * i, 94, 23):
 			canvas.draw_polyline(pts.slice(j, j + 5), Color(CREAM, 0.81 * opacity), 2.2, true)
 
 
+func _swells(p: Vector2, rx: float, ry: float, wind: float) -> void:
+	# Nested ribbons, deeper at the shore. Wind lifts the crests first,
+	# then rain reaches the lake. When it passes, the last ripples flatten.
+	for band in 4:
+		var start := -0.56 + band * 0.385
+		var span := rx * sqrt(1 - start * start) * 0.93
+		var front := PackedVector2Array()
+		for j in 97:
+			var t := j / 48.0 - 1
+			var x := t * span
+			var phase := x * (0.061 + 0.006 * band) + band * 1.38 + sin(x * 0.015) + seconds * (2.4 + band * 0.26)
+			var crest := sin(phase) + sin(phase * 2 + 1.1) * 0.36
+			var rise := 2.4 * sin(0.024 * x + band) + (11 + 3 * sin(x * 0.028)) * wind * crest
+			front.append(p + Vector2(x, ry * start + rise * (1 - t * t * t * t)))
+		var ribbon := front.duplicate()
+		for j in range(95, 0, -1):
+			var taper := sin(j * PI / 96)
+			ribbon.append(front[j] + Vector2(0, (13 + wind * 5) * taper))
+		canvas.draw_colored_polygon(ribbon, Color("072f55", 0.14 + 0.2 * wind))
+		canvas.draw_polyline(front, Color("8bdaca", 0.33 + 0.25 * wind), 2.2, true)
+		for j in range(5 + (band * 3) % 9, 90, 13):
+			canvas.draw_polyline(front.slice(j, j + 5), Color(CREAM, 0.68), 2, true)
+
+
+func _reflection(p: Vector2, height: float, strength: float) -> void:
+	if strength <= 0:
+		return
+	# Translucent silk under broken threads of light.
+	for i in 10:
+		var size := 1.0 - i * 0.08
+		_oval(p + Vector2(0, 0.36 * height), 40 * size, height * 0.48 * size, Color(GOLD, 0.06 * strength))
+	for i in 17:
+		var t := i / 17.0
+		var center := p + Vector2(12 * sin(i * 5.0), t * height)
+		var span := Vector2.RIGHT * (24 + 11 * sin(i * 7.1)) * (1 - 0.72 * t)
+		canvas.draw_line(center - span, center + span, Color(GOLD, 0.72 * strength), 2.4, true)
+		canvas.draw_line(center - span * 0.7, center + span * 0.68, Color(CREAM, (0.93 - t * 0.42) * strength), 1.5, true)
+		if i % 5 == 2:
+			var at := center + span
+			canvas.draw_line(at - Vector2(0, 6), at + Vector2(0, 6), Color(CREAM, strength), 1.6, true)
+
+
+func _evening(p: Vector2, wind: float) -> void:
+	var open := 1.0 - smoothstep(0.0, 0.7, wind)
+	var clouds := smoothstep(0.03, 0.95, wind)
+	var sky := BoardArt._ellipse(p + Vector2(0, -39), Vector2(425, 128), 72)
+	var colors := PackedColorArray()
+	var upper := Color("525988").lerp(Color("233658"), wind)
+	var horizon := Color("f3b174").lerp(Color("5d7990"), wind)
+	for point in sky:
+		colors.append(upper.lerp(horizon, smoothstep(-166, -56, point.y - p.y)))
+	canvas.draw_polygon(sky, colors)
+	canvas.draw_polyline(sky, Color(CREAM, 0.42), 1.3, true)
+	_stars(p.x - 191, p.y - 125, 402, open)
+	var sun := p + Vector2(-277, -87)
+	_glow(sun, 107, open)
+	_oval(sun, 25, 25, Color(CREAM, open))
+	var drift := 5 * sin(seconds * 0.62) * wind
+	var silver := Color("ce9f94").lerp(Color("2e425e"), clouds)
+	_cloud(p + Vector2(-343 + 98 * clouds + drift, -125 + 26 * clouds), 131 + clouds * 240, 25 + 32 * clouds, silver)
+	_cloud(p + Vector2(294 - 112 * clouds - drift, -103 + 23 * clouds), 188 + clouds * 242, 34 + 27 * clouds, silver)
+	if clouds > 0:
+		_cloud(p + Vector2(35 - 43 * clouds + drift, -98), 410, 57, Color("4b6280", clouds))
+	_ridge(p + Vector2(-246, -42), 370, 47, Color("996775").lerp(INK, wind))
+	_ridge(p + Vector2(221, -49), 405, 64, Color("646889").lerp(INK, wind))
+
+
+func _gust(p: Vector2, wind: float) -> void:
+	var curl := PackedVector2Array()
+	p.x += 18 * sin(seconds * 1.7 + p.y)
+	for i in range(19, 0, -1):
+		curl.append(p + Vector2(i * 5, 10 + 2 * sin(i * 0.42)))
+	for j in 34:
+		var t := j / 33.0
+		var point := Vector2(10, 0).rotated(PI * (0.5 + t * 1.87))
+		curl.append(p + point * (1 - 0.8 * t))
+	canvas.draw_polyline(curl, Color(CREAM, 0.62 * wind), 1.7, true)
+	canvas.draw_line(p + Vector2(19, 18), p + Vector2(65, 18), Color(CREAM, 0.4 * wind), 1.8, true)
+
+
 func _lake(p: Vector2, wind: float) -> void:
 	# The fishers stand on the left shore. The storm happens out on the water.
-	var mid := p + Vector2(-67, 22) if story == "fishers" else p
-	var sun := mid + Vector2(-214, -87)
-	_glow(sun, 75, 1 - wind)
-	if story == "calming_storm":
-		_stars(mid.x - 157, mid.y - 111, 381, 1 - wind)
-	_oval(sun, 24, 24, Color(GOLD, 1 - wind))
-	_ridge(mid + Vector2(-176, -39), 418, 61, Color("af8a78").lerp(INK, wind))
-	_ridge(mid + Vector2(211, -34), 291, 74, Color("6f8890").lerp(INK, wind))
-	_patch(BoardArt._ellipse(mid + Vector2(0, 39), Vector2(396, 57), 56), Color("deaf76").lerp(Color("948378"), wind), true)
-	_water(mid, 379, 71, wind)
-	for x: int in [-334, 320]:
-		var q := mid + Vector2(x, 55)
+	var storm := story == "calming_storm"
+	var mid := p + Vector2(-67, 22) if story == "fishers" else p + Vector2(0, 21)
+	var depth := 103 if storm else 71
+	var radius := 428 if storm else 379
+	if storm:
+		_evening(mid, wind)
+	else:
+		var sun := mid + Vector2(-214, -87)
+		_glow(sun, 75, 1)
+		_oval(sun, 24, 24, GOLD)
+		_ridge(mid + Vector2(-176, -39), 418, 61, Color("af8a78"))
+		_ridge(mid + Vector2(211, -34), 291, 74, Color("6f8890"))
+	_patch(BoardArt._ellipse(mid + Vector2(0, depth * 0.55), Vector2(radius + 15, depth * 0.64), 64), Color("deaf76").lerp(Color("877a77"), wind), true)
+	_water(mid, radius, depth, wind)
+	if storm:
+		_reflection(mid + Vector2(-277, -64), 130, 1.0 - smoothstep(0.0, 0.65, wind))
+		if wind > 0:
+			_gust(mid + Vector2(-275, -102), wind)
+			_gust(mid + Vector2(322, -82), wind)
+		_rain(mid.x - 365, 730, mid.y - 124, 153, smoothstep(0.34, 1.0, wind))
+	for side: int in [-1, 1]:
+		var q := mid + Vector2(side * radius * 0.86, depth * 0.7)
 		for i in 5:
-			var tip := q + Vector2((i - 2) * 11, -18 - sin(i * 2.0) * 12)
+			var bend := wind * (16 + 4 * sin(seconds * 3.7 + i))
+			var tip := q + Vector2((i - 2) * 11 - bend, -18 - sin(i * 2.0) * 12)
 			canvas.draw_line(q, tip, GREEN, 4, true)
-			canvas.draw_line(tip, tip + Vector2(1, -12), GOLD, 4, true)
+			canvas.draw_line(tip, tip + Vector2(1 - bend * 0.6, -12), GOLD, 4, true)
 		_oval(q, 19, 5, SAND)
-	if wind > 0:
-		_rain(int(mid.x) - 308, 615, int(mid.y) - 98, wind)
 
 
 func _creation() -> void:
 	var dawn := minf(1, light)
 	var land := clampf(light - 2, 0, 1)
+	var heaven := clampf(light - 1, 0, 1)
 	_glow(Vector2(120, 128), 82, dawn)
-	if light > 1:
-		_ridge(Vector2(553, 169), 742, 114, Color("80c3d3", minf(1, light - 1) * 0.71))
+	_rays(Vector2(120, 128), Vector2(86, 82) * dawn, dawn)
+	if heaven >= 0.01:
+		_ridge(Vector2(553, 169), 742, 114 * heaven, Color("80c3d3", heaven * 0.71))
 	_water(Vector2(493, 199), 399, 75, 1 - dawn)
+	_reflection(Vector2(209, 159), 77, dawn - land)
 	if land > 0:
 		_ridge(Vector2(752, 257), 361, 149, Color("849b59", land))
 		_ridge(Vector2(268, 250), 298, 101, Color("89ae53", land))
 	if light > 3:
+		_glow(Vector2(420, 89), 81, light - 3)
 		_stars(368, 74, 508, light - 3)
 
 
@@ -343,7 +484,7 @@ func _hills(p: Vector2) -> void:
 	if story == "noah" and light > 0:
 		var rain := maxf(0, (light - 0.55) / 0.45)
 		_water(Vector2(495, 234 - light * 27), 444, 45 + light * 70, rain, minf(1, light * 1.45))
-		_rain(138, 800, 76, rain)
+		_rain(138, 800, 62, 100, rain)
 
 
 func _soil(p: Vector2, kind: String) -> void:
@@ -370,8 +511,42 @@ func _soil(p: Vector2, kind: String) -> void:
 				canvas.draw_line(c + d * 12, c + d * 37, Color("354631"), 3, true)
 				canvas.draw_line(c + d * 24, c + d.rotated(0.3) * 29, Color("354631"), 2, true)
 	elif wide:
+		_mustard(p)
 		_flowers(p + Vector2(rx - 6, 35))
 		_flowers(p + Vector2(-rx, 44))
+
+
+func _mustard(p: Vector2) -> void:
+	# The little wooden plant remains free to move. Its woven branches open
+	# above the soil and the shadow on the field widens as the birds settle.
+	var growth := smoothstep(0.34, 1.0, light)
+	var bloom := smoothstep(0.89, 1.4, light)
+	# Delay the cutouts until their smallest leaves occupy at least a pixel.
+	if growth < 0.07:
+		return
+	_glow(p - Vector2(0, 49) * growth, 115 * growth, growth)
+	_oval(p, 126 * growth, 25 * growth, Color("382734", 0.38 * growth))
+	for i in 7:
+		var side := (i - 3) / 3.0
+		var tip := Vector2(side * 112, -147 + 44 * absf(side) + 5 * sin(i * 7)) * growth
+		var bend := Vector2(tip.x * 0.44, tip.y * 0.24)
+		var branch := PackedVector2Array()
+		for j in 13:
+			var t := j / 12.0
+			var bud := p + 2.0 * (1 - t) * t * bend + t * t * tip
+			branch.append(bud)
+			if j >= 5 and j < 12:
+				var angle := (0.38 if j % 2 else -0.35) + side * 0.48
+				var axis := Vector2.from_angle(angle + (PI if j % 2 else 0.0))
+				var size := (18 - j * 0.64) * growth
+				var leaf := Transform2D(axis.angle(), bud + axis * size)
+				canvas.draw_colored_polygon(leaf * BoardArt._ellipse(Vector2.ZERO, Vector2(size, size * 0.56), 12), GREEN if j % 2 else CYPRESS)
+		canvas.draw_polyline(branch, Color("53773c"), 3.7 * growth, true)
+		if bloom > 0.01:
+			for j in 4:
+				var bud := p + tip + Vector2.from_angle(0.7 + j * TAU / 4) * 5 * bloom
+				canvas.draw_circle(bud, 4.8 * bloom, GOLD, true, -1, true)
+			canvas.draw_circle(p + tip, 3.8 * bloom, HONEY, true, -1, true)
 
 
 func _arch(p: Vector2, radius: float, height: float, color: Color) -> void:

@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "John 6:1-14",
-		"note": "Retold from John alone. Andrew’s question and two instructions from Jesus come from the World English Bible (WEB). Two hundred denarii become silver coins. The test of Philip is omitted. John counts about five thousand men and describes the boy’s food without telling us how it was offered. The disciples distribute the food as in the WEB, and the people recognise a sign."
+		"note": "Retold from John alone. Andrew’s question and two instructions from Jesus come from the Christian Standard Bible (CSB). Two hundred denarii become silver coins. The test of Philip is omitted. John counts about five thousand men and describes the boy’s food without telling us how it was offered. Jesus distributes the food as in John 6:11 in the CSB, and the people recognise a sign."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Gospel story", "sequencing a story", "few and many", "five and two"],
@@ -54,8 +54,8 @@
 					"text": "Jesus asked Philip where they could buy bread. Philip said even two hundred silver coins wouldn’t buy a bite for each person."
 				},
 				{
-					"text": "Andrew said, “There is a boy here who has five barley loaves and two fish, but what are these among so many?”",
-					"scripture": {"reference": "John 6:9", "text": "There is a boy here who has five barley loaves and two fish, but what are these among so many?"},
+					"text": "Andrew said, “There’s a boy here who has five barley loaves and two fish—but what are they for so many?”",
+					"scripture": {"reference": "John 6:9", "text": "There’s a boy here who has five barley loaves and two fish—but what are they for so many?"},
 					"reveal": ["boy", "loaves", "fish"],
 					"show": {"boy": {"pos": [580, 205]}, "loaves": {"pos": [545, 258]}, "fish": {"pos": [625, 258]}}
 				},
@@ -64,12 +64,12 @@
 					"scripture": {"reference": "John 6:10", "text": "Have the people sit down."}
 				},
 				{
-					"text": "Jesus took the loaves and gave thanks. His disciples passed out the bread and fish. Everyone ate as much as they wanted.",
+					"text": "Jesus took the loaves and gave thanks. He passed the bread and fish to the people seated on the grass. Everyone ate as much as they wanted.",
 					"show": {"loaves": {"pos": [385, 255]}, "fish": {"pos": [465, 255]}}
 				},
 				{
-					"text": "When everyone was full, Jesus said, “Gather up the broken pieces which are left over, that nothing be lost.”",
-					"scripture": {"reference": "John 6:12", "text": "Gather up the broken pieces which are left over, that nothing be lost."},
+					"text": "When everyone was full, Jesus told his disciples, “Collect the leftovers so that nothing is wasted.”",
+					"scripture": {"reference": "John 6:12", "text": "Collect the leftovers so that nothing is wasted."},
 					"show": {"loaves": {"pos": [690, 258]}, "fish": {"pos": [770, 258]}}
 				},
 				{
@@ -83,7 +83,7 @@
 				"I wonder where you would sit on that hillside.",
 				"I wonder what Andrew thought when he saw the baskets.",
 				"I wonder how the bread reached everyone.",
-				"I wonder what Jesus meant by “that nothing be lost”."
+				"I wonder what Jesus meant by “so that nothing is wasted”."
 			]
 		},
 		{

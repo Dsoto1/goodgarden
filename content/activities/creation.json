@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Genesis 1:1-2:3",
-		"note": "The opening, the call for light and the blessing of the seventh day draw directly from the World English Bible. The short evening and morning refrain invites listening for the change on day seven. Day two follows the Hebrew text. The Greek Septuagint adds that God saw it was good. The retelling keeps the Spirit of God in Genesis 1:2 and understands human rule in 1:26–28 as care for creation, in light of 2:15."
+		"note": "The opening, the call for light and the blessing of the seventh day draw directly from the Christian Standard Bible (CSB). The short evening and morning refrain invites listening for the change on day seven. Day two follows the Hebrew text. The Greek Septuagint adds that God saw it was good. The retelling keeps the Spirit of God in Genesis 1:2 and understands human rule in 1:26–28 as care for creation, in light of 2:15."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing: the seven days", "counting days"],
@@ -41,11 +41,11 @@
 			],
 			"segments": [
 				{
-					"text": "In the beginning, God created the heavens and the earth. Darkness lay over the deep water. God’s Spirit hovered over it.",
-					"scripture": {"reference": "Genesis 1:1", "text": "In the beginning, God created the heavens and the earth."}
+					"text": "In the beginning God created the heavens and the earth. Darkness lay over the deep water. God’s Spirit hovered over it.",
+					"scripture": {"reference": "Genesis 1:1", "text": "In the beginning God created the heavens and the earth."}
 				},
 				{
-					"text": "God said, “Let there be light,” and there was light. God saw that it was good. He named day and night. Evening came. Morning came. The first day.",
+					"text": "Then God said, “Let there be light,” and there was light. God saw that it was good. He named day and night. Evening came. Morning came. The first day.",
 					"landscape": 1,
 					"scripture": {"reference": "Genesis 1:3", "text": "Let there be light"},
 					"reveal": ["light"],
@@ -88,8 +88,8 @@
 					"text": "God looked at everything he had made. And it was very good. Evening came. Morning came. The sixth day."
 				},
 				{
-					"text": "On the seventh day, God rested from all his work. God blessed the seventh day, and made it holy.",
-					"scripture": {"reference": "Genesis 2:3", "text": "God blessed the seventh day, and made it holy"}
+					"text": "On the seventh day, God rested from all his work. God blessed the seventh day and declared it holy.",
+					"scripture": {"reference": "Genesis 2:3", "text": "God blessed the seventh day and declared it holy"}
 				}
 			],
 			"wonderings": [

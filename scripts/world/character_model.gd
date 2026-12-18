@@ -48,6 +48,8 @@ var _blink := 2.0
 var _talk := 0.0
 var _gesture := 0.0
 var _look_target: Variant = null # Vector3 in world space, or null
+var _glance_point: Vector3
+var _glance_left := 0.0
 var _carrying := false
 var _head_yaw := 0.0
 var _height := 1.0
@@ -205,6 +207,12 @@ func look_at_point(point: Variant) -> void:
 	_look_target = point
 
 
+## Notice a nearby sound without changing course or delaying a conversation.
+func glance_at(point: Vector3, seconds: float) -> void:
+	_glance_point = point
+	_glance_left = seconds
+
+
 ## Turn the shoulders slightly towards the open side of a conversation
 ## while still looking across at the other person.
 func conversation_turn(angle: float) -> void:
@@ -285,8 +293,15 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	# Head: gentle idle look-around, or toward a target.
 	var yaw := sin(_time * 0.55) * 0.2 * (1.0 - walk) * motion
 	var pitch := 0.0
-	if _look_target != null:
-		var to: Vector3 = (_look_target as Vector3) - (global_position + Vector3.UP * eye_height())
+	var target: Variant = _look_target
+	if _glance_left > 0.0:
+		_glance_left -= delta
+		if not reduced_motion and _talk == 0.0 and GameState.is_exploring():
+			target = _glance_point
+		else:
+			_glance_left = 0.0
+	if target != null:
+		var to: Vector3 = (target as Vector3) - (global_position + Vector3.UP * eye_height())
 		var local := global_transform.basis.inverse() * to
 		yaw = clampf(atan2(-local.x, -local.z), -0.9, 0.9)
 		pitch = clampf(atan2(local.y, Vector2(local.x, local.z).length()), -0.4, 0.4)

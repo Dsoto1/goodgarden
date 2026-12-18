@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 15:3-7",
-		"note": "This retelling keeps Luke’s invitation to imagine having a hundred sheep. Counting aloud, the hills and the sheepfold help tell the story with the figures. The shepherd’s joy and his invitation echo Luke 15:5–6 in the World English Bible. In verse 7, turning back to God expresses repentance. Some presentations for younger children end at verse 6."
+		"note": "This retelling keeps Luke’s invitation to imagine having a hundred sheep. Counting aloud, the hills and the sheepfold help tell the story with the figures. The shepherd’s joy and his invitation echo Luke 15:5–6 in the Christian Standard Bible (CSB). In verse 7, turning back to God expresses repentance. Some presentations for younger children end at verse 6."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "one and many"],
@@ -54,13 +54,13 @@
 					"show": {"shepherd": {"pos": [690, 185]}}
 				},
 				{
-					"text": "When he has found it, he carries it on his shoulders, rejoicing.",
-					"scripture": {"reference": "Luke 15:5", "text": "When he has found it, he carries it on his shoulders, rejoicing."},
+					"text": "When he has found it, he joyfully puts it on his shoulders and carries it all the way home.",
+					"scripture": {"reference": "Luke 15:5", "text": "When he has found it, he joyfully puts it on his shoulders"},
 					"show": {"shepherd": {"pos": [330, 195]}, "lost": {"pos": [330, 140]}, "flock": {"pos": [230, 185]}}
 				},
 				{
-					"text": "At home he calls his friends and neighbours together. “Rejoice with me, for I have found my sheep which was lost!”",
-					"scripture": {"reference": "Luke 15:6", "text": "Rejoice with me, for I have found my sheep which was lost!"},
+					"text": "He calls his friends and neighbours together. “Rejoice with me, because I have found my lost sheep!”",
+					"scripture": {"reference": "Luke 15:6", "text": "Rejoice with me, because I have found my lost sheep!"},
 					"reveal": ["friend_a", "friend_b"],
 					"show": {"friend_a": {"pos": [440, 200]}, "friend_b": {"pos": [510, 205]}}
 				},

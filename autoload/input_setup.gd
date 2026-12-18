@@ -16,6 +16,8 @@ const KEYS := {
 }
 
 const JOY_BUTTONS := {
+	"ui_accept": [JOY_BUTTON_A],
+	"ui_cancel": [JOY_BUTTON_B],
 	"interact": [JOY_BUTTON_A],
 	"journal": [JOY_BUTTON_Y],
 	"map": [JOY_BUTTON_BACK],

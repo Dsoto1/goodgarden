@@ -67,6 +67,8 @@ func _finish(completed: bool, results: Dictionary) -> void:
 			for key: String in results[step_id]:
 				tokens["%s.%s" % [step_id, key]] = results[step_id][key]
 		WorldState.apply_effects(def.world_effects, tokens)
+		if tokens.has("story.keepsake"):
+			WorldState.set_fact("chapel.keepsake", tokens["story.keepsake"])
 		WorldState.increment(completion_fact(def.id))
 		WorldState.set_fact("activity.%s.last_day" % def.id, Days.current_day)
 		Observations.record("activity_completed", def.id)

@@ -15,8 +15,11 @@ static func run(suite: Node) -> void:
 	Settings.set_value("read_aloud", false)
 	root.theme = UiStyle.build_theme(UiStyle.text_scale())
 	var validator := ContentValidator.new()
-	validator._check_excerpt({"text": "Peace! Be still!", "reference": "Mark 4:41"}, "Peace! Be still!", "wrong verse")
-	validator._check_excerpt({"text": "Peace! Be still!", "reference": "Mark 4:39"}, "Peace, be still!", "changed punctuation")
+	var bible := Content.get_world("scripture")
+	suite.check(bible.translation == "Christian Standard Bible (CSB)" and bible.license.contains("Holman Bible Publishers"), "CSB quotations carry the publisher credit")
+	suite.check(bible.verses["Mark 4:39"].contains("Silence! Be still!") and bible.verses["Psalm 23:2"].contains("quiet waters"), "the story and library use CSB wording")
+	validator._check_excerpt({"text": "Silence! Be still!", "reference": "Mark 4:41"}, "Silence! Be still!", "wrong verse")
+	validator._check_excerpt({"text": "Silence! Be still!", "reference": "Mark 4:39"}, "Silence, be still!", "changed punctuation")
 	suite.eq(validator.errors.size(), 2, "reject a misplaced quote and a paraphrase labelled as a quotation")
 
 	for item: Dictionary in Content.get_world("atrium_shelf").items:
@@ -85,8 +88,10 @@ static func run(suite: Node) -> void:
 static func _storm(suite: Node, ws: ActivityWorkspace) -> void:
 	var story := ws.current_step()
 	var boat: DragPiece = story.figures.boat
+	suite.check(boat.illustrated_hit.is_valid() and story.figures.jesus.illustrated_hit.is_valid(), "the boat and its passengers share an illustration")
 	boat.position = Vector2(137, 254)
 	boat.set_lying(true)
+	suite.check(not boat.illustrated_hit.is_valid(), "moving the boat returns the individual wooden pieces")
 	var mode := GameState.mode()
 	suite.check(story._water.playing and story._water.bus == "Ambience", "water plays on the child's ambience setting")
 	var events := []
@@ -98,6 +103,8 @@ static func _storm(suite: Node, ws: ActivityWorkspace) -> void:
 	var page := ws.get_node_or_null("ScripturePage") as ModalPanel
 	suite.check(page != null and not ws.press_primary(), "opening Mark pauses the presentation")
 	if page:
+		story._process(5.0)
+		suite.eq(story._light, 1.0, "the storm waits while the child reads the passage")
 		suite.check(story._water.stream_paused, "opening the Bible quiets the water")
 		var text := page.find_children("*", "RichTextLabel", true, false).front() as RichTextLabel
 		suite.eq(text.get_parsed_text(), Content.get_world("scripture").verses["Mark 4:39"], "Jesus' words appear in their whole verse")
@@ -108,12 +115,16 @@ static func _storm(suite: Node, ws: ActivityWorkspace) -> void:
 		suite.check(ws._verse.has_focus() and GameState.mode() == mode, "focus and mode return to the same line")
 	suite.check(events.is_empty() and ws._verse.text == "Mark 4:39", "reading is private and never advances the story")
 	suite.check(not story._water.stream_paused, "the reader returns to the same soundscape")
+	story._process(4.0)
+	suite.check(story._light == 0.0 and ws._verse.text == "Mark 4:39", "the sea settles on the command without advancing")
+	suite.check(story.figures.waves.position == story.figures.waves.home and boat.position == Vector2(137, 254), "only the storm piece goes home")
 	ws.press_primary()
 	suite.eq(story._light, 0.0, "the water settles after the command")
 	boat.position = Vector2(15, 40)
 	boat.set_lying(false)
 	story._back()
 	suite.check(boat.position == Vector2(137, 254) and boat.lying and story._light == 1.0, "Back restores the child's placement and the storm")
+	suite.check(story.figures.waves.position != story.figures.waves.home, "the wave is back for another telling")
 
 
 static func _library(suite: Node) -> void:

@@ -110,6 +110,8 @@ func _render_page() -> void:
 	paper.add_child(words)
 	var foot := "%d / %d" % [_page + 1, page_count()]
 	var source := str(_book.get("source", ""))
+	if not excerpt.is_empty():
+		foot += "    ·    CSB"
 	if _page == page_count() - 1 and not source.is_empty():
 		foot += "    ·    " + source
 	var count := UiStyle.label(foot, "SmallLabel")

@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 2503
+const MIN_CHECKS := 2531 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -869,6 +869,7 @@ func test_sequence_cards() -> void:
 
 func test_scripture_review() -> void:
 	await preload("res://tests/scripture_review.gd").run(self)
+	await preload("res://tests/rose_window_review.gd").run(self)
 
 
 ## The chapel library: every book has pages, and the reader turns them
@@ -1446,7 +1447,9 @@ func test_vertical_slice_end_to_end() -> void:
 		await frames()
 		guard += 1
 	check(story._phase == story.Phase.RETELL, "reached retelling")
+	_drop(story.figures.traveler, Vector2(460, 145))
 	story.put_away()
+	check(not WorldState.has_fact("chapel.keepsake"), "a retelling waits until the box is packed")
 	await wait(1.6)
 	var seal_before := _find(main, DoneSeal)
 	var put_away := ws.current_step()
@@ -1459,6 +1462,8 @@ func test_vertical_slice_end_to_end() -> void:
 	await _play_outro(ws)
 	await wait(2.8)
 	eq(WorldState.get_fact("chapel.good_samaritan.visits"), 1, "visit remembered without a score")
+	var keepsake: Dictionary = WorldState.get_fact("chapel.keepsake", {})
+	check(keepsake.get("story") == "good_samaritan" and keepsake.poses.traveler.slice(0, 2) == [460.0, 145.0], "the table remembers where the traveller was before packing")
 	check(seal_before == null and _find(main, DoneSeal) == null, "a story is never marked Done")
 
 	# 12. Save, quit, reload: world state remains.
@@ -1476,6 +1481,19 @@ func test_vertical_slice_end_to_end() -> void:
 	check(world.player.global_position.distance_to(player_pos) < 0.5, "child is where they left off")
 	check(Journal.entries().size() >= 5, "journal persisted")
 	check(Discovery.is_discovered("chapel"), "discoveries persisted")
+	check(world.regions.chapel.has_node("StoryTable/WoodenFigures"), "the child's scene is back on the table")
+	check(world.regions.chapel.has_node("Cutaway/PorchBell"), "the child can reach the little bell outside")
+	var prayer_garden := world.get_node("PrayerGarden")
+	prayer_garden._visit()
+	await frames(3)
+	var garden_page := main._overlay_root.get_node("PrayerGardenPanel") as ModalPanel
+	check(not WorldState.has_fact("chapel.flowers"), "visiting the bench is private")
+	prayer_garden._sit(garden_page, "flower_pink")
+	await frames(2)
+	check(WorldState.get_fact("chapel.flowers")[0] == "flower_pink" and prayer_garden._flowers[0] != null, "a flower stays beside the bench")
+	(main._overlay_root.get_child(-1) as Button).pressed.emit()
+	await frames(2)
+	check(GameState.is_exploring() and world.player.model.visible, "standing returns the child to the village")
 
 	# Rest until morning: the beans sprout on day 2. First, a short prayer
 	# under the night sky with the lullaby; the day ends on "Amen".
@@ -1607,6 +1625,10 @@ func test_vertical_slice_end_to_end() -> void:
 				_drop(hay.pieces[h * 3 + i], hay.holes[h].center())
 		check(hay.is_done, "every trough has the same")
 		await _finish_activity(hay_ws)
+		# Let the post-activity camera give control back before asking for bed.
+		# At a fixed frame rate the two transitions can otherwise overlap.
+		if GameState.mode() == GameState.Mode.TRANSITION:
+			await wait(2.3)
 	eq(int(WorldState.get_fact("valley.lambs_fed", 0)), 5, "the lambs were fed today")
 	var fed := _find_named(main.world, "FedLambs") as Node3D
 	check(fed != null and fed.visible, "hay is in the troughs and the lambs are eating")
@@ -2267,6 +2289,10 @@ func test_vertical_slice_end_to_end() -> void:
 	WorldState.apply_effects(Content.get_activity("harvest_garland").world_effects, {"garland.unit": ["flower_yellow", "flower_red"], "day": 243})
 	var garland: Node = world.regions["chapel"]._garland
 	check(garland.visible and garland.get_child_count() > 0, "the child's pattern hangs at the chapel")
+	var shrub := world.get_node("MustardShrub")
+	check(not shrub.visible, "the sheltering bush waits for the story")
+	WorldState.apply_effects(Content.get_activity("mustard_seed").world_effects, {"day": Days.current_day})
+	check(shrub.visible and shrub.spot.enabled, "the two birds settle beside the chapel")
 	Days.start_day(247)
 	WorldState.set_fact("season3.harvest_pies_day", 247)
 	check(square._tables.visible and square._pies.visible and not square._jugs.visible, "the pies arrive before the milk")
@@ -2301,6 +2327,7 @@ func test_vertical_slice_end_to_end() -> void:
 	await frames(3)
 	if main.world:
 		check(main.world.regions["chapel"]._garland.visible and main.world.regions["village"]._pies.visible, "the harvest work survives a reload")
+		check(main.world.get_node("MustardShrub").visible, "the birds and their shelter persist")
 		await preload("res://tests/friendship_review.gd").run(self, main)
 		Days.start_day(2)
 		await frames(3)

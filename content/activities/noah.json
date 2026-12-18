@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Genesis 6:5-9:17",
-		"note": "The World English Bible supplies the words about Noah walking with God, the dove looking for a foothold and the rainbow. The retelling softens God’s announcement of the flood in Genesis 6:13, 17 to a warning. It names the loss in 7:23 gently by saying who was kept safe. The figure of Noah’s wife represents the rest of the family. The animals enter in pairs without counting the extra pairs in 7:2–3. The telling omits the raven, the dove’s last flight and the burnt offering. The rainbow marks God’s promise to all living creatures."
+		"note": "The Christian Standard Bible (CSB) supplies the words about Noah walking with God, the dove looking for a foothold and the rainbow. The retelling softens God’s announcement of the flood in Genesis 6:13, 17 to a warning. It names the loss in 7:23 gently by saying who was kept safe. The figure of Noah’s wife represents the rest of the family. The animals enter in pairs without counting the extra pairs in 7:2–3. The telling omits the raven, the dove’s last flight and the burnt offering. The rainbow marks God’s promise to all living creatures."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story", "pairs: two by two"],
@@ -73,13 +73,13 @@
 					"show": {"ark": {"pos": [800, 122]}}
 				},
 				{
-					"text": "Noah sent out a dove, but the dove found no place to rest her foot. Noah reached out his hand and took her in.",
-					"scripture": {"reference": "Genesis 8:9", "text": "the dove found no place to rest her foot"},
+					"text": "Noah sent out a dove, but the dove found no resting place for its foot. When it flew back, Noah reached out and took it in.",
+					"scripture": {"reference": "Genesis 8:9", "text": "the dove found no resting place for its foot."},
 					"reveal": ["dove"],
 					"show": {"dove": {"pos": [660, 70], "leaf": false}}
 				},
 				{
-					"text": "Seven days later Noah sent her out again. At dusk she returned with a fresh olive leaf in her beak. The water was going down!",
+					"text": "Seven days later Noah sent the dove out again. At dusk it returned with a fresh olive leaf in its beak. The water was going down!",
 					"show": {"dove": {"pos": [715, 88], "leaf": true}}
 				},
 				{
@@ -94,8 +94,8 @@
 					}
 				},
 				{
-					"text": "God promised Noah and every living creature that no flood would ever again destroy the earth. Then he gave them a sign. “I set my rainbow in the cloud.”",
-					"scripture": {"reference": "Genesis 9:13", "text": "I set my rainbow in the cloud"},
+					"text": "God promised Noah and every living creature that no flood would ever again destroy the earth. “I have placed my bow in the clouds,” he said. A rainbow!",
+					"scripture": {"reference": "Genesis 9:13", "text": "I have placed my bow in the clouds"},
 					"reveal": ["rainbow"],
 					"show": {"rainbow": {"pos": [330, 100]}}
 				}
