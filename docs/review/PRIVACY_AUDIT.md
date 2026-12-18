@@ -1,5 +1,7 @@
 # The Good Garden: child-privacy audit (first pass, 2026-12-12)
 
+> **Gardener update, 2026-12-18.** The original findings below predate the bedroom mirror. The garden now stores the selected appearance and an optional typed or suggested nickname. This supersedes the original summary, garden save row and findings on typing, avatars and names. Read the [current privacy notes](../REVIEW.md#part-3-child-privacy) for the new behavior and remaining device checks. This update is separate from the historical audit.
+
 > **Status.** This is the audit as written, before the fixes. What was changed since, and what is still open, is in [../REVIEW.md](../REVIEW.md) (part 3). Line numbers refer to the code as it was then.
 
 **Scope.** The working tree on 2026-12-12: commit `e1fd1fc` plus work then in progress (eight new Bible-story activities, eight real-world invitations, art changes, a content-validator change, and one new talk question at `scripts/ui/parent_panel.gd:116-119`). None of that work stores or sends anything new. Also checked: the built web version in `build/web/` (files dated 2026-12-12 14:18) and the list of files inside its `index.pck`. Where the behaviour depends on the engine rather than the game code, the Godot 4.3-stable sources were read; those are cited as `godot:<path>:<line>`. The audit itself changed nothing.

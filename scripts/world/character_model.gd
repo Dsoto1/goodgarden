@@ -11,7 +11,7 @@ extends Node3D
 ##   beard (color), eyes (iris colour), shirt, sleeves (long|short), pants,
 ##   skirt, apron, vest, belt, collar, shoes, hat (straw|cap|scarf|hood),
 ##   hat_color, hat_band, backpack, carry (basket), height (1.0 = adult),
-##   head_scale, build (width), age (child|adult|elder)
+##   head_scale, build (width), age (child|adult|elder), freckles, glasses
 ##
 ## Expressions are named moods (see MOODS); dialogue lines may set one.
 
@@ -62,7 +62,7 @@ var _head_pitch := 0.0
 func build(look: Dictionary) -> CharacterModel:
 	var h: float = look.get("height", 1.0)
 	var w: float = look.get("build", 1.0)
-	var child := h < 0.92
+	var child := h < 0.92 or look.has("gender")
 	var body := Node3D.new()
 	body.scale = Vector3.ONE * h
 	_height = h
@@ -98,8 +98,10 @@ func build(look: Dictionary) -> CharacterModel:
 	for side: float in [-1.0, 1.0]:
 		MeshKit.sphere(_head, 0.041, Vector3(side * 0.163, 0.104, 0.0), skin, Vector3(0.68, 1.0, 0.88))
 		MeshKit.sphere(_head, 0.023, Vector3(side * 0.175, 0.104, -0.021), skin, Vector3(0.45, 1.0, 0.51)).material_override = Style.flat(Palette.color(skin).darkened(0.16))
-	var nose := MeshKit.sphere(_head, 0.021, Vector3(0, 0.084, -0.162), skin, Vector3(1.14, 0.85, 1.0), 10, 6)
+	var nose := MeshKit.sphere(_head, 0.021, Vector3(0, 0.084, -0.162), skin, Vector3(1.10, 0.81, 1.0), 14, 8)
 	nose.material_override = Style.flat(Palette.color(skin).lerp(Color("ce714c"), 0.25), {"wrap": 0.4, "rim_strength": 0.08})
+	if look.get("glasses", false):
+		_glasses()
 	preload("res://scripts/world/character_hair.gd").style(_head, look)
 	Props.hat(_head, look)
 	_blink = randf_range(1.0, 4.0)
@@ -127,14 +129,43 @@ func _attach(bone: String) -> Node3D:
 	return att
 
 
+## Round enamel frames with a brass bridge. The slight wrap follows the
+## cheeks and leaves the eyes clear when the child turns to a neighbour.
+func _glasses() -> void:
+	var frame := TorusMesh.new()
+	frame.inner_radius = 0.051
+	frame.outer_radius = 0.061
+	frame.rings = 36
+	frame.ring_segments = 8
+	MeshKit.capsule(_head, 0.0048, 0.031, Vector3(0, 0.138, -0.181), "gold", Vector3(0, 0, PI / 2.0))
+	for s: float in [-1.0, 1.0]:
+		var ring := MeshInstance3D.new()
+		ring.mesh = frame
+		ring.material_override = Palette.mat("enamel_dark")
+		ring.position = Vector3(s * 0.066, 0.134, -0.168)
+		ring.rotation = Vector3(PI / 2.0, -s * 0.23, 0)
+		ring.scale.z = 0.92
+		_head.add_child(ring)
+		# A tiny glint on the sunward edge of both rims.
+		MeshKit.sphere(ring, 0.003, Vector3(0.028, -0.0045, -0.0485), "glass_blue", Vector3(2.6, 0.49, 0.77)).rotation.y = -PI / 6.0
+		var hinge := Vector3(s * 0.124, 0.144, -0.154)
+		var ear := Vector3(s * 0.177, 0.136, 0.006)
+		var arm := MeshKit.capsule(_head, 0.0055, hinge.distance_to(ear) + 0.01, hinge.lerp(ear, 0.5), "enamel_dark")
+		arm.quaternion = Quaternion(Vector3.UP, (ear - hinge).normalized())
+		MeshKit.sphere(_head, 0.009, hinge, "enamel_dark", Vector3(1.17, 1.0, 1.0))
+		MeshKit.sphere(_head, 0.0053, hinge + Vector3.FORWARD * 0.007, "glass_gold")
+
+
 func _face(look: Dictionary, skin: String, child: bool) -> void:
-	var skull := MeshKit.sphere(_head, 0.17, Vector3(0, 0.12, 0), skin, Vector3(1, 1.06, 0.98), 24, 14)
+	var skull := MeshKit.sphere(_head, 0.17, Vector3(0, 0.12, 0), skin, Vector3(1, 1.06, 0.98), 32 if child else 24, 18 if child else 14)
 	skull.name = "Skull"
 	var brows := Palette.color(look.get("brows", look.get("hair", "hair_brown")))
 	_face_ink = Style.material("face", {
 		"albedo_color": Palette.color(skin), "wrap": 0.4, "rim_strength": 0.08,
 		"iris": Palette.color(look.get("eyes", "iris_brown")),
 		"brow": brows.lerp(Color("43241e"), 0.42), "child": child,
+		"lash_sweep": look.get("gender", "") == "girl",
+		"freckles": look.get("freckles", false), "glasses": look.get("glasses", false),
 		"bearded": look.has("beard"), "face_range": Quality.value("face_range"),
 	})
 	skull.material_override = _face_ink

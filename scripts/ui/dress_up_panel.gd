@@ -3,7 +3,7 @@ extends ModalPanel
 ## The peg by the door at home: try on a hat and a shirt. Each choice is put
 ## on at once (the child can see it behind the card) and kept from day to day.
 
-const HATS := [["", "No hat"], ["straw", "Straw hat"], ["cap", "Blue cap"], ["scarf", "Red scarf"], ["crown", "Daisy crown"]]
+const HATS := [["", "No hat"], ["straw", "Straw hat"], ["cap", "Blue cap"], ["scarf", "Red scarf"], ["crown", "Daisy crown"], ["bow", "Bow"]]
 const SHIRTS := [["cloth_cream", "Cream"], ["cloth_red", "Red"], ["cloth_blue", "Blue"], ["cloth_green", "Green"], ["cloth_gold", "Yellow"], ["cloth_purple", "Purple"]]
 
 

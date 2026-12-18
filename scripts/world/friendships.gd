@@ -253,4 +253,4 @@ func _remember() -> void:
 	var reaction := target.get_node_or_null("NeighbourReaction")
 	if reaction:
 		reaction.remember(line)
-	main.show_caption("%s: %s" % [Gifts.speaker(who), line], 4.5)
+	main.hud.show_neighbour(Gifts.speaker(who), line)

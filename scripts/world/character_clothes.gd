@@ -12,6 +12,9 @@ static func dress(look: Dictionary, chest: Node3D) -> void:
 	var width: float = look.get("build", 1.0)
 	clothes.scale = Vector3(width, 1, width)
 	chest.add_child(clothes)
+	if look.has("gender"):
+		_child(clothes, look)
+		return
 	if look.has("apron") and look.get("shirt") != "monk_brown":
 		_straps(clothes, look.apron)
 		if look.apron != "leather":
@@ -70,6 +73,80 @@ static func dress(look: Dictionary, chest: Node3D) -> void:
 				_buttons(clothes, 0.0, -0.145, "leather", 2)
 
 
+## These small, raised pieces ride with the chest and bake into a single
+## mesh with the bag. The colourful panels below them bend with the body.
+static func _child(parent: Node3D, look: Dictionary) -> void:
+	var fabric: String = look.get("pants", "cloth_blue")
+	match look.get("outfit", "explorer"):
+		"explorer":
+			_kerchief(parent, "roof_red")
+			_buttons(parent, 0, -0.145, "leather", 2)
+			# A little enamel compass on the scarf, its red needle north.
+			_pad(parent, Vector3(0, 0.121, -0.183), Vector3(0.036, 0.036, 0.011), "gold")
+			_pad(parent, Vector3(0, 0.121, -0.191), Vector3(0.029, 0.029, 0.008), "enamel_dark")
+			for side: float in SIDES:
+				var tip := Vector3(side * 0.007, 0.121 + side * 0.011, -0.2)
+				_pad(parent, tip, Vector3(0.008, 0.016, 0.005), "roof_red" if side > 0 else "white", -0.56)
+		"overalls":
+			_braces(parent, fabric, false)
+			_seed_pocket(parent, fabric)
+		"dress":
+			_braces(parent, look.get("skirt", fabric), true)
+			_collar(parent, "cloth_cream")
+			_daisy(parent, Vector3(0, 0.113, -0.157))
+			_buttons(parent, 0, -0.157, "gold", 2)
+			if not look.has("backpack"):
+				_bow(parent, look.shirt)
+		"play":
+			_sunrise(parent)
+
+
+static func _braces(parent: Node3D, color: String, pinafore: bool) -> void:
+	# Keep both clasps visible beside the leather backpack straps.
+	for side: float in SIDES:
+		var x := side * 0.076
+		var h := 0.065 if pinafore else 0.041
+		var path := [
+			Vector3(x, 0.083, 0.136), Vector3(x, 0.162, 0.107),
+			Vector3(x, 0.211, 0.048), Vector3(x, 0.214, -0.047),
+			Vector3(x, 0.185, -0.094), Vector3(x, 0.125, -0.129),
+			Vector3(x, h, -0.151),
+		]
+		_strap(parent, path, 0.05, color)
+		_pad(parent, Vector3(x, h, -0.152), Vector3(0.025, 0.021, 0.008), color)
+		_pad(parent, Vector3(x, h, -0.16), Vector3(0.017, 0.017, 0.007), "leather")
+		_pad(parent, Vector3(x, h + 0.002, -0.165), Vector3(0.014, 0.014, 0.007), "gold")
+
+
+static func _seed_pocket(parent: Node3D, fabric: String) -> void:
+	# A sprout peeks over the turned lip of a rounded patch pocket.
+	_seam(parent, Vector3(0, -0.054, -0.163), Vector3(0, -0.005, -0.166), 0.005, "pine")
+	for side: float in SIDES:
+		_pad(parent, Vector3(side * 0.024, -0.01 + side * 0.011, -0.167),
+			Vector3(0.033, 0.016, 0.008), "leaf" if side > 0 else "leaf_light", side * 0.58)
+	var edge := "felt_blue" if fabric == "cloth_blue" else "leather"
+	_pad(parent, Vector3(0, -0.081, -0.154), Vector3(0.084, 0.057, 0.014), edge)
+	_pad(parent, Vector3(0, -0.079, -0.163), Vector3(0.079, 0.052, 0.012), fabric)
+	MeshKit.box(parent, Vector3(0.165, 0.027, 0.022), Vector3(0, -0.05, -0.167), edge)
+	for k in 6:
+		MeshKit.box(parent, Vector3(0.014, 0.005, 0.005), Vector3(0.026 * (k - 2.5), -0.054, -0.178), "cloth_cream")
+
+
+static func _sunrise(parent: Node3D) -> void:
+	# A little stitched view of the hills at sunrise.
+	var at := Vector3(0, 0.024, -0.149)
+	_pad(parent, at, Vector3(0.095, 0.095, 0.017), "cloth_cream")
+	_pad(parent, at + Vector3.FORWARD * 0.006, Vector3(0.082, 0.082, 0.017), "enamel_dark")
+	_pad(parent, at + Vector3(0, 0.013, -0.023), Vector3(0.032, 0.032, 0.008), "glass_gold")
+	for i in 5:
+		var a := i * PI * 0.25
+		_pad(parent, at + Vector3(0.052 * cos(a), 0.013 + 0.044 * sin(a), -0.022),
+			Vector3(0.012, 0.004, 0.004), "cloth_gold", a)
+	for side: float in SIDES:
+		_pad(parent, at + Vector3(0.022 * side, -0.036, -0.032 + side * 0.004),
+			Vector3(0.055, 0.026, 0.008), "leaf" if side > 0 else "leaf_light", side * 0.34)
+
+
 ## Each side runs continuously over a shoulder, ending in a brass stud.
 static func _straps(parent: Node3D, color: String) -> void:
 	for side: float in SIDES:
@@ -80,12 +157,16 @@ static func _straps(parent: Node3D, color: String) -> void:
 			Vector3(x, 0.208, -0.048), Vector3(x, 0.19, -0.093),
 			Vector3(x, 0.116, -0.133), Vector3(x, 0.032, -0.151),
 		]
-		for i in path.size() - 1:
-			var a: Vector3 = path[i]
-			var b: Vector3 = path[i + 1]
-			var strap := MeshKit.box(parent, Vector3(0.042, a.distance_to(b) + 0.006, 0.014), (a + b) * 0.5, color)
-			strap.rotation.x = atan2(b.z - a.z, b.y - a.y)
+		_strap(parent, path, 0.042, color)
 		_pad(parent, Vector3(x, 0.029, -0.161), Vector3(0.014, 0.014, 0.008), "gold")
+
+
+static func _strap(parent: Node3D, path: Array, width: float, color: String) -> void:
+	for i in path.size() - 1:
+		var a: Vector3 = path[i]
+		var b: Vector3 = path[i + 1]
+		var strap := MeshKit.box(parent, Vector3(width, a.distance_to(b) + 0.006, 0.014), (a + b) * 0.5, color)
+		strap.rotation.x = atan2(b.z - a.z, b.y - a.y)
 
 
 static func _bow(parent: Node3D, color: String) -> void:

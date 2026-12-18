@@ -112,7 +112,7 @@ static func give(target: Interactable) -> void:
 	if reaction:
 		reaction.thank(words)
 	AudioService.play("pet")
-	tree.call_group("main", "show_caption", "%s: %s" % [speaker(who), words], 4.5)
+	tree.call_group("hud", "show_neighbour", speaker(who), words)
 
 
 ## Older journals recorded the friend but not the size of the bunch.

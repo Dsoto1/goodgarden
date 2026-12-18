@@ -7,6 +7,9 @@ const STEPS := 7
 
 
 static func style(head: Node3D, look: Dictionary) -> void:
+	if look.has("gender"):
+		preload("res://scripts/world/child_hair.gd").new().style(head, look)
+		return
 	var key: String = look.get("hair", "hair_brown")
 	var kind: String = look.get("hair_style", "short")
 	var hat: String = look.get("hat", "")

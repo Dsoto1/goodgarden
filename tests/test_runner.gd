@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3195 # Excludes the final count check itself.
+const MIN_CHECKS := 3259 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_character_poses, test_interaction_review, test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -1221,14 +1221,38 @@ func test_scenery_quality_and_batching() -> void:
 	root.queue_free()
 
 
+func test_personal_greetings() -> void:
+	await preload("res://tests/personal_greetings.gd").run(self)
+
+
 func test_vertical_slice_end_to_end() -> void:
+	SaveService.delete_save()
 	var main: Main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await frames()
 	var picture := _find(main.title, TextureRect) as TextureRect
 	check(picture != null and picture.texture != null and picture.texture.get_width() > 0, "the title has its valley illustration before play")
-	main.start_new_game()
-	await frames(3)
+	main.title.new_pressed.emit()
+	await frames()
+	check(main.creator and not main.world and not main.title.visible, "Begin a new garden opens the mirror before day one")
+	main.creator._options.gender.boy.pressed.emit()
+	check(main.creator.draft.gender == "boy" and main.creator.draft.outfit == "explorer", "the boy has a starting outfit")
+	main.creator._options.name.Fern.pressed.emit()
+	check(main.creator.draft.name == "Fern" and not SaveService.has_save(), "a suggested name is only a preview")
+	main.creator.close()
+	await frames()
+	check(main.title.visible and not SaveService.has_save() and GameState.mode() == GameState.Mode.TITLE, "backing out of the creator leaves the title intact")
+	main.title.new_pressed.emit()
+	check(main.creator.draft.name.is_empty() and main.creator.draft.gender == "girl", "a new visit starts fresh")
+	main.creator._options.hair.hair_dirty_blond.pressed.emit()
+	main.creator._options.hair_style.long.pressed.emit()
+	main.creator._options.gender.boy.pressed.emit()
+	main.creator._options.gender.girl.pressed.emit()
+	check(main.creator.draft.hair_style == "long", "choosing a starting outfit keeps the child's chosen hairstyle")
+	(main.creator.find_child("Keep", true, false) as Button).pressed.emit()
+	await frames(23)
+	check(not main.creator and SaveService.has_save() and not WorldState.has_fact("player.name"), "the child can begin without giving a name")
+	check(Player.current_look().gender == "girl" and Player.current_look().hair == "hair_dirty_blond", "the chosen girl and color enter the world")
 	var world := main.world
 	check(world != null, "world built")
 	preload("res://tests/path_clearance.gd").run(self, world)
@@ -2342,6 +2366,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/blue_flowers.gd").run(self, main)
 		preload("res://tests/meadow_friends_review.gd").run(self, main)
 		await preload("res://tests/village_life_review.gd").run(self, main)
+		await preload("res://tests/child_profile.gd").run(self, main)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()

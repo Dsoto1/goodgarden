@@ -410,6 +410,7 @@ static func about_lines() -> PackedStringArray:
 		TranslationServer.translate("The Good Garden is a gentle world for children of about 5 to 10: a valley, a village and the places beyond."),
 		TranslationServer.translate("Each morning a letter asks for a little work (planting, measuring, baking, caring for animals) done with real materials the way a Montessori classroom would, plus small chores and play."),
 		TranslationServer.translate("There are no ads or purchases, and work is noticed, never graded."),
+		TranslationServer.translate("Your child can pick a pretend name or leave it blank. Anyone who opens this garden can see it. To change or remove it, visit the bedroom mirror, edit or clear the name and choose Keep this look."),
 		TranslationServer.translate("The Christian faith is woven in softly: Bible stories in the chapel, grace at Sunday lunch, a short prayer at bedtime. None of it is ever tested."),
 		TranslationServer.translate("The game sends nothing over the internet. Your child's garden stays on this device, and words are read aloud only with a voice that runs on this device. This page shows what your child has been doing, and questions to talk about together."),
 	])

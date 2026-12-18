@@ -5,7 +5,20 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after following the bluebird's gift through the village.
+Updated 2026-12-18 after adding the gardener creator and bedroom mirror.
+
+## Meet your gardener
+
+- Begin a new garden. Choose a look, tap the child to wave, drag to turn,
+  and try a nickname or leave the field empty. Walk to the mailbox and
+  read the first letter. Say hello to Miss Miriam and open the journal.
+- In an existing garden, use the standing mirror beside the bed. Go back
+  to discard changes or keep the look and reload. Old saves keep the
+  shirt and hat from the peg. Clearing the name restores ordinary greetings.
+- `scripts/child_profile.gd` owns the saved fields. Use the nickname for
+  display only. Keep it out of narration, saved letters and reports.
+  After changing model choices, regenerate the button pictures by running
+  `res://tools/gardener_choices.tscn` in Godot with graphics enabled.
 
 ## Take a story for a walk
 
@@ -161,7 +174,7 @@ Updated 2026-12-18 after following the bluebird's gift through the village.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (3,196 checks).
+  and save recovery (3,260 checks).
 
 ## How to work here
 

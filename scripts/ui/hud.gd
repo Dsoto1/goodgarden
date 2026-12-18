@@ -467,20 +467,31 @@ func set_quiet(quiet: bool) -> void:
 			n.create_tween().tween_property(n, "modulate:a", a, 0.8)
 
 
+## Only a friend's own thanks and recollections use a nickname. Both the
+## overhead bubble and the fallback caption have the same unnamed narration.
+func show_neighbour(speaker: String, words: String) -> void:
+	var prefix := speaker + ": "
+	_caption_words(prefix + preload("res://scripts/ui/greeting_words.gd").neighbour(words), prefix + words, 4.5)
+
+
 func show_caption(text: String, seconds := 4.5) -> void:
+	_caption_words(text, text, seconds)
+
+
+func _caption_words(text: String, spoken: String, seconds: float) -> void:
 	# Long enough to listen to as well as read.
 	var hold := maxf(seconds, 1.5 + text.split(" ").size() * 0.4)
 	# "Pip: ..." shows over Pip's head when he is in view.
 	if _bubbles and _bubbles.say(text, hold):
 		_last_bubble = text
-		AudioService.narrate(text)
+		AudioService.narrate(spoken)
 		return
 	_caption_label.text = text
 	_caption.visible = true
 	_caption.size = Vector2.ZERO
 	_caption.reset_size()
 	_place_caption()
-	AudioService.narrate(text)
+	AudioService.narrate(spoken)
 	_caption_timer = get_tree().create_timer(hold)
 	var this_timer := _caption_timer
 	this_timer.timeout.connect(func() -> void:

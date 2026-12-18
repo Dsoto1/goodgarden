@@ -9,7 +9,7 @@ extends Node
 
 signal conversation_started(dialogue_id: String)
 ## {"speaker": id, "name": display name, "text": String, "choices": Array[String],
-##  "reply": String}. "reply" is what the child says to move on (the Next
+##  "greeting": bool, "reply": String}. "reply" is what the child says to move on (the Next
 ## button): a greeting the first time they meet a grown-up each day, a goodbye
 ## on the last line ("Let's begin!" when work together follows), or a node's
 ## own "reply" ("You're welcome, Ruth!"). Choices on a first meeting begin
@@ -152,6 +152,7 @@ func _line_for(node: Dictionary) -> Dictionary:
 		"speaker": speaker,
 		"name": character_name(speaker),
 		"text": tr(str(node.get("text", ""))),
+		"greeting": greet,
 		"mood": str(node.get("mood", "smile")),
 		"choices": choices,
 		"reply": _reply_for(node, speaker),

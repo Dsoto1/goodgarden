@@ -5,10 +5,13 @@ extends Region
 
 const Cottage := preload("res://scripts/world/regions/cottage.gd")
 const Room := preload("res://scripts/world/regions/cottage_room.gd")
+const BedroomMirror := preload("res://scripts/world/bedroom_mirror.gd")
+const ChildProfile := preload("res://scripts/child_profile.gd")
 const Supper := preload("res://scripts/world/regions/supper.gd")
 
 var _letter: Node3D
 var _letter_use: Interactable
+var _nickname: Label3D
 var _table_settings: Node3D
 var _supper: Supper
 var _vase: Node3D
@@ -34,6 +37,7 @@ func build() -> void:
 	var bed := Interactable.create(self, Vector3(-2.9, 0, -0.5), "Rest until morning", func() -> void:
 		get_tree().call_group("main", "request_rest"), 0.6, 1.4)
 	bed.reach = 1.6
+	BedroomMirror.build(self, Vector3(-1.16, 0.1, -1.76))
 
 	# Supper table (practical life) with two stools.
 	Props.place(self, "table", Vector3(1.6, 0.1, -1.2))
@@ -81,7 +85,7 @@ func build() -> void:
 	Props.place(self, "lumber", Vector3(-5.6, 0, 1.2), PI / 2.0, 0.7)
 	_build_coop(Vector3(-6.5, 0, 8.5))
 	# Everyday life around the house: letters, firewood, washing.
-	CraftedProps.letterbox(self, Vector3(3.4, 0, 6.6), PI)
+	_nameplate(CraftedProps.letterbox(self, Vector3(3.4, 0, 6.6), PI))
 	CraftedProps.flower_pot(self, Vector3(1.3, 0, 3.9), "flower_pink")
 	CraftedProps.flower_pot(self, Vector3(1.8, 0, 4.05), "flower_yellow", 0.8)
 	CraftedProps.flower_pot(self, Vector3(-3.6, 0, 4.0), "flower_blue", 1.1)
@@ -118,6 +122,56 @@ func build() -> void:
 	StaticBatch.merge(cutaway, 40.0)
 	add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
 	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 48.0, "distance": 10.5, "height": 0.91, "fov": 42.0})
+
+
+## A cream enamel plaque hung from the letterbox shelf. The nickname is
+## lettering on the prop only, never a spoken prompt or a translation key.
+func _nameplate(letterbox: Node3D) -> void:
+	var plate := Node3D.new()
+	plate.name = "Nameplate"
+	plate.position = Vector3(0, 0.69, -0.11)
+	plate.rotation.y = PI
+	letterbox.add_child(plate)
+	StaticBatch.mark_live(plate)
+	# The same daisy as the mirror, just above the letter slot.
+	var center := Vector3(0, 0.634, 0.114)
+	for k in 6:
+		var angle := k * TAU / 6
+		var offset := Vector3(-sin(angle), cos(angle), 0) * 0.041
+		MeshKit.sphere(plate, 0.031, center + offset, "flower_white", Vector3(0.7, 1, 0.45)).rotation.z = angle
+	MeshKit.sphere(plate, 0.029, center + Vector3.BACK * 0.015, "gold")
+	MeshKit.box(plate, Vector3(0.91, 0.054, 0.23), Vector3(0, 0.301, -0.068), "wood")
+	for side: float in [-1.0, 1.0]:
+		MeshKit.cylinder(plate, 0.019, 0.019, 0.14, Vector3(side * 0.373, 0.22, 0), "gold")
+		MeshKit.sphere(plate, 0.059, Vector3(side * 0.59, 0, 0.054), "gold", Vector3(1, 1, 0.5))
+	for layer: Array in [[0.196, "wood_dark", 0.0], [0.17, "gold", 0.018], [0.148, "flour", 0.034]]:
+		var panel := MeshKit.capsule(plate, layer[0], 1.18 + layer[0], Vector3(0, 0, layer[2]), layer[1], Vector3(0, 0, PI / 2))
+		panel.scale.z = 0.16
+	StaticBatch.merge(plate, INF)
+	_nickname = Label3D.new()
+	_nickname.name = "Nickname"
+	_nickname.font = UiStyle.font()
+	_nickname.font_size = 96
+	_nickname.outline_size = 0
+	_nickname.modulate = UiStyle.INK
+	_nickname.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_nickname.position = Vector3(0, 0.013, 0.072)
+	_nickname.visibility_range_end = 18.0
+	plate.add_child(_nickname)
+	_sync_nameplate()
+
+
+func _sync_nameplate() -> void:
+	_nickname.text = ChildProfile.nickname()
+	_nickname.get_parent().visible = not _nickname.text.is_empty()
+	var width := _nickname.font.get_string_size(_nickname.text, HORIZONTAL_ALIGNMENT_CENTER, -1, _nickname.font_size).x
+	_nickname.pixel_size = minf(0.00295, 1.0 / maxf(width, 1.0))
+
+
+func _on_fact_changed(key: String, value: Variant) -> void:
+	super(key, value)
+	if key == "player.name":
+		_sync_nameplate()
 
 
 func _build_coop(at: Vector3) -> void:

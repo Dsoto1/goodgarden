@@ -8,6 +8,20 @@ const FLOWERS := ["flower_pink", "flower_yellow", "flower_white", "flower_blue",
 static func hat(head: Node3D, look: Dictionary) -> void:
 	var fabric: String = look.get("hat_color", "cloth_red")
 	match look.get("hat", ""):
+		"bow":
+			var bow := Node3D.new()
+			head.add_child(bow)
+			bow.position = Vector3(-0.128, 0.285, -0.144)
+			if look.get("hair_style") == "curly":
+				bow.position += Vector3(-0.017, 0.013, -0.012)
+			bow.rotation = Vector3(0.29, 0.48, 0.39)
+			for s: int in [-1, 1]:
+				var loop := MeshKit.sphere(bow, 0.056, Vector3(0.046*s, 0.009, 0), fabric, Vector3(1, 0.81, 0.41), 12, 6)
+				loop.rotation.z = 0.28*s
+				MeshKit.sphere(bow, 0.032, Vector3(0.035*s, 0, -0.02), fabric, Vector3(1, 0.42, 0.29)).rotation.z = -0.17*s
+				MeshKit.sphere(bow, 0.048, Vector3(0.029*s, -0.031, -0.005), fabric, Vector3(0.43, 1, 0.21)).rotation.z = 0.63*s
+			MeshKit.sphere(bow, 0.027, Vector3(0, 0, -0.014), "gold", Vector3(1, 1, 0.78))
+			MeshKit.sphere(bow, 0.009, Vector3(0.008, 0.007, -0.033), "cloth_cream")
 		"straw":
 			var brim := Node3D.new()
 			head.add_child(brim)

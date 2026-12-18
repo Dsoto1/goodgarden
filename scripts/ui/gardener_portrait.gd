@@ -1,0 +1,129 @@
+extends Control
+## A private miniature stage. The preview never moves the village camera,
+## replaces the player's skeleton or writes to the garden.
+
+const Profile := preload("res://scripts/child_profile.gd")
+var model: CharacterModel
+var _stage := SubViewport.new()
+var _camera := Camera3D.new()
+var _angle := PI
+var _goal := PI
+var _zoom := 0.0
+var close_up := false
+var _wave := 0.0
+var _drag := false
+var _moved := 0.0
+var _still := false
+var _pending := {}
+
+
+func _ready() -> void:
+	mouse_default_cursor_shape = CURSOR_DRAG
+	_still = Settings.get_value("reduced_motion")
+	_stage.transparent_bg = true
+	_stage.own_world_3d = true
+	_stage.size = Vector2i(480, 600)
+	_stage.handle_input_locally = false
+	_stage.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	if Settings.get_value("scenery_quality") != "low":
+		_stage.msaa_3d = Viewport.MSAA_2X
+	add_child(_stage)
+	var picture := TextureRect.new()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.mouse_filter = MOUSE_FILTER_IGNORE
+	picture.texture = _stage.get_texture()
+	add_child(picture)
+	picture.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var room := Environment.new()
+	room.background_mode = Environment.BG_COLOR
+	room.background_color = Color.TRANSPARENT
+	room.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	room.ambient_light_color = Color("ffefe0")
+	room.ambient_light_energy = 0.68
+	_camera.environment = room
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_stage.add_child(_camera)
+	_compose()
+	_light(Vector3(-29, -24, 0), Color("fff4e4"), 0.94)
+	_light(Vector3(-22, 147, 0), Color("ffe9be"), 0.54)
+
+
+func _light(angles: Vector3, tone: Color, energy: float) -> void:
+	var lamp := DirectionalLight3D.new()
+	lamp.rotation_degrees = angles
+	lamp.light_color = tone
+	lamp.light_energy = energy
+	_stage.add_child(lamp)
+
+
+func show_child(choices: Dictionary, wave := false) -> void:
+	_pending = choices.duplicate()
+	if wave and not _still:
+		_wave = 1.35
+	if not model:
+		_build()
+
+
+func _build() -> void:
+	if model:
+		model.free()
+	model = CharacterModel.new().build(Profile.look(_pending))
+	_pending = {}
+	_stage.add_child(model)
+	model.position.x = 1000.0
+	model.rotation.y = _angle
+	model.animate(0.0, 0.0, _still)
+
+
+func turn() -> void:
+	_goal += PI / 2.0
+	_drag = false
+
+
+func face_front() -> void:
+	_goal += wrapf(PI - _goal, -PI, PI)
+
+
+func show_back() -> void:
+	_goal += wrapf(-0.48 - _goal, -PI, PI)
+
+
+func _compose() -> void:
+	_camera.size = lerpf(1.56, 0.94, _zoom)
+	_camera.position = Vector3(1000, lerpf(0.71, 1.04, _zoom), 3.2)
+
+
+func _process(delta: float) -> void:
+	if not _pending.is_empty():
+		_build()
+	if not model:
+		return
+	_angle = _goal if _still or _drag else lerpf(_angle, _goal, 1.0 - exp(-10 * delta))
+	var target := 1.0 if close_up else 0.0
+	_zoom = target if _still else lerpf(_zoom, target, 1.0 - exp(-12 * delta))
+	_compose()
+	model.rotation.y = _angle
+	if _wave > 0.0:
+		_wave = maxf(0.0, _wave - delta)
+		model.gesture(smoothstep(0.0, 0.35, _wave) * smoothstep(1.35, 0.97, _wave))
+		model.set_expression("joy" if _wave > 0.42 else "smile")
+	model.animate(delta, 0.0, _still)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_drag = true
+			_moved = 0
+		elif _drag:
+			_drag = false
+			if _moved < 6.0:
+				face_front()
+				if not _still:
+					_wave = 1.35
+				AudioService.play("pet")
+		accept_event()
+	elif event is InputEventMouseMotion and _drag and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_goal += event.relative.x * 0.015
+		_moved += absf(event.relative.x)
+		accept_event()

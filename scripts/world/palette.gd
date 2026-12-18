@@ -49,12 +49,17 @@ const COLORS := {
 	"skin_2": Color("c99a72"),
 	"skin_3": Color("8d5f42"),
 	"skin_4": Color("d9a07a"),
+	"skin_peach": Color("f3c9a4"),
+	"skin_umber": Color("ac7550"),
+	"skin_deep": Color("654031"),
 	"cheek": Color("f0a79a"),
 	"lips": Color("b8574f"),
 	"eye_white": Color("fbf8f2"),
 	"iris_brown": Color("5a3a22"),
 	"iris_blue": Color("4b78b4"),
 	"iris_green": Color("4f8a4a"),
+	"iris_hazel": Color("97732f"),
+	"iris_grey": Color("627781"),
 	"hair_red": Color("b5582e"),
 	"hair_black": Color("2a201c"),
 	"monk_brown": Color("6e4b33"),
@@ -69,6 +74,7 @@ const COLORS := {
 	"hair_dark": Color("3a2a22"),
 	"hair_grey": Color("c9c3bb"),
 	"hair_blond": Color("d9b56a"),
+	"hair_dirty_blond": Color("a67a44"),
 	"white": Color("f5f2ea"),
 	"dark": Color("3b3430"),
 	"gold": Color("e0b64c"),
@@ -129,7 +135,7 @@ static func mat(name: String) -> Material:
 			d.albedo_color = color(name)
 			d.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			m = d
-		"skin_1", "skin_2", "skin_3", "skin_4":
+		"skin_1", "skin_2", "skin_3", "skin_4", "skin_peach", "skin_umber", "skin_deep":
 			# Skin: light wraps softly around the form, like a painted face.
 			m = Style.flat(color(name), {"wrap": 0.4, "rim_strength": 0.08})
 		"eye_white", "lips", "cheek":

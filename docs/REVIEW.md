@@ -234,9 +234,11 @@ rules for the wording.
 ### What the game is, in privacy terms
 
 - It has no network code: no ads, analytics, crash reporting, accounts, chat, links or add-ons. The Android build asks for no permissions, not even internet access.
-- It never asks for a name, age, photo, voice or typed text; there is nowhere to type. A grown-up chooses "younger" or "older" work, which is the only thing close to an age.
+- The gardener creator and bedroom mirror offer an optional pretend name. Choose a suggestion, type up to 14 characters or leave it blank. The garden save stores it as `player.name` alongside appearance choices. A child could enter a real name. It is visible to anyone who can open that garden. Clear the field at the mirror and choose “Keep this look” to remove it from the current garden. Existing backups may retain earlier values.
+- The nickname appears on screen in greetings, letters, the journal and on the mailbox. The game keeps it out of saved letter text, narration and the weekly picture. Review third-party keyboards, screenshots and device backups on each platform before release.
+- The game does not request age, photo or voice. A grown-up chooses "younger" or "older" work.
 - It keeps one garden on the device: the save (world, journal of the game's own sentences, a short log of activity), settings, and nothing else. On the web the save lives in the browser's storage for the site.
-- It reads text aloud with a text-to-speech voice. That was the one way text could leave the device (F1 below).
+- It reads the original authored text aloud with a text-to-speech voice (F1 below).
 
 ### Findings and what was done
 
@@ -253,7 +255,7 @@ rules for the wording.
 | F9 | Turning read-aloud off did not stop every reading, and a voice volume of 0 still sent text to the speech engine. | **Fixed.** Anything the game reads by itself now follows the switch; only what a child asks to hear (Hear it, tapping a card, a hint) is read when it is off. At volume 0 nothing is sent. |
 | F10 | Desktop builds wrote engine log files. | **Fixed.** File logging is off (`project.godot`, `debug/file_logging/enable_file_logging.pc=false`). |
 | F11 | Development screenshots in `build/` were packed into the game. | **Fixed.** Every export preset now leaves out `build/` and `screenshots/`. |
-| F12 | A code comment suggested letters are signed with the child's name. | **Fixed** (the comment was wrong; the game never asks for a name). |
+| F12 | A code comment suggested letters are signed with the child's name. | **Fixed.** Word-card letters use the author's signature. A separate, optional garden nickname personalizes incoming greetings on screen. |
 | F13 | Android 11+ may need a manifest entry (`<queries>` for the speech service) for reading aloud to work. | **Open, check on the tablets.** It needs Godot's Gradle build to add. |
 | F14 | Playtest notes about children are personal data handled outside the game. | **Fixed.** `docs/PLAYTEST.md` now starts with a short consent note: ask first, no names, who sees the notes and when they are deleted. **Owner to confirm** the deletion promise. |
 

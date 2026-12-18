@@ -4,6 +4,8 @@ A calm, Christian, Montessori-inspired learning adventure for ages 5–10, built
 
 Picking up the work? Read [`HANDOFF.md`](HANDOFF.md) first. Design direction lives in [`docs/design/`](docs/design) (start with `AGENT_START_HERE.md`); progress and next steps are in [`docs/ROADMAP.md`](docs/ROADMAP.md). How the code is organised is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and how to write new days, activities and dialogue is in [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md).
 
+Children can create their own gardener, pick a pretend name or leave it blank, and change their look at the bedroom mirror. The same child walks through the village. Look for the nickname on the mailbox, in letters and greetings, and on the journal.
+
 ## Running it
 
 1. Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard build, not .NET).

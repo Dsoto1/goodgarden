@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1408" viewBox="0 0 540 704">
+ <defs>
+  <linearGradient id="wood" x2="0" y2="1">
+   <stop stop-color="#ffe4a1"/><stop offset=".21" stop-color="#e9a95a"/><stop offset=".56" stop-color="#ba6d36"/><stop offset="1" stop-color="#874329"/>
+  </linearGradient>
+  <linearGradient id="room" x2=".9" y2="1">
+   <stop stop-color="#fff4ce"/><stop offset=".55" stop-color="#f3d9aa"/><stop offset="1" stop-color="#dea678"/>
+  </linearGradient>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#86cddd"/><stop offset=".8" stop-color="#fffacf"/>
+  </linearGradient>
+  <linearGradient id="floor" x2="0" y2="1">
+   <stop stop-color="#bd7243"/><stop offset="1" stop-color="#ffd88b"/>
+  </linearGradient>
+  <linearGradient id="pot" x2=".85" y2=".5">
+   <stop stop-color="#a8dbd5"/><stop offset=".5" stop-color="#558e92"/><stop offset="1" stop-color="#2f6266"/>
+  </linearGradient>
+ </defs>
+ <!-- The two feet and the beaded crown of the frame. -->
+ <ellipse cx="270" cy="670" rx="251" ry="19" fill="#142627" opacity=".55"/>
+ <path d="M81 548H137L97 660Q80 684 45 665L75 612ZM459 548H403L443 660Q460 684 495 665L465 612Z" fill="url(#wood)" stroke="#61321f" stroke-width="7"/>
+ <path d="M34 579V225C34 98 139 28 270 28S506 98 506 225V579Q506 626 461 626H79Q34 626 34 579Z" fill="#542b21" stroke="#271c1a" stroke-width="5"/>
+ <path d="M37 558V221C37 96 139 20 270 20S503 96 503 221V558Q503 606 458 606H82Q37 606 37 558Z" fill="url(#wood)" stroke="#fbd581" stroke-width="4"/>
+ <path d="M48 566V222C48 101 148 34 270 34S492 101 492 222V566Q492 591 461 591H79Q48 591 48 566Z" fill="none" stroke="#8a4b2c" stroke-width="3"/>
+ <path d="M56 567V226C56 112 146 40 270 40S484 112 484 226V567Q484 585 463 585H77Q56 585 56 567Z" fill="#864632" stroke="#ffe3a6" stroke-width="3"/>
+ <path d="M67 556V225C67 118 161 53 270 53S473 118 473 225V556Q473 575 455 575H85Q67 575 67 556Z" fill="url(#room)" stroke="#f0b668" stroke-width="6"/>
+ <!-- A morning reflected in the little bedroom. -->
+ <path d="M70 327H470V442H70Z" fill="#84a698"/>
+ <path d="M92 331V436M131 331V436M170 331V436M209 331V436M248 331V436M287 331V436M326 331V436M365 331V436M404 331V436M443 331V436" stroke="#61887a" stroke-width="3" opacity=".7"/>
+ <path d="M70 325H470M70 435H470" stroke="#af7241" stroke-width="14"/>
+ <path d="M70 319H470M70 429H470" stroke="#ffeead" stroke-width="4"/>
+ <path d="M70 440H470V556Q470 572 454 572H86Q70 572 70 556Z" fill="url(#floor)"/>
+ <path d="M70 462H470M70 490H470M70 528H470M151 441L81 570M207 441L170 570M267 441V570M327 441L370 570M389 441L459 570" stroke="#a7653d" stroke-width="2" opacity=".46"/>
+ <path d="M80 452L284 440L453 530L210 563Z" fill="#fff3b9" opacity=".43"/>
+ <rect x="93" y="167" width="135" height="146" rx="8" fill="#bd7745"/>
+ <rect x="98" y="169" width="125" height="134" rx="5" fill="url(#sky)" stroke="#fff9de" stroke-width="6"/>
+ <path d="M101 235Q124 220 133 231Q140 214 156 228L172 236Z" fill="#ffffee"/>
+ <path d="M101 254Q141 241 164 259Q194 230 220 246V300H101Z" fill="#aac897"/>
+ <path d="M101 279Q128 262 176 271L220 252V300H101Z" fill="#84aa6c"/>
+ <path d="M139 279H166V297H139Z" fill="#fff4d8"/>
+ <path d="M135 280L153 264L170 280Z" fill="#c76d51"/>
+ <path d="M102 295Q130 279 172 291L220 276V301H102Z" fill="#b9d37e"/>
+ <path d="M160 169V302M99 236H220" stroke="#fffbe6" stroke-width="7"/>
+ <path d="M87 156H230M81 305H245" stroke="#b4703f" stroke-width="10" stroke-linecap="round"/>
+ <path d="M85 302H242" stroke="#fff3ce" stroke-width="6" stroke-linecap="round"/>
+ <path d="M89 158Q71 200 80 251L73 323Q104 339 120 326L98 260Q134 205 137 155Z" fill="#f09775"/>
+ <path d="M99 162Q100 208 91 254M119 157Q118 196 94 256M90 264L97 325" fill="none" stroke="#ffce9d" stroke-width="6"/>
+ <path d="M80 255L101 259" stroke="#b56046" stroke-width="10"/>
+ <path d="M198 168L370 440L210 440L98 224L101 167Z" fill="#ffffe9" opacity=".17"/>
+ <rect x="360" y="154" width="71" height="92" rx="3" fill="#af6742"/>
+ <rect x="365" y="159" width="61" height="83" rx="2" fill="#fff0c8"/>
+ <path d="M397 230Q409 206 394 182" fill="none" stroke="#477456" stroke-width="3"/>
+ <path d="M398 222Q374 217 377 201Q394 202 398 222M400 210Q419 205 419 190Q402 189 400 210" fill="#67905a"/>
+ <path d="M392 193C363 191 378 174 385 179C382 161 399 164 398 178C413 168 417 188 392 193Z" fill="#db7953"/>
+ <circle cx="392" cy="183" r="5" fill="#f4b544"/>
+ <path d="M378 367H460V441H378Z" fill="#98523a"/>
+ <path d="M381 374H456V400H381ZM381 404H456V430H381Z" fill="#d5965a"/>
+ <circle cx="418" cy="387" r="4" fill="#ffdc7d"/><circle cx="418" cy="418" r="4" fill="#ffdc7d"/>
+ <path d="M373 368H465" stroke="#98523a" stroke-width="10" stroke-linecap="round"/>
+ <path d="M393 359H444M402 348H450" stroke="#f1d592" stroke-width="10" stroke-linecap="round"/>
+ <path d="M394 356H444M403 345H450" stroke="#587989" stroke-width="6" stroke-linecap="round"/>
+ <path d="M387 291Q371 280 375 269Q389 272 389 287Q396 268 410 272Q408 288 390 291" fill="#427659"/>
+ <path d="M373 290H404L398 316H379Z" fill="#c26847"/>
+ <path d="M147 455L299 450L373 440" fill="none" stroke="#fff2cc" stroke-width="3" opacity=".45"/>
+ <ellipse cx="270" cy="523" rx="180" ry="43" fill="#a56b48" opacity=".6"/>
+ <ellipse cx="270" cy="518" rx="177" ry="43" fill="#bc6551" stroke="#ffedb6" stroke-width="4"/>
+ <ellipse cx="270" cy="518" rx="158" ry="36" fill="none" stroke="#ffe19c" stroke-width="4" stroke-dasharray="9 6"/>
+ <ellipse cx="270" cy="518" rx="139" ry="31" fill="#f7c886" stroke="#f7e5ab" stroke-width="3"/>
+ <ellipse cx="270" cy="522" rx="87" ry="14" fill="#7c452c" opacity=".32"/>
+ <!-- Side pivots, gilt star and carved leaves. -->
+ <g stroke="#633623" stroke-width="4" fill="url(#wood)">
+  <rect x="16" y="341" width="26" height="262" rx="11"/><rect x="498" y="341" width="26" height="262" rx="11"/>
+  <circle cx="31" cy="342" r="21"/><circle cx="509" cy="342" r="21"/>
+  <path d="M21 575H519L531 603L501 626H39L9 603Z"/>
+ </g>
+ <path d="M19 594H521M33 615H507" stroke="#ffe498" stroke-width="3"/>
+ <g fill="#ffde8c" stroke="#a3622d" stroke-width="3"><circle cx="31" cy="342" r="10"/><circle cx="509" cy="342" r="10"/></g>
+ <g fill="#825137" stroke="#ffe6ad" stroke-width="2">
+  <path d="M176 55Q222 37 210 17Q246 23 270 7Q294 23 330 17Q318 37 364 55Q303 47 270 65Q237 47 176 55Z"/>
+ </g>
+ <path d="M238 40L259 34L270 14L281 34L302 40L280 44L270 59L260 44Z" fill="#f4c563"/>
+ <path d="M270 26L280 38L270 50L260 38Z" fill="#87c0a5" stroke="#fff8c7" stroke-width="2"/>
+ <g fill="#517b55" stroke="#356147" stroke-width="1.6">
+  <path d="M47 246Q12 215 27 172Q55 185 47 246M50 210Q52 164 92 156Q90 192 50 210M56 173Q27 142 44 116Q73 132 56 173M76 138Q77 108 115 106Q108 132 76 138M107 102Q92 77 104 53Q128 70 107 102M127 88Q127 56 178 51Q165 85 127 88"/>
+  <path d="M486 454Q473 413 443 413Q451 449 486 454M483 482Q485 434 520 424Q527 462 483 482M478 516Q441 490 448 459Q478 470 478 516M483 553Q480 508 518 501Q519 530 483 553M477 567Q453 535 425 550Q453 583 477 567"/>
+ </g>
+ <path d="M45 275Q39 124 148 74M496 574Q461 530 490 440" fill="none" stroke="#7e9d54" stroke-width="6" stroke-linecap="round"/>
+ <g fill="#d3de83">
+  <path d="M44 236Q56 217 79 220Q60 245 44 236M53 172Q53 139 68 131Q76 152 53 172M116 92Q141 92 151 101Q121 109 116 92M484 505Q484 482 514 476Q509 502 484 505M484 448Q479 410 505 404Q509 429 484 448"/>
+ </g>
+ <g fill="#ebf5ff" stroke="#739eaf" stroke-width="1.5">
+  <path d="M73 147C49 134 66 117 75 130C77 105 100 119 90 133C111 125 116 149 96 150C109 171 87 175 81 157C70 177 51 164 73 147Z"/>
+  <path d="M470 520C449 510 455 493 470 502C468 480 491 480 488 505C503 489 523 508 496 519C514 538 490 551 482 532C471 552 451 534 470 520Z"/>
+ </g>
+ <g fill="#7cb5f3" stroke="#4284b0" stroke-width="1.5">
+  <path d="M40 206C22 198 31 180 42 192C43 174 64 180 56 196C71 181 84 202 62 206C82 221 59 232 52 215C42 231 21 218 40 206Z"/>
+  <path d="M458 564C442 558 451 543 460 552C460 538 478 540 472 555C487 542 497 561 478 564C492 577 476 584 469 572C460 588 442 574 458 564Z"/>
+ </g>
+ <g fill="#ffc850" stroke="#ad6220" stroke-width="1.5"><circle cx="83" cy="143" r="8"/><circle cx="50" cy="204" r="7"/><circle cx="482" cy="517" r="9"/><circle cx="468" cy="563" r="6"/></g>
+</svg>

@@ -16,8 +16,8 @@ extends ActivityStep
 ##   lines: [String]    the letter, with blanks written {key}: "Dear {to},"
 ##   choices: {key: [String | {"word": String, "icon": String}]}
 ##   signature: String  written at the bottom, as authored (e.g. "your new
-##                      friend"); there is no default. The game never asks for
-##                      the child's name: adding that needs a privacy review.
+##                      friend"). Keep the optional garden nickname out of
+##                      these read-aloud and saved letters.
 ## Feedback keys: "wrong_place", "read_back", "all_good".
 ## Result: {"words": {key: word}, "text": String}
 

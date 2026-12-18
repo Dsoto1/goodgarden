@@ -8,6 +8,7 @@ var _name: Label
 var _text: Label
 var _choices: HBoxContainer
 var _choice_words: Array = []
+var _spoken_text := ""
 
 
 func _ready() -> void:
@@ -60,7 +61,8 @@ func _ready() -> void:
 func _on_line(line: Dictionary) -> void:
 	visible = true
 	_name.text = line["name"]
-	_text.text = line["text"]
+	_spoken_text = line["text"]
+	_text.text = preload("res://scripts/ui/greeting_words.gd").opening(_spoken_text) if line.get("greeting", false) else _spoken_text
 	var choices: Array = line["choices"]
 	_choice_words = choices.duplicate()
 	AudioService.narrate(_spoken_line())
@@ -90,8 +92,8 @@ func _on_line(line: Dictionary) -> void:
 ## read hears the choices as well as the question.
 func _spoken_line() -> String:
 	if _choice_words.is_empty():
-		return _text.text
-	return "%s  %s" % [_text.text, tr(" Or: ").join(_choice_words.map(func(c: Variant) -> String: return str(c)))]
+		return _spoken_text
+	return "%s  %s" % [_spoken_text, tr(" Or: ").join(_choice_words.map(func(c: Variant) -> String: return str(c)))]
 
 
 func _on_panel_input(event: InputEvent) -> void:

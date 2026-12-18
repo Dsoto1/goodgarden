@@ -56,18 +56,9 @@ func _ready() -> void:
 			stop())
 
 
-## The child's look: their own, with the hat and shirt they chose at the
-## dress-up peg at home (facts "player.hat" and "player.shirt").
 static func current_look() -> Dictionary:
-	var look: Dictionary = World.look_for("player").duplicate()
-	var hat := str(WorldState.get_fact("player.hat", ""))
-	if not hat.is_empty():
-		look["hat"] = hat
-		look["hat_color"] = {"cap": "cloth_blue", "scarf": "cloth_red"}.get(hat, "cloth_blue")
-	var shirt := str(WorldState.get_fact("player.shirt", ""))
-	if not shirt.is_empty():
-		look["shirt"] = shirt
-	return look
+	const Profile := preload("res://scripts/child_profile.gd")
+	return Profile.look(Profile.read())
 
 
 ## Puts on the chosen clothes at once.

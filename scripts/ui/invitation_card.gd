@@ -6,14 +6,14 @@ extends ModalPanel
 func show_invitation(invitation_id: String, mark_read := true) -> void:
 	var data := Invitations.open(invitation_id) if mark_read else Content.get_invitation(invitation_id)
 	open(760, Color("fbf3dc"))
-	var body := UiStyle.label(tr(str(data.get("body", ""))), "LetterLabel")
+	var spoken := tr(str(data.get("body", "")))
+	var body := UiStyle.label(preload("res://scripts/ui/greeting_words.gd").opening(spoken), "LetterLabel")
 	content.add_child(body)
 	var sig := UiStyle.label("— %s" % tr(str(data.get("signature", ""))), "LetterLabel")
 	sig.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	content.add_child(sig)
 	# The day's jobs, under the letter: the work it asks for and the small
 	# everyday ones. The same list stays in the corner of the screen.
-	var spoken := body.text
 	var jobs := TodaysWork.jobs(data)
 	if jobs.size() > 1:
 		var list := VBoxContainer.new()

@@ -95,7 +95,7 @@ func _spoken_page() -> String:
 					names.append(str(item[0]))
 			said.append(str(section[0]) + ": " + (", ".join(names) if not names.is_empty() else tr("nothing yet")) + ".")
 		return " ".join(said)
-	var parts: Array[String] = [_heading.text + "."]
+	var parts: Array[String] = [_date() + "."]
 	var entries := Journal.entries_for_day(_day)
 	if entries.is_empty():
 		parts.append(tr("This page is waiting for today's work."))
@@ -119,13 +119,18 @@ func _letter_heading(e: Dictionary) -> String:
 	return tr("A letter from %s:") % Dialogue.character_name(sender)
 
 
+func _date() -> String:
+	return tr("%s, week %d") % [Days.weekday_name(_day), (_day - 1) / 7 + 1]
+
+
 func _render() -> void:
 	for c in _page.get_children():
 		c.queue_free()
 	if _found:
 		_render_found()
 		return
-	_heading.text = tr("%s, week %d") % [Days.weekday_name(_day), (_day - 1) / 7 + 1]
+	var child := preload("res://scripts/child_profile.gd").nickname()
+	_heading.text = _date() if child.is_empty() else tr("%s’s journal · %s") % [child, _date()]
 	var days := Journal.days_with_entries()
 	_prev.disabled = days.is_empty() or days[0] >= _day
 	_next.disabled = _day >= Days.current_day
@@ -137,7 +142,7 @@ func _render() -> void:
 		match e["kind"]:
 			"invitation":
 				_page.add_child(UiStyle.label(_letter_heading(e), "SmallLabel"))
-				var l := UiStyle.label(e["text"])
+				var l := UiStyle.label(preload("res://scripts/ui/greeting_words.gd").opening(e["text"]))
 				l.add_theme_color_override("font_color", Color("5a4636"))
 				_page.add_child(l)
 			"work", "found":

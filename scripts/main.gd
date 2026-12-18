@@ -8,6 +8,9 @@ extends Node
 var world: World
 var hud: Hud
 var title: TitleScreen
+const Creator := preload("res://scripts/ui/character_creator.gd")
+const Profile := preload("res://scripts/child_profile.gd")
+var creator: Creator
 
 var _hud_root: Control
 var _activity_root: Control
@@ -122,12 +125,46 @@ func show_title() -> void:
 			gate.show_gate(tr("Starting a new garden erases this one, and everything on the grown-ups' page."), func() -> void:
 				var c := ConfirmCard.new()
 				_overlay_root.add_child(c)
-				c.ask(tr("Start a brand new garden? The old garden will be gone."), tr("Yes, start over"), tr("Go back"), func() -> void: _with_loading(start_new_game)))
+				c.ask(tr("Start a brand new garden? The old garden will be gone."), tr("Yes, start over"), tr("Go back"), _new_gardener))
 		else:
-			_with_loading(start_new_game))
+			_new_gardener())
 	title.settings_pressed.connect(open_settings)
 	title.close_pressed.connect(quit_game)
 	_overlay_root.add_child(title)
+
+
+func _new_gardener() -> void:
+	if creator or _opening_garden:
+		return
+	title.hide()
+	_show_creator(true)
+
+
+func open_mirror() -> void:
+	if creator or not GameState.is_exploring() or not world:
+		return
+	Interaction.clear_focus()
+	world.player.stop()
+	_show_creator(false)
+
+
+func _show_creator(fresh: bool) -> void:
+	creator = Creator.new()
+	add_overlay(creator)
+	creator.closed.connect(func() -> void:
+		creator = null
+		if fresh and is_instance_valid(title):
+			title.show()
+			title.find_children("*", "Button", true, false)[0].grab_focus())
+	creator.accepted.connect(func(choices: Dictionary) -> void:
+		if fresh:
+			_with_loading(start_new_game.bind(choices))
+		else:
+			Profile.apply(choices)
+			world.player.refresh_look()
+			SaveService.autosave()
+			AudioService.play("pet"))
+	creator.open(fresh)
 
 
 ## Builds the world behind a "getting ready" screen, so the wait after
@@ -174,8 +211,10 @@ func _loading_cover() -> Control:
 	return cover
 
 
-func start_new_game() -> void:
+func start_new_game(choices: Dictionary = {}) -> void:
 	SaveService.new_game()
+	if not choices.is_empty():
+		Profile.apply(choices)
 	_enter_world()
 	Days.start_day(1)
 	SaveService.autosave()
