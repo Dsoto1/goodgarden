@@ -37,7 +37,7 @@ Builds leave out `tests/`, `tools/` and `docs/`. See [docs/PLAYTEST.md](docs/PLA
 | Use / talk | Tap the thing (the child walks over), or tap the green prompt | E / Space / Enter | A |
 | Watch a neighbour at work | Tap **Watch**, then **Back** to leave | G | X |
 | Move pieces in an activity | Drag | Arrows and **G** | Left stick moves a hand cursor, **X** grabs/drops |
-| Journal / Map / Pause | Buttons, bottom right | J / M / Esc | Y / Back / Start |
+| Journal / Map / Pause | Tap Backpack for Journal, Music and the unlocked Map. Pause stays beside it. | J / M / Esc | Y / Back / Start |
 
 The camera follows on its own. The child never has to steer it.
 

@@ -1280,6 +1280,9 @@ func test_vertical_slice_end_to_end() -> void:
 	check(Invitations.has_unread(), "day 1 letter waiting")
 	check(Interaction.focused != null and Interaction.focused.prompt == "Read the letter", "the morning prompt leads to the letter, not back to bed")
 	check(main.hud._prompt_panel.visible and not main.hud._invite.visible, "one invitation to read, never two")
+	main.hud._pack.pressed.emit()
+	check(not main.hud._map_tile.is_visible_in_tree() and not main.hud._prompt_panel.visible, "a new gardener can open the bag without revealing the locked map")
+	main.hud._pack.pressed.emit()
 	check(main.hud.caption_text().contains("Good morning"), "the welcome survives a missing system voice")
 	check(not main.hud._caption.get_rect().intersects(main.hud._prompt_panel.get_rect()), "the greeting leaves the letter button clear")
 	check(SpokenButton.words(main.hud._prompt_button) == "Read the letter", "the action button has words to read aloud")
@@ -1951,7 +1954,40 @@ func test_vertical_slice_end_to_end() -> void:
 
 	# The map: the real valley with a card for each place, travel from the
 	# places the child has been, and a marker where the child is.
-	main.open_map()
+	var bag := main.hud._pack
+	var pocket := main.hud._pocket
+	check(not pocket.visible and bag.visible and main.hud._tiles.get_child_count() == 2, "only Backpack and Pause take room on the walk")
+	bag.pressed.emit()
+	await frames(2)
+	check(pocket.visible and main.hud._map_tile.is_visible_in_tree() and not main.hud._prompt_panel.visible, "opening the backpack reveals the unlocked map")
+	var tap_pack := InputEventMouseButton.new()
+	tap_pack.button_index = MOUSE_BUTTON_LEFT
+	tap_pack.pressed = true
+	tap_pack.position = main.hud._map_tile.get_global_rect().get_center()
+	main.hud._input(tap_pack)
+	check(pocket.visible, "tapping inside the pocket still lets the button receive the tap")
+	tap_pack.position = Vector2(150, 220)
+	main.hud._input(tap_pack)
+	check(not pocket.visible and GameState.is_exploring(), "a tap on scenery closes the pocket")
+	bag.pressed.emit()
+	var close_pack := InputEventAction.new()
+	close_pack.action = &"pause"
+	close_pack.pressed = true
+	main.hud._input(close_pack)
+	check(not pocket.visible and GameState.is_exploring(), "back closes the backpack without pausing")
+	for button: Icon.Tile in pocket.get_child(0).get_children():
+		if button == main.hud._map_tile:
+			continue
+		bag.pressed.emit()
+		button.pressed.emit()
+		await frames(2)
+		var page := main._overlay_root.get_child(-1) as ModalPanel
+		check(not pocket.visible and (page is JournalPanel if button.kind == "journal" else page is ToyKeyboardPanel), "the backpack opens " + button.kind)
+		if page:
+			page.close()
+		await frames(2)
+	bag.pressed.emit()
+	main.hud._map_tile.pressed.emit()
 	await frames(3)
 	var map := _find(main, MapPanel) as MapPanel
 	check(map != null, "the map opens")

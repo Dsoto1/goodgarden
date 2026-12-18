@@ -11,6 +11,27 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 	var c := r.get_center()
 	var s := minf(r.size.x, r.size.y)
 	match kind:
+		"backpack", "backpack_open":
+			# A canvas pack with a leather flap and a sprout on its pocket.
+			var opened := kind == "backpack_open"
+			var rim := Color("563827")
+			var cloth := Color("438878")
+			var hide_color := Color("c77b3f")
+			ci.draw_arc(c + Vector2(0, -0.29) * s, s * 0.16, PI, TAU, 14, rim, s * 0.055, true)
+			for side: float in [-1.0, 1.0]:
+				ci.draw_circle(c + Vector2(side * 0.34, 0.18) * s, 0.137 * s, rim)
+				ci.draw_circle(c + Vector2(side * 0.34, 0.18) * s, 0.106 * s, hide_color)
+			_pack_patch(ci, c, s, Rect2(-0.37, -0.34, 0.74, 0.79), cloth, 0.14)
+			if opened:
+				_pack_patch(ci, c, s, Rect2(-0.34, -0.46, 0.68, 0.28), hide_color, 0.1)
+				_pack_patch(ci, c, s, Rect2(-0.35, -0.23, 0.70, 0.18), rim, 0.09)
+			else:
+				_pack_patch(ci, c, s, Rect2(-0.38, -0.34, 0.76, 0.32), hide_color, 0.105)
+				for x: float in [-0.23, 0.23]:
+					_pack_patch(ci, c, s, Rect2(x - 0.045, -0.31, 0.09, 0.36), Color("8a462b"), 0.03)
+					ci.draw_circle(c + Vector2(x, -0.06) * s, s * 0.042, Color("ffd374"))
+			_pack_patch(ci, c, s, Rect2(-0.245, 0.08, 0.49, 0.29), Color("ffda86"), 0.06)
+			draw(ci, "seedling", Rect2(c + Vector2(-0.125, 0.095) * s, Vector2.ONE * s * 0.25))
 		"music":
 			# Two quavers joined by a beam.
 			var notes := [c + Vector2(-0.22, 0.24) * s, c + Vector2(0.2, 0.16) * s]
@@ -662,3 +683,11 @@ static func _oval(c: Vector2, r: Vector2) -> PackedVector2Array:
 		var a := TAU * i / 16.0
 		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y))
 	return pts
+
+static func _pack_patch(ci: CanvasItem, centre: Vector2, edge: float, patch: Rect2, fill: Color, radius: float) -> void:
+	var leather := StyleBoxFlat.new()
+	leather.bg_color = fill
+	leather.border_color = Color("563827")
+	leather.set_border_width_all(maxi(1, roundi(edge * 0.033)))
+	leather.set_corner_radius_all(roundi(radius * edge))
+	ci.draw_style_box(leather, Rect2(centre + patch.position * edge, patch.size * edge))

@@ -1,7 +1,7 @@
 class_name Hud
 extends Control
 ## Exploration HUD, laid out like the mockup: the place name top-left, the
-## day and today's invitation top-right, and Journal / Map / Settings tiles
+## day and today's invitation top-right, and Backpack and Pause tiles
 ## bottom-right. The invitation shows one step and its location. One contextual
 ## prompt sits at the bottom. The prompt is itself a button, so touch
 ## players can tap it instead of walking right up to things.
@@ -17,6 +17,8 @@ var _invite_glyph: Icon.Glyph
 var _right: VBoxContainer
 var _tiles: HBoxContainer
 var _map_tile: Button
+var _pack: Icon.Tile
+var _pocket: PanelContainer
 var _caption: PanelContainer
 var _caption_label: Label
 var _caption_timer: SceneTreeTimer
@@ -110,15 +112,30 @@ func _ready() -> void:
 	_tiles.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_tiles.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(_tiles)
-	var journal := Icon.Tile.new("journal", tr("Journal"))
-	journal.pressed.connect(func() -> void: get_tree().call_group("main", "open_journal"))
-	_tiles.add_child(journal)
-	_map_tile = Icon.Tile.new("map", tr("Map"))
-	_map_tile.pressed.connect(func() -> void: get_tree().call_group("main", "open_map"))
-	_tiles.add_child(_map_tile)
-	var music := Icon.Tile.new("music", tr("Music"))
-	music.pressed.connect(func() -> void: get_tree().call_group("main", "open_keyboard"))
-	_tiles.add_child(music)
+	_pack = Icon.Tile.new("backpack", tr("Backpack"))
+	_pack.name = "Backpack"
+	_pack.custom_minimum_size.x = 108
+	_pack.pressed.connect(func() -> void: _show_pack(not _pocket.visible))
+	_tiles.add_child(_pack)
+	_pocket = PanelContainer.new()
+	_pocket.name = "Pocket"
+	_pocket.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_pocket.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var leather := UiStyle.card(Color("965631"), 21)
+	leather.border_color = Color("673f29")
+	leather.set_content_margin_all(10)
+	_pocket.add_theme_stylebox_override("panel", leather)
+	add_child(_pocket)
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 8)
+	_pocket.add_child(tools)
+	_pack_item(tools, "journal", tr("Journal"), "open_journal")
+	_map_tile = _pack_item(tools, "map", tr("Map"), "open_map")
+	_pack_item(tools, "music", tr("Music"), "open_keyboard")
+	_pocket.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	_pocket.position.y -= 102.0
+	_pocket.hide()
+	set_process_input(false)
 	# Opens the pause menu (keep playing, settings, grown-ups, save and stop).
 	var settings := Icon.Tile.new("pause", tr("Pause"))
 	settings.pressed.connect(func() -> void: get_tree().call_group("main", "open_pause"))
@@ -162,7 +179,7 @@ func _ready() -> void:
 	add_child(_hints)
 	_bubbles = SpeechBubbles.new()
 	add_child(_bubbles)
-	_bubbles.avoid = [_right, _place_chip, _tiles, _watch]
+	_bubbles.avoid = [_right, _place_chip, _tiles, _pocket, _watch]
 
 	_caption = PanelContainer.new()
 	_caption.custom_minimum_size.x = 560
@@ -210,6 +227,52 @@ func _ready() -> void:
 	refresh()
 
 
+func _pack_item(row: HBoxContainer, icon: String, label: String, action: String) -> Icon.Tile:
+	var item := Icon.Tile.new(icon, label)
+	item.pressed.connect(func() -> void:
+		_show_pack(false)
+		get_tree().call_group("main", action))
+	row.add_child(item)
+	return item
+
+
+func _close_pack() -> void:
+	_pocket.hide()
+	set_process_input(false)
+	_pack.kind = "backpack"
+	_pack.caption = tr("Backpack")
+	_pack.tooltip_text = _pack.caption
+	_pack.queue_redraw()
+
+
+func _show_pack(opened: bool) -> void:
+	if opened:
+		_pocket.show()
+		_pocket.reset_size()
+		set_process_input(true)
+		_pack.kind = "backpack_open"
+		_pack.caption = tr("Close")
+		_pack.tooltip_text = _pack.caption
+		_pack.queue_redraw()
+	else:
+		_close_pack()
+	refresh()
+
+
+## Dismiss before the walking controller sees a tap on the scenery.
+func _input(event: InputEvent) -> void:
+	if not _pocket.visible:
+		return
+	if event.is_action_pressed("pause"):
+		_show_pack(false)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var point := get_global_transform_with_canvas().affine_inverse() * (event as InputEventMouseButton).position
+		if not _pocket.get_rect().has_point(point) and not _tiles.get_rect().has_point(point):
+			_show_pack(false)
+			get_viewport().set_input_as_handled()
+
+
 func _chip() -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", _chip_box())
@@ -231,10 +294,12 @@ func refresh() -> void:
 		_caption.visible = false
 		_bubbles.clear()
 	# A speaker gets the stage. The child can still open the map or pause.
+	if not exploring and _pocket.visible:
+		_close_pack()
 	var chatting := _bubbles.speaking()
 	_tiles.visible = exploring
 	_right.visible = exploring and not chatting
-	_hints.visible = exploring and not chatting
+	_hints.visible = exploring and not chatting and not _pocket.visible
 	_place.text = _place_name()
 	_place_chip.visible = _right.visible and _place_left > 0.0 and not _place.text.is_empty()
 	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Days.season())]
@@ -278,7 +343,7 @@ func refresh() -> void:
 	_map_tile.visible = Discovery.map_unlocked()
 	var helping := target and TodaysWork.is_step(target, _step)
 	var giving := target and Gifts.count() > 0 and not target.gift_name.is_empty()
-	_prompt_panel.visible = exploring and not chatting and target and (by_letter or not _hints.quiet or _listening or helping or giving)
+	_prompt_panel.visible = exploring and not chatting and not _pocket.visible and target and (by_letter or not _hints.quiet or _listening or helping or giving)
 	if _prompt_panel.visible:
 		var words := tr(target.shown_prompt())
 		if _prompt_label.text != words:
@@ -434,7 +499,7 @@ func _on_invitation_pressed() -> void:
 ## Softer HUD in the Chapel.
 func set_quiet(quiet: bool) -> void:
 	var a := 0.45 if quiet else 1.0
-	for n: Control in [_right, _tiles, _place_chip]:
+	for n: Control in [_right, _tiles, _pocket, _place_chip]:
 		if Settings.get_value("reduced_motion"):
 			n.modulate.a = a
 		else:
