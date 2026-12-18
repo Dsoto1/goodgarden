@@ -21,18 +21,28 @@ void vertex() {
 		float site = seed.b;
 		float shape = site < 0.25 ? gather.x : (site < 0.75 ? gather.y : gather.z);
 		float phase = seed.a * 37.699 + seed.a * seed.a * 117.8;
-		float t = still ? 0.0 : TIME * (0.75 + 0.32 * sin(phase));
+		float clock = still ? 0.0 : TIME;
+		float t = clock * (0.75 + 0.32 * sin(phase));
 		float ease = smoothstep(0.0, 1.0, shape);
 		vec3 flight = vec3(1.64 * sin(phase + t * 0.76), -0.86 + 0.43 * cos(phase * 1.2 + 1.5 * t), cos(phase - t * 0.68));
 		vec3 target = vec3((seed.xy - vec2(0.5)) * 2.5, 0.);
 		target.y *= 1.03;
-		target.xy += 0.022 * vec2(sin(t + phase), cos(t * 1.35 + phase));
+		// Neighbours ride the same little updraft. Keep individual loops
+		// smaller than half the spacing of the cross so its lines hold.
+		float glint = 0.0;
+		if (!still && ease > 0.0) {
+			float wave = clock * 2.3 - target.x * 2.2 - target.y * 2.7;
+			target.xy += vec2(0.042 * sin(clock * 1.7 + target.y * 1.6),
+				0.064 * sin(clock * 1.9 - target.x) + 0.028 * sin(wave));
+			target.xy += vec2(0.030 * sin(phase + t * 5.1), 0.025 * cos(phase + t * 6.7));
+			glint = 0.5 + 0.5 * cos(wave);
+		}
 		vec4 centre = VIEW_MATRIX * vec4(home + flight * (1.0 - ease), 1.);
 		centre.xyz += target * ease;
 		centre.y += 0.23 * sin(ease * PI);
 		MODELVIEW_MATRIX = mat4(vec4(1.,0.,0.,0.), vec4(0.,1.,0.,0.), vec4(0.,0.,1.,0.), centre);
 		float pulse = 0.5 + 0.5 * sin(t * 2.2 + phase);
-		light = mix(0.16 + 0.76 * pulse, 0.87 + 0.13 * pulse, ease);
+		light = mix(0.16 + 0.76 * pulse, 0.87 + 0.13 * pulse + glint * (0.24 * pulse - 0.23), ease);
 		light *= smoothstep(0.46, 0.73, gg_dusk) * active_range * smoothstep(1.0, 2.4, -centre.z);
 		wings = 0.55 + 0.38 * sin(phase + t * 14.);
 		hue = mix(vec3(1.,0.63,0.12), vec3(1.,0.98,0.34), pulse);

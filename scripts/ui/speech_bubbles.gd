@@ -2,10 +2,12 @@ class_name SpeechBubbles
 extends Control
 ## Speech bubbles over the speaker's head. A caption like "Pip: Look, a
 ## ladybird!" shows as a bubble above Pip (with his name on it) when Pip is
-## in view, so a child sees who is talking, and several friends can talk at
-## once. Lines with no speaker in view go to the caption bar as before.
+## in view, so a child sees who is talking, with one line of conversation at
+## a time. Lines with no speaker in view go to the caption bar as before.
 ## Speakers are registered with `register` (people and friends do it when
 ## they are made).
+
+signal changed
 
 const GROUP := "speakers"
 const MAX_WIDTH := 300.0
@@ -55,6 +57,16 @@ func _dismiss(who: String) -> void:
 		if is_instance_valid(_open[who]["bubble"]):
 			(_open[who]["bubble"] as Control).queue_free()
 		_open.erase(who)
+		changed.emit()
+
+
+func clear() -> void:
+	for who: String in _open.keys():
+		_dismiss(who)
+
+
+func speaking() -> bool:
+	return not _open.is_empty()
 
 
 ## Shows `text` as a bubble if its speaker is in view; returns false when the
@@ -67,13 +79,14 @@ func say(text: String, seconds: float) -> bool:
 	if node == null:
 		return false
 	var who := str(parts[0])
-	_dismiss(who)
+	clear()
 	var bubble := _make_bubble(who, str(parts[1]))
 	add_child(bubble)
 	_open[who] = {"bubble": bubble, "node": node, "until": _t + seconds}
 	bubble.modulate.a = 0.0
 	bubble.create_tween().tween_property(bubble, "modulate:a", 1.0, 0.15)
 	_place(bubble, node)
+	changed.emit()
 	return true
 
 
@@ -93,7 +106,7 @@ func _process(delta: float) -> void:
 		var o: Dictionary = _open[who]
 		# Check before casting: the speaker may have gone (a guest leaving).
 		var gone: bool = not is_instance_valid(o["node"]) or not is_instance_valid(o["bubble"])
-		if gone or _t > float(o["until"]):
+		if gone or _t > float(o["until"]) or not (o["node"] as Node3D).is_visible_in_tree():
 			_dismiss(who)
 			continue
 		_place(o["bubble"] as Control, o["node"] as Node3D)

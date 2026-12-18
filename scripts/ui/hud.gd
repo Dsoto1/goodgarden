@@ -8,6 +8,7 @@ extends Control
 
 var _prompt_panel: PanelContainer
 var _prompt_button: Button
+var _place_left := 4.0
 var _place: Label
 var _place_chip: PanelContainer
 var _day: Label
@@ -127,7 +128,7 @@ func _ready() -> void:
 	_prompt_panel = PanelContainer.new()
 	_prompt_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(_prompt_panel)
-	# The prompt: a big picture of what tapping will do, its words beneath.
+	# The prompt: a picture and a short label share a single touch target.
 	_prompt_button = Button.new()
 	_prompt_button.flat = true
 	_prompt_button.focus_mode = Control.FOCUS_NONE
@@ -137,13 +138,13 @@ func _ready() -> void:
 	prompt_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt_card.add_theme_stylebox_override("panel", _chip_box(Color("eef5e2"), Color("6f9a52")))
 	_prompt_button.add_child(prompt_card)
-	var prompt_col := VBoxContainer.new()
+	var prompt_col := HBoxContainer.new()
 	prompt_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	prompt_col.add_theme_constant_override("separation", 2)
+	prompt_col.add_theme_constant_override("separation", 10)
 	prompt_card.add_child(prompt_col)
-	_prompt_icon = Icon.Glyph.new("hand", 84)
-	_prompt_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_prompt_icon = Icon.Glyph.new("hand", 48)
+	_prompt_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	prompt_col.add_child(_prompt_icon)
 	_prompt_label = UiStyle.label("", "")
 	_prompt_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -175,6 +176,7 @@ func _ready() -> void:
 	_caption.resized.connect(_place_caption)
 	_caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bubbles.avoid.append(_caption)
+	_bubbles.changed.connect(refresh, CONNECT_DEFERRED)
 
 	Interaction.focus_changed.connect(func(_t: Interactable) -> void:
 		_near_time = 0.0
@@ -184,6 +186,7 @@ func _ready() -> void:
 	GameState.mode_changed.connect(func(_m: GameState.Mode) -> void: refresh())
 	Discovery.discovered.connect(func(_id: String) -> void: refresh())
 	Discovery.entered.connect(func(id: String) -> void:
+		_place_left = 4.0
 		refresh()
 		_speak_place(id))
 	Invitations.opened.connect(func(_id: String) -> void:
@@ -226,10 +229,14 @@ func refresh() -> void:
 	var exploring := GameState.is_exploring()
 	if GameState.mode() in [GameState.Mode.DIALOGUE, GameState.Mode.ACTIVITY, GameState.Mode.REFLECTION]:
 		_caption.visible = false
-	for n: Control in [_place_chip, _right, _tiles]:
-		n.visible = exploring
+		_bubbles.clear()
+	# A speaker gets the stage. The child can still open the map or pause.
+	var chatting := _bubbles.speaking()
+	_tiles.visible = exploring
+	_right.visible = exploring and not chatting
+	_hints.visible = exploring and not chatting
 	_place.text = _place_name()
-	_place_chip.visible = exploring and not _place.text.is_empty()
+	_place_chip.visible = _right.visible and _place_left > 0.0 and not _place.text.is_empty()
 	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Days.season())]
 	var jobs := TodaysWork.today()
 	_step = TodaysWork.next_in(jobs)
@@ -250,7 +257,10 @@ func refresh() -> void:
 			_invite_heading.text = tr("A day of rest") if Days.is_sunday() else tr("Free day")
 		_invite_text.text = _invitation_summary()
 	_invite_glyph.queue_redraw()
-	_invite_text.visible = not _invite_text.text.is_empty()
+	# A completed or free day needs only a badge. Tap it for details.
+	_invite_text.visible = not _invite_text.text.is_empty() and (Invitations.has_unread() or not _step.is_empty())
+	_invite_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _invite_text.visible else TextServer.AUTOWRAP_OFF
+	_invite.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_invite_card.add_theme_stylebox_override("panel", _chip_box(Color("e4efd3"), Color("6f9a52")) if done else _chip_box())
 	_invite.set_meta(&"spoken", _invite_heading.text + " " + _invite_text.text)
 	_fit_invite.call_deferred()
@@ -268,7 +278,7 @@ func refresh() -> void:
 	_map_tile.visible = Discovery.map_unlocked()
 	var helping := target and TodaysWork.is_step(target, _step)
 	var giving := target and Gifts.count() > 0 and not target.gift_name.is_empty()
-	_prompt_panel.visible = exploring and target and (by_letter or not _hints.quiet or _listening or helping or giving)
+	_prompt_panel.visible = exploring and not chatting and target and (by_letter or not _hints.quiet or _listening or helping or giving)
 	if _prompt_panel.visible:
 		var words := tr(target.shown_prompt())
 		if _prompt_label.text != words:
@@ -294,6 +304,11 @@ func refresh() -> void:
 
 
 func _process(delta: float) -> void:
+	if _place_left > 0.0 and GameState.is_exploring():
+		_place_left -= delta
+		if _place_left <= 0.0:
+			_place_chip.hide()
+			_place_caption()
 	if _listening or not _hints.quiet or not Interaction.focused or not GameState.is_exploring():
 		return
 	var player := get_tree().get_first_node_in_group("player") as Player
@@ -381,14 +396,14 @@ func _say_day_done(quiet := false) -> void:
 	var day := Days.current_day
 	await get_tree().process_frame
 	var guard := 0.0
-	while _caption.visible and guard < 12.0:
+	while (_caption.visible or _bubbles.speaking()) and guard < 12.0:
 		await get_tree().create_timer(0.25).timeout
 		guard += 0.25
 	if Days.current_day != day or not is_inside_tree():
 		return
 	if not quiet:
 		Celebrate.burst(self, Vector2.ZERO, true)
-	show_caption(tr("Today's work is done! The sun is getting low. You can still play and explore, or go home and rest in your bed to start a new day."), 8.0)
+	show_caption(tr("Today's work is done! Play a little longer or rest at home."), 5.0)
 	get_tree().call_group("mood_listeners", "begin_evening")
 
 
@@ -396,7 +411,7 @@ func _say_day_done(quiet := false) -> void:
 ## text grows the note leftward instead of off the screen.
 func _fit_invite() -> void:
 	var want := _invite_card.get_combined_minimum_size()
-	_invite.custom_minimum_size = Vector2(maxf(260.0, want.x), want.y)
+	_invite.custom_minimum_size = Vector2(want.x, maxf(60.0, want.y))
 	# Shrink back too (when jobs are ticked off or the day ends), still
 	# pinned to the top-right corner.
 	_right.reset_size()
@@ -410,7 +425,7 @@ func _on_invitation_pressed() -> void:
 			Interaction.interact_focused()
 		else:
 			show_caption(tr("Your letter is waiting on the stand by the cottage door."))
-	elif TodaysWork.letter().is_empty():
+	elif todays_work_done() or TodaysWork.letter().is_empty():
 		show_caption(_invitation_summary())
 	else:
 		get_tree().call_group("main", "reread_invitation")
@@ -461,8 +476,10 @@ func _caption_words(text: String, spoken: String, seconds: float) -> void:
 	# Reflections hide the bubbles. Give the table its own readable caption.
 	if GameState.mode() != GameState.Mode.REFLECTION and _bubbles and _bubbles.say(text, hold):
 		_last_bubble = text
+		_caption.hide()
 		AudioService.narrate(spoken)
 		return
+	_bubbles.clear()
 	_caption_label.text = text
 	# A short greeting leaves the view through the doorway clear.
 	var font := _caption_label.get_theme_font("font")
