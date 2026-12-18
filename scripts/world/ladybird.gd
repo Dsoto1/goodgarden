@@ -10,6 +10,7 @@ const SIZE := 0.40
 @onready var world := get_parent() as World
 var spot: Interactable
 var _sprig := Node3D.new()
+var _from_path := Node3D.new()
 var _red := Node3D.new()
 var _gold := Node3D.new()
 var _overlay: Control
@@ -24,6 +25,9 @@ var _heading := 0.7
 
 func _ready() -> void:
 	position = world.regions.garden.position + Vector3(-2.44, 0.84, -2.94)
+	add_child(_from_path)
+	_from_path.scale = Vector3.ONE * SIZE
+	Art.from_path(_from_path)
 	add_child(_sprig)
 	_sprig.scale = Vector3.ONE * SIZE
 	var plant := Node3D.new()
@@ -76,6 +80,8 @@ func _open() -> void:
 	Interaction.clear_focus()
 	world.player.stop()
 	world.player.model.hide()
+	_sprig.show()
+	_from_path.hide()
 	world.rig.push_zone(_lens)
 	world.rig.focus_on(_sprig.to_global(Vector3(0, -0.07, 0.063)), 1.22, 53, 0, global_position + Vector3.UP * 0.32)
 	_overlay = Control.new()
@@ -113,6 +119,8 @@ func _close() -> void:
 
 func _rest() -> void:
 	set_process(false)
+	_sprig.hide()
+	_from_path.show()
 	_time = 0.0
 	_travel = 0.0
 	_at_flower = false

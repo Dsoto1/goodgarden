@@ -20,12 +20,14 @@ static func run(suite: Node, main: Main) -> void:
 	Days.current_day = today
 	scene._morning(today)
 	suite.check(scene.spot.is_available(), "the child can visit in warm weather")
+	suite.check(scene._from_path.visible and not scene._sprig.visible and scene._from_path.get_child_count() == 1, "the distant leaf is a single small mesh")
 	var still: bool = Settings.get_value("reduced_motion")
 	var pending := Invitations.pending_id
 	Settings.set_value("reduced_motion", true)
 	Interaction.interact(scene.spot)
 	await suite.frames(3)
 	suite.check(GameState.mode() == GameState.Mode.REFLECTION and is_instance_valid(scene._overlay), "a close look opens")
+	suite.check(scene._sprig.visible and not scene._from_path.visible, "the child sees the full leaf and insects only in close-up")
 	var tap := InputEventMouseButton.new()
 	tap.button_index = MOUSE_BUTTON_LEFT
 	tap.pressed = true
@@ -49,7 +51,7 @@ static func run(suite: Node, main: Main) -> void:
 	cancel.pressed = true
 	scene.get_viewport().push_input(cancel, true)
 	await suite.frames()
-	suite.check(GameState.is_exploring() and not main.world.rig._zones.has(scene._lens), "Back restores the normal lens too")
+	suite.check(GameState.is_exploring() and not main.world.rig._zones.has(scene._lens) and not scene._sprig.visible and scene._from_path.visible, "Back restores the walking view and the small plant")
 	var memories := Journal.entries().filter(func(e: Dictionary) -> bool: return e.kind == "found" and e.ref == Ladybird.MEMORY)
 	suite.check(memories.size() == 1 and Invitations.pending_id == pending, "two visits leave one memory and the same letter")
 	Settings.set_value("reduced_motion", still)

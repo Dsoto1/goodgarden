@@ -126,7 +126,7 @@ Updated 2026-12-18 after the village pass.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (2,406 checks).
+  and save recovery (2,408 checks).
 
 ## How to work here
 

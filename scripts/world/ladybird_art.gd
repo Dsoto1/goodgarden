@@ -71,6 +71,28 @@ static func _leaf(parent: Node3D) -> void:
 				start = end
 
 
+## The whole plant spans just a few pixels from the path. Keep the curved
+## leaf, two flashes of colour and white petals in a single small mesh.
+static func from_path(parent: Node3D) -> void:
+	var leaf := ball(parent, Vector3(-0.24, -0.027, 0), Vector3(0.62, 0.053, 0.445), Color("6cb437"), 10)
+	leaf.rotation.x = 0.17
+	_twig(parent, Vector3(-0.4, -1.42, -0.2), Vector3(-0.65, -0.04, 0), 0.058, Color("387744"))
+	_twig(parent, DAISY + Vector3(0.05, -1.5, -0.13), DAISY, 0.032, Color("4a934d"))
+	for i in 5:
+		var a := i * TAU / 5.0
+		var p := Vector3(0.35 * cos(a), -0.44, 0.26 * sin(a))
+		ball(parent, p, Vector3(0.42, 0.18, 0.56), Color("438445") if i % 2 else Color("50a649"), 6).rotation = Vector3(-0.51, a, 0)
+	for i in 8:
+		var a := TAU * i / 8.0
+		var p := DAISY + Vector3(0.2 * sin(a), -0.054 * cos(a), 0.2 * cos(a))
+		ball(parent, p, Vector3(0.092, 0.035, 0.147), Color.WHITE, 6).rotation = Vector3(0.26 * cos(a), a, 0)
+	ball(parent, DAISY + Vector3.UP * 0.047, Vector3(0.14, 0.074, 0.14), Color("ffba24"), 7)
+	ball(parent, Vector3(-0.54, 0.096, -0.12), Vector3(0.083, 0.067, 0.106), Color("ffae2c"), 6)
+	ball(parent, Vector3(-0.185, 0.094, 0.085), Vector3(0.139, 0.11, 0.173), Color("ed2530"), 8)
+	ball(parent, Vector3(-0.092, 0.078, 0.198), Vector3.ONE * 0.084, INK, 6)
+	StaticBatch.bake_accessories(parent)
+
+
 static func plant(parent: Node3D) -> void:
 	_leaf(parent)
 	var root := Vector3(-0.46, -0.57, -0.128)
