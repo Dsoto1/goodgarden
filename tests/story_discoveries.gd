@@ -5,6 +5,7 @@ extends RefCounted
 const Discoveries := preload("res://scripts/world/story_discoveries.gd")
 const StoryScene := preload("res://scripts/world/story_discovery.gd")
 const FieldScene := preload("res://scripts/world/discoveries/fields.gd")
+const MarketScene := preload("res://scripts/world/discoveries/market.gd")
 const FigTree := preload("res://scripts/world/discoveries/fig_tree.gd")
 const GardenBluebird := preload("res://scripts/world/discoveries/garden_bluebird.gd")
 
@@ -13,7 +14,7 @@ static func run(suite: Node, main: Main) -> void:
 	var world := main.world
 	var places := world.get_node("StoryDiscoveries")
 	var shrub := world.get_node("MustardShrub")
-	var original_facts := {}
+	var original_facts := {"kindness.figs_day": WorldState.get_fact("kindness.figs_day")}
 	var original_path := SaveService.path
 	SaveService.path = original_path + ".discoveries"
 	var writes := []
@@ -87,7 +88,9 @@ static func run(suite: Node, main: Main) -> void:
 		suite.eq(writes.size(), expected, id + " doesn't write again for more taps or a walk past")
 	Settings.set_value("reduced_motion", false)
 	_pet_and_gather(suite, places.get_node("lost_sheep"), places.get_node("zacchaeus"), writes)
-	for id: String in ["lost_sheep", "zacchaeus"]:
+	_bell_visit(suite, places.get_node("good_shepherd"), places.get_node("lost_sheep"))
+	_donkey_walk(suite, places.get_node("good_samaritan"))
+	for id: String in ["lost_sheep", "zacchaeus", "good_shepherd", "good_samaritan"]:
 		var clue := JournalPanel._story_clue({"kind": "work", "ref": id})
 		suite.check(not clue.is_empty() and clue != clues.find_key(id), id + " updates the clue on the original postcard")
 	suite.eq(Journal.to_save(), memories, "playing doesn't add work to the journal")
@@ -193,6 +196,62 @@ static func _pet_and_gather(suite: Node, lamb: FieldScene, tree: FigTree, writes
 	suite.check(tree.world.get_node_or_null("GardenBluebird") == bird and writes.size() == before + 1, "sharing again keeps one visitor and one save")
 	if bird:
 		_garden_visit(suite, bird)
+
+
+static func _bell_visit(suite: Node, bell: FieldScene, lamb: FieldScene) -> void:
+	var home := lamb._other.global_position
+	bell.world.player.teleport(bell.to_global(Vector3.BACK), 0)
+	bell._watch()
+	bell.world.rig.snap()
+	WorldState.clear_fact(lamb.memory_key())
+	bell._primary.pressed.emit()
+	suite.check(not bell._visitor, "the bell waits for the child to befriend the lamb")
+	WorldState.set_fact(lamb.memory_key(), true)
+	bell._primary.pressed.emit()
+	bell._process(0.75)
+	var halfway := lamb._other.global_position
+	bell._primary.pressed.emit()
+	suite.check(bell._visitor == lamb and halfway.distance_to(bell.global_position) < 3 and lamb._other.global_position == halfway, "ringing again lets the same lamb finish its run")
+	bell._process(1.4)
+	suite.check(lamb._other.global_position.distance_to(bell.global_position) < 1.1 and lamb._hearts[0].visible, "the lamb greets the child by the crook")
+	bell._process(2.5)
+	bell._tap(bell.world.rig.camera.unproject_position(lamb._head.global_position))
+	bell._process(0.33)
+	suite.check(lamb._hearts[0].visible and lamb._eyes.scale.y < 0.3, "the visiting lamb responds to a touch")
+	Settings.set_value("reduced_motion", true)
+	suite.check(not bell.is_processing() and lamb._other.global_position.distance_to(bell.global_position) < 1.1, "Less motion keeps the visitor beside the bell")
+	bell._leave()
+	suite.check(lamb._other.global_position.is_equal_approx(home) and not lamb._hearts[0].visible, "Back returns the visitor to its flowers")
+	Settings.set_value("reduced_motion", false)
+
+
+static func _donkey_walk(suite: Node, donkey: MarketScene) -> void:
+	var player := donkey.world.player
+	var today := Days.current_day
+	var previous = WorldState.get_fact("kindness.cutting_day")
+	WorldState.set_fact("kindness.cutting_day", today)
+	# Advance just this visitor's morning without changing the day's letters.
+	donkey._show_cutting(today + 1)
+	player.teleport(donkey.to_global(MarketScene.TO_WELL * 3), 0)
+	donkey._physics_process(0.05)
+	donkey._process(0.5)
+	suite.check(donkey.greeting and donkey._walker.position.is_zero_approx() and not donkey._sprig.visible, "the fed donkey waits for the child to come close")
+	donkey._show_cutting(today + 2)
+	for i in 26:
+		player.teleport(donkey.to_global(MarketScene.TO_WELL * (1.7 + 0.12 * i)), 0)
+		donkey._physics_process(0.05)
+		donkey._process(0.05)
+	var steps := donkey._walker.position.dot(MarketScene.TO_WELL)
+	suite.check(steps > 1.4 and steps < 2.5 and donkey._sprig.visible, "after two mornings the donkey carries the cutting a few steps towards the well")
+	suite.check(donkey.spot.position.distance_to(donkey._walker.position) < 0.1, "the carrot prompt travels with the donkey")
+	donkey._watch()
+	suite.check(donkey._walker.position.is_zero_approx() and donkey.spot.position.is_zero_approx(), "opening the close-up returns the donkey and its target to the stall")
+	donkey._leave()
+	if previous == null:
+		WorldState.clear_fact("kindness.cutting_day")
+	else:
+		WorldState.set_fact("kindness.cutting_day", previous)
+	donkey._show_cutting(today)
 
 
 static func _garden_visit(suite: Node, guest: GardenBluebird) -> void:

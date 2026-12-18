@@ -10,7 +10,8 @@ const SPOTS := {
 	},
 	"good_shepherd": {
 		"pos": Vector3(23.25, 0, -24.2), "prompt": "Ring the shepherd’s bell", "action": "Ring the bell", "icon": "sheep",
-		"focus": Vector3(0, 0.98, 0), "camera": Vector3(2.3, 10, -26), "radius": 0.78,
+		"focus": Vector3(-0.19, 0.89, 0), "camera": Vector3(2.42, 10, -26), "radius": 0.78,
+		"lawn": Rect2(-2.28, -0.78, 2.23, 1.02),
 		"hint": "Follow the sound of the sheep. Who left a crook by the gate?"
 	},
 	"lost_sheep": {
@@ -40,6 +41,11 @@ var _kernels: Array[Node3D] = []
 var _turn_from := 0.0
 var _turn_to := 0.0
 var _last_stroke := Vector2.ZERO
+var _visitor: Node3D
+var _at_bell := false
+var _called_at := 0.0
+var _nuzzle_at := 0.0
+var _still_cuddle := false
 
 
 func _group(at: Vector3, parent: Node3D = self) -> Node3D:
@@ -66,13 +72,21 @@ func _targets() -> Array[Vector3]:
 		"creation":
 			return [_moving.transform * Vector3(-0.38, -0.46, 0), _moving.transform * Vector3(0.38, -0.4, 0)]
 		"good_shepherd":
-			return [_moving.transform * (Vector3.DOWN * 0.184)]
+			var targets: Array[Vector3] = [_moving.transform * (Vector3.DOWN * 0.184)]
+			if is_instance_valid(_visitor):
+				targets.append(to_local(_visitor._head.global_position))
+			return targets
 		"lost_sheep":
 			return [_other.transform * _head.position, _other.position + Vector3.UP * 0.32]
 	return [Vector3(-0.27, 0.55, 0), _other.position + Vector3.UP * 0.15]
 
 
 func _reset_play() -> void:
+	if is_instance_valid(_visitor):
+		_visitor._at_bell = false
+		_visitor._pet(0.0, false)
+		_visitor = null
+	_still_cuddle = false
 	_turn_from = 0
 	_turn_to = 0
 	_last_stroke = Vector2.ZERO
@@ -86,6 +100,15 @@ func _play(index: int) -> void:
 			_echo("stars_appear" if play_count % 2 else "first_light")
 		"good_shepherd":
 			_echo("fold_opens")
+			if not is_instance_valid(_visitor):
+				var lamb := get_node_or_null("../lost_sheep")
+				if lamb and WorldState.get_fact(lamb.memory_key(), false):
+					_visitor = lamb
+					lamb._at_bell = true
+					_called_at = _time
+					_nuzzle_at = _time + 1.35
+			elif _time - _nuzzle_at > 0.8:
+				_nuzzle_at = _time
 		"lost_sheep":
 			_echo("lamb_lifted" if play_count % 3 == 1 else "bless_children")
 		"sower":
@@ -93,6 +116,13 @@ func _play(index: int) -> void:
 
 
 func _tap(point: Vector2) -> bool:
+	if _playing() and is_instance_valid(_visitor) and _target_at(point) == 1:
+		if reduced or _time - _nuzzle_at >= 0.52:
+			_still_cuddle = reduced and not _still_cuddle
+			_nuzzle_at = _time
+			_echo("lamb_lifted")
+			_animate(_time, true)
+		return true
 	_last_stroke = point
 	return super(point)
 
@@ -133,8 +163,14 @@ func _animate(t: float, watching: bool) -> void:
 			_moving.rotation.z = swing
 			_other.rotation.z = -1.8 * swing
 			_shimmer(Vector3(0.19, 1.15, 0), 0.39)
+			if watching and is_instance_valid(_visitor):
+				if reduced:
+					_called_at = -2.4
+					_nuzzle_at = -0.32 if _still_cuddle else 0.0
+				_visitor._at_the_crook(global_position, t - _called_at, t - _nuzzle_at, reduced)
 		"lost_sheep":
-			_pet(t, watching)
+			if not _at_bell:
+				_pet(t, watching)
 		"sower":
 			_feed(t, watching)
 
@@ -152,6 +188,29 @@ func _shimmer(center: Vector3, width: float) -> void:
 		star.position = center + Vector3(cos(angle) * width, sin(angle) * 0.4, 0.12) * (0.62 + phase * 0.77)
 		star.scale = Vector3.ONE * maxf(0.01, sin(phase * PI))
 		star.rotation.z = 0.6 * sin(angle + phase)
+
+
+## The bell borrows the real lamb and its hearts for this close-up only.
+## A second ring can prompt another nuzzle without restarting the run.
+func _at_the_crook(origin: Vector3, age: float, affection: float, still: bool) -> void:
+	var run := smoothstep(0.2, 1.33, age)
+	var turn := smoothstep(1.23, 1.99, age)
+	var stride := sin(TAU * run)
+	for i in _legs.size():
+		_legs[i].rotation.x = (0.65 if i in [0, 3] else -0.65) * stride
+	_other.global_position = origin + Vector3(-3.25 + 2.36 * run, 0.25 * absf(stride), -0.57 + 0.44 * run)
+	_other.rotation.y = 1.37 - 1.05 * turn
+	var cuddle := smoothstep(0, 0.24, affection) * (1.0 - smoothstep(0.4, 0.95, affection))
+	var tilt := 0.0 if still else 0.09 * sin(age * 3.0)
+	_head.rotation = Vector3(-0.14 - 0.43 * run + 0.42 * turn, -0.29 * turn, 0.16 + tilt + 0.35 * cuddle)
+	_eyes.scale.y = 1.0 - 0.86 * cuddle
+	for i in _hearts.size():
+		var heart := _hearts[i]
+		var rise := 0.47 if still else smoothstep(0.0, 1.48, affection - i * 0.24)
+		heart.visible = rise > 0 and rise < 1
+		heart.global_position = _other.global_position + Vector3(-0.22 + 0.36 * i, 0.74 + 0.44 * rise, 0)
+		heart.rotation.y = world.rig.camera.global_rotation.y
+		heart.scale = Vector3.ONE * maxf(0.01, (1.1 - i * 0.38) * sin(PI * rise))
 
 
 func _pet(t: float, watching: bool) -> void:

@@ -54,7 +54,7 @@ static func plant(parent: Node3D, stage: int, count: int, watering := false) -> 
 		t.tween_property(opening, "scale:y", 1.0, 0.78).set_delay(0.64)
 		t.tween_property(opening, "position:y", 0.0, 0.78).set_delay(0.64)
 	if stage == 3 and Days.snow() <= 0.0 and not Days.raining():
-		_bee(root, pink + Vector3(0.157, 0.108, 0.125))
+		add_bee(root, pink + Vector3(0.157, 0.108, 0.125))
 
 
 static func _new_blooms(root: Node3D, st: SurfaceTool, row: int) -> void:
@@ -238,7 +238,7 @@ class Visitor:
 		wings.scale = Vector3(1, 1 + 0.32 * sin(time * 33), 1 - 0.23 * sin(time * 33))
 
 
-static func _bee(root: Node3D, at: Vector3) -> void:
+static func add_bee(root: Node3D, at: Vector3) -> void:
 	var bee := Visitor.new()
 	bee.name = "Bumblebee"
 	bee.position = at
@@ -264,3 +264,35 @@ static func _bee(root: Node3D, at: Vector3) -> void:
 	for part in bee.find_children("*", "MeshInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(bee)
+
+
+## A small pour with a fixed spout during the stream. Drops travel in arcs
+## into the soil. Closing the note removes the whole effect at once.
+static func sprinkle(bed: Node3D, closed: Signal, small_pot := false) -> void:
+	var pour := Node3D.new()
+	bed.add_child(pour)
+	closed.connect(pour.queue_free)
+	var spout := Vector3(0.67, 0.72, 0.02) if small_pot else Vector3(0.8, 0.88, 0.16)
+	var can := CraftedProps.watering_can(pour, spout, PI / 2)
+	can.scale = Vector3.ONE * 0.84
+	can.rotation_order = EULER_ORDER_ZXY
+	var tilt := 0.98
+	var tip := can.position + CraftedProps.CAN_TIP.rotated(Vector3.UP, PI / 2).rotated(Vector3.BACK, tilt) * can.scale
+	var t := pour.create_tween().set_parallel()
+	t.tween_property(can, "position:y", can.position.y, 0.32).from(1.56)
+	t.tween_property(can, "rotation:z", tilt, 0.32).set_trans(Tween.TRANS_SINE)
+	for i in 30:
+		var drop := MeshKit.sphere(pour, 0.015, tip, "glass_blue", Vector3(0.86, 1.5, 0.86), 6, 3)
+		drop.hide()
+		var delay := 0.32 + float(i) * 0.029
+		var fall := Vector3(-0.13 - 0.12 * sin(i * 1.7), 0, 0.078 * cos(i * 2.3))
+		if small_pot:
+			fall.x = -0.18 - 0.07 * sin(i * 1.7)
+		t.tween_callback(drop.show).set_delay(delay)
+		t.tween_method(func(u: float) -> void:
+			drop.position = tip + fall * u + Vector3.DOWN * (tip.y - 0.34) * u * u,
+			0.0, 1.0, 0.37).set_delay(delay)
+		t.tween_callback(drop.hide).set_delay(delay + 0.37)
+	t.tween_property(can, "rotation:z", 0.0, 0.32).set_delay(1.22)
+	t.tween_property(can, "position:y", 1.85, 0.48).set_delay(1.38)
+	t.chain().tween_callback(pour.queue_free)

@@ -125,10 +125,32 @@ surprise. Sharing the basket brings that same bluebird to the fence
 beside the child's four seed beds. The lamb and fig tree postcards offer
 new clues. These are quiet changes in the world, with no extra tasks.
 
-The first interaction saves one world fact per story. For Zacchaeus, only
+The first interaction saves a memory for each story. For Zacchaeus, only
 sharing the basket does this. Older saves keep their story visits and
 gain these memories as the child plays. The game saves neither the number
 of visits to a discovery nor the state of a half-finished game.
+
+After the lost lamb has met the child, the shepherd's bell calls that same
+lamb over for a nuzzle. The donkey from the Samaritan story walks a few
+steps toward the well with a child who fed it, then goes back to its stall.
+
+## Where a gift goes
+
+The morning after the figs are shared, a seed waits under a blue feather
+beside the garden beds. A painted pot leaves all four crops alone. Watering
+brings the first flowers a morning sooner. They will grow either way.
+
+Miss Miriam asks for a cutting, in person or through a note at the pot.
+The child may wait as long as they like. If they say yes, Miriam wears
+the little blue sprig, then plants it by her cottage. Two mornings later
+her flowers open and two young bluebirds join their parent on the fence.
+Miriam passes a stem to Mr. Tobias. The next morning there is a matching
+pot by the bakery, with a bee among the blossoms.
+
+The journal clue follows the gift. The dates of sharing figs, flowering
+and sharing the cutting let the village remember even if several days
+pass between visits. A garden saved before the seed was introduced with
+a basket already shared has the seed waiting when the child returns.
 
 ## Sacred Calendar
 Future system may gently reflect Advent, Christmas, Lent, Holy Week, Easter, Pentecost and ordinary seasons. Avoid artificial urgency or streaks.

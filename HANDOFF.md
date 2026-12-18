@@ -5,7 +5,7 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after adding return visits to the village discoveries.
+Updated 2026-12-18 after following the bluebird's gift through the village.
 
 ## Take a story for a walk
 
@@ -17,6 +17,15 @@ Updated 2026-12-18 after adding return visits to the village discoveries.
 - At Zacchaeus's tree, shake down a fig and slide the basket beneath it.
   Let another one fall and pick it up. Share five with the bluebird.
   Look for the same bird on the fence by the child's four seed beds.
+- Rest and look for a blue feather beside the beds. Plant the seed in its
+  own painted pot. Water for flowers tomorrow, or wait two mornings.
+  Share a cutting through the note or a conversation with Miss Miriam.
+  Her cottage blooms two mornings later, when the bird brings two young.
+  On the third morning look for a bee outside the bakery. Check the
+  Zacchaeus postcard along the way. See `tests/blue_flowers.gd`.
+- After petting the lamb, ring the bell from **The Good Shepherd**.
+  Stroke the visitor. After feeding the donkey, walk away, return close
+  to its stall, then walk towards the well. It follows a few steps.
 - Walk away and come back after petting the lost lamb. It bounds out to
   meet the child. Try petting it where it stops, then check its postcard.
   Each of the 16 discoveries remembers play across saves. All also work
@@ -152,7 +161,7 @@ Updated 2026-12-18 after adding return visits to the village discoveries.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (3,143 checks).
+  and save recovery (3,196 checks).
 
 ## How to work here
 

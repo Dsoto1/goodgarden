@@ -23,6 +23,13 @@
 		},
 		{
 			"when": [
+				{"fact": "kindness.cutting_day", "days_since": 3},
+				{"fact": "npc.tobias.blue_bloom", "exists": false}
+			],
+			"start": "blue_bloom"
+		},
+		{
+			"when": [
 				{"fact": "village.baked_day", "is_today": true}
 			],
 			"start": "baked"
@@ -75,6 +82,12 @@
 		{"when": [], "start": "hello"}
 	],
 	"nodes": {
+		"blue_bloom": {
+			"mood": "joy",
+			"text": "Miss Miriam brought me a blue flower for the bakery. She says it all began when you shared your figs!",
+			"reply": "The bluebird brought the seed!",
+			"actions": [{"op": "set", "fact": "npc.tobias.blue_bloom", "value": true}]
+		},
 		"sunday": {
 			"mood": "gentle",
 			"text": "Good morning, and a happy Sunday! No baking today. The oven rests, and so do I. Did you hear the bells?"

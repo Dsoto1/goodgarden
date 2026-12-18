@@ -62,7 +62,7 @@ func _install() -> void:
 
 
 func _settings(key: String) -> void:
-	if key == "reduced_motion":
+	if key == "reduced_motion" and is_inside_tree():
 		reduced = Settings.get_value(key)
 		if reduced:
 			_time = 0.0

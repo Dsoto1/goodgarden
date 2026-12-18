@@ -144,6 +144,14 @@ func eye_height() -> float:
 	return (1.42 + 0.133 * _head.scale.y) * _height + (_seat - 0.8 * _height if _seat > 0 else 0.0)
 
 
+## Low on the apron, clear of the collar and any flowers on the other side.
+func wear_cutting(pin: Node3D) -> void:
+	_chest.add_child(pin)
+	pin.position = Vector3(0.105 * _build, -0.13, -0.187 * _build)
+	pin.rotation = Vector3(0.1, PI, 0.15)
+	pin.scale = Vector3.ONE * 0.52
+
+
 func hold_gift(n: int) -> void:
 	var old := _chest.get_node_or_null("GiftFlowers")
 	if old:

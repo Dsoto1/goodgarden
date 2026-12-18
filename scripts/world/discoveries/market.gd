@@ -31,6 +31,12 @@ var _head: Node3D
 var _tail: Node3D
 var _carrot: Node3D
 var _ears: Array[Node3D] = []
+var _walker: Node3D
+var _legs: Array[Node3D] = []
+var _sprig: Node3D
+var _alongside := false
+var _walk_time := 0.0
+var _stride := 0.0
 var _roundabout: Node3D
 var _wreath: Node3D
 var _spin_from := 0.0
@@ -46,7 +52,11 @@ func _build() -> void:
 	match story:
 		"leaven": _bowl()
 		"five_thousand": _picnic()
-		"good_samaritan": _donkey()
+		"good_samaritan":
+			_donkey()
+			Days.day_started.connect(_show_cutting)
+			WorldState.fact_changed.connect(_cutting_changed)
+			_show_cutting(Days.current_day)
 		"jesus_and_children": _carousel()
 		"forgiving_father": _house()
 
@@ -113,7 +123,9 @@ func _animate(t: float, watching: bool) -> void:
 	match story:
 		"leaven": _knead(t, active)
 		"five_thousand": _share(t, active)
-		"good_samaritan": _nibble(t, active)
+		"good_samaritan":
+			_nibble(t, active)
+			_stroll(t, watching)
 		"jesus_and_children":
 			_roundabout.rotation.y = lerpf(_spin_from, _spin_to, beat(3.2)) if active else t * 0.26
 			_wreath.visible = greeting
@@ -183,6 +195,53 @@ func _share(t: float, active: bool) -> void:
 
 func _muzzle() -> Vector3:
 	return _head.transform * Vector3(-0.467, 0.061, 0.303)
+
+
+## A fed donkey walks a few steps with the child on the way to the well.
+## Keep to the grassy strip between the stalls and Mrs. Ruth's pantry.
+const TO_WELL := Vector3(-0.6, 0, 0.8)
+
+
+func _cutting_changed(key: String, _value: Variant) -> void:
+	if key == "kindness.cutting_day":
+		_show_cutting(Days.current_day)
+
+
+func _show_cutting(day: int) -> void:
+	var shared := int(WorldState.get_fact("kindness.cutting_day", 0))
+	_sprig.visible = shared > 0 and day >= shared + 2
+
+
+func _stroll(t: float, watching: bool) -> void:
+	var delta := maxf(t - _walk_time, 0)
+	_walk_time = t
+	var child := to_local(world.player.global_position) * Vector3(1, 0, 1)
+	_alongside = greeting and (_alongside or child.length() < 2.15)
+	var ahead := child.dot(TO_WELL)
+	var goal := 0.0
+	if _alongside and absf(child.cross(TO_WELL).y) < 2.1:
+		goal = clampf(ahead - 1.35, 0, 2.32)
+	var here := spot.position.length()
+	var facing := 0.0
+	if goal > 0.001 or here > 0.001:
+		facing = atan2(TO_WELL.z, -TO_WELL.x)
+		if goal < here - 0.001:
+			facing -= PI
+	_walker.rotation.y = rotate_toward(_walker.rotation.y, facing, 5.2 * delta)
+	# Turn before coming home so the hooves never slide backwards.
+	var forward := maxf(0, cos(facing - _walker.rotation.y))
+	var travel := move_toward(here, goal, 2.25 * delta * forward)
+	var step := absf(travel - here)
+	if watching or reduced or (not greeting and not _near.inside):
+		travel = 0
+		step = 0
+		_walker.rotation.y = 0
+	spot.position = TO_WELL * travel
+	_stride += step * 5.6
+	var walking := minf(1.0, step / maxf(0.001, delta * 1.65))
+	_walker.position = spot.position + Vector3.UP * absf(sin(_stride)) * 0.032 * walking
+	for i in _legs.size():
+		_legs[i].rotation.z = (0.34 if i in [0, 3] else -0.34) * sin(_stride) * walking
 
 
 func _nibble(t: float, active: bool) -> void:
@@ -367,17 +426,21 @@ func _picnic() -> void:
 ## The Samaritan's gentle animal. The oil flask and clean rolled bandages
 ## travel in a leather bag on the near side of the saddle blanket.
 func _donkey() -> void:
-	var body := _part(self)
+	_walker = _part(self)
+	var body := _part(_walker)
 	_oval(body, Vector3(0.04, 0.8, 0), Vector3(0.635, 0.367, 0.33), "stone_dark")
 	_oval(body, Vector3(0.041, 0.663, 0), Vector3(0.536, 0.239, 0.296), "hair_grey")
 	for side: float in [-1, 1]:
 		for end: float in [-1, 1]:
-			var p := Vector3(0.414 * side + 0.04, 0, end * 0.172)
+			var leg := _part(_walker, Vector3(0.414 * side + 0.04, 0.665, end * 0.172))
+			var p := Vector3.DOWN * 0.665
 			var hock := p + Vector3(side * 0.039, 0.342, 0)
-			_oval(body, p + Vector3.UP * 0.665, Vector3(0.185, 0.329, 0.141), "stone_dark")
-			_rod(body, p + Vector3.UP * 0.554, hock, 0.099, "stone_dark")
-			_rod(body, hock, p + Vector3.UP * 0.096, 0.077, "hair_grey")
-			MeshKit.cylinder(body, 0.084, 0.113, 0.137, p + Vector3(-0.014, 0.093, 0), "dark", 9)
+			_oval(leg, Vector3.ZERO, Vector3(0.185, 0.329, 0.141), "stone_dark")
+			_rod(leg, p + Vector3.UP * 0.554, hock, 0.099, "stone_dark")
+			_rod(leg, hock, p + Vector3.UP * 0.096, 0.077, "hair_grey")
+			MeshKit.cylinder(leg, 0.084, 0.113, 0.137, p + Vector3(-0.014, 0.093, 0), "dark", 9)
+			StaticBatch.bake_accessories(leg)
+			_legs.append(leg)
 	# Woven blue saddle blanket, striped hem and brass buckle.
 	_oval(body, Vector3(0.085, 0.814, 0), Vector3(0.406, 0.391, 0.359), "felt_blue")
 	_oval(body, Vector3(0.115, 1.138, 0), Vector3(0.335, 0.127, 0.278), "leather")
@@ -396,18 +459,24 @@ func _donkey() -> void:
 		var roll := bag + Vector3(-0.096, y, 0)
 		MeshKit.cylinder(body, 0.054, 0.054, 0.203, roll, "white", 10).rotation.z = PI / 2
 		MeshKit.cylinder(body, 0.056, 0.056, 0.041, roll, "dough", 10).rotation.z = PI / 2
-	# A little posy to sniff.
+	StaticBatch.bake_accessories(body)
+	_sprig = preload("res://scripts/world/discoveries/blue_flowers.gd").cutting()
+	_sprig.position = bag + Vector3(0.1, 0.112, 0.107)
+	_sprig.rotation.z = -0.44
+	_walker.add_child(_sprig)
+	# The posy stays by the blue house while the donkey walks.
+	var posy := _part(self)
 	for i in 3:
 		var p := Vector3(-0.86 + i * 0.091, 0.31 + (i % 2) * 0.084, 0.406)
-		_rod(body, Vector3(-0.765, 0, 0.395), p, 0.014, "pine")
-		_oval(body, p - Vector3.UP * 0.152, Vector3(0.091, 0.041, 0.046), "leaf").rotation.z = i - 1
-		_flower(body, p, 0.071, "flower_pink" if i == 1 else "white")
-	StaticBatch.bake_accessories(body)
-	_tail = _part(self, Vector3(0.613, 0.934, 0))
+		_rod(posy, Vector3(-0.765, 0, 0.395), p, 0.014, "pine")
+		_oval(posy, p - Vector3.UP * 0.152, Vector3(0.091, 0.041, 0.046), "leaf").rotation.z = i - 1
+		_flower(posy, p, 0.071, "flower_pink" if i == 1 else "white")
+	StaticBatch.bake_accessories(posy)
+	_tail = _part(_walker, Vector3(0.613, 0.934, 0))
 	_rod(_tail, Vector3.ZERO, Vector3(0.19, -0.43, 0), 0.043, "stone_dark")
 	_oval(_tail, Vector3(0.197, -0.438, 0), Vector3(0.078, 0.143, 0.071), "dark").rotation.z = 0.3
 	StaticBatch.bake_accessories(_tail)
-	_head = _part(self, Vector3(-0.33, 0.937, 0))
+	_head = _part(_walker, Vector3(-0.33, 0.937, 0))
 	_oval(_head, Vector3(-0.065, 0.152, 0.011), Vector3(0.214, 0.367, 0.21), "stone_dark").rotation.z = 0.54
 	for i in 5:
 		_oval(_head, Vector3(0.08 - i * 0.043, 0.21 + i * 0.069, -0.058), Vector3(0.088, 0.113, 0.114), "dark")

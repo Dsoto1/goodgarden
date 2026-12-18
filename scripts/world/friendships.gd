@@ -163,7 +163,7 @@ func _water() -> void:
 	var animate: bool = not Settings.get_value("reduced_motion")
 	Garden.plant(_bed, stage, count, animate)
 	if animate:
-		_sprinkle()
+		Garden.sprinkle(_bed, note.closed)
 	AudioService.play("pet")
 	var words := tr("Two more flowers opened! One is blue and one is white.")
 	if stage == 3:
@@ -194,35 +194,6 @@ func _share() -> void:
 	AudioService.play("place")
 	note.read(tr("At the supper table"), tr("Three slices to share. Who would you like to sit beside?"))
 	SaveService.autosave()
-
-
-## A small pour with a fixed spout during the stream. Drops travel in arcs
-## into the soil. Closing the note removes the whole effect at once.
-func _sprinkle() -> void:
-	var pour := Node3D.new()
-	_bed.add_child(pour)
-	note.closed.connect(pour.queue_free)
-	var can := CraftedProps.watering_can(pour, Vector3(0.8, 0.88, 0.16), PI / 2)
-	can.scale = Vector3.ONE * 0.84
-	can.rotation_order = EULER_ORDER_ZXY
-	var tilt := 0.98
-	var tip := can.position + CraftedProps.CAN_TIP.rotated(Vector3.UP, PI / 2).rotated(Vector3.BACK, tilt) * can.scale
-	var t := pour.create_tween().set_parallel()
-	t.tween_property(can, "position:y", can.position.y, 0.32).from(1.56)
-	t.tween_property(can, "rotation:z", tilt, 0.32).set_trans(Tween.TRANS_SINE)
-	for i in 30:
-		var drop := MeshKit.sphere(pour, 0.015, tip, "glass_blue", Vector3(0.86, 1.5, 0.86), 6, 3)
-		drop.hide()
-		var delay := 0.32 + float(i) * 0.029
-		var fall := Vector3(-0.13 - 0.12 * sin(i * 1.7), 0, 0.078 * cos(i * 2.3))
-		t.tween_callback(drop.show).set_delay(delay)
-		t.tween_method(func(u: float) -> void:
-			drop.position = tip + fall * u + Vector3.DOWN * (tip.y - 0.34) * u * u,
-			0.0, 1.0, 0.37).set_delay(delay)
-		t.tween_callback(drop.hide).set_delay(delay + 0.37)
-	t.tween_property(can, "rotation:z", 0.0, 0.32).set_delay(1.22)
-	t.tween_property(can, "position:y", 1.85, 0.48).set_delay(1.38)
-	t.chain().tween_callback(pour.queue_free)
 
 
 ## A small memory when the child lingers beside a friend. Never insert a

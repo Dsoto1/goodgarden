@@ -115,7 +115,7 @@ func _watch() -> void:
 
 
 func _hint() -> void:
-	_tip.text = tr("Look for your bluebird by your garden beds.") if _shared else tr("Slide the basket or tap a falling fig.")
+	_tip.text = tr("Look by your garden beds in the morning.") if _shared else tr("Slide the basket or tap a falling fig.")
 	_tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 16)
 	_tip.visible = _shared or not reduced
 
@@ -166,6 +166,8 @@ func _play(index: int) -> void:
 		# Set the empty basket aside so the visitor and dish stay in view.
 		_basket.position.x = -0.22
 		_shared = true
+		if not WorldState.get_fact(SHARED_FIGS, false):
+			WorldState.set_fact("kindness.figs_day", Days.current_day)
 		_hint()
 		_echo("birds_peck")
 		_primary.text = tr(_view.action)

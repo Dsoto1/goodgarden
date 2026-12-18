@@ -50,6 +50,7 @@ func reset() -> void:
 ##   {"fact": "home.table_set", "equals": true}
 ##   {"fact": "chapel.good_samaritan.visits", "at_least": 2}
 ##   {"fact": "home.table_set_day", "is_today": true}   (fact holds a day number)
+##   {"fact": "kindness.cutting_day", "days_since": 2}  (at least two mornings later)
 ##   {"day_at_least": 2}  {"day": 1}  {"weekday": "sunday"}
 ##   {"any": [ ...conditions... ]}  {"not": {...condition...}}
 ##   {"can_start": "activity_id"}  the activity could be started now
@@ -86,6 +87,9 @@ func _matches_one(c: Dictionary) -> bool:
 			return float(get_fact(key, 0)) >= float(c["at_least"])
 		if c.has("is_today"):
 			return (has_fact(key) and int(get_fact(key)) == Days.current_day) == bool(c["is_today"])
+		if c.has("days_since"):
+			var day := int(get_fact(key, 0))
+			return day > 0 and Days.current_day - day >= int(c["days_since"])
 		return has_fact(key)
 	push_warning("WorldState: unrecognized condition %s" % [c])
 	return false

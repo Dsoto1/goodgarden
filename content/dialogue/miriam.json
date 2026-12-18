@@ -25,6 +25,21 @@
 		},
 		{
 			"when": [
+				{"fact": "kindness.bloom_day", "days_since": 0},
+				{"fact": "kindness.cutting_day", "exists": false},
+				{"not": {"fact": "kindness.later_day", "is_today": true}}
+			],
+			"start": "blue_flower"
+		},
+		{
+			"when": [
+				{"fact": "kindness.cutting_day", "days_since": 2},
+				{"fact": "npc.miriam.blue_bloom", "exists": false}
+			],
+			"start": "blue_bloom"
+		},
+		{
+			"when": [
 				{"fact": "garden.watered", "is_today": true}
 			],
 			"start": "watered"
@@ -80,6 +95,31 @@
 		{"when": [], "start": "greet"}
 	],
 	"nodes": {
+		"blue_flower": {
+			"mood": "wonder",
+			"text": "Those blue flowers by your beds! May I grow one from a little stem? Yours will keep blooming.",
+			"choices": [
+				{"text": "I’d be glad to share!", "next": "blue_thanks", "actions": [
+					{"op": "set", "fact": "kindness.cutting_day", "value": "$day"}
+				]},
+				{"text": "May we wait, please?", "next": "blue_wait", "actions": [
+					{"op": "set", "fact": "kindness.later_day", "value": "$day"}
+				]}
+			]
+		},
+		"blue_wait": {
+			"mood": "gentle",
+			"text": "Of course. Shall we leave them for the bees? You can always share a stem from your pot later."
+		},
+		"blue_thanks": {
+			"mood": "joy",
+			"text": "Thank you! In two mornings, look by my cottage door. Mine is the thatched roof on the way to chapel."
+		},
+		"blue_bloom": {
+			"mood": "joy",
+			"text": "Your stem has flowers of its own! Mr. Tobias stopped to smell them, so I gave him one for the bakery.",
+			"actions": [{"op": "set", "fact": "npc.miriam.blue_bloom", "value": true}]
+		},
 		"no_letter": {
 			"mood": "joy",
 			"text": "Oh! Good morning! I left a letter for you at your house, but here you are anyway.",
