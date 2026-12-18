@@ -53,6 +53,16 @@ Also included: rest-until-morning day advance, an illustrated map that offers tr
 
 ## Tests and checks
 
+The **Tests** workflow runs on pushes and pull requests. A push to `main` or a
+manual run also exports a single-threaded Web release after the checks pass.
+Download `goodgarden-web-<commit SHA>` from the run within 14 days. Serve the
+whole artifact over HTTPS, including `licenses.txt`.
+
+On Ubuntu x86-64, run `bash tools/build_web.sh` to rebuild `build/web/`, or
+add `--test-only` to skip the export. The script verifies the official Godot
+4.3 downloads with SHA-512. Set `GODOT` to your local Godot 4.3 executable
+to skip downloads if you already have the matching Web templates installed.
+
 ```sh
 # Unit tests plus an end-to-end playthrough of the required flow
 godot --headless --path . res://tests/test_runner.tscn
