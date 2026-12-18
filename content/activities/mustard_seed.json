@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 4:30-32",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 13:31-32 and Luke 13:18-19."
+		"note": "Retold from Mark, with excerpts from the World English Bible (WEB). The smallest seed and the largest garden herb are the contrasts in Jesus’ story. The hand, the first shoot and the sound of wings help a child imagine the growth between them. The birds find shelter as in Mark, with no added account of nesting."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing growth: seed, sprout, plant", "small and great"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a story Jesus told. Let's carry the story box to the table, and listen.",
+			"text": "Open your hand, if you like. The beginning of this story would fit on one fingertip.",
 			"button": "Listen"
 		}
 	],
@@ -39,40 +39,41 @@
 			],
 			"segments": [
 				{
-					"text": "Jesus wanted people to know what the Kingdom of God is like. He said, \"What is it like? What story can we tell?\""
+					"text": "Jesus wanted to tell people about the Kingdom of God. What could he compare it to?"
 				},
 				{
-					"text": "\"It is like a mustard seed, the smallest of all the seeds.\" A mustard seed is tiny: no bigger than a pinhead!",
+					"text": "“It’s like a grain of mustard seed,” he said. In his story, it was the smallest seed of all.",
+					"scripture": {"reference": "Mark 4:31", "text": "It’s like a grain of mustard seed,"},
 					"reveal": ["sower", "seed"],
 					"show": {"sower": {"pos": [300, 160]}, "seed": {"pos": [365, 190]}}
 				},
 				{
-					"text": "Someone took the tiny seed and planted it in the ground.",
+					"text": "The farmer’s hand opened. Down went the seed, into the dark earth.",
 					"show": {"sower": {"pos": [380, 175]}, "seed": {"pos": [500, 215]}}
 				},
 				{
-					"text": "And it grew. Day and night, little by little, it grew.",
+					"text": "For a while, all you could see was earth. Then a curl of green lifted the soil.",
 					"hide": ["seed"],
 					"reveal": ["sprout"],
 					"show": {"sprout": {"pos": [500, 200]}}
 				},
 				{
-					"text": "It grew until it was bigger than all the other plants in the garden, with big, strong branches.",
+					"text": "Up it grew, taller than all the herbs in the garden. Out stretched its branches, wide and strong.",
 					"hide": ["sprout"],
 					"reveal": ["bush"],
 					"show": {"bush": {"pos": [500, 170]}, "sower": {"pos": [330, 185]}}
 				},
 				{
-					"text": "It grew so big that the birds came and made their nests in its shade.",
+					"text": "Then came the soft beat of wings. Now, Jesus said, “the birds of the sky can lodge under its shadow.”",
+					"scripture": {"reference": "Mark 4:32", "text": "the birds of the sky can lodge under its shadow."},
 					"reveal": ["bird_a", "bird_b"],
 					"show": {"bird_a": {"pos": [455, 115]}, "bird_b": {"pos": [560, 130]}}
 				}
 			],
 			"wonderings": [
-				"I wonder how something so small can become so great.",
-				"I wonder if the seed knew what it would become.",
-				"I wonder who the birds might be.",
-				"I wonder what the Kingdom of God is like."
+				"I wonder where you would rest if you had wings.",
+				"I wonder when that little plant first made a patch of shade.",
+				"I wonder what the birds might tell us about the Kingdom of God."
 			]
 		},
 		{
@@ -98,7 +99,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The seed is back in its box. Somewhere outside, a bird is looking for a place to rest.",
 			"button": "Stand up"
 		}
 	],
@@ -108,5 +109,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_mustard_seed",
-	"journal_line": "I listened to the story of the mustard seed and watched it grow into a great plant with birds in its branches."
+	"journal_line": "I heard the story of a mustard seed small enough for my fingertip. It grew big enough to shelter birds."
 }

@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 2407
+const MIN_CHECKS := 2503
 
 var _failures := 0
 var _checks := 0
@@ -26,7 +26,7 @@ func _ready() -> void:
 	var tests := [
 		test_content_is_valid, test_validator_catches_errors, test_conditions_and_tokens,
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
-		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
+		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_scripture_review, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
@@ -261,7 +261,7 @@ func test_parable_growth_and_put_away() -> void:
 	var seen := []
 	opening.prompt_changed.connect(func(t: String) -> void: seen.append(t))
 	opening.begin(def.steps[0], {})
-	check(not seen.is_empty() and str(seen.back()).begins_with("Jesus wanted"), "a story opens with its first line showing, not an empty prompt")
+	check(not seen.is_empty() and seen.back() == def.steps[0]["segments"][0]["text"], "a story opens with its first line showing, not an empty prompt")
 	opening.queue_free()
 	var story := _make_step("story_figures", def.steps[0])
 	for i in def.steps[0]["segments"].size():
@@ -865,6 +865,10 @@ func test_sequence_cards() -> void:
 	_drop(by_order[1], step.places[1].center())
 	check(step.is_done, "the right order completes")
 	step.queue_free()
+
+
+func test_scripture_review() -> void:
+	await preload("res://tests/scripture_review.gd").run(self)
 
 
 ## The chapel library: every book has pages, and the reader turns them

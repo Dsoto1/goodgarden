@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "John 6:1-14",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 14:13-21, Mark 6:30-44 and Luke 9:10-17. This is a Gospel narrative (a miracle) rather than a parable."
+		"note": "Retold from John alone. Andrew’s question and two instructions from Jesus come from the World English Bible (WEB). Two hundred denarii become silver coins. The test of Philip is omitted. John counts about five thousand men and describes the boy’s food without telling us how it was offered. The disciples distribute the food as in the WEB, and the people recognise a sign."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Gospel story", "sequencing a story", "few and many", "five and two"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a true story about Jesus, on a grassy hill by the sea. Let's carry the story box to the table, and listen.",
+			"text": "On a grassy hillside, somewhere in a crowd of thousands, there is a boy. Listen for him in John’s Gospel.",
 			"button": "Listen"
 		}
 	],
@@ -41,47 +41,49 @@
 			],
 			"segments": [
 				{
-					"text": "One day, Jesus went up onto a hillside beside the Sea of Galilee, and he sat down there with his friends.",
+					"text": "It was almost time for Passover, a great feast. Jesus sat down with his disciples on a hillside by the Sea of Galilee.",
 					"reveal": ["jesus", "philip", "andrew"],
 					"show": {"jesus": {"pos": [420, 170]}, "philip": {"pos": [350, 190]}, "andrew": {"pos": [490, 190]}}
 				},
 				{
-					"text": "A great crowd of people came to be with him: men, women and children. There were more than five thousand people!",
+					"text": "When Jesus looked up, he saw a great crowd coming towards him. They had seen him heal the sick.",
 					"reveal": ["crowd"],
 					"show": {"crowd": {"pos": [720, 180]}}
 				},
 				{
-					"text": "Jesus asked Philip, \"Where can we get bread for all these people?\" Philip said, \"We could never buy that much bread!\""
+					"text": "Jesus asked Philip where they could buy bread. Philip said even two hundred silver coins wouldn’t buy a bite for each person."
 				},
 				{
-					"text": "Then Andrew said, \"Here is a boy with five little loaves of bread and two small fish. But that's not enough for so many people!\"",
+					"text": "Andrew said, “There is a boy here who has five barley loaves and two fish, but what are these among so many?”",
+					"scripture": {"reference": "John 6:9", "text": "There is a boy here who has five barley loaves and two fish, but what are these among so many?"},
 					"reveal": ["boy", "loaves", "fish"],
 					"show": {"boy": {"pos": [580, 205]}, "loaves": {"pos": [545, 258]}, "fish": {"pos": [625, 258]}}
 				},
 				{
-					"text": "Jesus said, \"Have the people sit down.\" There was plenty of green grass in that place, and everyone sat down."
+					"text": "Jesus said, “Have the people sit down.” There was plenty of grass. About five thousand men sat down.",
+					"scripture": {"reference": "John 6:10", "text": "Have the people sit down."}
 				},
 				{
-					"text": "Jesus took the bread and thanked God for it. Then he gave out the bread and the fish to everyone, as much as they wanted.",
+					"text": "Jesus took the loaves and gave thanks. His disciples passed out the bread and fish. Everyone ate as much as they wanted.",
 					"show": {"loaves": {"pos": [385, 255]}, "fish": {"pos": [465, 255]}}
 				},
 				{
-					"text": "When everyone had eaten enough, Jesus said, \"Gather up the pieces that are left over, so that nothing is wasted.\"",
+					"text": "When everyone was full, Jesus said, “Gather up the broken pieces which are left over, that nothing be lost.”",
+					"scripture": {"reference": "John 6:12", "text": "Gather up the broken pieces which are left over, that nothing be lost."},
 					"show": {"loaves": {"pos": [690, 258]}, "fish": {"pos": [770, 258]}}
 				},
 				{
-					"text": "So they gathered them up, and they filled twelve baskets with the pieces that were left over.",
+					"text": "The pieces of bread filled twelve baskets. Seeing this sign, the people said Jesus was the prophet they had been waiting for.",
 					"reveal": ["baskets"],
 					"hide": ["loaves", "fish"],
 					"show": {"baskets": {"pos": [730, 258]}}
 				}
 			],
 			"wonderings": [
-				"I wonder how the boy felt when he gave his loaves and fish to Jesus.",
-				"I wonder what it was like to sit on the green grass with so many people.",
-				"I wonder how there was enough for everyone.",
-				"I wonder why Jesus wanted to gather up what was left over.",
-				"I wonder what we might give to Jesus."
+				"I wonder where you would sit on that hillside.",
+				"I wonder what Andrew thought when he saw the baskets.",
+				"I wonder how the bread reached everyone.",
+				"I wonder what Jesus meant by “that nothing be lost”."
 			]
 		},
 		{
@@ -109,7 +111,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "A boy with five loaves. A hillside full of people. And twelve baskets to carry.",
 			"button": "Stand up"
 		}
 	],
@@ -119,5 +121,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_give_thanks_share",
-	"journal_line": "I listened to the story of the boy who gave Jesus five loaves and two fish, and there was enough for everyone."
+	"journal_line": "I heard how Jesus fed the crowd and the pieces left over filled twelve baskets."
 }

@@ -43,14 +43,16 @@ until a reviewer has read it.
 
 ### What to read
 
-1. [review/ATRIUM_STORIES.md](review/ATRIUM_STORIES.md): the 16 chapel
-   stories exactly as the child hears them, with their wondering questions,
-   the at-home ideas and the notes on how each retelling departs from the text.
-   It is generated from the game files (`tools/story_script.gd`), so it is
-   what the game says.
+1. [The chapel scripts](review/ATRIUM_STORIES.md) include all 16 stories
+   and three library books. Read each retelling aloud and try the optional
+   Bible page where a phrase appears in gold on the felt or red in a book.
+   The script marks these phrases in bold and gives the source readings
+   below each story. Check the flow into and out of each quotation, the
+   choice of passage and the language a five-year-old will hear. The source
+   notes, closing words and wondering questions are part of this review.
    - East shelf, in the order they happen: The Story of Creation, Noah and the
-     Rainbow, The Birth of Jesus, Jesus Calls the Fishermen, **Jesus Calms the
-     Storm** (new), Bread and Fish for Everyone, Jesus and the Children,
+     Rainbow, The Birth of Jesus, Jesus Calls the Fishermen, Jesus Calms the
+     Storm, Bread and Fish for Everyone, Jesus and the Children,
      Zacchaeus, The Empty Tomb.
    - North shelf, the parables: The Good Shepherd, The Lost Sheep, The Good
      Samaritan, The Sower, The Mustard Seed, The Leaven, The Forgiving Father.
@@ -88,25 +90,25 @@ All the must-fix and should-fix findings are settled, and most of the others:
 - **The grown-ups' page** no longer counts Bible stories as "pieces of work" or
   lists one under "Done most often". It gives a separate, neutral line: "Bible
   stories chosen: …".
-- **Smaller corrections:** the Good Samaritan now starts with the teacher's
-  question ("who is my neighbour?"); Zacchaeus climbs a sycamore-fig, and the
-  "Son of Man" is explained; the Empty Tomb says "the first day of the week,
-  Sunday"; the Good Shepherd "gives his life for them"; Noah's note admits the
-  flood wording is softened; the mustard seed is "a tiny seed, no bigger than a
-  pinhead"; Jesus was a carpenter "before he began to teach".
+- The Samaritan story opens with the teacher's question and the parable
+  keeps the contrast between two responses to seeing the wounded traveller.
+  Noah's source note explains how the telling handles the flood. Check the
+  complete passage a child can open alongside each of the gentler retellings.
 
 ### Still open, for you
 
 These are choices that differ between traditions, so the game should not
 settle them alone. They are numbered as in THEOLOGY_NOTES.md.
 
-1. **Which stories are called "true".** The Gospel stories open with "This is
-   a true story"; Creation and Noah with "a story from long, long ago, in the
-   first book of the Bible"; the Nativity and the Empty Tomb with "This is the
-   story of…". Should "true" be said of all of them, none, or only some?
+1. **How to introduce a story.** The openings now name a biblical writer,
+   invite the child to notice a sound or gesture, or introduce a parable
+   through a familiar object. Do children recognise the difference between
+   a Gospel narrative and a story Jesus tells in it?
 2. **Sunday.** The Lord's Day (the Resurrection), the Christian Sabbath, or
    both? The letters now say the first.
-3. **Which text?** Where the Hebrew and Greek Old Testaments differ (Genesis
+3. **Which text?** The draft uses the public-domain World English Bible
+   for verbatim excerpts. Is this wording appropriate for this audience?
+   Where the Hebrew and Greek Old Testaments differ (Genesis
    1:8), or the New Testament manuscripts do (Luke 2:14), which wording should
    the game follow?
 4. **Mary.** "Firstborn" or a neutral wording? Should the Nativity hint at the

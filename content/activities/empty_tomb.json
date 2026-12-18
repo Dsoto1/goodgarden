@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Matthew 28:1-10",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Opens with the burial (Matthew 27:57-60) so that the empty tomb makes sense; Jesus' death is named once, simply (\"Jesus died on a cross\"), as in the Good Shepherd approach for young children. Joseph of Arimathea is named with his town, so he is not confused with Mary's husband. The guards (28:4) are left out. See also Mark 16:1-8, Luke 24:1-12 and John 20:1-18."
+		"note": "This telling follows Matthew. It names Jesus’ death simply and opens with his burial in Matthew 27:57–60. Joseph’s town distinguishes him from Mary’s husband. Sunday is the first day of the week in 28:1. The guards in 28:4 are omitted. The angel’s announcement, Jesus’ greeting and his message to the women include words from the World English Bible. “My brothers” keeps Jesus’ way of speaking about the disciples in 28:10."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is the story of the first Easter morning. Let's carry the story box to the table, and listen.",
+			"text": "Matthew tells us about the first Easter morning. Two women, both named Mary, set out together at dawn.",
 			"button": "Listen"
 		}
 	],
@@ -37,50 +37,54 @@
 				{"id": "mary_o", "label": "The other Mary", "color": "cloth_blue"}
 			],
 			"segments": [
-				{"text": "Jesus died on a cross, and his friends were very sad."},
+				{"text": "Jesus died on a cross. His friends were very sad."},
 				{
-					"text": "Jesus' friend Joseph, from the town of Arimathea, laid his body in a tomb, a room cut into the rock. Then he rolled a big stone across the door.",
+					"text": "Joseph of Arimathea wrapped Jesus’ body in linen. He laid him in a tomb cut into the rock and rolled a heavy stone across the entrance.",
 					"reveal": ["stone"],
 					"show": {"stone": {"pos": [720, 205]}}
 				},
 				{
-					"text": "Very early on the first day of the week, Sunday, as the sun was coming up, Mary Magdalene and the other Mary went to see the tomb.",
+					"text": "On Sunday, the first day of the week, the sun was just rising. Mary Magdalene and the other Mary came to see the tomb.",
+					"landscape": 1,
 					"reveal": ["sun", "mary_m", "mary_o"],
 					"show": {"sun": {"pos": [130, 95]}, "mary_m": {"pos": [450, 236]}, "mary_o": {"pos": [575, 242]}}
 				},
 				{
-					"text": "Suddenly the ground shook! An angel of the Lord came down from heaven, shining like lightning. He rolled the stone away from the door, and sat on it.",
+					"text": "The earth shook. An angel of the Lord came down from heaven, bright as lightning. He rolled back the stone and sat on it.",
 					"reveal": ["angel"],
 					"show": {"stone": {"pos": [868, 250]}, "angel": {"pos": [868, 186]}}
 				},
 				{
-					"text": "The angel said to the women, \"Do not be afraid. I know you are looking for Jesus, who died on the cross.\""
+					"text": "“Don’t be afraid,” the angel told the women. “I know you are looking for Jesus.”"
 				},
 				{
-					"text": "\"He is not here. He has risen, just as he said! Come and see the place where he lay.\"",
+					"text": "“He is not here, for he has risen, just like he said. Come, see the place where the Lord was lying.”",
+					"scripture": {"reference": "Matthew 28:6", "text": "He is not here, for he has risen, just like he said."},
 					"show": {"mary_m": {"pos": [540, 238]}, "mary_o": {"pos": [665, 248]}}
 				},
 				{
-					"text": "\"Now go quickly and tell his friends, 'He has risen from the dead, and he is going ahead of you to Galilee. There you will see him.'\""
+					"text": "“Go quickly. Tell his disciples he has risen from the dead. He is going ahead of you to Galilee. You will see him there.”"
 				},
 				{
-					"text": "So the women hurried away from the tomb. They were afraid, but full of joy, and they ran to tell Jesus' friends.",
+					"text": "The women ran to tell the disciples. They were afraid, and at the very same time they were full of joy.",
 					"show": {"mary_m": {"pos": [350, 242]}, "mary_o": {"pos": [475, 248]}}
 				},
 				{
-					"text": "Suddenly, Jesus met them on the way and greeted them. They came to him, held on to his feet, and worshipped him.",
+					"text": "On the way, Jesus met them. “Rejoice!” he said. They came close, held on to his feet and worshipped him.",
+					"scripture": {"reference": "Matthew 28:9", "text": "Rejoice!"},
 					"reveal": ["jesus"],
 					"show": {"jesus": {"pos": [230, 226]}, "mary_m": {"pos": [335, 244]}, "mary_o": {"pos": [460, 250]}}
 				},
 				{
-					"text": "Jesus said to them, \"Do not be afraid. Go and tell my brothers to go to Galilee. There they will see me.\""
+					"text": "Then Jesus said to them, “Don’t be afraid. Go tell my brothers that they should go into Galilee, and there they will see me.”",
+					"scripture": {"reference": "Matthew 28:10", "text": "Don’t be afraid. Go tell my brothers that they should go into Galilee, and there they will see me."}
 				}
 			],
 			"wonderings": [
-				"I wonder how the women felt when they saw that the stone was rolled away.",
-				"I wonder what it was like to hear, \"He is not here. He has risen!\"",
-				"I wonder how they felt when they met Jesus on the way.",
-				"I wonder why the angel and Jesus both said, \"Do not be afraid.\""
+				"I wonder what it was like to roll that heavy stone into place.",
+				"I wonder where you would stand when the angel says, “Come, see.”",
+				"I wonder what it feels like to carry fear and joy together.",
+				"I wonder what it was like to hear Jesus’ voice on the road."
 			]
 		},
 		{
@@ -103,7 +107,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The women set out to see the tomb. On the road, they saw Jesus.",
 			"button": "Stand up"
 		}
 	],
@@ -113,5 +117,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_new_life",
-	"journal_line": "I listened to the story of the first Easter morning, when the women found the tomb empty and met Jesus on the way."
+	"journal_line": "I heard how the two Marys met the risen Jesus on the first Easter morning."
 }

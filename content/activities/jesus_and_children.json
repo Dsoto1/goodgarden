@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 10:13-16",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 19:13-15 and Luke 18:15-17. The disciples \"rebuked\" those bringing the children; Jesus \"was indignant\" (10:14), rendered \"was not pleased\"."
+		"note": "Retold from Mark, with Jesus’ welcome and the blessing scene from the World English Bible (WEB). The disciples scold the people bringing the children. Their position on the path illustrates the rebuke. Jesus’ indignation is expressed as anger. Verse 15 is told in positive form. Mark gives no words for the blessing."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a true story about Jesus and some children. Let's carry the story box to the table, and listen.",
+			"text": "As Mark tells this story, watch the space between the children and Jesus.",
 			"button": "Listen"
 		}
 	],
@@ -39,7 +39,7 @@
 			],
 			"segments": [
 				{
-					"text": "One day, people were bringing their little children to Jesus, so that he would put his hands on them and bless them.",
+					"text": "People were bringing little children to Jesus. They wanted him to lay his hands on them.",
 					"reveal": ["jesus", "disciple_a", "disciple_b", "mother", "child_a", "child_b", "child_c"],
 					"show": {
 						"jesus": {"pos": [730, 200]},
@@ -52,7 +52,7 @@
 					}
 				},
 				{
-					"text": "But Jesus' friends, the disciples, told them off. They tried to send the children away.",
+					"text": "His disciples stepped into the space between them. They scolded the people who were bringing the children.",
 					"show": {
 						"disciple_a": {"pos": [440, 218]},
 						"disciple_b": {"pos": [505, 222]},
@@ -63,14 +63,16 @@
 					}
 				},
 				{
-					"text": "When Jesus saw this, he was not pleased. He said, \"Let the little children come to me! Do not stop them, because the Kingdom of God belongs to people like them.\"",
+					"text": "Jesus was angry with the disciples. “Allow the little children to come to me! Don’t forbid them, for God’s Kingdom belongs to such as these.”",
+					"scripture": {"reference": "Mark 10:14", "text": "Allow the little children to come to me! Don’t forbid them, for God’s Kingdom belongs to such as these."},
 					"show": {"disciple_a": {"pos": [590, 108]}, "disciple_b": {"pos": [870, 114]}}
 				},
 				{
-					"text": "\"I tell you the truth: whoever does not welcome the Kingdom of God like a little child will never enter it.\""
+					"text": "He told his disciples that anyone who wanted to enter God’s Kingdom must receive it as a little child does."
 				},
 				{
-					"text": "And Jesus took the children in his arms. He put his hands on them, and he blessed them.",
+					"text": "Now the children were close to Jesus. He took them in his arms and blessed them, laying his hands on them.",
+					"scripture": {"reference": "Mark 10:16", "text": "He took them in his arms and blessed them, laying his hands on them."},
 					"show": {
 						"child_a": {"pos": [670, 268]},
 						"child_b": {"pos": [730, 280]},
@@ -80,10 +82,9 @@
 				}
 			],
 			"wonderings": [
-				"I wonder how the children felt when Jesus said, \"Let them come to me.\"",
-				"I wonder what it is like to be held in Jesus' arms.",
-				"I wonder why the disciples tried to send the children away.",
-				"I wonder what it means to welcome the Kingdom of God like a child."
+				"I wonder what the children could see when the disciples stood in their way.",
+				"I wonder what it felt like to hear Jesus speak up for them.",
+				"I wonder what it means to receive God’s Kingdom like a child."
 			]
 		},
 		{
@@ -107,7 +108,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "At first, a whole stretch of road between them. At the end, the children in his arms.",
 			"button": "Stand up"
 		}
 	],
@@ -117,5 +118,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_blessing",
-	"journal_line": "I listened to the story of Jesus welcoming the children, taking them in his arms and blessing them."
+	"journal_line": "I heard how Jesus welcomed the little children and blessed them."
 }

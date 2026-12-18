@@ -28,7 +28,7 @@ Target **15–20 interactive Scripture presentations** at launch; never fewer th
 19. Pentecost
 20. Early church/community sharing
 
-## Built Presentations (2026-12-12)
+## Built Presentations
 Sixteen are on the Atrium shelves (`content/world/atrium_shelf.json`). All are
 drafts: each file's `review_status` says so, and `docs/REVIEW.md` gathers them
 for theological and educational review.
@@ -55,14 +55,25 @@ Last Supper, Emmaus, Pentecost and the early church.
 - Render every part (see `HANDOFF.md`) and check that no label or figure
   covers another.
 
-## Interaction Pattern
-- choose material from shelf
-- carry/place on work surface
-- optional narration/read-along
-- manipulate figures/objects
-- replay/retell freely
-- optional wondering prompts rather than scored questions
-- return material to shelf
+## Reading together
+
+Each cover shows the name of the story, its passage and three of its wooden
+figures. Let the child turn each part at their own pace. In the storm, the
+sound of water builds under the voices. When Jesus says “Peace! Be still!”
+the words appear in gold. A small Bible marked **Mark 4:39** opens the
+verse with the same words in red. The voice reads the passage without
+speaking the verse numbers. The next part brings still water and silence.
+
+The Scripture page is optional. It holds the child's place and returns focus
+to the verse button. Back in the telling restores the earlier arrangement
+of the figures. During free retelling the child can listen to a part again
+while keeping their own arrangement. Opening a reading leaves no record.
+Wonderings stay open and a child can leave the shelf at any time.
+
+The library uses the same Bible page for Psalm 23 and Genesis. A Seed's
+Journey is an original nature story. The full texts of the selected verses
+ship with the game and work offline. See [the scripts](../review/ATRIUM_STORIES.md)
+for the distinctions between the World English Bible text and the retellings.
 
 ## Sacred Calendar
 Future system may gently reflect Advent, Christmas, Lent, Holy Week, Easter, Pentecost and ordinary seasons. Avoid artificial urgency or streaks.

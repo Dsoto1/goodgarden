@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 15:3-7",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 18:12-14. Luke 15:7 (\"one sinner who repents\") is put as \"one person who turns back to God\". The Catechesis of the Good Shepherd's Found Sheep ends at 15:6, and reviewers may prefer that for the youngest."
+		"note": "This retelling keeps Luke’s invitation to imagine having a hundred sheep. Counting aloud, the hills and the sheepfold help tell the story with the figures. The shepherd’s joy and his invitation echo Luke 15:5–6 in the World English Bible. In verse 7, turning back to God expresses repentance. Some presentations for younger children end at verse 6."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "one and many"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a story Jesus told. Let's carry the story box to the table, and listen.",
+			"text": "A hundred woolly backs. A hundred soft noses. In Luke’s Gospel, Jesus tells a story about one of those sheep.",
 			"button": "Listen"
 		}
 	],
@@ -39,36 +39,37 @@
 			],
 			"segments": [
 				{
-					"text": "Jesus told a story about a shepherd. The shepherd had one hundred sheep. That's lots and lots of sheep, and he knew every one of them.",
+					"text": "Jesus asks us to imagine having a hundred sheep. Here they are, gathered close together.",
 					"reveal": ["shepherd", "flock"],
 					"show": {"shepherd": {"pos": [340, 190]}, "flock": {"pos": [440, 205]}}
 				},
 				{
-					"text": "One day, one little sheep wandered away, far from the others, until it was lost.",
+					"text": "But one sheep is far away from the flock, out in the wild hills.",
 					"reveal": ["lost"],
 					"show": {"lost": {"pos": [770, 150]}}
 				},
-				{"text": "The shepherd counted his sheep: ninety-seven, ninety-eight, ninety-nine... One was missing!"},
+				{"text": "The shepherd counts. Ninety-seven, ninety-eight, ninety-nine. He listens. One sheep is missing."},
 				{
-					"text": "So he left the ninety-nine sheep together, and he went out into the wild hills to look for the lost one. He looked and looked until he found it.",
+					"text": "He leaves the ninety-nine and goes to look for the one. Over the hills he goes. He keeps looking until he finds it.",
 					"show": {"shepherd": {"pos": [690, 185]}}
 				},
 				{
-					"text": "When he found it, he was so happy! He lifted the sheep onto his shoulders and carried it all the way home.",
+					"text": "When he has found it, he carries it on his shoulders, rejoicing.",
+					"scripture": {"reference": "Luke 15:5", "text": "When he has found it, he carries it on his shoulders, rejoicing."},
 					"show": {"shepherd": {"pos": [330, 195]}, "lost": {"pos": [330, 140]}, "flock": {"pos": [230, 185]}}
 				},
 				{
-					"text": "He called his friends and neighbours together and said, \"Be happy with me! I have found my sheep that was lost!\"",
+					"text": "At home he calls his friends and neighbours together. “Rejoice with me, for I have found my sheep which was lost!”",
+					"scripture": {"reference": "Luke 15:6", "text": "Rejoice with me, for I have found my sheep which was lost!"},
 					"reveal": ["friend_a", "friend_b"],
 					"show": {"friend_a": {"pos": [440, 200]}, "friend_b": {"pos": [510, 205]}}
 				},
-				{"text": "And Jesus said that in heaven there is joy like this over one person who turns back to God."}
+				{"text": "In heaven, Jesus says, there’s more joy over one person who turns back to God than over ninety-nine who don’t need to turn back."}
 			],
 			"wonderings": [
-				"I wonder how the lost sheep felt when the shepherd found it.",
-				"I wonder how the shepherd knew that one was missing.",
-				"I wonder how the sheep felt, carried home on the shepherd's shoulders.",
-				"I wonder who the shepherd might be."
+				"I wonder what the sheep could hear out in the hills.",
+				"I wonder what the way home looked like from the shepherd’s shoulders.",
+				"I wonder what happened when the neighbours heard the news."
 			]
 		},
 		{
@@ -93,7 +94,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The hills are quiet again. The lost sheep is home.",
 			"button": "Stand up"
 		}
 	],
@@ -103,5 +104,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_find_the_one",
-	"journal_line": "I listened to the story of the shepherd who went looking for the one lost sheep, and carried it home."
+	"journal_line": "I heard the shepherd call his neighbours to share his joy over one sheep."
 }

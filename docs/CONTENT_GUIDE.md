@@ -179,6 +179,36 @@ Positions are in **board units** (1000 × 560); the workspace scales the board t
 
 `{"items": [{"activity", "picture", "label", "tray_color", "shelf"}]}`. Each item adds a tray to the Atrium shelves. `shelf` is `"east"` (stories of God's people and the life of Jesus, in the order they happen) or `"north"` (the parables); `picture` is the tray's picture (`ChapelRegion._tray_picture`). Only `reflection` activities may be listed.
 
+### Scripture in a story or a library book
+
+Use one complete thought per part. Let the narrator lead into a brief quotation.
+For example, the storm story gives Jesus' command its own moment.
+
+```json
+{
+  "text": "Jesus spoke sharply to the wind. Then he said to the sea, “Peace! Be still!”",
+  "scripture": {"reference": "Mark 4:39", "text": "Peace! Be still!"},
+  "show": {"jesus": {"pos": [610, 184]}}
+}
+```
+
+- Include at least one excerpt in an Atrium story. The phrase must appear
+  once in the spoken line, exactly as it appears in the cited verse. Leave
+  paraphrases in the ordinary narration. Library books use the same pair of
+  fields under `scripture`, keyed by zero-based page number as a string.
+- Copy the complete verse from the [World English Bible](https://ebible.org/Scriptures/engwebp_vpl.zip)
+  into `content/world/scripture.json` under `verses`. Keep punctuation and
+  spelling intact. For a thought that crosses a verse boundary, add an array
+  of consecutive references in that chapter to `readings`, keyed by the
+  cited verse. The reader joins them with spaces and balances quotation marks.
+- The optional `landscape` number on a part sets the scene until the next
+  cue. It starts at 0. For the storm, 1 brings wind and waves and 0 stills
+  them. Creation advances from 0 to 4. The dove's `show` entry uses `leaf`
+  to distinguish its two journeys. Keep the cues with the words they follow.
+- Describe adaptations and omissions in `source.note`. Keep the draft status
+  pending review. Run the content validator and regenerate the reading script
+  with `godot --headless --path . -s res://tools/story_script.gd`.
+
 ## Principles to keep (from DESIGN_CONSTITUTION.md)
 
 - Concrete before abstract: the child handles the pegs and seeds before any numbers are named.

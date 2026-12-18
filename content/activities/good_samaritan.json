@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 10:25-37",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Luke 10:25-29 is shortened: the teacher's question about eternal life, and Jesus' reply, are folded into one sentence that keeps the two great commandments."
+		"note": "The opening condenses the exchange about eternal life and the two commandments in Luke 10:25–29. The repeated words about seeing the man and Jesus’ last words come from Luke 10:31, 33 and 37 in the World English Bible. The old division gives context without assigning the traveller a people. The wounds are described gently, the animal is pictured as a donkey, and the two denarii become two coins."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "retelling in one's own words"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a story Jesus told. Let's carry the story box to the table, and listen.",
+			"text": "In Luke’s Gospel, a teacher of God’s law asks Jesus about eternal life. Their talk takes us down a long road.",
 			"button": "Listen"
 		}
 	],
@@ -42,34 +42,36 @@
 			],
 			"segments": [
 				{
-					"text": "One day, a teacher of God's law said to Jesus, \"God's law says: love God with all your heart, and love your neighbour as yourself. But who is my neighbour?\" Jesus answered by telling a story."
+					"text": "Love God with all your heart. Love your neighbour as yourself. The teacher knew these words. But he asked Jesus, “Who is my neighbour?”"
 				},
 				{
-					"text": "A man was walking along the road, down from Jerusalem towards Jericho.",
+					"text": "Jesus answered with a story. A man was walking down the road from Jerusalem to Jericho.",
 					"reveal": ["traveler"],
 					"show": {"traveler": {"pos": [190, 135]}}
 				},
 				{
-					"text": "On the way, some robbers took his things and hurt him. They left him by the side of the road.",
+					"text": "Robbers took his clothes and hurt him badly. Then they went away. The traveller lay alone beside the road.",
 					"show": {"traveler": {"pos": [420, 220], "lying": true}}
 				},
 				{
-					"text": "A priest, who served at God's house, came down the same road. He saw the hurt man, but he walked past on the other side.",
+					"text": "A priest who served in the temple came down the road. When he saw him, he passed by on the other side.",
+					"scripture": {"reference": "Luke 10:31", "text": "When he saw him, he passed by on the other side."},
 					"reveal": ["priest"],
 					"show": {"priest": {"pos": [480, 95]}}
 				},
 				{
-					"text": "Then a Levite, another helper at God's house, came by. He looked at the man, and he walked past on the other side, too.",
+					"text": "A Levite, a helper in the temple, came along. He too saw the man. He too passed by on the other side.",
 					"reveal": ["levite"],
 					"show": {"levite": {"pos": [290, 85]}}
 				},
 				{
-					"text": "Then a man from Samaria came by with his donkey. His people and the hurt man's people were not friends. But when he saw the hurt man, he felt very sorry for him.",
+					"text": "In those days many Jews and Samaritans kept apart. Now a Samaritan came along. When he saw him, he was moved with compassion.",
+					"scripture": {"reference": "Luke 10:33", "text": "When he saw him, he was moved with compassion"},
 					"reveal": ["samaritan", "donkey"],
 					"show": {"samaritan": {"pos": [500, 200]}, "donkey": {"pos": [575, 225]}}
 				},
 				{
-					"text": "He knelt down and put bandages on the man's hurts. He lifted him onto his donkey and took him to an inn, a house where travellers sleep. There he looked after him.",
+					"text": "He came close. He bandaged the man’s wounds, lifted him onto his donkey and took him to an inn. There he cared for him.",
 					"reveal": ["innkeeper"],
 					"show": {
 						"traveler": {"pos": [765, 220], "lying": true},
@@ -79,17 +81,17 @@
 					}
 				},
 				{
-					"text": "The next day, he gave the innkeeper two coins and said, \"Please look after him. If you need more, I will pay you when I come back.\""
+					"text": "Next morning he gave the innkeeper two coins. “Please look after him. If you spend more, I’ll pay you back when I return.”"
 				},
 				{
-					"text": "Then Jesus asked, \"Which one was a neighbour to the hurt man?\" The teacher said, \"The one who was kind to him.\" And Jesus said, \"Go and do the same.\""
+					"text": "“Which of the three was a neighbour to the hurt man?” Jesus asked. “The one who showed mercy,” said the teacher. Jesus said, “Go and do likewise.”",
+					"scripture": {"reference": "Luke 10:37", "text": "Go and do likewise."}
 				}
 			],
 			"wonderings": [
-				"I wonder how the man felt when the Samaritan stopped to help him.",
-				"I wonder what the Samaritan was thinking when he stopped.",
-				"I wonder who is a neighbour.",
-				"I wonder who might need a neighbour near you."
+				"I wonder what the traveller heard as each person came along.",
+				"I wonder when the Samaritan became a neighbour.",
+				"I wonder what the innkeeper might tell him when he comes back."
 			]
 		},
 		{
@@ -115,7 +117,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The road is empty now. At the inn, someone is still caring for the traveller.",
 			"button": "Stand up"
 		}
 	],
@@ -125,5 +127,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_neighbors",
-	"journal_line": "I listened to the story of the Good Samaritan and told it with the figures."
+	"journal_line": "I heard the story of the Samaritan who came close and cared for a stranger."
 }

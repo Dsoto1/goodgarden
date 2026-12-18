@@ -113,7 +113,10 @@ Updated 2026-12-18 after the village pass.
 - **The Atrium** in the chapel has 16 Scripture presentations on two
   shelves: stories of God's people and the life of Jesus on the east wall,
   the parables on the north wall (`docs/design/CHAPEL_ATRIUM.md`). All are
-  drafts until a theological reviewer has read them; `docs/REVIEW.md` is
+  drafts until a theological reviewer has read them. Gold phrases on the felt
+  and red phrases in two library books open offline World English Bible
+  passages. Back restores the figures, and replay in free retelling leaves
+  them where the child placed them. `docs/REVIEW.md` is
   the packet for the outside reviewers (Scripture, teaching, child privacy).
 - **Seven rooms** to step into (`RoomRegion`): the Bellhaven library, the
   scriptorium, Captain Mara's cabin, the village bakery and workshop,
@@ -126,7 +129,7 @@ Updated 2026-12-18 after the village pass.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (2,408 checks).
+  and save recovery (2,504 checks).
 
 ## How to work here
 
@@ -151,9 +154,9 @@ probe now completes without polygon errors.
 
     godot --headless --path . res://tools/validate_content.tscn
 
-**The reviewers' story script.** After changing an Atrium story, run
+**The reviewers' story script.** After changing a story, book or Scripture passage, run
 `godot --headless --path . -s res://tools/story_script.gd`; it rewrites
-`docs/review/ATRIUM_STORIES.md` (every story as plain text).
+`docs/review/ATRIUM_STORIES.md` (the scripts, exact quotations and source readings).
 
 **Looking at the game.** Render screenshots under a virtual display:
 

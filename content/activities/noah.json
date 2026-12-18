@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Genesis 6:5-9:17",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Age-appropriate treatment: the people lost in the flood are mentioned only gently, close to 7:23 (\"Only Noah was left, and those with him in the ark\"), rendered \"were kept safe\". God's word that he will send the flood (6:13, 17) is softened to \"a great flood was coming\"; reviewers may prefer God's own words. Noah's wife stands for the whole family (6:18). The raven (8:7) and Noah's burnt offering (8:20) are left out; Noah's altar is kept as worship. Grown-ups may want to talk about the hard part of this story with older children."
+		"note": "The World English Bible supplies the words about Noah walking with God, the dove looking for a foothold and the rainbow. The retelling softens God’s announcement of the flood in Genesis 6:13, 17 to a warning. It names the loss in 7:23 gently by saying who was kept safe. The figure of Noah’s wife represents the rest of the family. The animals enter in pairs without counting the extra pairs in 7:2–3. The telling omits the raven, the dove’s last flight and the burnt offering. The rainbow marks God’s promise to all living creatures."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story", "pairs: two by two"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a story from long, long ago, in the first book of the Bible. Let's carry the story box to the table, and listen.",
+			"text": "An ark big enough for all those animals. A leaf small enough for a dove to carry. Genesis tells how they belong in the same story.",
 			"button": "Listen"
 		}
 	],
@@ -38,48 +38,53 @@
 			],
 			"segments": [
 				{
-					"text": "Long ago, the world was full of people who were cruel and did wrong, and it made God very sad. But there was a man named Noah who did what was right, and he walked with God.",
+					"text": "God saw how cruel people had become, and his heart ached. Noah did what was right. Noah walked with God.",
+					"scripture": {"reference": "Genesis 6:9", "text": "Noah walked with God."},
 					"reveal": ["noah"],
 					"show": {"noah": {"pos": [170, 230]}}
 				},
 				{
-					"text": "God told Noah that a great flood was coming. \"Build an ark, a big boat,\" God said. \"Then go into it with your family, and take two of every kind of animal, to keep them alive.\"",
+					"text": "God warned Noah that a great flood was coming. He told Noah to build an ark, a wooden boat with rooms for his family and the animals.",
 					"reveal": ["wife"],
 					"show": {"wife": {"pos": [250, 234]}}
 				},
 				{
-					"text": "Noah did everything just as God told him. He built the ark, and the animals came to him, two by two.",
+					"text": "Noah built the ark and stored food inside. The animals came to him, two by two.",
 					"reveal": ["ark", "animals"],
 					"show": {"ark": {"pos": [470, 215]}, "animals": {"pos": [345, 240]}}
 				},
 				{
-					"text": "Then Noah and his family went into the ark with all the animals, and God shut them in.",
+					"text": "Into the ark went Noah, his wife, their sons and their sons’ wives. In went the animals. And God shut them in.",
 					"into": {"noah": "ark", "wife": "ark", "animals": "ark"}
 				},
 				{
-					"text": "Then the rain came. It rained for forty days and forty nights, and the water rose higher and higher, until it covered the whole earth.",
+					"text": "Rain fell for forty days and forty nights. The water rose, lifting the ark, until even the mountains were under water.",
+					"landscape": 1,
 					"reveal": ["waves"],
-					"show": {"waves": {"pos": [470, 222]}, "ark": {"pos": [470, 192]}}
+					"show": {"waves": {"pos": [470, 236]}, "ark": {"pos": [470, 165]}}
 				},
 				{
-					"text": "But the ark floated on top of the water. Only Noah and those with him in the ark were kept safe."
+					"text": "For many days the ark floated on the water. Only Noah and those with him in the ark were kept safe."
 				},
 				{
-					"text": "God remembered Noah, and all the animals in the ark. He sent a wind, and little by little the water went down. The ark came to rest on the mountains of Ararat.",
+					"text": "God remembered Noah and every creature with him. A wind blew. The waters fell, and the ark came to rest on the mountains of Ararat.",
+					"landscape": 0.55,
 					"hide": ["waves"],
 					"show": {"ark": {"pos": [800, 122]}}
 				},
 				{
-					"text": "Noah opened a window in the ark and sent out a dove. But the dove found nowhere to land, so it came back to him.",
+					"text": "Noah sent out a dove, but the dove found no place to rest her foot. Noah reached out his hand and took her in.",
+					"scripture": {"reference": "Genesis 8:9", "text": "the dove found no place to rest her foot"},
 					"reveal": ["dove"],
-					"show": {"dove": {"pos": [660, 70]}}
+					"show": {"dove": {"pos": [660, 70], "leaf": false}}
 				},
 				{
-					"text": "A week later he sent it out again. In the evening the dove came back with a fresh olive leaf in its beak! Now Noah knew that the water had gone down.",
-					"show": {"dove": {"pos": [715, 88]}}
+					"text": "Seven days later Noah sent her out again. At dusk she returned with a fresh olive leaf in her beak. The water was going down!",
+					"show": {"dove": {"pos": [715, 88], "leaf": true}}
 				},
 				{
-					"text": "When the earth was dry, God said, \"Come out of the ark.\" So Noah and his family came out, with all the animals. Noah built an altar, and he worshipped God.",
+					"text": "At last the ground was dry. At God’s word, Noah, his family and the animals came out. Noah built an altar and worshipped God.",
+					"landscape": 0,
 					"reveal": ["noah", "wife", "animals"],
 					"show": {
 						"noah": {"pos": [540, 240]},
@@ -89,16 +94,17 @@
 					}
 				},
 				{
-					"text": "Then God made a promise to Noah, and to every living creature: \"Never again will a flood cover the whole earth.\" And God put a rainbow in the clouds, as the sign of his promise.",
+					"text": "God promised Noah and every living creature that no flood would ever again destroy the earth. Then he gave them a sign. “I set my rainbow in the cloud.”",
+					"scripture": {"reference": "Genesis 9:13", "text": "I set my rainbow in the cloud"},
 					"reveal": ["rainbow"],
 					"show": {"rainbow": {"pos": [330, 100]}}
 				}
 			],
 			"wonderings": [
-				"I wonder what it was like inside the ark, with all the animals.",
-				"I wonder how Noah felt when the dove came back with the olive leaf.",
-				"I wonder why God chose a rainbow as the sign of his promise.",
-				"I wonder what you think about when you see a rainbow."
+				"I wonder what you could hear through the wood of the ark.",
+				"I wonder what it felt like to have a dove settle in your hand.",
+				"I wonder what that one little leaf meant to Noah.",
+				"I wonder how far God’s promise reaches."
 			]
 		},
 		{
@@ -122,7 +128,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "An olive leaf in a beak. A rainbow in a cloud. The ark can rest now.",
 			"button": "Stand up"
 		}
 	],
@@ -132,5 +138,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_rainbow",
-	"journal_line": "I listened to the story of Noah, the ark and the animals, and the rainbow of God's promise."
+	"journal_line": "I heard about Noah, a dove with an olive leaf and God’s promise to every living creature."
 }

@@ -12,17 +12,20 @@ extends ActivityStep
 ##   road: [[x,y], ...]                 path drawn on the felt
 ##   figures: [{"id", "label", "color", "shape"?, "accent"?, "kind"?}]  kind: shared by look-alike figures
 ##   box: [x, y, w, h]                  material box where figures rest
-##   segments: [{"text", "reveal": [ids], "hide": [ids], "into": {id: id}, "show": {id: {"pos": [x,y], "lying": bool}}}]
+##   segments: [{"text", "scripture"?: {"reference", "text"}, "reveal": [ids], "hide": [ids], "into": {id: id}, "show": {id: {"pos": [x,y], "lying": bool}}}]
 ##                                      "hide" returns a figure to the box (the seed
 ##                                      gives way to the grown plant); "into" takes it
 ##                                      out of sight inside another figure (Noah's
 ##                                      family into the ark), and a later "reveal"
 ##                                      brings it out from there
+##   landscape on a segment sets the scenery until the next cue.
 ##   wonderings: [String]               open questions; never answered or checked
 ##   reference: String                  e.g. "Luke 10:25-37"
 ## Result: {"retell_seconds": int}
 
 enum Phase { STORY, WONDER, RETELL }
+
+const Scenery := preload("res://scripts/activity/atrium_art.gd")
 
 ## The scenery _draw() knows; "label" is words alone. The content validator
 ## checks stories against this list.
@@ -33,7 +36,15 @@ var _segment := -1
 var _wonder := 0
 var _phase := Phase.STORY
 var _retell_start := 0
-var _retell_part := 0
+var _retell_part := -1
+var scripture: Dictionary = {}
+var force_reading := false
+var _history: Array[Dictionary] = []
+var _destinations: Dictionary = {}
+var _light := 0.0
+var _light_change: Tween
+var _water: AudioStreamPlayer
+var _swell: Tween
 
 
 func supports_reset() -> bool:
@@ -84,11 +95,63 @@ func _segments() -> Array:
 	return config.get("segments", [])
 
 
+## Save the child's arrangement before the next movement. If a figure is
+## still travelling, remember where it was headed, not a midair position.
+func _remember() -> void:
+	var frame := {}
+	for id: String in figures:
+		var p: DragPiece = figures[id]
+		var moving: Tween = p.get_meta(&"move_tween") if p.has_meta(&"move_tween") else null
+		var pos := p.position
+		if moving and moving.is_valid():
+			pos = _destinations.get(p, pos)
+		var inside := bool(p.get_meta(&"inside", false))
+		frame[id] = {
+			"position": pos, "lying": p.lying, "visible": p.visible and not inside,
+			"inside": inside, "host": p.get_meta(&"host", ""), "leaf": p.data.get("leaf", true),
+		}
+	_history.append(frame)
+
+
+func _back() -> void:
+	if _phase == Phase.WONDER and _wonder > 0:
+		_wonder -= 1
+		_show_wondering()
+		return
+	if _phase == Phase.STORY:
+		if _history.is_empty():
+			return
+		var frame: Dictionary = _history.pop_back()
+		for id: String in figures:
+			var p: DragPiece = figures[id]
+			p.stop_move()
+			p.position = frame[id].position
+			p.set_lying(frame[id].lying)
+			p.visible = frame[id].visible
+			p.set_meta(&"inside", frame[id].inside)
+			p.set_meta(&"host", frame[id].host)
+			if p.data.has("leaf"):
+				p.data.leaf = frame[id].leaf
+				p.queue_redraw()
+	_phase = Phase.STORY
+	_segment -= 1
+	_set_landscape()
+	_present_segment()
+
+
+func _move(p: DragPiece, destination: Vector2, duration: float) -> void:
+	_destinations[p] = destination
+	tween_to(p, destination, duration)
+
+
 func _next_segment() -> void:
+	if _segment >= 0 and _segment + 1 < _segments().size():
+		_remember()
 	_segment += 1
 	if _segment >= _segments().size():
 		_begin_wondering()
 		return
+	_set_landscape()
 	var seg: Dictionary = _segments()[_segment]
 	for id: String in seg.get("reveal", []):
 		if figures.has(id):
@@ -96,15 +159,18 @@ func _next_segment() -> void:
 	for id: String in seg.get("hide", []):
 		if figures.has(id):
 			var gone: DragPiece = figures[id]
-			tween_to(gone, gone.home, 0.6)
+			_move(gone, gone.home, 0.6)
 			gone.set_lying(false)
 	var show: Dictionary = seg.get("show", {})
 	for id: String in show:
 		if figures.has(id):
 			var p: DragPiece = figures[id]
 			var spot: Dictionary = show[id]
-			tween_to(p, vec(spot.get("pos")) - p.size / 2.0, 0.9)
+			_move(p, vec(spot.get("pos")) - p.size / 2.0, 0.9)
 			p.set_lying(bool(spot.get("lying", false)))
+			if spot.has("leaf"):
+				p.data.leaf = spot.leaf
+				p.queue_redraw()
 	var into: Dictionary = seg.get("into", {})
 	for id: String in into:
 		var host_id := str(into[id])
@@ -115,12 +181,17 @@ func _next_segment() -> void:
 			if show.has(host_id):
 				spot = vec(show[host_id].get("pos")) - host.size / 2.0
 			_go_inside(figures[id], host_id, spot)
-	_tell(str(seg.get("text", "")))
+	_present_segment()
+
+
+func _present_segment() -> void:
+	_tell(_segments()[_segment])
 	var last := _segment == _segments().size() - 1
-	actions_changed.emit([
-		{"label": tr("Hear again"), "icon": "speaker", "callback": func() -> void: _tell(str(seg.get("text", "")), true)},
-		{"label": tr("Continue") if not last else tr("Wonder"), "icon": "next" if not last else "wonder", "callback": _next_segment, "primary": true},
-	])
+	var actions := []
+	if _segment > 0:
+		actions.append({"label": tr("Back"), "icon": "back", "callback": _back})
+	actions.append({"label": tr("Wonder") if last else tr("Continue"), "icon": "wonder" if last else "next", "callback": _next_segment, "primary": true})
+	actions_changed.emit(actions)
 
 
 ## Moves a figure onto another and then out of sight, as if going in.
@@ -128,14 +199,13 @@ func _go_inside(p: DragPiece, host_id: String, spot: Vector2) -> void:
 	p.set_meta(&"inside", true)
 	p.set_meta(&"host", host_id)
 	p.set_lying(false)
-	tween_to(p, spot, 0.6)
+	_move(p, spot, 0.6)
 	if reduced_motion:
 		p.visible = false
 		return
-	var t := create_tween()
-	t.tween_interval(0.6)
-	# Brought out again before the move ended: stay in sight.
-	t.tween_callback(func() -> void: p.visible = not p.get_meta(&"inside", false))
+	# Rewinding or bringing the figure out cancels this arrival too.
+	var move: Tween = p.get_meta(&"move_tween")
+	move.tween_callback(func() -> void: p.visible = false)
 
 
 ## Shows a figure; one that went inside another comes out where that one
@@ -150,10 +220,12 @@ func _bring_out(p: DragPiece) -> void:
 	p.visible = true
 
 
-func _tell(text: String, force := false) -> void:
-	var t := tr(text)
-	prompt_changed.emit(t)
-	AudioService.narrate(t, force)
+func _tell(part: Dictionary, force := false) -> void:
+	scripture = part.get("scripture", {})
+	# The workspace reads the prompt once, including on manual replay.
+	force_reading = force
+	prompt_changed.emit(tr(str(part["text"])))
+	force_reading = false
 
 
 func _begin_wondering() -> void:
@@ -167,9 +239,10 @@ func _show_wondering() -> void:
 	if _wonder >= wonderings.size():
 		_begin_retell()
 		return
-	_tell(str(wonderings[_wonder]))
+	scripture = {}
+	prompt_changed.emit(tr(str(wonderings[_wonder])))
 	actions_changed.emit([
-		{"label": tr("Hear again"), "icon": "speaker", "callback": func() -> void: _tell(str(wonderings[_wonder]), true)},
+		{"label": tr("Back"), "icon": "back", "callback": _back},
 		{"label": tr("Wonder some more") if _wonder < wonderings.size() - 1 else tr("Tell it myself"), "icon": "wonder" if _wonder < wonderings.size() - 1 else "talk", "callback": func() -> void:
 			_wonder += 1
 			_show_wondering(), "primary": true},
@@ -179,28 +252,30 @@ func _show_wondering() -> void:
 func _begin_retell() -> void:
 	_phase = Phase.RETELL
 	_retell_start = Time.get_ticks_msec()
-	_retell_part = 0
+	_retell_part = -1
+	scripture = {}
+	_history.clear()
 	for id: String in figures:
 		_bring_out(figures[id])
 	say("retell", "Now the story pieces are yours. Move them and tell the story your way. You can hear any part again.")
 	_retell_actions()
 
 
+func _revisit(direction: int) -> void:
+	_retell_part = posmod(_retell_part + direction, _segments().size())
+	_tell(_segments()[_retell_part], true)
+	_retell_actions()
+
+
 func _retell_actions() -> void:
-	var segs := _segments()
-	actions_changed.emit([
-		# Stepping back or on reads that part aloud, so the parts can be found by ear.
-		{"label": tr("Back"), "icon": "back", "callback": func() -> void:
-			_retell_part = posmod(_retell_part - 1, segs.size())
-			_tell(str(segs[_retell_part].get("text", "")), true)
-			_retell_actions()},
-		{"label": tr("Hear part %d") % (_retell_part + 1), "icon": "speaker", "callback": func() -> void: _tell(str(segs[_retell_part].get("text", "")), true)},
-		{"label": tr("Next part"), "icon": "next", "callback": func() -> void:
-			_retell_part = (_retell_part + 1) % segs.size()
-			_tell(str(segs[_retell_part].get("text", "")), true)
-			_retell_actions()},
-		{"label": tr("Put the story away"), "icon": "box", "callback": put_away, "primary": true},
-	])
+	# Revisit the words and Scripture without touching the child's scene.
+	var actions := []
+	if _retell_part >= 0:
+		actions.append({"label": tr("Back"), "icon": "back", "callback": _revisit.bind(-1)})
+	var next := (_retell_part + 1) % _segments().size()
+	actions.append({"label": tr("Part %d") % (next + 1), "icon": "speaker", "callback": _revisit.bind(1)})
+	actions.append({"label": tr("Put away"), "icon": "box", "callback": put_away, "primary": true})
+	actions_changed.emit(actions)
 
 
 ## Ends the work with the material. Available at any time from the workspace.
@@ -219,121 +294,58 @@ func _box_rect() -> Rect2:
 
 
 func _draw() -> void:
-	var road: Array = config.get("road", [])
-	if road.size() > 1:
-		var pts := PackedVector2Array()
-		for p: Array in road:
-			pts.append(Vector2(p[0], p[1]))
-		draw_polyline(pts, Color("c9b38a"), 34.0, true)
-		draw_polyline(pts, Color("dcc9a2"), 26.0, true)
-	for place: Dictionary in config.get("places", []):
-		var c := vec(place.get("pos"))
-		match place.get("kind", "city"):
-			"city":
-				draw_rect(Rect2(c - Vector2(46, 26), Vector2(92, 52)), Color("e8dcc4"))
-				for x: float in [-46.0, 30.0]:
-					draw_rect(Rect2(c + Vector2(x, -44), Vector2(16, 70)), Color("d8c9ab"))
-				draw_rect(Rect2(c + Vector2(-10, 4), Vector2(20, 22)), Color("8d6b4a"))
-			"inn", "house":
-				draw_rect(Rect2(c - Vector2(40, 18), Vector2(80, 50)), Color("e8dcc4"))
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-50, -16), c + Vector2(0, -52), c + Vector2(50, -16)]), Color("b8584a"))
-				draw_rect(Rect2(c + Vector2(-9, 8), Vector2(18, 24)), Color("8d6b4a"))
-			"field":
-				# A ploughed field: brown earth with furrows.
-				draw_rect(Rect2(c - Vector2(110, 44), Vector2(220, 88)), Color("8a6446"))
-				for k in 5:
-					var y := c.y - 34 + k * 17
-					draw_line(Vector2(c.x - 104, y), Vector2(c.x + 104, y), Color("6f4e35"), 3.0)
-			"fold":
-				# A sheepfold: a ring of low stone wall with a gap for the gate.
-				for k in 20:
-					var a := TAU * k / 20.0
-					if k == 5:
-						continue
-					draw_circle(c + Vector2(cos(a) * 62, sin(a) * 38), 9.0, Color("c9bfae"))
-			"sea":
-				# A lake with gentle waves, and a sandy shore along its edge.
-				var water := PackedVector2Array()
-				for k in 25:
-					var t := k / 24.0
-					water.append(Vector2(c.x - 260 + t * 510, c.y + 32 + sin(t * TAU * 2.0) * 6))
-				for k in 25:
-					var t := 1.0 - k / 24.0
-					water.append(Vector2(c.x - 260 + t * 510, c.y - 66 - sin(t * PI) * 10 + sin(t * TAU * 3.0) * 3))
-				draw_rect(Rect2(c.x - 266, c.y + 20, 522, 30), Color("e2cf9e"))
-				draw_colored_polygon(water, Color("6f9fc0"))
-				for p: Vector2 in [Vector2(-200, -30), Vector2(-120, 6), Vector2(40, -45), Vector2(-20, 12), Vector2(220, -40)]:
-					draw_arc(c + p, 14.0, PI * 1.15, PI * 1.85, 8, Color("a9c8dc"), 2.0)
-			"hillside":
-				# A green hillside with plenty of grass, and the sea beyond it.
-				var sea := PackedVector2Array()
-				for k in 20:
-					var a := TAU * k / 20.0
-					sea.append(c + Vector2(150 + cos(a) * 120, -40 + sin(a) * 34))
-				draw_colored_polygon(sea, Color("6f9fc0"))
-				for p: Vector2 in [Vector2(110, -55), Vector2(200, -50)]:
-					draw_arc(c + p, 12.0, PI * 1.15, PI * 1.85, 8, Color("a9c8dc"), 2.0)
-				var hill := PackedVector2Array()
-				for k in 25:
-					var t := k / 24.0
-					hill.append(Vector2(c.x - 250 + t * 500, c.y + 60 - sin(t * PI) * 120 + sin(t * TAU * 2.5) * 5))
-				draw_colored_polygon(hill, Color("8db562"))
-				for p: Vector2 in [Vector2(-190, 40), Vector2(-120, 5), Vector2(-60, -25), Vector2(50, -20), Vector2(130, 10), Vector2(200, 42), Vector2(-20, 30), Vector2(90, 40)]:
-					for k in 3:
-						draw_line(c + p + Vector2(k * 4 - 4, 0), c + p + Vector2(k * 5 - 5, -9), Color("5f8a3f"), 2.0)
-			"pasture":
-				# Green pasture with a pool of fresh water at one side.
-				var meadow := PackedVector2Array()
-				for k in 24:
-					var a := TAU * k / 24.0
-					meadow.append(c + Vector2(cos(a) * (130 + sin(a * 3.0) * 6), sin(a) * 62))
-				draw_colored_polygon(meadow, Color("8db562"))
-				var pool := PackedVector2Array()
-				for k in 16:
-					var a := TAU * k / 16.0
-					pool.append(c + Vector2(95 + cos(a) * 30, -32 + sin(a) * 13))
-				draw_colored_polygon(pool, Color("6f9fc0"))
-				for p: Vector2 in [Vector2(-100, 30), Vector2(-60, -30), Vector2(20, 40), Vector2(60, -20), Vector2(-20, 5), Vector2(100, 25)]:
-					for k in 3:
-						draw_line(c + p + Vector2(k * 4 - 4, 0), c + p + Vector2(k * 5 - 5, -8), Color("5f8a3f"), 2.0)
-			"rocks":
-				# Rocky ground: a thin skin of soil over grey stones.
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-100, 30), c + Vector2(-70, -26), c + Vector2(60, -34), c + Vector2(104, 22), c + Vector2(40, 40), c + Vector2(-60, 42)]), Color("9a7a5a"))
-				for p: Vector3 in [Vector3(-62, 4, 16), Vector3(-20, -14, 13), Vector3(20, 14, 18), Vector3(62, -8, 14), Vector3(-36, 26, 11), Vector3(76, 20, 10)]:
-					draw_circle(c + Vector2(p.x, p.y), p.z, Color("b7aea0"))
-					draw_arc(c + Vector2(p.x, p.y), p.z, PI * 1.1, PI * 1.6, 6, Color("d6cfc2"), 2.0)
-			"thorns":
-				# A thorny thicket: dark tangled bushes with sharp spikes.
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-100, 34), c + Vector2(-96, -10), c + Vector2(100, -10), c + Vector2(104, 34)]), Color("8a6446"))
-				for p: Vector3 in [Vector3(-66, -8, 30), Vector3(-10, -20, 34), Vector3(50, -6, 30), Vector3(86, 10, 20), Vector3(-90, 14, 18)]:
-					draw_circle(c + Vector2(p.x, p.y), p.z, Color("4f6b3a"))
-					for k in 9:
-						var d := Vector2.from_angle(TAU * k / 9.0 + p.x)
-						draw_line(c + Vector2(p.x, p.y) + d * p.z * 0.8, c + Vector2(p.x, p.y) + d * (p.z + 9.0), Color("3a4f2a"), 2.0)
-			"tomb":
-				# A tomb cut into a rocky hillside, with a dark doorway.
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-120, 50), c + Vector2(-96, -30), c + Vector2(-40, -70), c + Vector2(40, -74), c + Vector2(100, -34), c + Vector2(124, 50)]), Color("a89a7c"))
-				for p: Vector2 in [Vector2(-70, -20), Vector2(60, -40), Vector2(84, 20), Vector2(-90, 30)]:
-					draw_arc(c + p, 14.0, PI * 1.1, PI * 1.7, 6, Color("8d816a"), 2.0)
-				draw_rect(Rect2(c + Vector2(-26, -10), Vector2(52, 60)), Color("3a3128"))
-				draw_circle(c + Vector2(0, -10), 26.0, Color("3a3128"))
-			"hills":
-				# The wilderness: rocky hills with a few thorny shrubs.
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-110, 40), c + Vector2(-50, -40), c + Vector2(0, 10), c + Vector2(50, -55), c + Vector2(120, 40)]), Color("a89a7c"))
-				for p: Vector2 in [Vector2(-70, 28), Vector2(30, 26), Vector2(80, 30)]:
-					draw_circle(c + p, 10.0, Color("7f8a55"))
-		var label_y := 70.0 if place.get("kind", "") in ["field", "fold", "hills", "hillside", "pasture", "rocks", "thorns"] else 54.0
-		if place.get("kind", "") == "sea":
-			label_y = -48.0
-		elif place.get("kind", "") in ["hillside", "tomb"]:
-			# Above the scenery: figures stand in front of a hillside, and the
-			# stone across a tomb's door would cover a label below it.
-			label_y = -82.0
-		var label := tr(str(place.get("label", "")))
-		# Long names (and translations) widen the line rather than being cut off.
-		var w := maxf(160.0, UiStyle.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8.0)
-		draw_string(UiStyle.font(), c + Vector2(-w / 2.0, label_y), label, HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("f6f1e4"))
-	var box := _box_rect()
-	BoardArt.wood_box(self, box)
-	if not str(config.get("reference", "")).is_empty():
-		draw_string(ThemeDB.fallback_font, Vector2(box.position.x, box.end.y + 26), str(config["reference"]), HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 16, Color("f6f1e4", 0.8))
+	Scenery.new().paint(self, config, str(context.get("activity_id", "")), _light)
+	BoardArt.wood_box(self, _box_rect())
+
+
+func _set_landscape() -> void:
+	# Cues live with the words that introduce them. Going back finds
+	# the preceding cue even when a passage spans several parts.
+	var target := 0.0
+	for i in range(_segment, -1, -1):
+		if _segments()[i].has("landscape"):
+			target = float(_segments()[i].landscape)
+			break
+	if context.get("activity_id", "") in ["calming_storm", "noah"]:
+		_water_sound(target)
+	if _light_change:
+		_light_change.kill()
+	if reduced_motion or _segment <= 0 or is_equal_approx(target, _light):
+		_light = target
+		queue_redraw()
+		return
+	_light_change = create_tween()
+	_light_change.tween_method(_set_light, _light, target, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _set_light(value: float) -> void:
+	_light = value
+	queue_redraw()
+
+
+## A soft wash under the voice. The water falls quiet with the story.
+## The player belongs to the material so leaving never changes chapel audio.
+func _water_sound(amount: float) -> void:
+	if not _water:
+		if amount <= 0.0:
+			return
+		var stream := AudioService.world_stream("river")
+		if not stream:
+			return
+		_water = AudioStreamPlayer.new()
+		_water.stream = stream
+		_water.bus = "Ambience"
+		_water.pitch_scale = 0.82
+		_water.volume_db = -55.0
+		add_child(_water)
+		GameState.mode_changed.connect(func(mode: GameState.Mode) -> void:
+			_water.stream_paused = mode == GameState.Mode.MENU)
+	if _swell:
+		_swell.kill()
+	if amount > 0.0 and not _water.playing:
+		_water.play()
+	var level := lerpf(-26.0, -12.0, amount) if amount > 0.0 else -55.0
+	_swell = create_tween()
+	_swell.tween_property(_water, "volume_db", level, 1.1).set_trans(Tween.TRANS_SINE)
+	if amount <= 0.0:
+		_swell.tween_callback(_water.stop)

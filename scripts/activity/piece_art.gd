@@ -43,7 +43,7 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 		ci.draw_texture_rect(tex, Rect2(c - drawn / 2.0, drawn), false, Color(0.36, 0.26, 0.17, 0.4) if outline else Color.WHITE)
 		return
 	if kind.begins_with("figure:"):
-		_figure(ci, size, outline, data)
+		_figure(ci, size, outline, data, kind.trim_prefix("figure:"))
 		return
 	if kind.begins_with("letter:"):
 		_letter_tile(ci, kind.substr(7), size, outline)
@@ -523,60 +523,153 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 			_shape(ci, _rect(Rect2(Vector2.ZERO, size)), Color("cccccc"), outline)
 
 
-static func _figure(ci: CanvasItem, size: Vector2, outline: bool, data: Dictionary) -> void:
-	var body_color: Color = Palette.color(str(data.get("color", "cloth_cream")))
+static func _figure(ci: CanvasItem, size: Vector2, outline: bool, data: Dictionary, role: String) -> void:
+	var cloth: Color = Palette.color(str(data.get("color", "cloth_cream")))
+	var shape := str(data.get("shape", ""))
 	var label := str(data.get("label", ""))
-	var label_h := 18.0 if not label.is_empty() else 0.0
-	var h := size.y - label_h
-	var cx := size.x / 2.0
-	if data.get("shape", "") == "donkey":
-		var body := _ellipse(Vector2(cx, h * 0.55), Vector2(size.x * 0.38, h * 0.18), 16)
-		_shape(ci, body, Color("9a9088"), outline)
-		_shape(ci, _ellipse(Vector2(cx - size.x * 0.36, h * 0.35), Vector2(size.x * 0.13, h * 0.1), 12), Color("9a9088"), outline)
-		for x: float in [-0.25, -0.1, 0.12, 0.27]:
-			_shape(ci, _rect(Rect2(cx + size.x * x - 3, h * 0.65, 6, h * 0.3)), Color("7d746d"), outline)
-	elif _parable_shape(ci, str(data.get("shape", "")), size, h, outline, body_color):
-		pass
-	elif data.get("shape", "") == "building":
-		_shape(ci, _rect(Rect2(size.x * 0.12, h * 0.4, size.x * 0.76, h * 0.58)), body_color, outline)
-		_shape(ci, PackedVector2Array([Vector2(size.x * 0.05, h * 0.42), Vector2(cx, h * 0.08), Vector2(size.x * 0.95, h * 0.42)]), Palette.color("roof_red"), outline)
-	else:
-		# Wooden peg figure: rounded body and a round head (smaller for a child;
-		# "short" is a short grown-up, broad and bearded, like Zacchaeus).
-		var small: bool = data.get("shape", "") == "child"
-		var short: bool = data.get("shape", "") == "short"
-		var top := h * (0.56 if small else 0.5 if short else 0.38)
-		var half := size.x * (0.26 if small else 0.33 if short else 0.3)
-		if data.get("shape", "") == "angel":
-			# An angel: the peg figure with a pair of pale wings behind it.
-			for side: float in [-1.0, 1.0]:
-				_shape(ci, PackedVector2Array([Vector2(cx + side * half * 0.3, top + 8), Vector2(cx + side * size.x * 0.5, top - h * 0.14), Vector2(cx + side * size.x * 0.5, top + h * 0.2), Vector2(cx + side * half * 0.5, top + h * 0.32)]), Color("f1e3b0"), outline)
-		var body := PackedVector2Array()
-		for i in 9:
-			var a := PI + PI * i / 8.0
-			body.append(Vector2(cx + cos(a) * half, top + 6 + sin(a) * 10))
-		body.append(Vector2(cx + half * 1.2, h * 0.98))
-		body.append(Vector2(cx - half * 1.2, h * 0.98))
-		_shape(ci, body, body_color, outline)
-		if not outline:
-			# Turned wood, with a little light down one side and a painted hem.
-			var bottom := h * 0.92
-			ci.draw_line(Vector2(cx - half * 0.65, top + 6), Vector2(cx - half * 0.8, bottom - 2), Color(1, 0.96, 0.82, 0.32), 3.0, true)
-			ci.draw_line(Vector2(cx + half * 0.7, top + 7), Vector2(cx + half * 0.9, bottom), Color("4c281b38"), 4.0, true)
-			ci.draw_line(Vector2(cx - half, bottom), Vector2(cx + half, bottom), Color("ffe3aaba"), 2.0, true)
-		var head_r := h * (0.13 if small else 0.15 if short else 0.16)
-		_shape(ci, _ellipse(Vector2(cx, top - head_r + 2), Vector2(head_r, head_r), 16), Color("e9c9a4"), outline)
-		if not outline:
-			ci.draw_arc(Vector2(cx, top - head_r + 2), head_r * 0.76, 3.55, 4.82, 12, Color("fff1ccb0"), 2.0, true)
-		if short and not outline:
-			_shape(ci, _ellipse(Vector2(cx, top - head_r * 0.4), Vector2(head_r * 0.78, head_r * 0.58), 12), Color("6b4a2e"), false)
-		if not outline and data.has("accent"):
-			ci.draw_rect(Rect2(cx - half, lerpf(top, h, 0.38), half * 2.0, 6), Palette.color(str(data["accent"])))
+	var font := UiStyle.font()
+	const LABEL_SIZE := 16
+	# Keep adjacent names apart in a crowded box, even on the matching shadows.
+	var lines := PackedStringArray()
 	if not label.is_empty():
-		# Labels may be wider than the figure; centre them under it in the storybook serif.
-		var font := UiStyle.font()
-		var col := Color(INK, 0.6) if outline else Color("f6f1e4")
-		ci.draw_string(font, Vector2(-45, size.y - 2), label, HORIZONTAL_ALIGNMENT_CENTER, size.x + 90, 15, col)
+		var line := ""
+		for word in label.split(" "):
+			var joined := word if line.is_empty() else line + " " + word
+			if not line.is_empty() and font.get_string_size(joined, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x > 72:
+				lines.append(line)
+				line = word
+			else:
+				line = joined
+		lines.append(line)
+	var h := size.y - (18 if not lines.is_empty() else 0)
+	var cx := size.x / 2.0
+	if shape == "donkey":
+		_donkey(ci, cx, h, outline)
+	elif shape == "building":
+		_shape(ci, _rect(Rect2(size.x * 0.12, h * 0.4, size.x * 0.76, h * 0.58)), cloth, outline)
+		_shape(ci, PackedVector2Array([Vector2(size.x * 0.05, h * 0.42), Vector2(cx, h * 0.08), Vector2(size.x * 0.95, h * 0.42)]), Palette.color("roof_red"), outline)
+		if not outline:
+			ci.draw_rect(Rect2(cx - 15, h * 0.65, 13, h * 0.32), Color("724734"))
+			ci.draw_circle(Vector2(cx - 8.5, h * 0.65), 6.5, Color("724734"), true, -1, true)
+			ci.draw_rect(Rect2(cx + 4, h * 0.56, 11, 13), Color("594137"))
+			ci.draw_rect(Rect2(cx + 6, h * 0.56 + 2, 7, 9), Color("f4cd78"))
+			ci.draw_line(Vector2(cx - 19, h * 0.45), Vector2(cx + 19, h * 0.45), Color("5f302854"), 3.0)
+	elif not _parable_shape(ci, shape, size, h, outline, cloth):
+		var accent := Palette.color(str(data.get("accent", "cloth_red" if role == "jesus" else "cloth_cream")))
+		_peg(ci, cx, h, role, shape, cloth, accent, outline)
+	if shape == "dove" and data.get("leaf", true):
+		# The dove brings an olive leaf only on her return.
+		var stem := Vector2(cx - size.x * 0.45, h * 0.54)
+		_shape(ci, PackedVector2Array([stem, stem + Vector2(8, 2), stem + Vector2(11, 10), stem + Vector2(3, 8)]), Color("8bb659"), outline)
+		if not outline:
+			ci.draw_line(stem, stem + Vector2(8, 7), Color("d6e68a"), 1.4, true)
+	for i in lines.size():
+		var pos := Vector2(-45, size.y - 2 + i * LABEL_SIZE)
+		var ink := Color("493621") if outline else Color("fff8e5")
+		ci.draw_string_outline(font, pos, lines[i], HORIZONTAL_ALIGNMENT_CENTER, size.x + 90, LABEL_SIZE, 4, Color("ffebc8ce") if outline else Color("302214ea"))
+		ci.draw_string(font, pos, lines[i], HORIZONTAL_ALIGNMENT_CENTER, size.x + 90, LABEL_SIZE, ink)
+
+
+## A turned peg with a natural wood face. The curved bands follow the lathe.
+## Use the piece's shared kind, so interchangeable figures still match.
+static func _peg(ci: CanvasItem, cx: float, h: float, role: String, shape: String, cloth: Color, accent: Color, outline: bool) -> void:
+	var small := shape == "child"
+	var short := shape == "short"
+	var angel := shape == "angel"
+	var veiled := role in ["mary", "mary_m", "mary_o", "mother", "wife", "woman"]
+	var top := h * (0.56 if small else 0.5 if short else 0.38)
+	var half := cx * (0.51 if small else 0.66 if short else 0.59)
+	var head_r := h * (0.13 if small else 0.15 if short else 0.16)
+	var head := Vector2(cx, top - head_r + 2)
+	var hem := h - 6
+	var wood := Color("e7b57d")
+	if angel:
+		for side: float in [-1.0, 1.0]:
+			var tip := Vector2(cx + side * cx * 0.97, top - 13)
+			_shape(ci, PackedVector2Array([Vector2(cx, top + 10), tip, tip + Vector2(0, 18), tip + Vector2(-side * 3, 30), Vector2(cx, h - 9)]), Color("f6e8bc"), outline)
+			if not outline:
+				for i in 3:
+					ci.draw_line(tip + Vector2(-side * 3, 7 + i * 6), Vector2(cx, h - 26 + i * 5), Color("fff9e6"), 2.4, true)
+	if role == "shepherd":
+		var hook := Vector2(cx + 17, top - 13)
+		var crook := PackedVector2Array([Vector2(cx + 20, hem + 3)])
+		for i in 15:
+			crook.append(hook + Vector2.from_angle(-i * 3.55 / 14) * 6)
+		ci.draw_polyline(crook, OUTLINE if outline else Color("684023"), 4.5, true)
+		if not outline:
+			ci.draw_polyline(crook, Color("e5b574"), 2.0, true)
+	var robe := PackedVector2Array()
+	for i in 13:
+		var a := PI + PI * i / 12
+		robe.append(Vector2(cx + cos(a) * half, top + 7 + sin(a) * 10))
+	for i in 13:
+		var a := PI * i / 12
+		robe.append(Vector2(cx + cos(a) * half * 1.16, hem + 3 + sin(a) * 2))
+	_flat(ci, robe, cloth, outline)
+	if not outline:
+		var belt := lerpf(top, hem, 0.48)
+		if role in ["jesus", "traveler", "samaritan", "sower", "younger", "john", "simon"]:
+			# A mantle crossing one shoulder, with a fine woven edge.
+			var left := Vector2(cx - half + 2, top + 6)
+			var right := Vector2(cx + half, belt)
+			ci.draw_colored_polygon(PackedVector2Array([left, left + Vector2(8, -5), right - Vector2(1, 4), right + Vector2(0, 6)]), accent)
+			ci.draw_line(left, right + Vector2(0, 6), accent.darkened(0.25), 1.4, true)
+			ci.draw_line(left + Vector2(4, -1), right + Vector2(-1, 3), Color("fff0bca0"), 1.4, true)
+		else:
+			_band(ci, Vector2(cx, belt), half, accent, 5)
+		_band(ci, Vector2(cx, hem), half * 1.1, wood, 4)
+		_band(ci, Vector2(cx, hem - 4), half * 1.05, Color("fff1c5ca"), 1.6)
+		ci.draw_line(Vector2(cx - half * 0.68, top + 6), Vector2(cx - half * 0.8, hem), Color("fff2ca62"), 3.0, true)
+		ci.draw_line(Vector2(cx + half * 0.72, top + 7), Vector2(cx + half * 0.87, hem), Color("5b311f42"), 5.0, true)
+		ci.draw_colored_polygon(_ellipse(Vector2(cx, top + 3), Vector2(head_r, 4), 18), Color("5b311f52"))
+	var hair := Color("a0927c") if role in ["noah", "father", "priest"] else Color("71432e")
+	if veiled or role == "jesus":
+		var hood := cloth.lightened(0.28) if veiled else hair
+		var shawl := PackedVector2Array()
+		for i in 13:
+			shawl.append(head + Vector2.from_angle(PI + PI * i / 12) * (head_r + 2.8))
+		shawl.append(Vector2(cx + half, top + 12))
+		shawl.append(Vector2(cx, top - 2))
+		shawl.append(Vector2(cx - half, top + 12))
+		_flat(ci, shawl, hood, outline)
+	_shape(ci, _ellipse(head, Vector2.ONE * head_r, 24), wood, outline)
+	if outline:
+		return
+	ci.draw_arc(head, head_r * 0.75, 3.55, 4.82, 12, Color("fff1ccb0"), 2.0, true)
+	if veiled:
+		ci.draw_arc(head, head_r + 0.8, PI, TAU, 20, Color("fff3cec8"), 1.8, true)
+	elif not angel:
+		ci.draw_arc(head + Vector2(0, 2), head_r, 3.46, 5.96, 16, hair, 4.4, true)
+		if short or role in ["jesus", "joseph", "noah", "simon", "priest", "father", "older", "innkeeper"]:
+			ci.draw_arc(head + Vector2(0, 1), head_r * 0.79, 0.22, PI - 0.22, 16, hair, 5.5, true)
+		if role in ["shepherd", "samaritan", "priest", "levite", "sower"]:
+			_band(ci, head - Vector2(0, head_r * 0.68), head_r, accent, 4.5)
+
+
+static func _band(ci: CanvasItem, at: Vector2, half: float, color: Color, width: float) -> void:
+	var line := PackedVector2Array()
+	for i in 9:
+		var x := i / 4.0 - 1.0
+		line.append(at + Vector2(half * x, 1.8 * (1 - x * x)))
+	ci.draw_polyline(line, color, width, true)
+
+
+static func _donkey(ci: CanvasItem, cx: float, h: float, outline: bool) -> void:
+	var hide := Color("a5988e")
+	var head := Vector2(cx - 17, h * 0.34)
+	_shape(ci, _limb(Vector2(cx + 17, h * 0.5), Vector2(cx + 26, h * 0.77), 5), Color("685749"), outline)
+	for x: float in [-14.0, -7.0, 8.0, 15.0]:
+		_shape(ci, _rect(Rect2(cx + x - 2, h * 0.62, 4, h * 0.31)), hide.darkened(0.2), outline)
+	_shape(ci, _ellipse(Vector2(cx + 1, h * 0.56), Vector2(cx * 0.74, h * 0.17), 20), hide, outline)
+	_shape(ci, _limb(Vector2(cx - 11, h * 0.56), head, 17), hide, outline)
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, _limb(head + Vector2(side * 3, -3), head + Vector2(side * 7, -19), 6), hide, outline)
+	_shape(ci, _ellipse(head, Vector2(8, 9), 16), hide, outline)
+	_shape(ci, _ellipse(head + Vector2(-5, 6), Vector2(6, 5), 14), Color("e5d0b5"), outline)
+	if not outline:
+		ci.draw_circle(head + Vector2(-1, -2), 1.6, INK)
+		ci.draw_rect(Rect2(cx - 4, h * 0.395, 18, 14), Color("a24c39"))
+		_band(ci, Vector2(cx + 5, h * 0.51), 9, Color("efc881"), 2)
 
 
 ## Objects from the parables, drawn on the same figure card as the people.
@@ -618,6 +711,9 @@ static func _parable_shape(ci: CanvasItem, shape: String, size: Vector2, h: floa
 			_shape(ci, PackedVector2Array([Vector2(cx + size.x * 0.22, h * 0.6), Vector2(cx + size.x * 0.46, h * 0.5), Vector2(cx + size.x * 0.3, h * 0.68)]), color.darkened(0.2), outline)
 			if not outline:
 				ci.draw_circle(Vector2(cx - size.x * 0.27, h * 0.5), 1.8, INK)
+				var wing := Vector2(cx + size.x * 0.05, h * 0.61)
+				ci.draw_colored_polygon(_ellipse(wing, Vector2(size.x * 0.15, h * 0.055), 12), color.darkened(0.22))
+				ci.draw_line(wing + Vector2(-4, -1), wing + Vector2(4, 0), color.lightened(0.4), 1.6, true)
 		"flour":
 			# Three measures of flour in a wide bowl.
 			for x: float in [-0.2, 0.0, 0.2]:
@@ -685,13 +781,17 @@ static func _parable_shape(ci: CanvasItem, shape: String, size: Vector2, h: floa
 				for k in 5:
 					ci.draw_circle(Vector2(cx - size.x * 0.3 + k * size.x * 0.15, h * 0.53), 3.0, Color("e0a73a"))
 		"boat":
-			# A small fishing boat of the lake, with its mast and furled sail.
+			# Wind in the sail, with a stripe of red along the gunwale.
 			_shape(ci, _rect(Rect2(cx - 1.5, h * 0.1, 3, h * 0.55)), Color("6b4a2e"), outline)
-			_shape(ci, PackedVector2Array([Vector2(cx + 2, h * 0.16), Vector2(cx + size.x * 0.3, h * 0.56), Vector2(cx + 2, h * 0.56)]), Color("efe6d2"), outline)
-			var hull := PackedVector2Array([Vector2(size.x * 0.02, h * 0.58), Vector2(size.x * 0.98, h * 0.58), Vector2(size.x * 0.82, h * 0.84), Vector2(size.x * 0.18, h * 0.84)])
-			_shape(ci, hull, color, outline)
+			_shape(ci, PackedVector2Array([Vector2(cx + 2, h * 0.14), Vector2(cx + 14, h * 0.25), Vector2(cx + 20, h * 0.4), Vector2(cx + 21, h * 0.54), Vector2(cx + 2, h * 0.55)]), Color("f6ecd5"), outline)
+			var hull := PackedVector2Array([Vector2(1, h * 0.56), Vector2(cx, h * 0.6), Vector2(size.x - 1, h * 0.56), Vector2(size.x - 5, h * 0.74), Vector2(size.x - 12, h * 0.84), Vector2(12, h * 0.84), Vector2(5, h * 0.74)])
+			_flat(ci, hull, color, outline)
 			if not outline:
-				ci.draw_line(Vector2(size.x * 0.06, h * 0.66), Vector2(size.x * 0.94, h * 0.66), color.darkened(0.3), 2.0)
+				ci.draw_line(Vector2(cx - 2, h * 0.14), Vector2(7, h * 0.56), Color("755334"), 1.5, true)
+				ci.draw_line(Vector2(cx + 4, h * 0.25), Vector2(cx + 11, h * 0.50), Color("dcc89d"), 2, true)
+				_band(ci, Vector2(cx, h * 0.61), cx - 3, Color("9d432c"), 3.5)
+				_band(ci, Vector2(cx, h * 0.65), cx - 4, Color("efd089"), 1.8)
+				_band(ci, Vector2(cx, h * 0.74), cx - 6, color.darkened(0.34), 1.5)
 		"light":
 			# The first light: a bright glow with soft rays all round.
 			var at := Vector2(cx, h * 0.5)
@@ -785,9 +885,7 @@ static func _parable_shape(ci: CanvasItem, shape: String, size: Vector2, h: floa
 				for k in 4:
 					ci.draw_arc(Vector2(size.x * (0.14 + k * 0.24), h * (0.62 + (k % 2) * 0.12)), 6.0, PI * 1.15, PI * 1.85, 6, Color("cfe2ee"), 2.0)
 		"dove":
-			# A white dove with a fresh olive leaf in its beak.
 			_parable_shape(ci, "bird", size, h, outline, Color("f6f4ee"))
-			_shape(ci, _ellipse(Vector2(cx - size.x * 0.46, h * 0.6), Vector2(size.x * 0.1, h * 0.03), 10), Color("6f9a52"), outline)
 		"rainbow":
 			# A rainbow over two little clouds: God's promise to Noah.
 			var at := Vector2(cx, h * 0.8)
@@ -814,8 +912,17 @@ static func _parable_shape(ci: CanvasItem, shape: String, size: Vector2, h: floa
 				_shape(ci, _limb(Vector2(cx + side * size.x * 0.36, h * 0.97), Vector2(cx - side * size.x * 0.12, top + h * 0.1), 5.0), Color("8a5a3a"), outline)
 			_shape(ci, PackedVector2Array([Vector2(size.x * 0.06, top), Vector2(size.x * 0.94, top), Vector2(size.x * 0.8, top + h * 0.18), Vector2(size.x * 0.2, top + h * 0.18)]), Color("a8733e"), outline)
 			_shape(ci, _ellipse(Vector2(cx, top), Vector2(size.x * 0.42, h * 0.05), 14), Color("e2c56f"), outline)
-			_shape(ci, _ellipse(Vector2(cx + size.x * 0.06, top - h * 0.04), Vector2(size.x * 0.26, h * 0.06), 14), Color("f6f1e4"), outline)
-			_shape(ci, _ellipse(Vector2(cx - size.x * 0.22, top - h * 0.06), Vector2(h * 0.055, h * 0.055), 12), Color("e9c9a4"), outline)
+			var head := Vector2(cx - 12, top - 7)
+			if not outline:
+				for k in 7:
+					var hay := Vector2(cx + (k - 3) * 6, top + 2)
+					ci.draw_line(hay, hay + Vector2((k - 3) * 2, -10), Color("f5d77f"), 2, true)
+				ci.draw_line(Vector2(cx - 19, top + 8), Vector2(cx + 19, top + 8), Color("83512a"), 1.5, true)
+			_shape(ci, _ellipse(Vector2(cx + 6, top - 5), Vector2(14, 7), 18), Color("fff4d9"), outline)
+			_shape(ci, _ellipse(head, Vector2(7, 7), 16), Color("e7b57d"), outline)
+			if not outline:
+				ci.draw_line(Vector2(cx - 1, top - 10), Vector2(cx + 6, top), Color("d3bc93"), 1.7, true)
+				ci.draw_line(Vector2(cx + 3, top - 5), Vector2(cx + 12, top - 10), Color("d3bc93"), 1.7, true)
 		"wheat":
 			# Tall ripe wheat, heavy with grain: the good harvest.
 			_shape(ci, _ellipse(Vector2(cx, h * 0.94), Vector2(size.x * 0.44, h * 0.05), 14), Color("6b4a2e"), outline)
@@ -940,11 +1047,20 @@ static func _word_card(ci: CanvasItem, word: String, size: Vector2, outline: boo
 
 
 static func _sheep(ci: CanvasItem, at: Vector2, r: float, outline: bool) -> void:
-	for x: float in [-0.35, 0.35]:
-		_shape(ci, _rect(Rect2(at.x + r * x - 1.5, at.y + r * 0.3, 3, r * 0.7)), Color("3b3430"), outline)
-	for c: Vector3 in [Vector3(-0.35, 0.0, 0.55), Vector3(0.0, -0.15, 0.6), Vector3(0.38, 0.0, 0.55), Vector3(0.0, 0.18, 0.6)]:
-		_shape(ci, _ellipse(at + Vector2(c.x, c.y) * r, Vector2(c.z, c.z * 0.85) * r, 12), Color("f6f1e4"), outline)
-	_shape(ci, _ellipse(at + Vector2(-0.85, -0.2) * r, Vector2(0.3, 0.36) * r, 10), Color("3b3430"), outline)
+	for x: float in [-0.45, 0.42]:
+		_shape(ci, _limb(at + Vector2(x, 0.3) * r, at + Vector2(x, 1.0) * r, r * 0.24), INK, outline)
+	# One scalloped fleece instead of overlapping dark rings on a tiny lamb.
+	var wool := PackedVector2Array()
+	for i in 48:
+		var a := TAU * i / 48
+		wool.append(at + Vector2(cos(a), sin(a) * 0.72) * r * (0.96 + 0.06 * cos(a * 8)))
+	_shape(ci, wool, Color("f6f1e4"), outline)
+	var head := at + Vector2(-0.79, -0.16) * r
+	_shape(ci, _ellipse(head, Vector2(0.32, 0.39) * r, 14), Color("51443c"), outline)
+	if not outline:
+		ci.draw_colored_polygon(_ellipse(head + Vector2(0.25, -0.14) * r, Vector2(0.22, 0.12) * r, 10), Color("443732"))
+		ci.draw_circle(head + Vector2(-0.1, -0.03) * r, r * 0.075, Color("fff9dc"), true, -1, true)
+		ci.draw_colored_polygon(_ellipse(head + Vector2(0.06, -0.35) * r, Vector2(0.28, 0.13) * r, 12), Color("fff9ed"))
 
 
 ## A stem as a thin polygon from `a` to `b`, tapering towards `b`.

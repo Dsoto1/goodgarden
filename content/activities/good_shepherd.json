@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "John 10:3-4, 11, 14",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Follows the shape of the Good Shepherd presentation used with young children: the sheep are known and called by name, they know the shepherd's voice, and he leads them out to pasture. See also Psalm 23."
+		"note": "This retelling weaves in words from the World English Bible at John 10:14, 10:3 and 10:11. The gate, the calling and the walk follow John 10:3–4. The stone wall and the change from night to morning set the scene. The grass and water recall Psalm 23:2."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "one by one"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "Jesus told us something important about himself. He said he is like a shepherd. Let's carry the story box to the table, and listen.",
+			"text": "Some voices you know before you even see a face. In John’s Gospel, Jesus tells us about a voice the sheep know.",
 			"button": "Listen"
 		}
 	],
@@ -40,36 +40,36 @@
 			],
 			"segments": [
 				{
-					"text": "Jesus told about a shepherd and his sheep. At night, the sheep rest safely in the sheepfold, a safe place with a wall all around.",
+					"text": "The sheep rest close together for the night. A low stone wall curves around them. This is their sheepfold.",
 					"reveal": ["sheep_1", "sheep_2", "sheep_3", "sheep_4", "sheep_5"],
 					"show": {"sheep_1": {"pos": [256, 182]}, "sheep_2": {"pos": [300, 174]}, "sheep_3": {"pos": [344, 182]}, "sheep_4": {"pos": [276, 208]}, "sheep_5": {"pos": [324, 208]}}
 				},
 				{
-					"text": "In the morning, the shepherd comes to the gate of the sheepfold. Jesus said, \"I am the Good Shepherd.\"",
+					"text": "Morning comes. A shepherd stands at the gate. Jesus says, “I am the good shepherd.”",
+					"scripture": {"reference": "John 10:14", "text": "I am the good shepherd."},
 					"reveal": ["shepherd"],
 					"show": {"shepherd": {"pos": [398, 218]}}
 				},
-				{"text": "The Good Shepherd knows each one of his sheep. He calls his own sheep by name."},
+				{"text": "The gatekeeper opens the gate. Now the shepherd speaks. He calls his own sheep by name.", "scripture": {"reference": "John 10:3", "text": "He calls his own sheep by name"}},
 				{
-					"text": "And the sheep know his voice. When they hear him calling, they come to him.",
+					"text": "One by one, the sheep turn towards the sound. They know that voice.",
 					"show": {"sheep_1": {"pos": [262, 212]}, "sheep_2": {"pos": [298, 204]}, "sheep_3": {"pos": [334, 214]}, "sheep_4": {"pos": [284, 232]}, "sheep_5": {"pos": [322, 236]}}
 				},
 				{
-					"text": "He leads them out. He walks ahead of them, and the sheep follow him, because they know his voice.",
+					"text": "The shepherd goes ahead. Out through the gate they come, one after another, following him.",
 					"show": {"shepherd": {"pos": [560, 205]}, "sheep_1": {"pos": [500, 222]}, "sheep_2": {"pos": [462, 214]}, "sheep_3": {"pos": [424, 224]}, "sheep_4": {"pos": [386, 216]}, "sheep_5": {"pos": [348, 226]}}
 				},
 				{
-					"text": "He brings them to green fields and fresh water, where they have everything they need.",
+					"text": "Here is green grass to eat. Here is cool water to drink. And here, among the sheep, is the shepherd.",
 					"show": {"shepherd": {"pos": [632, 168]}, "sheep_1": {"pos": [700, 190]}, "sheep_2": {"pos": [752, 184]}, "sheep_3": {"pos": [722, 220]}, "sheep_4": {"pos": [778, 218]}, "sheep_5": {"pos": [672, 232]}}
 				},
-				{"text": "Jesus said, \"I know my own, and my own know me.\" The Good Shepherd loves his sheep so much that he gives his life for them."}
+				{"text": "Jesus knows his sheep, and they know him. He says, “The good shepherd lays down his life for the sheep.”", "scripture": {"reference": "John 10:11", "text": "The good shepherd lays down his life for the sheep."}}
 			],
 			"wonderings": [
-				"I wonder who the Good Shepherd is.",
-				"I wonder who the sheep might be.",
-				"I wonder how it feels to hear someone call your name.",
-				"I wonder how the sheep know the shepherd's voice.",
-				"I wonder what the green fields are like."
+				"I wonder what the shepherd’s voice sounds like.",
+				"I wonder what it’s like to be the last sheep through the gate.",
+				"I wonder whose voice you would know with your eyes closed.",
+				"I wonder who these sheep might be."
 			]
 		},
 		{
@@ -95,7 +95,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The little sheep are back in the box. Each one has a name.",
 			"button": "Stand up"
 		}
 	],
@@ -105,5 +105,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_called_by_name",
-	"journal_line": "I listened to Jesus' words about the Good Shepherd, who knows each of his sheep and calls them by name."
+	"journal_line": "I listened to Jesus speak of the shepherd who calls his sheep by name."
 }

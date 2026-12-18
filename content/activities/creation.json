@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Genesis 1:1-2:3",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Follows the seven days of Genesis 1, one part for each day, with its refrain (\"there was evening, and there was morning\"). Day two follows the Hebrew text, which does not say \"God saw that it was good\" of it (the Greek Septuagint, used by the Orthodox churches, does). \"Gave them the earth to look after\" renders 1:26-28 (\"rule over\", \"subdue\") in the sense of stewardship (compare 2:15); reviewers may prefer other wording."
+		"note": "The opening, the call for light and the blessing of the seventh day draw directly from the World English Bible. The short evening and morning refrain invites listening for the change on day seven. Day two follows the Hebrew text. The Greek Septuagint adds that God saw it was good. The retelling keeps the Spirit of God in Genesis 1:2 and understands human rule in 1:26–28 as care for creation, in light of 2:15."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing: the seven days", "counting days"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is the very first story in the Bible: how God made the world. Let's carry the story box to the table, and listen.",
+			"text": "Before the first leaf, before the first birdsong, before the first morning. Here is where the Bible begins.",
 			"button": "Listen"
 		}
 	],
@@ -41,56 +41,63 @@
 			],
 			"segments": [
 				{
-					"text": "In the beginning, God made the heavens and the earth. At first the earth was empty and dark, and there was deep water everywhere. And the Spirit of God was moving over the waters."
+					"text": "In the beginning, God created the heavens and the earth. Darkness lay over the deep water. God’s Spirit hovered over it.",
+					"scripture": {"reference": "Genesis 1:1", "text": "In the beginning, God created the heavens and the earth."}
 				},
 				{
-					"text": "God said, \"Let there be light!\" And there was light. God saw that the light was good. He called the light \"day\" and the darkness \"night\". There was evening, and there was morning: the first day.",
+					"text": "God said, “Let there be light,” and there was light. God saw that it was good. He named day and night. Evening came. Morning came. The first day.",
+					"landscape": 1,
+					"scripture": {"reference": "Genesis 1:3", "text": "Let there be light"},
 					"reveal": ["light"],
 					"show": {"light": {"pos": [120, 130]}}
 				},
 				{
-					"text": "God said, \"Let there be a sky between the waters.\" And God made the sky, high above the waters below. There was evening, and there was morning: the second day.",
+					"text": "God stretched the sky between the waters above and the waters below. Evening came. Morning came. The second day.",
+					"landscape": 2,
 					"reveal": ["sky"],
 					"show": {"sky": {"pos": [215, 110]}}
 				},
 				{
-					"text": "God said, \"Let dry land appear!\" And the waters came together into seas. Then God made plants and trees grow from the earth. God saw that it was good. There was evening, and there was morning: the third day.",
+					"text": "God gathered the waters into seas. Dry land appeared. Grass sprouted. Trees bore fruit with seeds inside. God saw that it was good. Evening came. Morning came. The third day.",
+					"landscape": 3,
 					"reveal": ["plants"],
 					"show": {"plants": {"pos": [300, 205]}}
 				},
 				{
-					"text": "God made lights in the sky: the sun for the day, and the moon and stars for the night. God saw that it was good. There was evening, and there was morning: the fourth day.",
+					"text": "God set the sun, moon and stars in the sky to mark the seasons. God saw that it was good. Evening came. Morning came. The fourth day.",
+					"landscape": 4,
 					"reveal": ["sun", "moon"],
 					"show": {"sun": {"pos": [420, 95]}, "moon": {"pos": [520, 95]}}
 				},
 				{
-					"text": "God filled the seas with fish and great sea creatures, and the sky with birds. God saw that it was good, and he blessed them. There was evening, and there was morning: the fifth day.",
+					"text": "Fish darted among great sea creatures. Birds spread their wings. God saw that it was good. He blessed them all. Evening came. Morning came. The fifth day.",
 					"reveal": ["fish", "bird"],
 					"show": {"fish": {"pos": [610, 175]}, "bird": {"pos": [650, 85]}}
 				},
 				{
-					"text": "God made animals of every kind to live on the land: big ones and small ones, wild ones and tame ones. God saw that it was good.",
+					"text": "God made wild animals and tame ones, and all the little things that creep along the ground. God saw that it was good.",
 					"reveal": ["animals"],
 					"show": {"animals": {"pos": [760, 235]}}
 				},
 				{
-					"text": "Then God said, \"Let us make people in our image, like us.\" So God made people in his own image. He made them man and woman. He blessed them, and gave them the earth to look after.",
+					"text": "God made people in his own image. He made them man and woman. He blessed them and gave them the earth to care for.",
 					"reveal": ["man", "woman"],
 					"show": {"man": {"pos": [840, 200]}, "woman": {"pos": [900, 205]}}
 				},
 				{
-					"text": "God looked at everything he had made, and it was very good. There was evening, and there was morning: the sixth day."
+					"text": "God looked at everything he had made. And it was very good. Evening came. Morning came. The sixth day."
 				},
 				{
-					"text": "On the seventh day, God's work was finished, and he rested. God blessed the seventh day and made it holy, a day of rest."
+					"text": "On the seventh day, God rested from all his work. God blessed the seventh day, and made it holy.",
+					"scripture": {"reference": "Genesis 2:3", "text": "God blessed the seventh day, and made it holy"}
 				}
 			],
 			"wonderings": [
-				"I wonder which day you like best.",
-				"I wonder what it was like when the first light shone.",
-				"I wonder why everything God made was very good.",
-				"I wonder how people are like God.",
-				"I wonder why God rested on the seventh day."
+				"I wonder what the first light fell on.",
+				"I wonder when you first hear a sound in this story.",
+				"I wonder which of these pieces you’d like to hold for a while.",
+				"I wonder what it means to be made in God’s image.",
+				"I wonder how you might show the seventh day with your hands."
 			]
 		},
 		{
@@ -117,7 +124,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The pieces are at rest in their box. We can rest a little, too.",
 			"button": "Stand up"
 		}
 	],
@@ -127,5 +134,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_creation_walk",
-	"journal_line": "I listened to the story of creation and set out the light, the sky, the land, the sun and moon, the fish and birds, the animals and the people."
+	"journal_line": "I heard how God made the world, from the first light to a day of rest."
 }

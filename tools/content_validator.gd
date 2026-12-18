@@ -40,6 +40,9 @@ func run() -> PackedStringArray:
 			errors.append("atrium shelf lists unknown activity '%s'" % item.get("activity", ""))
 		elif not def.is_reflection():
 			errors.append("atrium shelf item '%s' must be a reflection-mode activity" % def.id)
+		elif not def.steps.is_empty() and not def.steps[0].get("segments", []).any(func(s: Dictionary) -> bool: return s.has("scripture")):
+			errors.append("%s: the Atrium story has no Scripture excerpt" % def.id)
+	_check_readings()
 	for spot: Dictionary in Content.get_world("job_spots").get("spots", []):
 		var where := "job spot '%s'" % spot.get("prompt", "?")
 		if not str(spot.get("region", "")) in region_ids:
@@ -173,6 +176,48 @@ func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 		errors.append("%s: reflection activities must not be scored" % where)
 
 
+## A highlighted phrase has to occur in the words a child hears and in
+## the particular verse being cited, even for a multi-verse reading.
+func _check_excerpt(excerpt: Variant, words: String, where: String) -> void:
+	if not excerpt is Dictionary:
+		errors.append("%s: scripture needs a reference and text" % where)
+		return
+	var reference := str(excerpt.get("reference", ""))
+	var phrase := str(excerpt.get("text", ""))
+	var verse := str(Content.get_world("scripture").get("verses", {}).get(reference, ""))
+	if verse.is_empty() or phrase.strip_edges().is_empty() or not verse.contains(phrase):
+		errors.append("%s: check the exact Scripture wording against %s" % [where, reference])
+	elif words.count(phrase) != 1:
+		errors.append("%s: the excerpt from %s must appear once in the narration" % [where, reference])
+
+
+func _check_readings() -> void:
+	var bible := Content.get_world("scripture")
+	_require_text(bible, "translation", "Scripture")
+	_require_text(bible, "source", "Scripture")
+	var verses: Dictionary = bible.get("verses", {})
+	for ref: String in bible.get("readings", {}):
+		var sequence: Variant = bible.readings[ref]
+		if not sequence is Array or not ref in sequence:
+			errors.append("reading for %s must include its own verse" % ref)
+			continue
+		# Titles and speech join consecutive verses in one chapter.
+		var first := str(sequence.front())
+		for i in sequence.size():
+			var expected := "%s:%d" % [first.get_slice(":", 0), first.get_slice(":", 1).to_int() + i]
+			if sequence[i] != expected or str(verses.get(expected, "")).is_empty():
+				errors.append("reading for %s is missing %s" % [ref, expected])
+	for book: Dictionary in Content.get_world("library").get("books", []):
+		var pages: Array = book.get("pages", [])
+		for key: String in book.get("scripture", {}):
+			var where := "book %s page index %s" % [book.get("id", ""), key]
+			var index := key.to_int()
+			if str(index) != key or index < 0 or index >= pages.size():
+				errors.append("%s is not a page" % where)
+			else:
+				_check_excerpt(book.scripture[key], pages[index], where)
+
+
 ## A told story: its figures have shapes the art can draw, its scenery is
 ## known, every part names only its own figures, it ends in wondering, and the
 ## step that puts it away has one place in the box for each figure.
@@ -193,6 +238,8 @@ func _check_story(step: Dictionary, after: Dictionary, where: String) -> void:
 	for k in segments.size():
 		var seg: Dictionary = segments[k]
 		var text := str(seg.get("text", ""))
+		if seg.has("scripture"):
+			_check_excerpt(seg.scripture, text, "%s part %d" % [where, k + 1])
 		if text.is_empty():
 			errors.append("%s: part %d has no words" % [where, k + 1])
 		# A long part pushes the board down to a sliver on a small screen.

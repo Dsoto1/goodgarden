@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 1:16-20",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 4:18-22 and Luke 5:1-11. This is a Gospel narrative rather than a parable."
+		"note": "Retold from Mark alone, with the call and the first brothers’ response from the World English Bible (WEB). The net opening in the water is a detail of casting. The closing image gathers both pairs of brothers into one scene. The wondering about gathering people opens up the phrase “fishers for men”."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Gospel story", "sequencing a story", "pairs of brothers"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a true story about Jesus, by the sea. Let's carry the story box to the table, and listen.",
+			"text": "One net to cast. Another to mend. Mark tells us about two pairs of brothers working by the sea.",
 			"button": "Listen"
 		}
 	],
@@ -40,39 +40,40 @@
 			],
 			"segments": [
 				{
-					"text": "One day, Jesus was walking along the shore of the Sea of Galilee.",
+					"text": "Jesus walked along the shore of the Sea of Galilee.",
 					"reveal": ["jesus"],
 					"show": {"jesus": {"pos": [250, 215]}}
 				},
 				{
-					"text": "He saw two brothers, Simon and Andrew. They were fishermen, and they were throwing their net out into the water.",
+					"text": "He saw Simon and his brother Andrew casting a net. It spread wide, then sank beneath the water.",
 					"reveal": ["simon", "andrew", "net"],
-					"show": {"simon": {"pos": [450, 220]}, "andrew": {"pos": [505, 222]}, "net": {"pos": [520, 130]}}
+					"show": {"simon": {"pos": [450, 220]}, "andrew": {"pos": [505, 222]}, "net": {"pos": [540, 119]}}
 				},
 				{
-					"text": "Jesus said to them, \"Come, follow me, and I will make you fishers of people.\"",
+					"text": "Jesus said to them, “Come after me, and I will make you into fishers for men.”",
+					"scripture": {"reference": "Mark 1:17", "text": "Come after me, and I will make you into fishers for men."},
 					"show": {"jesus": {"pos": [370, 215]}}
 				},
 				{
-					"text": "And right away, they left their nets, and they followed him.",
+					"text": "Immediately they left their nets, and followed him.",
+					"scripture": {"reference": "Mark 1:18", "text": "Immediately they left their nets, and followed him."},
 					"show": {"jesus": {"pos": [250, 215]}, "simon": {"pos": [310, 220]}, "andrew": {"pos": [365, 222]}}
 				},
 				{
-					"text": "Then Jesus saw two more brothers, James and John. They were in their boat with their father, Zebedee, fixing their nets.",
+					"text": "A little farther on, James and John sat in a boat with their father, Zebedee. These brothers were mending their nets.",
 					"reveal": ["boat", "james", "john"],
-					"show": {"boat": {"pos": [750, 150]}, "james": {"pos": [728, 128]}, "john": {"pos": [772, 128]}}
+					"show": {"boat": {"pos": [750, 150]}, "james": {"pos": [696, 135]}, "john": {"pos": [804, 135]}}
 				},
 				{
-					"text": "Jesus called them too. They left their father in the boat with his helpers, and they went with Jesus.",
+					"text": "Jesus called them too. They left their father in the boat with the men who worked for him.",
 					"show": {"james": {"pos": [420, 222]}, "john": {"pos": [475, 220]}}
 				},
-				{"text": "And from that day on, the four friends went with Jesus, wherever he went."}
+				{"text": "Simon and Andrew. James and John. Now four fishermen walked along the shore with Jesus."}
 			],
 			"wonderings": [
-				"I wonder what it was like to hear Jesus say, \"Come, follow me.\"",
-				"I wonder why the brothers left their nets so quickly.",
-				"I wonder what it was like to walk with Jesus every day.",
-				"I wonder what it means to be a fisher of people.",
+				"I wonder what Simon and Andrew heard in those words, “Come after me.”",
+				"I wonder what the shore looked like to Zebedee from his boat.",
+				"I wonder how a fisherman might gather people.",
 				"I wonder what it means to follow Jesus."
 			]
 		},
@@ -100,7 +101,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "Behind them, a net and a boat. Ahead of them, Jesus.",
 			"button": "Stand up"
 		}
 	],
@@ -110,5 +111,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_follow_me",
-	"journal_line": "I listened to the story of the fishermen who left their nets when Jesus said, \"Come, follow me.\""
+	"journal_line": "I heard how Jesus called four fishermen by the Sea of Galilee."
 }

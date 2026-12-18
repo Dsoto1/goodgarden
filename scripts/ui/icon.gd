@@ -523,6 +523,17 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 		"moon":
 			ci.draw_circle(c, 0.32 * s, Color("f2c14e"))
 			ci.draw_circle(c + Vector2(0.14, -0.1) * s, 0.28 * s, Color("fbf5e8"))
+		"bible":
+			# Gilt cover, visible page edges and a silk bookmark.
+			var cover := Rect2(c - Vector2(0.35, 0.42) * s, Vector2(0.70, 0.79) * s)
+			ci.draw_rect(cover, Color("82343a"))
+			ci.draw_rect(Rect2(cover.position + Vector2(0.06, 0.69) * s, Vector2(0.62, 0.09) * s), Color("fff3ce"))
+			ci.draw_rect(cover, color, false, 1.6)
+			ci.draw_line(c + Vector2(-0.24, -0.39) * s, c + Vector2(-0.24, 0.23) * s, Color("e0ac65"), 1.5, true)
+			var gilt := Color("ffe292")
+			ci.draw_line(c + Vector2(0.05, -0.3) * s, c + Vector2(0.05, 0.15) * s, gilt, s * 0.08, true)
+			ci.draw_line(c + Vector2(-0.10, -0.16) * s, c + Vector2(0.20, -0.16) * s, gilt, s * 0.08, true)
+			ci.draw_rect(Rect2(c + Vector2(0.1, 0.26) * s, Vector2(0.1, 0.22) * s), Color("33635c"))
 		"book":
 			ci.draw_rect(Rect2(c - Vector2(0.3, 0.38) * s, Vector2(0.6, 0.76) * s), Color("b8584a"))
 			ci.draw_rect(Rect2(c - Vector2(0.3, 0.38) * s, Vector2(0.6, 0.76) * s), color, false, 2.0)

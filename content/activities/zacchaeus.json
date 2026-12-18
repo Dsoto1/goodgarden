@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 19:1-10",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Zacchaeus is shown with the smaller figure because the text says he was short (19:3). \"Sinner\" (19:7) is kept and explained as \"a man who does wrong\"."
+		"note": "Retold from Luke, with Jesus’ invitation, the welcome and the words about salvation from the World English Bible (WEB). The sycamore is a sycamore-fig. The crowd’s word “sinner” is explained. Verse 8 follows the reading of Zacchaeus’ words as a pledge. The reference to Abraham is omitted. The Son of Man is identified as Jesus."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story", "half and four times as much"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a true story about Jesus and a man named Zacchaeus. Let's carry the story box to the table, and listen.",
+			"text": "Luke tells of a man who wanted to see Jesus. Listen for the moment Jesus looks up.",
 			"button": "Listen"
 		}
 	],
@@ -38,46 +38,48 @@
 			],
 			"segments": [
 				{
-					"text": "In the town of Jericho there lived a man named Zacchaeus. He was the chief tax collector, and he was very rich.",
+					"text": "Zacchaeus was a rich man in Jericho. He was in charge of the men who collected taxes.",
 					"reveal": ["zacchaeus", "coins"],
 					"show": {"zacchaeus": {"pos": [330, 242]}, "coins": {"pos": [390, 262]}}
 				},
 				{
-					"text": "One day Jesus came walking through Jericho, with a big crowd all around him. Zacchaeus wanted to see who Jesus was. But he was a short man, and he could not see over all the people.",
+					"text": "Jesus was passing through town. Zacchaeus wanted to see him, but he was short. All he could see were backs and shoulders.",
 					"reveal": ["jesus", "crowd"],
 					"show": {"jesus": {"pos": [170, 214]}, "crowd": {"pos": [245, 222]}}
 				},
 				{
-					"text": "So Zacchaeus ran on ahead, and he climbed up a sycamore-fig tree to see Jesus, because Jesus was coming that way.",
+					"text": "So he ran ahead. Up into the branches of a sycamore-fig tree he climbed. Jesus would pass that way.",
 					"reveal": ["tree"],
 					"show": {"tree": {"pos": [560, 196]}, "zacchaeus": {"pos": [566, 136]}}
 				},
 				{
-					"text": "When Jesus came to the tree, he looked up and said, \"Zacchaeus, come down quickly! I must stay at your house today.\"",
-					"show": {"jesus": {"pos": [480, 226]}, "crowd": {"pos": [400, 232]}}
+					"text": "When Jesus reached the tree, he looked up. “Zacchaeus, hurry and come down, for today I must stay at your house.”",
+					"scripture": {"reference": "Luke 19:5", "text": "Zacchaeus, hurry and come down, for today I must stay at your house."},
+					"show": {"jesus": {"pos": [480, 226]}, "crowd": {"pos": [326, 232]}}
 				},
 				{
-					"text": "So Zacchaeus hurried down, and he welcomed Jesus gladly.",
+					"text": "Zacchaeus hurried, came down, and received him joyfully.",
+					"scripture": {"reference": "Luke 19:6", "text": "hurried, came down, and received him joyfully."},
 					"reveal": ["house"],
 					"show": {"zacchaeus": {"pos": [620, 242]}, "house": {"pos": [820, 138]}}
 				},
 				{
-					"text": "But the people grumbled. They said, \"He has gone to stay with a sinner, a man who does wrong!\""
+					"text": "The crowd began to grumble. Jesus had gone to be the guest of a sinner, a man who did wrong."
 				},
 				{
-					"text": "Zacchaeus stood up and said, \"Look, Lord! I will give half of everything I have to the poor. And if I have cheated anyone, I will pay them back four times as much.\"",
-					"show": {"coins": {"pos": [340, 292]}}
+					"text": "Zacchaeus stood up. Half of all he owned would go to the poor. Anyone he had cheated would get back four times as much.",
+					"show": {"coins": {"pos": [260, 292]}}
 				},
 				{
-					"text": "Jesus said, \"Today, salvation has come to this house. The Son of Man came to look for the lost, and to save them.\" Jesus often called himself the Son of Man.",
+					"text": "“Today, salvation has come to this house,” said Jesus. He called himself the Son of Man, who came to find and save the lost.",
+					"scripture": {"reference": "Luke 19:9", "text": "Today, salvation has come to this house,"},
 					"show": {"jesus": {"pos": [745, 230]}, "zacchaeus": {"pos": [805, 250]}}
 				}
 			],
 			"wonderings": [
-				"I wonder how Zacchaeus felt when Jesus called him by his name.",
-				"I wonder why Jesus wanted to stay at Zacchaeus's house.",
-				"I wonder what changed in Zacchaeus's heart.",
-				"I wonder who the lost might be."
+				"I wonder what it was like to hear your name from up in that tree.",
+				"I wonder what the people in the crowd thought when they heard about the money.",
+				"I wonder who was looking for whom."
 			]
 		},
 		{
@@ -100,7 +102,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "Zacchaeus went looking for Jesus. And Jesus looked up and found him.",
 			"button": "Stand up"
 		}
 	],
@@ -110,5 +112,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_welcome_guest",
-	"journal_line": "I listened to the story of Zacchaeus, who climbed a tree to see Jesus and welcomed him into his house."
+	"journal_line": "I heard how Jesus looked up and called Zacchaeus by name."
 }

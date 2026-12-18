@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 15:11-32",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. Often called the Prodigal Son. The older son is out in the field from the start (15:25). The ending is left open, as in the text: we are not told whether the older brother went in. In the Good Shepherd approach this parable is usually presented to older children (6 and up)."
+		"note": "This retelling of the Prodigal Son weaves in words from Luke 15:20, 24 and 31 in the World English Bible. The older son stands in the field from the start. “Against God” renders “against heaven” in verses 18 and 21. The retelling omits the reference to prostitutes and the killing of the calf. The father’s last words shorten the refrain from verse 24. As in Luke, we never learn whether the older son went inside."
 	},
 	"readiness": {"ages": [6, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a story Jesus told. Let's carry the story box to the table, and listen.",
+			"text": "There’s a house in this story Jesus told. We’ll follow the road away from it, then listen at the door.",
 			"button": "Listen"
 		}
 	],
@@ -42,67 +42,70 @@
 			],
 			"segments": [
 				{
-					"text": "Jesus told a story. There was a father who had two sons.",
+					"text": "A father had two sons. Here is the younger son near the house. The older one is out in the field.",
 					"reveal": ["father", "older", "younger"],
 					"show": {"father": {"pos": [150, 218]}, "younger": {"pos": [250, 226]}, "older": {"pos": [560, 282]}}
 				},
 				{
-					"text": "The younger son said, \"Father, give me my share of everything you own.\" So the father divided what he had between his two sons.",
+					"text": "“Father,” said the younger son, “give me my share of what you own.” So his father divided what he had between the two brothers.",
 					"reveal": ["coins"],
 					"show": {"coins": {"pos": [310, 258]}}
 				},
 				{
-					"text": "Soon the younger son packed up everything he had, and went far away to another country. There he wasted all his money on wild living.",
+					"text": "The younger son gathered up his share and travelled to a far country. There he wasted all his money.",
 					"show": {"younger": {"pos": [710, 236]}, "coins": {"pos": [775, 266]}}
 				},
 				{
-					"text": "When his money was all gone, a famine came, and he was hungry. So he took a job feeding pigs. He wished he could eat the pigs' food, but no one gave him anything.",
+					"text": "Then a famine came. Food was scarce. He found work feeding pigs and longed to eat the pods they ate. Nobody gave him any.",
 					"hide": ["coins"],
 					"reveal": ["pigs"],
 					"show": {"pigs": {"pos": [850, 262]}}
 				},
 				{
-					"text": "At last he came to his senses. He thought, \"My father's workers have more than enough bread, and here I am, starving!\""
+					"text": "At last he came to his senses. Back home, his father’s workers had bread to spare. Here he was, starving."
 				},
 				{
-					"text": "\"I will go home to my father and say, 'Father, I have sinned against God and against you. I am not good enough to be called your son any more. Make me one of your workers.'\""
+					"text": "He would go home and tell his father he had sinned against God and against him. He would ask for a job."
 				},
 				{
-					"text": "So he got up and went home. While he was still a long way off, his father saw him, and his heart was full of love. He ran to his son, threw his arms around him and kissed him.",
+					"text": "He started home. But while he was still far off, his father saw him and was moved with compassion. He ran, embraced him and kissed him.",
+					"scripture": {"reference": "Luke 15:20", "text": "while he was still far off, his father saw him and was moved with compassion"},
 					"show": {"younger": {"pos": [440, 224]}, "father": {"pos": [350, 218]}}
 				},
 				{
-					"text": "The son said, \"Father, I have sinned against God and against you. I am not good enough to be called your son any more.\""
+					"text": "“Father,” he said, “I’ve sinned against God and against you. I don’t deserve to be called your son any more.”"
 				},
 				{
-					"text": "But the father said to his workers, \"Quick! Bring the best robe and put it on him. Put a ring on his finger, and sandals on his feet.\""
+					"text": "His father called to the servants. “Quick! Bring the best robe for him, a ring for his finger and sandals for his feet!”"
 				},
 				{
-					"text": "\"Let's have a feast and celebrate! This son of mine was dead, and is alive again. He was lost, and is found.\" And they began to celebrate.",
+					"text": "“Let’s have a feast! This son of mine was dead and is alive again. He was lost and is found.” And the feast began.",
+					"landscape": 1,
+					"scripture": {"reference": "Luke 15:24", "text": "He was lost and is found."},
 					"reveal": ["feast"],
 					"show": {"feast": {"pos": [130, 264]}, "younger": {"pos": [215, 228]}, "father": {"pos": [300, 222]}}
 				},
 				{
-					"text": "The older son was out in the field. When he came near the house, he heard music and dancing. He was angry, and he would not go in.",
+					"text": "Coming in from the field, the older brother heard music and dancing. A servant told him his brother was home. Angry, he stayed outside.",
 					"show": {"older": {"pos": [450, 236]}}
 				},
 				{
-					"text": "His father came out and begged him to come in. But the older son said, \"All these years I have worked for you, and I never disobeyed you.\"",
+					"text": "His father came out and begged him to come in. “All these years I’ve worked for you,” the son said. “I’ve always done what you asked.”",
 					"show": {"father": {"pos": [370, 222]}}
 				},
 				{
-					"text": "\"But you never gave me even a little goat for a party with my friends. When this son of yours comes home, after wasting your money, you have a feast for him!\""
+					"text": "“You never gave me even a little goat for a party with my friends. This son of yours wastes your money, and you give him a feast!”"
 				},
 				{
-					"text": "The father said, \"My son, you are always with me, and everything I have is yours. But we had to celebrate and be glad, because your brother was dead, and is alive again. He was lost, and is found.\""
+					"text": "His father answered, “Son, you are always with me, and all that is mine is yours. We had to celebrate. Your brother was lost and is found.”",
+					"scripture": {"reference": "Luke 15:31", "text": "Son, you are always with me, and all that is mine is yours."}
 				}
 			],
 			"wonderings": [
-				"I wonder how the father felt when he saw his son coming home.",
-				"I wonder why the father ran.",
-				"I wonder how the younger son felt in his father's arms.",
-				"I wonder how the older brother felt.",
-				"I wonder if the older brother went in to the feast."
+				"I wonder how the younger son felt when he saw his father running.",
+				"I wonder how the music sounded from outside the house.",
+				"I wonder what the older son heard when his father said “your brother”.",
+				"I wonder where you’d put the older brother now."
 			]
 		},
 		{
@@ -125,7 +128,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The music is still playing inside the house. Outside, a father stands with his son.",
 			"button": "Stand up"
 		}
 	],
@@ -135,5 +138,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_forgiven",
-	"journal_line": "I listened to the story of the father who ran to welcome his son home, and had a feast to celebrate."
+	"journal_line": "I listened to the story of a father who went out to meet each of his sons."
 }

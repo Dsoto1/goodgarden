@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 4:35-41",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. \"Have you still no faith?\" (4:40) is given as \"Do you still not trust me?\": faith here is trusting Jesus. The cushion (4:38) is kept. Matthew 8:23-27 and Luke 8:22-25 tell the same event."
+		"note": "Retold from Mark, with Jesus’ invitation and command and the disciples’ final question from the World English Bible (WEB). The other boats are left out. The friends’ fear of dying is expressed as fear of drowning. Verse 40 renders faith as trust. Their fear after the calm is kept."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Gospel story", "sequencing a story", "weather words: wind, waves and calm"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a true story about Jesus and his friends, in a boat on the sea. Let's carry the story box to the table, and listen.",
+			"text": "Mark tells of a crossing on the Sea of Galilee. Listen for the moment the sound of the water changes.",
 			"button": "Listen"
 		}
 	],
@@ -26,7 +26,7 @@
 			"primitive": "story_figures",
 			"reference": "Mark 4:35-41",
 			"box": [220, 380, 560, 150],
-			"places": [{"label": "The Sea of Galilee", "pos": [600, 140], "kind": "sea"}],
+			"places": [{"label": "The Sea of Galilee", "pos": [500, 185], "kind": "sea"}],
 			"figures": [
 				{"id": "boat", "label": "The boat", "color": "wood", "shape": "boat"},
 				{"id": "jesus", "label": "Jesus", "color": "cloth_cream", "accent": "cloth_red"},
@@ -37,45 +37,47 @@
 			],
 			"segments": [
 				{
-					"text": "One evening, Jesus said to his friends, \"Let us go across to the other side of the lake.\" So they got into a boat, and they set off across the Sea of Galilee.",
+					"text": "As evening fell, Jesus said to his friends, “Let’s go over to the other side.” They left the crowd behind and set out by boat.",
+					"scripture": {"reference": "Mark 4:35", "text": "Let’s go over to the other side."},
 					"reveal": ["boat", "jesus", "friend_a", "friend_b", "friend_c"],
 					"show": {
-						"boat": {"pos": [560, 170]},
-						"jesus": {"pos": [605, 146]},
-						"friend_a": {"pos": [500, 146]},
-						"friend_b": {"pos": [540, 146]},
-						"friend_c": {"pos": [575, 146]}
+						"boat": {"pos": [444, 192]},
+						"jesus": {"pos": [598, 188]},
+						"friend_a": {"pos": [320, 188]},
+						"friend_b": {"pos": [380, 190]},
+						"friend_c": {"pos": [508, 192]}
 					}
 				},
 				{
-					"text": "Jesus was tired. He lay down in the back of the boat, with his head on a cushion, and he fell asleep.",
-					"show": {"jesus": {"pos": [620, 156], "lying": true}}
+					"text": "At the back of the boat, Jesus lay asleep on a cushion.",
+					"show": {"jesus": {"pos": [608, 198], "lying": true}}
 				},
 				{
-					"text": "Then a great storm came up. The wind howled, and the waves crashed over the side of the boat, until it was nearly full of water!",
+					"text": "A great wind swept across the sea. Wave after wave broke over the side. The boat was filling with water.",
+					"landscape": 1,
 					"reveal": ["waves"],
-					"show": {"waves": {"pos": [560, 178]}}
+					"show": {"waves": {"pos": [700, 190]}}
 				},
 				{
-					"text": "His friends were very frightened. They woke Jesus up and said, \"Teacher, don't you care that we are going to drown?\"",
-					"show": {"friend_c": {"pos": [595, 146]}}
+					"text": "His friends woke him with a question. Didn’t he care that they were about to drown?",
+					"show": {"friend_c": {"pos": [535, 191]}}
 				},
 				{
-					"text": "Jesus got up. He spoke to the wind, and he said to the waves, \"Peace! Be still!\"",
-					"show": {"jesus": {"pos": [625, 140]}}
+					"text": "Jesus spoke sharply to the wind. Then he said to the sea, “Peace! Be still!”",
+					"scripture": {"reference": "Mark 4:39", "text": "Peace! Be still!"},
+					"show": {"jesus": {"pos": [610, 184]}}
 				},
-				{"text": "And the wind stopped, and the sea was very calm.", "hide": ["waves"]},
-				{"text": "Jesus said to his friends, \"Why are you so afraid? Do you still not trust me?\""},
+				{"text": "The wind died away. The sea grew very still.", "landscape": 0, "hide": ["waves"]},
+				{"text": "Then Jesus asked his friends why they were so afraid. Did they still not trust him?"},
 				{
-					"text": "His friends were full of wonder. They said to each other, \"Who is this? Even the wind and the waves obey him!\""
+					"text": "Even in the stillness, his friends were afraid. They asked one another, “Who then is this, that even the wind and the sea obey him?”",
+					"scripture": {"reference": "Mark 4:41", "text": "Who then is this, that even the wind and the sea obey him?"}
 				}
 			],
 			"wonderings": [
-				"I wonder what it was like in the boat when the storm came.",
-				"I wonder how Jesus could sleep in the storm.",
-				"I wonder how the friends felt when everything was calm.",
-				"I wonder how you would answer their question: who is this?",
-				"I wonder what makes us afraid, and who is with us then."
+				"I wonder what you could hear in the boat once the wind stopped.",
+				"I wonder what it was like to sit beside Jesus then.",
+				"I wonder what you would like to ask him."
 			]
 		},
 		{
@@ -98,7 +100,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The same boat. The same sea. And now, a great calm.",
 			"button": "Stand up"
 		}
 	],
@@ -108,5 +110,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_be_still",
-	"journal_line": "I listened to the story of the storm on the sea, when Jesus said to the wind and the waves, \"Peace! Be still!\""
+	"journal_line": "I heard how Jesus spoke to the sea and the wind died away."
 }

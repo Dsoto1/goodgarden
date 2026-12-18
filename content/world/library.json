@@ -1,6 +1,6 @@
 {
 	"id": "library",
-	"comment": "Books on the chapel library shelf. Short pages, read aloud on request. Scripture books are paraphrases and need theological review before release.",
+	"comment": "Books on the chapel library shelf. The retellings weave in excerpts from the World English Bible, keyed by page starting at zero. Both Scripture books await theological review.",
 	"books": [
 		{
 			"id": "psalm_23",
@@ -9,13 +9,19 @@
 			"picture": "sheep",
 			"source": "Psalm 23",
 			"review_status": "DRAFT: child-friendly paraphrase; requires theological and editorial review before release.",
+			"scripture": {
+				"1": {"reference": "Psalm 23:2", "text": "He leads me beside still waters."},
+				"2": {"reference": "Psalm 23:3", "text": "He restores my soul."},
+				"3": {"reference": "Psalm 23:4", "text": "I will fear no evil, for you are with me."},
+				"4": {"reference": "Psalm 23:5", "text": "My cup runs over."}
+			},
 			"pages": [
-				"The Lord is my shepherd. I have everything I need.",
-				"He lets me rest in green meadows. He leads me beside quiet waters.",
-				"He makes me strong again, and he shows me the right paths to walk.",
-				"Even when the way is dark, I will not be afraid, because you are close beside me.",
-				"You set a table for me, and my cup is so full it spills over.",
-				"Your goodness and your love will follow me all my life, and I will live in your house forever."
+				"The Lord is my shepherd. I have all I need.",
+				"He lets me lie down in the green grass. He leads me beside still waters.",
+				"He restores my soul. He gives me strength to walk the good paths he shows me.",
+				"Even in the darkest part of the valley, I will fear no evil, for you are with me. Your shepherd’s staff comforts me.",
+				"Even with my enemies near, you set a table for me. You pour oil on my head. My cup runs over.",
+				"All the days of my life, your goodness and love follow me. And I will live in your house forever."
 			]
 		},
 		{
@@ -25,15 +31,21 @@
 			"picture": "sun",
 			"source": "Genesis 1:1-2:3",
 			"review_status": "DRAFT: child-friendly retelling; requires theological and editorial review before release.",
+			"scripture": {
+				"0": {"reference": "Genesis 1:1", "text": "In the beginning, God created the heavens and the earth."},
+				"1": {"reference": "Genesis 1:3", "text": "God said, “Let there be light,” and there was light."},
+				"4": {"reference": "Genesis 1:16", "text": "He also made the stars."},
+				"7": {"reference": "Genesis 2:3", "text": "God blessed the seventh day, and made it holy"}
+			},
 			"pages": [
-				"In the beginning, God made the heavens and the earth.",
-				"God said, \"Let there be light,\" and there was light. God called the light day, and the darkness night.",
-				"God made the wide sky above, and gathered the waters below.",
-				"God made dry land appear, and filled it with plants and trees, each with its own seeds.",
-				"God made the sun to shine by day, and the moon and stars to shine by night.",
-				"God filled the waters with fish and the sky with birds.",
-				"God made the animals of the land, and then God made people, a man and a woman, to be like him and to care for all he had made.",
-				"God saw everything he had made, and it was very good. On the seventh day, God rested."
+				"In the beginning, God created the heavens and the earth. Darkness lay over the deep waters.",
+				"God said, “Let there be light,” and there was light. God called the light day and the darkness night.",
+				"God stretched a wide sky between the waters above and the waters below.",
+				"The waters gathered into seas, and dry land appeared. Grass grew, and trees bore fruit with seeds tucked inside.",
+				"God made the sun to rule the day and the moon to rule the night. He also made the stars.",
+				"God filled the seas with living things, great and small. Birds spread their wings across the sky. God blessed them all.",
+				"God made animals that crawl, run and leap. He made people in his own image, a man and a woman, and gave them the earth to tend.",
+				"God saw all he had made, and it was very good. Then he rested. God blessed the seventh day, and made it holy."
 			]
 		},
 		{
@@ -43,13 +55,13 @@
 			"picture": "seedling",
 			"source": "",
 			"pages": [
-				"A seed lies asleep in the dark, cool soil.",
-				"Rain soaks into the ground, and the sun warms the earth. The seed wakes up.",
-				"A tiny root pushes down into the soil, to drink and to hold on tight.",
-				"A little shoot pushes up, bent like a loop, until it reaches the light.",
-				"Leaves open wide to catch the sun. Day by day, the plant grows taller.",
-				"Flowers bloom, and bees come visiting.",
-				"And inside each flower, new seeds are growing, ready for next spring."
+				"A seed sleeps in a bed of earth. Above it, the wind bends the grass.",
+				"Rain slips down through the soil. The seed drinks and swells until its little brown coat splits open.",
+				"Down goes a root, fine as a thread. It takes hold of the earth.",
+				"Up comes a shoot, bent like a hook. It lifts one crumb of earth into the light.",
+				"Two leaves unfold to catch the sun. Then another leaf. And another.",
+				"A yellow flower opens. A bee comes humming and flies away dusted with gold.",
+				"Where the flower was, a pod rocks in the wind. Inside, a row of sleeping seeds."
 			]
 		}
 	]

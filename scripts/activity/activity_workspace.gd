@@ -18,6 +18,10 @@ const SURFACES := {
 	"atrium_felt": "res://assets/boards/felt.svg",
 }
 
+const ScriptureLeaf := preload("res://scripts/ui/scripture_leaf.gd")
+const StoryFigures := preload("res://scripts/activity/primitives/story_figures.gd")
+const StoryCover := preload("res://scripts/activity/story_cover.gd")
+
 var definition: ActivityDefinition
 var results: Dictionary = {}
 var step: ActivityStep
@@ -28,7 +32,10 @@ var cursor: VirtualCursor
 var _board: Control
 var _board_holder: Control
 var _speaker: Label
-var _prompt: Label
+var _prompt: Control
+var _words := ""
+var _cover: StoryCover
+var _verse: Button
 var _prompt_buttons: HBoxContainer
 var _restart_button: Button
 var _hint_button: Button
@@ -60,7 +67,7 @@ func run(def: ActivityDefinition) -> void:
 func _build_layout() -> void:
 	var reflective := definition.is_reflection()
 	var dim := ColorRect.new()
-	dim.color = Color(0.08, 0.07, 0.12, 0.55) if reflective else Color(0.1, 0.08, 0.05, 0.35)
+	dim.color = Color(0.045, 0.08, 0.14, 0.78) if reflective else Color(0.1, 0.08, 0.05, 0.35)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -87,60 +94,107 @@ func _build_layout() -> void:
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card_row.add_child(text_col)
-	var ink := Color("f3ead8") if reflective else Color("3b3430")
-	_prompt = Label.new()
-	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_prompt.add_theme_color_override("font_color", ink)
-	_prompt.theme_type_variation = "PromptLabel"
-	_prompt.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	text_col.add_child(_prompt)
-	var right := VBoxContainer.new()
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	card_row.add_child(right)
-	# Put the speaker beside the instructions, with the reading control.
-	# A separate line above the text shrinks every board at large type.
-	_speaker = Label.new()
-	_speaker.add_theme_color_override("font_color", Color(ink, 0.8))
-	_speaker.theme_type_variation = "SmallLabel"
-	_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	right.add_child(_speaker)
 	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
 	hear.pressed.connect(_on_hear_pressed)
-	right.add_child(hear)
+	_speaker = Label.new()
+	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation", 10)
+	if reflective:
+		_prompt = ScriptureLeaf.passage(true)
+		_speaker.hide()
+		card_row.add_child(_speaker)
+		controls.add_child(hear)
+		_verse = UiStyle.button("", false, "bible")
+		_verse.hide()
+		_verse.pressed.connect(_open_verse)
+		controls.add_child(_verse)
+		# Reserve two lines (three in large type) to keep the felt still
+		# when the story moves between a short line and a longer one.
+		var lines := 3 if UiStyle.text_scale() > 1.25 else 2
+		var height := UiStyle.font().get_height(roundi(31 * UiStyle.text_scale()))
+		var space := VBoxContainer.new()
+		space.alignment = BoxContainer.ALIGNMENT_CENTER
+		space.custom_minimum_size.y = ceilf(height + 2) * lines
+		space.add_child(_prompt)
+		text_col.add_child(space)
+		paper.border_color = Color("d8b572b3")
+		paper.set_border_width_all(2)
+		text_col.add_theme_constant_override("separation", 10)
+	else:
+		var prompt := UiStyle.label("", "PromptLabel")
+		prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		prompt.add_theme_color_override("font_color", Color("3b3430"))
+		prompt.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_prompt = prompt
+		text_col.add_child(_prompt)
+		var guide := VBoxContainer.new()
+		guide.alignment = BoxContainer.ALIGNMENT_CENTER
+		card_row.add_child(guide)
+		_speaker.add_theme_color_override("font_color", Color("3b3430", 0.8))
+		_speaker.theme_type_variation = "SmallLabel"
+		_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		guide.add_child(_speaker)
+		guide.add_child(hear)
+	text_col.add_child(controls)
 	_prompt_buttons = HBoxContainer.new()
 	_prompt_buttons.alignment = BoxContainer.ALIGNMENT_END
 	_prompt_buttons.add_theme_constant_override("separation", 8)
-	text_col.add_child(_prompt_buttons)
+	_prompt_buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(_prompt_buttons)
 
 	_board_holder = Control.new()
 	_board_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_board_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_board_holder.resized.connect(_fit_board)
-	column.add_child(_board_holder)
 	_board = Board.new()
 	_board.kind = definition.surface
 	_board.size = ActivityStep.BOARD_SIZE
 	_board_holder.add_child(_board)
-
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 12)
-	column.add_child(bar)
+	var left: BoxContainer
+	var right: BoxContainer
+	if reflective:
+		# Keep the felt as tall as possible between two small side controls.
+		var stage := HBoxContainer.new()
+		stage.add_theme_constant_override("separation", 20)
+		stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		column.add_child(stage)
+		left = VBoxContainer.new()
+		right = VBoxContainer.new()
+		for side: BoxContainer in [left, right]:
+			side.alignment = BoxContainer.ALIGNMENT_END
+			side.add_theme_constant_override("separation", 12)
+		stage.add_child(left)
+		_board_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stage.add_child(_board_holder)
+		stage.add_child(right)
+		if definition.surface == "atrium_felt":
+			_cover = StoryCover.new()
+			_board.add_child(_cover)
+			_cover.setup(definition)
+	else:
+		column.add_child(_board_holder)
+		left = HBoxContainer.new()
+		left.add_theme_constant_override("separation", 12)
+		column.add_child(left)
+		right = left
 	var pause := UiStyle.button(tr("Pause"), false, "pause")
 	pause.pressed.connect(func() -> void: get_tree().call_group("main", "open_pause"))
-	bar.add_child(pause)
+	left.add_child(pause)
 	_restart_button = UiStyle.button(tr("Start over"), false, "restart")
 	_restart_button.pressed.connect(_on_restart_pressed)
-	bar.add_child(_restart_button)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(spacer)
+	left.add_child(_restart_button)
+	if not reflective:
+		var spacer := Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		left.add_child(spacer)
 	_hint_button = UiStyle.button(tr("Show me"), false, "hint")
 	_hint_button.pressed.connect(_on_hint_pressed)
-	bar.add_child(_hint_button)
-	_leave_button = UiStyle.button(tr("Return to the shelf") if reflective else tr("Finish later"), false, "box" if reflective else "door")
+	right.add_child(_hint_button)
+	_leave_button = UiStyle.button(tr("Shelf") if reflective else tr("Finish later"), false, "box" if reflective else "door")
 	_leave_button.pressed.connect(_on_leave_pressed)
-	bar.add_child(_leave_button)
+	if reflective:
+		_leave_button.set_meta(&"spoken", tr("Return to the shelf"))
+	right.add_child(_leave_button)
 	_update_controls()
 	cursor = VirtualCursor.new()
 	add_child(cursor)
@@ -193,6 +247,9 @@ func _show_line() -> void:
 # --- Steps -------------------------------------------------------------------
 
 func _next_step() -> void:
+	if is_instance_valid(_cover):
+		_cover.queue_free()
+		_cover = null
 	if is_instance_valid(step) and step_index + 1 >= definition.steps.size():
 		# The last step stays on the board for the closing words.
 		step.freeze()
@@ -222,6 +279,7 @@ func _next_step() -> void:
 	_board.add_child(step)
 	var ctx := results.duplicate()
 	ctx["pieces"] = _handed
+	ctx["activity_id"] = definition.id
 	var own_speaker := Dialogue.character_name(str(cfg.get("speaker", ""))) if cfg.has("speaker") else ""
 	_speaker.text = own_speaker
 	step.speaker_changed.connect(func(name: String) -> void: _speaker.text = name if not name.is_empty() else own_speaker)
@@ -231,6 +289,8 @@ func _next_step() -> void:
 
 
 func _on_step_completed(result: Dictionary) -> void:
+	if _verse:
+		_verse.hide()
 	results[str(definition.steps[step_index].get("id", step_index))] = result
 	_update_controls()
 	await get_tree().create_timer(1.4).timeout
@@ -251,6 +311,8 @@ func current_step() -> ActivityStep:
 ## Test/automation hook: presses the main button on the prompt card
 ## (Next/Begin/Continue). Returns false when there is none.
 func press_primary() -> bool:
+	if has_node("ScripturePage"):
+		return false
 	for i in range(_prompt_buttons.get_child_count() - 1, -1, -1):
 		var b := _prompt_buttons.get_child(i) as Button
 		if b and not b.is_queued_for_deletion():
@@ -260,7 +322,7 @@ func press_primary() -> bool:
 
 
 func prompt_text() -> String:
-	return _prompt.text
+	return _words
 
 
 func _update_controls() -> void:
@@ -270,11 +332,28 @@ func _update_controls() -> void:
 
 
 func _set_prompt(text: String) -> void:
-	_prompt.text = text
+	_words = text
+	var force := false
+	if _prompt is RichTextLabel:
+		var excerpt: Dictionary = {}
+		if step is StoryFigures and not step.is_done:
+			excerpt = step.scripture
+			force = step.force_reading
+		ScriptureLeaf.set_words(_prompt, text, excerpt, true)
+		_verse.visible = not excerpt.is_empty()
+		_verse.text = str(excerpt.get("reference", ""))
+		_verse.set_meta(&"spoken", tr("Open the Bible at %s") % _verse.text)
+	else:
+		(_prompt as Label).text = text
 	# A board can move from arranging pieces to answering a question
 	# within the same step. Offer only controls that work at this point.
 	_update_controls()
-	AudioService.narrate(text)
+	AudioService.narrate(text, force)
+
+
+func _open_verse() -> void:
+	if step is StoryFigures and not step.is_done:
+		ScriptureLeaf.show_verse(self, step.scripture, _verse)
 
 
 func _set_prompt_buttons(actions: Array) -> void:
@@ -295,7 +374,7 @@ func _set_prompt_buttons(actions: Array) -> void:
 
 func _on_hear_pressed() -> void:
 	observed.emit("read_aloud_requested", {})
-	if not AudioService.narrate(_prompt.text, true):
+	if not AudioService.narrate(_words, true):
 		# No system voice: the caption is already on screen; make it a little more prominent.
 		_prompt.modulate = Color(1.2, 1.2, 1.2)
 		create_tween().tween_property(_prompt, "modulate", Color.WHITE, 0.6)

@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Mark 4:1-9",
-		"note": "Original child-friendly retelling written for this prototype; not a quotation of any translation. See also Matthew 13:1-9 and Luke 8:4-8. The parable alone is told; Jesus' explanation (Mark 4:13-20) is left for older children, as in the Good Shepherd approach."
+		"note": "Retold from Mark, with excerpts from the World English Bible (WEB). The farmer’s sweep of the hand and the birds’ quick pecks are imagined details. The path stands for the roadside and the grain for the crop. The telling ends with Jesus’ invitation to hear. His explanation in Mark 4:13-20 is left for a later reading."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a parable", "sequencing a story", "what a seed needs to grow"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "This is a story Jesus told. Let's carry the story box to the table, and listen.",
+			"text": "Imagine your toes at the water’s edge. A voice comes across the lake.",
 			"button": "Listen"
 		}
 	],
@@ -43,49 +43,54 @@
 			],
 			"segments": [
 				{
-					"text": "One day Jesus sat in a boat by the lake, and a big crowd stood on the shore to listen. He told them a story."
+					"text": "So many people had come to hear Jesus that he got into a boat and sat down to teach. The crowd stood on the shore."
 				},
 				{
-					"text": "\"Listen!\" he said. \"A farmer went out to sow his seed.\"",
+					"text": "Jesus began, “Listen! Behold, the farmer went out to sow.”",
+					"scripture": {"reference": "Mark 4:3", "text": "Listen! Behold, the farmer went out to sow."},
 					"reveal": ["sower"],
 					"show": {"sower": {"pos": [110, 112]}}
 				},
 				{
-					"text": "As the farmer scattered the seed, some of it fell on the path.",
+					"text": "With a sweep of his hand, the farmer scattered the seed. Some fell on the hard path.",
 					"reveal": ["seed"],
 					"show": {"sower": {"pos": [200, 112]}, "seed": {"pos": [280, 118]}}
 				},
 				{
-					"text": "And the birds came and ate it all up.",
+					"text": "Down swooped the birds. A few quick pecks, and the seed was gone.",
 					"reveal": ["bird"],
 					"hide": ["seed"],
 					"show": {"bird": {"pos": [282, 106]}}
 				},
 				{
-					"text": "Some seed fell on rocky ground, where there was not much soil. It sprang up quickly.",
+					"text": "Some seed fell where a thin layer of soil covered the rock. How quickly it sprang up!",
 					"reveal": ["rocky"],
 					"show": {"sower": {"pos": [400, 118]}, "rocky": {"pos": [230, 240]}}
 				},
 				{
-					"text": "But when the sun came up, the little plant was scorched, and it withered away, because its roots could not grow deep.",
+					"text": "Up came the sun. The little plant was scorched. With no root to draw up water, it withered away.",
 					"show": {"rocky": {"pos": [230, 246], "lying": true}}
 				},
 				{
-					"text": "Some seed fell among thorns. The thorns grew up and choked the little plants, so they gave no grain.",
+					"text": "Some seed fell among thorns. The shoots grew. The thorns grew too, and choked the shoots. There was no grain.",
 					"reveal": ["thorny"],
 					"show": {"sower": {"pos": [620, 120]}, "thorny": {"pos": [500, 244], "lying": true}}
 				},
 				{
-					"text": "But some seed fell on good soil. It came up and grew, and gave a harvest: thirty, sixty, even a hundred times as much as was sown!",
+					"text": "Some seed fell into good soil. Up came the grain. “Some produced thirty times, some sixty times, and some one hundred times as much.”",
+					"scripture": {"reference": "Mark 4:8", "text": "Some produced thirty times, some sixty times, and some one hundred times as much."},
 					"reveal": ["wheat"],
 					"show": {"sower": {"pos": [860, 114]}, "wheat": {"pos": [775, 238]}}
 				},
-				{"text": "Then Jesus said, \"Whoever has ears to hear, let them listen!\""}
+				{
+					"text": "From the boat, Jesus said, “Whoever has ears to hear, let him hear.”",
+					"scripture": {"reference": "Mark 4:9", "text": "Whoever has ears to hear, let him hear."}
+				}
 			],
 			"wonderings": [
-				"I wonder who the farmer might be.",
-				"I wonder why the farmer scattered seed everywhere, even on the path.",
-				"I wonder what helps a seed grow deep roots.",
+				"I wonder which sound from the story you can still hear.",
+				"I wonder why the farmer scattered seed so far and wide.",
+				"I wonder what it would feel like to gather all that grain.",
 				"I wonder what the seed might be."
 			]
 		},
@@ -109,7 +114,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The story box is back on the shelf. You can come back to it whenever you like.",
+			"text": "The farmer and the bird are back on the shelf. We can listen to the quiet for a moment.",
 			"button": "Stand up"
 		}
 	],
@@ -119,5 +124,5 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_two_soils",
-	"journal_line": "I listened to the story of the farmer who sowed seed on the path, on rocky ground, among thorns and on good soil."
+	"journal_line": "I heard Jesus’ story of the sower. One handful of seed fell in so many places."
 }

@@ -1,0 +1,112 @@
+{
+	"id": "scripture",
+	"translation": "World English Bible",
+	"source": "https://ebible.org/Scriptures/engwebp_vpl.zip",
+	"license": "Public domain. Text from the World English Bible (Classic, Protestant edition), eBible.org. Story retellings are original adaptations. Only the quoted words and passages are attributed to this translation.",
+	"verses": {
+		"Genesis 1:1": "In the beginning, God created the heavens and the earth.",
+		"Genesis 1:3": "God said, “Let there be light,” and there was light.",
+		"Genesis 1:16": "God made the two great lights: the greater light to rule the day, and the lesser light to rule the night. He also made the stars.",
+		"Genesis 2:3": "God blessed the seventh day, and made it holy, because he rested in it from all his work of creation which he had done.",
+		"Genesis 6:9": "This is the history of the generations of Noah: Noah was a righteous man, blameless among the people of his time. Noah walked with God.",
+		"Genesis 8:8": "He himself sent out a dove to see if the waters were abated from the surface of the ground,",
+		"Genesis 8:9": "but the dove found no place to rest her foot, and she returned into the ship to him, for the waters were on the surface of the whole earth. He put out his hand, and took her, and brought her to him into the ship.",
+		"Genesis 9:13": "I set my rainbow in the cloud, and it will be a sign of a covenant between me and the earth.",
+		"Psalm 23:2": "He makes me lie down in green pastures. He leads me beside still waters.",
+		"Psalm 23:3": "He restores my soul. He guides me in the paths of righteousness for his name’s sake.",
+		"Psalm 23:4": "Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me. Your rod and your staff, they comfort me.",
+		"Psalm 23:5": "You prepare a table before me in the presence of my enemies. You anoint my head with oil. My cup runs over.",
+		"Matthew 13:33": "He spoke another parable to them. “The Kingdom of Heaven is like yeast which a woman took and hid in three measures of meal, until it was all leavened.”",
+		"Matthew 28:6": "He is not here, for he has risen, just like he said. Come, see the place where the Lord was lying.",
+		"Matthew 28:9": "As they went to tell his disciples, behold, Jesus met them, saying, “Rejoice!” They came and took hold of his feet, and worshiped him.",
+		"Matthew 28:10": "Then Jesus said to them, “Don’t be afraid. Go tell my brothers that they should go into Galilee, and there they will see me.”",
+		"Mark 1:17": "Jesus said to them, “Come after me, and I will make you into fishers for men.”",
+		"Mark 1:18": "Immediately they left their nets, and followed him.",
+		"Mark 4:3": "“Listen! Behold, the farmer went out to sow.",
+		"Mark 4:8": "Others fell into the good ground and yielded fruit, growing up and increasing. Some produced thirty times, some sixty times, and some one hundred times as much.”",
+		"Mark 4:9": "He said, “Whoever has ears to hear, let him hear.”",
+		"Mark 4:30": "He said, “How will we liken God’s Kingdom? Or with what parable will we illustrate it?",
+		"Mark 4:31": "It’s like a grain of mustard seed, which, when it is sown in the earth, though it is less than all the seeds that are on the earth,",
+		"Mark 4:32": "yet when it is sown, grows up and becomes greater than all the herbs, and puts out great branches, so that the birds of the sky can lodge under its shadow.”",
+		"Mark 4:35": "On that day, when evening had come, he said to them, “Let’s go over to the other side.”",
+		"Mark 4:39": "He awoke and rebuked the wind, and said to the sea, “Peace! Be still!” The wind ceased and there was a great calm.",
+		"Mark 4:41": "They were greatly afraid and said to one another, “Who then is this, that even the wind and the sea obey him?”",
+		"Mark 10:14": "But when Jesus saw it, he was moved with indignation and said to them, “Allow the little children to come to me! Don’t forbid them, for God’s Kingdom belongs to such as these.",
+		"Mark 10:15": "Most certainly I tell you, whoever will not receive God’s Kingdom like a little child, he will in no way enter into it.”",
+		"Mark 10:16": "He took them in his arms and blessed them, laying his hands on them.",
+		"Luke 2:9": "Behold, an angel of the Lord stood by them, and the glory of the Lord shone around them, and they were terrified.",
+		"Luke 2:10": "The angel said to them, “Don’t be afraid, for behold, I bring you good news of great joy which will be to all the people.",
+		"Luke 2:11": "For there is born to you today, in David’s city, a Savior, who is Christ the Lord.",
+		"Luke 2:12": "This is the sign to you: you will find a baby wrapped in strips of cloth, lying in a feeding trough.”",
+		"Luke 2:19": "But Mary kept all these sayings, pondering them in her heart.",
+		"Luke 10:31": "By chance a certain priest was going down that way. When he saw him, he passed by on the other side.",
+		"Luke 10:33": "But a certain Samaritan, as he traveled, came where he was. When he saw him, he was moved with compassion,",
+		"Luke 10:34": "came to him, and bound up his wounds, pouring on oil and wine. He set him on his own animal, brought him to an inn, and took care of him.",
+		"Luke 10:37": "He said, “He who showed mercy on him.” Then Jesus said to him, “Go and do likewise.”",
+		"Luke 15:5": "When he has found it, he carries it on his shoulders, rejoicing.",
+		"Luke 15:6": "When he comes home, he calls together his friends and his neighbors, saying to them, ‘Rejoice with me, for I have found my sheep which was lost!’",
+		"Luke 15:20": "“He arose and came to his father. But while he was still far off, his father saw him and was moved with compassion, and ran, fell on his neck, and kissed him.",
+		"Luke 15:22": "“But the father said to his servants, ‘Bring out the best robe and put it on him. Put a ring on his hand and sandals on his feet.",
+		"Luke 15:23": "Bring the fattened calf, kill it, and let’s eat and celebrate;",
+		"Luke 15:24": "for this, my son, was dead and is alive again. He was lost and is found.’ Then they began to celebrate.",
+		"Luke 15:31": "“He said to him, ‘Son, you are always with me, and all that is mine is yours.",
+		"Luke 15:32": "But it was appropriate to celebrate and be glad, for this, your brother, was dead, and is alive again. He was lost, and is found.’”",
+		"Luke 19:5": "When Jesus came to the place, he looked up and saw him, and said to him, “Zacchaeus, hurry and come down, for today I must stay at your house.”",
+		"Luke 19:6": "He hurried, came down, and received him joyfully.",
+		"Luke 19:9": "Jesus said to him, “Today, salvation has come to this house, because he also is a son of Abraham.",
+		"Luke 19:10": "For the Son of Man came to seek and to save that which was lost.”",
+		"John 6:9": "“There is a boy here who has five barley loaves and two fish, but what are these among so many?”",
+		"John 6:10": "Jesus said, “Have the people sit down.” Now there was much grass in that place. So the men sat down, in number about five thousand.",
+		"John 6:12": "When they were filled, he said to his disciples, “Gather up the broken pieces which are left over, that nothing be lost.”",
+		"John 10:3": "The gatekeeper opens the gate for him, and the sheep listen to his voice. He calls his own sheep by name and leads them out.",
+		"John 10:11": "“I am the good shepherd. The good shepherd lays down his life for the sheep.",
+		"John 10:14": "I am the good shepherd. I know my own, and I’m known by my own;",
+		"John 10:15": "even as the Father knows me, and I know the Father. I lay down my life for the sheep."
+	},
+	"readings": {
+		"Genesis 8:9": [
+			"Genesis 8:8",
+			"Genesis 8:9"
+		],
+		"Mark 4:31": [
+			"Mark 4:30",
+			"Mark 4:31",
+			"Mark 4:32"
+		],
+		"Mark 4:32": [
+			"Mark 4:30",
+			"Mark 4:31",
+			"Mark 4:32"
+		],
+		"Mark 10:14": [
+			"Mark 10:14",
+			"Mark 10:15"
+		],
+		"Luke 2:10": [
+			"Luke 2:10",
+			"Luke 2:11",
+			"Luke 2:12"
+		],
+		"Luke 10:33": [
+			"Luke 10:33",
+			"Luke 10:34"
+		],
+		"Luke 15:24": [
+			"Luke 15:22",
+			"Luke 15:23",
+			"Luke 15:24"
+		],
+		"Luke 15:31": [
+			"Luke 15:31",
+			"Luke 15:32"
+		],
+		"Luke 19:9": [
+			"Luke 19:9",
+			"Luke 19:10"
+		],
+		"John 10:14": [
+			"John 10:14",
+			"John 10:15"
+		]
+	}
+}
