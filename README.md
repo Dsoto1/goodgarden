@@ -29,10 +29,17 @@ Builds leave out `tests/`, `tools/` and `docs/`. See [docs/PLAYTEST.md](docs/PLA
 |---|---|---|---|
 | Walk | Tap or hold on the ground | WASD / arrows | Left stick / D-pad |
 | Use / talk | Tap the thing (the child walks over), or tap the green prompt | E / Space / Enter | A |
+| Watch a neighbour at work | Tap **Watch**, then **Back** to leave | G | X |
 | Move pieces in an activity | Drag | Arrows and **G** | Left stick moves a hand cursor, **X** grabs/drops |
 | Journal / Map / Pause | Buttons, bottom right | J / M / Esc | Y / Back / Start |
 
-The camera follows on its own; the child never has to steer it.
+The camera follows on its own. The child never has to steer it.
+
+### Little things to look for
+
+Pause near the rabbit in the clover outside the cottage. Peek under the cabbage leaves in Miriam’s garden. By the stone bridge, offer the bluebirds a twig and visit on later mornings to see what hatches.
+
+On a dry weekday, look for a chalk sun as you enter the village square. Lead the other children over the heart and star in either order. At dusk, follow the road between the bakery and workshop and sit on the bench overlooking Bellhaven.
 
 ## The first day
 

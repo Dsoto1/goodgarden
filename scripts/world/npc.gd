@@ -8,6 +8,7 @@ var npc_id: String
 var dialogue_id: String
 var model: CharacterModel
 var talk: Interactable
+var routine: Node
 
 
 static func create(id: String, look: Dictionary, dialogue: String) -> NPC:
@@ -34,6 +35,8 @@ func _on_talk() -> void:
 
 
 func _process(delta: float) -> void:
+	if routine and routine.step(delta):
+		return
 	var player := get_tree().get_first_node_in_group("player") as Player
 	# Keep listening when the child pauses to choose a reply.
 	var near := player != null and player.global_position.distance_squared_to(global_position) < 4.5 * 4.5

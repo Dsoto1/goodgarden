@@ -4,6 +4,7 @@ extends RefCounted
 ## faces the street. The region batches all the fixed pieces together.
 
 const Hearth := preload("res://scripts/world/hearth.gd")
+const WindowLight := preload("res://scripts/world/window_light.gd")
 const TIMBER := "leather"
 const OAK := "wood"
 const SIDES := [-1.0, 1.0]
@@ -64,6 +65,7 @@ static func _chimney(parent: Node3D, top: Vector3, smoking: bool) -> void:
 
 ## A deep sill, a cross of timber glazing bars and optional open shutters.
 static func _window(parent: Node3D, at: Vector3, w: float, h: float, shutters := "") -> void:
+	WindowLight.mark(parent, at, Vector2(w, h))
 	MeshKit.box(parent, Vector3(w + 0.16, h + 0.16, 0.13), at, TIMBER)
 	MeshKit.box(parent, Vector3(w, h, 0.05), at + Vector3(0, 0, 0.068), "glass")
 	MeshKit.box(parent, Vector3(w, 0.054, 0.06), at + Vector3(0, h * 0.07, 0.105), OAK)
@@ -118,6 +120,7 @@ static func lantern(parent: Node3D, center: Vector3, ground_y := 0.045) -> void:
 	MeshKit.cylinder(parent, 0.13, 0.095, 0.29, center, "lantern", 6)
 	MeshKit.cylinder(parent, 0.048, 0.18, 0.14, center + Vector3.UP * 0.2, "dark", 6)
 	MeshKit.cylinder(parent, 0.13, 0.075, 0.086, center - Vector3.UP * 0.17, "dark", 6)
+	WindowLight.mark(parent, center)
 	Hearth.lamp(parent, center, 0.52, ground_y)
 
 
@@ -340,6 +343,7 @@ static func building(region: Region, kind: String, at: Vector3, yaw: float) -> N
 			_balcony(front)
 	if not shop and not corner:
 		var attic := Vector3(0, eaves + 0.63, 0.15)
+		WindowLight.mark(front, attic, Vector2(0.65, 0.65))
 		_disc(front, attic, 0.435, 0.18, TIMBER)
 		_disc(front, attic + Vector3.BACK * 0.09, 0.327, 0.07, "glass")
 		for axis in [Vector3.RIGHT, Vector3.UP]:

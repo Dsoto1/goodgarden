@@ -6,7 +6,7 @@ extends Node3D
 
 const MOODS := {
 	"outdoor": {"sun": 0.76, "ambient": 0.28, "ambient_color": Color("c9ddfc"), "chapel_light": 0.0, "sound": "outdoor"},
-	"home": {"sun": 0.61, "ambient": 0.42, "ambient_color": Color("ffeece"), "chapel_light": 0.0, "sound": "interior"},
+	"home": {"sun": 0.43, "ambient": 0.36, "ambient_color": Color("ffeece"), "chapel_light": 0.0, "sound": "interior"},
 	"chapel": {"sun": 0.25, "ambient": 0.25, "ambient_color": Color("e8cfa8"), "chapel_light": 1.6, "sound": "chapel"},
 }
 
@@ -19,6 +19,7 @@ var npcs: Dictionary = {} # id -> NPC
 var mood := "outdoor"
 var _light_transition: Tween
 var air := preload("res://scripts/world/valley_air.gd").new()
+var window_light := preload("res://scripts/world/window_light.gd").new()
 var friendships := preload("res://scripts/world/friendships.gd").new()
 
 
@@ -88,8 +89,28 @@ func _ready() -> void:
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
 	friendships.name = "Friendships"
 	add_child(friendships)
+	_neighbourhood()
+	add_child(window_light)
+	add_child(preload("res://scripts/world/nesting_birds.gd").new())
+	add_child(preload("res://scripts/world/meadow_friends.gd").new())
+	var ladybird := preload("res://scripts/world/ladybird.gd").new()
+	ladybird.name = "Ladybird"
+	add_child(ladybird)
+	var playmates := preload("res://scripts/world/playmates.gd").new()
+	playmates.name = "Playmates"
+	add_child(playmates)
 	_limit_detail_range()
 	AudioService.set_ambience("outdoor", 1.0)
+
+
+func _neighbourhood() -> void:
+	var routine := preload("res://scripts/world/neighbour_day.gd")
+	var village: Region = regions.village
+	routine.new().attach(self, npcs.miriam, "miriam")
+	for id: String in village._villagers:
+		routine.new().attach(self, village._villagers[id][0], id)
+	for i in village.shoppers.size():
+		routine.new().attach(self, village.shoppers[i], "", i)
 
 
 ## Signs and name boards can't be read from far off, and each is a draw of
@@ -428,6 +449,7 @@ func set_mood(new_mood: String) -> void:
 	if new_mood == mood or not MOODS.has(new_mood):
 		return
 	mood = new_mood
+	window_light.on_mood_entered(mood)
 	var m: Dictionary = MOODS[new_mood]
 	AudioService.set_ambience(m["sound"], 2.5 if new_mood == "chapel" else 1.5)
 	_apply_snow(true)

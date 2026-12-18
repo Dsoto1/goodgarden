@@ -357,10 +357,10 @@ func start_activity_here(activity_id: String, focus: Vector3) -> void:
 	ActivityRunner.start(activity_id)
 
 
-func sit_quietly(focus: Vector3, distance := 3.2, pitch := 12.0, yaw := 0.0, on_stand := Callable()) -> void:
+func sit_quietly(focus: Vector3, distance := 3.2, pitch := 12.0, yaw := 0.0, on_stand := Callable(), cutaway: Variant = null) -> void:
 	# Deliberately unrecorded: quiet time is the child's own.
 	GameState.push_mode(GameState.Mode.REFLECTION)
-	world.rig.focus_on(focus, distance, pitch, yaw)
+	world.rig.focus_on(focus, distance, pitch, yaw, cutaway)
 	var stand := UiStyle.button(tr("Stand up"), false, "up")
 	stand.modulate.a = 0.75
 	stand.grow_horizontal = Control.GROW_DIRECTION_BOTH

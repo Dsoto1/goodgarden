@@ -1,5 +1,7 @@
 shader_type sky;
 
+#include "res://shaders/evening_sky.gdshaderinc"
+
 group_uniforms Sky;
 uniform vec4 sky_day : source_color = vec4(0.0,0.3,0.7,1.0);
 uniform vec4 horizon_day : source_color = vec4(0.75,0.85,0.85,1.0);
@@ -118,5 +120,11 @@ void sky() {
 
 	// The Good Garden: below the horizon, the land.
 	sky = mix(sky, ground_color.rgb, smoothstep(0.0, -0.08, EYEDIR.y));
+	if (evening_stars > 0.0 && EYEDIR.y > 0.02) {
+		bool moving = length(wind_speed) > 0.0;
+		float points = first_stars(EYEDIR, moving ? TIME : 0.0, cloud_value);
+		float meteor = moving ? shooting_star(EYEDIR, sitting_time < 0.0 ? TIME : sitting_time) : 0.0;
+		sky += evening_stars * (points * vec3(0.88, 0.93, 1.0) + meteor * vec3(1.0, 0.85, 0.56));
+	}
 	COLOR = sky;
 }

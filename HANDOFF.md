@@ -5,7 +5,25 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-17 after the friendship pass.
+Updated 2026-12-18 after the village pass.
+
+## A walk through the village
+
+- On a dry morning, pause by Miriam, Tobias, Amos or Ruth. Watch (G or X)
+  follows their work up close. Gifts, conversations and scheduled visits
+  still come first. Try giving flowers and going straight to bed, then
+  look for Miriam watering the box the next day.
+- The children demonstrate a parade on dry weekdays. Start on the sun
+  south of the fountain and cross the heart and star in either order.
+  Walking away ends it. A hide-and-seek letter takes priority.
+- Wait in the clover outside the cottage. Look among the cabbages. Visit
+  the bluebirds beside the bridge, offer a twig and return on two later
+  mornings. The eggs wait for the first return even if days pass.
+  These encounters use journal entries and leave the letter alone.
+- Try day 17 for umbrellas, roof drips and puddles. Compare the following
+  morning and Less motion. On a clear evening, sit on the bench on the
+  north road between the bakery and workshop. The child can stand at any
+  time. The bench never changes the saved position.
 
 ## A morning after a gift
 
@@ -107,7 +125,8 @@ Updated 2026-12-17 after the friendship pass.
   the wilderness and the map.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
-  motion settings, friendship follow-ups and save recovery (2,352 checks).
+  motion settings, friendship follow-ups, village routines, discoveries
+  and save recovery (2,406 checks).
 
 ## How to work here
 

@@ -11,14 +11,23 @@ const PUDDLES := [
 	Vector2(1.0, -31.0), Vector2(-14.0, -24.5), Vector2(12.0, -2.5),
 ]
 
+const RoofRain := preload("res://scripts/world/roof_rain.gd")
+
 var _rain: CPUParticles3D
+var _eaves: RoofRain
+var _outside := false
 var _puddles: Array[Node3D] = []
+var _ripples := {} # puddle -> the wake of the child's most recent splash
 var _rainbow: MeshInstance3D
 var _splash_count := 0
 
 
 func build(player: Node3D) -> void:
 	_build_rain(player)
+	_eaves = RoofRain.new()
+	add_child(_eaves)
+	if get_parent():
+		_eaves.build(get_parent())
 	for k in PUDDLES.size():
 		_puddle(k)
 	_build_rainbow()
@@ -31,13 +40,20 @@ var evening := 0.0
 ## Rain on, the sky greyed, puddles and rainbow shown as the day says.
 ## `outdoors`: whether the child is out of doors (no rain falls indoors).
 func apply(outdoors: bool, sky: ShaderMaterial) -> void:
-	var rain := Days.raining()
-	_rain.emitting = rain and outdoors and not Settings.get_value("reduced_motion")
-	_rain.visible = _rain.emitting
+	_outside = outdoors
+	_refresh_rain()
+	var wet := Days.raining() or Days.after_rain()
 	for p in _puddles:
-		p.visible = rain or Days.after_rain()
+		p.visible = wet
 	_rainbow.visible = Days.after_rain()
 	paint_sky(sky)
+
+
+func _refresh_rain() -> void:
+	var falling: bool = _outside and Days.raining() and not Settings.get_value("reduced_motion")
+	_rain.emitting = falling
+	_rain.visible = falling
+	_eaves.refresh(falling)
 
 
 func paint_sky(sky: ShaderMaterial) -> void:
@@ -45,6 +61,7 @@ func paint_sky(sky: ShaderMaterial) -> void:
 	sky.set_shader_parameter("wind_speed", Vector2.ZERO if Settings.get_value("reduced_motion") else Vector2(0.035, 0.015))
 	# Evening (once the day's work is done) warms the sky's edge and clouds.
 	var e := evening * (0.5 if rain else 1.0)
+	sky.set_shader_parameter("evening_stars", smoothstep(0.6, 0.99, e))
 	var sky_col := (Color("879cb0") if rain else Color("488fca")).lerp(Color("726eac"), e)
 	var horizon := (Color("dfe2e2") if rain else Color("fee9bd")).lerp(Color("ff9d74"), e)
 	sky.set_shader_parameter("sky_day", sky_col)
@@ -102,12 +119,20 @@ func _build_rain(player: Node3D) -> void:
 
 ## Stopping emission alone leaves drops in flight for another second.
 func _update_drops(key: String) -> void:
-	if key != "reduced_motion":
+	if key == "scenery_quality":
+		_rain.amount = int(700 * clampf(Quality.value("forest_density"), 0.4, 1.0))
+	elif key != "reduced_motion":
 		return
+	_refresh_rain()
 	if Settings.get_value("reduced_motion"):
+		for p: Node3D in _ripples:
+			_ripples[p].kill()
+			p.get_node("Reflection").material_override.set_shader_parameter("splash", 1.0)
+		_ripples.clear()
 		for puddle in _puddles:
 			for child in puddle.get_children():
 				if child is CPUParticles3D:
+					child.emitting = false
 					child.hide()
 
 
@@ -120,6 +145,7 @@ func _puddle(k: int) -> void:
 	# The plaza and cobbles lie up to 0.055 m above ground. Keep the
 	# reflection above them without moving the interaction point.
 	var water := MeshInstance3D.new()
+	water.name = "Reflection"
 	var patch := PlaneMesh.new()
 	patch.size = Vector2(2.04, 1.44)
 	water.mesh = patch
@@ -146,6 +172,17 @@ func _splash(root: Node3D) -> void:
 	WorldState.set_fact("rain.splashed_day", Days.current_day)
 	if Settings.get_value("reduced_motion"):
 		return
+	# The wake starts at the same instant as the spray. Repeated splashes
+	# restart the rings without layering tweens on the same material.
+	var surface := root.get_node("Reflection") as MeshInstance3D
+	var mat := surface.material_override as ShaderMaterial
+	if _ripples.has(root):
+		_ripples[root].kill()
+	var wake := root.create_tween()
+	_ripples[root] = wake
+	mat.set_shader_parameter("splash", 0.0)
+	wake.tween_property(mat, "shader_parameter/splash", 1.0, 1.0)
+	wake.finished.connect(func() -> void: _ripples.erase(root))
 	var burst := CPUParticles3D.new()
 	burst.one_shot = true
 	burst.amount = 26

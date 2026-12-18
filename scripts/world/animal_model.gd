@@ -49,9 +49,25 @@ static func make(kind: String) -> Node3D:
 				var tine := MeshKit.cylinder(root, 0.01, 0.014, 0.16, Vector3(x * 1.4, 1.66, -0.6), "wood_light", 4)
 				tine.rotation = Vector3(-0.6, 0, signf(x) * -0.2)
 		"butterfly":
+			MeshKit.sphere(root, 0.008, Vector3.ZERO, "dark", Vector3(1, 1, 5), 7, 4)
+			MeshKit.sphere(root, 0.011, Vector3(0, 0, -0.034), "dark", Vector3.ONE, 7, 4)
 			for side: float in [-1.0, 1.0]:
-				var wing := MeshKit.box(root, Vector3(0.09, 0.005, 0.07), Vector3(0.05 * side, 0, 0), "flower_yellow")
+				MeshKit.cylinder(root, 0.0016, 0.0016, 0.035, Vector3(side * 0.008, 0.009, -0.054), "dark", 5).quaternion = Quaternion(Vector3.UP, Vector3(side, 1, -2).normalized())
+			StaticBatch.bake_accessories(root)
+			# Separate hinges at the thorax, with cream eyespots on both
+			# faces so a butterfly also reads against the grass from above.
+			for side: float in [-1.0, 1.0]:
+				var wing := Node3D.new()
 				wing.name = "Wing%d" % (0 if side < 0 else 1)
+				root.add_child(wing)
+				for fore in [true, false]:
+					var p := Vector3(side * (0.05 if fore else 0.037), 0, -0.018 if fore else 0.026)
+					var shape := Vector3(1.58, 0.09, 1.0) if fore else Vector3(1.25, 0.085, 1.0)
+					var angle := side * (0.55 if fore else -0.68)
+					MeshKit.sphere(wing, 0.033, p, "felt_blue", shape, 12, 5).rotation.y = angle
+					MeshKit.sphere(wing, 0.028, p * 0.86, "flower_yellow" if fore else "cloth_gold", shape * Vector3(1, 1.45, 1), 10, 5).rotation.y = angle
+					MeshKit.sphere(wing, 0.006, p * 1.53, "cloth_cream", Vector3(1, 0.7, 1), 8, 4)
+				StaticBatch.bake_accessories(wing)
 	Style.no_snow(root)
 	# A hopping bird moves as one piece, as do cats and hens. Keep wing
 	# pivots and all skinned animals independent for their animation.

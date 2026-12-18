@@ -39,6 +39,7 @@ var _hints: HappeningHints
 var _prompt_icon: Icon.Glyph
 var _prompt_label: Label
 var _prompt_card: PanelContainer
+var _watch: Button
 var _done_seen := {} # job text -> done, to celebrate each tick once
 
 
@@ -150,12 +151,17 @@ func _ready() -> void:
 	_prompt_label.add_theme_color_override("font_color", Color("3f5a2c"))
 	prompt_col.add_child(_prompt_label)
 	_prompt_card = prompt_card
+	_watch = UiStyle.button(tr("Watch"), false, "lens")
+	_watch.focus_mode = Control.FOCUS_NONE
+	_watch.pressed.connect(_watch_friend)
+	add_child(_watch)
+	_watch.hide()
 
 	_hints = HappeningHints.new()
 	add_child(_hints)
 	_bubbles = SpeechBubbles.new()
 	add_child(_bubbles)
-	_bubbles.avoid = [_right, _place_chip, _tiles]
+	_bubbles.avoid = [_right, _place_chip, _tiles, _watch]
 
 	_caption = PanelContainer.new()
 	_caption.custom_minimum_size.x = 560
@@ -272,7 +278,31 @@ func refresh() -> void:
 	_prompt_button.custom_minimum_size = card_size
 	_prompt_panel.reset_size()
 	_prompt_panel.position = Vector2((size.x - _prompt_panel.size.x) / 2.0, size.y - _prompt_panel.size.y - 24)
+	_watch.visible = exploring and _worker() != null
+	if _watch.visible:
+		_watch.reset_size()
+		_watch.position = Vector2(maxf(10, _prompt_panel.position.x - _watch.size.x - 14), size.y - 24 - _watch.size.y)
 	_place_caption()
+
+
+func _worker() -> Node:
+	var target := Interaction.focused
+	if not is_instance_valid(target) or target.gift_name.is_empty() or Gifts.count() > 0:
+		return null
+	var worker := target.get_parent().get_node_or_null("DailyRound")
+	return worker if worker and worker.can_watch() else null
+
+
+func _watch_friend() -> void:
+	var worker := _worker()
+	if worker and GameState.is_exploring():
+		worker.watch()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _watch.visible and GameState.is_exploring() and event.is_action_pressed("grab"):
+		get_viewport().set_input_as_handled()
+		_watch_friend()
 
 
 ## Says what the prompt button will do once the child has paused by something,
@@ -285,7 +315,8 @@ func _speak_prompt_soon(target: Interactable) -> void:
 	await get_tree().create_timer(0.6).timeout
 	if Interaction.focused == target and GameState.is_exploring() and is_instance_valid(target):
 		_spoken_target = target
-		AudioService.narrate(tr(target.shown_prompt()))
+		var words := tr(target.shown_prompt())
+		AudioService.narrate(words + ". " + tr("Watch") if _watch.visible else words)
 
 
 ## Names a place the first time the child walks into it each day.

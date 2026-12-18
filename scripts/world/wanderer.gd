@@ -10,6 +10,7 @@ extends Node3D
 @export var gait := "walk"
 ## When set, the wanderer stops and faces the child while this dialogue runs.
 var talk_dialogue_id := ""
+var routine: Node
 
 var home: Vector3
 var model: Node3D
@@ -103,6 +104,8 @@ func is_visiting() -> bool:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if routine and routine.step(delta):
+		return
 	if gait == "flutter":
 		_flutter(delta)
 		return
@@ -195,10 +198,16 @@ func _settle(delta: float) -> void:
 
 
 func _flutter(delta: float) -> void:
+	if Days.raining() or Days.snow() > 0.0 or Days.season() == "Winter":
+		hide()
+		return
+	show()
+	if Settings.get_value("reduced_motion"):
+		return
 	position = home + Vector3(sin(_t * 0.7 + home.x) * radius, 0.6 + sin(_t * 1.3) * 0.25, cos(_t * 0.5 + home.z) * radius)
 	rotation.y += delta * 0.6
-	var flap := sin(_t * 18.0) * 0.9
+	var flap := 0.43 + sin(_t * 15.0 + home.x) * 0.66
 	for i in 2:
 		var wing := model.get_node_or_null("Wing%d" % i) as Node3D
 		if wing:
-			wing.rotation.z = flap * (1.0 if i == 0 else -1.0)
+			wing.rotation.z = flap * (-1.0 if i == 0 else 1.0)

@@ -18,10 +18,14 @@ vec3 outdoor_light(vec3 p, float time) {
 	if (p.x > 900.0 || gg_detail < 0.1) {
 		return vec3(1.0);
 	}
-	vec2 v = (p.xz + vec2(0.57, 0.28) * p.y) * 0.23 + time * gg_wind * vec2(0.075, 0.038);
+	vec2 v = (p.xz + vec2(0.57, 0.28) * p.y) * 0.23 + time * gg_wind * vec2(0.112, 0.054);
 	float cloud = sin(v.x + sin(v.y * 1.6)) + sin(v.y - v.x * 0.63) + 0.35 * sin(v.y * 3.6 + v.x);
-	float shade = smoothstep(0.55, 1.82, cloud) * (1.0 - gg_rain) * gg_detail;
-	return mix(vec3(1.0), vec3(0.79,0.87,0.97), shade);
+	// A soft, lobed edge with a sliver of warmer light on the sunny side.
+	cloud += 0.14 * sin(v.x * 4.2 - v.y * 3.5) * sin(v.y * 5.1 + v.x);
+	float shade = smoothstep(0.42, 1.71, cloud);
+	float bright = 1.0 - smoothstep(0.0, 0.65, abs(cloud - 0.43));
+	vec3 light = mix(vec3(1.0), vec3(0.68,0.79,0.94), shade) + vec3(0.058,0.034,0.007) * bright;
+	return mix(vec3(1.0), light, (1.0 - gg_rain) * gg_detail * (1.0 - 0.54 * gg_dusk));
 }
 
 // Leave the evergreens dark. Summer meadow and deciduous crowns turn

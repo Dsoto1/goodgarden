@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 2351
+const MIN_CHECKS := 2405
 
 var _failures := 0
 var _checks := 0
@@ -2008,6 +2008,7 @@ func test_vertical_slice_end_to_end() -> void:
 	WorldState.set_fact(Gifts.FACT, 0)
 	Days.start_day(garden_day)
 	await frames(2)
+	await preload("res://tests/playmates_review.gd").run(self, main)
 	# Hide-and-seek with the village children: everyone hides in a different
 	# place, each can be found once, and finding the last notes the game.
 	var seek: HideAndSeek = world.find_children("HideAndSeek", "", true, false)[0] if not world.find_children("HideAndSeek", "", true, false).is_empty() else null
@@ -2297,6 +2298,12 @@ func test_vertical_slice_end_to_end() -> void:
 	if main.world:
 		check(main.world.regions["chapel"]._garland.visible and main.world.regions["village"]._pies.visible, "the harvest work survives a reload")
 		await preload("res://tests/friendship_review.gd").run(self, main)
+		Days.start_day(2)
+		await frames(3)
+		await preload("res://tests/ladybird_review.gd").run(self, main)
+		await preload("res://tests/nesting_birds_review.gd").run(self, main)
+		preload("res://tests/meadow_friends_review.gd").run(self, main)
+		await preload("res://tests/village_life_review.gd").run(self, main)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()

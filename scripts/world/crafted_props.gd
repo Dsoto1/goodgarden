@@ -22,7 +22,9 @@ static func kneading_trough(parent: Node3D, pos: Vector3, rot_y := 0.0) -> Node3
 			var leg := MeshKit.box(r, Vector3(0.08, 0.66, 0.08), Vector3(side * 0.5, 0.31, z), "wood_dark")
 			leg.rotation.z = side * 0.12
 		MeshKit.box(r, Vector3(0.06, 0.05, 0.44), Vector3(side * 0.53, 0.18, 0), "wood_dark")
-	MeshKit.sphere(r, 0.42, Vector3(0.12, 0.78, 0), "dough", Vector3(1.12, 0.5, 0.6), 20, 10)
+	var dough := MeshKit.sphere(r, 0.42, Vector3(0.12, 0.78, 0), "dough", Vector3(1.12, 0.5, 0.6), 20, 10)
+	dough.name = "Dough"
+	StaticBatch.mark_live(dough)
 	MeshKit.sphere(r, 0.18, Vector3(-0.3, 0.84, 0.03), "dough", Vector3(1.0, 0.7, 0.9), 14, 7)
 	MeshKit.sphere(r, 0.09, Vector3(0.36, 0.92, -0.06), "flour", Vector3(1.4, 0.25, 1.0), 8, 4)
 	for x: float in [-0.2, 0.42]:

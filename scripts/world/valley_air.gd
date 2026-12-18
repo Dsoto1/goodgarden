@@ -9,6 +9,7 @@ const MEADOWS := [
 	Vector3(0, 0, -9), Vector3(11, 0, -10), Vector3(-14, 0, -10),
 	Vector3(-22, 0, -22), Vector3(-23, 0, -39), Vector3(-6, 0, -25),
 	Vector3(10, 0, -21), Vector3(3, 0, -32), Vector3(21, 0, -31),
+	Vector3(4, 0, -44), Vector3(-22, 0, -41), Vector3(9, 0, -16),
 ]
 
 

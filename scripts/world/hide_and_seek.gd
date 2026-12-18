@@ -10,10 +10,12 @@ extends Node3D
 
 ## name, look, where they play.
 const FRIENDS := [
-	["Pip", {"skin": "skin_3", "hair": "hair_black", "hair_style": "curly", "shirt": "cloth_gold", "sleeves": "short", "pants": "cloth_blue", "height": 0.7}, Vector3(-3.0, 0, 3.2)],
-	["Rosie", {"skin": "skin_1", "hair": "hair_red", "hair_style": "long", "shirt": "cloth_purple", "sleeves": "short", "skirt": "cloth_cream", "pants": "cloth_cream", "height": 0.7}, Vector3(-3.9, 0, 4.0)],
-	["Tom", {"skin": "skin_4", "hair": "hair_brown", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_brown", "hat": "cap", "hat_color": "cloth_red", "height": 0.66}, Vector3(-2.3, 0, 4.4)],
+	["Pip", {"skin": "skin_3", "hair": "hair_black", "hair_style": "curly", "shirt": "cloth_gold", "sleeves": "short", "pants": "cloth_blue", "height": 0.7}, Vector3(-3.18, 0, 3.54)],
+	["Rosie", {"skin": "skin_1", "hair": "hair_red", "hair_style": "long", "shirt": "cloth_purple", "sleeves": "short", "skirt": "cloth_cream", "pants": "cloth_cream", "height": 0.7}, Vector3(-3.27, 0, 4.94)],
+	["Tom", {"skin": "skin_4", "hair": "hair_brown", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_brown", "hat": "cap", "hat_color": "cloth_red", "height": 0.66}, Vector3(-1.74, 0, 4.56)],
 ]
+## Enough for a few steps without walking into the produce stall or bench.
+const HOME_RADIUS := 0.42
 ## Hiding places: where a friend crouches, and what to call it in a hint.
 const SPOTS := [
 	[Vector3(7.1, 0, 6.9), "the well"],
@@ -58,7 +60,7 @@ func build() -> void:
 		w.name = "Friend_" + str(f[0])
 		SpeechBubbles.register(w, str(f[0]), float(f[1].get("height", 1.0)))
 		w.position = f[2]
-		w.radius = 1.2
+		w.radius = HOME_RADIUS
 		w.speed = 0.9
 		w.pause_range = Vector2(2, 5)
 		add_child(w)
@@ -152,7 +154,7 @@ func _found(i: int) -> void:
 	var name := str(FRIENDS[i][0])
 	get_tree().create_timer(2.2).timeout.connect(func() -> void:
 		if is_instance_valid(w) and not hidden.has(i):
-			w.relocate(to_global(FRIENDS[i][2]), 1.2))
+			w.relocate(to_global(FRIENDS[i][2]), HOME_RADIUS))
 	if hidden.is_empty():
 		_say(tr("You found %s! That's everyone. What a good seeker you are!") % name, 4.5)
 		var ref := "hide_seek_%d" % Days.current_day
@@ -185,11 +187,11 @@ func stop() -> void:
 			if is_instance_valid(friends[i]):
 				(friends[i].model as CharacterModel).sit(0.0)
 				friends[i].speed = 0.9
-				friends[i].relocate(to_global(FRIENDS[i][2]), 1.2)
+				friends[i].relocate(to_global(FRIENDS[i][2]), HOME_RADIUS)
 	for i in friends.size():
 		if hidden.has(i) and is_instance_valid(friends[i]):
 			(friends[i].model as CharacterModel).sit(0.0)
-			friends[i].relocate(to_global(FRIENDS[i][2]), 1.2)
+			friends[i].relocate(to_global(FRIENDS[i][2]), HOME_RADIUS)
 		_found_prompts[i].visible = false
 	hidden.clear()
 	playing = false

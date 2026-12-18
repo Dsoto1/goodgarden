@@ -26,7 +26,20 @@ void vertex() {
 	height_frac = clamp((world.y - MODEL_MATRIX[3].y) / 0.45, 0.0, 1.0);
 	float t = TIME * 1.2 + world.x * 0.35 + world.z * 0.27;
 	vec3 push = vec3(sin(t) + 0.4 * sin(t * 2.3), 0.0, 0.6 * cos(t * 0.8)) * sway * gg_wind * h * h * 0.12;
-	VERTEX += push / max(length(MODEL_MATRIX[0].xyz), 0.001);
+	if (up_normals && gg_wind > 0.0) {
+		// Brush blades apart around the child's ankles, keeping their
+		// roots planted. The cards can face any direction in a MultiMesh.
+		vec2 away = world.xz - gg_child.xz;
+		float brush = (1.0 - smoothstep(0.025, 0.56, dot(away, away))) * height_frac;
+		brush *= 1.0 - smoothstep(0.32, 1.0, abs(MODEL_MATRIX[3].y - gg_child.y));
+		float ripple = sin(t * 2.2 + 0.5 * sin(world.x - t));
+		push += vec3(0.032, 0.0, 0.014) * ripple * height_frac * height_frac * gg_detail;
+		push += vec3(away.x, -0.26 * brush, away.y) * brush * 0.65;
+	}
+	// Transform a world-space offset to the local axes (including scale).
+	mat3 basis = mat3(MODEL_MATRIX);
+	vec3 lengths = vec3(dot(basis[0], basis[0]), dot(basis[1], basis[1]), dot(basis[2], basis[2]));
+	VERTEX += (push * basis) / max(lengths, vec3(0.00001));
 }
 
 void fragment() {

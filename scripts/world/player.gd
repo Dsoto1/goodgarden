@@ -22,6 +22,12 @@ var _dest_marker: MeshInstance3D
 var _stride := 0.0
 var _prints: SnowPrints
 var _giving := 0.0
+var _greeting := -1.0
+
+
+func wave_back() -> void:
+	if _greeting < 0.0 and _giving <= 0.0:
+		_greeting = 0.0
 
 
 func _ready() -> void:
@@ -212,6 +218,12 @@ func _physics_process(delta: float) -> void:
 			model.gesture(smoothstep(0.22, 0.7, _giving) * 0.6)
 	_check_stuck(delta, desired)
 	model.animate(delta, Vector3(velocity.x, 0, velocity.z).length(), Settings.get_value("reduced_motion"))
+	if _greeting >= 0.0:
+		_greeting += delta
+		if _greeting > 2.07 or _giving > 0 or not GameState.is_exploring() or Settings.get_value("reduced_motion"):
+			_greeting = -1.0
+		elif _greeting > 0.44:
+			preload("res://scripts/world/work_poses.gd").wave(model, _greeting - 0.44)
 	if GameState.is_exploring():
 		Interaction.update_focus(global_position, facing())
 	elif Interaction.focused:

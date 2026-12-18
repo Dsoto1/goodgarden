@@ -45,6 +45,11 @@ var _stall_labels: Node3D # the labels the child made for Tobias's stall
 var _baking: Node3D # the fire and fresh loaves, on baking day
 ## Villagers by id: [wanderer, home position, home radius, current anchor id].
 var _villagers := {}
+var shoppers: Array[Wanderer] = []
+var dough: MeshInstance3D
+var fresh_bread: Node3D
+var overlook: Interactable
+const LOOKOUT := Vector3(-3.0, 0, -15.8)
 
 
 func build() -> void:
@@ -89,7 +94,8 @@ func build() -> void:
 	_room_door(bakery, "Go into the bakery", "village_bakery", "village_bakery_door")
 	# Tobias's work outside the bakery: the kneading trough, and the
 	# neighbours' bread baskets waiting on a plank table.
-	CraftedProps.kneading_trough(self, Vector3(-9.5, 0, -9.95), 0.0)
+	var trough := CraftedProps.kneading_trough(self, Vector3(-9.5, 0, -9.95), 0.0)
+	dough = trough.get_node("Dough")
 	# The domed bread oven stands beside the bakery, with wood stacked for the fire.
 	Props.place(self, "bread_oven", Vector3(-3.5, 0, -12.2), -0.25)
 	_baking_day(Vector3(-3.5, 0, -12.2))
@@ -100,8 +106,12 @@ func build() -> void:
 	for x: float in [-0.75, 0.75]:
 		MeshKit.box(self, Vector3(0.08, 0.6, 0.5), table + Vector3(0, 0.3, 0) + Vector3(x, 0, 0).rotated(Vector3.UP, -0.2), "wood_dark", false, -0.2)
 	MeshKit.solid(self, Vector3(1.9, 0.7, 0.6), table + Vector3(0, 0.35, 0), -0.2)
-	for i in 3:
+	for i in [0, 2]:
 		CraftedProps.bread_basket(self, table + Vector3(0, 0.65, 0) + Vector3(-0.62 + i * 0.62, 0, 0).rotated(Vector3.UP, -0.2), i * 0.9).scale = Vector3.ONE * 0.62
+	fresh_bread = preload("res://scripts/world/work_props.gd").make(self, "bread")
+	fresh_bread.position = table + Vector3(0, 0.669, 0.03)
+	fresh_bread.rotation.y = -0.2
+	StaticBatch.mark_live(fresh_bread)
 	# Buildings stand back from the square, so there is a little stroll to each door.
 	var workshop := VillageArt.building(self, "workshop", Vector3(8.0, 0, -13.0), 0.0)
 	_room_door(workshop, "Go into the workshop", "village_workshop", "village_workshop_door")
@@ -149,7 +159,10 @@ func build() -> void:
 	for x: float in [-4.35, 4.35]:
 		MeshKit.box(self, Vector3(4.3, 0.7, 0.6), Vector3(x, 0.35, -17.2), "stone", true)
 	add_clearing(Vector3(0, 0, -15.6), Vector2(8, 2.6))
-	MeshKit.box(self, Vector3(1.6, 0.45, 0.5), Vector3(-3.0, 0.22, -15.8), "wood", true)
+	_bench(LOOKOUT, 0.0)
+	overlook = Interactable.create(self, LOOKOUT, "Sit and look at the sky", _watch_sky, 0.66, 1.35)
+	overlook.icon = "lens"
+	overlook.reach = 1.65
 	var sign_post := MeshKit.box(self, Vector3(0.12, 1.8, 0.12), Vector3(2.0, 0.9, -14.2), "wood")
 	sign_post.name = "SignPost"
 	MeshKit.box(self, Vector3(1.4, 0.4, 0.08), Vector3(2.5, 1.55, -14.2), "wood_light")
@@ -180,6 +193,7 @@ func build() -> void:
 		w.speed = 0.55
 		w.pause_range = Vector2(2, 6)
 		add_child(w)
+		shoppers.append(w)
 		MeshKit.solid(w, Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0), 0.0, MeshKit.LAYER_CHARACTER)
 	for i in 4:
 		var bird := Wanderer.new().setup(AnimalModel.make("bird"), 60 + i)
@@ -287,6 +301,29 @@ func _village_life() -> void:
 	lunch.name = "SundayLunch"
 	add_child(lunch)
 	lunch.build(self, LONG_TABLE, friends)
+
+
+## Seat the model only. Saving or leaving the scene while resting should
+## never put the child's collision capsule inside the bench.
+func _watch_sky() -> void:
+	var world := get_parent() as World
+	var child := world.player
+	child.stop()
+	var standing := child.model.transform
+	var here := to_global(LOOKOUT)
+	child.model.global_position = here + Vector3(-0.18, 0, -0.08)
+	child.model.global_rotation = Vector3.ZERO
+	child.model.sit(0.59)
+	child.model.look_at_point(here + Vector3(0.6, 3.4, -5.0))
+	var sky := world.environment.sky.sky_material as ShaderMaterial
+	var stars := create_tween().set_loops()
+	stars.tween_method(func(t: float) -> void: sky.set_shader_parameter("sitting_time", t), 0.0, 84.0, 84.0)
+	get_tree().call_group("main", "sit_quietly", here + Vector3(0.6, 1.87, 0), 2.42, -23.0, 2.0, func() -> void:
+		stars.kill()
+		sky.set_shader_parameter("sitting_time", -1.0)
+		child.model.look_at_point(null)
+		child.model.sit(0.0)
+		child.model.transform = standing, here + Vector3(0.6, 1.52, 1.0))
 
 
 func _bench(at: Vector3, yaw: float) -> void:
@@ -499,8 +536,9 @@ func _workshop_yard(at: Vector3) -> void:
 			MeshKit.box(self, Vector3(0.08, 0.8, 0.08), at + Vector3(x, 0.4, z), "wood_dark")
 	MeshKit.solid(self, Vector3(1.8, 0.9, 0.7), at + Vector3(0, 0.45, 0))
 	# Tools on the bench: a saw and a mallet.
-	MeshKit.box(self, Vector3(0.5, 0.01, 0.12), at + Vector3(-0.45, 0.85, 0.1), "stone_dark").rotation.y = 0.3
-	MeshKit.box(self, Vector3(0.12, 0.03, 0.2), at + Vector3(-0.1, 0.85, 0.15), "wood_dark").rotation.y = 0.3
+	MeshKit.box(self, Vector3(0.24, 0.045, 0.71), at + Vector3(-0.57, 0.8625, 0), "wood")
+	MeshKit.box(self, Vector3(0.5, 0.01, 0.12), at + Vector3(-0.12, 0.85, -0.15), "stone_dark").rotation.y = 0.3
+	MeshKit.box(self, Vector3(0.12, 0.03, 0.2), at + Vector3(0.17, 0.85, -0.06), "wood_dark").rotation.y = 0.3
 	MeshKit.cylinder(self, 0.06, 0.06, 0.16, at + Vector3(0.5, 0.92, -0.12), "wood", 8).rotation.z = PI / 2.0
 	CraftedProps.woodpile(self, at + Vector3(0.4, 0, -2.2), PI / 2.0)
 	_shape_boxes = group_node("ShapeBoxes")
