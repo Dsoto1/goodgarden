@@ -125,6 +125,10 @@ static func _take(mi: MeshInstance3D, xform: Transform3D, solid: Shader, cell: f
 		shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif not Quality.value("small_shadows") and box.end.y < 1.0:
 		shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# A single tree in view formerly submitted whole 40 m groves to both
+	# passes. Keep the denser canopy meshes in smaller groups.
+	if foliage and not is_inf(cell):
+		cell = minf(cell, 20.0)
 	var at := xform.origin
 	var patch := "" if is_inf(cell) else "%d:%d" % [floori(at.x / cell), floori(at.z / cell)]
 	if foliage:

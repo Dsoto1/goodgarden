@@ -40,6 +40,18 @@ tests/               Headless test runner (unit + end-to-end)
 | — | `Content` | Loads every JSON under `content/` once at boot. |
 | — | `InputSetup` | Input actions registered in code (keys, gamepad buttons and axes). |
 
+## Checkpoints and recovery
+
+`Main` groups world facts, map discoveries and journal changes from one action into a single deferred checkpoint before the next frame. An explicit save supersedes it. `ActivityRunner.activity_committed` applies persistent effects when the final step succeeds, including guests and discoveries. `activity_finished` still drives camera and dismissal feedback. An unfinished board has no completion credit.
+
+On Web, `user://` is backed by IndexedDB asynchronously. `SaveService` also writes the verified JSON synchronously to the same origin's `the-good-garden:garden_1` localStorage key. It compares monotonically increasing revisions, accepts the most recent valid copy and refuses a future schema. Old files have revision zero. The extra copy stays on the device. A stale tab checks for changes before opening even the temporary file. The browser build moves the last file aside during replacement to avoid retaining overwritten buffers in the in-memory filesystem. Native builds keep a single atomic rename.
+
+If localStorage fails and the browser still supplies a persistent filesystem, the game warns that saving may take longer. If neither is usable, it reports a failed save. Changing browser profiles, clearing website data or storage eviction can still remove access to a garden.
+
+## Rendering on tablets
+
+Automatic starts at Balanced on mobile and Web. `frame_budget.gd` samples active exploration and reduces 3D cost after sustained slow frames. Stable faster periods restore detail more gradually. Fixed tiers do not adapt. Interface text and activity controls remain separate from 3D resolution. Balanced and Light render a one-time view behind stationary workspaces, the journal and the chapel window. The camera stays live elsewhere. Terrain shares normals across patch boundaries so the renderer can skip out-of-view hills without seams.
+
 ## Activities: definition → primitive → world
 
 An activity JSON lists **steps**. Each step names a **primitive**, a reusable manipulation registered in `PrimitiveRegistry`:
@@ -110,10 +122,10 @@ All pointer input is ordinary mouse events (touch is emulated as mouse). `DragPi
 ## Known gaps and next steps
 
 - **Headless runs log `Parameter "m" is null`** three times: Godot's dummy renderer can't store the code-built terrain and forest meshes. It is harmless and does not occur with a real renderer.
-- **Tablet performance of the lush pass is unmeasured.** Every check so far has used a software renderer. Profile on baseline hardware and tune the `GroundCover.LAYERS` densities or the default for "Less scenery detail".
+- **Tablet performance of the lush pass is unmeasured.** Every check so far has used a software renderer. Profile Automatic and Light on a baseline tablet.
 - **Art is partly placeholder.** KayKit and Quaternius CC0 props dress the world through `Props` and `assets/props.json`. The Quaternius foliage uses alpha-cut leaf cards, so it is more detailed than the flat-coloured custom buildings; the paid Source edition's stylized shader, or a custom toon shader, would bring them closer together. The custom hero assets named in ART_DIRECTION/ASSET_STRATEGY are still primitive-built: protagonist, Miriam and villagers, cottage shell, Chapel, Scripture figures. The KayKit hex pack's hills and mountains are map tiles with cliff sides, so distant hills stay procedural.
 - **Narration** uses system text-to-speech when available. Recorded narration needs an `audio` field (the validator already checks that the file exists) and playback in `AudioService`.
 - **Localization:** strings pass through `tr()` but no translation tables exist yet.
-- **Performance** has only been checked on a software renderer. Profiling on baseline tablet hardware is still to do, as is evaluating mobile/web export.
+- **Performance** has only been checked on a software renderer. Profiling on baseline tablet hardware is still to do.
 - **Only two days** are authored; day 0 is the free-day template. The day definitions' `primary_activity` and `free_work` fields are validated, but nothing in the UI reads them yet (Miriam's dialogue drives the day).
 - **Gamepad UI navigation** works for buttons (focus rings) and activities (virtual cursor). The map's travel buttons are reachable by focus but not tuned.

@@ -5,7 +5,7 @@ extends Node3D
 ## calls per chunk), tinted per instance so the canopy isn't one flat green.
 ## Near the play area the detailed Quaternius trees take over.
 
-const CHUNK := 40.0
+const CHUNK := 80.0
 
 var tree_count := 0
 

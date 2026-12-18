@@ -17,6 +17,7 @@ var sun: DirectionalLight3D
 var environment: Environment
 var npcs: Dictionary = {} # id -> NPC
 var mood := "outdoor"
+var _budget := preload("res://scripts/world/frame_budget.gd").new()
 var _light_transition: Tween
 var air := preload("res://scripts/world/valley_air.gd").new()
 var window_light := preload("res://scripts/world/window_light.gd").new()
@@ -28,6 +29,8 @@ func _ready() -> void:
 	add_to_group("world")
 	Style.apply_settings()
 	Quality.apply_viewport(get_viewport())
+	get_viewport().size_changed.connect(_resize_world)
+	set_process(Quality.adaptive())
 	Settings.changed.connect(_on_setting_changed)
 	_build_environment()
 	_water_bodies()
@@ -161,9 +164,38 @@ func _on_setting_changed(key: String) -> void:
 			set_evening(1.0)
 		_apply_snow()
 	elif key == "scenery_quality":
-		Quality.apply_viewport(get_viewport())
-		_shadow_quality()
+		_budget.level = 0
+		_budget.reset_samples()
+		set_process(Quality.adaptive())
+		_apply_budget()
 		air.refresh(mood == "outdoor")
+
+
+func _resize_world() -> void:
+	get_viewport().scaling_3d_scale = Quality.render_scale(get_window().size, Quality.tier(), _budget.level)
+
+
+func _process(delta: float) -> void:
+	if not GameState.is_exploring() or get_viewport().disable_3d:
+		_budget.reset_samples()
+		return
+	if _budget.sample(delta):
+		_apply_budget()
+
+
+func _apply_budget() -> void:
+	Quality.apply_viewport(get_viewport(), _budget.level)
+	_shadow_quality()
+	# Keep the same meadow and flowers near the child. Only change how
+	# far away patches are drawn, never rebuild the world during play.
+	var reach: float = Quality.value("cover_range")
+	if _budget.level > 0:
+		reach = 19.0 if _budget.level == 1 else 16.0
+	for child in get_children():
+		if child is GroundCover:
+			for patch in child.get_children():
+				if patch is MultiMeshInstance3D:
+					patch.visibility_range_end = reach
 
 
 func _exit_tree() -> void:
@@ -252,7 +284,10 @@ func _build_environment() -> void:
 func _shadow_quality() -> void:
 	var high := Quality.tier() == "high"
 	RenderingServer.global_shader_parameter_set(&"gg_detail", 1.0 if high else (0.6 if Quality.tier() == "medium" else 0.0))
-	sun.directional_shadow_max_distance = Quality.value("shadow_distance")
+	# Keep the baked contact shade beneath objects even when a struggling
+	# device cannot afford another render pass for real-time sunlight.
+	sun.shadow_enabled = _budget.level < 2
+	sun.directional_shadow_max_distance = Quality.value("shadow_distance") if _budget.level == 0 else 16.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high else DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_split_1 = 0.38
 	sun.directional_shadow_blend_splits = high

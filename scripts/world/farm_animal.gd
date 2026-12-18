@@ -69,6 +69,8 @@ static func _walk() -> Animation:
 
 
 func _ready() -> void:
+	# AnimationPlayer drives the legs. Only the end of a hop needs our clock.
+	set_process(false)
 	# Each animal starts its breathing at a different moment.
 	anim.play(IDLE)
 	anim.seek(randf() * anim.current_animation_length, true)
@@ -95,6 +97,7 @@ func hop() -> void:
 	anim.play(JUMP, 0.15)
 	_hopping = anim.current_animation_length
 	_moving = false
+	set_process(true)
 
 
 func is_hopping() -> bool:
@@ -102,7 +105,7 @@ func is_hopping() -> bool:
 
 
 func _process(delta: float) -> void:
-	if _hopping > 0.0:
-		_hopping -= delta
-		if _hopping <= 0.0:
-			anim.play(IDLE, 0.3)
+	_hopping -= delta
+	if _hopping <= 0.0:
+		anim.play(IDLE, 0.3)
+		set_process(false)

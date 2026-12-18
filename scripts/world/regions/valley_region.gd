@@ -67,12 +67,14 @@ func build() -> void:
 	shape.position.y = -0.5
 	ground.add_child(shape)
 	add_child(ground)
-	var land := MeshInstance3D.new()
-	land.name = "Landscape"
-	land.mesh = Terrain.build_mesh()
 	var roads := Terrain.road_segments()
-	land.material_override = Style.material("ground", {"wrap": 0.3, "roads": roads, "road_count": roads.size()})
-	add_child(land)
+	var material := Style.material("ground", {"wrap": 0.3, "roads": roads, "road_count": roads.size()})
+	for patch in Terrain.build_patches():
+		var land := MeshInstance3D.new()
+		land.name = "Landscape"
+		land.mesh = patch
+		land.material_override = material
+		add_child(land)
 
 	# The river winds through the valley from the waterfall in the west, with
 	# a single bridge crossing.

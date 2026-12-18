@@ -21,7 +21,7 @@ const GATES := [
 	[3, 3.0, ["coast", "monastery", "mountains"]], [3, 66.0, ["coast"]],
 	[4, 6.0, ["monastery", "mountains"]], [5, 6.0, ["mountains"]], [6, 2.0, ["city"]],
 ]
-## The land's grid (Terrain.build_mesh): size and cell.
+## The land's grid (Terrain.build_patches): size and cell.
 const GRID_SIZE := 640.0
 const GRID_STEP := 4.0
 

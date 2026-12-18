@@ -25,6 +25,8 @@ var _theme: Theme
 var _save_problem: ConfirmCard
 var _handles_close := false
 var _opening_garden := false
+var _garden_path := ""
+var _checkpoint_pending := false
 ## Gentle tunes now and then, and the lullaby at bedtime.
 var music: MusicBox
 
@@ -37,7 +39,15 @@ func _ready() -> void:
 	if get_parent() == get_tree().root and get_tree().auto_accept_quit:
 		_handles_close = true
 		get_tree().auto_accept_quit = false
-	SaveService.autosave_failed.connect(func() -> void: _warn_save_failed(SaveService.autosave))
+	WorldState.fact_changed.connect(_request_checkpoint.unbind(2))
+	Journal.changed.connect(_request_checkpoint)
+	Discovery.discovered.connect(_request_checkpoint.unbind(1))
+	SaveService.saved.connect(_checkpoint_written.unbind(1))
+	SaveService.autosave_failed.connect(func() -> void:
+		_checkpoint_pending = false
+		_warn_save_failed(SaveService.autosave))
+	SaveService.browser_storage_delayed.connect(func() -> void:
+		show_caption.call_deferred(tr("Your browser needs extra time to save. Leave the garden open for a moment."), 8.0))
 	_apply_theme()
 	Settings.changed.connect(func(key: String) -> void:
 		if key in ["text_scale", "work_level"]:
@@ -77,13 +87,39 @@ func _exit_tree() -> void:
 		_handles_close = false
 
 
+## A single interaction can change several facts, contribute an entry and
+## unlock a place. Save once after those handlers, before the next draw.
+## A direct save (letter, activity, etc.) supersedes the queued write.
+func _can_checkpoint() -> bool:
+	return not _opening_garden and is_instance_valid(world) and SaveService.player_provider.is_valid() and GameState.mode() != GameState.Mode.TRANSITION
+
+
+func _request_checkpoint() -> void:
+	if _checkpoint_pending or _garden_path != SaveService.path or not _can_checkpoint():
+		return
+	_checkpoint_pending = true
+	_flush_checkpoint.call_deferred()
+
+
+func _checkpoint_written() -> void:
+	_checkpoint_pending = false
+
+
+func _flush_checkpoint() -> void:
+	if not _checkpoint_pending:
+		return
+	_checkpoint_pending = false
+	if _garden_path == SaveService.path and _can_checkpoint():
+		SaveService.autosave()
+
+
 ## Save on a system close too, and before a tablet puts the app to sleep.
 ## The title and the loading screen have no open garden to write.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and _handles_close:
 		quit_game()
 	elif what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("web")):
-		if not _opening_garden and is_instance_valid(world) and SaveService.player_provider.is_valid() and GameState.mode() != GameState.Mode.TRANSITION:
+		if _can_checkpoint():
 			SaveService.autosave()
 
 
@@ -168,9 +204,8 @@ func _show_creator(fresh: bool) -> void:
 
 
 ## Builds the world behind a "getting ready" screen, so the wait after
-## pressing a button is never a frozen title. While the screen is up, the
-## camera looks round the valley once, so everything outdoors is drawn (and
-## its shaders prepared) before play begins, not on first stepping outside.
+## pressing a button is never a frozen title. Warm the outdoor shaders
+## behind the cover. A single view is enough on a tablet or browser.
 func _with_loading(work: Callable) -> void:
 	if _opening_garden:
 		return
@@ -182,10 +217,12 @@ func _with_loading(work: Callable) -> void:
 	work.call()
 	if is_instance_valid(world) and world.rig and world.player:
 		var at := world.player.global_position + Vector3(0, 1.0, 0)
-		for yaw: float in [0.0, 90.0, 180.0, 270.0]:
+		var full := Quality.tier() == "high"
+		var angles := [0.0, 90.0, 180.0, 270.0] if full else [0.0]
+		for yaw: float in angles:
 			world.rig.focus_on(at, 26.0, 22.0, yaw)
 			world.rig.snap()
-			for i in 3:
+			for i in (3 if full else 1):
 				await get_tree().process_frame
 		world.rig.release_focus()
 		world.rig.snap()
@@ -244,11 +281,14 @@ func _enter_world() -> void:
 	_hud_root.add_child(hud)
 	_hud_root.add_child(DialogueBox.new())
 	GameState.reset(GameState.Mode.EXPLORE)
+	_garden_path = SaveService.path
 	_play_seconds = 0.0
 	_rest_reminded = false
 
 
 func _teardown_world() -> void:
+	_garden_path = ""
+	_checkpoint_pending = false
 	if ActivityRunner.is_running():
 		ActivityRunner.set_aside()
 	if Dialogue.is_active():
@@ -274,7 +314,10 @@ func _warn_save_failed(retry: Callable) -> void:
 		return
 	_save_problem = ConfirmCard.new()
 	_overlay_root.add_child(_save_problem)
-	_save_problem.ask(tr("We couldn't save your garden. Ask a grown-up to check for space on this device."), tr("Try again"), tr("Go back"), retry)
+	var reason := tr("We couldn't save your garden. Ask a grown-up to check for space on this device.")
+	if SaveService.changed_elsewhere:
+		reason = tr("This garden changed in another tab. Ask a grown-up to return to that tab. Changes here cannot be saved.")
+	_save_problem.ask(reason, tr("Try again"), tr("Go back"), retry)
 
 
 func quit_to_title() -> void:
@@ -623,7 +666,7 @@ func _on_activity_started(_def: ActivityDefinition) -> void:
 
 
 func _on_activity_finished(def: ActivityDefinition, completed: bool) -> void:
-	if world == null:
+	if world == null or _garden_path.is_empty():
 		return
 	# A solid sign the work is finished (practical work only: stories and
 	# prayers are not "done").
@@ -633,7 +676,10 @@ func _on_activity_finished(def: ActivityDefinition, completed: bool) -> void:
 		# Linger on the changed world for a moment before handing control back.
 		GameState.push_mode(GameState.Mode.TRANSITION)
 		world.rig.focus_on(_activity_focus, 6.0, 48.0)
+		var original := world
 		await get_tree().create_timer(2.2).timeout
+		if not is_instance_valid(original) or world != original:
+			return
 		GameState.pop_mode(GameState.Mode.TRANSITION)
 	if world:
 		world.rig.release_focus()

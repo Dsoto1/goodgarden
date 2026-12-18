@@ -4,6 +4,9 @@ extends ModalPanel
 const Rose := preload("res://scripts/world/regions/rose_window.gd")
 const NAMES := {"red": "Red", "gold": "Gold", "green": "Green", "blue": "Blue", "purple": "Purple", "pink": "Pink"}
 const DIAMETER := 360.0
+# Match the pane centre and radii in rose_pattern.gdshaderinc.
+const PETAL_OFFSET := DIAMETER * 0.5 * 0.575
+const PETAL_RADII := Vector2(0.183, 0.33) * DIAMETER * 0.5
 
 var _draft := []
 var _history := []
@@ -18,23 +21,35 @@ var _undo: Button
 ## through the dark leading between neighbouring pieces of glass.
 class Petal extends BaseButton:
 	var angle: float
+	var highlighted := false
 
 	func _has_point(point: Vector2) -> bool:
 		var p := (point - size / 2).rotated(-angle)
-		var v := p + Vector2.UP * DIAMETER * 0.2875
+		var v := p + Vector2.UP * PETAL_OFFSET
 		return v.length() < DIAMETER / 2 and v.length() > DIAMETER * 0.088 and absf(v.angle_to(Vector2.UP)) <= PI / 8
 
+	# Shape the oval in the pane's local axes before rotating it. Scaling
+	# draw_arc in canvas axes left every ring upright and squeezed the stroke.
+	func outline() -> PackedVector2Array:
+		var points := PackedVector2Array()
+		for step in 48:
+			var local := Vector2.from_angle(step * TAU / 48) * PETAL_RADII
+			points.append(size / 2 + local.rotated(angle))
+		points.append(points[0])
+		return points
+
 	func _draw() -> void:
-		if has_focus() or is_hovered():
-			draw_set_transform(size / 2, angle, Vector2(0.57, 1))
-			draw_arc(Vector2.ZERO, DIAMETER * 0.165, 0, TAU, 48, Color("102037"), 10, true)
-			draw_arc(Vector2.ZERO, DIAMETER * 0.165, 0, TAU, 48, Color.WHITE, 5, true)
+		if highlighted:
+			var ring := outline()
+			draw_polyline(ring, Color("102037"), 10, true)
+			draw_polyline(ring, Color.WHITE, 5, true)
 
 
 func show_workshop() -> void:
 	name = "RoseWindowPanel"
 	_draft = Rose.design()
 	open(838)
+	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
 	var title := UiStyle.label(tr("The chapel window"), "HeadingLabel")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(title)
@@ -77,12 +92,26 @@ func _make_window(work: HBoxContainer) -> void:
 		b.angle = i * TAU / 8
 		b.name = "Petal%d" % (i + 1)
 		b.size = Vector2.ONE * DIAMETER * 0.42
-		b.position = (disc.custom_minimum_size - b.size) / 2 + Vector2.UP.rotated(b.angle) * DIAMETER * 0.2875
+		b.position = (disc.custom_minimum_size - b.size) / 2 + Vector2.UP.rotated(b.angle) * PETAL_OFFSET
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.focus_entered.connect(_show_ring.bind(b))
+		b.focus_exited.connect(_show_ring)
+		b.mouse_entered.connect(_show_ring.bind(b))
+		b.mouse_exited.connect(func() -> void: _show_ring(get_viewport().gui_get_focus_owner()))
 		b.pressed.connect(_paint.bind(i))
 		disc.add_child(b)
 		_petals.append(b)
+
+
+# A tap can leave an emulated mouse hovering on the last pane. Follow
+# the most recent pointer or keyboard move with one ring, preserving focus.
+func _show_ring(target: Control = null) -> void:
+	for petal: Petal in _petals:
+		var selected := petal == target
+		if petal.highlighted != selected:
+			petal.highlighted = selected
+			petal.queue_redraw()
 
 
 func _make_palette(work: HBoxContainer) -> void:

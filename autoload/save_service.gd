@@ -8,6 +8,12 @@ extends Node
 signal saved(path: String)
 signal loaded(path: String)
 signal autosave_failed
+signal browser_storage_delayed
+
+var _browser := preload("res://scripts/web_checkpoint.gd").new()
+var _revision := 0
+var _warned_delay := false
+var changed_elsewhere := false
 
 const SCHEMA_VERSION := 2
 const DEFAULT_PATH := "user://saves/garden_1.json"
@@ -26,8 +32,12 @@ var _migrations := {
 }
 
 
+func _web_slot() -> bool:
+	return OS.has_feature("web") and path == DEFAULT_PATH
+
+
 func has_save() -> bool:
-	return FileAccess.file_exists(path)
+	return FileAccess.file_exists(path) or (_web_slot() and not _browser.read().is_empty())
 
 
 func autosave() -> void:
@@ -36,10 +46,19 @@ func autosave() -> void:
 
 
 func save_game() -> bool:
+	# Even a temporary file can trigger a sync of this tab's entire older
+	# filesystem. Reject stale tabs before touching it, then check at commit.
+	if _web_slot() and _browser.changed():
+		changed_elsewhere = true
+		return false
 	# Keep the last good garden intact until the new one has been written
 	# and checked. The temporary file shares its directory for the rename.
 	var pending := path + ".tmp"
-	var bytes := JSON.stringify(snapshot(), "\t").to_utf8_buffer()
+	var data := snapshot()
+	if _web_slot():
+		data["revision"] = _revision + 1
+	var text := JSON.stringify(data)
+	var bytes := text.to_utf8_buffer()
 	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
 		return false
 	var file := FileAccess.open(pending, FileAccess.WRITE)
@@ -49,10 +68,40 @@ func save_game() -> bool:
 	file.flush()
 	var error := file.get_error()
 	file.close()
-	if error != OK or FileAccess.get_file_as_bytes(pending) != bytes or DirAccess.rename_absolute(pending, path) != OK:
+	if error != OK or FileAccess.get_file_as_bytes(pending) != bytes:
+		DirAccess.remove_absolute(pending)
+		return false
+	if _web_slot():
+		var status := _browser.write(text)
+		changed_elsewhere = status == "changed"
+		# An older tab losing focus must not rewind another child's session.
+		if changed_elsewhere or (status != "ok" and not OS.is_userfs_persistent()):
+			DirAccess.remove_absolute(pending)
+			return false
+		if status != "ok" and not _warned_delay:
+			_warned_delay = true
+			browser_storage_delayed.emit()
+		_revision += 1
+	if not _install_file(pending):
 		DirAccess.remove_absolute(pending)
 		return false
 	saved.emit(path)
+	return true
+
+
+## Web's in-memory filesystem can keep the displaced file (and its whole
+## buffer) under the same name on each overwrite. Move it aside first and
+## unlink it after success. Native builds keep their single atomic rename.
+func _install_file(pending: String) -> bool:
+	if not _web_slot() or not FileAccess.file_exists(path):
+		return DirAccess.rename_absolute(pending, path) == OK
+	var previous := path + ".previous"
+	if DirAccess.rename_absolute(path, previous) != OK:
+		return false
+	if DirAccess.rename_absolute(pending, path) != OK:
+		DirAccess.rename_absolute(previous, path)
+		return false
+	DirAccess.remove_absolute(previous)
 	return true
 
 
@@ -72,15 +121,49 @@ func snapshot() -> Dictionary:
 	}
 
 
-func load_game() -> bool:
-	if not has_save():
-		return false
+func _file_data() -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	return _decode(FileAccess.get_file_as_string(path))
+
+
+static func _decode(text: String) -> Dictionary:
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
-		return false
-	var data := migrate(json.data)
+	if not text.is_empty() and json.parse(text) == OK and json.data is Dictionary:
+		return json.data
+	return {}
+
+
+## Revision numbers only order snapshots. No dates or clock times are kept.
+static func _sequence(data: Dictionary) -> int:
+	var n: Variant = data.get("revision", 0)
+	if not _number(n) or n < 0 or n > 9007199254740990 or n != int(n):
+		return -1
+	return int(n)
+
+
+func _choose_snapshot(disk: Dictionary, quick: Dictionary) -> Dictionary:
+	var best := {}
+	for raw: Dictionary in [disk, quick]:
+		var version: Variant = raw.get("schema_version", 0)
+		# Never roll back a newer game format by falling back to an older copy.
+		if _number(version) and version > SCHEMA_VERSION:
+			return {}
+		if raw.is_empty() or _sequence(raw) < 0 or (not best.is_empty() and _sequence(raw) <= _sequence(best)):
+			continue
+		var candidate := migrate(raw)
+		if not candidate.is_empty():
+			best = candidate
+	return best
+
+
+func load_game() -> bool:
+	var disk := _file_data()
+	var data := _choose_snapshot(disk, _decode(_browser.read())) if _web_slot() else migrate(disk)
 	if data.is_empty():
 		return false
+	_revision = _sequence(data)
+	changed_elsewhere = false
 	restore(data)
 	loaded.emit(path)
 	return true
@@ -152,13 +235,21 @@ func migrate(data: Dictionary) -> Dictionary:
 
 
 func delete_save() -> void:
-	for file: String in [path, path + ".tmp"]:
+	if _web_slot():
+		_browser.clear()
+		_revision = 0
+	for file: String in [path, path + ".tmp", path + ".previous"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
 
 
 ## Resets every service for a brand-new garden.
 func new_game() -> void:
+	if _web_slot():
+		# A grown-up can replace a garden. Its first save must outrank
+		# any older copy still being synced by the browser.
+		_revision = maxi(0, maxi(_sequence(_file_data()), _sequence(_decode(_browser.read()))))
+		changed_elsewhere = false
 	Days.reset()
 	WorldState.reset()
 	Invitations.reset()

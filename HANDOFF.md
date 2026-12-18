@@ -5,7 +5,14 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after testing the quieter opening and browser release.
+Updated 2026-12-18 after the tablet, browser save and chapel window pass.
+
+## Check this release
+
+- Try **Automatic** on a tablet. Walk from the cottage to the garden and across the village. Automatic can reduce 3D resolution, distant foliage and shadow work during sustained slow play. The UI stays at screen resolution. **Full** opts out. Compare the same walk on **Light**.
+- Open the journal, chapel window and a table activity. On Balanced and Light each keeps a still view behind the controls. Close each one and check that the live world returns. On the window, select all eight petals with touch and arrow keys. Look for one ring aligned with the long axis. **Keep it** saves and **Back** discards a draft.
+- In a disposable browser profile, reopen a garden from the previous release. Read the letter and close immediately. Reopen in the same profile and verify the journal. Repeat with a new discovery and the last item on the supper table, before pressing Done. In a second tab with an older garden open, make sure a focus change cannot replace newer progress.
+- Five fixed 1024 × 640 Balanced views using Godot 4.3 Compatibility submitted 2,903,335 primitives in total, down from 3,779,748 in 2f7282e. These are renderer counters from a short run of `tools/perf_probe.tscn` on software graphics. Physical tablet frame pacing and suspension tests are still needed.
 
 ## Check the live game
 
@@ -209,7 +216,7 @@ Updated 2026-12-18 after testing the quieter opening and browser release.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (3,411 checks).
+  and save recovery (3,461 checks).
 
 ## How to work here
 

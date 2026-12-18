@@ -237,7 +237,7 @@ rules for the wording.
 - The gardener creator and bedroom mirror offer an optional pretend name. Choose a suggestion, type up to 14 characters or leave it blank. The garden save stores it as `player.name` alongside appearance choices. A child could enter a real name. It is visible to anyone who can open that garden. Clear the field at the mirror and choose “Keep this look” to remove it from the current garden. Existing backups may retain earlier values.
 - The nickname appears on screen in greetings, letters, the journal and on the mailbox. The game keeps it out of saved letter text, narration and the weekly picture. Review third-party keyboards, screenshots and device backups on each platform before release.
 - The game does not request age, photo or voice. A grown-up chooses "younger" or "older" work.
-- It keeps one garden on the device: the save (world, journal of the game's own sentences, a short log of activity), settings, and nothing else. On the web the save lives in the browser's storage for the site.
+- It keeps one garden on the device: the save (world, journal of the game's own sentences, a short log of activity), settings, and nothing else. On the web, the site stores the garden in IndexedDB and keeps one recovery copy in localStorage to protect immediate closes. Clearing site data can erase both.
 - It reads the original authored text aloud with a text-to-speech voice (F1 below).
 
 ### Findings and what was done

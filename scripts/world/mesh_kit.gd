@@ -41,7 +41,7 @@ static func cylinder(parent: Node3D, radius_top: float, radius_bottom: float, he
 		m.bottom_radius = radius_bottom
 		m.height = height
 		m.radial_segments = sides
-		m.rings = 1
+		m.rings = 0 # Straight sides need no intermediate subdivision.
 		_meshes[key] = m
 	var mi := _instance(parent, _meshes[key], pos, material)
 	if collide:

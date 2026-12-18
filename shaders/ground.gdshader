@@ -15,12 +15,13 @@ uniform vec3 rock : source_color = vec3(0.42, 0.44, 0.48);
 uniform vec3 snow : source_color = vec3(0.95, 0.96, 1.0);
 uniform vec3 sand : source_color = vec3(0.86, 0.77, 0.55);
 uniform vec3 dirt : source_color = vec3(0.72, 0.58, 0.38);
-// Roads out of the valley, as segments (a.xy, b.xy) in world x/z.
-uniform vec4 roads[32];
+// The seven roads use 34 segments (a.xy, b.xy) in world x/z.
+uniform vec4 roads[48];
 uniform int road_count = 0;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
+varying float road_distance;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -33,9 +34,25 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
 }
 
+// Terrain uses metre-wide cells along the roads. Here the distance to
+// either side of a straight road varies linearly right up to its bends.
+// Measuring the network once per vertex keeps its cost independent of screen resolution.
+float nearest_road(vec2 p) {
+	float d2 = 25.0;
+	for (int i = 0; i < min(road_count, roads.length()); i++) {
+		vec2 offset = p - roads[i].xy;
+		vec2 segment = roads[i].zw - roads[i].xy;
+		float t = clamp(dot(offset, segment) / dot(segment, segment), 0.0, 1.0);
+		vec2 gap = offset - segment * t;
+		d2 = min(d2, dot(gap, gap));
+	}
+	return sqrt(d2);
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	road_distance = nearest_road(world_pos.xz);
 }
 
 void fragment() {
@@ -53,31 +70,34 @@ void fragment() {
 	c *= mix(vec3(0.79,0.84,0.92), vec3(1.11,1.06,0.98), smoothstep(0.19,0.81,tufts));
 	c = mix(c, vec3(0.72,0.55,0.22), gg_autumn * smoothstep(0.3,0.84,n) * 0.44);
 	c = mix(c, forest_floor, smoothstep(2.0, 14.0, h) * 0.7);
-	float strata = noise(slope * vec2(0.60, 1.7));
-	vec3 cliff = mix(rock * vec3(0.71,0.76,0.80), rock * vec3(1.07,0.96,0.85), strata);
-	c = mix(c, cliff, smoothstep(0.22, 0.68, steep) * (0.65 + 0.35 * noise(slope * 0.25)));
-	// Sandy shores where the land meets the sea and the lake.
-	float shore = smoothstep(150.0, 172.0, p.x) + (1.0 - smoothstep(18.0, 24.0, distance(p, vec2(82.0, 46.0))));
-	c = mix(c, sand * (0.92 + 0.12 * noise(p * 0.8)), clamp(shore, 0.0, 1.0) * smoothstep(1.6, 0.6, h));
-	// Dirt roads, a little wavering, soft at the edges.
-	float road = 1e6;
-	for (int i = 0; i < road_count; i++) {
-		vec2 a = roads[i].xy;
-		vec2 b = roads[i].zw;
-		vec2 ab = b - a;
-		float t = clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0);
-		road = min(road, distance(p, a + ab * t));
+	if (steep > 0.22) {
+		float strata = noise(slope * vec2(0.60, 1.7));
+		vec3 cliff = mix(rock * vec3(0.71,0.76,0.80), rock * vec3(1.07,0.96,0.85), strata);
+		c = mix(c, cliff, smoothstep(0.22, 0.68, steep) * (0.65 + 0.35 * noise(slope * 0.25)));
 	}
-	road += (noise(p * 0.25) - 0.5) * 1.2;
-	c = mix(c, dirt * (0.9 + 0.15 * noise(p * 2.3)), 1.0 - smoothstep(1.0, 1.9, road));
-	// Winter: snow over the land, thinner on steep rock and along the roads,
-	// lying unevenly so the land keeps its shape.
-	float drift = 0.85 + 0.3 * noise(p * 0.15);
-	float lie = gg_snow * (1.0 - smoothstep(0.35, 0.7, steep)) * clamp(drift, 0.0, 1.0);
-	lie *= mix(0.55, 1.0, smoothstep(1.2, 2.4, road));
-	vec3 powder = SNOW * (0.83 + 0.075 * noise(p * 1.3) + 0.14 * noise(p * 0.31));
-	c = mix(c, powder, clamp(lie * 1.65, 0.0, 1.0));
-	float snowline = 78.0 + 18.0 * noise(p * 0.02);
-	c = mix(c, snow, smoothstep(snowline, snowline + 10.0, h) * smoothstep(0.75, 0.35, steep));
+	// Sandy shores where the land meets the sea and the lake.
+	if (h < 1.6 && p.x > 58.0) {
+		float shore = smoothstep(150.0, 172.0, p.x) + (1.0 - smoothstep(18.0, 24.0, distance(p, vec2(82.0, 46.0))));
+		c = mix(c, sand * (0.92 + 0.12 * noise(p * 0.8)), clamp(shore, 0.0, 1.0) * (1.0 - smoothstep(0.6, 1.6, h)));
+	}
+	// Keep the soft edges in world space. Winter needs the distance out
+	// to 2.4 metres, plus up to 0.6 metres of wavering.
+	float road = road_distance;
+	if (road < 3.0) {
+		road += (noise(p * 0.25) - 0.5) * 1.2;
+		c = mix(c, dirt * (0.9 + 0.15 * noise(p * 2.3)), 1.0 - smoothstep(1.0, 1.9, road));
+	}
+	// Seasonal snow and the permanent caps on the high peaks.
+	if (gg_snow > 0.0 && steep < 0.7) {
+		float drift = 0.85 + 0.3 * noise(p * 0.15);
+		float lie = gg_snow * (1.0 - smoothstep(0.35, 0.7, steep)) * clamp(drift, 0.0, 1.0);
+		lie *= mix(0.55, 1.0, smoothstep(1.2, 2.4, road));
+		vec3 powder = SNOW * (0.83 + 0.075 * noise(p * 1.3) + 0.14 * noise(p * 0.31));
+		c = mix(c, powder, clamp(lie * 1.65, 0.0, 1.0));
+	}
+	if (h > 78.0 && steep < 0.75) {
+		float snowline = 78.0 + 18.0 * noise(p * 0.02);
+		c = mix(c, snow, smoothstep(snowline, snowline + 10.0, h) * (1.0 - smoothstep(0.35, 0.75, steep)));
+	}
 	ALBEDO = grade(c) * outdoor_light(world_pos, TIME) * underfoot(world_pos);
 }

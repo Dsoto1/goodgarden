@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3410 # Excludes the final count check itself.
+const MIN_CHECKS := 3460 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -878,6 +878,7 @@ func test_story_moments() -> void:
 
 func test_scripture_review() -> void:
 	await preload("res://tests/scripture_review.gd").run(self)
+	await preload("res://tests/glass_selection.gd").run(self)
 	await preload("res://tests/rose_window_review.gd").run(self)
 
 
@@ -1192,7 +1193,13 @@ func test_interaction_review() -> void:
 	await preload("res://tests/interaction_review.gd").run(self)
 
 
+func test_activity_checkpoint() -> void:
+	await preload("res://tests/activity_checkpoint.gd").run(self)
+
+
 func test_scenery_quality_and_batching() -> void:
+	preload("res://tests/tablet_review.gd").run(self)
+	preload("res://tests/world_animation.gd").run(self)
 	preload("res://tests/stable_walls.gd").run(self)
 	Settings.set_value("scenery_quality", "auto")
 	Settings.apply_stored({"lush_detail": false})
@@ -2359,6 +2366,7 @@ func test_vertical_slice_end_to_end() -> void:
 	WorldState.set_fact("season3.harvest_jugs_day", 249)
 	Days.start_day(250)
 	check(square._guests.visible and square._loaves.visible and square._jugs.visible, "the guests find the feast the child prepared")
+	await preload("res://tests/tablet_review.gd").checkpoints(self, main)
 	await preload("res://tests/save_review.gd").run(self, main)
 	# Save and stop through the real buttons, as a child or parent would.
 	var day_before := Days.current_day

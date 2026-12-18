@@ -22,6 +22,7 @@ const FOUND_WONDERS := {"nest": ["Bird's nest", "egg"], "ladybird": ["Ladybird",
 
 func show_journal() -> void:
 	open(720, Color("fbf3dc"))
+	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
 	# The page's day on its own line, so it never squeezes between the buttons.
 	_heading = UiStyle.label("", "HeadingLabel")
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

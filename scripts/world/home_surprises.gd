@@ -64,6 +64,7 @@ func build(home: Node3D, home_cat: Wanderer) -> void:
 	_chicks = Node3D.new()
 	_chicks.name = "Chicks"
 	add_child(_chicks)
+	ActivityRunner.activity_committed.connect(_on_job_committed)
 	ActivityRunner.activity_finished.connect(_on_job_done)
 	WorldState.fact_changed.connect(_on_fact)
 	Days.day_started.connect(func(_d: int) -> void: sync())
@@ -84,6 +85,27 @@ static func egg_found(kind: String) -> bool:
 	return WorldState.has_fact("eggs.found." + kind)
 
 
+## The egg, the guest and the portions must already be in the save by
+## the time the closing words appear. Let the child hear about them later.
+func _on_job_committed(def: ActivityDefinition) -> void:
+	var today := Days.current_day
+	match def.id:
+		"home_eggs":
+			if surprise_day(today, "eggs"):
+				WorldState.set_fact("home.hidden_egg_day", today)
+		"home_pour_water":
+			if surprise_day(today, "water"):
+				WorldState.set_fact("home.cat_in_day", today)
+		"home_set_table":
+			if def.steps[0].get("supper") == "three_rolls":
+				WorldState.set_fact("home.three_rolls_day", today)
+			if surprise_day(today, "table"):
+				WorldState.set_fact("home.guest_day", today)
+		_:
+			return
+	sync()
+
+
 func _on_job_done(def: ActivityDefinition, completed: bool) -> void:
 	if not completed or def == null:
 		return
@@ -91,22 +113,14 @@ func _on_job_done(def: ActivityDefinition, completed: bool) -> void:
 	match def.id:
 		"home_eggs":
 			if surprise_day(today, "eggs"):
-				WorldState.set_fact("home.hidden_egg_day", today)
 				var kind := egg_today(today)
 				_say(tr("Cluck, cluck! %s laid an extra egg, but not in the nest. She's hidden it somewhere in the yard. Can you find it?") % str(EGGS[kind][1]), 6.0)
 		"home_pour_water":
 			if surprise_day(today, "water"):
-				WorldState.set_fact("home.cat_in_day", today)
 				_say(tr("Mew! The cat heard the water and came in for a drink too."), 4.5)
 		"home_set_table":
-			# A later change in work level should not change the portion
-			# that the child actually shared with each guest.
-			if def.steps[0].get("supper") == "three_rolls":
-				WorldState.set_fact("home.three_rolls_day", today)
 			if surprise_day(today, "table"):
-				WorldState.set_fact("home.guest_day", today)
 				_say(tr("Knock, knock! %s has come to share your supper tonight.") % guest_name(today), 5.0)
-	sync()
 
 
 func _on_fact(key: String, _value: Variant) -> void:

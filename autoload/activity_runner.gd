@@ -8,6 +8,8 @@ extends Node
 ## setting and a Scripture material all finish the same way.
 
 signal activity_started(def: ActivityDefinition)
+## Durable consequences belong here. The closing words may still be playing.
+signal activity_committed(def: ActivityDefinition)
 ## `completed` is false when the child set the work aside to finish later.
 signal activity_finished(def: ActivityDefinition, completed: bool)
 
@@ -17,6 +19,7 @@ const WORKSPACE_SCENE := "res://scenes/activities/activity_workspace.tscn"
 var host: Node
 var current: ActivityDefinition
 var workspace: ActivityWorkspace
+var _committed := false
 
 
 func is_running() -> bool:
@@ -41,41 +44,57 @@ func start(activity_id: String) -> bool:
 	Observations.record("activity_started", current.id)
 	workspace = load(WORKSPACE_SCENE).instantiate()
 	workspace.observed.connect(_on_observed)
-	workspace.finished.connect(_on_workspace_finished)
+	workspace.work_completed.connect(_commit.bind(workspace))
+	workspace.finished.connect(_on_workspace_finished.bind(workspace))
 	(host if host else get_tree().root).add_child(workspace)
 	workspace.run(current)
 	activity_started.emit(current)
 	return true
 
 
-## Child chose to stop for now. Nothing is lost or penalized; the work simply
-## is not applied to the world yet.
+## Only unfinished boards can be set aside. A child leaving during the
+## closing words has already done the work.
 func set_aside() -> void:
 	if is_running():
-		_finish(false, {})
+		_finish()
 
 
-func _on_workspace_finished(results: Dictionary) -> void:
-	_finish(true, results)
+func _on_workspace_finished(results: Dictionary, source: ActivityWorkspace) -> void:
+	if source != workspace:
+		return
+	_commit(results, source)
+	_finish()
 
 
-func _finish(completed: bool, results: Dictionary) -> void:
+## Commit at the last successful action, before the feedback timer and
+## closing story. Dismissing the board must never award the work twice.
+func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
+	if _committed or source != workspace:
+		return
+	_committed = true
 	var def := current
-	if completed:
-		var tokens := {"day": Days.current_day, "activity": def.id}
-		for step_id: String in results:
-			for key: String in results[step_id]:
-				tokens["%s.%s" % [step_id, key]] = results[step_id][key]
-		WorldState.apply_effects(def.world_effects, tokens)
-		if tokens.has("story.keepsake"):
-			WorldState.set_fact("chapel.keepsake", tokens["story.keepsake"])
-		WorldState.increment(completion_fact(def.id))
-		WorldState.set_fact("activity.%s.last_day" % def.id, Days.current_day)
-		Observations.record("activity_completed", def.id)
-		if not def.journal_line.is_empty():
-			Journal.add("work", tr(def.journal_line), def.id)
-		_offer_real_world_invitation(def)
-	else:
+	var tokens := {"day": Days.current_day, "activity": def.id}
+	for step_id: String in results:
+		for key: String in results[step_id]:
+			tokens["%s.%s" % [step_id, key]] = results[step_id][key]
+	WorldState.apply_effects(def.world_effects, tokens)
+	if tokens.has("story.keepsake"):
+		WorldState.set_fact("chapel.keepsake", tokens["story.keepsake"])
+	WorldState.increment(completion_fact(def.id))
+	WorldState.set_fact("activity.%s.last_day" % def.id, Days.current_day)
+	Observations.record("activity_completed", def.id)
+	if not def.journal_line.is_empty():
+		Journal.add("work", tr(def.journal_line), def.id)
+	_offer_real_world_invitation(def)
+	activity_committed.emit(def)
+	SaveService.autosave()
+
+
+func _finish() -> void:
+	var def := current
+	var completed := _committed
+	_committed = false
+	if not completed:
 		Observations.record("activity_set_aside", def.id)
 	if is_instance_valid(workspace):
 		workspace.queue_free()
@@ -83,8 +102,6 @@ func _finish(completed: bool, results: Dictionary) -> void:
 	current = null
 	GameState.pop_mode(GameState.Mode.REFLECTION if def.is_reflection() else GameState.Mode.ACTIVITY)
 	activity_finished.emit(def, completed)
-	if completed:
-		SaveService.autosave()
 
 
 func _offer_real_world_invitation(def: ActivityDefinition) -> void:

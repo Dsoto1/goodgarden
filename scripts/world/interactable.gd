@@ -49,6 +49,8 @@ static func create(parent: Node3D, pos: Vector3, prompt_text: String, on_use: Ca
 
 
 func _ready() -> void:
+	# Hundreds of spots can be tapped, but only the focused gem animates.
+	set_process(false)
 	collision_layer = MeshKit.LAYER_INTERACTABLE
 	collision_mask = 0
 	monitoring = false
@@ -98,6 +100,7 @@ func trigger() -> void:
 func set_highlighted(on: bool) -> void:
 	if _marker:
 		_marker.visible = on
+		set_process(on)
 
 
 ## Where the avatar should stand to use this, approaching from `from`.

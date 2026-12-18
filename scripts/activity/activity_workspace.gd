@@ -7,6 +7,8 @@ extends Control
 ## activity definition and are created through PrimitiveRegistry, so the same
 ## workspace serves the garden row, the supper table and the Atrium.
 
+## Last correct action and dismissal are separate moments.
+signal work_completed(results: Dictionary)
 signal finished(results: Dictionary)
 signal observed(kind: String, data: Dictionary)
 
@@ -60,6 +62,8 @@ func run(def: ActivityDefinition) -> void:
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.4)
 	_play_lines(def.intro, _next_step)
+	if ActivityRunner.workspace == self:
+		preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self, 1.0)
 
 
 # --- Layout ---------------------------------------------------------------
@@ -294,6 +298,9 @@ func _on_step_completed(result: Dictionary) -> void:
 	if _verse:
 		_verse.hide()
 	results[str(definition.steps[step_index].get("id", step_index))] = result
+	if step_index + 1 == definition.steps.size():
+		_leave_button.hide()
+		work_completed.emit(results)
 	_update_controls()
 	await get_tree().create_timer(1.4).timeout
 	# Let the "well done" words finish before the next step speaks over them.

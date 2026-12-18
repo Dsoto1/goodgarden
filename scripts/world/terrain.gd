@@ -546,8 +546,8 @@ static func _with_river(x: float, z: float, h: float) -> float:
 	return lerpf(h, minf(h, bed), carve)
 
 
-## Builds the visible landscape: one mesh, coarse where it's far away.
-static func build_mesh(size := 640.0, step := 4.0) -> ArrayMesh:
+## Builds the visible landscape: one continuous surface, coarse in the distance.
+static func build_patches(size := 640.0, step := 4.0) -> Array[ArrayMesh]:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var half := size / 2.0
@@ -582,7 +582,49 @@ static func build_mesh(size := 640.0, step := 4.0) -> ArrayMesh:
 			st.add_vertex(c)
 	st.index()
 	st.generate_normals()
-	return st.commit()
+	return _patches(st.commit_to_arrays())
+
+
+## The same surface split after the shared normals have been computed. Each
+## patch can now leave the camera and shadow frusta independently. A seam
+## vertex gets the same position and lighting in both neighbouring patches.
+static func _patches(surface: Array) -> Array[ArrayMesh]:
+	const PATCH := 72.0 # One patch spans the central valley instead of meeting at the cottage.
+	var positions: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+	var patches := {}
+	for i in range(0, indices.size(), 3):
+		var middle := (positions[indices[i]] + positions[indices[i + 1]] + positions[indices[i + 2]]) / 3.0
+		var key := Vector2i(roundi(middle.x / PATCH), roundi(middle.z / PATCH))
+		if not patches.has(key):
+			patches[key] = Tile.new()
+		var tile: Tile = patches[key]
+		for j in 3:
+			var k := indices[i + j]
+			if not tile.remap.has(k):
+				tile.remap[k] = tile.verts.size()
+				tile.verts.append(positions[k])
+				tile.normals.append(normals[k])
+			tile.indices.append(tile.remap[k])
+	var result: Array[ArrayMesh] = []
+	for tile: Tile in patches.values():
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = tile.verts
+		arrays[Mesh.ARRAY_NORMAL] = tile.normals
+		arrays[Mesh.ARRAY_INDEX] = tile.indices
+		var patch := ArrayMesh.new()
+		patch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		result.append(patch)
+	return result
+
+
+class Tile:
+	var remap := {}
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var indices := PackedInt32Array()
 
 
 ## Cells near the river (so its banks can curve) and along the roads (so the
@@ -615,7 +657,7 @@ static func _is_fine(i: int, j: int, size: float, step: float) -> bool:
 	return _road_cells.has(i * 100000 + j)
 
 
-## The land's triangles in one cell of `build_mesh`'s grid (cell i, j of a
+## The land's triangles in one cell of `build_patches`'s grid (cell i, j of a
 ## mesh `size` across in `step` cells), exactly as the visible mesh has them,
 ## so a collider built from them is the ground the child sees.
 static func cell_faces(st: SurfaceTool, i: int, j: int, size := 640.0, step := 4.0) -> void:

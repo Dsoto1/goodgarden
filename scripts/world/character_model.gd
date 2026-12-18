@@ -59,6 +59,7 @@ var _seat := 0.0 # hip height above the feet while sitting, in metres; 0 = stand
 var _held: Node3D
 var _r_hand: Node3D
 var _head_pitch := 0.0
+var _out_of_range_squared := INF
 
 
 func build(look: Dictionary) -> CharacterModel:
@@ -131,6 +132,8 @@ func build(look: Dictionary) -> CharacterModel:
 	# Far off, a whole person is a few pixels: on tablets, skip drawing them there.
 	var far: float = Quality.value("character_range")
 	if far > 0.0:
+		# Leave room for the head, shoes and the renderer's 2 m margin.
+		_out_of_range_squared = (far + 5.0) * (far + 5.0)
 		for g in find_children("*", "GeometryInstance3D", true, false):
 			var gi := g as GeometryInstance3D
 			if gi.visibility_range_end == 0.0:
@@ -339,6 +342,18 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		personality.step(delta, _time, walk, _talk, _gesture, reduced_motion, idle)
 	if walk > 0.05:
 		_phase += delta * (5.0 + speed * 2.2) / stride * (1.1 if _height < 0.92 else 1.0)
+	_blink -= delta
+	var blink := 0.0 if reduced_motion else 1.0 - smoothstep(0.032, 0.102, absf(_blink))
+	if _blink < -0.11:
+		_blink = randf_range(2.0, 5.0)
+	# The town, its routines and animation clocks keep running. Skip writing
+	# bones and face uniforms for people beyond their actual draw distance.
+	# A held object can have its own world transform and still needs the hand.
+	if personality and not _held and not is_inf(_out_of_range_squared) and is_inside_tree():
+		var camera := get_viewport().get_camera_3d()
+		if camera and global_position.distance_squared_to(camera.global_position) > _out_of_range_squared:
+			_glance_left = maxf(0.0, _glance_left - delta)
+			return
 	var s := sin(_phase)
 	# Legs swing from the hip; the knee bends back on the forward swing.
 	for i in 2:
@@ -420,10 +435,6 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	if personality:
 		tilt += personality.tilt
 	_pose(B.HEAD, Vector3(_head_pitch * 0.6, _head_yaw * 0.6, tilt))
-	_blink -= delta
-	var blink := 0.0 if reduced_motion else 1.0 - smoothstep(0.032, 0.102, absf(_blink))
-	if _blink < -0.11:
-		_blink = randf_range(2.0, 5.0)
 	for k: String in _expr:
 		_expr[k] = lerpf(float(_expr[k]), float(_expr_target[k]), minf(delta * 7.0, 1.0))
 	var speech := _talk * motion
