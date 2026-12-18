@@ -27,8 +27,8 @@
 			"reference": "John 10:3-4, 11, 14",
 			"box": [220, 380, 560, 150],
 			"places": [
-				{"label": "The sheepfold", "pos": [300, 200], "kind": "fold"},
-				{"label": "Green fields", "pos": [700, 205], "kind": "pasture"}
+				{"label": "The sheepfold", "pos": [244, 210], "kind": "fold"},
+				{"label": "Green fields", "pos": [770, 204], "kind": "pasture"}
 			],
 			"figures": [
 				{"id": "shepherd", "label": "Good Shepherd", "color": "cloth_cream", "accent": "cloth_gold"},
@@ -42,26 +42,31 @@
 				{
 					"text": "The sheep rest close together for the night. A low stone wall curves around them. This is their sheepfold.",
 					"reveal": ["sheep_1", "sheep_2", "sheep_3", "sheep_4", "sheep_5"],
-					"show": {"sheep_1": {"pos": [256, 182]}, "sheep_2": {"pos": [300, 174]}, "sheep_3": {"pos": [344, 182]}, "sheep_4": {"pos": [276, 208]}, "sheep_5": {"pos": [324, 208]}}
+					"show": {"sheep_1": {"pos": [170, 180]}, "sheep_2": {"pos": [242, 168]}, "sheep_3": {"pos": [313, 178]}, "sheep_4": {"pos": [202, 228]}, "sheep_5": {"pos": [279, 228]}}
 				},
 				{
 					"text": "Morning comes. A shepherd stands at the gate. Jesus says, “I am the good shepherd.”",
+					"moment": "shepherd_dawn",
 					"scripture": {"reference": "John 10:14", "text": "I am the good shepherd."},
 					"reveal": ["shepherd"],
-					"show": {"shepherd": {"pos": [398, 218]}}
+					"show": {"shepherd": {"pos": [475, 216]}}
 				},
-				{"text": "The gatekeeper opens the gate. Now the shepherd speaks. He calls his own sheep by name.", "scripture": {"reference": "John 10:3", "text": "He calls his own sheep by name"}},
+				{
+					"text": "The gatekeeper opens the gate. Now the shepherd speaks. He calls his own sheep by name.",
+					"moment": "fold_opens",
+					"scripture": {"reference": "John 10:3", "text": "He calls his own sheep by name"}
+				},
 				{
 					"text": "One by one, the sheep turn towards the sound. They know that voice.",
-					"show": {"sheep_1": {"pos": [262, 212]}, "sheep_2": {"pos": [298, 204]}, "sheep_3": {"pos": [334, 214]}, "sheep_4": {"pos": [284, 232]}, "sheep_5": {"pos": [322, 236]}}
+					"show": {"sheep_1": {"pos": [185, 184]}, "sheep_2": {"pos": [254, 175]}, "sheep_3": {"pos": [322, 183]}, "sheep_4": {"pos": [217, 231]}, "sheep_5": {"pos": [294, 236]}}
 				},
 				{
 					"text": "The shepherd goes ahead. Out through the gate they come, one after another, following him.",
-					"show": {"shepherd": {"pos": [560, 205]}, "sheep_1": {"pos": [500, 222]}, "sheep_2": {"pos": [462, 214]}, "sheep_3": {"pos": [424, 224]}, "sheep_4": {"pos": [386, 216]}, "sheep_5": {"pos": [348, 226]}}
+					"show": {"shepherd": {"pos": [665, 207]}, "sheep_1": {"pos": [590, 235]}, "sheep_2": {"pos": [522, 226]}, "sheep_3": {"pos": [454, 241]}, "sheep_4": {"pos": [387, 224]}, "sheep_5": {"pos": [320, 243]}}
 				},
 				{
 					"text": "Here is green grass to eat. Here is cool water to drink. And here, among the sheep, is the shepherd.",
-					"show": {"shepherd": {"pos": [632, 168]}, "sheep_1": {"pos": [700, 190]}, "sheep_2": {"pos": [752, 184]}, "sheep_3": {"pos": [722, 220]}, "sheep_4": {"pos": [778, 218]}, "sheep_5": {"pos": [672, 232]}}
+					"show": {"shepherd": {"pos": [622, 198]}, "sheep_1": {"pos": [710, 200]}, "sheep_2": {"pos": [777, 183]}, "sheep_3": {"pos": [716, 251]}, "sheep_4": {"pos": [822, 235]}, "sheep_5": {"pos": [870, 191]}}
 				},
 				{"text": "Jesus knows his sheep, and they know him. He says, “The good shepherd lays down his life for the sheep.”", "scripture": {"reference": "John 10:11", "text": "The good shepherd lays down his life for the sheep."}}
 			],

@@ -27,8 +27,8 @@
 			"reference": "Luke 15:3-7",
 			"box": [220, 380, 560, 150],
 			"places": [
-				{"label": "The sheepfold", "pos": [230, 205], "kind": "fold"},
-				{"label": "The wild hills", "pos": [790, 175], "kind": "hills"}
+				{"label": "The sheepfold", "pos": [196, 211], "kind": "fold"},
+				{"label": "The wild hills", "pos": [768, 211], "kind": "hills"}
 			],
 			"figures": [
 				{"id": "shepherd", "label": "Shepherd", "color": "cloth_brown", "accent": "cloth_tan"},
@@ -41,28 +41,30 @@
 				{
 					"text": "Jesus asks us to imagine having a hundred sheep. Here they are, gathered close together.",
 					"reveal": ["shepherd", "flock"],
-					"show": {"shepherd": {"pos": [340, 190]}, "flock": {"pos": [440, 205]}}
+					"show": {"shepherd": {"pos": [356, 214]}, "flock": {"pos": [192, 211]}}
 				},
 				{
 					"text": "But one sheep is far away from the flock, out in the wild hills.",
 					"reveal": ["lost"],
-					"show": {"lost": {"pos": [770, 150]}}
+					"show": {"lost": {"pos": [676, 207]}}
 				},
 				{"text": "The shepherd counts. Ninety-seven, ninety-eight, ninety-nine. He listens. One sheep is missing."},
 				{
 					"text": "He leaves the ninety-nine and goes to look for the one. Over the hills he goes. He keeps looking until he finds it.",
-					"show": {"shepherd": {"pos": [690, 185]}}
+					"show": {"shepherd": {"pos": [578, 210]}}
 				},
 				{
 					"text": "When he has found it, he joyfully puts it on his shoulders and carries it all the way home.",
+					"moment": "lamb_lifted",
 					"scripture": {"reference": "Luke 15:5", "text": "When he has found it, he joyfully puts it on his shoulders"},
-					"show": {"shepherd": {"pos": [330, 195]}, "lost": {"pos": [330, 140]}, "flock": {"pos": [230, 185]}}
+					"show": {"shepherd": {"pos": [446, 211]}, "lost": {"pos": [521, 225]}, "flock": {"pos": [189, 220]}}
 				},
 				{
 					"text": "He calls his friends and neighbours together. “Rejoice with me, because I have found my lost sheep!”",
+					"moment": "sheep_rejoicing",
 					"scripture": {"reference": "Luke 15:6", "text": "Rejoice with me, because I have found my lost sheep!"},
 					"reveal": ["friend_a", "friend_b"],
-					"show": {"friend_a": {"pos": [440, 200]}, "friend_b": {"pos": [510, 205]}}
+					"show": {"friend_a": {"pos": [591, 213]}, "friend_b": {"pos": [684, 203]}}
 				},
 				{"text": "In heaven, Jesus says, there’s more joy over one person who turns back to God than over ninety-nine who don’t need to turn back."}
 			],

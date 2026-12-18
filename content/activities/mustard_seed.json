@@ -27,7 +27,7 @@
 			"reference": "Mark 4:30-32",
 			"box": [220, 380, 560, 150],
 			"places": [
-				{"label": "The field", "pos": [500, 215], "kind": "field"}
+				{"label": "The field", "pos": [545, 252], "kind": "field"}
 			],
 			"figures": [
 				{"id": "sower", "label": "Farmer", "color": "cloth_tan"},
@@ -45,32 +45,35 @@
 					"text": "“It’s like a mustard seed,” Jesus said. In his story, that speck on the farmer’s hand was the smallest seed of all.",
 					"scripture": {"reference": "Mark 4:31", "text": "It’s like a mustard seed"},
 					"reveal": ["sower", "seed"],
-					"show": {"sower": {"pos": [300, 160]}, "seed": {"pos": [365, 190]}}
+					"show": {"sower": {"pos": [317, 167]}, "seed": {"pos": [396, 181]}}
 				},
 				{
 					"text": "The farmer’s hand opened. Down went the seed, into the dark earth.",
-					"show": {"sower": {"pos": [380, 175]}, "seed": {"pos": [500, 215]}}
+					"show": {"sower": {"pos": [375, 184]}, "seed": {"pos": [545, 252]}}
 				},
 				{
 					"text": "For a while, all you could see was earth. Then a curl of green lifted the soil.",
+					"moment": "seed_sprouts",
 					"landscape": 0.4,
 					"hide": ["seed"],
 					"reveal": ["sprout"],
-					"show": {"sprout": {"pos": [500, 200]}}
+					"show": {"sprout": {"pos": [545, 220]}}
 				},
 				{
 					"text": "Up it grew, taller than all the herbs in the garden. Out stretched its branches, wide and strong.",
-					"landscape": 1,
+					"moment": "mustard_spreads",
+					"landscape": 0.4,
 					"hide": ["sprout"],
 					"reveal": ["bush"],
-					"show": {"bush": {"pos": [500, 170]}, "sower": {"pos": [330, 185]}}
+					"show": {"bush": {"pos": [545, 172]}, "sower": {"pos": [283, 193]}}
 				},
 				{
 					"text": "Listen. A soft beat of wings. The plant spreads its branches so wide that the birds of the sky can nest in its shade.",
 					"scripture": {"reference": "Mark 4:32", "text": "the birds of the sky can nest in its shade."},
+					"moment": "birds_nest",
 					"landscape": 1.4,
 					"reveal": ["bird_a", "bird_b"],
-					"show": {"bird_a": {"pos": [455, 115]}, "bird_b": {"pos": [560, 130]}}
+					"show": {"bird_a": {"pos": [472, 143]}, "bird_b": {"pos": [637, 146]}}
 				}
 			],
 			"wonderings": [

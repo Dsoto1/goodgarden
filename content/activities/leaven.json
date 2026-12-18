@@ -43,25 +43,27 @@
 				{
 					"text": "A woman took a little piece of dough with yeast in it. A baker calls that leaven.",
 					"reveal": ["woman", "leaven"],
-					"show": {"woman": {"pos": [380, 215]}, "leaven": {"pos": [455, 240]}}
+					"show": {"woman": {"pos": [330, 198]}, "leaven": {"pos": [423, 235]}}
 				},
 				{
 					"text": "She poured out the flour. Fifty pounds of it! Enough to bake bread for a crowd.",
+					"moment": "flour_falls",
 					"reveal": ["flour"],
-					"show": {"flour": {"pos": [570, 235]}}
+					"show": {"flour": {"pos": [603, 229]}}
 				},
 				{
 					"text": "She hid the leaven in the flour. Fold and press. Fold and press. Where had that little piece gone?",
 					"hide": ["leaven"],
-					"show": {"woman": {"pos": [455, 215]}, "flour": {"pos": [545, 235]}}
+					"show": {"woman": {"pos": [406, 200]}, "flour": {"pos": [603, 229]}}
 				},
 				{"text": "The woman’s hands were still. Deep inside the dough, tiny bubbles were forming."},
 				{
 					"text": "The dough rose and rose. The little piece worked its way through the whole bowl until all of it was leavened.",
 					"scripture": {"reference": "Matthew 13:33", "text": "until all of it was leavened."},
+					"moment": "dough_rises",
 					"hide": ["flour"],
 					"reveal": ["dough"],
-					"show": {"dough": {"pos": [545, 225]}}
+					"show": {"dough": {"pos": [603, 204]}}
 				}
 			],
 			"wonderings": [

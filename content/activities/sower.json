@@ -49,23 +49,25 @@
 					"text": "Jesus began, “Listen! Consider the sower who went out to sow.”",
 					"scripture": {"reference": "Mark 4:3", "text": "Listen! Consider the sower who went out to sow."},
 					"reveal": ["sower"],
-					"show": {"sower": {"pos": [110, 112]}}
+					"show": {"sower": {"pos": [120, 91]}}
 				},
 				{
 					"text": "With a sweep of his hand, the farmer scattered the seed. Some fell on the hard path.",
+					"moment": "seed_scatter",
 					"reveal": ["seed"],
-					"show": {"sower": {"pos": [200, 112]}, "seed": {"pos": [280, 118]}}
+					"show": {"sower": {"pos": [179, 95]}, "seed": {"pos": [301, 113]}}
 				},
 				{
 					"text": "Down swooped the birds. A few quick pecks, and the seed was gone.",
+					"moment": "birds_peck",
 					"reveal": ["bird"],
 					"hide": ["seed"],
-					"show": {"bird": {"pos": [282, 106]}}
+					"show": {"bird": {"pos": [300, 101]}}
 				},
 				{
 					"text": "Some seed fell where a thin layer of soil covered the rock. How quickly it sprang up!",
 					"reveal": ["rocky"],
-					"show": {"sower": {"pos": [400, 118]}, "rocky": {"pos": [230, 240]}}
+					"show": {"sower": {"pos": [393, 98]}, "rocky": {"pos": [230, 240]}}
 				},
 				{
 					"text": "Up came the sun. The little plant was scorched. With no root to draw up water, it withered away.",
@@ -74,13 +76,14 @@
 				{
 					"text": "Some seed fell among thorns. The shoots grew. The thorns grew too, and choked the shoots. There was no grain.",
 					"reveal": ["thorny"],
-					"show": {"sower": {"pos": [620, 120]}, "thorny": {"pos": [500, 244], "lying": true}}
+					"show": {"sower": {"pos": [598, 100]}, "thorny": {"pos": [500, 244], "lying": true}}
 				},
 				{
 					"text": "Some seed fell on good ground. The stalks grew tall and bent under the weight of the grain. The farmer gathered thirty, sixty, and a hundred times as much.",
 					"scripture": {"reference": "Mark 4:8", "text": "thirty, sixty, and a hundred times"},
+					"moment": "heavy_grain",
 					"reveal": ["wheat"],
-					"show": {"sower": {"pos": [860, 114]}, "wheat": {"pos": [775, 238]}}
+					"show": {"sower": {"pos": [889, 95]}, "wheat": {"pos": [775, 206]}}
 				},
 				{
 					"text": "From the boat, Jesus said, “Let anyone who has ears to hear listen.”",

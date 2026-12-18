@@ -45,6 +45,7 @@
 					"scripture": {"reference": "Genesis 1:1", "text": "In the beginning God created the heavens and the earth."}
 				},
 				{
+					"moment": "first_light",
 					"text": "Then God said, “Let there be light,” and there was light. God saw that it was good. He named day and night. Evening came. Morning came. The first day.",
 					"landscape": 1,
 					"scripture": {"reference": "Genesis 1:3", "text": "Let there be light"},
@@ -55,39 +56,43 @@
 					"text": "God stretched the sky between the waters above and the waters below. Evening came. Morning came. The second day.",
 					"landscape": 2,
 					"reveal": ["sky"],
-					"show": {"sky": {"pos": [215, 110]}}
+					"show": {"sky": {"pos": [292, 102]}}
 				},
 				{
+					"moment": "fruit_trees",
 					"text": "God gathered the waters into seas. Dry land appeared. Grass sprouted. Trees bore fruit with seeds inside. God saw that it was good. Evening came. Morning came. The third day.",
 					"landscape": 3,
 					"reveal": ["plants"],
-					"show": {"plants": {"pos": [300, 205]}}
+					"show": {"plants": {"pos": [278, 229]}}
 				},
 				{
+					"moment": "stars_appear",
 					"text": "God set the sun, moon and stars in the sky to mark the seasons. God saw that it was good. Evening came. Morning came. The fourth day.",
 					"landscape": 4,
 					"reveal": ["sun", "moon"],
-					"show": {"sun": {"pos": [420, 95]}, "moon": {"pos": [520, 95]}}
+					"show": {"sun": {"pos": [420, 111]}, "moon": {"pos": [727, 101]}}
 				},
 				{
+					"moment": "sea_and_sky",
 					"text": "Fish darted among great sea creatures. Birds spread their wings. God saw that it was good. He blessed them all. Evening came. Morning came. The fifth day.",
 					"reveal": ["fish", "bird"],
-					"show": {"fish": {"pos": [610, 175]}, "bird": {"pos": [650, 85]}}
+					"show": {"fish": {"pos": [500, 221]}, "bird": {"pos": [581, 100]}}
 				},
 				{
 					"text": "God made wild animals and tame ones, and all the little things that creep along the ground. God saw that it was good.",
 					"reveal": ["animals"],
-					"show": {"animals": {"pos": [760, 235]}}
+					"show": {"animals": {"pos": [693, 212]}}
 				},
 				{
 					"text": "God made people in his own image. He made them man and woman. He blessed them and gave them the earth to care for.",
 					"reveal": ["man", "woman"],
-					"show": {"man": {"pos": [840, 200]}, "woman": {"pos": [900, 205]}}
+					"show": {"man": {"pos": [820, 214]}, "woman": {"pos": [893, 217]}}
 				},
 				{
 					"text": "God looked at everything he had made. And it was very good. Evening came. Morning came. The sixth day."
 				},
 				{
+					"moment": "sabbath_rest",
 					"text": "On the seventh day, God rested from all his work. God blessed the seventh day and declared it holy.",
 					"scripture": {"reference": "Genesis 2:3", "text": "God blessed the seventh day and declared it holy"}
 				}

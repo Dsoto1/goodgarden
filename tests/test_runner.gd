@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 2531 # Excludes the final count check itself.
+const MIN_CHECKS := 2837 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -26,7 +26,7 @@ func _ready() -> void:
 	var tests := [
 		test_content_is_valid, test_validator_catches_errors, test_conditions_and_tokens,
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
-		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_scripture_review, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
+		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
@@ -865,6 +865,10 @@ func test_sequence_cards() -> void:
 	_drop(by_order[1], step.places[1].center())
 	check(step.is_done, "the right order completes")
 	step.queue_free()
+
+
+func test_story_moments() -> void:
+	await preload("res://tests/story_moments.gd").run(self)
 
 
 func test_scripture_review() -> void:
@@ -2293,6 +2297,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(not shrub.visible, "the sheltering bush waits for the story")
 	WorldState.apply_effects(Content.get_activity("mustard_seed").world_effects, {"day": Days.current_day})
 	check(shrub.visible and shrub.spot.enabled, "the two birds settle beside the chapel")
+	WorldState.set_fact("chapel.creation.visits", 1)
 	Days.start_day(247)
 	WorldState.set_fact("season3.harvest_pies_day", 247)
 	check(square._tables.visible and square._pies.visible and not square._jugs.visible, "the pies arrive before the milk")
@@ -2333,6 +2338,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await frames(3)
 		await preload("res://tests/ladybird_review.gd").run(self, main)
 		await preload("res://tests/nesting_birds_review.gd").run(self, main)
+		await preload("res://tests/story_discoveries.gd").run(self, main)
 		preload("res://tests/meadow_friends_review.gd").run(self, main)
 		await preload("res://tests/village_life_review.gd").run(self, main)
 	main.quit_to_title()

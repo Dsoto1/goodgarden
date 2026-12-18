@@ -188,6 +188,7 @@ For example, the storm story gives Jesus' command its own moment.
 {
   "text": "Jesus stood up. He spoke to the wind, then to the sea. “Silence! Be still!”",
   "scripture": {"reference": "Mark 4:39", "text": "Silence! Be still!"},
+  "moment": "still_water",
   "after_reading": {"landscape": 0, "hide": ["waves"]},
   "show": {"jesus": {"pos": [630, 173]}}
 }
@@ -213,6 +214,15 @@ For example, the storm story gives Jesus' command its own moment.
 - Use `after_reading` for a change at the end of the spoken line. Supply
   a `landscape` and optionally a list of pieces to `hide`. Give the next
   part the same cues so the scene also works when the child turns early.
+- Give at least one Scripture part in each story a `moment`. Use each
+  name once in the telling and register it in `story_sounds.gd`. The stage
+  reads `progress(name)` to animate after the words, including a still
+  final pose for Less motion. Use `claim` or `peg` to keep a painted figure
+  movable. Check Back, early page turns and free retelling.
+- A completed visit increments `chapel.<id>.visits`. The village uses that
+  same fact for the scene and the journal reads a clue from its `SPOTS`
+  entry in `scripts/world/discoveries/`. Check the approach, close-up and
+  return to walking in the actual world.
 - Describe adaptations and omissions in `source.note`. Keep the draft status
   pending review. Run the content validator and regenerate the reading script
   with `godot --headless --path . -s res://tools/story_script.gd`.

@@ -65,6 +65,12 @@ verse with the same words in red. The voice reads the passage without
 speaking the verse numbers. The boat settles as the voice finishes. With
 speech off, the sea grows calm after a pause. The page stays open.
 
+Every story gives at least one Scripture passage this space. In the other
+tellings the illustrations might show the shepherd lifting a lamb, a door
+opening, or a tree making room for birds. The child can lift a figure out
+of the picture at any time. With Less motion the picture settles directly
+into its final pose. Turning the page early carries the change forward.
+
 The Scripture page is optional. It holds the child's place and returns focus
 to the verse button. Back in the telling restores the earlier arrangement
 of the figures. During free retelling the child can listen to a part again
@@ -91,7 +97,15 @@ or leaving early keeps the previous scene.
 
 The bell rope sounds a single note. The porch bench invites a moment of
 quiet or a flower for the garden. Only the colors of the blooms are saved.
-The two birds from The Mustard Seed can also be found beside the birdbath.
+
+## Out in the village
+
+Each of the sixteen stories leaves something to find after the child puts
+the pieces away. Two birds shelter beside the chapel birdbath. A little
+boat rests on the river. At the bakery, dough rises in a blue bowl.
+The child's journal offers a clue on the story postcard, including when
+read aloud. A child can visit again, listen and watch as often as they
+like. The game remembers the story visit and keeps no tally of these walks.
 
 ## Sacred Calendar
 Future system may gently reflect Advent, Christmas, Lent, Holy Week, Easter, Pentecost and ordinary seasons. Avoid artificial urgency or streaks.

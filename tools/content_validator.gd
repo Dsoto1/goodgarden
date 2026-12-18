@@ -7,6 +7,7 @@ extends RefCounted
 
 const KNOWN_SURFACES := ["soil_bed", "wood_table", "atrium_felt"]
 const STORY_PART_WORDS := 40
+const STORY_CUES: Dictionary = preload("res://scripts/activity/story_sounds.gd").CUES
 const STORY_PLACES: Array = preload("res://scripts/activity/primitives/story_figures.gd").PLACE_KINDS
 const KNOWN_EFFECT_OPS := ["set", "increment", "clear"]
 const CONDITION_KEYS := ["fact", "day", "day_at_least", "weekday", "any", "not", "can_start"]
@@ -40,8 +41,8 @@ func run() -> PackedStringArray:
 			errors.append("atrium shelf lists unknown activity '%s'" % item.get("activity", ""))
 		elif not def.is_reflection():
 			errors.append("atrium shelf item '%s' must be a reflection-mode activity" % def.id)
-		elif not def.steps.is_empty() and not def.steps[0].get("segments", []).any(func(s: Dictionary) -> bool: return s.has("scripture")):
-			errors.append("%s: the Atrium story has no Scripture excerpt" % def.id)
+		elif not def.steps.is_empty():
+			_check_moments(def.id, def.steps[0].get("segments", []))
 	_check_readings()
 	for spot: Dictionary in Content.get_world("job_spots").get("spots", []):
 		var where := "job spot '%s'" % spot.get("prompt", "?")
@@ -174,6 +175,27 @@ func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 				errors.append("%s: effect token '$%s' does not match a step" % [where, token])
 	if def.is_reflection() and def.steps.any(func(s: Dictionary) -> bool: return s.has("score")):
 		errors.append("%s: reflection activities must not be scored" % where)
+
+
+## The stage indexes each cue by name. A duplicate would silently replace
+## the first page. Quiet responses are registered alongside audible ones.
+func _check_moments(id: String, parts: Array) -> void:
+	var seen := {}
+	var illustrated := false
+	for i in parts.size():
+		var part: Dictionary = parts[i]
+		if not part.has("moment"):
+			continue
+		var cue: Variant = part.moment
+		if not cue is String or not STORY_CUES.has(cue):
+			errors.append("%s: part %d has unknown story moment '%s'" % [id, i + 1, cue])
+		elif seen.has(cue):
+			errors.append("%s: part %d repeats story moment '%s'" % [id, i + 1, cue])
+		else:
+			seen[cue] = true
+			illustrated = illustrated or part.has("scripture")
+	if not illustrated:
+		errors.append("%s: the Atrium story needs a moment on a Scripture excerpt" % id)
 
 
 ## A highlighted phrase has to occur in the words a child hears and in

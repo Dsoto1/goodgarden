@@ -27,7 +27,7 @@
 			"reference": "John 6:1-14",
 			"box": [220, 380, 560, 150],
 			"places": [
-				{"label": "The grassy hill", "pos": [560, 190], "kind": "hillside"}
+				{"label": "The grassy hill", "pos": [560, 154], "kind": "hillside"}
 			],
 			"figures": [
 				{"id": "jesus", "label": "Jesus", "color": "cloth_cream", "accent": "cloth_red"},
@@ -43,40 +43,43 @@
 				{
 					"text": "It was almost time for Passover, a great feast. Jesus sat down with his disciples on a hillside by the Sea of Galilee.",
 					"reveal": ["jesus", "philip", "andrew"],
-					"show": {"jesus": {"pos": [420, 170]}, "philip": {"pos": [350, 190]}, "andrew": {"pos": [490, 190]}}
+					"show": {"jesus": {"pos": [310, 156]}, "philip": {"pos": [222, 174]}, "andrew": {"pos": [398, 170]}}
 				},
 				{
 					"text": "When Jesus looked up, he saw a great crowd coming towards him. They had seen him heal the sick.",
 					"reveal": ["crowd"],
-					"show": {"crowd": {"pos": [720, 180]}}
+					"show": {"crowd": {"pos": [722, 162]}}
 				},
 				{
 					"text": "Jesus asked Philip where they could buy bread. Philip said even two hundred silver coins wouldn’t buy a bite for each person."
 				},
 				{
+					"moment": "count_gifts",
 					"text": "Andrew said, “There’s a boy here who has five barley loaves and two fish—but what are they for so many?”",
 					"scripture": {"reference": "John 6:9", "text": "There’s a boy here who has five barley loaves and two fish—but what are they for so many?"},
 					"reveal": ["boy", "loaves", "fish"],
-					"show": {"boy": {"pos": [580, 205]}, "loaves": {"pos": [545, 258]}, "fish": {"pos": [625, 258]}}
+					"show": {"boy": {"pos": [478, 183]}, "loaves": {"pos": [416, 290]}, "fish": {"pos": [581, 290]}}
 				},
 				{
+					"moment": "sit_on_grass",
 					"text": "Jesus said, “Have the people sit down.” There was plenty of grass. About five thousand men sat down.",
 					"scripture": {"reference": "John 6:10", "text": "Have the people sit down."}
 				},
 				{
 					"text": "Jesus took the loaves and gave thanks. He passed the bread and fish to the people seated on the grass. Everyone ate as much as they wanted.",
-					"show": {"loaves": {"pos": [385, 255]}, "fish": {"pos": [465, 255]}}
+					"show": {"loaves": {"pos": [295, 284]}, "fish": {"pos": [463, 284]}}
 				},
 				{
 					"text": "When everyone was full, Jesus told his disciples, “Collect the leftovers so that nothing is wasted.”",
 					"scripture": {"reference": "John 6:12", "text": "Collect the leftovers so that nothing is wasted."},
-					"show": {"loaves": {"pos": [690, 258]}, "fish": {"pos": [770, 258]}}
+					"show": {"loaves": {"pos": [617, 287]}, "fish": {"pos": [790, 287]}}
 				},
 				{
+					"moment": "twelve_baskets",
 					"text": "The pieces of bread filled twelve baskets. Seeing this sign, the people said Jesus was the prophet they had been waiting for.",
 					"reveal": ["baskets"],
 					"hide": ["loaves", "fish"],
-					"show": {"baskets": {"pos": [730, 258]}}
+					"show": {"baskets": {"pos": [505, 291]}}
 				}
 			],
 			"wonderings": [

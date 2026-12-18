@@ -41,39 +41,43 @@
 				{
 					"text": "Joseph of Arimathea wrapped Jesus’ body in linen. He laid him in a tomb cut into the rock and rolled a heavy stone across the entrance.",
 					"reveal": ["stone"],
-					"show": {"stone": {"pos": [720, 205]}}
+					"show": {"stone": {"pos": [720, 206]}}
 				},
 				{
+					"moment": "dawn",
 					"text": "On Sunday, the first day of the week, the sun was just rising. Mary Magdalene and the other Mary came to see the tomb.",
 					"landscape": 1,
 					"reveal": ["sun", "mary_m", "mary_o"],
-					"show": {"sun": {"pos": [130, 95]}, "mary_m": {"pos": [450, 236]}, "mary_o": {"pos": [575, 242]}}
+					"show": {"sun": {"pos": [130, 95]}, "mary_m": {"pos": [374, 239]}, "mary_o": {"pos": [490, 239]}}
 				},
 				{
+					"moment": "roll_stone",
 					"text": "The earth shook. An angel of the Lord came down from heaven, bright as lightning. He rolled back the stone and sat on it.",
 					"reveal": ["angel"],
-					"show": {"stone": {"pos": [868, 250]}, "angel": {"pos": [868, 186]}}
+					"show": {"stone": {"pos": [868, 242]}, "angel": {"pos": [867, 153]}}
 				},
 				{
 					"text": "“Don’t be afraid,” the angel told the women. “I know you are looking for Jesus.”"
 				},
 				{
+					"moment": "he_is_risen",
 					"text": "“He is not here. For he has risen, just as he said. Come and see the place where he lay.”",
 					"scripture": {"reference": "Matthew 28:6", "text": "He is not here. For he has risen, just as he said. Come and see the place where he lay."},
-					"show": {"mary_m": {"pos": [540, 238]}, "mary_o": {"pos": [665, 248]}}
+					"show": {"mary_m": {"pos": [458, 236]}, "mary_o": {"pos": [553, 245]}}
 				},
 				{
 					"text": "“Go quickly. Tell his disciples he has risen from the dead. He is going ahead of you to Galilee. You will see him there.”"
 				},
 				{
 					"text": "The women ran to tell the disciples. They were afraid, and at the very same time they were full of joy.",
-					"show": {"mary_m": {"pos": [350, 242]}, "mary_o": {"pos": [475, 248]}}
+					"show": {"mary_m": {"pos": [332, 238]}, "mary_o": {"pos": [428, 250]}}
 				},
 				{
+					"moment": "greetings",
 					"text": "On the way, Jesus met them. “Greetings!” They came close, held on to his feet and worshipped him.",
 					"scripture": {"reference": "Matthew 28:9", "text": "Greetings!"},
 					"reveal": ["jesus"],
-					"show": {"jesus": {"pos": [230, 226]}, "mary_m": {"pos": [335, 244]}, "mary_o": {"pos": [460, 250]}}
+					"show": {"jesus": {"pos": [207, 204]}, "mary_m": {"pos": [337, 251]}, "mary_o": {"pos": [449, 253]}}
 				},
 				{
 					"text": "Jesus told them, “Do not be afraid. Go and tell my brothers to leave for Galilee, and they will see me there.”",

@@ -42,31 +42,33 @@
 				{
 					"text": "Jesus walked along the shore of the Sea of Galilee.",
 					"reveal": ["jesus"],
-					"show": {"jesus": {"pos": [250, 215]}}
+					"show": {"jesus": {"pos": [214, 212]}}
 				},
 				{
+					"moment": "cast_net",
 					"text": "He saw Simon and his brother Andrew casting a net. It spread wide, then sank beneath the water.",
 					"reveal": ["simon", "andrew", "net"],
-					"show": {"simon": {"pos": [450, 220]}, "andrew": {"pos": [505, 222]}, "net": {"pos": [540, 119]}}
+					"show": {"simon": {"pos": [328, 223]}, "andrew": {"pos": [411, 228]}, "net": {"pos": [512, 132]}}
 				},
 				{
 					"text": "“Follow me,” Jesus told them, “and I will make you fish for people.”",
 					"scripture": {"reference": "Mark 1:17", "text": "“Follow me,” Jesus told them, “and I will make you fish for people.”"},
-					"show": {"jesus": {"pos": [370, 215]}}
+					"show": {"jesus": {"pos": [246, 217]}}
 				},
 				{
+					"moment": "leave_nets",
 					"text": "Immediately they left their nets and followed him.",
 					"scripture": {"reference": "Mark 1:18", "text": "Immediately they left their nets and followed him."},
-					"show": {"jesus": {"pos": [250, 215]}, "simon": {"pos": [310, 220]}, "andrew": {"pos": [365, 222]}}
+					"show": {"jesus": {"pos": [182, 226]}, "simon": {"pos": [261, 233]}, "andrew": {"pos": [338, 236]}}
 				},
 				{
 					"text": "A little farther on, James and John sat in a boat with their father, Zebedee. These brothers were mending their nets.",
 					"reveal": ["boat", "james", "john"],
-					"show": {"boat": {"pos": [750, 150]}, "james": {"pos": [696, 135]}, "john": {"pos": [804, 135]}}
+					"show": {"boat": {"pos": [772, 171]}, "james": {"pos": [719, 136]}, "john": {"pos": [821, 136]}}
 				},
 				{
 					"text": "Jesus called them too. They left their father in the boat with the men who worked for him.",
-					"show": {"james": {"pos": [420, 222]}, "john": {"pos": [475, 220]}}
+					"show": {"james": {"pos": [416, 234]}, "john": {"pos": [495, 232]}}
 				},
 				{"text": "Simon and Andrew. James and John. Now four fishermen walked along the shore with Jesus."}
 			],

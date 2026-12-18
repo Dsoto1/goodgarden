@@ -26,11 +26,11 @@
 			"primitive": "story_figures",
 			"reference": "Luke 10:25-37",
 			"box": [220, 380, 560, 150],
-			"road": [[150, 110], [380, 165], [600, 235], [850, 285]],
+			"road": [[140, 121], [245, 132], [385, 156], [505, 195], [611, 217], [701, 221], [764, 203], [822, 159], [869, 141]],
 			"places": [
-				{"label": "Jerusalem", "pos": [110, 95], "kind": "city"},
-				{"label": "Jericho", "pos": [890, 270], "kind": "city"},
-				{"label": "The inn", "pos": [745, 115], "kind": "inn"}
+				{"label": "Jerusalem", "pos": [111, 109], "kind": "city"},
+				{"label": "Jericho", "pos": [882, 121], "kind": "city"},
+				{"label": "The inn", "pos": [702, 127], "kind": "inn"}
 			],
 			"figures": [
 				{"id": "traveler", "label": "Traveller", "color": "cloth_cream"},
@@ -47,41 +47,44 @@
 				{
 					"text": "Jesus answered with a story. A man was walking down the road from Jerusalem to Jericho.",
 					"reveal": ["traveler"],
-					"show": {"traveler": {"pos": [190, 135]}}
+					"show": {"traveler": {"pos": [228, 126]}}
 				},
 				{
 					"text": "Robbers took his clothes and hurt him badly. Then they went away. The traveller lay alone beside the road.",
-					"show": {"traveler": {"pos": [420, 220], "lying": true}}
+					"show": {"traveler": {"pos": [386, 252], "lying": true}}
 				},
 				{
 					"text": "A priest who served in the temple came down the road. When he saw him, he passed by on the other side.",
 					"scripture": {"reference": "Luke 10:31", "text": "When he saw him, he passed by on the other side."},
 					"reveal": ["priest"],
-					"show": {"priest": {"pos": [480, 95]}}
+					"show": {"priest": {"pos": [433, 134]}}
 				},
 				{
 					"text": "A Levite, a helper in the temple, came along. He too saw the man. He too passed by on the other side.",
 					"reveal": ["levite"],
-					"show": {"levite": {"pos": [290, 85]}}
+					"show": {"levite": {"pos": [315, 111]}}
 				},
 				{
 					"text": "In those days many Jews and Samaritans kept apart. A Samaritan came along, and when he saw the man, he had compassion.",
+					"moment": "samaritan_kneels",
 					"scripture": {"reference": "Luke 10:33", "text": "when he saw the man, he had compassion."},
 					"reveal": ["samaritan", "donkey"],
-					"show": {"samaritan": {"pos": [500, 200]}, "donkey": {"pos": [575, 225]}}
+					"show": {"samaritan": {"pos": [514, 221]}, "donkey": {"pos": [639, 254]}}
 				},
 				{
 					"text": "He came close. He bandaged the man’s wounds, lifted him onto his donkey and took him to an inn. There he cared for him.",
+					"moment": "inn_lamplight",
 					"reveal": ["innkeeper"],
 					"show": {
-						"traveler": {"pos": [765, 220], "lying": true},
-						"samaritan": {"pos": [665, 195]},
-						"donkey": {"pos": [590, 235]},
-						"innkeeper": {"pos": [860, 150]}
+						"traveler": {"pos": [704, 287], "lying": true},
+						"samaritan": {"pos": [569, 231]},
+						"donkey": {"pos": [398, 267]},
+						"innkeeper": {"pos": [845, 230]}
 					}
 				},
 				{
-					"text": "Next morning he gave the innkeeper two coins. “Please look after him. If you spend more, I’ll pay you back when I return.”"
+					"text": "Next morning he gave the innkeeper two coins. “Please look after him. If you spend more, I’ll pay you back when I return.”",
+					"moment": "two_denarii"
 				},
 				{
 					"text": "“Which of the three was a neighbour to the hurt man?” asked Jesus. “The one who showed mercy to him,” said the teacher. Jesus said, “Go and do the same.”",

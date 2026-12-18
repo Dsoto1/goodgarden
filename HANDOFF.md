@@ -5,7 +5,18 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after the village pass.
+Updated 2026-12-18 after the chapel and village story pass.
+
+## Take a story for a walk
+
+- Try **The Lost Sheep**. Pause at Luke 15:5, lift a figure, go Back and
+  open the verse. Let the shepherd carry the lamb. Finish packing the
+  box, then look for the clue on the journal postcard. The butterfly
+  visits the little lamb beyond Miriam's garden.
+- All 16 stories have a corresponding village scene. The 46 moments use
+  the existing CSB readings and local narration. Test a device voice and
+  silent reading, Less motion, and an older garden with prior visits.
+  See `docs/design/CHAPEL_ATRIUM.md` and `tests/story_moments.gd`.
 
 ## A walk through the village
 
@@ -132,7 +143,7 @@ Updated 2026-12-18 after the village pass.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (2,532 checks).
+  and save recovery (2,838 checks).
 
 ## How to work here
 

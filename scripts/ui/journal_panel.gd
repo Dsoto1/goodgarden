@@ -105,6 +105,9 @@ func _spoken_page() -> String:
 				parts.append(_letter_heading(e) + " " + str(e["text"]))
 			"work", "found":
 				parts.append(str(e["text"]))
+				var clue := _story_clue(e)
+				if not clue.is_empty():
+					parts.append(clue)
 			"real_world":
 				parts.append(tr("For home, with a grown-up:") + " " + str(e["text"]))
 	return " ".join(parts)
@@ -145,7 +148,7 @@ func _render() -> void:
 					cards.add_theme_constant_override("h_separation", 18)
 					cards.add_theme_constant_override("v_separation", 16)
 					_page.add_child(cards)
-				cards.add_child(postcard(e))
+				cards.add_child(postcard(e, true))
 			"real_world":
 				_add_real_world(e)
 
@@ -160,7 +163,7 @@ static func postcard_icon(e: Dictionary) -> String:
 
 ## One journal line as a postcard: a picture on the left, the words, and a
 ## little stamp. Finds are green-edged.
-static func postcard(e: Dictionary) -> Control:
+static func postcard(e: Dictionary, with_clue := false) -> Control:
 	var found: bool = e.get("kind") == "found"
 	var card := PanelContainer.new()
 	card.custom_minimum_size.x = 300 * minf(UiStyle.text_scale(), 1.25)
@@ -186,11 +189,28 @@ static func postcard(e: Dictionary) -> Control:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	words.custom_minimum_size.x = 150
-	row.add_child(words)
+	var clue := _story_clue(e) if with_clue else ""
+	if clue.is_empty():
+		row.add_child(words)
+	else:
+		var note := VBoxContainer.new()
+		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		note.add_child(words)
+		var hint := UiStyle.label(clue, "SmallLabel")
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.add_theme_color_override("font_color", Color("356652"))
+		note.add_child(hint)
+		row.add_child(note)
 	var stamp := Stamp.new(Color("6f9a52") if found else Color("c8643c"))
 	stamp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(stamp)
 	return card
+
+
+static func _story_clue(e: Dictionary) -> String:
+	if e.get("kind") != "work":
+		return ""
+	return preload("res://scripts/world/story_discoveries.gd").hint(str(e.get("ref", "")))
 
 
 ## A small postage stamp with a scalloped edge and a heart.

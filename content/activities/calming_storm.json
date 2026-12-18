@@ -65,6 +65,7 @@
 				{
 					"text": "Jesus stood up. He spoke to the wind, then to the sea. “Silence! Be still!”",
 					"scripture": {"reference": "Mark 4:39", "text": "Silence! Be still!"},
+					"moment": "still_water",
 					"after_reading": {"landscape": 0, "hide": ["waves"]},
 					"show": {"jesus": {"pos": [630, 173]}}
 				},

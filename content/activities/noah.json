@@ -41,19 +41,20 @@
 					"text": "God saw how cruel people had become, and his heart ached. Noah did what was right. Noah walked with God.",
 					"scripture": {"reference": "Genesis 6:9", "text": "Noah walked with God."},
 					"reveal": ["noah"],
-					"show": {"noah": {"pos": [170, 230]}}
+					"show": {"noah": {"pos": [137, 230]}}
 				},
 				{
 					"text": "God warned Noah that a great flood was coming. He told Noah to build an ark, a wooden boat with rooms for his family and the animals.",
 					"reveal": ["wife"],
-					"show": {"wife": {"pos": [250, 234]}}
+					"show": {"wife": {"pos": [209, 233]}}
 				},
 				{
 					"text": "Noah built the ark and stored food inside. The animals came to him, two by two.",
 					"reveal": ["ark", "animals"],
-					"show": {"ark": {"pos": [470, 215]}, "animals": {"pos": [345, 240]}}
+					"show": {"ark": {"pos": [514, 200]}, "animals": {"pos": [286, 242]}}
 				},
 				{
+					"moment": "close_ark",
 					"text": "Into the ark went Noah, his wife, their sons and their sons’ wives. In went the animals. And God shut them in.",
 					"into": {"noah": "ark", "wife": "ark", "animals": "ark"}
 				},
@@ -61,7 +62,7 @@
 					"text": "Rain fell for forty days and forty nights. The water rose, lifting the ark, until even the mountains were under water.",
 					"landscape": 1,
 					"reveal": ["waves"],
-					"show": {"waves": {"pos": [470, 236]}, "ark": {"pos": [470, 165]}}
+					"show": {"waves": {"pos": [218, 196]}, "ark": {"pos": [500, 190]}}
 				},
 				{
 					"text": "For many days the ark floated on the water. Only Noah and those with him in the ark were kept safe."
@@ -70,34 +71,37 @@
 					"text": "God remembered Noah and every creature with him. A wind blew. The waters fell, and the ark came to rest on the mountains of Ararat.",
 					"landscape": 0.55,
 					"hide": ["waves"],
-					"show": {"ark": {"pos": [800, 122]}}
+					"show": {"ark": {"pos": [672, 153]}}
 				},
 				{
+					"moment": "dove_returns",
 					"text": "Noah sent out a dove, but the dove found no resting place for its foot. When it flew back, Noah reached out and took it in.",
 					"scripture": {"reference": "Genesis 8:9", "text": "the dove found no resting place for its foot."},
 					"reveal": ["dove"],
-					"show": {"dove": {"pos": [660, 70], "leaf": false}}
+					"show": {"dove": {"pos": [535, 98], "leaf": false}}
 				},
 				{
+					"moment": "olive_leaf",
 					"text": "Seven days later Noah sent the dove out again. At dusk it returned with a fresh olive leaf in its beak. The water was going down!",
-					"show": {"dove": {"pos": [715, 88], "leaf": true}}
+					"show": {"dove": {"pos": [523, 93], "leaf": true}}
 				},
 				{
 					"text": "At last the ground was dry. At God’s word, Noah, his family and the animals came out. Noah built an altar and worshipped God.",
 					"landscape": 0,
 					"reveal": ["noah", "wife", "animals"],
 					"show": {
-						"noah": {"pos": [540, 240]},
-						"wife": {"pos": [630, 246]},
-						"animals": {"pos": [720, 256]},
-						"dove": {"pos": [470, 170]}
+						"noah": {"pos": [312, 232]},
+						"wife": {"pos": [406, 236]},
+						"animals": {"pos": [497, 243]},
+						"dove": {"pos": [373, 141]}
 					}
 				},
 				{
+					"moment": "rainbow",
 					"text": "God promised Noah and every living creature that no flood would ever again destroy the earth. “I have placed my bow in the clouds,” he said. A rainbow!",
 					"scripture": {"reference": "Genesis 9:13", "text": "I have placed my bow in the clouds"},
 					"reveal": ["rainbow"],
-					"show": {"rainbow": {"pos": [330, 100]}}
+					"show": {"rainbow": {"pos": [340, 130]}}
 				}
 			],
 			"wonderings": [

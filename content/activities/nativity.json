@@ -45,32 +45,34 @@
 				{
 					"text": "Caesar Augustus, the emperor, ordered a count of the people. Everyone went to their own town to have their name written down.",
 					"reveal": ["mary", "joseph"],
-					"show": {"mary": {"pos": [105, 218]}, "joseph": {"pos": [165, 222]}}
+					"show": {"mary": {"pos": [108, 220]}, "joseph": {"pos": [190, 221]}}
 				},
 				{
 					"text": "Joseph went up from Nazareth to Bethlehem, the town of his ancestor King David. Mary, who was going to marry him, travelled with him.",
-					"show": {"mary": {"pos": [415, 222]}, "joseph": {"pos": [525, 224]}}
+					"show": {"mary": {"pos": [349, 227]}, "joseph": {"pos": [542, 227]}}
 				},
 				{
 					"text": "Mary was expecting a baby. While they were in Bethlehem, the time came. Mary gave birth to a little boy."
 				},
 				{
+					"moment": "manger_glow",
 					"text": "There was no room where the guests were staying. Mary wrapped her son in cloths and laid him in a manger, where animals feed.",
 					"landscape": 0.4,
 					"reveal": ["manger"],
-					"show": {"manger": {"pos": [470, 246]}}
+					"show": {"manger": {"pos": [444, 265]}}
 				},
 				{
 					"text": "Out in the fields nearby, shepherds were keeping watch over their sheep. It was night.",
 					"reveal": ["shepherd_a", "shepherd_b", "sheep"],
-					"show": {"shepherd_a": {"pos": [725, 212]}, "shepherd_b": {"pos": [870, 216]}, "sheep": {"pos": [800, 222]}}
+					"show": {"shepherd_a": {"pos": [715, 232]}, "shepherd_b": {"pos": [892, 235]}, "sheep": {"pos": [806, 250]}}
 				},
 				{
+					"moment": "angel_wings",
 					"text": "An angel stood before the shepherds, and the glory of the Lord shone around them. They were afraid.",
 					"landscape": 1,
 					"scripture": {"reference": "Luke 2:9", "text": "the glory of the Lord shone around them"},
 					"reveal": ["angel"],
-					"show": {"angel": {"pos": [800, 112]}}
+					"show": {"angel": {"pos": [800, 117]}}
 				},
 				{
 					"text": "“Don’t be afraid,” the angel said. “I have good news of great joy that will be for all the people!”",
@@ -80,21 +82,23 @@
 					"text": "“Today in David’s town a Saviour is born for you, Christ the Lord. Here is the sign. A baby wrapped in cloths, lying in a manger.”"
 				},
 				{
+					"moment": "heavenly_host",
 					"text": "Suddenly a great crowd of angels joined the first, praising God. “Glory to God in the highest heaven, and on earth peace to the people he loves!”"
 				},
 				{
 					"text": "The angels went back to heaven. The shepherds hurried to Bethlehem. They found Mary and Joseph, and the baby Jesus lying in a manger.",
 					"landscape": 0.4,
 					"hide": ["angel"],
-					"show": {"shepherd_a": {"pos": [595, 230]}, "shepherd_b": {"pos": [670, 234]}}
+					"show": {"shepherd_a": {"pos": [631, 246]}, "shepherd_b": {"pos": [717, 239]}}
 				},
 				{
+					"moment": "mary_remembers",
 					"text": "The shepherds told what the angel had said. Everyone wondered. But Mary was treasuring up all these things in her heart and meditating on them.",
 					"scripture": {"reference": "Luke 2:19", "text": "But Mary was treasuring up all these things in her heart and meditating on them."}
 				},
 				{
 					"text": "Back across the fields went the shepherds, praising God. Everything they had heard and seen was just as the angel had told them.",
-					"show": {"shepherd_a": {"pos": [725, 212]}, "shepherd_b": {"pos": [870, 216]}}
+					"show": {"shepherd_a": {"pos": [715, 232]}, "shepherd_b": {"pos": [892, 235]}}
 				}
 			],
 			"wonderings": [

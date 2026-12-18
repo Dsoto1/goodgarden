@@ -42,42 +42,44 @@
 					"text": "People were bringing little children to Jesus. They wanted him to lay his hands on them.",
 					"reveal": ["jesus", "disciple_a", "disciple_b", "mother", "child_a", "child_b", "child_c"],
 					"show": {
-						"jesus": {"pos": [730, 200]},
-						"disciple_a": {"pos": [655, 206]},
-						"disciple_b": {"pos": [805, 206]},
-						"mother": {"pos": [170, 212]},
-						"child_a": {"pos": [235, 238]},
-						"child_b": {"pos": [285, 244]},
-						"child_c": {"pos": [335, 238]}
+						"jesus": {"pos": [691, 174]},
+						"disciple_a": {"pos": [576, 197]},
+						"disciple_b": {"pos": [808, 197]},
+						"mother": {"pos": [165, 204]},
+						"child_a": {"pos": [239, 218]},
+						"child_b": {"pos": [309, 230]},
+						"child_c": {"pos": [378, 218]}
 					}
 				},
 				{
 					"text": "His disciples stepped into the space between them. They scolded the people who were bringing the children.",
 					"show": {
-						"disciple_a": {"pos": [440, 218]},
-						"disciple_b": {"pos": [505, 222]},
-						"mother": {"pos": [220, 212]},
-						"child_a": {"pos": [285, 238]},
-						"child_b": {"pos": [330, 244]},
-						"child_c": {"pos": [375, 238]}
+						"disciple_a": {"pos": [497, 202]},
+						"disciple_b": {"pos": [569, 209]},
+						"mother": {"pos": [205, 204]},
+						"child_a": {"pos": [279, 218]},
+						"child_b": {"pos": [345, 230]},
+						"child_c": {"pos": [411, 218]}
 					}
 				},
 				{
+					"moment": "open_arms",
 					"text": "Jesus was angry with the disciples. “Let the little children come to me. Don’t stop them, because the kingdom of God belongs to such as these.”",
 					"scripture": {"reference": "Mark 10:14", "text": "Let the little children come to me. Don’t stop them, because the kingdom of God belongs to such as these."},
-					"show": {"disciple_a": {"pos": [590, 108]}, "disciple_b": {"pos": [870, 114]}}
+					"show": {"disciple_a": {"pos": [358, 152]}, "disciple_b": {"pos": [866, 158]}}
 				},
 				{
 					"text": "He told his disciples that anyone who wanted to enter God’s Kingdom must receive it as a little child does."
 				},
 				{
+					"moment": "bless_children",
 					"text": "Jesus gathered the children into his arms. Then he laid his hands on them and blessed them.",
 					"scripture": {"reference": "Mark 10:16", "text": "he laid his hands on them and blessed them."},
 					"show": {
-						"child_a": {"pos": [670, 268]},
-						"child_b": {"pos": [730, 280]},
-						"child_c": {"pos": [790, 268]},
-						"mother": {"pos": [600, 232]}
+						"child_a": {"pos": [626, 226]},
+						"child_b": {"pos": [691, 250]},
+						"child_c": {"pos": [756, 226]},
+						"mother": {"pos": [483, 210]}
 					}
 				}
 			],

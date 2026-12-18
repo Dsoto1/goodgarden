@@ -28,9 +28,9 @@
 			"box": [220, 380, 560, 150],
 			"road": [[195, 176], [400, 214], [600, 206], [720, 180]],
 			"places": [
-				{"label": "Home", "pos": [150, 110], "kind": "house"},
-				{"label": "The field", "pos": [560, 300], "kind": "field"},
-				{"label": "A far country", "pos": [820, 120], "kind": "hills"}
+				{"label": "Home", "pos": [170, 135], "kind": "house"},
+				{"label": "The field", "pos": [625, 264], "kind": "field"},
+				{"label": "A far country", "pos": [799, 121], "kind": "hills"}
 			],
 			"figures": [
 				{"id": "feast", "label": "The feast", "color": "cloth_cream", "shape": "feast"},
@@ -44,22 +44,22 @@
 				{
 					"text": "A father had two sons. Here is the younger son near the house. The older one is out in the field.",
 					"reveal": ["father", "older", "younger"],
-					"show": {"father": {"pos": [150, 218]}, "younger": {"pos": [250, 226]}, "older": {"pos": [560, 282]}}
+					"show": {"father": {"pos": [186, 218]}, "younger": {"pos": [318, 214]}, "older": {"pos": [623, 235]}}
 				},
 				{
 					"text": "“Father,” said the younger son, “give me my share of what you own.” So his father divided what he had between the two brothers.",
 					"reveal": ["coins"],
-					"show": {"coins": {"pos": [310, 258]}}
+					"show": {"coins": {"pos": [388, 257]}}
 				},
 				{
 					"text": "The younger son gathered up his share and travelled to a far country. There he wasted all his money.",
-					"show": {"younger": {"pos": [710, 236]}, "coins": {"pos": [775, 266]}}
+					"show": {"younger": {"pos": [756, 220]}, "coins": {"pos": [844, 229]}}
 				},
 				{
 					"text": "Then a famine came. Food was scarce. He found work feeding pigs and longed to eat the pods they ate. Nobody gave him any.",
 					"hide": ["coins"],
 					"reveal": ["pigs"],
-					"show": {"pigs": {"pos": [850, 262]}}
+					"show": {"pigs": {"pos": [865, 247]}}
 				},
 				{
 					"text": "At last he came to his senses. Back home, his father’s workers had bread to spare. Here he was, starving."
@@ -69,8 +69,9 @@
 				},
 				{
 					"text": "The son started home. While he was still far away, his father saw him and was filled with compassion. He ran to his son, hugged him and kissed him.",
+					"moment": "father_embraces",
 					"scripture": {"reference": "Luke 15:20", "text": "his father saw him and was filled with compassion."},
-					"show": {"younger": {"pos": [440, 224]}, "father": {"pos": [350, 218]}}
+					"show": {"younger": {"pos": [489, 218]}, "father": {"pos": [395, 213]}}
 				},
 				{
 					"text": "“Father,” he said, “I’ve sinned against God and against you. I don’t deserve to be called your son any more.”"
@@ -80,24 +81,26 @@
 				},
 				{
 					"text": "“Let’s have a feast! This son of mine was dead and is alive again. Look, he was lost and is found!” And the feast began.",
+					"moment": "feast_lanterns",
 					"landscape": 1,
 					"scripture": {"reference": "Luke 15:24", "text": "he was lost and is found!"},
 					"reveal": ["feast"],
-					"show": {"feast": {"pos": [130, 264]}, "younger": {"pos": [215, 228]}, "father": {"pos": [300, 222]}}
+					"show": {"feast": {"pos": [194, 272]}, "younger": {"pos": [296, 208]}, "father": {"pos": [388, 220]}}
 				},
 				{
 					"text": "Coming in from the field, the older brother heard music and dancing. A servant told him his brother was home. Angry, he stayed outside.",
-					"show": {"older": {"pos": [450, 236]}}
+					"show": {"older": {"pos": [562, 232]}}
 				},
 				{
 					"text": "His father came out and begged him to come in. “All these years I’ve worked for you,” the son said. “I’ve always done what you asked.”",
-					"show": {"father": {"pos": [370, 222]}}
+					"show": {"father": {"pos": [430, 216]}}
 				},
 				{
 					"text": "“You never gave me even a little goat for a party with my friends. This son of yours wastes your money, and you give him a feast!”"
 				},
 				{
 					"text": "“Son,” his father said, “you are always with me, and everything I have is yours. We had to celebrate. Your brother was lost and is found.”",
+					"moment": "father_invites",
 					"scripture": {"reference": "Luke 15:31", "text": "you are always with me, and everything I have is yours."}
 				}
 			],

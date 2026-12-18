@@ -27,6 +27,12 @@ enum Phase { STORY, WONDER, RETELL }
 
 const Scenery := preload("res://scripts/activity/atrium_art.gd")
 const GalileeBoat := preload("res://scripts/activity/galilee_boat.gd")
+const Stage := preload("res://scripts/activity/story_stage.gd")
+const StorySounds := preload("res://scripts/activity/story_sounds.gd")
+const Beginnings := preload("res://scripts/activity/stages/beginnings.gd")
+const Galilee := preload("res://scripts/activity/stages/galilee.gd")
+const Mercy := preload("res://scripts/activity/stages/mercy.gd")
+const Growth := preload("res://scripts/activity/stages/growth.gd")
 const Keepsake := preload("res://scripts/world/regions/chapel_keepsake.gd")
 
 ## The scenery _draw() knows; "label" is words alone. The content validator
@@ -48,11 +54,14 @@ var _light_change: Tween
 var _water: AudioStreamPlayer
 var _swell: Tween
 var _boat: GalileeBoat
+var _stage: Stage
+var _moment := ""
 var _elapsed := 0.0
 var _response: Dictionary = {}
 var _before_response: Dictionary = {}
 var _reading_time := 0.0
 var _heard_voice := false
+var _sound: StorySounds
 
 
 func supports_reset() -> bool:
@@ -83,10 +92,25 @@ func _build() -> void:
 		p.dropped.connect(func(_piece: DragPiece) -> void: AudioService.play("place"))
 		add_child(p)
 		figures[f["id"]] = p
-	if context.get("activity_id") == "calming_storm":
-		_boat = GalileeBoat.new()
-		add_child(_boat)
-		_boat.setup(figures, config.segments, reduced_motion)
+	var story := str(context.get("activity_id", ""))
+	match story:
+		"calming_storm":
+			_boat = GalileeBoat.new()
+			add_child(_boat)
+			_boat.setup(figures, config.segments, reduced_motion)
+		"creation", "noah", "nativity", "empty_tomb":
+			_stage = Beginnings.new()
+		"fishers", "five_thousand", "jesus_and_children", "zacchaeus":
+			_stage = Galilee.new()
+		"good_shepherd", "lost_sheep", "good_samaritan", "forgiving_father":
+			_stage = Mercy.new()
+		"sower", "mustard_seed", "leaven":
+			_stage = Growth.new()
+	if _stage:
+		_sound = StorySounds.new()
+		add_child(_sound)
+		add_child(_stage)
+		_stage.setup(story, figures, config.segments, reduced_motion)
 	_next_segment()
 
 
@@ -95,8 +119,7 @@ static func match_size() -> Vector2:
 
 
 func handoff() -> Array[DragPiece]:
-	if _boat:
-		_boat.release()
+	_release_figures()
 	var out: Array[DragPiece] = []
 	for id: String in figures:
 		var p: DragPiece = figures[id]
@@ -201,8 +224,12 @@ func _next_segment() -> void:
 func _present_segment() -> void:
 	if _boat:
 		_boat.present(_segment, _light)
+	if _stage:
+		_sound.stop()
+		_stage.present(_segment, _light)
 	_tell(_segments()[_segment])
 	_before_response.clear()
+	_moment = str(_segments()[_segment].get("moment", ""))
 	_response = _segments()[_segment].get("after_reading", {})
 	_reading_time = 0.0
 	_heard_voice = false
@@ -229,6 +256,8 @@ func _process(delta: float) -> void:
 	super(delta)
 	if is_done or _phase == Phase.RETELL or GameState.mode() == GameState.Mode.MENU:
 		return
+	if _stage:
+		_stage.advance(delta)
 	if not reduced_motion and (_boat or context.get("activity_id") == "noah"):
 		var frame := int(_elapsed * 30)
 		_elapsed += delta
@@ -237,16 +266,25 @@ func _process(delta: float) -> void:
 				_boat.elapsed = _elapsed
 			if _light > 0.0:
 				queue_redraw()
-	if _phase == Phase.STORY and not _response.is_empty():
+	if _phase == Phase.STORY and (not _moment.is_empty() or not _response.is_empty()):
 		_reading_time += delta
 		if AudioService.is_speaking():
 			_heard_voice = true
 		elif _heard_voice or _reading_time >= 3.5:
-			_transition_to(float(_response.landscape), 2.2)
-			for id: String in _response.get("hide", []):
-				_before_response[id] = figures[id].position
-			_return_pieces(_response.get("hide", []))
-			_response = {}
+			_respond()
+
+
+func _respond() -> void:
+	if _stage:
+		_stage.respond()
+		_sound.answer(_moment)
+	_moment = ""
+	if not _response.is_empty():
+		_transition_to(float(_response.landscape), 2.2)
+		for id: String in _response.get("hide", []):
+			_before_response[id] = figures[id].position
+		_return_pieces(_response.get("hide", []))
+		_response = {}
 
 
 ## Moves a figure onto another and then out of sight, as if going in.
@@ -284,6 +322,9 @@ func _tell(part: Dictionary, force := false) -> void:
 
 
 func _begin_wondering() -> void:
+	if _stage:
+		_sound.stop()
+		_stage.finish_page()
 	_phase = Phase.WONDER
 	_wonder = 0
 	_show_wondering()
@@ -304,9 +345,16 @@ func _show_wondering() -> void:
 	])
 
 
-func _begin_retell() -> void:
+func _release_figures() -> void:
 	if _boat:
 		_boat.release()
+	if _stage:
+		_sound.stop()
+		_stage.release()
+
+
+func _begin_retell() -> void:
+	_release_figures()
 	_phase = Phase.RETELL
 	_retell_start = Time.get_ticks_msec()
 	_retell_part = -1
@@ -338,8 +386,7 @@ func _retell_actions() -> void:
 
 ## Ends the work with the material. Available at any time from the workspace.
 func put_away() -> void:
-	if _boat:
-		_boat.release()
+	_release_figures()
 	var seconds := 0
 	if _phase == Phase.RETELL:
 		seconds = int((Time.get_ticks_msec() - _retell_start) / 1000.0)
@@ -386,6 +433,9 @@ func _transition_to(target: float, duration: float) -> void:
 
 func _set_light(value: float) -> void:
 	_light = value
+	if _stage:
+		_stage.light = value
+		_stage.queue_redraw()
 	if _boat:
 		_boat.wind = value
 	queue_redraw()

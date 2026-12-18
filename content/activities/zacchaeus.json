@@ -40,40 +40,43 @@
 				{
 					"text": "Zacchaeus was a rich man in Jericho. He was in charge of the men who collected taxes.",
 					"reveal": ["zacchaeus", "coins"],
-					"show": {"zacchaeus": {"pos": [330, 242]}, "coins": {"pos": [390, 262]}}
+					"show": {"zacchaeus": {"pos": [346, 226]}, "coins": {"pos": [484, 293]}}
 				},
 				{
 					"text": "Jesus was passing through town. Zacchaeus wanted to see him, but he was short. All he could see were backs and shoulders.",
 					"reveal": ["jesus", "crowd"],
-					"show": {"jesus": {"pos": [170, 214]}, "crowd": {"pos": [245, 222]}}
+					"show": {"jesus": {"pos": [153, 222]}, "crowd": {"pos": [259, 214]}}
 				},
 				{
 					"text": "So he ran ahead. Up into the branches of a sycamore-fig tree he climbed. Jesus would pass that way.",
 					"reveal": ["tree"],
-					"show": {"tree": {"pos": [560, 196]}, "zacchaeus": {"pos": [566, 136]}}
+					"show": {"tree": {"pos": [572, 171]}, "zacchaeus": {"pos": [500, 115]}}
 				},
 				{
+					"moment": "rustling_figs",
 					"text": "Jesus stopped under the tree and looked up. “Zacchaeus, hurry and come down because today it is necessary for me to stay at your house.”",
 					"scripture": {"reference": "Luke 19:5", "text": "Zacchaeus, hurry and come down because today it is necessary for me to stay at your house."},
-					"show": {"jesus": {"pos": [480, 226]}, "crowd": {"pos": [326, 232]}}
+					"show": {"jesus": {"pos": [421, 211]}, "crowd": {"pos": [301, 219]}}
 				},
 				{
 					"text": "So he quickly came down and welcomed him joyfully.",
 					"scripture": {"reference": "Luke 19:6", "text": "So he quickly came down and welcomed him joyfully."},
 					"reveal": ["house"],
-					"show": {"zacchaeus": {"pos": [620, 242]}, "house": {"pos": [820, 138]}}
+					"show": {"zacchaeus": {"pos": [611, 232]}, "house": {"pos": [818, 147]}}
 				},
 				{
 					"text": "The crowd began to grumble. Jesus had gone to be the guest of a sinner, a man who did wrong."
 				},
 				{
+					"moment": "give_back",
 					"text": "Zacchaeus stood up. Half of all he owned would go to the poor. Anyone he had cheated would get back four times as much.",
-					"show": {"coins": {"pos": [260, 292]}}
+					"show": {"coins": {"pos": [207, 292]}}
 				},
 				{
+					"moment": "open_door",
 					"text": "“Today salvation has come to this house,” said Jesus. He called himself the Son of Man, who came to find and save the lost.",
 					"scripture": {"reference": "Luke 19:9", "text": "Today salvation has come to this house"},
-					"show": {"jesus": {"pos": [745, 230]}, "zacchaeus": {"pos": [805, 250]}}
+					"show": {"jesus": {"pos": [751, 234]}, "zacchaeus": {"pos": [840, 235]}}
 				}
 			],
 			"wonderings": [
