@@ -43,6 +43,10 @@ func build() -> void:
 	Props.place(self, "table", Vector3(1.6, 0.1, -1.2))
 	for dx: float in [-1.05, 1.05]:
 		Props.place(self, "stool", Vector3(1.6 + dx, 0.1, -1.2))
+	# The other stool is for tonight's guest. Keep the table job itself
+	# on the open side, separate from the child's place.
+	RestSpots.offer(self, Vector3(0.55, 0.45, -1.2), -PI / 2.0, "Sit at the table",
+		Vector3(1.53, 0.85, -1.2), 4.05, 22.0, -9.0, 0.42)
 	_shopping = group_node("Shopping")
 	MeshKit.sphere(_shopping, 0.09, Vector3(2.04, 0.92, -1.76), "bread", Vector3(1.35, 0.7, 1), 8, 4)
 	MeshKit.sphere(_shopping, 0.05, Vector3(2.22, 0.92, -1.76), "white", Vector3(1, 1.3, 1), 6, 4)
@@ -120,7 +124,8 @@ func build() -> void:
 	# The see-through walls and roof hide and show as one, so their pieces can
 	# be drawn as a few merged meshes.
 	StaticBatch.merge(cutaway, 40.0)
-	add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
+	var room := add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
+	room.player_exited.connect(surprises.end_visit, CONNECT_DEFERRED)
 	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 48.0, "distance": 10.5, "height": 0.91, "fov": 42.0})
 
 

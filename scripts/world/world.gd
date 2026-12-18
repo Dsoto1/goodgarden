@@ -5,9 +5,9 @@ extends Node3D
 ## by the day definition. Also owns the world's mood (outdoor, home, chapel).
 
 const MOODS := {
-	"outdoor": {"sun": 0.76, "ambient": 0.28, "ambient_color": Color("c9ddfc"), "chapel_light": 0.0, "sound": "outdoor"},
-	"home": {"sun": 0.43, "ambient": 0.36, "ambient_color": Color("ffeece"), "chapel_light": 0.0, "sound": "interior"},
-	"chapel": {"sun": 0.25, "ambient": 0.25, "ambient_color": Color("e8cfa8"), "chapel_light": 1.6, "sound": "chapel"},
+	"outdoor": {"sun": 0.76, "ambient": 0.28, "ambient_color": Color("c9ddfc"), "chapel_light": 0.0},
+	"home": {"sun": 0.43, "ambient": 0.36, "ambient_color": Color("ffeece"), "chapel_light": 0.0},
+	"chapel": {"sun": 0.25, "ambient": 0.25, "ambient_color": Color("e8cfa8"), "chapel_light": 1.6},
 }
 
 var regions: Dictionary = {} # id -> Region
@@ -20,6 +20,7 @@ var mood := "outdoor"
 var _free_play_left := 0.0
 var _budget := preload("res://scripts/world/frame_budget.gd").new()
 var _light_transition: Tween
+var sounds := preload("res://scripts/world/valley_sounds.gd").new()
 var fireflies := preload("res://scripts/world/firefly_clearings.gd").new()
 var air := preload("res://scripts/world/valley_air.gd").new()
 var window_light := preload("res://scripts/world/window_light.gd").new()
@@ -110,7 +111,7 @@ func _ready() -> void:
 	playmates.name = "Playmates"
 	add_child(playmates)
 	_limit_detail_range()
-	AudioService.set_ambience("outdoor", 1.0)
+	add_child(sounds)
 
 
 func _neighbourhood() -> void:
@@ -180,7 +181,10 @@ func _resize_world() -> void:
 
 
 func _process(delta: float) -> void:
-	if not GameState.is_exploring() or get_viewport().disable_3d:
+	# A child waiting on a bench should see the sun go down too. Menus,
+	# bedtime and other kinds of reflection leave the free afternoon alone.
+	var resting := GameState.mode() == GameState.Mode.REFLECTION and player != null and player.is_sitting()
+	if (not GameState.is_exploring() and not resting) or get_viewport().disable_3d:
 		_budget.reset_samples()
 		return
 	if _free_play_left > 0.0:
@@ -511,9 +515,8 @@ func set_mood(new_mood: String) -> void:
 		return
 	mood = new_mood
 	window_light.on_mood_entered(mood)
-	var m: Dictionary = MOODS[new_mood]
-	AudioService.set_ambience(m["sound"], 2.5 if new_mood == "chapel" else 1.5)
 	_apply_snow(true)
+	sounds.refresh()
 	get_tree().call_group("hud", "set_quiet", new_mood == "chapel")
 
 
@@ -588,6 +591,7 @@ func _start_morning(_day: int) -> void:
 	weather.evening = 0.0
 	_apply_snow()
 	_prepare_sunset()
+	sounds.refresh()
 
 
 ## Free days have no last job to bring on the sunset. Let it arrive after
@@ -618,6 +622,7 @@ func set_evening(value: float) -> void:
 	evening = clampf(value, 0.0, 1.0)
 	if was_dusk != (evening >= fireflies.DUSK):
 		fireflies.refresh(mood == "outdoor", evening)
+		sounds.refresh()
 	if weather:
 		weather.evening = evening
 		weather.paint_sky(environment.sky.sky_material)

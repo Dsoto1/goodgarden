@@ -39,6 +39,8 @@ var _egg_use: Interactable
 var _bowl: Node3D
 var _guest: Node3D
 var _guest_talk: Interactable
+var _visit_day := -1
+var _away: Node3D
 var _chicks: Node3D
 
 
@@ -60,6 +62,7 @@ func build(home: Node3D, home_cat: Wanderer) -> void:
 	MeshKit.cylinder(_bowl, 0.1, 0.1, 0.01, Vector3(2.5, 0.165, 0.4), "water", 10)
 	_guest = Node3D.new()
 	_guest.name = "SupperGuest"
+	_guest.hide()
 	add_child(_guest)
 	_chicks = Node3D.new()
 	_chicks.name = "Chicks"
@@ -124,6 +127,8 @@ func _on_job_done(def: ActivityDefinition, completed: bool) -> void:
 
 
 func _on_fact(key: String, _value: Variant) -> void:
+	if key == "home.guest_day" or key == "home.guest_left_day":
+		_sync_guest()
 	# The first spring feeding on a surprise day, a chick hatches.
 	if key == "home.hens_fed_day" and not WorldState.has_fact("home.chick_day") and Days.season() == "Spring" and Days.current_day >= 8:
 		WorldState.set_fact("home.chick_day", Days.current_day)
@@ -161,28 +166,7 @@ func sync() -> void:
 			cat.relocate(region.to_global(Vector3(2.2, 0.1, 0.6)), 0.3, PI)
 		elif not cat_in and cat.home.distance_to(Vector3(1.8, 0, 5.2)) > 0.5:
 			cat.relocate(region.to_global(Vector3(1.8, 0, 5.2)), 1.2)
-	var guest_today := int(WorldState.get_fact("home.guest_day", -1)) == today
-	if guest_today and _guest.get_child_count() == 0:
-		var id := guest_for(today)
-		var look: Dictionary = HideAndSeek.FRIENDS[1][1] if id == "rosie" else World.look_for(id)
-		var who := CharacterModel.new().build(look)
-		SpeechBubbles.register(who, guest_name(today), float(look.get("height", 1.0)))
-		who.position = Vector3(2.75, 0.1, -1.2)
-		who.rotation.y = -PI / 2.0
-		_guest.add_child(who)
-		who.add_child(preload("res://scripts/world/visiting_neighbour.gd").new())
-		Props.place(_guest, "plate", Vector3(2.15, 0.86, -1.2))
-		Props.place(_guest, "stool", Vector3(2.65, 0.1, -1.2))
-		_guest_talk = Interactable.create(_guest, Vector3(2.75, 0, -1.2), "Talk to %s" % guest_name(today), func() -> void:
-			who.greet()
-			_say(guest_name(today) + ": " + tr(str(GUEST_LINES[id])), 5.0), 0.6, 1.9 * float(look.get("height", 1.0)))
-		_guest_talk.reach = 2.0
-		_guest_talk.gift_name = guest_name(today)
-		HappeningHints.register(_guest_talk, "talk")
-	elif not guest_today:
-		for c in _guest.get_children():
-			c.queue_free()
-	_guest.visible = guest_today
+	_sync_guest()
 	if WorldState.has_fact("home.chick_day") and _chicks.get_child_count() == 0:
 		var chick := Wanderer.new().setup(AnimalModel.make("chicken"), 31)
 		chick.scale = Vector3.ONE * 0.45
@@ -192,6 +176,94 @@ func sync() -> void:
 		chick.position = Vector3(-6.0, 0, 10.0)
 		_chicks.add_child(chick)
 		AnimalMoments.pettable(chick, "Pet the chick", ["The chick is soft as a dandelion. Peep, peep!", "Peep! The chick snuggles into your hands."], "hens")
+
+
+## The meal is remembered tomorrow even if the friend has already left.
+## The roof closes as the child steps out, so nobody vanishes in view.
+func end_visit() -> void:
+	if _visit_day == Days.current_day:
+		WorldState.set_fact("home.guest_left_day", Days.current_day)
+
+
+func _sync_guest() -> void:
+	var day := Days.current_day
+	var invited: bool = WorldState.get_fact("home.guest_day") == day and WorldState.get_fact("home.guest_left_day") != day
+	if _visit_day >= 0 and (_visit_day != day or not invited):
+		_guest.hide()
+		for child in _guest.get_children():
+			_guest.remove_child(child)
+			child.queue_free()
+		_guest_talk = null
+		_visit_day = -1
+		if is_instance_valid(_away) and not _away.is_queued_for_deletion():
+			_away.remove_from_group("at_supper")
+			# Rosie may have gone to a Saturday picnic overnight.
+			var friends := _away.get_parent() as HideAndSeek
+			if not friends or not friends.away:
+				_away.process_mode = Node.PROCESS_MODE_INHERIT
+				_away.show()
+		_away = null
+	if not invited or _visit_day == day:
+		return
+	# Continue builds the cottage before the village, then places the
+	# regular residents and any Saturday or Sunday gathering.
+	var world := region.get_parent() as World
+	if world and world.player == null:
+		world.ready.connect(_resume_visit, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return
+	_welcome_guest(day)
+
+
+func _welcome_guest(day: int) -> void:
+	_visit_day = day
+	var id := guest_for(day)
+	var guest := guest_name(day)
+	# The same group already keeps gifts consistent across appearances.
+	# Suspend the visible actor, including the collider and tap target.
+	for reaction in get_tree().get_nodes_in_group("recipient_" + guest.to_snake_case()):
+		var actor := reaction.get_parent().get_parent() as Node3D
+		if actor.is_visible_in_tree() and not actor.is_queued_for_deletion():
+			_away = actor
+			actor.add_to_group("at_supper")
+			actor.hide()
+			actor.process_mode = Node.PROCESS_MODE_DISABLED
+			break
+	var look: Dictionary = HideAndSeek.FRIENDS[1][1] if id == "rosie" else World.look_for(id)
+	look = look.duplicate()
+	look.erase("carry")
+	var who := CharacterModel.new().build(look)
+	# The table already has two stools, plates and the child's finished food.
+	who.position = Vector3(2.65, 0.1, -1.2)
+	who.rotation.y = PI / 2.0
+	who.seat_pose(0.35, false, 1.0)
+	who.animate(0.0, 0.0, true)
+	SpeechBubbles.register(who, guest, who.eye_height() / 1.6)
+	_guest.add_child(who)
+	who.add_child(preload("res://scripts/world/visiting_neighbour.gd").new())
+	_guest_talk = Interactable.create(_guest, Vector3(2.65, 0, -1.2), "Talk to %s" % guest, func() -> void:
+		who.greet()
+		if id != "rosie":
+			WorldState.set_fact("npc.%s.greeted_day" % id, day)
+		_say(guest + ": " + tr(str(GUEST_LINES[id])), 5.0), 0.6, who.eye_height() + 0.32)
+	_guest_talk.reach = 2.0
+	_guest_talk.gift_name = guest
+	if id != "rosie":
+		_guest_talk.guide_jobs.append("npc.%s.greeted_day" % id)
+	HappeningHints.register(_guest_talk, "talk")
+	_guest.show()
+
+
+func _resume_visit() -> void:
+	# Older gardens kept the supper fact for the whole day. If the
+	# child already went outside, leave the neighbour at their usual job.
+	var world := region.get_parent() as World
+	if WorldState.get_fact("home.guest_day") != Days.current_day:
+		return
+	var at := region.to_local(world.player.global_position)
+	if absf(at.x) > 4.0 or absf(at.z) > 3.0:
+		WorldState.set_fact("home.guest_left_day", Days.current_day)
+	else:
+		_sync_guest()
 
 
 func _found_egg() -> void:

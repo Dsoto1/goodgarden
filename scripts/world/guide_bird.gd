@@ -151,6 +151,18 @@ static func place_words(node: Node) -> PackedStringArray:
 	return out
 
 
+## When a friend comes for supper, their outdoor job is still waiting.
+## They return to the same spot as soon as the child steps outside.
+## Greeting and giving flowers happen right at the table.
+static func _after_supper(it: Interactable, job_data: Dictionary) -> bool:
+	if not it.enabled or it.guide_jobs.is_empty() or not it.is_inside_tree() or not it.get_parent().is_in_group("at_supper"):
+		return false
+	var key := str(job_data.get("activity", ""))
+	if key.is_empty():
+		key = str(job_data.get("fact", ""))
+	return not key.ends_with(".greeted_day") and key in it.guide_jobs
+
+
 ## The place to go for `job_data`: the best-matching thing the child can
 ## use, the nearest of equals. Null when nothing fits.
 static func find_spot(job_data: Dictionary, from: Vector3) -> Interactable:
@@ -162,7 +174,7 @@ static func find_spot(job_data: Dictionary, from: Vector3) -> Interactable:
 		key = str(job_data.get("fact", ""))
 	var giving := key == "play.gift_day" and Gifts.count() > 0
 	for it: Interactable in Interaction._all:
-		if not is_instance_valid(it) or not it.is_available():
+		if not is_instance_valid(it) or not (it.is_available() or _after_supper(it, job_data)):
 			continue
 		# Use the actual job when known. Guessing from a shared picture can
 		# otherwise send a child to pet the dog instead of playing with Rosie.
@@ -316,7 +328,7 @@ func _process(delta: float) -> void:
 			hide_now()
 		return
 	_shown += delta
-	if not is_instance_valid(target) or not target.is_available() or (due and next_job() != job):
+	if not is_instance_valid(target) or not (target.is_available() or _after_supper(target, job)) or (due and next_job() != job):
 		hide_now()
 		_rest = 0.0
 		return

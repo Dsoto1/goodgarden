@@ -20,8 +20,8 @@ func build() -> void:
 	# Two reading tables with books open on them.
 	for t: Vector3 in [Vector3(-2.2, 0, -1.4), Vector3(2.2, 0, -1.4)]:
 		Props.place(self, "table", t, 0.0)
-		Props.place(self, "chair", t + Vector3(-0.9, 0, 0), PI / 2.0)
-		Props.place(self, "chair", t + Vector3(0.9, 0, 0), -PI / 2.0)
+		RestSpots.furniture(self, "chair", t + Vector3(-0.9, 0, 0), PI / 2.0)
+		RestSpots.furniture(self, "chair", t + Vector3(0.9, 0, 0), -PI / 2.0)
 		Props.place(self, "book_stack", t + Vector3(-0.3, 0.78, 0.1), 0.4)
 		Props.place(self, "book", t + Vector3(0.3, 0.78, -0.1), 1.2)
 		Props.place(self, "candle_stand", t + Vector3(0, 0, -1.0), 0.0)

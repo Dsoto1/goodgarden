@@ -16,6 +16,7 @@ var _hud_root: Control
 var _activity_root: Control
 var _overlay_root: Control
 var _fade: ColorRect
+var _stand_button: Button
 var _activity_focus: Variant = null # Vector3 or null
 var _talk_target: Node3D
 var _speaker: CharacterModel
@@ -304,6 +305,8 @@ func _teardown_world() -> void:
 		remove_child(world)
 		world.free()
 	world = null
+	music.seated = false
+	_stand_button = null
 	hud = null
 	_talk_target = null
 	_activity_focus = null
@@ -445,17 +448,38 @@ func start_activity_here(activity_id: String, focus: Vector3) -> void:
 	ActivityRunner.start(activity_id)
 
 
+## The walking capsule stays beside the furniture. Even an immediate
+## browser close saves a safe place to stand, never the bench or table.
+func take_seat(seat: Vector3, facing: float, ground: bool, focus: Vector3, distance: float, pitch: float, yaw: float, cutaway: Variant = null, on_stand := Callable()) -> void:
+	if not world or not GameState.is_exploring():
+		return
+	var child := world.player
+	child.stop()
+	Interaction.clear_focus()
+	child.settle_at(seat, facing, ground)
+	music.seated = true
+	sit_quietly(focus, distance, pitch, yaw, func() -> void:
+		music.seated = false
+		child.rise()
+		if on_stand.is_valid():
+			on_stand.call(), cutaway)
+
+
 func sit_quietly(focus: Vector3, distance := 3.2, pitch := 12.0, yaw := 0.0, on_stand := Callable(), cutaway: Variant = null) -> void:
 	# Deliberately unrecorded: quiet time is the child's own.
 	GameState.push_mode(GameState.Mode.REFLECTION)
 	world.rig.focus_on(focus, distance, pitch, yaw, cutaway)
 	var stand := UiStyle.button(tr("Stand up"), false, "up")
-	stand.modulate.a = 0.75
+	_stand_button = stand
+	stand.modulate.a = 0.91
 	stand.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	stand.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_overlay_root.add_child(stand)
 	stand.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 30)
 	stand.pressed.connect(func() -> void:
+		if stand.is_queued_for_deletion() or GameState.mode() != GameState.Mode.REFLECTION:
+			return
+		_stand_button = null
 		stand.queue_free()
 		if on_stand.is_valid():
 			on_stand.call()
@@ -587,6 +611,10 @@ func open_parents() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if world == null or _opening_garden:
+		return
+	if GameState.mode() == GameState.Mode.REFLECTION and is_instance_valid(_stand_button) and event.is_action_pressed("interact"):
+		_stand_button.pressed.emit()
+		get_viewport().set_input_as_handled()
 		return
 	# Pause anywhere outside protected transitions.
 	if event.is_action_pressed("pause") and GameState.mode() in [GameState.Mode.EXPLORE, GameState.Mode.ACTIVITY, GameState.Mode.REFLECTION, GameState.Mode.DIALOGUE]:

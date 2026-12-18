@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3528 # Excludes the final count check itself.
+const MIN_CHECKS := 3665 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -407,6 +407,7 @@ func test_atrium_stories() -> void:
 ## Fishing: the child sits and holds a rod whose float rests on the water,
 ## and standing up puts it away.
 func test_sit_and_hold_rod() -> void:
+	preload("res://tests/seated_pose.gd").run(self)
 	var model := CharacterModel.new()
 	add_child(model)
 	model.build(Player.current_look())
@@ -1054,7 +1055,9 @@ func test_recorded_sounds() -> void:
 	for sound: String in AudioService.FILES:
 		var files: Array = AudioService.FILES[sound]
 		eq(AudioService._recorded(sound).size(), files.size(), "every recording for '%s' loads" % sound)
-	for sound: String in AudioService.LOOPS:
+	for sound: String in AudioService.LANDSCAPES:
+		eq(AudioService._recorded(sound).size(), 1, "one original ambience loads for " + sound)
+	for sound: String in AudioService.LOOPS + AudioService.LANDSCAPES:
 		var loops := AudioService._recorded(sound).all(func(st: AudioStream) -> bool: return st is AudioStreamOggVorbis and (st as AudioStreamOggVorbis).loop)
 		check(loops, "'%s' repeats seamlessly" % sound)
 	check(not AudioService.has_recording("complete") and AudioService._stream("complete") is AudioStreamWAV, "the finishing chime stays a gentle synthesized one")
@@ -1551,6 +1554,7 @@ func test_vertical_slice_end_to_end() -> void:
 	(main._overlay_root.get_child(-1) as Button).pressed.emit()
 	await frames(2)
 	check(GameState.is_exploring() and world.player.model.visible, "standing returns the child to the village")
+	await preload("res://tests/chapel_visibility.gd").run(self, main)
 
 	# Rest until morning: the beans sprout on day 2. First, a short prayer
 	# under the night sky with the lullaby; the day ends on "Amen".
@@ -2235,6 +2239,8 @@ func test_vertical_slice_end_to_end() -> void:
 	check(SpeechBubbles.split_line("Tom caught one! \"Look at it!\"").is_empty(), "a plain sentence has no speaker")
 	eq(PromptIcons.for_prompt("Say hello to Pip"), "talk", "a hello prompt shows a talking picture")
 	eq(PromptIcons.for_prompt("Sit and fish"), "fish", "a fishing prompt shows a fish")
+	eq(PromptIcons.for_prompt("Sit at the table"), "sit", "a child sitting down is distinct from going to bed")
+	eq(PromptIcons.for_prompt("Rest until morning"), "moon", "the moon still marks bedtime")
 	eq(PromptIcons.for_prompt("Wobble the thing"), "hand", "an unknown prompt shows a hand")
 	var bubble_cam := get_viewport().get_camera_3d()
 	var bubble_friend := Node3D.new()
@@ -2325,6 +2331,7 @@ func test_vertical_slice_end_to_end() -> void:
 	for tune: String in MusicBox.TUNES:
 		var tune_beats := MusicBox.beats(tune)
 		eq(float(tune_beats[0]), float(tune_beats[1]), "the %s tune's melody fits its bars" % tune)
+	preload("res://tests/music_places.gd").run(self)
 	# Surprises at home: about one chore day in three, something extra happens.
 	var surprise_count := range(1, 85).filter(func(dd: int) -> bool: return HomeSurprises.surprise_day(dd, "eggs")).size()
 	check(surprise_count > 15 and surprise_count < 45, "chore surprises come now and then, not every day")
@@ -2402,6 +2409,8 @@ func test_vertical_slice_end_to_end() -> void:
 		check(main.world.get_node("MustardShrub").visible, "the birds and their shelter persist")
 		await preload("res://tests/friendship_review.gd").run(self, main)
 		await preload("res://tests/kindness_review.gd").run(self, main)
+		await preload("res://tests/guest_presence.gd").run(self, main)
+		await preload("res://tests/rest_and_sounds.gd").run(self, main)
 		Days.start_day(2)
 		await frames(3)
 		await preload("res://tests/ladybird_review.gd").run(self, main)

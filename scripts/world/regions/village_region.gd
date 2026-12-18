@@ -303,30 +303,27 @@ func _village_life() -> void:
 	lunch.build(self, LONG_TABLE, friends)
 
 
-## Seat the model only. Saving or leaving the scene while resting should
-## never put the child's collision capsule inside the bench.
 func _watch_sky() -> void:
 	var world := get_parent() as World
 	var child := world.player
-	child.stop()
-	var standing := child.model.transform
 	var here := to_global(LOOKOUT)
-	child.model.global_position = here + Vector3(-0.18, 0, -0.08)
-	child.model.global_rotation = Vector3.ZERO
-	child.model.sit(0.59)
+	var seat := here + Vector3(-0.18, 0.49, -0.08)
 	child.model.look_at_point(here + Vector3(0.6, 3.4, -5.0))
 	var sky := world.environment.sky.sky_material as ShaderMaterial
 	var stars := create_tween().set_loops()
 	stars.tween_method(func(t: float) -> void: sky.set_shader_parameter("sitting_time", t), 0.0, 84.0, 84.0)
-	get_tree().call_group("main", "sit_quietly", here + Vector3(0.6, 1.87, 0), 2.42, -23.0, 2.0, func() -> void:
+	get_tree().call_group("main", "take_seat", seat, 0.0, false, here + Vector3(0.6, 1.87, 0),
+		2.42, -23.0, 2.0, here + Vector3(0.6, 1.52, 1.0), func() -> void:
 		stars.kill()
 		sky.set_shader_parameter("sitting_time", -1.0)
-		child.model.look_at_point(null)
-		child.model.sit(0.0)
-		child.model.transform = standing, here + Vector3(0.6, 1.52, 1.0))
+		child.model.look_at_point(null))
 
 
 func _bench(at: Vector3, yaw: float) -> void:
+	if at != LOOKOUT:
+		var ahead := Vector3.FORWARD.rotated(Vector3.UP, yaw)
+		RestSpots.offer(self, at + Vector3.UP * 0.49 + ahead * 0.075, yaw, "Sit by the fountain",
+			at + Vector3.UP * 1.1 + ahead * 1.16, 4.18, 15.0, rad_to_deg(yaw) - 28.0, 0.63)
 	var root := Node3D.new()
 	root.position = at
 	root.rotation.y = yaw
@@ -593,6 +590,9 @@ func _harvest_square() -> void:
 		for x: float in [-2.1, 2.1]:
 			MeshKit.box(_tables, Vector3(0.08, 0.45, 0.28), t + Vector3(x, 0.22, z), "wood_dark")
 	MeshKit.solid(_tables, Vector3(5.0, 0.9, 2.3), t + Vector3(0, 0.45, 0))
+	var rest := RestSpots.offer(_tables, t + Vector3(-1.86, 0.48, 0.94), 0.0, "Sit at the long table",
+		t + Vector3(-0.82, 0.92, 0), 4.9, 24.0, -48.0, 0.6)
+	rest.name = "TableSeat"
 	_table_pattern = group_node("TablePattern")
 	_place_settings = group_node("PlaceSettings")
 	for k in 8:
@@ -673,6 +673,7 @@ func _sync_harvest() -> void:
 	# A child can skip building the table. Never leave a feast floating
 	# over bare cobbles, or bring back last year's pies for the next party.
 	_tables.visible = WorldState.has_fact("project.tables") or lunch or spring or autumn or Days.current_day in [82, 83]
+	_tables.get_node("TableSeat").enabled = not lunch
 	_place_settings.visible = lunch or (spring and WorldState.has_fact("season2.festival_table_day")) or (Days.current_day <= 84 and _tables.visible and WorldState.has_fact("harvest.table_set"))
 	_feast.visible = _tables.visible and Days.current_day <= 84 and WorldState.has_fact("harvest.pies")
 	_pies.visible = autumn and WorldState.has_fact("season3.harvest_pies_day")

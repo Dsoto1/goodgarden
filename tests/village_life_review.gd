@@ -73,12 +73,12 @@ static func run(suite: Node, main: Main) -> void:
 	var sky := world.environment.sky.sky_material as ShaderMaterial
 	var place := child.global_position
 	Interaction.interact(village.overlook)
-	await suite.frames(4)
+	await suite.wait(0.81)
 	suite.check(GameState.mode() == GameState.Mode.REFLECTION and child.model._seat > 0 and sky.get_shader_parameter("evening_stars") > 0, "the overlook opens a starry evening view")
 	suite.check(place.distance_to(child.global_position) < 0.02, "resting on the bench keeps the child's save position clear of it")
 	if GameState.mode() == GameState.Mode.REFLECTION:
 		main._overlay_root.get_child(-1).pressed.emit()
-	await suite.frames()
+	await suite.wait(0.65)
 	suite.check(GameState.is_exploring() and child.model._seat == 0 and world.rig._focus.is_empty() and sky.get_shader_parameter("sitting_time") < 0, "standing up ends stargazing")
 	Days.start_day(8)
 	await suite.frames()

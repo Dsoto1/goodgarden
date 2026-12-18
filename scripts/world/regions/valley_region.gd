@@ -157,6 +157,7 @@ func build() -> void:
 	_community_marks()
 
 	_trees()
+	preload("res://scripts/world/nature_seats.gd").build(self)
 	_patches() # after every trail has been laid
 	_boundary()
 	_sounds()
@@ -449,9 +450,7 @@ func _river() -> void:
 func _sit_and_fish(spot: Node3D, bob: Vector3) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var resting := spot.get_node("RestingRod") as Node3D
-	var seat := spot.global_transform * Vector3(0.1, 0, 0.62)
-	player.teleport(seat, spot.global_rotation.y)
-	player.model.sit(0.44)
+	var seat := spot.global_transform * Vector3(0.1, 0.38, 0.55)
 	var rod := FishingRod.create(Terrain.RIVER_LEVEL)
 	player.model.hold(rod)
 	resting.visible = false
@@ -472,12 +471,12 @@ func _sit_and_fish(spot: Node3D, bob: Vector3) -> void:
 		(tom.model as CharacterModel).hold(tom_rod)
 		fishing.add_buddy(tom, tom_rod)
 		get_tree().call_group("main", "show_caption", tr("Tom is here fishing too! \"Shh... we have to be quiet, so the fish come.\""), 4.5)
-	get_tree().call_group("main", "sit_quietly", bob + Vector3(0, -0.2, 0), 5.0, 16.0, 200.0, func() -> void:
+	get_tree().call_group("main", "take_seat", seat, spot.global_rotation.y, false,
+		bob + Vector3(0, -0.2, 0), 5.0, 16.0, 200.0, null, func() -> void:
 		if is_instance_valid(fishing):
 			fishing.stop()
 		if is_instance_valid(tom):
 			tom.queue_free()
-		player.model.sit(0.0)
 		player.model.hold(null)
 		resting.visible = true)
 

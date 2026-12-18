@@ -33,7 +33,7 @@ func build() -> void:
 	for b: Array in [["food_bread_round", Vector3(-4.6, 1.5, 0.2)], ["food_loaf", Vector3(-4.6, 1.5, 1.0)], ["food_bread_round", Vector3(4.6, 1.5, 0.0)], ["food_pretzel", Vector3(4.6, 1.5, 0.8)]]:
 		Props.place(self, str(b[0]), b[1], 0.3)
 	Props.place(self, "crate", Vector3(3.8, 0, 1.6), 0.3)
-	Props.place(self, "stool", Vector3(2.6, 0, 1.0), 0.0)
+	RestSpots.furniture(self, "stool", Vector3(2.6, 0, 1.0), 0.0)
 	Props.place(self, "wall_lantern", Vector3(-1.2, 2.4, -3.2), 0.0)
 	passerby(World.look_for("tobias"), Vector3(1.2, 0, -0.8), 1201, 0.8)
 	add_activity_focus(Vector3(0, 0.8, 0))

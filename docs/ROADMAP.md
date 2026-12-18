@@ -18,6 +18,8 @@ Beyond the slice:
 - The corner note shows one job at a time. Free days have no required work.
 - Blue butterflies visit flowers the child has grown and can follow a picked bouquet. On clear evenings, the clover, seed beds and prayer garden each have a firefly picture.
 - A neighbour can remember yesterday’s kindness and share a gesture with the child. The child can keep walking without opening a conversation.
+- Music and ambience follow the child through the day. Crickets join the fireflies at dusk. The prayer garden leaves room to hear them.
+- Sit down on a bench, in the grass, at the table or on the chapel cushion. A neighbour visiting for supper leaves their usual spot until the child goes out.
 - Farm animals the child can pet (Quaternius CC0) with real CC0 sounds.
 - The mill, the oven, the orchard, the pond and the sheepfold.
 - The illustrated map with travel, the journal, the grown-ups page, and

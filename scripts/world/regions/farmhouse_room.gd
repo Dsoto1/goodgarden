@@ -24,7 +24,7 @@ func build() -> void:
 	# The kitchen table, with bread, cheese and a jug of milk.
 	Props.place(self, "table", Vector3(-1.4, 0, 0.4), 0.0)
 	for c: Vector3 in [Vector3(-2.3, 0, 0.4), Vector3(-0.5, 0, 0.4)]:
-		Props.place(self, "chair", c, PI / 2.0 if c.x < -1.4 else -PI / 2.0)
+		RestSpots.furniture(self, "chair", c, PI / 2.0 if c.x < -1.4 else -PI / 2.0)
 	for f: Array in [["food_bread_round", Vector3(-1.6, 0.78, 0.3)], ["food_cheese_wheel", Vector3(-1.1, 0.78, 0.5)], ["jar", Vector3(-1.4, 0.78, 0.0)]]:
 		Props.place(self, str(f[0]), f[1], 0.4)
 	# The pantry wall: shelves of jars and honey, and the winter store.

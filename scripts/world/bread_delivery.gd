@@ -113,7 +113,8 @@ func _ready_to_go() -> bool:
 func _process(delta: float) -> void:
 	if phase == Phase.DONE or not GameState.is_exploring() or world.mood != "outdoor":
 		return
-	if Settings.get_value("reduced_motion"):
+	# A neighbour at the child's supper table cannot deliver a loaf.
+	if Settings.get_value("reduced_motion") or not baker.actor.visible or not miriam.actor.visible:
 		return
 	if phase == Phase.WAIT:
 		if not _ready_to_go():

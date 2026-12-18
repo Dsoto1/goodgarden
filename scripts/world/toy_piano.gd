@@ -65,9 +65,25 @@ static func _play(tree: SceneTree, stream: AudioStream) -> void:
 	p.play()
 
 
-static func _note(midi: int, voice: String) -> AudioStreamWAV:
-	var key := "%s%d" % [voice, midi]
+## The score uses just 23 notes. Load their small renders once. Building
+## hundreds of chunks across hundreds of frames can delay the first tune
+## for a long time on a tablet. Other keyboard notes still use the synth.
+static func _load_note(key: String) -> bool:
 	if _cache.has(key):
+		return true
+	var path := "res://assets/instruments/" + key + ".ogg"
+	if not ResourceLoader.exists(path):
+		return false
+	var sample := load(path) as AudioStreamOggVorbis
+	if sample == null:
+		return false
+	_cache[key] = sample
+	return true
+
+
+static func _note(midi: int, voice: String) -> AudioStream:
+	var key := "%s%d" % [voice, midi]
+	if _load_note(key):
 		return _cache[key]
 	var data := PackedByteArray()
 	data.resize(_note_length(voice) * 2)
@@ -84,7 +100,7 @@ static func has_note(midi: int, voice: String) -> bool:
 ## slow tablet never stalls while a tune or the keyboard gets ready.
 static func prepare_note(tree: SceneTree, midi: int, voice: String) -> void:
 	var key := "%s%d" % [voice, midi]
-	if _cache.has(key):
+	if _load_note(key):
 		return
 	var n := _note_length(voice)
 	var data := PackedByteArray()

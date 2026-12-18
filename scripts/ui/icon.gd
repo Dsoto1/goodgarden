@@ -520,6 +520,18 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 				for i in 9:
 					wave.append(c + Vector2(-0.38 + i * 0.095, y + sin(i * 1.2) * 0.05) * s)
 				ci.draw_polyline(wave, Color("5f93b8"), maxf(2.0, s * 0.07))
+		"sit":
+			# A child in profile with their feet dangling over the edge.
+			for x: float in [-0.33, 0.0]:
+				ci.draw_line(c + Vector2(x, 0.17) * s, c + Vector2(x, 0.44) * s, color, s * 0.09)
+			ci.draw_rect(Rect2(c + Vector2(-0.44, 0.14) * s, Vector2(0.55, 0.11) * s), Color("b57436"))
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-0.17, 0.07) * s, c + Vector2(0.24, 0.07) * s, c + Vector2(0.24, 0.38) * s]), Color("334d70"), s * 0.145, true)
+			ci.draw_line(c + Vector2(0.17, 0.38) * s, c + Vector2(0.41, 0.38) * s, color, s * 0.12, true)
+			ci.draw_circle(c + Vector2(-0.15, -0.041) * s, 0.16 * s, Color("337d7b"))
+			ci.draw_line(c + Vector2(-0.17, -0.12) * s, c + Vector2(0.04, 0.035) * s, Color("f5bb85"), s * 0.076, true)
+			ci.draw_circle(c + Vector2(-0.1, -0.3) * s, 0.175 * s, Color("f5bb85"))
+			ci.draw_arc(c + Vector2(-0.1, -0.29) * s, s * 0.15, 2.48, 5.94, 12, color, s * 0.108, true)
+			ci.draw_circle(c + Vector2(-0.025, -0.29) * s, s * 0.032, color)
 		"moon":
 			ci.draw_circle(c, 0.32 * s, Color("f2c14e"))
 			ci.draw_circle(c + Vector2(0.14, -0.1) * s, 0.28 * s, Color("fbf5e8"))

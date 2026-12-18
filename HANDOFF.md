@@ -5,14 +5,21 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after the garden visitors, kindness, fireflies and Web sound pass.
+Updated 2026-12-18 after the changing score, quiet seats and supper visits.
+
+## Listen and take a seat
+
+- Walk from the cottage to the seed beds, the river and the market. Linger in each place for a few seconds. The music should finish ringing before a new tune starts. Try the same trip at dusk. At the prayer garden the first fireflies bring up the sound of crickets. Step inside the chapel, turn back and try it again on a rainy evening.
+- Try the left stool at home, a pew, a bench by the fountain and the flower patches by the pond, wheat and bird feeders. **Stand up** or the usual interaction key returns to the original spot. Check **Less motion**, sitting with a bouquet and leaving the game while seated.
+- Approach the altar along the aisle and choose **Sit quietly**. The child should settle on the cushion with the candles, altar and whole cross still in view. Try with the camera pushed close to a wall too.
+- On day two set the table. Miss Miriam sits on the right. Greet her, reload during supper, then leave the cottage and come back. She should return to her garden after the visit. Check her bread delivery and the Saturday picnic on later days.
 
 ## A walk from morning to dusk
 
 - Finish the bean row on day one. Rest, walk up to Miss Miriam and pause without tapping. Once any caption clears, she notices the new sprout. The child tries her gesture. Move away, return or reload that day and listen for repeats. Try giving the same friend flowers on two different days.
 - Water a flower in the four beds outside the garden fence on three days. The next clear, warm morning, wait for the blue butterfly. Pick the flowers while it is visiting and pause with the bunch. Try the prayer garden flowers and the child's bean blossoms too.
 - On a clear evening, wait a few seconds in the clover outside the cottage, beside the four beds or at the prayer garden bench. Look for a heart, flower and cross. Move to scatter the lights. Choose **Sit quietly** at the prayer garden. The cross should fit above the bench and sitting should leave no journal entry. With **Less motion**, the pictures hold still.
-- Evening follows the last job. A day without a letter turns golden after three minutes of active exploration. No work or play closes at sunset. Continue a finished day and check that the light stays gold without replaying the celebration.
+- Evening follows the last job. A day without a letter turns golden after three minutes of exploring or sitting in the world. No work or play closes at sunset. Continue a finished day and check that the light stays gold without replaying the celebration.
 - Walk from the market to the sheepfold on a tablet and check the lambs start moving before they enter view. In a controlled Balanced market view, 3 of 25 farm animation players were active and distant passersby used 74 movement updates in eight frames instead of 272. These counts vary with camera placement. Check real hardware for frame pacing.
 
 ## Check this release

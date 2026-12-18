@@ -23,6 +23,58 @@ var _stride := 0.0
 var _prints: SnowPrints
 var _giving := 0.0
 var _greeting := -1.0
+var _settling: Tween
+var _seat_offset := Vector3.ZERO
+var _seat_turn := 0.0
+var _surface := 0.0
+var _ground := false
+var _rest := 0.0
+
+
+## Turn, back onto the seat, then lower onto it. Only the visible model
+## moves, in local space, so the walking body stays on navigable ground.
+func settle_at(seat: Vector3, facing_y: float, ground: bool) -> void:
+	_end_rest()
+	_greeting = -1.0
+	_ground = ground
+	_seat_offset = to_local(seat)
+	_surface = 0.0 if ground else clampf(_seat_offset.y, 0.28, 0.54)
+	_seat_offset.y -= _surface
+	_seat_turn = wrapf(facing_y - global_rotation.y, -PI, PI)
+	if Settings.get_value("reduced_motion"):
+		_sit(1.0)
+	else:
+		_settling = create_tween()
+		_settling.tween_method(_sit, 0.0, 1.0, 0.74)
+
+
+func is_sitting() -> bool:
+	return _rest > 0.0
+
+
+func rise() -> void:
+	if _settling:
+		_settling.kill()
+	if Settings.get_value("reduced_motion") or _rest < 0.05:
+		_end_rest()
+	else:
+		_settling = create_tween()
+		_settling.tween_method(_sit, _rest, 0.0, 0.58 * _rest)
+
+
+func _sit(t: float) -> void:
+	_rest = t
+	model.rotation.y = _seat_turn * smoothstep(0.0, 0.55, t)
+	model.position = _seat_offset * smoothstep(0.08, 0.87, t)
+	model.seat_pose(_surface, _ground, smoothstep(0.28, 1.0, t))
+
+
+func _end_rest() -> void:
+	if _settling:
+		_settling.kill()
+		_settling = null
+	if _rest > 0.0:
+		_sit(0.0)
 
 
 func wave_back() -> void:
@@ -95,6 +147,8 @@ func _finish_giving() -> void:
 
 
 func stop() -> void:
+	if GameState.is_exploring():
+		_end_rest()
 	if _giving > 0.0:
 		_finish_giving()
 	_walk_target = null
@@ -200,6 +254,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 		_footsteps(get_real_velocity().length() * delta)
 	if horizontal.length() > 0.2:
+		if _rest > 0.0:
+			_end_rest()
 		rotation.y = lerp_angle(rotation.y, atan2(-horizontal.x, -horizontal.z), minf(delta * 10.0, 1.0))
 	if _giving > 0.0:
 		_giving -= delta

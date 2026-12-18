@@ -327,12 +327,14 @@ func _bench(b: Array) -> void:
 	Props.place(root, "garden_bench", Vector3.ZERO, 0.0, 1.0)
 	var text: String = b[4]
 	var it := Interactable.create(root, Vector3.ZERO, tr("Sit and look"), Callable(), 0.8, 1.4)
-	it.reach = 2.4
+	it.reach = 1.45
 	it.action = func() -> void:
-		# Sit quietly, as on the valley's benches: the camera sits with the
-		# child and looks out over the view until they stand up.
-		var view := s["pos"] as Vector3 + Vector3(look.x, 0, look.y) * 40.0 + Vector3(0, 1.0, 0)
-		get_tree().call_group("main", "sit_quietly", view, 42.0, 7.0, rad_to_deg(atan2(-look.x, -look.y)))
+		# Keep the child in the foreground, looking out over the road.
+		var forward := Vector3(look.x, 0, look.y)
+		var seat := root.global_position + Vector3.UP * 0.36
+		var aim := seat + forward * 1.0 + Vector3.UP * 0.74
+		get_tree().call_group("main", "take_seat", seat, root.global_rotation.y, false, aim,
+			3.84, 9.5, rad_to_deg(root.global_rotation.y) - 15.0, seat + Vector3.UP * 0.46 - forward * 0.48)
 		_say(text)
 
 

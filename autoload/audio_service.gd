@@ -52,6 +52,11 @@ const VOICE_LANGUAGE := "en"
 ## missing voice is looked for again, at most this often.
 const VOICE_RECHECK_MSEC := 2000
 
+const LANDSCAPES := ["wind", "shore", "boughs", "rain", "crickets", "square"]
+var _crossfade: Tween
+var _cricket_fade: Tween
+var _crickets: AudioStreamPlayer
+var _cricket_level := -80.0
 var _ambience_players: Array[AudioStreamPlayer] = []
 var _active_ambience := 0
 var _ambience_name := ""
@@ -82,6 +87,10 @@ func _ready() -> void:
 		p.volume_db = -80.0
 		add_child(p)
 		_ambience_players.append(p)
+	_crickets = AudioStreamPlayer.new()
+	_crickets.bus = "Ambience"
+	_crickets.volume_db = -80.0
+	add_child(_crickets)
 	for i in 4:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Effects"
@@ -117,21 +126,47 @@ func navigated_recently() -> bool:
 
 # --- Ambience -------------------------------------------------------------
 
-## "outdoor", "interior", "chapel", or "" for silence. Crossfades over `seconds`.
-func set_ambience(ambience: String, seconds: float = 2.0) -> void:
+## Keep the same insect chorus running as the child walks, changing only
+## its distance. No insects on the title screen or after a change of day.
+func set_ambience(ambience: String, seconds: float = 2.0, insects_db := -80.0) -> void:
+	if insects_db != _cricket_level:
+		_cricket_level = insects_db
+		if _cricket_fade:
+			_cricket_fade.kill()
+		if insects_db > -80.0 and not _crickets.playing:
+			_crickets.stream = _stream("crickets")
+			_crickets.play()
+		_cricket_fade = create_tween()
+		_fade(_cricket_fade, _crickets, insects_db, seconds)
+		if insects_db <= -80.0:
+			_cricket_fade.tween_callback(_crickets.stop)
 	if ambience == _ambience_name:
 		return
 	_ambience_name = ambience
+	if _crossfade:
+		_crossfade.kill()
 	var old := _ambience_players[_active_ambience]
 	_active_ambience = 1 - _active_ambience
-	var new := _ambience_players[_active_ambience]
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(old, "volume_db", -80.0, seconds)
+	var next := _ambience_players[_active_ambience]
+	_crossfade = create_tween().set_parallel(true)
+	_fade(_crossfade, old, -80.0, seconds)
 	if not ambience.is_empty():
-		new.stream = _stream(ambience)
-		new.volume_db = -80.0
-		new.play()
-		tween.tween_property(new, "volume_db", _ambience_level(ambience), seconds)
+		var stream := _stream(ambience)
+		# Reversing at a doorway can bring back the previous loop mid-fade.
+		if next.stream != stream or not next.playing:
+			next.stream = stream
+			next.volume_db = -80.0
+			next.play()
+		_fade(_crossfade, next, _ambience_level(ambience), seconds)
+	else:
+		next.stop()
+	_crossfade.chain().tween_callback(old.stop)
+
+
+## Blending amplitude avoids the deep dip in the middle of a dB tween.
+static func _fade(tween: Tween, player: AudioStreamPlayer, level: float, seconds: float) -> void:
+	tween.tween_method(func(gain: float) -> void:
+		player.volume_db = linear_to_db(gain), db_to_linear(player.volume_db), db_to_linear(level), seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func current_ambience() -> String:
@@ -139,7 +174,7 @@ func current_ambience() -> String:
 
 
 func _ambience_level(ambience: String) -> float:
-	return {"outdoor": -6.0, "interior": -10.0, "chapel": -8.0}.get(ambience, -12.0)
+	return {"outdoor": -6.0, "interior": -6.0, "chapel": -8.0, "square": -7.0, "boughs": -7.5, "shore": -8.0, "rain": -9.0}.get(ambience, -12.0)
 
 
 # --- Effects --------------------------------------------------------------
@@ -290,6 +325,10 @@ func _recorded(sound: String) -> Array:
 	var key := "rec:" + sound
 	if not _cache.has(key):
 		var loaded := []
+		if sound in LANDSCAPES:
+			var landscape := load("res://assets/soundscapes/" + sound + ".ogg") as AudioStreamOggVorbis
+			landscape.loop = true
+			loaded.append(landscape)
 		for f: String in FILES.get(sound, []):
 			var path := AUDIO_DIR + f + ".ogg"
 			if ResourceLoader.exists(path):

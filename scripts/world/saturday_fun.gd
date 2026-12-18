@@ -36,6 +36,7 @@ var _snow_use: Interactable
 var _snowman: Node3D
 var _t := 0.0
 var _village_friends: HideAndSeek
+var _picnic_chat: Tween
 
 
 func build() -> void:
@@ -130,13 +131,23 @@ func _build_picnic() -> void:
 
 
 func _join_picnic() -> void:
-	var lines := PICNIC_LINES.duplicate()
-	var main := get_tree().get_first_node_in_group("main")
-	if main and main.has_method("sit_quietly"):
-		main.sit_quietly(to_global(PICNIC + Vector3(0, 0.4, 0)), 4.2, 24.0, 20.0)
-	for k in lines.size():
-		get_tree().create_timer(0.8 + k * 4.6).timeout.connect(func() -> void: _say(tr(str(lines[k])), 4.4))
+	var main := get_tree().get_first_node_in_group("main") as Main
+	if not main:
+		return
+	var seat := to_global(PICNIC + Vector3(-0.34, 0.02, 1.26))
+	main.take_seat(seat, -0.27, true, to_global(PICNIC + Vector3(0, 0.49, 0)), 4.2, 24.0, 24.0,
+		seat + Vector3(0, 0.43, 0.42), _leave_picnic)
+	_picnic_chat = create_tween()
+	_picnic_chat.tween_interval(0.8)
+	for line: String in PICNIC_LINES:
+		_picnic_chat.tween_callback(_say.bind(tr(line), 4.4))
+		_picnic_chat.tween_interval(4.6)
 	_note("I had a picnic with Pip, Rosie and Tom in the meadow.")
+
+
+func _leave_picnic() -> void:
+	if _picnic_chat:
+		_picnic_chat.kill()
 
 
 # --- Kites ------------------------------------------------------------------

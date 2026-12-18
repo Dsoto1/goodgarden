@@ -28,8 +28,10 @@ func enter(place_id: String, counts_for_map := true) -> void:
 
 func leave(place_id: String) -> void:
 	_inside.erase(place_id)
-	if current == place_id and not _inside.is_empty():
-		current = _inside.back()
+	if current == place_id:
+		# The last named area no longer supplies the footsteps or music
+		# out in the open valley.
+		current = "valley" if _inside.is_empty() else _inside.back()
 		entered.emit(current)
 
 

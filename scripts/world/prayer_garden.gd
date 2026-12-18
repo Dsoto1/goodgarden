@@ -78,15 +78,13 @@ func _visit() -> void:
 
 func _sit(page: ModalPanel, colour := "") -> void:
 	page.close()
-	world.player.stop()
-	world.player.model.hide()
-	Interaction.clear_focus()
-	# Leave room above the bench for the cross once the sun is low.
+	# The sun can set while the child sits here. Leave the centre and
+	# enough sky for the cross without moving the camera during prayer.
 	world.fireflies.at_bench = true
-	var dusk := world.evening >= world.fireflies.DUSK
-	var aim := Vector3(0, 1.24 if dusk else 0.56, 0.54)
-	get_tree().call_group("main", "sit_quietly", to_global(aim),
-		4.45 if dusk else 3.95, 19.0 if dusk else 24.0, 0.0, _stand, to_global(Vector3(0, 0.62, 1.35)))
+	var aim := Vector3(-0.06, 1.24, 0.54)
+	world.sounds.refresh()
+	get_tree().call_group("main", "take_seat", to_global(Vector3(-0.51, 0.49, 0.07)), PI + 0.10, false, to_global(aim),
+		4.45, 19.0, 0.0, to_global(Vector3(0, 0.62, 1.35)), _stand)
 	if colour.is_empty():
 		return
 	var i := _colours.find("")
@@ -111,7 +109,7 @@ func _sit(page: ModalPanel, colour := "") -> void:
 
 func _stand() -> void:
 	world.fireflies.at_bench = false
-	world.player.model.show()
+	world.sounds.refresh()
 
 
 ## The flower unfolds as the child sits. The visitor circles down to that

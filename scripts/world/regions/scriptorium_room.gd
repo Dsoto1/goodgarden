@@ -23,7 +23,7 @@ func build() -> void:
 		MeshKit.cylinder(self, 0.04, 0.05, 0.08, desk + Vector3(0.4, 0.86, 0.1), "dark", 6)
 		Props.place(self, "book_stack", desk + Vector3(0.45, 0.82, -0.15), 0.3)
 		Props.place(self, "candle_stand", desk + Vector3(0.9, 0, 0.3), 0.0)
-		Props.place(self, "stool", desk + Vector3(0, 0, 0.75), 0.0)
+		RestSpots.furniture(self, "stool", desk + Vector3(0, 0, 0.75), 0.0)
 	# Shelves of old books down the sides, a long table of scrolls in the middle.
 	for z: float in [-1.4, 0.2, 1.8]:
 		Props.place(self, "bookcase_tall", Vector3(-5.6, 0, z), PI / 2.0)

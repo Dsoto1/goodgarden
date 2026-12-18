@@ -8,6 +8,8 @@ extends Node3D
 ## days and reloads. Future regions (Bellhaven, the Abbey) follow the same
 ## contract and can be streamed in and out by distance.
 
+const RestSpots := preload("res://scripts/world/rest_spots.gd")
+
 var region_id := ""
 var display_name := ""
 ## Areas (world space) where ground cover must not grow: floors, paths, beds.

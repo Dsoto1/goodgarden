@@ -203,12 +203,23 @@ func _main_hall() -> void:
 		page.rotation.z = -x * 0.6
 	MeshKit.solid(self, Vector3(0.6, 1.2, 0.5), Vector3(-2.0, 0.6, -3.0))
 	Props.place(self, "cushion", Vector3(0, 0.1, -3.0))
-	var sit := Interactable.create(self, Vector3(0, 0, -2.6), "Sit quietly", func() -> void:
-		get_tree().call_group("main", "sit_quietly", position + Vector3(0, 1.2, -4.3)), 0.5, 1.2)
+	var sit := Interactable.create(self, Vector3(0, 0, -2.6), "Sit quietly", _sit_at_altar, 0.5, 1.2)
 	sit.reach = 1.5
 
 
+func _sit_at_altar() -> void:
+	# Keep the cross, candles and child together in frame. Stop the
+	# see-through in front of the cushion, well short of the altar itself.
+	var seat := to_global(Vector3(0, 0.28, -3.0))
+	get_tree().call_group("main", "take_seat", seat, 0.0, true,
+		to_global(Vector3(0.12, 1.39, -3.74)), 5.05, 21.0, 37.0, seat + Vector3(0, 0.57, 0.5))
+
+
 func _pew(at: Vector3, outside := false) -> void:
+	if not outside:
+		var side := signf(at.x)
+		RestSpots.offer(self, at + Vector3(-side * 0.32, 0.49, -0.08), 0.0, "Sit in the pew",
+			at + Vector3(-side * 0.8, 1.19, -1.14), 5.0, 17.0, -side * 22.0, 0.6)
 	var back := -0.22 if outside else 0.22
 	MeshKit.box(self, Vector3(2.08, 0.095, 0.13), at + Vector3(0, 1.04, back), "wood_dark")
 	MeshKit.box(self, Vector3(2.0, 0.08, 0.45), at + Vector3(0, 0.45, 0), "wood")

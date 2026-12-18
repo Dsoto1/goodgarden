@@ -146,7 +146,8 @@ func sit_down() -> void:
 	_beat = 0.0
 	_length = 0.6
 	set_process(true)
-	main.sit_quietly(region.to_global(table + Vector3(0, 0.9, 0)), 4.6, 22.0, -90.0, _stand)
+	var seat := region.to_global(table + Vector3(-1.89, 0.48, 0.94))
+	main.take_seat(seat, 0.0, false, region.to_global(table + Vector3(0, 0.9, 0)), 5.2, 22.0, -67.0, seat + Vector3(-0.43, 0.42, 0), _stand)
 	var ref := "sunday_lunch_%d" % Days.current_day
 	if not Journal.has_entry("work", ref):
 		Journal.add("work", tr("I had Sunday lunch with my neighbours: %s.") % tr(str(m[1])), ref)

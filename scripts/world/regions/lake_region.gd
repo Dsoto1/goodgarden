@@ -31,7 +31,7 @@ func build() -> void:
 	CraftedProps.net_rack(self, Vector3(-1.0, 0, -9.0), 0.2)
 	CraftedProps.net_rack(self, Vector3(shore - 3.0, 0, 6.5), -0.3)
 	CraftedProps.creel_and_rope(self, start + Vector3(-1.6, 0, -1.4), 0.3)
-	Props.place(self, "garden_bench", Vector3(shore - 4.5, 0, 4.0), -PI / 2.0)
+	RestSpots.garden_bench(self, Vector3(shore - 4.5, 0, 4.0), -PI / 2.0)
 	Props.place(self, "rowboat_kit", Vector3(-3.0, 0, 7.5), 1.2, 0.8)
 	Props.place(self, "fallen_log", Vector3(-10.0, 0, 9.0), 0.4)
 	# Reeds and lilies along the water's edge.

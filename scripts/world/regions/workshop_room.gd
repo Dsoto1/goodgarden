@@ -12,7 +12,7 @@ func build() -> void:
 	window(Vector3(-1.6, 2.0, -3.48), Vector2(2.2, 1.0))
 	# The workbench under the window, with a half-made stool on it.
 	Props.place(self, "camp_workbench", Vector3(-1.6, 0, -2.7), 0.0)
-	Props.place(self, "stool", Vector3(0.4, 0, -1.2), 0.4)
+	RestSpots.furniture(self, "stool", Vector3(0.4, 0, -1.2), 0.4)
 	Props.place(self, "table", Vector3(1.6, 0, -2.4), 0.0)
 	Props.place(self, "cutting_board", Vector3(1.4, 0.78, -2.4), 0.3)
 	# Tools hung on the wall, and the planks and timber stacked by the side.

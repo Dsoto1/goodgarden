@@ -25,7 +25,7 @@ func build() -> void:
 	MeshKit.box(self, Vector3(0.9, 0.08, 0.7), Vector3(2.0, 0.04, 0.4), "cloth_cream")
 	# A little table and stool, and the stores on shelves and in sacks.
 	Props.place(self, "table_low", Vector3(0.0, 0, -0.6), 0.0)
-	Props.place(self, "stool", Vector3(0.0, 0, 0.4), 0.0)
+	RestSpots.furniture(self, "stool", Vector3(0.0, 0, 0.4), 0.0)
 	Props.place(self, "cooking_pot", Vector3(0.1, 0.45, -0.6), 0.0, 0.5)
 	Props.place(self, "wall_shelf", Vector3(-3.75, 1.4, 0.4), PI / 2.0)
 	for s: Array in [["sack", Vector3(-3.2, 0, 1.6)], ["crate", Vector3(-3.4, 0, 0.6)], ["firewood", Vector3(-1.2, 0, -2.6)], ["wood_chest", Vector3(1.0, 0, -2.6)]]:

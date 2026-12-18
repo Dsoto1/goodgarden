@@ -108,15 +108,39 @@ func _update(delta: float, instant: bool) -> void:
 	camera.global_position = at
 	camera.fov = _params["fov"]
 	camera.look_at(_look, Vector3.UP)
-	# Tell the storybook shaders what to keep in view (see-through cutaway):
-	# the child, or the people and work being framed.
-	see_through_target = target.global_position + Vector3(0, goal["height"], 0) if target and _focus.is_empty() else _look
+	_update_cutaway(at)
+
+
+func _update_cutaway(at: Vector3) -> void:
+	# Sitting moves the model off the walking capsule. Its contact shadow
+	# and the grass it touches should travel with it.
+	var player := target as Player
+	var feet := target.global_position if target else Vector3.ZERO
+	if player:
+		feet = player.model.global_position
+	var shoulders := feet + Vector3.UP * 0.85
+	# The camera can look over the child's head and ahead along a path, but
+	# the hole through a wall should stay centred on their shoulders.
 	if _focus.has("cutaway"):
 		see_through_target = _focus["cutaway"]
+	elif target and _focus.is_empty():
+		see_through_target = shoulders
+	else:
+		# The focal point can be inside a table or activity. Stop the cut
+		# on its near side, even for close shots with little depth to spare.
+		see_through_target = _look.move_toward(at, 0.6)
+	if player and player.model.visible:
+		# The child can cross the sightline while settling onto a seat.
+		var nearest := shoulders if _focus.is_empty() else Geometry3D.get_closest_point_to_segment(shoulders, at, see_through_target)
+		if nearest.distance_squared_to(shoulders) < 1.4 * 1.4:
+			# The shader leaves the last 10% clear. When a wall pushes the
+			# camera close overhead, leave enough room for their whole head.
+			var extra := maxf(0.0, 0.65 - 0.1 * at.distance_to(nearest))
+			see_through_target = nearest.move_toward(at, extra)
 	RenderingServer.global_shader_parameter_set(&"gg_view_from", camera.global_position)
 	RenderingServer.global_shader_parameter_set(&"gg_view_to", see_through_target)
 	if target:
-		RenderingServer.global_shader_parameter_set(&"gg_child", target.global_position)
+		RenderingServer.global_shader_parameter_set(&"gg_child", feet)
 
 
 ## Turns the see-through cutaway on or off (off for the map's view from above).

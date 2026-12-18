@@ -523,6 +523,9 @@ static func _panel(st: SurfaceTool, profile: Array, w: float, back := false, sca
 				var side := smoothstep(-0.58, 0.58, x)
 				bones = [[Bone.HIPS, 1.0 - follow], [Bone.L_THIGH, follow * (1.0 - side)], [Bone.R_THIGH, follow * side]]
 				color = color.darkened((1.0 - fold) * flare * 0.092)
+				# This mesh is opaque. Mark just the hanging cloth and its
+				# embroidery in the unused alpha channel for seated folds.
+				color.a = 0.0
 			else:
 				bones = _blend([[Bone.HIPS, 0.0], [Bone.SPINE, 0.9], [Bone.CHEST, 1.06], [Bone.NECK, 1.33]], y, 0.06)
 			var v := {"p": point, "bones": bones, "color": color}
@@ -577,8 +580,10 @@ static func _embroidery(st: SurfaceTool, person: String, i: int, point: Vector3,
 
 static func _stitch_mark(st: SurfaceTool, at: Vector3, across: Vector3, up: Vector3, bones: Array, dye: String) -> void:
 	var row := []
+	var thread := Palette.color(dye)
+	thread.a = 0.0
 	for offset: Vector3 in [across, up, -across, -up]:
-		row.append({"p": at + offset, "bones": bones, "color": Palette.color(dye)})
+		row.append({"p": at + offset, "bones": bones, "color": thread})
 	var outward := up.cross(across)
 	_tri(st, row[0], row[1], row[2], outward)
 	_tri(st, row[0], row[2], row[3], outward)
@@ -594,6 +599,7 @@ static func _daisy(st: SurfaceTool, point: Vector3, normal: Vector3, bones: Arra
 		var a := k * TAU / 6.0
 		var axis := up * cos(a) + across * sin(a)
 		var tint := Palette.color("gold" if k == 6 else petals)
+		tint.a = 0.0
 		var p := center + (normal * 0.002 if k == 6 else axis * 0.019)
 		var heart := {"p": p + normal * 0.002, "bones": bones, "color": tint}
 		var prev: Dictionary

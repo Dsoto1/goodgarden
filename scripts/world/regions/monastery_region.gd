@@ -39,7 +39,7 @@ func build() -> void:
 	for v: Vector3 in [Vector3(-3.0, 0, -1.8), Vector3(3.0, 0, 5.8)]:
 		Props.place(self, "clay_vase", v, v.x)
 	for b: Array in [[Vector3(-5.9, 0, 2.0), PI / 2.0], [Vector3(5.9, 0, 2.0), -PI / 2.0]]:
-		Props.place(self, "garden_bench", b[0], b[1])
+		RestSpots.garden_bench(self, b[0], b[1])
 	# Low hedges along the cloister walks.
 	for h: Array in [[Vector3(-6.2, 0, 1.1), Vector3(-3.9, 0, 1.0)], [Vector3(3.9, 0, 1.0), Vector3(6.2, 0, 1.1)], [Vector3(-6.2, 0, 2.9), Vector3(-3.9, 0, 3.0)], [Vector3(3.9, 0, 3.0), Vector3(6.2, 0, 2.9)]]:
 		Props.fence(self, "hedge", h[0], h[1])

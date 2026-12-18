@@ -28,19 +28,19 @@ const MOODS := {
 const B := BodyMesh.Bone
 const Props := preload("res://scripts/world/character_props.gd")
 const Manner := preload("res://scripts/world/villager_motion.gd")
+const Rest := preload("res://scripts/world/rest_pose.gd")
+const HOLD_ARM := 0.75
+const SEAT_OFFSET := 0.094 # bottom of the trousers to the hip joint, in unscaled metres
 var personality: Manner
 ## The gardener borrows a friend's sign for one beat, with a separate clock.
 var _echo: Manner
-## Sitting and holding poses (radians).
-const SIT_THIGH := 1.45
-const SIT_KNEE := -1.45
-const HOLD_ARM := 0.75
 
 var _skeleton: Skeleton3D
 var _head: Node3D
 var _chest: Node3D
 var _build := 1.0
 var _face_ink: ShaderMaterial
+var _hem: ShaderMaterial
 var _flowers := false
 var _conversation_turn := 0.0
 ## Current and target expression: mouth curve and openness, brow lift and
@@ -59,6 +59,8 @@ var _carrying := false
 var _head_yaw := 0.0
 var _height := 1.0
 var _seat := 0.0 # hip height above the feet while sitting, in metres; 0 = standing
+var _settle := 0.0
+var _on_ground := false
 var _held: Node3D
 var _r_hand: Node3D
 var _head_pitch := 0.0
@@ -85,6 +87,9 @@ func build(look: Dictionary) -> CharacterModel:
 	mesh.name = "Body"
 	mesh.mesh = BodyMesh.build(look, w)
 	mesh.material_override = Style.material("solid", {"use_vertex_color": true, "wrap": 0.45, "rim_strength": 0.1, "snow_cover": 0.0})
+	if look.has("skirt") or look.has("apron") or look.get("shirt") == "monk_brown":
+		_hem = mesh.material_override
+		_hem.shader = load("res://shaders/seated_cloth.gdshader")
 	_skeleton.add_child(mesh)
 	mesh.skeleton = NodePath("..")
 	mesh.skin = _skeleton.create_skin_from_rest_transforms()
@@ -273,6 +278,27 @@ func hold_flowers(n: int) -> void:
 ## crate), or stands up again with 0.
 func sit(seat_height: float) -> void:
 	_seat = seat_height
+	_settle = 1.0 if seat_height > 0.0 else 0.0
+	_on_ground = seat_height > 0.0 and seat_height < 0.2
+	if _hem:
+		_hem.set_shader_parameter("support", _seat / _height - SEAT_OFFSET)
+	if _settle == 0.0 and _skeleton:
+		_skeleton.set_bone_pose_rotation(B.L_HAND, Quaternion.IDENTITY)
+
+
+## The seat's top is measured from the model root. The hips rest just
+## above it, in the same proportion as the seat of BodyMesh's trousers.
+## Use the same eased amount as the model's movement onto or off the seat.
+func seat_pose(surface_height: float, ground: bool, amount: float) -> void:
+	if amount <= 0.0:
+		sit(0.0)
+		return
+	_settle = minf(amount, 1.0)
+	_on_ground = ground
+	var standing := _skeleton.get_bone_rest(B.HIPS).origin.y * _height
+	_seat = lerpf(standing, surface_height + SEAT_OFFSET * _height, _settle)
+	if _hem:
+		_hem.set_shader_parameter("support", surface_height / _height * smoothstep(0.0, 0.75, _settle))
 
 
 ## Anchor a kite string or a skipping stone to the child's actual grip.
@@ -378,18 +404,13 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		return
 	var s := sin(_phase)
 	# Legs swing from the hip; the knee bends back on the forward swing.
-	for i in 2:
-		var dir := 1.0 if i == 0 else -1.0
-		var thigh := B.L_THIGH if i == 0 else B.R_THIGH
-		_pose(thigh, Vector3(s * 0.55 * walk * dir * stride, 0, 0))
-		_pose(thigh + 1, Vector3(-maxf(0.0, -s * dir) * 0.9 * walk - 0.04, 0, 0))
-		_pose(thigh + 2, Vector3(maxf(0.0, s * dir) * 0.3 * walk, 0, 0))
-	if _seat > 0.0:
-		for thigh: int in [B.L_THIGH, B.R_THIGH]:
-			var splay := -0.12 if thigh == B.L_THIGH else 0.12
-			_pose(thigh, Vector3(SIT_THIGH, 0, splay))
-			_pose(thigh + 1, Vector3(SIT_KNEE, 0, 0))
-			_pose(thigh + 2, Vector3(0.1, 0, 0))
+	if _settle == 0.0:
+		for i in 2:
+			var dir := 1.0 if i == 0 else -1.0
+			var thigh := B.L_THIGH if i == 0 else B.R_THIGH
+			_pose(thigh, Vector3(s * 0.55 * walk * dir * stride, 0, 0))
+			_pose(thigh + 1, Vector3(-maxf(0.0, -s * dir) * 0.9 * walk - 0.04, 0, 0))
+			_pose(thigh + 2, Vector3(maxf(0.0, s * dir) * 0.3 * walk, 0, 0))
 	# Arms swing opposite the legs with soft elbows; the right arm may gesture or carry.
 	for i in 2:
 		var dir := -1.0 if i == 0 else 1.0
@@ -427,6 +448,8 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	_pose(B.CHEST, Vector3(breath * 0.013, _conversation_turn * 0.45, 0))
 	var hip_y := _skeleton.get_bone_rest(B.HIPS).origin.y + bob if _seat <= 0.0 else _seat / _height
 	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, hip_y, 0))
+	if _settle > 0.0:
+		Rest.pose(self, hip_y, _on_ground, _settle, occupied, reduced_motion)
 	if manner:
 		manner.pose(self, occupied)
 	if _held:
