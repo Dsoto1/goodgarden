@@ -114,6 +114,12 @@ func _neighbourhood() -> void:
 		routine.new().attach(self, village._villagers[id][0], id)
 	for i in village.shoppers.size():
 		routine.new().attach(self, village.shoppers[i], "", i)
+	var delivery := preload("res://scripts/world/bread_delivery.gd").new()
+	delivery.name = "BreadDelivery"
+	add_child(delivery)
+	var hellos := preload("res://scripts/world/market_hellos.gd").new()
+	hellos.name = "MarketHellos"
+	add_child(hellos)
 
 
 ## Signs and name boards can't be read from far off, and each is a draw of

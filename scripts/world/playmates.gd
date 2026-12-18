@@ -1,7 +1,6 @@
 extends Node3D
-## Follow the leader on the dry cobbles. The same three friends can show
-## the child a lap, follow in any order the child chooses, or wander off
-## home. No mode, clock or score of the game's own.
+## On dry cobbles the three friends play catch, show a lap of the chalk
+## parade or follow in any order the child chooses. No separate game mode.
 
 const Chalk := preload("res://scripts/world/parade_chalk.gd")
 const PICTURES := [Vector3(0, 0, 4.9), Vector3(-2.1, 0, 2.95), Vector3(2.25, 0, 2.95)]
@@ -14,6 +13,8 @@ const VIEW := {"pitch": 35.0, "distance": 8.1, "height": 1.75}
 @onready var square: HideAndSeek = world.regions.village.get_node("HideAndSeek")
 
 var leading := false
+var ball := preload("res://scripts/world/playground_ball.gd").new()
+var _catch_rest := 0.0
 var _friends: Array[Wanderer] = []
 var _bystanders: Array[Wanderer] = []
 var _bodies: Array[StaticBody3D] = []
@@ -34,6 +35,7 @@ var _beat := 0.0
 
 func _ready() -> void:
 	global_position = square.global_position
+	add_child(ball)
 	# Tom leads the others past the sun when they demonstrate.
 	for i: int in [2, 1, 0]:
 		var w := square.friends[i]
@@ -64,6 +66,7 @@ func _ready() -> void:
 
 func _morning(day: int) -> void:
 	_stop()
+	_catch_rest = 0.0
 	_rest = 0.0
 	_shown = false
 	_invited = false
@@ -90,7 +93,7 @@ func _free() -> bool:
 
 func _interacted(it: Interactable) -> void:
 	if it not in steps and it != _shortcut:
-		if leading or _demo >= 0:
+		if leading or _demo >= 0 or ball.visible:
 			_stop()
 		_rest = 7.0
 
@@ -101,6 +104,7 @@ func _step(i: int) -> void:
 	if not leading:
 		if i != 0:
 			return
+		_put_away()
 		if _demo < 0:
 			_gather()
 		_demo = -1
@@ -141,13 +145,14 @@ func _physics_process(delta: float) -> void:
 	_rest = maxf(0.0, _rest - delta)
 	var p := _child()
 	var distance := p.distance_squared_to(PICTURES[0])
-	if distance > 16.0 * 16.0 and not leading and _demo < 0:
+	if distance > 16.0 * 16.0 and not leading and _demo < 0 and not ball.visible:
 		return
 	visible = _free()
 	if not visible or not GameState.is_exploring() or world.mood != "outdoor":
-		if (leading or _demo >= 0) and (not visible or GameState.mode() != GameState.Mode.MENU):
+		if (leading or _demo >= 0 or ball.visible) and (not visible or GameState.mode() != GameState.Mode.MENU):
 			_stop()
 		return
+	_catch_rest = maxf(0.0, _catch_rest - delta)
 	if leading:
 		_shortcut.enabled = _visited < steps.size() and Gifts.count() == 0
 		_shortcut.position = p
@@ -165,9 +170,17 @@ func _physics_process(delta: float) -> void:
 			_stop()
 			return
 	elif _demo < 0:
+		if ball.visible and not _can_play_catch(p):
+			_put_away()
+			_rest = 2.5
 		if _rest > 0.0 or Gifts.count() > 0:
 			return
-		if not _shown and p.z > 4.0 and distance < 10.0 * 10.0:
+		if _catch_rest == 0.0 and not ball.visible and _can_play_catch(p):
+			ball.begin(_friends)
+		if ball.visible:
+			if ball.step(delta):
+				_put_away()
+		elif not _shown and p.z > 4.0 and distance < 10.0 * 10.0 and not world.player._pending_use:
 			_shown = true
 			if not Settings.get_value("reduced_motion") and distance > 3.3 * 3.3 and not Interaction.focused:
 				_gather()
@@ -194,6 +207,33 @@ func _physics_process(delta: float) -> void:
 	_march(delta, p)
 
 
+## A passer-by can watch, walk on, or go straight to a friend. No
+## collision exceptions or changes to the player's camera during catch.
+func _can_play_catch(p: Vector3) -> bool:
+	if Gifts.count() > 0 or Settings.get_value("reduced_motion"):
+		return false
+	var target := world.player._pending_use
+	if is_instance_valid(target) and square.is_ancestor_of(target):
+		return false
+	if p.distance_squared_to(PICTURES[1]) > 12.0 * 12.0:
+		return false
+	for i in _friends.size():
+		var w := _friends[i]
+		if w._face_player > 0 or w.position.distance_squared_to(p) < 1.8 * 1.8:
+			return false
+		if p.distance_squared_to(ball.MARKS[i]) < 1.8 * 1.8:
+			return false
+		if not ball.visible and (not w.is_processing() or w.position.distance_to(ball.MARKS[i]) > 2.1):
+			return false
+	return true
+
+
+func _put_away() -> void:
+	if ball.visible:
+		ball.finish()
+		_catch_rest = 20.0
+
+
 func _gather() -> void:
 	# A tight turn can double back through the line. Let the child through
 	# and have their friends step aside, leaving all tap areas in service.
@@ -205,7 +245,11 @@ func _gather() -> void:
 
 
 func _stop() -> void:
+	_put_away()
 	if leading or _demo >= 0:
+		# Give the children a chance to settle and respond to the player
+		# before a new game claims their movement on the next physics tick.
+		_catch_rest = maxf(_catch_rest, 8.0)
 		for body in _bodies:
 			world.player.remove_collision_exception_with(body)
 		for w in _friends:

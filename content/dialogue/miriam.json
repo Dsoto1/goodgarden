@@ -40,6 +40,13 @@
 		},
 		{
 			"when": [
+				{"fact": "village.loaf_helper_day", "is_today": true},
+				{"not": {"fact": "npc.miriam.bread_thanks_day", "is_today": true}}
+			],
+			"start": "bread_thanks"
+		},
+		{
+			"when": [
 				{"fact": "garden.watered", "is_today": true}
 			],
 			"start": "watered"
@@ -183,6 +190,14 @@
 			"text": "When I pack my basket, I think of the boy with five loaves and two fish. It was a small lunch, and he gave it all to Jesus! I wonder what he thought.",
 			"actions": [
 				{"op": "set_fact", "fact": "npc.miriam.loaves_wonder", "value": true}
+			]
+		},
+		"bread_thanks": {
+			"mood": "joy",
+			"text": "See the bread in my basket? Mr. Tobias told me you helped. I can smell it all the way down the bean row!",
+			"reply": "We saved it for you!",
+			"actions": [
+				{"op": "set_fact", "fact": "npc.miriam.bread_thanks_day", "value": "$day"}
 			]
 		},
 		"watered": {

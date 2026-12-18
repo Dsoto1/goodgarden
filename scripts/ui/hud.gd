@@ -478,11 +478,29 @@ func show_caption(text: String, seconds := 4.5) -> void:
 	_caption_words(text, text, seconds)
 
 
+func finish_caption(text: String) -> void:
+	if _caption_label.text == text:
+		_caption.visible = false
+		AudioService.stop_narration()
+
+
+## A passing exchange belongs to the two speakers. Stay quiet when one
+## is off camera, or the child is already listening to something else.
+func overhear(speaker: String, words: String) -> void:
+	if AudioService.is_speaking() or not caption_text().is_empty():
+		return
+	var text := speaker + ": " + words
+	if _bubbles and _bubbles.say(text, 3.5):
+		_last_bubble = text
+		AudioService.narrate(text)
+
+
 func _caption_words(text: String, spoken: String, seconds: float) -> void:
 	# Long enough to listen to as well as read.
 	var hold := maxf(seconds, 1.5 + text.split(" ").size() * 0.4)
 	# "Pip: ..." shows over Pip's head when he is in view.
-	if _bubbles and _bubbles.say(text, hold):
+	# Reflections hide the bubbles. Give the table its own readable caption.
+	if GameState.mode() != GameState.Mode.REFLECTION and _bubbles and _bubbles.say(text, hold):
 		_last_bubble = text
 		AudioService.narrate(spoken)
 		return

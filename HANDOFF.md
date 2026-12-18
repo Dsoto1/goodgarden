@@ -5,7 +5,7 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after bringing the village cast to life.
+Updated 2026-12-18 after adding visits, catch and Sunday table talk.
 
 ## Meet the neighbours
 
@@ -70,9 +70,22 @@ Updated 2026-12-18 after bringing the village cast to life.
   follows their work up close. Gifts, conversations and scheduled visits
   still come first. Try giving flowers and going straight to bed, then
   look for Miriam watering the box the next day.
-- The children demonstrate a parade on dry weekdays. Start on the sun
+- On day 1 spend about a minute outdoors near the garden gate. Leave
+  the path clear so Tobias can cross the bridge. Interrupt him on the way
+  to talk, then follow the loaf into Miriam's basket. Continue on the
+  same day to see it there. The round runs on Mondays, Wednesdays,
+  Saturdays, mornings after rain and days the child helps in the bakery.
+  Rain, snowfall, special placements and unfinished bakery jobs take priority.
+  On day 3 help fill baskets, then speak to Miriam after the delivery.
+  See `bread_delivery.gd`, `share_bread.gd` and `tests/neighbour_visits.gd`.
+- Pause south of the fountain to watch Pip, Rosie and Tom pass the
+  patchwork ball. Watch shoppers exchange greetings on the north side.
+  The children also demonstrate a parade on dry weekdays. Start on the sun
   south of the fountain and cross the heart and star in either order.
   Walking away ends it. A hide-and-seek letter takes priority.
+- Leave chapel on a dry Sunday and sit at the long table. Listen for a
+  question and reply about the meal. Stand up during a line to verify
+  that the conversation stops and friends return to normal play.
 - Wait in the clover outside the cottage. Look among the cabbages. Visit
   the bluebirds beside the bridge, offer a twig and return on two later
   mornings. The eggs wait for the first return even if days pass.
@@ -189,7 +202,7 @@ Updated 2026-12-18 after bringing the village cast to life.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (3,340 checks).
+  and save recovery (3,369 checks).
 
 ## How to work here
 

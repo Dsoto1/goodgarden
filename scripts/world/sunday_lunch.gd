@@ -12,7 +12,7 @@ const CHAPEL_FACT := "sunday.chapel_day"
 ## Where each neighbour stands at the table (the long table's supper anchors).
 const ANCHORS := {"miriam": "supper_miriam", "ruth": "supper_ruth", "tobias": "supper_tobias"}
 ## Where Pip, Rosie and Tom sit, relative to the long table, and which way.
-const SEATS := [[Vector3(-0.67, 0, -0.95), 0.0], [Vector3(0.67, 0, -0.95), 0.0], [Vector3(0.0, 0, 0.95), PI]]
+const SEATS := [[Vector3(-0.67, 0, -0.95), PI], [Vector3(0.67, 0, -0.95), PI], [Vector3(0.0, 0, 0.95), 0.0]]
 ## This week's lunch: [who cooked, what, the dish on the table].
 const MEALS := [
 	["miriam", "vegetable soup from the garden", "stew_pot"],
@@ -21,12 +21,13 @@ const MEALS := [
 	["miriam", "roast potatoes and carrots", "food_potato"],
 	["ruth", "apple cake with cream", "food_cake"],
 ]
+## A question across the table and the cook's reply, in meal order.
 const CHAT := [
-	"Rosie: Can I sit next to you? Pip always takes the last roll!",
-	"Mrs. Ruth: Sunday is a day for resting, and for being together.",
-	"Tom: After lunch, shall we go and look at the river?",
-	"Mr. Tobias: Pass the jug, please. Thank you kindly!",
-	"Pip: I'm saving room for pudding!",
+	["pip", "How did a pea get in my spoon?", "It swam all the way across the soup!"],
+	["rosie", "Mrs. Ruth, who made the little leaves on the pie?", "I did. I traced a mint leaf from my windowsill."],
+	["tom", "Mr. Tobias, may I have the end piece?", "The crunchy one? I saved it for you, Tom."],
+	["pip", "This carrot has two legs!", "I had to catch it before it ran away!"],
+	["rosie", "Is there a piece for Mr. Amos?", "Yes, a corner with lots of apples. His favourite!"],
 ]
 
 var region: Node3D
@@ -35,9 +36,16 @@ var table := Vector3.ZERO
 var _dish: Node3D
 var _sit: Interactable
 var _seated := false
+var _company := {}
+var _lines := []
+var _turn := -1
+var _beat := 0.0
+var _length := 0.0
+var _caption := ""
 
 
 func build(village: Node3D, at: Vector3, kids: HideAndSeek) -> void:
+	set_process(false)
 	region = village
 	table = at
 	friends = kids
@@ -84,6 +92,7 @@ func start() -> void:
 
 
 func _on_day(_day: int) -> void:
+	_stand()
 	_seated = false
 	sync()
 
@@ -114,23 +123,89 @@ func sync() -> void:
 ## The child sits down: grace from today's cook, then a little table talk.
 func sit_down() -> void:
 	var m := meal(Days.current_day)
-	var cook := Dialogue.character_name(str(m[0]))
-	var lines := [
-		tr("%s: Let's give thanks. Thank you, God, for this food, for Sunday, and for all of us here together. Amen.") % cook,
-		tr("Today's lunch is from %s: %s. Mmm!") % [cook, tr(str(m[1]))],
+	var cook: String = m[0]
+	var chat: Array = CHAT[(Days.current_day / 7) % MEALS.size()]
+	var main := get_tree().get_first_node_in_group("main") as Main
+	if not main or not on_now() or not _company.is_empty():
+		return
+	var world := main.world
+	_company = {"miriam": world.npcs.miriam, "ruth": region._villagers.ruth[0], "tobias": region._villagers.tobias[0]}
+	for i in friends.friends.size():
+		_company[str(HideAndSeek.FRIENDS[i][0]).to_lower()] = friends.friends[i]
+	for actor: Node3D in _company.values():
+		actor.set_process(false)
+		var offset := region.to_local(actor.global_position) - table
+		actor.rotation.y = 0.0 if offset.z > 0 else PI
+	_lines = [
+		[cook, "", tr("Let's give thanks. Thank you, God, for this food, for Sunday, and for all of us here together. Amen.")],
+		[cook, chat[0], tr("I brought %s to share.") % tr(str(m[1]))],
+		[chat[0], cook, tr(str(chat[1]))],
+		[cook, chat[0], tr(str(chat[2]))],
 	]
-	var chat := CHAT.duplicate()
-	chat.shuffle()
-	for k in 2:
-		lines.append(tr(str(chat[k])))
-	var main := get_tree().get_first_node_in_group("main")
-	if main and main.has_method("sit_quietly"):
-		main.sit_quietly(region.to_global(table + Vector3(0, 0.9, 0)), 4.6, 22.0, -90.0)
-	for k in lines.size():
-		get_tree().create_timer(0.6 + k * 4.8).timeout.connect(func() -> void: _say(str(lines[k]), 4.6))
+	_turn = -1
+	_beat = 0.0
+	_length = 0.6
+	set_process(true)
+	main.sit_quietly(region.to_global(table + Vector3(0, 0.9, 0)), 4.6, 22.0, -90.0, _stand)
 	var ref := "sunday_lunch_%d" % Days.current_day
 	if not Journal.has_entry("work", ref):
 		Journal.add("work", tr("I had Sunday lunch with my neighbours: %s.") % tr(str(m[1])), ref)
+
+
+## Stay with the reader for each line. Standing up ends even a half-told
+## joke, so nobody calls across the valley after the child leaves.
+func _process(delta: float) -> void:
+	if GameState.mode() != GameState.Mode.REFLECTION or _company.is_empty():
+		return
+	_beat += delta
+	if _beat > _length and not AudioService.is_speaking():
+		_turn += 1
+		if _turn >= _lines.size():
+			_stand()
+			return
+		_beat = 0.0
+		var line: Array = _lines[_turn]
+		var words: String = line[2]
+		_length = maxf(4.2, 1.55 + words.split(" ", false).size() * 0.40)
+		var who: String = line[0]
+		var speaker := Dialogue.character_name(who) if ANCHORS.has(who) else who.capitalize()
+		_caption = speaker + ": " + words
+		_say(_caption, _length)
+		for actor: Node3D in _company.values():
+			actor.model.set_expression("gentle" if _turn == 0 else ("joy" if _turn == 3 else "smile"))
+	var still: bool = Settings.get_value("reduced_motion")
+	var dish := region.to_global(table + Vector3.UP)
+	var voice: String = _lines[_turn][0] if _turn >= 0 else ""
+	for id: String in _company:
+		var person: CharacterModel = _company[id].model
+		var speaking := id == voice
+		var eyes := dish
+		if _turn > 0:
+			var other: CharacterModel = _company[_lines[_turn][1] if speaking else voice].model
+			eyes = other.global_position + Vector3.UP * other.eye_height()
+		person.look_at_point(null if still else eyes)
+		person.set_talking(1.0 if speaking and not still and _beat < _length - 1.0 else 0.0)
+		var lift := smoothstep(0.0, 0.38, _beat) * (1.0 - smoothstep(0.7, 1.36, _beat))
+		person.gesture(0.55 * lift if speaking and _turn > 0 and not still else 0.0)
+		person.animate(delta, 0.0, still)
+
+
+func _stand() -> void:
+	if _company.is_empty():
+		return
+	set_process(false)
+	for actor: Node3D in _company.values():
+		var person: CharacterModel = actor.model
+		person.look_at_point(null)
+		person.gesture(0.0)
+		person.set_expression("smile")
+		person.set_talking(0.0)
+		actor.set_process(true)
+	_company.clear()
+	var main := get_tree().get_first_node_in_group("main") as Main
+	if main and main.hud and not _caption.is_empty():
+		main.hud.finish_caption(_caption)
+	_caption = ""
 
 
 func _say(text: String, seconds := 4.0) -> void:

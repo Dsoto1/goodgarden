@@ -8,6 +8,8 @@ Children can create their own gardener, pick a pretend name or leave it blank, a
 
 The gardener and playmates share a young child's proportions. Watch how neighbours greet them. Pip nudges his glasses up, Captain Mara salutes and Finn shows just how big that fish was. Turn on **Less motion** in Settings for a quieter visit.
 
+On the first Monday, linger outside by the garden gate to see Mr. Tobias bring Miss Miriam fresh bread. Pause near the fountain to watch the children play catch and shoppers greet one another. On a dry Sunday, come out of chapel and sit down for a conversation over lunch.
+
 ## Running it
 
 1. Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard build, not .NET).

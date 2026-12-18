@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3339 # Excludes the final count check itself.
+const MIN_CHECKS := 3368 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -2064,6 +2064,7 @@ func test_vertical_slice_end_to_end() -> void:
 	WorldState.set_fact(Gifts.FACT, 0)
 	Days.start_day(garden_day)
 	await frames(2)
+	await preload("res://tests/neighbour_visits.gd").run(self, main)
 	await preload("res://tests/playmates_review.gd").run(self, main)
 	# Hide-and-seek with the village children: everyone hides in a different
 	# place, each can be found once, and finding the last notes the game.
@@ -2154,12 +2155,21 @@ func test_vertical_slice_end_to_end() -> void:
 	Discovery.enter("village")
 	await frames(2)
 	check(SundayLunch.on_now() and Days.npc_anchor("miriam") == "supper_miriam" and seek.at_lunch, "coming out of chapel on a Sunday, the neighbours and friends gather for lunch")
+	var quiet_lunch: bool = Settings.get_value("reduced_motion")
+	Settings.set_value("reduced_motion", false)
 	lunch.sit_down()
+	for i in 3:
+		lunch._process(15.0)
+	check(lunch._caption.begins_with("Tom:") and seek.friends[2].model._talk > 0, "Tom asks the cook for the crunchy end of the loaf")
+	lunch._process(15.0)
+	check(lunch._caption.begins_with("Mr. Tobias:") and main.hud.caption_text().contains("Tom"), "the baker answers Tom across the lunch table")
 	for stand_button in main.find_children("*", "Button", true, false):
 		if (stand_button as Button).text == "Stand up":
 			(stand_button as Button).pressed.emit()
 	await frames(2)
 	check(Journal.has_entry("work", "sunday_lunch_14") and GameState.is_exploring(), "sitting down to lunch is noted, and the child can get up again")
+	check(not lunch.is_processing() and lunch._company.is_empty() and seek.friends[2].is_processing(), "standing up releases the speakers and cancels further table talk")
+	Settings.set_value("reduced_motion", quiet_lunch)
 	Days.current_day = lunch_day
 	Days.day_started.emit(lunch_day)
 	await frames(2)

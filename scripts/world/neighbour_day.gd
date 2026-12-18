@@ -24,7 +24,7 @@ class Stop:
 const STROLLS := [
 	[Vector2(-3.37, 2.36), Vector2(-2.73, 0.62), Vector2(-3.32, -2.54)],
 	[Vector2(3.21, -2.37), Vector2(2.52, -0.43), Vector2(3.19, 2.08)],
-	[Vector2(-2.42, -3.1), Vector2(-1.12, -2.6), Vector2(1.58, -2.67)],
+	[Vector2(-1.6, -3.1), Vector2(-1.12, -2.6), Vector2(1.58, -2.67)],
 	[Vector2(-7.49, 1.33), Vector2(-8.37, -0.58), Vector2(-7.44, -3.16)],
 	[Vector2(7.37, -2.79), Vector2(7.98, -0.95), Vector2(7.22, 0.51)],
 ]
@@ -44,6 +44,9 @@ var station := 0
 var elapsed := 0.0
 var working := ""
 var watching := false
+## Another neighbour is sharing this movement. Dialogue and gifts still
+## use the original actor, collider and tap target.
+var visiting := false
 var _rain := false
 var _special := false
 var _arrived := true
@@ -79,6 +82,7 @@ func attach(garden: World, person: Node3D, id: String, index := -1) -> void:
 
 
 func _morning(day: int) -> void:
+	visiting = false
 	if actor is Wanderer:
 		# Don't carry a pause for yesterday's gift over to a new errand.
 		actor._face_player = 0.0
@@ -104,6 +108,9 @@ func _morning(day: int) -> void:
 			var trail: Array = STROLLS[shopper]
 			for k in [0, 1, 2, 1]:
 				var p: Vector2 = trail[k]
+				# Make room for Miriam's seat when the long table is in use.
+				if shopper == 2 and k == 0 and (Days.is_sunday() or Days.npc_anchor("miriam") == "supper_miriam"):
+					p.x = -2.42
 				route.append(Stop.new(p.x, p.y, 0.25 if k == 1 else 2.7 + (shopper + day) % 3, signf(p.x) * 1.5))
 			_pace = 0.65 + 0.062 * shopper
 			station = (shopper + day) % route.size()
@@ -192,7 +199,38 @@ func _set_tool(kind: String) -> void:
 
 
 func can_watch() -> bool:
-	return not _special and not _rain and not who.is_empty() and not route.is_empty()
+	return not visiting and not _special and not _rain and not who.is_empty() and not route.is_empty()
+
+
+func busy() -> bool:
+	return watching or (actor is Wanderer and actor._face_player > 0.0) or (talk and (
+		Dialogue.active_id == who or world.player._pending_use == talk or talk.get_node("NeighbourReaction").is_processing()))
+
+
+func visit() -> void:
+	visiting = true
+	_wave_time = -1.0
+	_set_tool("")
+	model.look_at_point(null)
+
+
+## If Less motion is enabled during a trip, settle at a regular work
+## station in the settings screen. Never put someone on top of the child.
+func settle() -> void:
+	if not visiting:
+		return
+	visiting = false
+	for i in route.size():
+		var stop := route[i]
+		if stop.at.distance_squared_to(world.player.global_position) > 0.85 * 0.85:
+			station = i
+			actor.global_position = stop.at
+			actor.rotation.y = stop.yaw
+			elapsed = 0.0
+			_arrived = true
+			break
+	model.look_at_point(null)
+	model.animate(0.0, 0.0, true)
 
 
 func watch() -> void:
@@ -218,7 +256,13 @@ func step(delta: float) -> bool:
 	var child := world.player
 	var to := child.global_position - actor.global_position
 	var d := to.length_squared()
-	if d > 42.0 * 42.0 and not watching:
+	if visiting:
+		# Yield to the normal speaker animation during a conversation or a
+		# thank-you. The visit itself waits for both neighbours to be free.
+		return not busy() or (talk != null and child._pending_use == talk)
+	# Keep the oven working while the child is at the far garden fence.
+	var radius := 54.0 if who == "tobias" else 42.0
+	if d > radius * radius and not watching:
 		return true
 	if (not who.is_empty() and Dialogue.active_id == who) or (not watching and actor is Wanderer and actor._face_player > 0):
 		_set_tool("")
