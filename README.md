@@ -49,6 +49,10 @@ On a dry weekday, look for a chalk sun as you enter the village square. Lead the
 
 ## The first day
 
+Read the letter by the cottage door. Follow the bluebird's gold line to Miss Miriam. After planting beans, look for the table picture, then the hens. Tap the corner note to call the guide again. The game remembers anything you already did. Pause beside something interesting to see what you can do there, or tap it directly.
+
+The game starts with the device voice off, including on devices that had the old default. Music, animal sounds and captions stay on. Tap a picture in a word activity to see its name. To opt into a local reading voice, open **Settings** and turn on **Read words aloud**.
+
 | Required (VERTICAL_SLICE.md) | Where |
 |---|---|
 | Begin at Home, receive Miriam's Invitation | Letter on the stand by the cottage door (`home_region.gd`, `content/invitations/`) |
@@ -65,6 +69,8 @@ On a dry weekday, look for a chalk sun as you enter the village square. Lead the
 Also included: rest-until-morning day advance, an illustrated map that offers travel only to discovered places, settings (text size, read-aloud, less motion, easier dragging, volumes), and a gated grown-ups page with plain-language observations (never grades, never inferences about faith).
 
 ## Tests and checks
+
+The [ToshiroPlay playtest](https://toshiroplay.com/play/the-good-garden/) has a separate release step. Check the revision on the player or in [current.json](https://toshiroplay.com/play/the-good-garden/current.json). To publish an approved build, follow the [release and rollback guide](https://github.com/Dsoto1/toshiroplay/blob/main/docs/playtests.md) using the tested commit on `main`. Keep the same host and browser profile when checking a saved garden.
 
 The **Tests** workflow runs on pushes and pull requests. A push to `main` or a
 manual run also exports a single-threaded Web release after the checks pass.

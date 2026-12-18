@@ -42,7 +42,7 @@ static func _gable(parent: Node3D, width: float, depth: float, eaves: float, ris
 		var center := Vector3(side * reach / 2, ridge - fall / 2, 0)
 		var pitch := -side * slope
 		MeshKit.box(parent, Vector3(length + 0.08, 0.17, run), center, tile).rotation.z = pitch
-		MeshKit.box(parent, Vector3(0.13, 0.15, run), Vector3(side * reach, ridge - fall - 0.06, 0), TIMBER)
+		MeshKit.box(parent, Vector3(0.13, 0.15, run - 0.06), Vector3(side * reach, ridge - fall - 0.06, 0), TIMBER)
 		# The board under the tiles frames the gable from both streets.
 		for end: float in SIDES:
 			var fascia := center + Vector3(0, -0.08, end * run / 2)
@@ -68,9 +68,11 @@ static func _window(parent: Node3D, at: Vector3, w: float, h: float, shutters :=
 	WindowLight.mark(parent, at, Vector2(w, h))
 	MeshKit.box(parent, Vector3(w + 0.16, h + 0.16, 0.13), at, TIMBER)
 	MeshKit.box(parent, Vector3(w, h, 0.05), at + Vector3(0, 0, 0.068), "glass")
-	MeshKit.box(parent, Vector3(w, 0.054, 0.06), at + Vector3(0, h * 0.07, 0.105), OAK)
-	MeshKit.box(parent, Vector3(0.057, h, 0.06), at + Vector3(0, 0, 0.106), OAK)
-	MeshKit.box(parent, Vector3(w + 0.31, 0.11, 0.29), at + Vector3(0, -h * 0.5 - 0.1, 0.08), "wood_light")
+	# Set the glazing bars into the surround so their ends never share
+	# the edge of the glass. Sill timber projects beyond the lower frame.
+	MeshKit.box(parent, Vector3(w + 0.06, 0.054, 0.06), at + Vector3(0, h * 0.07, 0.105), OAK)
+	MeshKit.box(parent, Vector3(0.057, h + 0.06, 0.06), at + Vector3(0, 0, 0.12), OAK)
+	MeshKit.box(parent, Vector3(w + 0.31, 0.11, 0.24), at + Vector3(0, -h * 0.5 - 0.1, 0.11), "wood_light")
 	if not shutters.is_empty():
 		for side: float in SIDES:
 			var p := at + Vector3(side * (w * 0.5 + 0.235), 0, 0.08)
@@ -80,7 +82,7 @@ static func _window(parent: Node3D, at: Vector3, w: float, h: float, shutters :=
 
 
 static func _window_box(parent: Node3D, at: Vector3, flower: String) -> void:
-	MeshKit.box(parent, Vector3(1.12, 0.22, 0.31), at, OAK)
+	MeshKit.box(parent, Vector3(1.06, 0.22, 0.31), at, OAK)
 	MeshKit.box(parent, Vector3(1.18, 0.075, 0.35), at + Vector3.UP * 0.09, TIMBER)
 	for k in 5:
 		var p := at + Vector3(k * 0.21 - 0.42, 0.19 + 0.055 * (k % 2), 0.065)
@@ -217,7 +219,7 @@ static func _shop(front: Node3D, bakery: bool) -> void:
 			var plank := MeshKit.box(front, Vector3(0.145, 1.35 + 0.14 * i, 0.07), Vector3(0.7 + i * 0.28, 0.74 + 0.07 * i, 0.39), "wood_light" if i % 2 else OAK)
 			plank.rotation.x = -0.18
 			plank.rotation.z = 0.32 - i * 0.07
-		MeshKit.box(front, Vector3(1.84, 0.17, 0.07), Vector3(1.2, 0.61, 0.53), TIMBER)
+		MeshKit.box(front, Vector3(1.9, 0.17, 0.07), Vector3(1.2, 0.61, 0.53), TIMBER)
 		for x in [0.33, 2.06]:
 			MeshKit.box(front, Vector3(0.10, 0.72, 0.11), Vector3(x, 0.36, 0.52), OAK)
 
@@ -237,7 +239,7 @@ static func _cupola(parent: Node3D, at: Vector3) -> void:
 	var vane := _at(parent, at + Vector3.UP * 2.12, 0.31)
 	MeshKit.box(vane, Vector3(1.25, 0.066, 0.08), Vector3.ZERO, "gold")
 	MeshKit.roof(vane, 0.4, 0.35, 0.06, Vector3(-0.63, 0, 0), "gold").rotation.z = PI / 2
-	MeshKit.box(vane, Vector3(0.38, 0.3, 0.08), Vector3(0.48, 0, 0), "roof_red")
+	MeshKit.box(vane, Vector3(0.38, 0.3, 0.13), Vector3(0.48, 0, 0), "roof_red")
 
 
 ## The red house looks down on the bakery from an upper gallery.

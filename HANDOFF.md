@@ -5,7 +5,14 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after adding visits, catch and Sunday table talk.
+Updated 2026-12-18 after testing the quieter opening and browser release.
+
+## Check the live game
+
+- A push to Good Garden creates a candidate build. The live [ToshiroPlay revision](https://toshiroplay.com/play/the-good-garden/current.json) changes through a separate [release workflow](https://github.com/Dsoto1/toshiroplay/blob/main/docs/playtests.md). Verify the exact commit before testing. Keep browser storage intact.
+- Continue a garden from the earlier Web release. The untouched first save beside the bed should now start by the letter. Other saved positions should stay put. The old device settings wrote every default, so a family who wants read-aloud must enable it once.
+- Read the letter and follow the bluebird through the doorway. Pause at the gate. The bird waits at the end of the marked path. Try **Less motion** and **Show the way**. After planting, the note points home. Try setting the table early on another run.
+- Check window trim and the rug while walking across the cottage. The floor bands meet edge to edge. In word activities, tap the picture for its name with the voice off.
 
 ## Meet the neighbours
 
@@ -202,7 +209,7 @@ Updated 2026-12-18 after adding visits, catch and Sunday table talk.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (3,369 checks).
+  and save recovery (3,411 checks).
 
 ## How to work here
 

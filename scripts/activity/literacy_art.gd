@@ -127,8 +127,8 @@ static func _hen(ci: CanvasItem, c: Vector2, s: float) -> void:
 		_oval(ci, c + Vector2(0.055 + k * 0.025, 0.117 - k * 0.049) * s, Vector2(0.143, 0.054) * s, Color("bc5b2c").lightened(k * 0.13), -0.28)
 
 
-## Only the listen-and-name cards play audio. Sequence cards carry a caption.
-static func picture(ci: CanvasItem, kind: String, r: Rect2, listen: bool, caption := "") -> void:
+## Naming cards reveal a word by voice or in print. Sequence cards have a caption.
+static func picture(ci: CanvasItem, kind: String, r: Rect2, tappable: bool, caption := "") -> void:
 	var face := bevel(ci, r, MAPLE, 4, 13)
 	var inset := face.size.x * 0.064
 	var window := face.grow(-inset)
@@ -140,10 +140,11 @@ static func picture(ci: CanvasItem, kind: String, r: Rect2, listen: bool, captio
 			fs -= 1
 		ci.draw_string(font, Vector2(window.position.x, window.end.y + 14 + fs * 0.32), caption, HORIZONTAL_ALIGNMENT_CENTER, window.size.x, fs, Color("493321"))
 	_print(ci, window, kind)
-	if listen:
+	if tappable:
 		var d := face.size.x * 0.24
 		var p := Vector2(face.end.x, face.position.y) + Vector2(-0.62, 0.62) * d
 		ci.draw_circle(p + Vector2.DOWN * 2, d * 0.51, Color("32594a"), true, -1, true)
 		ci.draw_circle(p, d * 0.5, Color("4a8060"), true, -1, true)
 		ci.draw_arc(p, d * 0.48, 0, TAU, 32, PAPER, 2.0, true)
-		Icon.draw(ci, "speaker", Rect2(p - Vector2.ONE * d * 0.44, Vector2.ONE * d * 0.88), Color.WHITE)
+		var symbol := "speaker" if AudioService.can_narrate() else "book"
+		Icon.draw(ci, symbol, Rect2(p - Vector2.ONE * d * 0.44, Vector2.ONE * d * 0.88), Color.WHITE)

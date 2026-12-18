@@ -23,7 +23,7 @@ static func letter() -> Dictionary:
 
 
 ## The jobs a letter asks for, each {"text", "where", "icon", "done"}. The
-## corner note shows only the short "text"; the letter adds "where". A letter without a
+## letter and the corner note share the next step. A letter without a
 ## "tasks" list has one job: what its summary says.
 static func jobs(data: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -79,6 +79,25 @@ static func today() -> Array[Dictionary]:
 	return jobs(letter())
 
 
+## One suggestion at a time. Derive it from the actual work so that a
+## garden opened mid-day and a child who helped early both skip finished jobs.
+static func next_in(list: Array[Dictionary]) -> Dictionary:
+	for job: Dictionary in list:
+		if not job["done"]:
+			return job
+	return {}
+
+
+static func is_step(target: Interactable, step: Dictionary) -> bool:
+	var key := str(step.get("activity", ""))
+	if key.is_empty():
+		key = str(step.get("fact", ""))
+	# Both the row and Miss Miriam start the first planting conversation.
+	if key == "garden_bean_row" and target.get_parent().is_in_group("npc_miriam"):
+		return true
+	return not key.is_empty() and (target.get_meta(&"activity", "") == key or key in target.guide_jobs)
+
+
 ## One job as a row: a ring that becomes a green tick when it is done, its
 ## picture, and its words (greyed a little once done).
 static func row(job: Dictionary, label_type: String, edge: float, show_where := false) -> HBoxContainer:
@@ -94,8 +113,6 @@ static func row(job: Dictionary, label_type: String, edge: float, show_where := 
 	var words := TranslationServer.translate(job["text"])
 	if show_where and not str(job["where"]).is_empty():
 		words += " " + TranslationServer.translate("(%s)") % TranslationServer.translate(job["where"])
-	if show_where and job.has("goal"):
-		words += "\n" + TranslationServer.translate("Then: %s") % TranslationServer.translate(job["goal"])
 	var l := UiStyle.label(words, label_type)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -109,25 +126,3 @@ static func row(job: Dictionary, label_type: String, edge: float, show_where := 
 static func all_done() -> bool:
 	var list := today()
 	return not list.is_empty() and list.all(func(j: Dictionary) -> bool: return j["done"])
-
-
-## A job's picture, small, with a green tick on its corner once it is done.
-class Badge:
-	extends Control
-	var icon := ""
-	var done := false
-
-	func _init(icon_kind: String, is_done: bool, edge: float) -> void:
-		icon = icon_kind
-		done = is_done
-		custom_minimum_size = Vector2(edge, edge)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var r := Rect2(Vector2.ZERO, size)
-		draw_circle(r.get_center(), size.x * 0.5, Color("efe4cf") if not done else Color("e4efd3"))
-		draw_arc(r.get_center(), size.x * 0.5 - 1.0, 0, TAU, 28, Color("c9a86e") if not done else Color("6f9a52"), 2.0, true)
-		Icon.draw(self, icon, r.grow(-size.x * 0.12))
-		if done:
-			var t := size.x * 0.46
-			Icon.draw(self, "yes", Rect2(size - Vector2(t, t) + Vector2(t * 0.15, t * 0.15), Vector2(t, t)))

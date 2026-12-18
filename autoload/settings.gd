@@ -8,9 +8,10 @@ extends Node
 signal changed(key: String)
 
 const PATH := "user://settings.json"
+const FORMAT := 2
 const DEFAULTS := {
 	"text_scale": 1.0, # 1.0 .. 1.6
-	"read_aloud": true, # speak prompts and narration with the system voice when available (on by default: the youngest players are beginning readers)
+	"read_aloud": false, # the family can opt in to the device's reading voice
 	"reduced_motion": false,
 	"volume_master": 0.8,
 	"volume_ambience": 0.7,
@@ -69,7 +70,11 @@ func load_settings() -> void:
 ## mistyped entries and upgrading older keys.
 func apply_stored(parsed: Dictionary) -> void:
 	for key: String in DEFAULTS:
-		if parsed.has(key) and typeof(parsed[key]) == typeof(DEFAULTS[key]):
+		# Earlier files wrote every default when *any* setting changed.
+		# Their read_aloud=true cannot establish a choice to hear the voice.
+		if key == "read_aloud" and parsed.has(key) and parsed.get("format") not in [FORMAT, float(FORMAT)]:
+			_values[key] = false
+		elif parsed.has(key) and typeof(parsed[key]) == typeof(DEFAULTS[key]):
 			_values[key] = parsed[key]
 		elif parsed.has(key) and DEFAULTS[key] is float and parsed[key] is int:
 			_values[key] = float(parsed[key])
@@ -86,4 +91,4 @@ func save_settings() -> void:
 		return
 	var file := FileAccess.open(PATH, FileAccess.WRITE)
 	if file:
-		file.store_string(JSON.stringify(_values, "\t"))
+		file.store_string(JSON.stringify(_values.merged({"format": FORMAT}), "\t"))

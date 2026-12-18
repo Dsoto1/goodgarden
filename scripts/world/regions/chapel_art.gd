@@ -48,13 +48,15 @@ static func window(parent: Node3D, at: Vector3, yaw := 0.0, size := 1.0) -> void
 	MeshKit.box(frame, Vector3(1.0, 1.38, 0.06), Vector3(0, 0.69, 0.085), "felt_blue")
 	MeshKit.box(frame, Vector3(1.36, 0.14, 0.32), Vector3(0, 0, 0.08), "plaster")
 	for side: float in [-1.0, 1.0]:
-		MeshKit.box(frame, Vector3(0.1, 1.29, 0.12), Vector3(side * 0.54, 0.72, 0.07), "plaster_warm")
+		# A projecting jamb keeps the pale return clear of the dark reveal.
+		MeshKit.box(frame, Vector3(0.13, 1.29, 0.12), Vector3(side * 0.555, 0.72, 0.07), "plaster_warm")
 		MeshKit.box(frame, Vector3(0.19, 0.1, 0.18), Vector3(side * 0.54, 1.34, 0.08), "plaster")
 		for i in 3:
 			var pos := Vector3(side * 0.23, 0.29 + 0.42 * i, 0.12)
 			MeshKit.box(frame, Vector3(0.4, 0.37, 0.03), pos, "glass_red" if i == 1 else "glass_blue")
 	for i in 2:
-		MeshKit.box(frame, Vector3(0.24, 0.24, 0.04), Vector3(0, 0.71, 0.15 + i * 0.03), "felt_blue" if i == 0 else "glass_gold").rotation.z = PI / 4.0
+		var width := 0.24 if i == 0 else 0.2
+		MeshKit.box(frame, Vector3(width, width, 0.04), Vector3(0, 0.71, 0.15 + i * 0.03), "felt_blue" if i == 0 else "glass_gold").rotation.z = PI / 4.0
 	MeshKit.box(frame, Vector3(0.16, 0.19, 0.18), Vector3(0, 1.91, 0.04), "plaster")
 
 
@@ -69,7 +71,7 @@ static func _lantern(parent: Node3D, pos: Vector3) -> void:
 static func entrance(parent: Node3D) -> void:
 	for side: float in [-1.0, 1.0]:
 		var post := Vector3(side * 1.06, 0, 5.15)
-		MeshKit.box(parent, Vector3(0.32, 2.16, 0.34), post + Vector3(0, 1.08, 0), "stone_dark")
+		MeshKit.box(parent, Vector3(0.27, 2.16, 0.34), post + Vector3(0, 1.08, 0), "stone_dark")
 		MeshKit.cylinder(parent, 0.125, 0.14, 1.87, post + Vector3(0, 1.14, 0.14), "plaster_warm")
 		for y: float in [0.26, 2.12]:
 			MeshKit.box(parent, Vector3(0.45, 0.19, 0.48), post + Vector3(0, y, 0.06), "plaster")
@@ -103,7 +105,7 @@ static func roof(parent: Node3D, base: Vector3, width: float, height: float, dep
 		var slope := Vector2(width / 2, height)
 		var pos := front + Vector3(side * width / 4, height / 2, 0.08)
 		MeshKit.box(parent, Vector3(slope.length() + 0.16, 0.2, 0.22), pos, "wood_dark").rotation.z = -side * slope.angle()
-		MeshKit.box(parent, Vector3(0.13, 0.16, depth), base + Vector3(side * width / 2, 0, 0), "wood_dark")
+		MeshKit.box(parent, Vector3(0.13, 0.16, depth + 0.08), base + Vector3(side * width / 2, 0, 0), "wood_dark")
 
 
 static func belfry(parent: Node3D) -> void:

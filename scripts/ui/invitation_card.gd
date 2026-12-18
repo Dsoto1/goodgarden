@@ -12,27 +12,24 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 	var sig := UiStyle.label("— %s" % tr(str(data.get("signature", ""))), "LetterLabel")
 	sig.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	content.add_child(sig)
-	# The day's jobs, under the letter: the work it asks for and the small
-	# everyday ones. The same list stays in the corner of the screen.
+	# An invitation to just one thing. Come back later and the same letter
+	# points to the next place, including any missed prerequisite.
 	var jobs := TodaysWork.jobs(data)
-	if jobs.size() > 1:
-		var list := VBoxContainer.new()
-		list.add_theme_constant_override("separation", 2)
-		content.add_child(list)
-		var heading := UiStyle.label(tr("Today's jobs:"), "LetterLabel")
-		heading.add_theme_color_override("font_color", Color("7a4a26"))
-		list.add_child(heading)
-		spoken += "\n" + heading.text
-		for j: Dictionary in jobs:
-			var row := TodaysWork.row(j, "LetterLabel", 36, true)
-			list.add_child(row)
-			spoken += "\n" + (row.get_child(2) as Label).text
-	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
+	var step := TodaysWork.next_in(jobs)
+	if not step.is_empty():
+		var row := TodaysWork.row(step, "LetterLabel", 46, true)
+		content.add_child(row)
+		spoken += "\n" + (row.get_child(2) as Label).text
+	elif not jobs.is_empty():
+		var thanks := tr(str(data.get("done", "Thank you for helping!")))
+		content.add_child(UiStyle.label(thanks, "LetterLabel"))
+		spoken += "\n" + thanks
+	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
 	var keep := UiStyle.button(tr("Keep it in my journal") if mark_read else tr("Close"), true, "journal" if mark_read else "yes")
 	keep.pressed.connect(close)
 	var buttons := [hear, keep]
-	if not mark_read and Settings.get_value("guide_bird") and not GuideBird.next_job().is_empty():
+	if not mark_read and Settings.get_value("guide_bird") and not step.is_empty():
 		var guide := UiStyle.button(tr("Show the way"), false, "bird")
 		guide.pressed.connect(func() -> void:
 			close()

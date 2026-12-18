@@ -44,7 +44,8 @@ func _build() -> void:
 		var word := items[i]
 		pic.gui_input.connect(func(e: InputEvent) -> void:
 			if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
-				AudioService.narrate(word, true))
+				if not AudioService.narrate(word, true):
+					prompt_changed.emit(word))
 		pic.draw.connect(func() -> void: _draw_picture(pic, word))
 		add_child(pic)
 		_pictures.append(pic)
@@ -77,6 +78,14 @@ func _build() -> void:
 	queue_redraw()
 
 
+func _initial_prompt() -> String:
+	if AudioService.can_narrate():
+		return super()
+	if first_sound_mode():
+		return tr("Say each name. Put its first letter under the picture. Tap a picture for a clue.")
+	return tr("Put each word under its picture. Tap a picture for a clue.")
+
+
 func first_sound_mode() -> bool:
 	return str(config.get("mode", "word")) == "first_sound"
 
@@ -94,6 +103,9 @@ func _label_size() -> Vector2:
 ## one (the child blends them; the whole word comes when it is placed).
 func _say_label(p: DragPiece) -> void:
 	var word := str(p.data["word"])
+	if not AudioService.can_narrate():
+		prompt_changed.emit("%s   %s" % [word[0].to_upper(), word[0]] if first_sound_mode() else word)
+		return
 	if first_sound_mode():
 		AudioService.narrate(_sound(word[0]), true)
 	else:
@@ -115,7 +127,7 @@ func reset_step() -> void:
 		p.placed_in = null
 		p.draggable = true
 		tween_to(p, p.home)
-	prompt_changed.emit(tr(str(config.get("prompt", ""))))
+	prompt_changed.emit(_initial_prompt())
 	queue_redraw()
 
 
@@ -123,7 +135,10 @@ func show_hint() -> void:
 	for i in places.size():
 		if places[i].contents.is_empty():
 			var word := items[i]
-			if first_sound_mode():
+			if not AudioService.can_narrate():
+				prompt_changed.emit(tr("The first letter of “%s” is “%s”.") % [word, word[0]] if first_sound_mode() else tr("Find the word “%s”.") % word)
+				Sparkle.burst(self, places[i].center())
+			elif first_sound_mode():
 				prompt_changed.emit(tr("Listen: %s. The first sound is \"%s\".") % [word, _sound(word[0])])
 				AudioService.narrate("%s. %s" % [word, _sound(word[0])], true)
 			else:
@@ -154,8 +169,11 @@ func _on_dropped(p: DragPiece) -> void:
 	if p.kind != target.accepts:
 		observed.emit("mismatch", {"step": config.get("id", "")})
 		var text := tr(str(config.get("feedback", {}).get("wrong", "Listen to the picture's name again. Does it start with that sound?" if first_sound_mode() else "That card says {word}. Which picture is that?")))
-		prompt_changed.emit(text.replace("{word}", str(p.data["word"])))
-		_say_label(p)
+		if AudioService.can_narrate():
+			prompt_changed.emit(text.replace("{word}", str(p.data["word"])))
+			_say_label(p)
+		else:
+			prompt_changed.emit(tr("Take a closer look. Tap the picture for its name."))
 		reject(p, p.home)
 		return
 	target.put(p)

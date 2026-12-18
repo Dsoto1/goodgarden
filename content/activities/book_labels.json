@@ -41,7 +41,7 @@
 			"id": "labels",
 			"primitive": "label_pictures",
 			"speaker": "greta",
-			"prompt": "Put each label under the picture it names. Tap a picture to hear its name.",
+			"prompt": "Put each label under the picture it names. Tap a picture to check its name.",
 			"hint": "Listen to the first sound of the word. Which label starts with that sound?",
 			"items": [
 				"cat",

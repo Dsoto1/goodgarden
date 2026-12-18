@@ -12,7 +12,7 @@
 	],
 	"intro": [
 		{"speaker": "tobias", "text": "Good morning! People ask me, \"What is in that jar? What is in that bowl?\" Labels would help them."},
-		{"speaker": "tobias", "text": "Tap a picture to hear its name. Then find the label that goes under it."}
+		{"speaker": "tobias", "text": "Tap a picture to check its name. Then find the label that goes under it."}
 	],
 	"steps": [
 		{

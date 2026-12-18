@@ -127,7 +127,10 @@ func _on_dropped(p: DragPiece) -> void:
 	if not target.fits(p):
 		observed.emit("mismatch", {"step": config.get("id", "")})
 		var i := int(target.data["index"])
-		prompt_changed.emit(tr(str(config.get("feedback", {}).get("wrong", "Listen to the pattern: {pattern}"))).replace("{pattern}", say_pattern(i)))
+		var text := tr(str(config.get("feedback", {}).get("wrong", "Listen to the pattern: {pattern}")))
+		if not AudioService.can_narrate():
+			text = tr("Look for the pattern. {pattern}")
+		prompt_changed.emit(text.replace("{pattern}", say_pattern(i)))
 		AudioService.narrate(say_pattern(i))
 		reject(p, p.home)
 		return

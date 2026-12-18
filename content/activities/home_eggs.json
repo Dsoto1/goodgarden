@@ -104,10 +104,10 @@
 			"steps": [{
 				"id": "eggs", "primitive": "fill_order",
 				"supper": "apple_cake",
-				"prompt": "Tap the note to hear it. Count the eggs and apples into the basket.",
+				"prompt": "Tap the note for a closer look. Count the eggs and apples into the basket.",
 				"note_title": "Apple cake", "order": [{"item": "egg", "count": 2}, {"item": "apple", "count": 3}],
 				"extra": ["pear"], "spare": 1,
-				"older": {"pictures": false, "order": [{"item": "egg", "count": 4}, {"item": "apple", "count": 6}], "prompt": "We're baking two apple cakes. Pack what the note asks for. Tap a line to hear it."},
+				"older": {"pictures": false, "order": [{"item": "egg", "count": 4}, {"item": "apple", "count": 6}], "prompt": "We're baking two apple cakes. Pack what the note asks for. Tap a line for a closer look."},
 				"feedback": {"all_good": "All the eggs and apples on the list are here."}
 			}],
 			"outro": [{"speaker": "narrator", "text": "To the kitchen with our basket. Soon the whole house will smell of apples."}],

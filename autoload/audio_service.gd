@@ -10,6 +10,7 @@ extends Node
 ## Only a voice that runs on this device is used (see _pick_voice).
 
 signal narration_unavailable
+signal reading_changed(enabled: bool)
 
 const MIX_RATE := 22050
 const BUSES := ["Ambience", "Effects", "Voice", "Music"]
@@ -83,10 +84,9 @@ func _ready() -> void:
 		p.bus = "Effects"
 		add_child(p)
 		_effects.append(p)
-	Settings.changed.connect(func(_key: String) -> void: _apply_volumes())
+	Settings.changed.connect(_setting_changed)
 	_apply_volumes()
-	_voice_id = _pick_voice()
-	# Every button can be heard: hold it, rest the mouse on it, or move to it.
+	# Only look for a voice after the family opts in.
 	get_tree().node_added.connect(func(n: Node) -> void:
 		if n is BaseButton:
 			SpokenButton.attach(n))
@@ -169,25 +169,38 @@ func world_stream(sound: String) -> AudioStream:
 
 # --- Narration ------------------------------------------------------------
 
-## Speaks `text` if read-aloud is enabled, or always when `force` is true.
-## Pass `force` only when the child asked to hear it ("Hear it", tapping a
-## card, a hint): anything the game reads by itself follows the switch.
-## Returns false when no voice is available.
-func narrate(text: String, force: bool = false) -> bool:
-	if not (force or Settings.get_value("read_aloud")):
+func _setting_changed(key: String) -> void:
+	if key.begins_with("volume_"):
+		_apply_volumes()
+	if key in ["read_aloud", "volume_voice", "volume_master"]:
+		var enabled := reading_enabled()
+		if not enabled:
+			stop_narration()
+		reading_changed.emit(enabled)
+
+
+func _voice_volume() -> int:
+	return int(Settings.get_value("volume_voice") * Settings.get_value("volume_master") * 100.0)
+
+
+func reading_enabled() -> bool:
+	return Settings.get_value("read_aloud") and _voice_volume() > 0
+
+
+## A request (a card, hint or "Hear it") may explain a missing voice.
+## It can never turn the voice back on, even for one word.
+func narrate(text: String, requested: bool = false) -> bool:
+	if not reading_enabled():
 		return false
-	if not can_narrate():
+	if not has_voice():
 		# Automatic speech must never replace the child's first instruction.
 		# Explain a missing voice when they actually ask to hear something.
-		if force and not _told_no_voice:
+		if requested and not _told_no_voice:
 			_told_no_voice = true
 			narration_unavailable.emit()
 		return false
-	var volume := int(Settings.get_value("volume_voice") * Settings.get_value("volume_master") * 100.0)
-	if volume <= 0:
-		return true # the reading voice is turned all the way down: say nothing
 	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text, _voice_id, volume)
+	DisplayServer.tts_speak(text, _voice_id, _voice_volume())
 	return true
 
 
@@ -198,10 +211,14 @@ func stop_narration() -> void:
 
 ## True while the voice is still speaking.
 func is_speaking() -> bool:
-	return _tts_supported() and not _voice_id.is_empty() and DisplayServer.tts_is_speaking()
+	return reading_enabled() and not _voice_id.is_empty() and _tts_supported() and DisplayServer.tts_is_speaking()
 
 
 func can_narrate() -> bool:
+	return reading_enabled() and has_voice()
+
+
+func has_voice() -> bool:
 	if _voice_id.is_empty() and Time.get_ticks_msec() - _voice_checked_msec >= VOICE_RECHECK_MSEC:
 		_voice_id = _pick_voice()
 	return not _voice_id.is_empty()

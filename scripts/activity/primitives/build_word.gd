@@ -6,8 +6,8 @@ extends ActivityStep
 ## material. Words are built one after another; each finished word is read
 ## back sound by sound ("h, e, n: hen!") and laid on the shelf as a sign.
 ##
-## Nothing depends on reading already: tapping the picture says the word,
-## tapping a letter says its sound, and "Show me" sounds out the next letter.
+## Tapping the picture gives its name. In quiet play a tap shows the word
+## in print and "Show me" marks the tile for the next letter.
 ##
 ## Control of error: a letter only settles in a place whose sound it makes;
 ## any other slides back to the box, and the word is said again slowly.
@@ -61,10 +61,23 @@ func current_word() -> String:
 	return words[word_index] if word_index >= 0 and word_index < words.size() else ""
 
 
-## Says the word whole, as the picture does when tapped. `asked` is true when
-## the child asked to hear it; otherwise the read-aloud switch decides.
+## In quiet play the printed word is a clue the child can request. Keep the
+## challenge of spelling from a picture until the child asks.
 func say_word(asked := true) -> void:
-	AudioService.narrate(current_word(), asked)
+	if not AudioService.narrate(current_word(), asked) and asked:
+		prompt_changed.emit(current_word())
+
+
+func _tap_letter(p: DragPiece) -> void:
+	var letter := str(p.data["letter"])
+	if not AudioService.narrate(str(SOUNDS.get(letter, letter)), true):
+		prompt_changed.emit("%s   %s" % [letter.to_upper(), letter])
+
+
+func _initial_prompt() -> String:
+	if AudioService.can_narrate():
+		return tr(str(config.get("prompt", "Listen to the word. Which sounds do you hear? Put each letter in its place.")))
+	return tr("Say the name. Put its letters in order. Tap the picture for a clue.")
 
 
 ## Says the word slowly, one sound at a time, then whole.
@@ -124,10 +137,11 @@ func _next_word() -> void:
 		t.position = t.home
 		t.dropped.connect(_on_dropped)
 		t.grabbed.connect(_on_grabbed)
-		t.tapped.connect(func(p: DragPiece) -> void: AudioService.narrate(str(SOUNDS.get(str(p.data["letter"]), p.data["letter"])), true))
+		t.tapped.connect(_tap_letter)
 		add_child(t)
 		tiles.append(t)
-	prompt_changed.emit(tr(str(config.get("prompt", "Listen to the word. Which sounds do you hear? Put each letter in its place."))))
+	if word_index > 0:
+		prompt_changed.emit(_initial_prompt())
 	say_word(false)
 	queue_redraw()
 
@@ -140,7 +154,7 @@ func reset_step() -> void:
 		t.placed_in = null
 		t.draggable = true
 		tween_to(t, t.home)
-	prompt_changed.emit(tr(str(config.get("prompt", ""))))
+	prompt_changed.emit(_initial_prompt())
 
 
 func show_hint() -> void:
@@ -151,8 +165,11 @@ func show_hint() -> void:
 				if t.placed_in == null and str(t.data["letter"]) == letter:
 					_hint_tile = t
 					break
-			prompt_changed.emit(tr("Listen: %s. The next sound is \"%s\".") % [current_word(), str(SOUNDS[letter]).get_slice(",", 0)])
-			AudioService.narrate(str(SOUNDS[letter]).get_slice(",", 0), true)
+			if AudioService.can_narrate():
+				prompt_changed.emit(tr("Listen: %s. The next sound is \"%s\".") % [current_word(), str(SOUNDS[letter]).get_slice(",", 0)])
+				AudioService.narrate(str(SOUNDS[letter]).get_slice(",", 0), true)
+			else:
+				prompt_changed.emit(tr("Find the letter “%s” in “%s”.") % [letter, current_word()])
 			queue_redraw()
 			return
 
@@ -179,6 +196,8 @@ func _on_dropped(p: DragPiece) -> void:
 	if not target.fits(p):
 		observed.emit("mismatch", {"step": config.get("id", ""), "word": current_word()})
 		var text := tr(str(config.get("feedback", {}).get("wrong", "Listen again: {word}. That sound goes somewhere else.")))
+		if not AudioService.can_narrate():
+			text = tr("Look at {word}. Which letter goes here?")
 		prompt_changed.emit(text.replace("{word}", current_word()))
 		AudioService.narrate(sound_out(current_word()))
 		reject(p, p.home)

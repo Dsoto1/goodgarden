@@ -82,7 +82,7 @@ static func show_verse(parent: Control, excerpt: Dictionary, origin: Button) -> 
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(credit)
 	box.add_child(Flourish.new())
-	var listen := UiStyle.button(parent.tr("Read to me"), false, "speaker")
+	var listen := UiStyle.read_button(parent.tr("Read to me"))
 	listen.pressed.connect(func() -> void: AudioService.narrate(words, true))
 	var back := UiStyle.button(parent.tr("Go back"), true, "back")
 	back.pressed.connect(page.close)
@@ -90,7 +90,7 @@ static func show_verse(parent: Control, excerpt: Dictionary, origin: Button) -> 
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	# Arrow keys and Tab must stay on this page, even over another book.
 	for button: Button in [listen, back]:
-		var other := button.get_path_to(back if button == listen else listen)
+		var other := button.get_path_to(back if button == listen or not listen.visible else listen)
 		button.focus_next = other
 		button.focus_previous = other
 		button.focus_neighbor_left = other

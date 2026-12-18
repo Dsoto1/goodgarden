@@ -387,9 +387,15 @@ func _place_player() -> void:
 	var saved: Dictionary = SaveService.loaded_player
 	if saved.has("position"):
 		var p: Array = saved["position"]
-		player.teleport(Vector3(p[0], p[1], p[2]), float(saved.get("facing", 0.0)))
-	else:
-		move_player_to_anchor("home_spawn")
+		var here := Vector3(p[0], p[1], p[2])
+		# The old web build autosaved a new garden beside the bed. Only
+		# move that untouched start, never a spot a child has walked to.
+		var old_start := Days.current_day == 1 and Invitations.pending_id == "inv_day_001" \
+			and Journal.entries().is_empty() and Vector2(here.x, here.z).is_equal_approx(Vector2(-2, -0.6))
+		if not old_start:
+			player.teleport(here, float(saved.get("facing", 0.0)))
+			return
+	move_player_to_anchor("home_spawn")
 
 
 func move_player_to_anchor(anchor_id: String) -> void:

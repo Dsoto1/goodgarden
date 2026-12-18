@@ -29,7 +29,7 @@ float p_line(float v, float width) {
 }
 
 // Planks: boards ~22 cm wide with long grain and the odd darker board.
-float pat_wood(vec3 wp, vec3 wn) {
+float pat_wood(vec3 wp, vec3 wn, float footprint) {
 	vec3 c = p_plane(wp, wn);
 	vec2 uv = c.xy;
 	float board = floor(uv.y / 0.22);
@@ -37,7 +37,8 @@ float pat_wood(vec3 wp, vec3 wn) {
 	float curl = sin(uv.x * 3.6 + board) * 0.85;
 	float grain = p_noise(vec2(uv.x * 1.6, uv.y * 32.0 + board * 7.0 + curl));
 	float tone = 0.93 + 0.14 * p_hash(vec2(board, 3.0));
-	return tone * (0.89 + 0.21 * grain) * (1.0 - 0.20 * seam);
+	float fine = 1.0 - smoothstep(0.015, 0.055, footprint);
+	return tone * mix(0.98, (0.89 + 0.21 * grain) * (1.0 - 0.20 * seam), fine);
 }
 
 // Stone blocks with mortar and per-block colour variation.
@@ -82,17 +83,20 @@ float pat_thatch(vec3 wp, vec3 wn) {
 }
 
 // Plaster: soft mottling, darker near the ground, a few bricks showing through.
-float pat_plaster(vec3 wp, vec3 wn) {
+float pat_plaster(vec3 wp, vec3 wn, float footprint) {
 	vec3 c = p_plane(wp, wn);
 	float mottle = p_noise(c.xy * 1.6) * 0.6 + p_noise(c.xy * 6.0) * 0.4;
 	float tone = 0.89 + 0.14 * mottle;
 	vec2 uv = c.xy / vec2(0.24, 0.1);
 	uv.x += mod(floor(uv.y), 2.0) * 0.5;
 	vec2 cell = floor(uv);
-	float patch = step(0.72, p_noise(c.xy * 0.9 + 4.0)) * step(0.4, p_hash(cell));
+	// Keep the broad wash on side walls. Fade the small brick pattern
+	// before individual mortar lines start to flash between pixels.
+	float patch = smoothstep(0.69, 0.75, p_noise(c.xy * 0.9 + 4.0)) * step(0.4, p_hash(cell));
+	patch *= 1.0 - smoothstep(0.015, 0.05, footprint);
 	vec2 f = fract(uv);
 	float brick_edge = 1.0 - smoothstep(0.03, 0.1, min(min(f.x, 1.0 - f.x) * 0.4, min(f.y, 1.0 - f.y)));
-	float brick = patch * (0.82 - 0.2 * brick_edge);
+	float brick = 0.82 - 0.2 * brick_edge;
 	float grime = mix(0.65, 1.0, smoothstep(0.0, 1.1, wp.y + mottle * 0.18));
 	return mix(tone, brick, patch * 0.85) * grime;
 }
@@ -153,21 +157,21 @@ float pat_soil(vec3 wp, vec3 wn) {
 }
 
 // Cloth: a soft weave.
-float pat_cloth(vec3 wp, vec3 wn) {
+float pat_cloth(vec3 wp, vec3 wn, float footprint) {
 	vec3 c = p_plane(wp, wn);
-	float weave = sin(c.x * 260.0) * sin(c.y * 260.0);
+	float weave = sin(c.x * 260.0) * sin(c.y * 260.0) * (1.0 - smoothstep(0.006, 0.014, footprint));
 	return 0.97 + 0.04 * weave + 0.05 * p_noise(c.xy * 4.0);
 }
 
-float pattern_value(int pattern, vec3 wp, vec3 wn) {
-	if (pattern == 1) return pat_wood(wp, wn);
+float pattern_value(int pattern, vec3 wp, vec3 wn, float footprint) {
+	if (pattern == 1) return pat_wood(wp, wn, footprint);
 	if (pattern == 2) return pat_stone(wp, wn);
 	if (pattern == 3) return pat_shingles(wp, wn);
 	if (pattern == 4) return pat_thatch(wp, wn);
-	if (pattern == 5) return pat_plaster(wp, wn);
+	if (pattern == 5) return pat_plaster(wp, wn, footprint);
 	if (pattern == 6) return pat_path(wp, wn);
 	if (pattern == 7) return pat_soil(wp, wn);
-	if (pattern == 8) return pat_cloth(wp, wn);
+	if (pattern == 8) return pat_cloth(wp, wn, footprint);
 	if (pattern == 9) return pat_cobble(wp, wn);
 	return 1.0;
 }

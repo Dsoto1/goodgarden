@@ -38,7 +38,7 @@ func _ready() -> void:
 	_from.size_flags_horizontal = SIZE_EXPAND_FILL
 	_from.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top.add_child(_from)
-	_hear = UiStyle.button(tr("Hear it"), false, "speaker")
+	_hear = UiStyle.read_button(tr("Hear it"))
 	_hear.pressed.connect(func() -> void: AudioService.narrate(_spoken(), true))
 	top.add_child(_hear)
 	_words = UiStyle.label("", "PromptLabel")

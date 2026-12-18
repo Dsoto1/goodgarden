@@ -28,9 +28,9 @@ The notes describe a child, so treat them with care:
   **System Settings → Privacy & Security** and choose **Open Anyway**.
 - **Tablet:** see [TABLETS.md](TABLETS.md) for Android, and for iPad (in
   Safari, or as an app built on a Mac).
-- Words are read aloud with the device's own reading voice, never an online
-  one. If the game says there is no reading voice, the child can still play;
-  a grown-up can read the letters aloud.
+- The device voice starts off. Families can turn on **Read words aloud**
+  in Settings if they like the local voice. A grown-up can read the letters
+  aloud. Tapping a picture in a word activity shows its name in quiet play.
 - The game saves by itself. The **Pause** tile (bottom right) holds Settings,
   the grown-ups' panel (work level: younger / older), **Save and go to the
   main menu**, and **Save and close the game**. The title screen has

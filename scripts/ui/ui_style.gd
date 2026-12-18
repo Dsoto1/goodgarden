@@ -129,6 +129,15 @@ static func button(text: String, primary := false, icon_kind := "") -> Button:
 	return b
 
 
+## Keep listen-only controls out of the way during silent play. Dialogue
+## boxes can outlive a change to the reading preference in the pause menu.
+static func read_button(text: String) -> Button:
+	var b := button(text, false, "speaker")
+	b.visible = AudioService.reading_enabled()
+	AudioService.reading_changed.connect(b.set_visible)
+	return b
+
+
 ## An on/off switch with its words beside it. The words wrap, so a long
 ## setting stays inside its card at any text size (a switch's own text
 ## can't wrap). The switch is the row's first child after the words.

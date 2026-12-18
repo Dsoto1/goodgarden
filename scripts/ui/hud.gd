@@ -2,9 +2,8 @@ class_name Hud
 extends Control
 ## Exploration HUD, laid out like the mockup: the place name top-left, the
 ## day and today's invitation top-right, and Journal / Map / Settings tiles
-## bottom-right. The invitation lists the day's three jobs with soft ticks
-## (no counts or rewards). One contextual prompt sits at the bottom. No
-## currencies, meters or badges. The prompt is itself a button, so touch
+## bottom-right. The invitation shows one step and its location. One contextual
+## prompt sits at the bottom. The prompt is itself a button, so touch
 ## players can tap it instead of walking right up to things.
 
 var _prompt_panel: PanelContainer
@@ -23,8 +22,12 @@ var _caption_timer: SceneTreeTimer
 var _invite: Button
 var _invite_heading: Label
 var _invite_card: PanelContainer
-var _jobs_box: VBoxContainer
-var _jobs_key := ""
+# Let a child walk past things without a succession of big action cards.
+# Direct taps, keyboard and gamepad are always available, even before a pause.
+const PAUSE_TO_NOTICE := 0.75
+var _near_time := 0.0
+var _listening := false
+var _step: Dictionary = {}
 ## Whether today's jobs were all done at the last refresh, so finishing the
 ## last one (by any route) is announced once.
 var _was_done := false
@@ -40,7 +43,6 @@ var _prompt_icon: Icon.Glyph
 var _prompt_label: Label
 var _prompt_card: PanelContainer
 var _watch: Button
-var _done_seen := {} # job text -> done, to celebrate each tick once
 
 
 func _ready() -> void:
@@ -92,10 +94,6 @@ func _ready() -> void:
 	_invite_text = UiStyle.label("", "SmallLabel")
 	_invite_text.custom_minimum_size.x = 250
 	col.add_child(_invite_text)
-	_jobs_box = VBoxContainer.new()
-	_jobs_box.add_theme_constant_override("separation", 2)
-	_jobs_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(_jobs_box)
 	row.add_child(col)
 	card.add_child(row)
 	invite.add_child(card)
@@ -176,9 +174,11 @@ func _ready() -> void:
 	_caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bubbles.avoid.append(_caption)
 
-	Interaction.focus_changed.connect(func(t: Interactable) -> void:
-		refresh()
-		_speak_prompt_soon(t))
+	Interaction.focus_changed.connect(func(_t: Interactable) -> void:
+		_near_time = 0.0
+		_listening = false
+		_spoken_target = null
+		refresh())
 	GameState.mode_changed.connect(func(_m: GameState.Mode) -> void: refresh())
 	Discovery.discovered.connect(func(_id: String) -> void: refresh())
 	Discovery.entered.connect(func(id: String) -> void:
@@ -190,7 +190,8 @@ func _ready() -> void:
 	Invitations.delivered.connect(func(_id: String) -> void: refresh())
 	Days.day_started.connect(func(_d: int) -> void:
 		_spoken_places.clear()
-		_done_seen.clear()
+		_near_time = 0.0
+		_listening = false
 		_was_done = false
 		_announce_done = false
 		refresh())
@@ -228,28 +229,29 @@ func refresh() -> void:
 	_place.text = _place_name()
 	_place_chip.visible = exploring and not _place.text.is_empty()
 	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Days.season())]
-	_invite_text.text = _invitation_summary()
-	# Once the day's work is done, the note says so plainly: a green tick and a
-	# thank-you, never the old request.
-	var done := todays_work_done()
 	var jobs := TodaysWork.today()
-	var listing := not jobs.is_empty() and not done
-	_invite_text.visible = not listing
-	_show_jobs(jobs if listing else [])
-	_invite_glyph.kind = "letter" if Invitations.has_unread() else ("yes" if done else ("sun" if Days.is_sunday() else "seedling"))
-	_invite_glyph.queue_redraw()
-	_invite_glyph.visible = not listing # each job has its own picture
-	_invite_heading.text = tr("Done today") if done else (tr("Today's jobs") if listing else tr("Today's Invitation"))
-	if not Invitations.has_unread() and TodaysWork.letter().is_empty():
-		_invite_heading.text = tr("A day of rest") if Days.is_sunday() else tr("Free day")
-	_invite_card.add_theme_stylebox_override("panel", _chip_box(Color("e4efd3"), Color("6f9a52")) if done else _chip_box())
-	var spoken := _invite_heading.text + ". "
-	if listing:
-		for j: Dictionary in jobs:
-			spoken += tr(j["text"]) + (" " + tr("(done)") if j["done"] else "") + ". "
+	_step = TodaysWork.next_in(jobs)
+	var done := not jobs.is_empty() and _step.is_empty()
+	var target := Interaction.focused
+	var by_letter := target != null and target.is_in_group("letter_stand")
+	# At the stand the big action button already says exactly what to do.
+	_invite.visible = not (Invitations.has_unread() and by_letter)
+	_hints.quiet = Invitations.has_unread() or not _step.is_empty()
+	if not _step.is_empty():
+		_invite_glyph.kind = _step.icon
+		_invite_heading.text = tr(_step.text)
+		_invite_text.text = tr(_step.where) if not _step.where.is_empty() else ""
 	else:
-		spoken += _invite_text.text
-	_invite.set_meta(&"spoken", spoken)
+		_invite_glyph.kind = "letter" if Invitations.has_unread() else ("yes" if done else ("sun" if Days.is_sunday() else "seedling"))
+		_invite_heading.text = tr("Done today") if done else tr("Today's Invitation")
+		if not Invitations.has_unread() and TodaysWork.letter().is_empty():
+			_invite_heading.text = tr("A day of rest") if Days.is_sunday() else tr("Free day")
+		_invite_text.text = _invitation_summary()
+	_invite_glyph.queue_redraw()
+	_invite_text.visible = not _invite_text.text.is_empty()
+	_invite_card.add_theme_stylebox_override("panel", _chip_box(Color("e4efd3"), Color("6f9a52")) if done else _chip_box())
+	_invite.set_meta(&"spoken", _invite_heading.text + " " + _invite_text.text)
+	_fit_invite.call_deferred()
 	# Finishing the last job, however it happened, is said once, after any
 	# activity has handed control back.
 	if done and not _was_done:
@@ -262,9 +264,10 @@ func refresh() -> void:
 		_announce_done = false
 		_say_day_done(_announce_quietly)
 	_map_tile.visible = Discovery.map_unlocked()
-	var target := Interaction.focused
-	_prompt_panel.visible = exploring and target != null
-	if target:
+	var helping := target and TodaysWork.is_step(target, _step)
+	var giving := target and Gifts.count() > 0 and not target.gift_name.is_empty()
+	_prompt_panel.visible = exploring and target and (by_letter or not _hints.quiet or _listening or helping or giving)
+	if _prompt_panel.visible:
 		var words := tr(target.shown_prompt())
 		if _prompt_label.text != words:
 			_prompt_label.text = words
@@ -272,17 +275,33 @@ func refresh() -> void:
 			_prompt_icon.kind = PromptIcons.for_prompt(target.shown_prompt(), target.icon)
 			_prompt_icon.queue_redraw()
 			Celebrate.pop(_prompt_icon)
+		if _spoken_target != target:
+			_spoken_target = target
+			_speak_prompt_soon(target)
 	# Keep the prompt centered as its text changes width; the button sizes to its card.
 	var card_size := _prompt_card.get_combined_minimum_size()
 	_prompt_card.size = card_size
 	_prompt_button.custom_minimum_size = card_size
 	_prompt_panel.reset_size()
 	_prompt_panel.position = Vector2((size.x - _prompt_panel.size.x) / 2.0, size.y - _prompt_panel.size.y - 24)
-	_watch.visible = exploring and _worker() != null
+	_watch.visible = _prompt_panel.visible and (_listening or not _hints.quiet) and _worker() != null
 	if _watch.visible:
 		_watch.reset_size()
 		_watch.position = Vector2(maxf(10, _prompt_panel.position.x - _watch.size.x - 14), size.y - 24 - _watch.size.y)
 	_place_caption()
+
+
+func _process(delta: float) -> void:
+	if _listening or not _hints.quiet or not Interaction.focused or not GameState.is_exploring():
+		return
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if not player or Vector2(player.velocity.x, player.velocity.z).length() > 0.2:
+		_near_time = 0.0
+		return
+	_near_time += delta
+	if _near_time >= PAUSE_TO_NOTICE:
+		_listening = true
+		refresh()
 
 
 func _worker() -> Node:
@@ -308,13 +327,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Says what the prompt button will do once the child has paused by something,
 ## so a child who can't read knows what is in reach.
 func _speak_prompt_soon(target: Interactable) -> void:
-	if target == null or target == _spoken_target:
-		if target == null:
-			_spoken_target = null
-		return
 	await get_tree().create_timer(0.6).timeout
-	if Interaction.focused == target and GameState.is_exploring() and is_instance_valid(target):
-		_spoken_target = target
+	if Interaction.focused == target and _prompt_panel.visible and GameState.is_exploring() and is_instance_valid(target):
 		var words := tr(target.shown_prompt())
 		AudioService.narrate(words + ". " + tr("Watch") if _watch.visible else words)
 
@@ -387,63 +401,6 @@ func _fit_invite() -> void:
 	_right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 
 
-## One line per job: an empty ring, or a green tick once it is done.
-func _show_jobs(jobs: Array) -> void:
-	# Rebuilt when the child is back exploring too, so a job finished during
-	# a board is celebrated once they can see it.
-	var exploring := GameState.is_exploring()
-	var key := str(jobs) + str(exploring)
-	if key == _jobs_key:
-		return
-	_jobs_key = key
-	for c in _jobs_box.get_children():
-		_jobs_box.remove_child(c) # so the note's size forgets it at once
-		c.queue_free()
-	_jobs_box.visible = not jobs.is_empty()
-	_fit_invite.call_deferred()
-	if jobs.is_empty():
-		return
-	# Compact: one picture per job (a green tick appears on each as it is
-	# done), and only the next job in words. Tapping the note shows the letter
-	# with the full list.
-	var badges := HBoxContainer.new()
-	badges.add_theme_constant_override("separation", 8)
-	badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var newly: Array[Control] = []
-	for j: Dictionary in jobs:
-		var badge := TodaysWork.Badge.new(j["icon"], j["done"], 40 * UiStyle.text_scale())
-		badges.add_child(badge)
-		var key_text := str(j["text"])
-		if not exploring:
-			continue
-		if j["done"] and _done_seen.has(key_text) and not _done_seen[key_text] and not _ends_quietly(j):
-			newly.append(badge)
-		_done_seen[key_text] = j["done"]
-	_jobs_box.add_child(badges)
-	if not newly.is_empty():
-		_celebrate_badges.call_deferred(newly)
-	var next: Dictionary = jobs.filter(func(j: Dictionary) -> bool: return not j["done"]).front()
-	var line := UiStyle.label(tr("Next: %s") % tr(next["text"]), "SmallLabel")
-	line.custom_minimum_size.x = 200 * UiStyle.text_scale()
-	_jobs_box.add_child(line)
-
-
-
-## A job whose activity is a prayer gets its tick, but no pop or confetti.
-static func _ends_quietly(job: Dictionary) -> bool:
-	var def := Content.get_activity(str(job.get("activity", "")))
-	return def != null and def.ends_quietly()
-
-
-## A job just ticked off: its picture pops, with a puff of confetti.
-func _celebrate_badges(badges: Array[Control]) -> void:
-	await get_tree().process_frame
-	for b in badges:
-		if is_instance_valid(b) and b.is_visible_in_tree():
-			Celebrate.pop(b)
-			Celebrate.burst(self, b.get_global_rect().get_center() - get_global_rect().position)
-
-
 func _on_invitation_pressed() -> void:
 	if Invitations.has_unread():
 		var stand := get_tree().get_first_node_in_group("letter_stand") as Interactable
@@ -505,6 +462,11 @@ func _caption_words(text: String, spoken: String, seconds: float) -> void:
 		AudioService.narrate(spoken)
 		return
 	_caption_label.text = text
+	# A short greeting leaves the view through the doorway clear.
+	var font := _caption_label.get_theme_font("font")
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _caption_label.get_theme_font_size("font_size")).x
+	_caption_label.custom_minimum_size.x = clampf(ceilf(width) + 8.0, 168.0, 520.0)
+	_caption.custom_minimum_size.x = _caption_label.custom_minimum_size.x + 40.0
 	_caption.visible = true
 	_caption.size = Vector2.ZERO
 	_caption.reset_size()

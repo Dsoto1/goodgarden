@@ -94,7 +94,7 @@ func _build_layout() -> void:
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card_row.add_child(text_col)
-	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
+	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(_on_hear_pressed)
 	_speaker = Label.new()
 	var controls := HBoxContainer.new()
@@ -239,6 +239,8 @@ func _show_line() -> void:
 	_set_prompt(tr(str(line.get("text", ""))))
 	var last := _line_index == _lines.size() - 1
 	var label := str(line.get("button", "Begin" if last and step_index < 0 else ("Done" if last else "Next")))
+	if label == "Listen" and not AudioService.can_narrate():
+		label = "Begin"
 	_set_prompt_buttons([{"label": tr(label), "primary": true, "icon": "up" if label == "Stand up" else "next", "callback": func() -> void:
 		_line_index += 1
 		_show_line()}])

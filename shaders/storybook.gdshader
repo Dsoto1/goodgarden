@@ -28,6 +28,10 @@ void vertex() {
 }
 
 void fragment() {
+	// Derivatives have to be taken before the cutaway's discard. One pixel
+	// can span several centimetres along a receding wall, even up close.
+	vec3 span = fwidth(world_pos);
+	float footprint = max(max(span.x, span.y), span.z);
 	if (see_through_cut(world_pos, FRAGCOORD.xy)) {
 		discard;
 	}
@@ -48,7 +52,7 @@ void fragment() {
 	if (pat > 0 && pat < 10) {
 		float near = 1.0 - smoothstep(14.0, 46.0, length(VERTEX));
 		if (near > 0.0) {
-			detail = mix(1.0, pattern_value(pat, world_pos, world_normal), pat_strength * near);
+			detail = mix(1.0, pattern_value(pat, world_pos, world_normal, footprint), pat_strength * near);
 		}
 	}
 	ALBEDO = grade(c.rgb) * detail;

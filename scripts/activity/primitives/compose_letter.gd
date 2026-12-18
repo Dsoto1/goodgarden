@@ -135,7 +135,8 @@ func _gui_input(event: InputEvent) -> void:
 		var at := (event as InputEventMouseButton).position
 		for i in _line_rects.size():
 			if _line_rects[i].has_point(at):
-				AudioService.narrate(line_text(i), true)
+				if not AudioService.narrate(line_text(i), true):
+					prompt_changed.emit(line_text(i))
 				accept_event()
 				return
 
@@ -177,7 +178,7 @@ func _offer_send() -> void:
 	for slot in blanks:
 		if slot.contents.is_empty():
 			return
-	say("read_back", "Your letter is ready. Listen to it. You can still change a word, or send it.")
+	say("read_back", "Your letter is ready. You can still change a word, or send it.")
 	AudioService.narrate(letter_text())
 	actions_changed.emit([{"label": tr("Send it"), "primary": true, "icon": "yes", "callback": send}])
 

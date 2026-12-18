@@ -9,7 +9,7 @@ const Hearth := preload("res://scripts/world/hearth.gd")
 static func build(room: Node3D) -> void:
 	# A low dado around the plaster walls, with a narrow polished top rail.
 	for side: float in [-1.0, 1.0]:
-		MeshKit.box(room, Vector3(0.075, 0.63, 5.8), Vector3(side * 3.88, 0.405, 0), "wood")
+		MeshKit.box(room, Vector3(0.075, 0.63, 5.74), Vector3(side * 3.88, 0.405, 0), "wood")
 		MeshKit.box(room, Vector3(0.11, 0.09, 5.8), Vector3(side * 3.87, 0.74, 0), "wood_dark")
 		Shell.window(room, Vector3(side * 3.875, 1.55, -1.0), -side * PI / 2, false)
 	MeshKit.box(room, Vector3(7.73, 0.63, 0.08), Vector3(0, 0.405, -2.87), "wood")
@@ -56,7 +56,7 @@ static func _bedroom(room: Node3D) -> void:
 			if (row + col) % 2:
 				MeshKit.box(room, Vector3(0.096, 0.009, 0.096), p + Vector3.UP * 0.02, "cloth_gold", false, PI / 4)
 	MeshKit.box(room, Vector3(0.99, 0.056, 0.16), Vector3(-3, 0.45, -1.965), "felt_blue")
-	MeshKit.box(room, Vector3(0.99, 0.01, 0.035), Vector3(-3, 0.48, -1.943), "cloth_cream")
+	MeshKit.box(room, Vector3(0.96, 0.01, 0.035), Vector3(-3, 0.48, -1.943), "cloth_cream")
 	var lamp := Vector3(-1.96, 0.69, -2.47)
 	MeshKit.box(room, Vector3(0.55, 0.52, 0.53), lamp - Vector3.UP * 0.32, "wood", true)
 	MeshKit.box(room, Vector3(0.65, 0.08, 0.6), lamp - Vector3.UP * 0.04, "wood_dark")
@@ -67,17 +67,40 @@ static func _bedroom(room: Node3D) -> void:
 
 
 static func _rug(room: Node3D) -> void:
-	# Braided bands with a ring of small woven diamonds around the border.
-	var center := Vector3(-0.47, 0.103, 0.71)
+	# Join the bands edge to edge in a single surface. Seven stacked discs
+	# left just 3 mm between colours, less than a depth step on some tablets.
+	var center := Vector3(-0.47, 0.115, 0.71)
 	var bands := ["felt_blue", "cloth_cream", "cloth_red", "cloth_gold", "cloth_cream", "felt_blue", "cloth_blue"]
-	var radius := [1.67, 1.59, 1.53, 1.28, 1.22, 1.15, 1.09]
+	var radius := [1.67, 1.59, 1.53, 1.28, 1.22, 1.15, 1.09, 0.0]
+	var rim := PackedVector3Array()
+	for i in 48:
+		var angle := TAU * i / 48
+		rim.append(Vector3(cos(angle), 0, 0.695 * sin(angle)))
+	var cloth := SurfaceTool.new()
+	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
+	cloth.set_normal(Vector3.UP)
 	for i in bands.size():
-		var r: float = radius[i]
-		var band := MeshKit.cylinder(room, r, r, 0.008, center + Vector3.UP * 0.003 * i, bands[i], 48)
-		band.scale.z = 0.695
+		cloth.set_color(Palette.color(bands[i]))
+		var hem := Vector3.DOWN * 0.015 if i == 0 else Vector3.ZERO
+		for k in rim.size():
+			var a := rim[k - 1]
+			var b := rim[k]
+			cloth.add_vertex(a * radius[i] + hem)
+			cloth.add_vertex(b * radius[i] + hem)
+			cloth.add_vertex(a * radius[i + 1])
+			if radius[i + 1] > 0.0:
+				cloth.add_vertex(a * radius[i + 1])
+				cloth.add_vertex(b * radius[i] + hem)
+				cloth.add_vertex(b * radius[i + 1])
+	cloth.index()
+	var rug := MeshInstance3D.new()
+	rug.mesh = cloth.commit()
+	rug.material_override = Style.flat(Color.WHITE, {"use_vertex_color": true, "pattern": 8})
+	rug.position = center
+	room.add_child(rug)
 	for i in 30:
 		var a := i * TAU / 30.0
-		var p := center + Vector3(1.405 * cos(a), 0.013, 0.979 * sin(a))
+		var p := center + Vector3(1.405 * cos(a), 0.006, 0.979 * sin(a))
 		MeshKit.box(room, Vector3(0.092, 0.007, 0.092), p, "cloth_cream" if i % 2 else "cloth_gold", false, PI / 4 - a)
 
 
@@ -86,8 +109,8 @@ static func _kitchen(room: Node3D) -> void:
 	MeshKit.box(room, Vector3(0.29, 0.01, 1.5), Vector3(1.6, 0.856, -1.2), "cloth_cream")
 	MeshKit.box(room, Vector3(0.29, 0.29, 0.015), Vector3(1.6, 0.713, -0.444), "cloth_cream")
 	for x: float in [1.5, 1.7]:
-		MeshKit.box(room, Vector3(0.025, 0.01, 1.5), Vector3(x, 0.861, -1.2), "cloth_red")
-		MeshKit.box(room, Vector3(0.025, 0.29, 0.015), Vector3(x, 0.713, -0.438), "cloth_red")
+		MeshKit.box(room, Vector3(0.025, 0.01, 1.51), Vector3(x, 0.861, -1.2), "cloth_red")
+		MeshKit.box(room, Vector3(0.025, 0.304, 0.015), Vector3(x, 0.713, -0.438), "cloth_red")
 	# A cast iron stove with a firebox and a shelf for the water jug.
 	MeshKit.box(room, Vector3(0.9, 0.9, 0.7), Vector3(3.3, 0.45, -2.4), "dark", true)
 	MeshKit.box(room, Vector3(1.38, 0.08, 0.8), Vector3(3.07, 0.9, -2.42), "stone_dark")

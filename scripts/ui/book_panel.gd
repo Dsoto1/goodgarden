@@ -122,7 +122,7 @@ func _render_page() -> void:
 	shelf.pressed.connect(func() -> void:
 		AudioService.stop_narration()
 		_render_shelf())
-	var read := UiStyle.button(tr("Read to me"), false, "speaker")
+	var read := UiStyle.read_button(tr("Read to me"))
 	read.pressed.connect(func() -> void: AudioService.narrate(text, true))
 	var back := UiStyle.button(tr("Back"), false, "back")
 	back.disabled = _page == 0

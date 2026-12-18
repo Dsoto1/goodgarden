@@ -41,7 +41,7 @@ func _ready() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
-	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
+	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.focus_mode = Control.FOCUS_NONE
 	hear.pressed.connect(func() -> void: AudioService.narrate(_spoken_line(), true))
 	top.add_child(hear)

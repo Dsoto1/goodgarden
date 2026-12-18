@@ -39,7 +39,7 @@ func show_journal() -> void:
 	_found_button = UiStyle.button(tr("Things I've Found"), false, "lens")
 	_found_button.pressed.connect(_toggle_found)
 	top.add_child(_found_button)
-	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
+	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.focus_mode = Control.FOCUS_NONE
 	hear.pressed.connect(func() -> void: AudioService.narrate(_spoken_page(), true))
 	top.add_child(hear)

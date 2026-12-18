@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_009",
 	"from": "tobias",
-	"body": "Good morning!\n\nThe dough is ready, and the oven is hot. Would you like to come and bake the bread with me?\n\nYou will find me at the oven, beside the bakery.\n\nP.S. Miss Miriam says your beans have grown so tall, you should measure them!",
+	"body": "Good morning!\n\nThe dough is ready, and the oven is hot. Would you like to come and bake the bread with me?\n\nYou will find me at the oven, beside the bakery.",
 	"signature": "Mr. Tobias, the baker",
 	"suggests": "oven_bake",
 	"summary": "Bake bread with Mr. Tobias at the oven.",

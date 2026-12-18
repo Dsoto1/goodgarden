@@ -26,13 +26,13 @@ func build() -> void:
 		for x: float in [-0.95, 0.95]:
 			MeshKit.box(self, Vector3(0.36, 2.4, 0.16), Vector3(side * 3.5, 1.2, x), "stone_dark")
 		for z: float in [-3.7, 3.7]:
-			MeshKit.box(self, Vector3(0.4, 0.45, 2.6), Vector3(side * 3.6, 0.22, z), "stone_dark")
+			MeshKit.box(self, Vector3(0.4, 0.45, 2.7), Vector3(side * 3.6, 0.22, z), "stone_dark")
 		for z: float in [-3.31, 3.32]:
 			ChapelArt.window(self, Vector3(side * 3.64, 0.88, z), side * PI / 2, 0.93)
 			ChapelArt.window(self, Vector3(side * 3.36, 0.92, z), -side * PI / 2)
 		for z: float in [-2.95, 2.95]:
-			MeshKit.box(self, Vector3(0.1, 0.61, 4.1), Vector3(side * 3.36, 0.39, z), "wood")
-			MeshKit.box(self, Vector3(0.16, 0.08, 4.1), Vector3(side * 3.35, 0.72, z), "wood_dark")
+			MeshKit.box(self, Vector3(0.1, 0.61, 4.0), Vector3(side * 3.36, 0.39, z), "wood")
+			MeshKit.box(self, Vector3(0.16, 0.08, 4.05), Vector3(side * 3.35, 0.72, z), "wood_dark")
 		for z: float in [-4.3, 4.4]:
 			MeshKit.box(self, Vector3(0.5, 2.6, 0.55), Vector3(side * 3.85, 1.3, z), "stone_dark")
 			MeshKit.box(self, Vector3(0.42, 0.5, 0.5), Vector3(side * 3.8, 2.75, z), "stone_dark").rotation.z = side * 0.5
@@ -152,7 +152,7 @@ func _wing(cutaway: Node3D, side: float, width: float) -> void:
 	MeshKit.box(self, Vector3(0.4, 0.45, 5.0), Vector3(outer + side * 0.1, 0.22, 0), "stone_dark")
 	ChapelArt.window(self, Vector3(outer + side * 0.14, 0.78, 0), side * PI / 2)
 	ChapelArt.roof(cutaway, Vector3(cx, 3, 0), width + 0.5, 1.3, 5.4)
-	MeshKit.box(cutaway, Vector3(width, 0.44, 0.22), Vector3(cx, 0.22, 2.47), "stone_dark")
+	MeshKit.box(cutaway, Vector3(width + 0.08, 0.44, 0.22), Vector3(cx, 0.22, 2.47), "stone_dark")
 	if side < 0:
 		ChapelArt.window(cutaway, Vector3(cx, 0.65, 2.55), 0, 1.08)
 	else:

@@ -363,7 +363,7 @@ func _begin_retell() -> void:
 	for id: String in figures:
 		_bring_out(figures[id])
 	Keepsake.watch(figures)
-	say("retell", "Now the story pieces are yours. Move them and tell the story your way. You can hear any part again.")
+	say("retell", "Now the story pieces are yours. Move them and tell the story your way. You can go back to any part.")
 	_retell_actions()
 
 
@@ -379,7 +379,7 @@ func _retell_actions() -> void:
 	if _retell_part >= 0:
 		actions.append({"label": tr("Back"), "icon": "back", "callback": _revisit.bind(-1)})
 	var next := (_retell_part + 1) % _segments().size()
-	actions.append({"label": tr("Part %d") % (next + 1), "icon": "speaker", "callback": _revisit.bind(1)})
+	actions.append({"label": tr("Part %d") % (next + 1), "icon": "book", "callback": _revisit.bind(1)})
 	actions.append({"label": tr("Put away"), "icon": "box", "callback": put_away, "primary": true})
 	actions_changed.emit(actions)
 

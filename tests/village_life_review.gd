@@ -22,6 +22,8 @@ static func run(suite: Node, main: Main) -> void:
 	Days.start_day(1)
 	child.teleport(baker.actor.global_position + Vector3(0.55, 0, 1.15), 0)
 	await suite.frames(4)
+	suite.check(not main.hud._watch.visible, "walking by the bakery on the first morning leaves Watch quiet")
+	main.hud._process(Hud.PAUSE_TO_NOTICE)
 	var stationary := baker.actor.global_position
 	suite.check(Interaction.focused == baker.talk and main.hud._watch.visible, "standing by Mr. Tobias offers both talk and watch")
 	suite.check(baker._greeted and child._greeting >= 0.0, "the child returns the baker's wave")

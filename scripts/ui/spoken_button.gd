@@ -35,7 +35,7 @@ static func words(b: BaseButton) -> String:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_button.button_down.connect(func() -> void:
-		_held_since = Time.get_ticks_msec()
+		_held_since = Time.get_ticks_msec() if AudioService.reading_enabled() else -1
 		_hover = -1.0)
 	_button.button_up.connect(func() -> void: _held_since = -1)
 	_button.mouse_entered.connect(func() -> void:
@@ -52,6 +52,9 @@ func _process(delta: float) -> void:
 	# Timed by the clock from the moment of the press, not by adding up frame
 	# times: on a slow frame, a quick tap must still be a tap.
 	if _held_since >= 0:
+		if not AudioService.reading_enabled():
+			_held_since = -1
+			return
 		if Time.get_ticks_msec() - _held_since >= HOLD * 1000.0:
 			_held_since = -1
 			_speak(true)
@@ -67,7 +70,7 @@ func _process(delta: float) -> void:
 			_speak(false)
 
 
-func _speak(force: bool) -> void:
+func _speak(requested: bool) -> void:
 	var w := words(_button)
 	if not w.is_empty() and _button.is_visible_in_tree():
-		AudioService.narrate(w, force)
+		AudioService.narrate(w, requested)

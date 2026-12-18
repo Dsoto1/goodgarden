@@ -397,7 +397,7 @@ func _settings_tab() -> void:
 	opt.select(maxi(0, [0, 15, 30, 45].find(int(Settings.get_value("session_minutes")))))
 	opt.item_selected.connect(func(i: int) -> void: Settings.set_value("session_minutes", opt.get_item_id(i)))
 	row.add_child(opt)
-	var comfort := _group(tr("Sound and comfort"), tr("Text size, the reading voice, sounds and less motion are under Settings in the pause menu, so a child can change them too."))
+	var comfort := _group(tr("Sound and comfort"), tr("The reading voice starts off. To hear this device’s voice, turn on Read words aloud in Settings. Children can change this, text size, sounds and motion from the pause menu."))
 	var open_settings := UiStyle.button(tr("Open those settings"), false, "settings")
 	open_settings.pressed.connect(func() -> void: get_tree().call_group("main", "open_settings"))
 	comfort.add_child(open_settings)

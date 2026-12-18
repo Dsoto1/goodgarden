@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3368 # Excludes the final count check itself.
+const MIN_CHECKS := 3410 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -432,6 +432,7 @@ func test_sit_and_hold_rod() -> void:
 ## answer and are read out with their choices, every button can be heard,
 ## small pieces are easy to pick up, and counting is spoken.
 func test_young_child_access() -> void:
+	await preload("res://tests/voice_choice.gd").run(self)
 	var card := ConfirmCard.new()
 	add_child(card)
 	card.ask("Stop now?", "Yes, stop", "Keep going", func() -> void: pass)
@@ -445,6 +446,8 @@ func test_young_child_access() -> void:
 	var spoken := box._spoken_line()
 	check(spoken.contains("Yes, let's plant!") and spoken.contains("Not yet."), "the choices are read out with the question")
 	box.queue_free()
+	var voice: bool = Settings.get_value("read_aloud")
+	Settings.set_value("read_aloud", true)
 	var b := UiStyle.button("Show me", false, "hint")
 	add_child(b)
 	await frames(2)
@@ -462,6 +465,7 @@ func test_young_child_access() -> void:
 	helper._held_since -= 700
 	helper._process(0.016)
 	check(b.disabled, "a long hold listens instead of pressing")
+	Settings.set_value("read_aloud", voice)
 	b.queue_free()
 	var seed := DragPiece.create("bean_seed", Vector2(30, 22))
 	check(seed._has_point(Vector2(-14, 30)), "a small piece can be picked up from just beside it")
@@ -1189,6 +1193,7 @@ func test_interaction_review() -> void:
 
 
 func test_scenery_quality_and_batching() -> void:
+	preload("res://tests/stable_walls.gd").run(self)
 	Settings.set_value("scenery_quality", "auto")
 	Settings.apply_stored({"lush_detail": false})
 	eq(Settings.get_value("scenery_quality"), "low", "the old 'less detail' switch becomes the Light tier")
@@ -1263,6 +1268,7 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(Days.current_day, 1, "day 1")
 	check(Invitations.has_unread(), "day 1 letter waiting")
 	check(Interaction.focused != null and Interaction.focused.prompt == "Read the letter", "the morning prompt leads to the letter, not back to bed")
+	check(main.hud._prompt_panel.visible and not main.hud._invite.visible, "one invitation to read, never two")
 	check(main.hud.caption_text().contains("Good morning"), "the welcome survives a missing system voice")
 	check(not main.hud._caption.get_rect().intersects(main.hud._prompt_panel.get_rect()), "the greeting leaves the letter button clear")
 	check(SpokenButton.words(main.hud._prompt_button) == "Read the letter", "the action button has words to read aloud")
@@ -1303,6 +1309,7 @@ func test_vertical_slice_end_to_end() -> void:
 		check(Vector2(end_at.x, end_at.z).distance_to(Vector2(leg[1].x, leg[1].z)) < 0.6, "the child walks right over the stone bridge (ended at %s)" % end_at)
 	world.player.teleport(start_pos, 0.0)
 	await get_tree().physics_frame
+	await preload("res://tests/quiet_morning.gd").run(self, main)
 
 	# The camera keeps the child in view: the see-through hole is aimed at them,
 	# and while walking somewhere the view knows where they're going.
@@ -1319,11 +1326,17 @@ func test_vertical_slice_end_to_end() -> void:
 	var card := _find(main, InvitationCard) as InvitationCard
 	check(card != null, "invitation card opened")
 	if card:
+		var first_words := " ".join(card.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+		check(first_words.contains("Plant beans") and not first_words.contains("Set the table") and not first_words.contains("Feed the hens"), "Miriam gives just one first step")
 		card.close()
 	await frames()
 	check(not Invitations.has_unread(), "letter read")
 	check(Journal.has_entry("invitation", "inv_day_001"), "letter kept in the journal")
+	var after_letter: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveService.path))
+	check(after_letter.invitations.pending_id == "" and after_letter.journal.any(func(e: Dictionary) -> bool: return e.ref == "inv_day_001"), "a reload before the first job keeps the letter read")
 	check(not main.hud.todays_work_done(), "before planting, the note still asks for help")
+	check(main.hud._invite_heading.text == "Plant beans" and main.hud._invite_glyph.kind == "seedling" and main.hud._invite_text.text.contains("Miriam"), "one illustrated direction in the corner")
+	check(not str(main.hud._invite.get_meta(&"spoken")).contains("table"), "narration follows the same step")
 	main.hud._invite.pressed.emit()
 	await frames(3)
 	var again := _find(main, InvitationCard) as InvitationCard
@@ -1337,6 +1350,8 @@ func test_vertical_slice_end_to_end() -> void:
 			check(bird.is_leading() and bird._lead_point.z > world.player.global_position.z + 1, "the guide leads outside through the doorway")
 		else:
 			again.close()
+	await frames(2)
+	await preload("res://tests/guide_route.gd").run(self, main)
 	await frames(2)
 
 	# 3-5. Walk to the garden, talk to Miriam, accept.
@@ -1383,10 +1398,9 @@ func test_vertical_slice_end_to_end() -> void:
 	var jobs := TodaysWork.today()
 	eq(jobs.size(), 3, "day 1 has three jobs")
 	check(jobs[0]["done"] and not jobs[1]["done"] and not jobs[2]["done"], "planting ticks off the first job")
-	check(not main.hud.todays_work_done() and main.hud._invite_heading.text == "Today's jobs", "the corner note lists what is left")
-	var job_parts := main.hud._jobs_box.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion())
-	eq(job_parts[0].get_child_count(), 3, "one small picture per job")
-	check((job_parts[1] as Label).text == "Next: Set the table", "and only the next job in words")
+	check(not main.hud.todays_work_done() and main.hud._invite_heading.text == "Set the table", "the table appears after planting")
+	eq(main.hud._invite_glyph.kind, "table", "one picture of the current step")
+	eq(main.hud._invite_text.text, "at home", "the child can see where to go")
 
 	# 7. The world shows the planted bed.
 	var bed: Variant = WorldState.get_fact("garden.bed_1")
@@ -1423,6 +1437,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(world.regions["home"]._table_settings.visible, "table stays set in the world")
 	check(not table.is_available(), "table cannot be set twice in a day")
 	check(not main.hud.todays_work_done(), "two jobs done, one to go")
+	check(main.hud._invite_heading.text == "Feed the hens" and GuideBird.next_job().icon == "hen", "after the table the note and bird both point to the hens")
 	main.request_rest()
 	await frames(2)
 	var reminder := _find(main, ConfirmCard) as ConfirmCard
@@ -1689,7 +1704,7 @@ func test_vertical_slice_end_to_end() -> void:
 		sunday_letter.close()
 	await frames(2)
 	eq(TodaysWork.today().size(), 0, "Sunday has no jobs")
-	check(not main.hud._jobs_box.visible and main.hud._invite_text.text.contains("day of rest"), "the corner note says Sunday is for rest")
+	check(main.hud._step.is_empty() and main.hud._invite_text.text.contains("day of rest"), "the corner note says Sunday is for rest")
 	for npc: String in ["miriam", "tobias", "ruth"]:
 		var at := _find_named(main.world, "Anchor_chapel_" + npc) as Node3D
 		var who := (main.world.npcs[npc] if main.world.npcs.has(npc) else _find_named(main.world, npc.capitalize())) as Node3D
@@ -2230,6 +2245,9 @@ func test_vertical_slice_end_to_end() -> void:
 	# Something happening today shows a little picture until the child has been there.
 	var happening := Interactable.create(world, world.player.global_position + Vector3(20, 0, 0), "Look", func() -> void: pass)
 	HappeningHints.register(happening, "kite")
+	await frames(2)
+	check(main.hud._hints.shown().is_empty(), "an unread Sunday letter takes priority over outing arrows")
+	Invitations.open(Invitations.pending_id)
 	await frames(2)
 	check(main.hud._hints.shown().has("kite"), "something happening shows a little picture pointing the way")
 	world.player.teleport(happening.global_position + Vector3(1, 0, 0), 0.0)

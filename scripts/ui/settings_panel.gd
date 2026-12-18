@@ -7,10 +7,10 @@ func show_settings() -> void:
 	open(620)
 	content.add_child(UiStyle.label(tr("Settings"), "HeadingLabel"))
 	_slider(tr("Text size"), "text_scale", 1.0, 1.6, 0.1)
-	var read_text := tr("Read words aloud")
-	if not AudioService.can_narrate():
-		read_text += " " + tr("(no voice found on this device; words stay on screen)")
-	_toggle(read_text, "read_aloud")
+	var read := _toggle(tr("Read words aloud"), "read_aloud")
+	var note := UiStyle.label(_voice_note(read.button_pressed), "SmallLabel")
+	content.add_child(note)
+	read.toggled.connect(func(on: bool) -> void: note.text = _voice_note(on))
 	_toggle(tr("Less motion"), "reduced_motion")
 	content.add_child(UiStyle.toggle_row(tr("Easier dragging (pieces snap from farther away)"), Settings.get_value("snap_tolerance") > 60.0, func(on: bool) -> void: Settings.set_value("snap_tolerance", 90.0 if on else 56.0)))
 	_choice(tr("Scenery"), "scenery_quality", [["auto", tr("Automatic")], ["high", tr("Full")], ["medium", tr("Balanced")], ["low", tr("Light (older tablets)")]])
@@ -23,6 +23,14 @@ func show_settings() -> void:
 	var done := UiStyle.button(tr("Done"), true)
 	done.pressed.connect(close)
 	add_buttons([done])
+
+
+func _voice_note(on: bool) -> String:
+	if not on:
+		return tr("This uses your device’s voice. Words stay on screen.")
+	if not AudioService.has_voice():
+		return tr("No English voice found on this device. You can still read along.")
+	return tr("Hold a button to hear its words.")
 
 
 func _toggle(text: String, key: String) -> CheckButton:

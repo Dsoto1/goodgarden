@@ -218,7 +218,7 @@ func start_new_game(choices: Dictionary = {}) -> void:
 	_enter_world()
 	Days.start_day(1)
 	SaveService.autosave()
-	show_caption(tr("Day 1. Good morning! A letter is waiting for you by the door."), 6.0)
+	show_caption(tr("Good morning!"), 3.0)
 
 
 func continue_game() -> bool:
@@ -309,14 +309,13 @@ func request_rest() -> void:
 	var question := tr("Rest until morning?")
 	var yes := tr("Yes, rest")
 	var no := tr("Not yet")
-	var left := TodaysWork.today().filter(func(j: Dictionary) -> bool: return not j["done"]).map(func(j: Dictionary) -> String: return tr(j["text"]))
+	var next := TodaysWork.next_in(TodaysWork.today())
 	if Invitations.has_unread():
 		question = tr("Today's letter is still waiting by the door. Rest anyway?")
 		yes = tr("Rest anyway")
 		no = tr("Read it first")
-	elif not left.is_empty():
-		var list: String = left[0] if left.size() == 1 else ", ".join(left.slice(0, left.size() - 1)) + " " + tr("and") + " " + left[left.size() - 1]
-		question = tr("There is still a job to do: %s. Rest anyway?") % list if left.size() == 1 else tr("There are still jobs to do: %s. Rest anyway?") % list
+	elif not next.is_empty():
+		question = tr("Still to do today — %s. Rest anyway?") % tr(next.text)
 		yes = tr("Rest anyway")
 		no = tr("Keep working")
 	var c := ConfirmCard.new()
@@ -347,8 +346,11 @@ func rest_until_morning() -> void:
 		line += " " + tr("Saturday is a free day. Play, explore, or do any work you like.")
 		var fun := SaturdayFun.morning_line(Days.current_day)
 		line += " " + (fun if not fun.is_empty() else tr("Pip, Rosie and Tom are playing in the village square."))
+	# Give the letter the floor. The notes, gifts and new places can be
+	# discovered on the way without a second to-do list at wake-up.
 	if Invitations.has_unread():
-		line += " " + tr("A new letter is waiting by the door.")
+		show_caption(line, 4.0)
+		return
 	if Days.weekday() not in ["saturday", "sunday"]:
 		var hint := world.friendships.morning_line()
 		if not hint.is_empty():
@@ -376,6 +378,10 @@ func open_invitation(invitation_id: String) -> void:
 	var card := InvitationCard.new()
 	_overlay_root.add_child(card)
 	card.show_invitation(invitation_id)
+	# Keep the first step and the journal together across a browser reload,
+	# even if the child has yet to finish an activity or leave the cottage.
+	if not Invitations.has_unread() and Journal.has_entry("invitation", invitation_id, Days.current_day):
+		SaveService.autosave()
 
 
 func reread_invitation() -> void:

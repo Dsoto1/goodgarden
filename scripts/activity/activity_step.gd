@@ -56,8 +56,13 @@ func begin(step_config: Dictionary, step_context: Dictionary) -> void:
 	context = step_context
 	# The step's prompt first, so anything the step says while building (a
 	# story's opening line) is what the child sees, not an empty prompt.
-	prompt_changed.emit(tr(str(config.get("prompt", ""))))
+	prompt_changed.emit(_initial_prompt())
 	_build()
+
+
+## A step may use a visual instruction when a reading voice is off or absent.
+func _initial_prompt() -> String:
+	return tr(str(config.get("prompt", "")))
 
 
 ## Override: construct pieces and slots.

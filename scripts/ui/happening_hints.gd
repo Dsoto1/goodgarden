@@ -4,16 +4,17 @@ extends Control
 ## going on today (the Saturday picnic, Sunday lunch, a guest or a hidden egg
 ## at home). When it is off screen the picture waits at the screen's edge with
 ## a little arrow pointing the way. Once the child has been there, its hint
-## goes for the day. At most two show at once, the nearest first.
+## goes for the day. Only the nearest one shows, when the letter is quiet.
 
 const GROUP := &"happenings"
 const SEEN_DISTANCE := 5.0 # the child this close: seen for today
 const FAR := 70.0 # farther than this, no hint
-const MAX_SHOWN := 2
+const MAX_SHOWN := 1
 const EDGE := 56.0 # pixels kept clear at the screen's edge
 
 var _hints := {} # instance id -> Hint
 var _t := 0.0
+var quiet := false
 
 
 ## Marks `it` as something happening today, shown with `icon`.
@@ -54,7 +55,8 @@ func _process(delta: float) -> void:
 			if d < SEEN_DISTANCE:
 				it.set_meta(&"hint_seen_day", Days.current_day)
 				continue
-			if d < FAR:
+			# Still remember discoveries made while following the bird.
+			if not quiet and d < FAR:
 				wanted.append([d, it])
 		wanted.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 		wanted = wanted.slice(0, MAX_SHOWN)

@@ -76,7 +76,7 @@ func _ready() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 14)
 	col.add_child(row)
-	var hear := UiStyle.button(tr("Hear it"), false, "speaker")
+	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(" ".join(prayer()), true))
 	row.add_child(hear)
 	var amen := UiStyle.button(tr("Amen"), true, "heart")

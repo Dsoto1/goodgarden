@@ -12,7 +12,7 @@ Keep minimal:
 
 Avoid persistent quest clutter, minimap overload, currencies, XP bars, streaks, and notification badges.
 
-The one deliberate exception is the day's jobs (chosen after playtesting: children needed to see what was left). The corner note stays compact: one small picture per job, a green tick on each as it is done, and only the next job in words. It shows no counts, scores or rewards, and tapping it opens the letter with the full list.
+The corner note, letter and guide bird share the first unfinished step. The note pairs one picture with its action and place. Tap it to open the letter again and call the bird. When the letter is waiting at the child's feet, the big action button is enough. While a task is active, walking past a different activity leaves it quiet. A pause reveals its action and a direct tap always works. Keep the objects, people and discoveries in the world even when their direction arrows are hidden.
 
 ## Camera Modes
 - Exploration: elevated three-quarter third-person, controlled follow.
@@ -29,10 +29,10 @@ Optional read-aloud, highlighted text, adjustable text size, reduced text densit
 
 The youngest players (5) are beginning readers, so nothing may depend on reading:
 
-- Read-aloud is on by default. Every line, question, letter, journal page and at-home invitation is spoken, and questions are read out with their answers.
-- Every button can be heard: hold it for a moment (touch), rest the mouse on it, or move to it with keys or a gamepad (`SpokenButton`). A long hold only speaks; it never presses.
+- Read-aloud starts off. Use pictures and visual clues for activities involving words. Families can enable a local voice in Settings.
+- With reading on, hold a button briefly, rest the pointer on it or focus it with keys or a gamepad to hear its name (`SpokenButton`).
 - Buttons carry a picture beside their words (`UiStyle.button(text, primary, icon)`; icons in `Icon.draw`): a tick for yes, an arrow back for "not yet", a speaker for "Hear it".
 - The safe answer starts selected on every question (`ConfirmCard`), and leaving an activity or the game asks first.
-- Choices are findable without reading: story trays and book covers carry pictures, and the prompt for whatever is in reach is spoken once the child pauses by it.
+- Story trays and book covers carry pictures. A child using a local voice can hear the action after pausing beside it.
 - Small pieces can be picked up from a little around them (`DragPiece.MIN_TOUCH`), and a tap that wobbles doesn't move a piece.
 - Lines for children stay short: one idea per sentence, about 20 words at most, everyday words (a Bible word such as "sheepfold" or "leaven" is explained the first time).
