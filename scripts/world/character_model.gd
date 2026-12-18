@@ -18,6 +18,7 @@ extends Node3D
 const MOODS := {
 	"smile": {"curve": 1.0, "open": 0.0, "lift": 0.0, "tilt": 0.0, "squint": 0.0, "narrow": 0.0},
 	"joy": {"curve": 1.6, "open": 0.35, "lift": 0.01, "tilt": 0.0, "squint": 0.45, "narrow": 0.0},
+	"delighted": {"curve": 1.4, "open": 0.2, "lift": 0.008, "tilt": 0.04, "squint": 0.13, "narrow": 0.0},
 	"gentle": {"curve": 0.6, "open": 0.0, "lift": 0.004, "tilt": 0.12, "squint": 0.2, "narrow": 0.1},
 	"concern": {"curve": -0.6, "open": 0.0, "lift": 0.006, "tilt": 0.35, "squint": 0.0, "narrow": 0.15},
 	"wonder": {"curve": 0.2, "open": 0.7, "lift": 0.018, "tilt": 0.0, "squint": 0.0, "narrow": 0.45},
@@ -28,6 +29,8 @@ const B := BodyMesh.Bone
 const Props := preload("res://scripts/world/character_props.gd")
 const Manner := preload("res://scripts/world/villager_motion.gd")
 var personality: Manner
+## The gardener borrows a friend's sign for one beat, with a separate clock.
+var _echo: Manner
 ## Sitting and holding poses (radians).
 const SIT_THIGH := 1.45
 const SIT_KNEE := -1.45
@@ -325,14 +328,33 @@ func greet() -> void:
 		personality.greet()
 
 
+func echo_greeting(friend: CharacterModel) -> void:
+	if personality or not friend.personality or _seat > 0 or _flowers or _held:
+		return
+	_echo = Manner.new(friend.personality.person)
+	_echo.greet()
+	glance_at(friend.global_position + Vector3.UP * friend.eye_height(), 1.5)
+
+
 ## Raises the near arm in a small greeting or explaining gesture (0..1).
 func gesture(amount: float) -> void:
 	_gesture = clampf(amount, 0.0, 1.0)
 
 
+## A held object can have its own world transform and still needs the hand.
+func beyond_draw_range() -> bool:
+	if not personality or _held or is_inf(_out_of_range_squared) or not is_inside_tree():
+		return false
+	var camera := get_viewport().get_camera_3d()
+	return camera != null and global_position.distance_squared_to(camera.global_position) > _out_of_range_squared
+
+
 ## Call every frame with the current ground speed (m/s). Drives the skeleton.
 func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	_time += delta
+	if _echo and (reduced_motion or speed > 0.1 or _seat > 0 or _flowers or _held or _gesture > 0.0 or not GameState.is_exploring()):
+		_echo = null
+		_glance_left = 0.0
 	var walk := clampf(speed / 2.6, 0.0, 1.0)
 	var tempo := personality.tempo if personality else 1.0
 	var stride := personality.stride if personality else 1.0
@@ -340,6 +362,9 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	if personality:
 		var idle := _seat <= 0 and speed < 0.1 and _look_target == null and _glance_left <= 0
 		personality.step(delta, _time, walk, _talk, _gesture, reduced_motion, idle)
+	elif _echo and not _echo.answer(delta):
+		_echo = null
+	var manner := personality if personality else _echo
 	if walk > 0.05:
 		_phase += delta * (5.0 + speed * 2.2) / stride * (1.1 if _height < 0.92 else 1.0)
 	_blink -= delta
@@ -348,12 +373,9 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		_blink = randf_range(2.0, 5.0)
 	# The town, its routines and animation clocks keep running. Skip writing
 	# bones and face uniforms for people beyond their actual draw distance.
-	# A held object can have its own world transform and still needs the hand.
-	if personality and not _held and not is_inf(_out_of_range_squared) and is_inside_tree():
-		var camera := get_viewport().get_camera_3d()
-		if camera and global_position.distance_squared_to(camera.global_position) > _out_of_range_squared:
-			_glance_left = maxf(0.0, _glance_left - delta)
-			return
+	if beyond_draw_range():
+		_glance_left = maxf(0.0, _glance_left - delta)
+		return
 	var s := sin(_phase)
 	# Legs swing from the hip; the knee bends back on the forward swing.
 	for i in 2:
@@ -398,15 +420,15 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	var motion := 0.0 if reduced_motion else 1.0
 	var breath := sin(_time * 1.8 * tempo) * motion
 	var bob := absf(s) * 0.025 * walk * motion + breath * 0.005
-	if personality and _seat <= 0.0:
-		bob += personality.lift
-	var bend := personality.lean if personality else 0.0
+	if manner and _seat <= 0.0:
+		bob += manner.lift
+	var bend := manner.lean if manner else 0.0
 	_pose(B.SPINE, Vector3(-0.055 * walk + bend, s * 0.095 * walk, -0.032 * cos(_phase) * walk) * motion)
 	_pose(B.CHEST, Vector3(breath * 0.013, _conversation_turn * 0.45, 0))
 	var hip_y := _skeleton.get_bone_rest(B.HIPS).origin.y + bob if _seat <= 0.0 else _seat / _height
 	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, hip_y, 0))
-	if personality:
-		personality.pose(self, occupied)
+	if manner:
+		manner.pose(self, occupied)
 	if _held:
 		_held.global_transform = Transform3D(global_transform.basis * Basis.from_euler(Vector3(0.38, 0, 0)), _r_hand.global_position)
 	# Head: gentle idle look-around, or toward a target.
@@ -426,14 +448,14 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		pitch = clampf(atan2(local.y, Vector2(local.x, local.z).length()), -0.4, 0.4)
 	yaw += _conversation_turn * 0.55
 	pitch += (walk * 0.07 + sin(_time * 6.0 * tempo) * _talk * 0.035) * motion
-	if personality:
-		pitch += personality.nod
+	if manner:
+		pitch += manner.nod
 	_head_yaw = lerp_angle(_head_yaw, yaw, minf(delta * 4.0, 1.0))
 	_head_pitch = lerpf(_head_pitch, pitch, minf(delta * 4.0, 1.0))
 	_pose(B.NECK, Vector3(_head_pitch * 0.4, _head_yaw * 0.4, 0))
 	var tilt := (float(_expr["tilt"]) * 0.32 + 0.035 * breath) * motion
-	if personality:
-		tilt += personality.tilt
+	if manner:
+		tilt += manner.tilt
 	_pose(B.HEAD, Vector3(_head_pitch * 0.6, _head_yaw * 0.6, tilt))
 	for k: String in _expr:
 		_expr[k] = lerpf(float(_expr[k]), float(_expr_target[k]), minf(delta * 7.0, 1.0))
@@ -443,10 +465,10 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	var mouth := Vector4(_expr["curve"], opening, _expr["lift"] * 1000.0, _expr["tilt"])
 	var glance := clampf((_head_yaw - yaw) * 10.0 + _conversation_turn * 7.0, -6.0, 6.0)
 	var eyes := Vector4(_expr["squint"], _expr["narrow"], blink, glance)
-	if personality:
-		mouth.x = minf(1.6, mouth.x + personality.smile)
-		mouth.z += personality.brow
-		eyes.x += personality.squint
+	if manner:
+		mouth.x = minf(1.6, mouth.x + manner.smile)
+		mouth.z += manner.brow
+		eyes.x += manner.squint
 	_face_ink.set_shader_parameter("mood", mouth)
 	_face_ink.set_shader_parameter("eyes", eyes)
 

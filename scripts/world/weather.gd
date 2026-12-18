@@ -62,8 +62,8 @@ func paint_sky(sky: ShaderMaterial) -> void:
 	# Evening (once the day's work is done) warms the sky's edge and clouds.
 	var e := evening * (0.5 if rain else 1.0)
 	sky.set_shader_parameter("evening_stars", smoothstep(0.6, 0.99, e))
-	var sky_col := (Color("879cb0") if rain else Color("488fca")).lerp(Color("726eac"), e)
-	var horizon := (Color("dfe2e2") if rain else Color("fee9bd")).lerp(Color("ff9d74"), e)
+	var sky_col := (Color("879cb0") if rain else Color("488fca")).lerp(Color("585598"), e)
+	var horizon := (Color("dfe2e2") if rain else Color("fee9bd")).lerp(Color("ffa177"), e)
 	sky.set_shader_parameter("sky_day", sky_col)
 	sky.set_shader_parameter("sky_sunset", sky_col)
 	sky.set_shader_parameter("horizon_day", horizon)

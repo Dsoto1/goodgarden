@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3461 # Excludes the final count check itself.
+const MIN_CHECKS := 3528 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -1187,6 +1187,7 @@ func test_character_poses() -> void:
 	check(guide.find_child("GiftFlowers", true, false) == null, "the next day clears the flowers")
 	child.free()
 	guide.free()
+	preload("res://tests/friendship_gestures.gd").run(self)
 
 
 func test_interaction_review() -> void:
@@ -1280,6 +1281,10 @@ func test_vertical_slice_end_to_end() -> void:
 	check(not main.hud._caption.get_rect().intersects(main.hud._prompt_panel.get_rect()), "the greeting leaves the letter button clear")
 	check(SpokenButton.words(main.hud._prompt_button) == "Read the letter", "the action button has words to read aloud")
 	check(world.player.global_position.distance_to(world.anchor("home_spawn").global_position) < 0.5, "child begins at home")
+	# Visiting the bench deliberately clears the morning focus and caption.
+	await preload("res://tests/bloom_visits.gd").run(self, main)
+	preload("res://tests/firefly_clearings.gd").run(self, main)
+	await frames()
 	var sound_spots := world.find_children("*", "SoundSpot", true, false)
 	check(sound_spots.size() >= 12, "the river, waterfall, fountain, sheep and hens can be heard (%d sound spots)" % sound_spots.size())
 	check(sound_spots.any(func(sp: SoundSpot) -> bool: return sp.sound == "waterfall") and sound_spots.any(func(sp: SoundSpot) -> bool: return sp.sound == "hens"), "the waterfall and the hens have sounds")
@@ -2396,6 +2401,7 @@ func test_vertical_slice_end_to_end() -> void:
 		check(main.world.regions["chapel"]._garland.visible and main.world.regions["village"]._pies.visible, "the harvest work survives a reload")
 		check(main.world.get_node("MustardShrub").visible, "the birds and their shelter persist")
 		await preload("res://tests/friendship_review.gd").run(self, main)
+		await preload("res://tests/kindness_review.gd").run(self, main)
 		Days.start_day(2)
 		await frames(3)
 		await preload("res://tests/ladybird_review.gd").run(self, main)

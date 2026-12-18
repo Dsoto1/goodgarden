@@ -144,7 +144,8 @@
 					"op": "set_fact",
 					"fact": "npc.ruth.card",
 					"value": "given"
-				}
+				},
+				{"op": "set", "fact": "npc.ruth.card_day", "value": "$day"}
 			]
 		},
 		"pond_offer": {

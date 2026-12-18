@@ -2,6 +2,7 @@ extends Node
 ## The morning after a gift. Rebuild from the child's journal, including on
 ## Continue (no day_started signal). Nothing here is on the jobs list.
 
+const Kindness := preload("res://scripts/world/kindness_words.gd")
 const Garden := preload("res://scripts/world/friendship_garden.gd")
 const Baker := preload("res://scripts/world/friendship_bread.gd")
 const Note := preload("res://scripts/ui/friendship_note.gd")
@@ -22,6 +23,7 @@ var stage := 0
 var count := 0
 var _first := 0
 var _latest := {}
+var _yesterday := {}
 var _bed: Node3D
 var _delay := Timer.new()
 
@@ -40,18 +42,26 @@ func _ready() -> void:
 func _morning(day: int) -> void:
 	_delay.stop()
 	_latest.clear()
+	_yesterday.clear()
 	_first = 0
 	count = 0
 	var garden_key := Gifts.journal_key(MIRIAM)
 	for e in Journal.entries():
 		var when := int(e.day)
-		if when < 1 or when >= day or e.kind != "work" or not str(e.ref).begins_with("gift_"):
+		if when < 1 or when >= day or e.kind != "work":
+			continue
+		# Use the same journal pass that rebuilds the flower box. A later
+		# good turn takes the place of an earlier one, never a queue.
+		if when == day - 1 and Kindness.WORK.has(e.ref):
+			_yesterday[Kindness.WORK[e.ref][0]] = e.ref
+		if not str(e.ref).begins_with("gift_"):
 			continue
 		var key := str(e.ref).trim_suffix("_%d" % when)
 		_latest[key] = maxi(when, int(_latest.get(key, 0)))
 		if key == garden_key:
 			_first = when if _first == 0 else mini(when, _first)
 			count = mini(Gifts.MAX, count + Gifts.bunch_size(e))
+	Kindness.add_visits(_yesterday, day - 1)
 	_grow()
 	_deliver()
 
@@ -224,8 +234,48 @@ const MEMORIES := {
 
 func _approach(target: Interactable) -> void:
 	_delay.stop()
-	if target and MEMORIES.has(target.gift_name) and _last(target.gift_name) > 0:
-		_delay.start(0.7)
+	if target and not target.gift_name.is_empty() and not _topic(target.gift_name).is_empty():
+		# The optional spoken prompt can start after the HUD settles.
+		_delay.start(1.5 if AudioService.reading_enabled() else 0.7)
+
+
+# Old gardens used a single true/false flag for a lifetime flower reply.
+# Keep that promise, but allow another gift and other kinds of kindness.
+func _topic(who: String) -> String:
+	var heard: Variant = WorldState.get_fact("friendship.heard." + who.to_snake_case())
+	var last: Dictionary = heard if heard is Dictionary else {}
+	var day := int(last.get("day", 0))
+	if day == Days.current_day:
+		return ""
+	var gift := _last(who)
+	var recent := str(last.get("topic", ""))
+	if gift > 0 and gift == Days.current_day - 1 and MEMORIES.has(who):
+		return "again" if recent == "flower" or heard is bool else "flower"
+	var topic := str(_yesterday.get(who, ""))
+	if not topic.is_empty() and (topic != recent or day < Days.current_day - 1):
+		return topic
+	# Still give the original, undated reply on a later visit if the
+	# child missed their friend's first morning after a bouquet.
+	if gift > 0 and (heard == null or (heard is Dictionary and day <= gift)) and MEMORIES.has(who):
+		return "flower"
+	return ""
+
+
+func _words(who: String, topic: String) -> String:
+	match topic:
+		"flower":
+			if who == TOBIAS and not is_instance_valid(bread):
+				return tr("Do you like the crust? It's my favourite part!")
+			if who == MIRIAM and WorldState.get_fact(WATERED, false):
+				return tr("I saw you gave our flowers a drink. We're gardeners together!")
+			return tr(MEMORIES[who])
+		"again":
+			return tr(Kindness.AGAIN[who])
+		"supper":
+			return tr(Kindness.SUPPER[who])
+	if Kindness.VISITS.has(topic):
+		return tr(Kindness.VISITS[topic][1])
+	return tr(Kindness.WORK[topic][1])
 
 
 func _remember() -> void:
@@ -233,23 +283,23 @@ func _remember() -> void:
 	if not GameState.is_exploring() or not is_instance_valid(target) or not target.is_available() or Gifts.count() > 0:
 		return
 	var who := target.gift_name
-	var key := "friendship.heard." + who.to_snake_case()
-	if _last(who) == 0 or not MEMORIES.has(who) or WorldState.has_fact(key) or Gifts.received(who) > 0:
+	var topic := _topic(who)
+	if topic.is_empty() or world.player._pending_use != null or Gifts.received(who) > 0:
 		return
 	var main := get_tree().get_first_node_in_group("main") as Main
 	if not main or not main.hud:
 		return
 	# The HUD reads the action prompt first. Give the child the chance
 	# to hear it all, even with a slower speech rate.
-	if AudioService.is_speaking() or not main.hud.caption_text().is_empty():
+	if Vector2(world.player.velocity.x, world.player.velocity.z).length_squared() > 0.04 or AudioService.is_speaking() or not main.hud.caption_text().is_empty():
 		_delay.start(0.5)
 		return
-	var line := tr(MEMORIES[who])
-	if who == TOBIAS and not is_instance_valid(bread):
-		line = tr("Do you like the crust? It's my favourite part!")
-	elif who == MIRIAM and WorldState.get_fact(WATERED, false):
-		line = tr("I saw you gave our flowers a drink. We're gardeners together!")
-	WorldState.set_fact(key, true)
+	var line := _words(who, topic)
+	var key := "friendship.heard." + who.to_snake_case()
+	# Godot cannot compare an old boolean with the new record in set_fact.
+	if WorldState.get_fact(key) is bool:
+		WorldState.clear_fact(key)
+	WorldState.set_fact(key, {"day": Days.current_day, "topic": topic})
 	var reaction := target.get_node_or_null("NeighbourReaction")
 	if reaction:
 		reaction.remember(line)

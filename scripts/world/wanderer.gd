@@ -21,6 +21,7 @@ var _rng := RandomNumberGenerator.new()
 var _face_player := 0.0 # seconds left to stand still, turned toward the child
 var _noticed := false
 var _next_look := 0.0
+var _distant_elapsed := 0.0
 var _visit_until := -1.0 # while visiting (hens at scattered grain), when to go home
 var _usual_home: Vector3
 var _usual_radius := 0.0
@@ -117,9 +118,19 @@ func _process(delta: float) -> void:
 		radius = _usual_radius
 		_target = home
 	var listening := not talk_dialogue_id.is_empty() and Dialogue.active_id == talk_dialogue_id
-	if model is CharacterModel and not routine and not listening and _face_player <= 0.0 and _t >= _next_look:
-		_next_look = _t + 0.25
-		_notice_child(model)
+	if model is CharacterModel and not routine and not listening and _face_player <= 0.0:
+		# Stagger passive walks beyond the tablet's draw range across four
+		# frames. Never delay an errand, conversation or the first frame back
+		# in view. Cap the interval even when the tablet struggles.
+		if not follow and not is_visiting() and model.beyond_draw_range():
+			_distant_elapsed += delta
+			if _distant_elapsed < 0.2 and (Engine.get_process_frames() + _rng.seed) % 4 != 0:
+				return
+			delta = _distant_elapsed
+		if _t >= _next_look:
+			_next_look = _t + 0.25
+			_notice_child(model)
+	_distant_elapsed = 0.0
 	if _face_player > 0.0 or listening:
 		_face_player = maxf(0.0, _face_player - delta)
 		var player := _turn_to_player(delta)

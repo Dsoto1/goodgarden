@@ -74,6 +74,27 @@ func greet() -> void:
 	_hello = 0.0
 
 
+## The gardener tries the grown-up's sign on their own, smaller skeleton.
+## Look up first, trace the gesture, then dip the head with a grin.
+func answer(delta: float) -> bool:
+	_hello += delta
+	var t := _hello * clampf(tempo, 0.95, 1.14)
+	if t >= 1.4:
+		return false
+	var ready := smoothstep(0.0, 0.20, t)
+	var grin := smoothstep(0.23, 0.61, t) * (1.0 - smoothstep(0.91, 1.4, t))
+	var dip := sin(PI * smoothstep(0.52, 1.17, t))
+	_emphasis = smoothstep(0.06, 0.46, t) * (1.0 - smoothstep(0.89, 1.34, t))
+	_beat = sin((t - 0.42) * (14.0 if sign == "flutter" else 7.0))
+	brow = 12.0 * ready * (1.0 - smoothstep(0.22, 0.65, t))
+	smile = 0.6 * grin
+	squint = 0.46 * dip
+	lean = -dip * (0.20 if sign in ["bow", "heart"] else 0.075)
+	tilt = -_tilt * _emphasis * 1.8
+	nod = ready * (1.0 - smoothstep(0.24, 0.49, t)) * 0.13 - dip * 0.23
+	return true
+
+
 func step(delta: float, t: float, walk: float, speech: float, gesture: float, still: bool, idle: bool) -> void:
 	if still or speech > 0.0:
 		_hello = -1.0

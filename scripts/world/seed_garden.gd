@@ -23,9 +23,11 @@ const PATCH := Vector2(9.45, -4.4)
 const PLOTS := [PATCH + Vector2(-0.6, -0.6), PATCH + Vector2(0.6, -0.6), PATCH + Vector2(-0.6, 0.6), PATCH + Vector2(0.6, 0.6)]
 
 var _plots: Array[Node3D] = []
+var _visits := preload("res://scripts/world/bloom_visits.gd").new()
 
 
 func build() -> void:
+	add_child(_visits)
 	for kind: String in KINDS:
 		_pouch(kind)
 	MeshKit.box(self, Vector3(2.7, 0.12, 2.7), Vector3(PATCH.x, 0.06, PATCH.y), "wood_dark")
@@ -142,6 +144,7 @@ func _harvest(k: int, kind: String) -> void:
 	if gives == "flowers":
 		for i in 3:
 			Gifts.pick(get_tree())
+		_visits.follow_bunch()
 		_say(tr("You picked a bunch of %s! Who will you give them to?") % tr(KINDS[kind][0]))
 	else:
 		_say(tr("You picked %s! They're for supper tonight.") % tr({"pumpkin": "a big pumpkin", "beans": "a basket of beans", "strawberries": "a bowl of strawberries"}[gives]), 4.5)
@@ -155,19 +158,25 @@ func _harvest(k: int, kind: String) -> void:
 
 ## Shows each bed as it is: empty soil, seeds, a sprout, a leafy plant, or in bloom.
 func sync() -> void:
+	var perches: Array[Vector3] = []
 	for k in _plots.size():
 		var root := _plots[k]
 		var it: Interactable = root.find_children("*", "Interactable", false, false)[0]
 		var plant: Node3D = root.get_node("Plant")
-		for c in plant.get_children():
-			c.free()
 		var kind := str(WorldState.get_fact(_fact(k, "kind"), ""))
-		if kind.is_empty():
-			it.prompt = "Plant a seed"
-			continue
 		var s := stage(k)
-		it.prompt = "Pick them" if s >= 3 else "Water the plant"
-		_draw_plant(plant, kind, s)
+		it.prompt = "Plant a seed" if kind.is_empty() else ("Pick them" if s >= 3 else "Water the plant")
+		# Watering one seed shouldn't rebuild its three neighbours.
+		var growth := kind + str(s)
+		if plant.get_meta("growth", "") != growth:
+			for c in plant.get_children():
+				c.free()
+			plant.set_meta("growth", growth)
+			if not kind.is_empty():
+				_draw_plant(plant, kind, s)
+		if s == 3 and not kind.is_empty() and KINDS[kind][3] == "flowers":
+			perches.append(root.position + (plant.get_meta("nectar") as Vector3))
+	_visits.visit(perches)
 
 
 func _draw_plant(at: Node3D, kind: String, s: int) -> void:
@@ -189,10 +198,22 @@ func _draw_plant(at: Node3D, kind: String, s: int) -> void:
 			match kind:
 				"sunflower":
 					MeshKit.cylinder(at, 0.03, 0.03, 1.4, Vector3(0, 0.7, 0), "leaf", 6)
-					var head := MeshKit.cylinder(at, 0.22, 0.22, 0.05, Vector3(0, 1.45, 0.05), "flower_yellow", 14)
-					head.rotation.x = PI / 2.4
-					var middle := MeshKit.cylinder(at, 0.1, 0.1, 0.06, Vector3(0, 1.45, 0.08), "wood_dark", 10)
-					middle.rotation.x = PI / 2.4
+					for i in 4:
+						var leaf := MeshKit.sphere(at, 0.14, Vector3(0.146 * (-1 if i % 2 else 1), 0.47 + i * 0.21, 0), "leaf_light" if i % 2 else "leaf", Vector3(1.39, 0.27, 0.85), 7, 3)
+						leaf.rotation.z = -0.47 if i % 2 else 0.47
+					var head := Node3D.new()
+					at.add_child(head)
+					head.position = Vector3(0, 1.42, 0.05)
+					head.rotation.x = -0.67
+					for i in 13:
+						var a := i * TAU / 13
+						var petal := MeshKit.sphere(head, 0.116, Vector3(cos(a), sin(a), 0) * 0.17, "flower_yellow" if i % 2 else "cloth_gold", Vector3(1.0, 0.50, 0.22), 7, 3)
+						petal.rotation.z = a
+					MeshKit.sphere(head, 0.123, Vector3(0, 0, 0.02), "wood_dark", Vector3(1, 1, 0.46), 10, 4)
+					for i in 8:
+						var a := i * TAU / 8
+						MeshKit.sphere(head, 0.011, Vector3(cos(a) * 0.085, sin(a) * 0.085, 0.061), "bread", Vector3.ONE, 5, 2)
+					at.set_meta("nectar", head.transform * Vector3(0, 0.044, 0.111))
 				"pumpkin":
 					Props.place(at, "food_pumpkin", Vector3.ZERO, 0.4, 1.1)
 					for i in 3:
@@ -214,7 +235,25 @@ func _draw_plant(at: Node3D, kind: String, s: int) -> void:
 						var r := 0.12 + (i % 2) * 0.1
 						var h := 0.45 + (i % 3) * 0.12
 						MeshKit.cylinder(at, 0.01, 0.01, h, Vector3(cos(a) * r, h / 2.0, sin(a) * r), "leaf", 4)
+						var leaf := MeshKit.sphere(at, 0.085, Vector3(cos(a) * (r + 0.062), h * 0.48, sin(a) * (r + 0.062)), "leaf_light", Vector3(1.45, 0.34, 0.72), 5, 2)
+						leaf.rotation = Vector3(0, -a, 0.48)
+						if i == 2: # the tallest stem on the sunward side
+							at.set_meta("nectar", Vector3(cos(a) * r, h + (0.154 if kind == "lavender" else 0.084), sin(a) * r))
 						if kind == "lavender":
-							MeshKit.capsule(at, 0.03, 0.16, Vector3(cos(a) * r, h + 0.06, sin(a) * r), color)
+							for j in 3:
+								var whorl := Vector3(cos(a) * r, h + j * 0.05, sin(a) * r)
+								MeshKit.sphere(at, 0.05 - 0.007 * j, whorl, color, Vector3(1, 1.24, 1), 6, 3)
 						else:
-							MeshKit.sphere(at, 0.07, Vector3(cos(a) * r, h + 0.02, sin(a) * r), color, Vector3(1, 0.7, 1), 7, 3)
+							var head := Node3D.new()
+							at.add_child(head)
+							head.position = Vector3(cos(a) * r, h, sin(a) * r)
+							head.rotation = Vector3(-0.82, cos(a) * 0.44, a)
+							for j in 5:
+								var angle := j * TAU / 5
+								var petal := MeshKit.sphere(head, 0.058, Vector3(cos(angle), sin(angle), 0) * 0.053, color, Vector3(1, 0.75, 0.29), 5, 2)
+								petal.rotation.z = angle
+							MeshKit.sphere(head, 0.038, Vector3(0, 0, 0.019), "gold", Vector3.ONE, 6, 3)
+
+	# Stems, leaves and petals in each mature plot share one draw.
+	if s == 3 and KINDS[kind][3] == "flowers":
+		StaticBatch.bake_accessories(at)

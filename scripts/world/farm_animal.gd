@@ -74,16 +74,25 @@ func _ready() -> void:
 	# Each animal starts its breathing at a different moment.
 	anim.play(IDLE)
 	anim.seek(randf() * anim.current_animation_length, true)
+	# Only the bone player sleeps off camera. The Wanderer, collision body
+	# and hop timer still advance. Leave room around the largest animal for
+	# a cast shadow and for a camera sweeping into the meadow.
+	var view := VisibleOnScreenEnabler3D.new()
+	view.name = "AnimateInView"
+	view.aabb = AABB(Vector3(-4, -1, -4), Vector3(8, 5, 8))
+	view.enable_node_path = NodePath("../" + str(get_path_to(anim)))
+	add_child(view)
 
 
 ## Walking or standing, at `speed` metres a second.
 func set_moving(on: bool, speed := 0.0) -> void:
 	if _hopping > 0.0:
 		return
+	# Don't queue blends between poses that nobody saw.
 	if on and not _moving:
-		anim.play(WALK, 0.3)
+		anim.play(WALK, 0.3 if anim.can_process() else 0.0)
 	elif not on and _moving:
-		anim.play(IDLE, 0.4)
+		anim.play(IDLE, 0.4 if anim.can_process() else 0.0)
 	_moving = on
 	if on:
 		anim.speed_scale = clampf(speed / float(KINDS[kind]["walk_speed"]), 0.4, 1.6)

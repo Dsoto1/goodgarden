@@ -9,10 +9,12 @@ const BED_LENGTH := 7.0
 const BED_ROWS := {"cabbages": -3.2, "flowers": 0.0, "bed_1": 3.2}
 const FLOWER_BOX := Vector3(-5.52, 0.0, 1.98)
 
+var _visits := preload("res://scripts/world/bloom_visits.gd").new()
 var _bed_1_plants: Node3D
 var _bed_1_ready: Node3D
 var _weeds: Node3D # weeds in the bean row, from week 3 until they are pulled
 var _border: Node3D # the flower border along the south fence, once planted
+var _pattern: Array = []
 var _flower_tray: Node3D # the tray of flowers waiting to be planted
 var _birdhouse: Node3D # the birdhouse the child built with Mr. Amos
 var _nesting: Node3D # a bird at its door, from the day after it went up
@@ -41,7 +43,9 @@ func build() -> void:
 	_cabbages(BED_ROWS["cabbages"])
 	for i in 7:
 		Props.place(self, "flowers_a" if i % 2 == 0 else "flowers_b", Vector3(BED_X - 3.0 + i * 1.0, 0.28, BED_ROWS["flowers"]), i * 1.3, 0.8)
-	for i in 3:
+	# Save one of the visitors for flowers the child has planted.
+	add_child(_visits)
+	for i in 2:
 		var b := Wanderer.new().setup(AnimalModel.make("butterfly"), 40 + i)
 		b.gait = "flutter"
 		b.radius = 1.5 + i * 0.5
@@ -256,13 +260,15 @@ func sync_with_world() -> void:
 	_birdhouse.visible = built != null
 	_nesting.visible = built != null and Days.current_day > int(built)
 	_weeds.visible = Days.current_day >= 16 and WorldState.has_fact("garden.bed_1") and not WorldState.has_fact("garden.weeded_day")
-	_sync_border()
+	var perches: Array[Vector3] = []
+	_sync_border(perches)
 	for c in _bed_1_plants.get_children():
 		c.queue_free()
 	var bed: Variant = active_bed()
 	# Ready to sow: before the first planting, and again for the spring one.
 	_bed_1_ready.visible = bed == null and (Days.current_day < SECOND_SEASON or Days.current_day >= SPRING_PLANTING)
 	if bed == null:
+		_visits.visit(perches)
 		return
 	var z1: float = BED_ROWS["bed_1"]
 	var stage := growth_stage(bed)
@@ -290,6 +296,8 @@ func sync_with_world() -> void:
 				for h in 4:
 					MeshKit.sphere(_bed_1_plants, 0.14, at + Vector3(0.08 * (1 - (h % 2) * 2), 0.35 + h * 0.3, 0.05), "leaf", Vector3(1.0, 0.6, 0.8), 6, 3)
 				MeshKit.sphere(_bed_1_plants, 0.05, at + Vector3(0.1, 1.2, 0.1), "bean_flower", Vector3.ONE, 5, 3)
+				perches.append(at + Vector3(0.1, 1.26, 0.1))
+	_visits.visit(perches)
 	# The ladybird the child found stays on the bean leaves.
 	if WorldState.has_fact("garden.looked_closely_day") and stage >= 2 and positions.size() > 1:
 		var bug := Vector3(BED_X - BED_LENGTH / 2.0 + 0.2 + float(positions[1]) * (BED_LENGTH - 0.4) + 0.12, 0.66, z1 + 0.06)
@@ -319,18 +327,30 @@ func sync_with_world() -> void:
 
 
 ## The flower border, planted in the child's pattern.
-func _sync_border() -> void:
-	for c in _border.get_children():
-		c.queue_free()
+func _sync_border(perches: Array[Vector3]) -> void:
 	var unit: Variant = WorldState.get_fact("garden.border")
 	_flower_tray.visible = Days.current_day >= 18 and unit == null
-	if not unit is Array or (unit as Array).is_empty():
+	# Keep the flower heads and nectar points in sync without rebuilding
+	# forty-eight pieces every time a neighbouring plant is watered.
+	var pattern: Array = unit if unit is Array else []
+	var changed := pattern != _pattern
+	if changed:
+		_pattern = pattern.duplicate()
+		for c in _border.get_children():
+			c.free()
+	if pattern.is_empty():
 		return
 	var colours := {"flower_red": "cloth_red", "flower_yellow": "cloth_gold", "flower_blue": "cloth_blue"}
 	var n := 12
 	for i in n:
 		var at := Vector3(BORDER_FROM + (BORDER_TO - BORDER_FROM) * i / (n - 1.0), 0, BORDER_Z)
+		if i % 4 == 1:
+			perches.append(at + Vector3.UP * 0.55)
+		if not changed:
+			continue
 		MeshKit.cylinder(_border, 0.015, 0.02, 0.42, at + Vector3(0, 0.21, 0), "sprout", 4)
-		MeshKit.sphere(_border, 0.14, at + Vector3(0, 0.46, 0), str(colours.get(str(unit[i % unit.size()]), "cloth_red")), Vector3(1, 0.55, 1), 8, 3)
+		MeshKit.sphere(_border, 0.14, at + Vector3(0, 0.46, 0), str(colours.get(str(pattern[i % pattern.size()]), "cloth_red")), Vector3(1, 0.55, 1), 8, 3)
 		MeshKit.sphere(_border, 0.05, at + Vector3(0, 0.5, 0), "cloth_cream", Vector3(1, 0.6, 1), 5, 2)
 		MeshKit.sphere(_border, 0.11, at + Vector3(0.06, 0.1, 0.03), "leaf", Vector3(1, 0.5, 1), 5, 2)
+	if changed:
+		StaticBatch.bake_accessories(_border)

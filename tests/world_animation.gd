@@ -17,6 +17,10 @@ static func run(suite: Node) -> void:
 
 	var lamb := FarmAnimal.make("lamb")
 	root.add_child(lamb)
+	var enabler := lamb.get_node("AnimateInView") as VisibleOnScreenEnabler3D
+	suite.check(enabler.get_node(enabler.enable_node_path) == lamb.anim and lamb.can_process(), "visibility gates only the animal's bone player")
+	lamb.set_moving(true, 0.3)
+	suite.check(lamb.anim.current_animation == FarmAnimal.WALK and not lamb.anim.can_process(), "an offscreen animal can change gait while its skeleton sleeps")
 	lamb.hop()
 	suite.check(lamb.is_processing() and lamb.is_hopping(), "petting the lamb starts its hop timer")
 	lamb._process(lamb._hopping + 0.01)
@@ -39,5 +43,23 @@ static func run(suite: Node) -> void:
 	camera.position = Vector3.ZERO
 	person.animate(0.1, 1.0)
 	suite.check(person._skeleton.get_bone_pose_rotation(thigh) != standing, "returning to the neighbour restores the stride immediately")
+	# Choose a neighbour whose distant step falls on a different frame.
+	var walker := Wanderer.new().setup(CharacterModel.new().build(World.look_for("hannah")), Engine.get_process_frames() + 1)
+	root.add_child(walker)
+	walker.position = Vector3.FORWARD * 100.0
+	walker._target = walker.position + Vector3.RIGHT
+	walker._wait = 0.0
+	walker._process(0.05)
+	suite.check(walker.position.x == 0.0 and walker._t > 0.0, "a distant passerby's clock runs between steps")
+	walker._process(0.15)
+	suite.check(is_equal_approx(walker.position.x, 0.2 * walker.speed), "distant steps include elapsed time")
+	walker._process(0.05)
+	camera.position = walker.position + Vector3.BACK * 5.0
+	walker._process(0.01)
+	suite.check(is_equal_approx(walker.position.x, 0.21 * walker.speed), "the first visible step is immediate and has no catch-up jump")
+	camera.position = Vector3.ZERO
+	walker.pause_for(2.0)
+	walker._process(0.05)
+	suite.check(is_equal_approx(walker._face_player, 1.95), "an interaction always advances immediately")
 	root.free()
 	Settings.set_value("scenery_quality", previous)

@@ -103,8 +103,15 @@ func sync_with_world() -> void:
 	pass
 
 
-func _on_fact_changed(_key: String, _value: Variant) -> void:
-	sync_with_world()
+func _on_fact_changed(key: String, _value: Variant) -> void:
+	# These record the time of a visit. No scenery or workbench depends on
+	# them. A smile should never rebuild the orchard and the child's beds.
+	if key.begins_with("friendship.heard.") or key == "valley.free_evening_day":
+		return
+	# Activity counters and personal history can unlock jobs, but only
+	# the associated world effects (a bed, a sign, etc.) change scenery.
+	if key.get_slice(".", 0) not in ["activity", "npc", "player", "play", "discovery", "stars", "invitation"]:
+		sync_with_world()
 	# can_start is false for all jobs until the current board closes.
 	if not ActivityRunner.is_running():
 		_sync_job_spots()

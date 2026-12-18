@@ -17,8 +17,10 @@ var sun: DirectionalLight3D
 var environment: Environment
 var npcs: Dictionary = {} # id -> NPC
 var mood := "outdoor"
+var _free_play_left := 0.0
 var _budget := preload("res://scripts/world/frame_budget.gd").new()
 var _light_transition: Tween
+var fireflies := preload("res://scripts/world/firefly_clearings.gd").new()
 var air := preload("res://scripts/world/valley_air.gd").new()
 var window_light := preload("res://scripts/world/window_light.gd").new()
 var friendships := preload("res://scripts/world/friendships.gd").new()
@@ -85,8 +87,10 @@ func _ready() -> void:
 	add_child(weather)
 	weather.build(player)
 	add_child(air)
+	add_child(fireflies)
 	_mark_snow_holes()
 	_apply_snow()
+	_prepare_sunset()
 	Days.day_started.connect(_start_morning)
 	SaveService.player_provider = player.save_state
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
@@ -166,7 +170,7 @@ func _on_setting_changed(key: String) -> void:
 	elif key == "scenery_quality":
 		_budget.level = 0
 		_budget.reset_samples()
-		set_process(Quality.adaptive())
+		set_process(Quality.adaptive() or _free_play_left > 0.0)
 		_apply_budget()
 		air.refresh(mood == "outdoor")
 
@@ -179,7 +183,13 @@ func _process(delta: float) -> void:
 	if not GameState.is_exploring() or get_viewport().disable_3d:
 		_budget.reset_samples()
 		return
-	if _budget.sample(delta):
+	if _free_play_left > 0.0:
+		_free_play_left = maxf(0.0, _free_play_left - delta)
+		if _free_play_left == 0.0:
+			set_process(Quality.adaptive())
+			begin_evening()
+			WorldState.set_fact("valley.free_evening_day", Days.current_day)
+	if Quality.adaptive() and _budget.sample(delta):
 		_apply_budget()
 
 
@@ -526,6 +536,7 @@ func _apply_snow(blend := false) -> void:
 	if weather:
 		weather.apply(mood == "outdoor", sky_mat)
 	air.refresh(mood == "outdoor")
+	fireflies.refresh(mood == "outdoor", evening)
 	_refresh_light(blend)
 
 
@@ -539,12 +550,14 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 	var bounce: float = m.ambient
 	var sky_fill: Color = m.ambient_color
 	if outside:
-		direct *= Weather.sun_factor() * (1.0 - 0.20 * evening - 0.20 * Days.snow())
-		bounce += (0.16 if rain else 0.0) + 0.035 * evening
-		sky_fill = sky_fill.lerp(Color("bfb7ea"), evening)
+		# Keep an amber rim on the roofs while the shaded grass cools.
+		var twilight := smoothstep(0.4, 1.0, evening) * (0.35 if rain else 1.0)
+		direct *= Weather.sun_factor() * (1.0 - 0.20 * evening - 0.20 * Days.snow() - 0.36 * twilight)
+		bounce += (0.16 if rain else 0.0) - 0.045 * twilight
+		sky_fill = sky_fill.lerp(Color("aaacf6"), evening)
 	RenderingServer.global_shader_parameter_set(&"gg_dusk", evening)
 	environment.fog_density = 0.008 if rain else lerpf(0.0042, 0.0051, evening)
-	environment.fog_light_color = Color("a5c3d4") if rain else Color("a2c6e5").lerp(Color("efadb2"), evening)
+	environment.fog_light_color = Color("a5c3d4") if rain else Color("a2c6e5").lerp(Color("c79dcc"), evening)
 	sun.light_color = SUN_DAY.lerp(SUN_EVENING, evening)
 	sun.rotation_degrees = Vector3(lerpf(-41.0, -16.5, evening), lerpf(-42.0, -153.0, evening), 0.0)
 	if _light_transition and _light_transition.is_running():
@@ -574,6 +587,19 @@ func _start_morning(_day: int) -> void:
 	evening = 0.0
 	weather.evening = 0.0
 	_apply_snow()
+	_prepare_sunset()
+
+
+## Free days have no last job to bring on the sunset. Let it arrive after
+## three minutes of exploration. Nothing closes and the child can stay.
+## A returning child should find the same evening without another fanfare.
+func _prepare_sunset() -> void:
+	var free_day := str(Days.definition().get("invitation", "")).is_empty()
+	var returning := int(WorldState.get_fact("valley.free_evening_day", -1)) == Days.current_day if free_day else TodaysWork.all_done()
+	_free_play_left = 180.0 if free_day and not returning else 0.0
+	set_process(Quality.adaptive() or _free_play_left > 0.0)
+	if returning:
+		set_evening(1.0)
 
 
 ## Once the day's work is done, the light turns slowly golden: the sun warms
@@ -588,7 +614,10 @@ func begin_evening() -> void:
 
 
 func set_evening(value: float) -> void:
+	var was_dusk := evening >= fireflies.DUSK
 	evening = clampf(value, 0.0, 1.0)
+	if was_dusk != (evening >= fireflies.DUSK):
+		fireflies.refresh(mood == "outdoor", evening)
 	if weather:
 		weather.evening = evening
 		weather.paint_sky(environment.sky.sky_material)

@@ -9,6 +9,8 @@ var _duration := 0.0
 var _elapsed := 0.0
 var _strength := 0.0
 var _thanks := false
+var _waiting_for_reply := false
+var _reply_at := -1.0
 
 
 func _ready() -> void:
@@ -69,10 +71,29 @@ func thank(words: String) -> void:
 func remember(words: String) -> void:
 	if not model:
 		return
-	_speak(words, "joy", false)
+	# Keep the speaker's eyes open while the gardener watches their hands.
+	_speak(words, "delighted", false)
+	_waiting_for_reply = model.personality != null and not Settings.get_value("reduced_motion")
 	var actor := model.get_parent()
 	if actor is Wanderer:
 		actor.pause_for(_duration)
+
+
+## One playful imitation if the child lingers. Never interrupt a wave,
+## steer the child, or hold up an errand for a prettier pose.
+func _answer() -> void:
+	if not GameState.is_exploring() or Interaction.focused != get_parent() or _elapsed > 1.8:
+		_waiting_for_reply = false
+		return
+	var child := get_tree().get_first_node_in_group("player") as Player
+	if not child or child._greeting >= 0.0:
+		return
+	_waiting_for_reply = false
+	var toward := model.global_position - child.global_position
+	if child._giving > 0.0 or child.walk_goal() != null or child.facing().dot(toward) <= 0.0:
+		return
+	child.model.echo_greeting(model)
+	_reply_at = _elapsed
 
 
 func _on_line(line: Dictionary) -> void:
@@ -91,9 +112,11 @@ func _on_end(id: String) -> void:
 
 func _speak(words: String, mood: String, thanks: bool) -> void:
 	_thanks = thanks
+	_waiting_for_reply = false
+	_reply_at = -1.0
 	_elapsed = 0.0
 	_duration = clampf(0.35 + words.split(" ", false).size() * 0.32, 1.0, 7.5)
-	_strength = 1.0 if mood in ["joy", "wonder"] else (0.76 if mood == "smile" else 0.48)
+	_strength = 1.0 if mood in ["joy", "wonder", "delighted"] else (0.76 if mood == "smile" else 0.48)
 	model.set_expression(mood)
 	set_process(true)
 
@@ -103,6 +126,18 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	if _thanks and _elapsed >= 0.42 and _elapsed - delta < 0.42:
 		model.set_expression("joy")
+	if _waiting_for_reply and _elapsed >= 0.78:
+		if still:
+			_waiting_for_reply = false
+		else:
+			_answer()
+	if _reply_at >= 0.0:
+		var t := _elapsed - _reply_at
+		if still or t >= 1.04:
+			model.set_expression("delighted")
+			_reply_at = -1.0
+		elif t >= 0.53 and t - delta < 0.53:
+			model.set_expression("joy")
 	var fade := smoothstep(0.0, 0.17, _elapsed) * smoothstep(0.0, 0.32, _duration - _elapsed)
 	model.set_talking(fade if not still else 0.0)
 	# One small hand lift for emphasis, then listen with relaxed arms.

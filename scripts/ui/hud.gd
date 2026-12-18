@@ -46,6 +46,8 @@ var _watch: Button
 
 
 func _ready() -> void:
+	# Continuing a finished day restores the sunset without replaying the celebration.
+	_was_done = TodaysWork.all_done()
 	add_to_group("hud")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
