@@ -64,7 +64,7 @@ func build() -> void:
 		hen.position = Vector3(5.0 + i * 0.6, 0, -6.4)
 		hen.radius = 1.6
 		add_child(hen)
-	var worker := {"skin": "skin_4", "hair": "hair_black", "hair_style": "short", "shirt": "cloth_cream", "pants": "cloth_blue", "hat": "straw", "height": 1.0}
+	var worker := {"person": "fieldhand", "sleeves": "rolled", "hat_band": "cloth_red", "eyes": "iris_hazel", "vest": "cloth_brown", "skin": "skin_4", "hair": "hair_black", "hair_style": "short", "shirt": "cloth_cream", "pants": "cloth_blue", "hat": "straw", "height": 1.0}
 	passerby(worker, Vector3(-9.0, 0, 4.0), 901, 3.0)
 	neighbour("hannah", Vector3(2.0, 0, -6.0), 0.8)
 	add_anchor("farm_hannah", Vector3(2.0, 0, -6.0), PI)

@@ -26,6 +26,8 @@ const MOODS := {
 
 const B := BodyMesh.Bone
 const Props := preload("res://scripts/world/character_props.gd")
+const Manner := preload("res://scripts/world/villager_motion.gd")
+var personality: Manner
 ## Sitting and holding poses (radians).
 const SIT_THIGH := 1.45
 const SIT_KNEE := -1.45
@@ -63,6 +65,9 @@ func build(look: Dictionary) -> CharacterModel:
 	var h: float = look.get("height", 1.0)
 	var w: float = look.get("build", 1.0)
 	var child := h < 0.92 or look.has("gender")
+	if look.has("person"):
+		personality = Manner.new(look.person)
+		set_expression("smile")
 	var body := Node3D.new()
 	body.scale = Vector3.ONE * h
 	_height = h
@@ -70,7 +75,7 @@ func build(look: Dictionary) -> CharacterModel:
 	var skin: String = look.get("skin", "skin_1")
 
 	# One smooth skinned body (see BodyMesh); clothes are colour regions on it.
-	_skeleton = BodyMesh.make_skeleton(w)
+	_skeleton = BodyMesh.make_skeleton(w, child)
 	body.add_child(_skeleton)
 	var mesh := MeshInstance3D.new()
 	mesh.name = "Body"
@@ -82,9 +87,15 @@ func build(look: Dictionary) -> CharacterModel:
 
 	_chest = _attach("chest")
 	_build = w
-	preload("res://scripts/world/character_clothes.gd").dress(look, _chest)
+	var clothes := _chest
+	if child:
+		# Fit the straps, buttons and bag to the same cut as the shirt.
+		clothes = Node3D.new()
+		clothes.scale.y = BodyMesh.CHILD_LENGTH
+		_chest.add_child(clothes)
+	preload("res://scripts/world/character_clothes.gd").dress(look, clothes)
 	if look.has("backpack"):
-		Props.backpack(_chest, look["backpack"])
+		Props.backpack(clothes, look["backpack"])
 	_r_hand = _attach("r_hand")
 	if look.get("carry", "") == "basket":
 		_carrying = true
@@ -93,15 +104,22 @@ func build(look: Dictionary) -> CharacterModel:
 	# Head: big and friendly (bigger still for children), riding the head bone.
 	_head = Node3D.new()
 	_head.position.y = -0.02
-	_head.scale = Vector3.ONE * float(look.get("head_scale", 1.25 if child else 1.05))
+	_head.scale = Vector3.ONE * float(look.get("head_scale", 1.22 if child else 1.05))
 	_attach("head").add_child(_head)
 	for side: float in [-1.0, 1.0]:
 		MeshKit.sphere(_head, 0.041, Vector3(side * 0.163, 0.104, 0.0), skin, Vector3(0.68, 1.0, 0.88))
 		MeshKit.sphere(_head, 0.023, Vector3(side * 0.175, 0.104, -0.021), skin, Vector3(0.45, 1.0, 0.51)).material_override = Style.flat(Palette.color(skin).darkened(0.16))
-	var nose := MeshKit.sphere(_head, 0.021, Vector3(0, 0.084, -0.162), skin, Vector3(1.10, 0.81, 1.0), 14, 8)
+	var person: String = look.get("person", "")
+	var portrait: Dictionary = preload("res://scripts/world/villager_faces.gd").FACES.get(person, {})
+	var nose_scale: Vector3 = portrait.get("nose", Vector3(1.10, 0.81, 1.0))
+	var nose := MeshKit.sphere(_head, 0.021, Vector3(0, 0.084, -0.162), skin, nose_scale, 14, 8)
 	nose.material_override = Style.flat(Palette.color(skin).lerp(Color("ce714c"), 0.25), {"wrap": 0.4, "rim_strength": 0.08})
+	if person == "tobias":
+		# A little flour on the baker's nose.
+		MeshKit.sphere(nose, 0.008, Vector3(0.004, 0.009, -0.017), "flour", Vector3(1.13, 0.59, 0.43)).rotation.x = 0.41
+		MeshKit.sphere(nose, 0.003, Vector3(-0.006, 0.005, -0.019), "flour")
 	if look.get("glasses", false):
-		_glasses()
+		_glasses(person)
 	preload("res://scripts/world/character_hair.gd").style(_head, look)
 	Props.hat(_head, look)
 	_blink = randf_range(1.0, 4.0)
@@ -109,7 +127,7 @@ func build(look: Dictionary) -> CharacterModel:
 		StaticBatch.bake_accessories(part)
 	# The skull has its own animated shader. Keep it out of the static
 	# batches and shared material cache so everyone can smile independently.
-	_face(look, skin, child)
+	_face(look, skin, child, portrait)
 	# Far off, a whole person is a few pixels: on tablets, skip drawing them there.
 	var far: float = Quality.value("character_range")
 	if far > 0.0:
@@ -131,48 +149,70 @@ func _attach(bone: String) -> Node3D:
 
 ## Round enamel frames with a brass bridge. The slight wrap follows the
 ## cheeks and leaves the eyes clear when the child turns to a neighbour.
-func _glasses() -> void:
+func _glasses(person: String) -> void:
+	var brass := person in ["elias", "pilgrim", "copyist"]
+	var oval := person in ["greta", "market_granny"]
+	var enamel := Palette.mat("enamel_dark")
+	if brass or oval:
+		enamel = Style.flat(Color("b87936") if brass else Color("722849"))
 	var frame := TorusMesh.new()
-	frame.inner_radius = 0.051
+	frame.inner_radius = 0.054 if brass else 0.051
 	frame.outer_radius = 0.061
 	frame.rings = 36
 	frame.ring_segments = 8
-	MeshKit.capsule(_head, 0.0048, 0.031, Vector3(0, 0.138, -0.181), "gold", Vector3(0, 0, PI / 2.0))
+	var height := 0.131 if brass else 0.134
+	MeshKit.capsule(_head, 0.0048, 0.031, Vector3(0, height + 0.004, -0.181), "gold", Vector3(0, 0, PI / 2.0))
 	for s: float in [-1.0, 1.0]:
 		var ring := MeshInstance3D.new()
 		ring.mesh = frame
-		ring.material_override = Palette.mat("enamel_dark")
-		ring.position = Vector3(s * 0.066, 0.134, -0.168)
+		ring.material_override = enamel
+		ring.position = Vector3(s * 0.066, height, -0.168)
 		ring.rotation = Vector3(PI / 2.0, -s * 0.23, 0)
-		ring.scale.z = 0.92
+		ring.scale.z = 0.76 if oval else 0.92
+		if oval:
+			ring.rotate_z(s * 0.09)
 		_head.add_child(ring)
 		# A tiny glint on the sunward edge of both rims.
-		MeshKit.sphere(ring, 0.003, Vector3(0.028, -0.0045, -0.0485), "glass_blue", Vector3(2.6, 0.49, 0.77)).rotation.y = -PI / 6.0
-		var hinge := Vector3(s * 0.124, 0.144, -0.154)
+		MeshKit.sphere(ring, 0.003, Vector3(0.028, -0.0045, -0.0485), "glass_gold" if brass or oval else "glass_blue", Vector3(2.6, 0.49, 0.77)).rotation.y = -PI / 6.0
+		var hinge := Vector3(s * 0.124, height + (0.015 if oval else 0.01), -0.154)
 		var ear := Vector3(s * 0.177, 0.136, 0.006)
 		var arm := MeshKit.capsule(_head, 0.0055, hinge.distance_to(ear) + 0.01, hinge.lerp(ear, 0.5), "enamel_dark")
 		arm.quaternion = Quaternion(Vector3.UP, (ear - hinge).normalized())
-		MeshKit.sphere(_head, 0.009, hinge, "enamel_dark", Vector3(1.17, 1.0, 1.0))
+		arm.material_override = enamel
+		MeshKit.sphere(_head, 0.009, hinge, "enamel_dark", Vector3(1.17, 1.0, 1.0)).material_override = enamel
 		MeshKit.sphere(_head, 0.0053, hinge + Vector3.FORWARD * 0.007, "glass_gold")
 
 
-func _face(look: Dictionary, skin: String, child: bool) -> void:
-	var skull := MeshKit.sphere(_head, 0.17, Vector3(0, 0.12, 0), skin, Vector3(1, 1.06, 0.98), 32 if child else 24, 18 if child else 14)
+func _face(look: Dictionary, skin: String, child: bool, portrait: Dictionary) -> void:
+	var detailed := child or portrait.has("face")
+	var skull := MeshKit.sphere(_head, 0.17, Vector3(0, 0.12, 0), skin, Vector3(1, 1.06, 0.98), 32 if detailed else 24, 18 if detailed else 14)
 	skull.name = "Skull"
 	var brows := Palette.color(look.get("brows", look.get("hair", "hair_brown")))
+	var glasses: bool = look.get("glasses", false)
+	var beard := look.has("beard")
 	_face_ink = Style.material("face", {
 		"albedo_color": Palette.color(skin), "wrap": 0.4, "rim_strength": 0.08,
 		"iris": Palette.color(look.get("eyes", "iris_brown")),
 		"brow": brows.lerp(Color("43241e"), 0.42), "child": child,
-		"lash_sweep": look.get("gender", "") == "girl",
-		"freckles": look.get("freckles", false), "glasses": look.get("glasses", false),
-		"bearded": look.has("beard"), "face_range": Quality.value("face_range"),
+		"lash_sweep": portrait.get("lashes", look.get("gender", "") == "girl"),
+		"freckles": look.get("freckles", false), "glasses": glasses,
+		"bearded": beard, "face_range": Quality.value("face_range"),
+		"silhouette": portrait.get("face", Vector3(1, 1, 0)),
+		"eye_shape": portrait.get("eyes", Vector4(64, 36, 34, 0) if child else Vector4(64, 30, 32, 0)),
+		"brow_shape": portrait.get("brows", Vector4(64 if glasses else 60, 8, 5.1, 0)),
+		"smile_shape": portrait.get("smile", Vector4(33 if beard else 40, 12, 0, 0)),
+		"smile_lines": portrait.get("lines", 0.0),
+		"cheek_wash": portrait.get("blush", 0.70 if child else 0.54),
+		"beauty_mark": look.get("person") == "ruth",
 	})
 	skull.material_override = _face_ink
 
 
 func eye_height() -> float:
-	return (1.42 + 0.133 * _head.scale.y) * _height + (_seat - 0.8 * _height if _seat > 0 else 0.0)
+	var eyes := _skeleton.get_bone_global_rest(B.HEAD).origin.y + _head.position.y + 0.133 * _head.scale.y
+	if _seat > 0.0:
+		return _seat + (eyes - _skeleton.get_bone_rest(B.HIPS).origin.y) * _height
+	return eyes * _height
 
 
 ## Low on the apron, clear of the collar and any flowers on the other side.
@@ -229,6 +269,13 @@ func sit(seat_height: float) -> void:
 	_seat = seat_height
 
 
+## Anchor a kite string or a skipping stone to the child's actual grip.
+func hand_position() -> Vector3:
+	# BoneAttachment3D follows just after the animation step. Read this
+	# frame's wrist directly so the kite stays attached during a greeting.
+	return _skeleton.to_global(_skeleton.get_bone_global_pose(B.R_HAND).origin)
+
+
 ## Holds `item` in the right hand, pointing forward (null puts it away). The
 ## item keeps its own orientation relative to the body, so a long thing such
 ## as a rod stays steady while the hand moves it.
@@ -265,7 +312,14 @@ func set_talking(amount: float) -> void:
 
 ## Sets the facial expression by mood name (see MOODS); eases into it.
 func set_expression(mood: String) -> void:
+	if personality and mood == "smile":
+		mood = personality.rest
 	_expr_target = MOODS.get(mood, MOODS["smile"]).duplicate()
+
+
+func greet() -> void:
+	if personality and not Settings.get_value("reduced_motion"):
+		personality.greet()
 
 
 ## Raises the near arm in a small greeting or explaining gesture (0..1).
@@ -277,14 +331,20 @@ func gesture(amount: float) -> void:
 func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	_time += delta
 	var walk := clampf(speed / 2.6, 0.0, 1.0)
+	var tempo := personality.tempo if personality else 1.0
+	var stride := personality.stride if personality else 1.0
+	var occupied := _carrying or _held != null or _flowers
+	if personality:
+		var idle := _seat <= 0 and speed < 0.1 and _look_target == null and _glance_left <= 0
+		personality.step(delta, _time, walk, _talk, _gesture, reduced_motion, idle)
 	if walk > 0.05:
-		_phase += delta * (5.0 + speed * 2.2)
+		_phase += delta * (5.0 + speed * 2.2) / stride * (1.1 if _height < 0.92 else 1.0)
 	var s := sin(_phase)
 	# Legs swing from the hip; the knee bends back on the forward swing.
 	for i in 2:
 		var dir := 1.0 if i == 0 else -1.0
 		var thigh := B.L_THIGH if i == 0 else B.R_THIGH
-		_pose(thigh, Vector3(s * 0.55 * walk * dir, 0, 0))
+		_pose(thigh, Vector3(s * 0.55 * walk * dir * stride, 0, 0))
 		_pose(thigh + 1, Vector3(-maxf(0.0, -s * dir) * 0.9 * walk - 0.04, 0, 0))
 		_pose(thigh + 2, Vector3(maxf(0.0, s * dir) * 0.3 * walk, 0, 0))
 	if _seat > 0.0:
@@ -301,8 +361,8 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		var swing := s * 0.45 * walk * dir
 		var arm_x := swing
 		var elbow := 0.15 + 0.25 * walk
-		var wave_arm := 0 if _carrying or _held or _flowers else 1
-		if i == wave_arm and _gesture > 0.01 and not reduced_motion:
+		var wave_arm := 0 if occupied else 1
+		if not personality and i == wave_arm and _gesture > 0.01 and not reduced_motion:
 			arm_x = lerpf(swing, 0.83, _gesture)
 			elbow = lerpf(elbow, 1.44, _gesture)
 			out *= 1.0 + 3.6 * _gesture
@@ -321,16 +381,21 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		elif i == 1:
 			_pose(B.R_HAND, Vector3.ZERO)
 	var motion := 0.0 if reduced_motion else 1.0
-	var breath := sin(_time * 1.8) * motion
+	var breath := sin(_time * 1.8 * tempo) * motion
 	var bob := absf(s) * 0.025 * walk * motion + breath * 0.005
-	_pose(B.SPINE, Vector3(-0.055 * walk, s * 0.095 * walk, -0.032 * cos(_phase) * walk) * motion)
+	if personality and _seat <= 0.0:
+		bob += personality.lift
+	var bend := personality.lean if personality else 0.0
+	_pose(B.SPINE, Vector3(-0.055 * walk + bend, s * 0.095 * walk, -0.032 * cos(_phase) * walk) * motion)
 	_pose(B.CHEST, Vector3(breath * 0.013, _conversation_turn * 0.45, 0))
-	var hip_y := 0.8 + bob if _seat <= 0.0 else _seat / _height
+	var hip_y := _skeleton.get_bone_rest(B.HIPS).origin.y + bob if _seat <= 0.0 else _seat / _height
 	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, hip_y, 0))
+	if personality:
+		personality.pose(self, occupied)
 	if _held:
 		_held.global_transform = Transform3D(global_transform.basis * Basis.from_euler(Vector3(0.38, 0, 0)), _r_hand.global_position)
 	# Head: gentle idle look-around, or toward a target.
-	var yaw := sin(_time * 0.55) * 0.2 * (1.0 - walk) * motion
+	var yaw := sin(_time * 0.55 * tempo) * 0.2 * (1.0 - walk) * motion
 	var pitch := 0.0
 	var target: Variant = _look_target
 	if _glance_left > 0.0:
@@ -345,11 +410,15 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		yaw = clampf(atan2(-local.x, -local.z), -0.9, 0.9)
 		pitch = clampf(atan2(local.y, Vector2(local.x, local.z).length()), -0.4, 0.4)
 	yaw += _conversation_turn * 0.55
-	pitch += (walk * 0.07 + sin(_time * 6.0) * _talk * 0.035) * motion
+	pitch += (walk * 0.07 + sin(_time * 6.0 * tempo) * _talk * 0.035) * motion
+	if personality:
+		pitch += personality.nod
 	_head_yaw = lerp_angle(_head_yaw, yaw, minf(delta * 4.0, 1.0))
 	_head_pitch = lerpf(_head_pitch, pitch, minf(delta * 4.0, 1.0))
 	_pose(B.NECK, Vector3(_head_pitch * 0.4, _head_yaw * 0.4, 0))
 	var tilt := (float(_expr["tilt"]) * 0.32 + 0.035 * breath) * motion
+	if personality:
+		tilt += personality.tilt
 	_pose(B.HEAD, Vector3(_head_pitch * 0.6, _head_yaw * 0.6, tilt))
 	_blink -= delta
 	var blink := 0.0 if reduced_motion else 1.0 - smoothstep(0.032, 0.102, absf(_blink))
@@ -357,11 +426,18 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		_blink = randf_range(2.0, 5.0)
 	for k: String in _expr:
 		_expr[k] = lerpf(float(_expr[k]), float(_expr_target[k]), minf(delta * 7.0, 1.0))
-	var speech := _talk * (0.42 + 0.32 * sin(_time * 15.0) + 0.18 * sin(_time * 23.0)) * motion
-	var opening := maxf(speech, float(_expr["open"]))
-	_face_ink.set_shader_parameter("mood", Vector4(_expr["curve"], opening, _expr["lift"] * 1000.0, _expr["tilt"]))
+	var speech := _talk * motion
+	var syllable := 0.42 + 0.32 * sin(_time * 15.0 * tempo) + 0.18 * sin(_time * 23.0 * tempo)
+	var opening := lerpf(float(_expr["open"]), maxf(0.0, syllable), speech)
+	var mouth := Vector4(_expr["curve"], opening, _expr["lift"] * 1000.0, _expr["tilt"])
 	var glance := clampf((_head_yaw - yaw) * 10.0 + _conversation_turn * 7.0, -6.0, 6.0)
-	_face_ink.set_shader_parameter("eyes", Vector4(_expr["squint"], _expr["narrow"], blink, glance))
+	var eyes := Vector4(_expr["squint"], _expr["narrow"], blink, glance)
+	if personality:
+		mouth.x = minf(1.6, mouth.x + personality.smile)
+		mouth.z += personality.brow
+		eyes.x += personality.squint
+	_face_ink.set_shader_parameter("mood", mouth)
+	_face_ink.set_shader_parameter("eyes", eyes)
 
 
 func _pose(bone: int, euler: Vector3) -> void:

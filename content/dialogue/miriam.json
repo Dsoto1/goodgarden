@@ -125,8 +125,9 @@
 			"text": "Oh! Good morning! I left a letter for you at your house, but here you are anyway.",
 			"next": "plant_offer"
 		},
-		"greet": {"text": "Good morning, my friend! You found my letter.", "next": "plant_offer"},
+		"greet": {"mood": "joy", "text": "Good morning, my friend! You found my letter.", "next": "plant_offer"},
 		"plant_offer": {
+			"mood": "gentle",
 			"text": "The soil is warm, and these bean seeds are waiting for a home. Will you plant the row with me?",
 			"choices": [
 				{
@@ -141,8 +142,8 @@
 		},
 		"plant_go": {"mood": "joy", "text": "Wonderful. Come, kneel down here beside me."},
 		"later": {"mood": "gentle", "text": "That's all right. The seeds will wait. Come back whenever you're ready."},
-		"after_planting": {"text": "Look at our neat row! Now the beans need sun, rain, and time.", "next": "after_planting_2"},
-		"after_planting_2": {"text": "If you'd like a quiet place, the chapel is just over the bridge, beside the village."},
+		"after_planting": {"mood": "joy", "text": "Look at our neat row! Now the beans need sun, rain, and time.", "next": "after_planting_2"},
+		"after_planting_2": {"mood": "gentle", "text": "If you'd like a quiet place, the chapel is just over the bridge, beside the village."},
 		"growing": {
 			"mood": "wonder",
 			"text": "Come and look! Do you see the little green loops pushing up? Bean sprouts come up bent over, as if they're bowing.",

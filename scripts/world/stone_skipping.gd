@@ -47,8 +47,8 @@ func throw_stone() -> int:
 	if _busy:
 		return 0
 	_busy = true
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	var from := player.global_position + Vector3(0, 0.9, 0) if player else to_global(SPOT + Vector3(0, 0.9, 0))
+	var player := get_tree().get_first_node_in_group("player") as Player
+	var from := player.model.hand_position() if player else to_global(SPOT + Vector3(0, 0.9, 0))
 	var n := roll_skips()
 	var best := int(WorldState.get_fact("play.best_skips", 0))
 	WorldState.set_fact("play.skipped_day", Days.current_day) # ticks a letter's "skip stones" job
@@ -85,7 +85,7 @@ func _pip_throw_when_here(pip: Wanderer, tries: int) -> void:
 		return
 	pip.pause_for(4.0)
 	var his := roll_skips()
-	_skip(pip.global_position + Vector3(0, 0.8, 0), his, func() -> void:
+	_skip((pip.model as CharacterModel).hand_position(), his, func() -> void:
 		_say(tr("Pip: %s! Can you do more? Let's both try again!") % tr(str(COUNT_WORDS[his])), 4.0))
 
 

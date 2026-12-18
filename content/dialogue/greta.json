@@ -73,6 +73,7 @@
 			]
 		},
 		"offer": {
+			"mood": "thinking",
 			"text": "Would you like to help me count my coins, or mind my stall?",
 			"choices": [
 				{
@@ -102,6 +103,7 @@
 			]
 		},
 		"offer_a": {
+			"mood": "joy",
 			"text": "Hello again, my dear! Bellhaven is busy today.",
 			"choices": [
 				{
@@ -121,6 +123,7 @@
 			]
 		},
 		"offer_b": {
+			"mood": "joy",
 			"text": "Hello again, my dear! Bellhaven is busy today.",
 			"choices": [
 				{

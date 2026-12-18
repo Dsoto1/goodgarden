@@ -99,12 +99,29 @@ func _process(delta: float) -> void:
 		_place(o["bubble"] as Control, o["node"] as Node3D)
 
 
+## Use the face to test whether a speaker is in view, even when sitting
+## down at the picnic or on the riverbank. The tail sits above their hair.
+static func _speaker_point(node: Node3D, tail := false) -> Vector3:
+	var height := float(node.get_meta(&"speaker_height", 1.0))
+	var model := node as CharacterModel
+	if node is Wanderer or node is NPC:
+		model = node.model as CharacterModel
+	if model:
+		var eyes := model.global_position + Vector3.UP * model.eye_height()
+		if not tail:
+			return eyes
+		# Tom's deliberately higher bubble clears the whole parade.
+		if height <= model._height:
+			return eyes + Vector3.UP * (0.25 + 0.3 * model._height)
+	return node.global_position + Vector3.UP * (1.85 * height + 0.25 if tail else 1.6 * height)
+
+
 func _place(bubble: Control, node: Node3D) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		bubble.visible = false
 		return
-	var head := node.global_position + Vector3(0, 1.85 * float(node.get_meta(&"speaker_height", 1.0)) + 0.25, 0)
+	var head := _speaker_point(node, true)
 	if cam.is_position_behind(head):
 		bubble.visible = false
 		return
@@ -151,7 +168,7 @@ func _find_speaker(who: String) -> Node3D:
 			continue
 		if cam == null:
 			continue
-		var head := node.global_position + Vector3(0, 1.6, 0)
+		var head := _speaker_point(node)
 		if cam.is_position_behind(head):
 			continue
 		var p := cam.unproject_position(head)

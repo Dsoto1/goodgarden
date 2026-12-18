@@ -89,8 +89,11 @@ func show_back() -> void:
 
 
 func _compose() -> void:
-	_camera.size = lerpf(1.56, 0.94, _zoom)
-	_camera.position = Vector3(1000, lerpf(0.71, 1.04, _zoom), 3.2)
+	# Leave some space between a little gardener and the crown of the
+	# mirror. Keep the feet on the oval rug as the character changes.
+	_camera.size = lerpf(1.76, 0.94, _zoom)
+	var eyes := model.eye_height() if model else 1.04
+	_camera.position = Vector3(1000, lerpf(0.765, eyes - 0.105, _zoom), 3.2)
 
 
 func _process(delta: float) -> void:

@@ -150,6 +150,7 @@
 			"reply": "Thank you, Mr. Amos!"
 		},
 		"offer_29": {
+			"mood": "thinking",
 			"text": "My offcut box is a muddle! Would you help me sort the wooden shapes?",
 			"choices": [
 				{
@@ -169,6 +170,7 @@
 			]
 		},
 		"offer_30": {
+			"mood": "gentle",
 			"text": "Mrs. Ruth's window needs new panes. Shall we fit them together?",
 			"choices": [
 				{
@@ -188,6 +190,7 @@
 			]
 		},
 		"offer_31": {
+			"mood": "wonder",
 			"text": "My hands are all gluey. Would you read my note and fetch what I need?",
 			"choices": [
 				{
@@ -207,6 +210,7 @@
 			]
 		},
 		"offer_32": {
+			"mood": "thinking",
 			"text": "These planks are all jumbled. Can you line them up, shortest to longest?",
 			"choices": [
 				{
@@ -226,6 +230,7 @@
 			]
 		},
 		"offer_33": {
+			"mood": "joy",
 			"text": "The pieces for the birdhouse are ready. Shall we build it?",
 			"choices": [
 				{

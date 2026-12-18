@@ -644,9 +644,10 @@ func _harvest_square() -> void:
 			flag.rotation.y = atan2(b.x - a.x, b.z - a.z) + PI / 2.0
 			flag.set_meta(&"index", k)
 	_sam = group_node("Sam")
-	var sam := CharacterModel.new().build({"skin": "skin_3", "hair": "hair_black", "hair_style": "short", "shirt": "cloth_green", "pants": "cloth_brown", "height": 0.98})
+	var sam := CharacterModel.new().build(World.look_for("sam"))
 	sam.position = t + Vector3(0, 0, 1.45)
 	_sam.add_child(sam)
+	sam.add_child(preload("res://scripts/world/visiting_neighbour.gd").new())
 	# The Spring Festival (the second season's end): the friends from every
 	# place beyond the valley, gathered round the long table.
 	_guests = group_node("FestivalGuests")
@@ -657,6 +658,7 @@ func _harvest_square() -> void:
 		guest.position = t + Vector3(-3.4 + (i / 2) * 3.4, 0, side * 2.3)
 		guest.rotation.y = 0.0 if side > 0 else PI
 		_guests.add_child(guest)
+		guest.add_child(preload("res://scripts/world/visiting_neighbour.gd").new())
 	for id: String in ["miriam", "ruth", "tobias", "amos"]:
 		var i := ["miriam", "ruth", "tobias", "amos"].find(id)
 		var side := 1.0 if i < 2 else -1.0

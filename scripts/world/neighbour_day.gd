@@ -235,6 +235,7 @@ func step(delta: float) -> bool:
 	if d < wave_range * wave_range and not _greeted and not watching and not reacting and not still and not _rain:
 		_greeted = true
 		_wave_time = 0.0
+		model.greet()
 		if talk:
 			child.wave_back()
 	if still or reacting or watching:
@@ -246,7 +247,6 @@ func step(delta: float) -> bool:
 		model.look_at_point(child.global_position + Vector3.UP * child.model.eye_height())
 		model.animate(delta, 0.0, still)
 		if _wave_time >= 0.0:
-			Poses.wave(model, _wave_time)
 			_wave_time += delta
 			if _wave_time >= 1.63:
 				_wave_time = -1.0

@@ -34,7 +34,7 @@ func build() -> void:
 	Props.place(self, "wall_lantern", Vector3(0, 2.4, -4.2), 0.0)
 	Props.place(self, "picture", Vector3(5.7, 1.6, 2.4), -PI / 2.0)
 	# Sam, and a reader at the table.
-	var sam := {"skin": "skin_3", "hair": "hair_black", "hair_style": "short", "shirt": "cloth_green", "pants": "cloth_brown", "height": 0.98}
+	var sam := World.look_for("sam")
 	passerby(sam, Vector3(-3.2, 0, 1.8), 1101, 1.2)
 	var folk: Array = Content.get_world("characters").get("villagers", [])
 	if folk.size() > 0:

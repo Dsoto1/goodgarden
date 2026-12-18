@@ -10,10 +10,21 @@ extends RefCounted
 ## to the thighs, so it sways with each step instead of staying rigid.
 
 const SIDES := 14
+const CHILD_LENGTH := 0.89
 
 enum Bone { HIPS, SPINE, CHEST, NECK, HEAD, L_THIGH, L_SHIN, L_FOOT, R_THIGH, R_SHIN, R_FOOT, L_ARM, L_FOREARM, L_HAND, R_ARM, R_FOREARM, R_HAND }
 
-## Rest positions in model space (adult proportions; the root scales for height).
+## The patterns and seams are cut in the same space for everyone. Shorten
+## the child's limbs and trunk above the shoes, keeping their breadth. The
+## wrists come up a little farther so the hands rest high on the thighs.
+static func _child_y(y: float, arm: bool) -> float:
+	var adjusted := y - maxf(0, y - 0.16) * (1.0 - CHILD_LENGTH)
+	if arm:
+		adjusted += clampf(1.29 - y, 0, 0.51) * 0.055
+	return adjusted
+
+
+## Rest positions in the original pattern, before the child's adjustments.
 static func joints(w: float) -> Dictionary:
 	var j := {
 		Bone.HIPS: Vector3(0, 0.8, 0), Bone.SPINE: Vector3(0, 0.93, 0), Bone.CHEST: Vector3(0, 1.12, 0),
@@ -42,11 +53,13 @@ static func parent_of(b: int) -> int:
 
 
 ## Creates the skeleton (identity bases; animation rotates about local axes).
-static func make_skeleton(w: float) -> Skeleton3D:
+static func make_skeleton(w: float, child := false) -> Skeleton3D:
 	var sk := Skeleton3D.new()
 	sk.name = "Skeleton"
 	var j := joints(w)
 	for b in Bone.size():
+		if child:
+			j[b].y = _child_y(j[b].y, b >= Bone.L_ARM)
 		sk.add_bone(Bone.keys()[b].to_lower())
 	for b in Bone.size():
 		var p := parent_of(b)
@@ -66,7 +79,7 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 	var pants: Color = col.call("pants", "cloth_blue")
 	var shoes: Color = col.call("shoes", "shoe")
 	var belt: Color = col.call("belt", "leather")
-	var child := float(look.get("height", 1.0)) < 0.92
+	var child := float(look.get("height", 1.0)) < 0.92 or look.has("gender")
 	var outfit: String = look.get("outfit", "")
 	var player := look.has("gender")
 	var pinafore := player and outfit == "dress"
@@ -263,6 +276,17 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 
 	# Weld shared vertices first so normals are smooth across the whole body.
 	st.index()
+	if child:
+		# Adjust each unique vertex once, including embroidery and laces.
+		# The rest joints above use the same mapping, so weights still fit.
+		var arrays := st.commit_to_arrays()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		for i in points.size():
+			var arm := bones[4 * i] >= Bone.L_ARM or bones[4 * i + 1] >= Bone.L_ARM
+			points[i].y = _child_y(points[i].y, arm)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		st.create_from_arrays(arrays)
 	st.generate_normals()
 	return st.commit()
 
@@ -312,6 +336,7 @@ static func _stitch(st: SurfaceTool, upper: Array, lower: Array, i: int, n: Vect
 ## height, two radii, angular coverage on each side of the centre and tint.
 static func _clothes(st: SurfaceTool, look: Dictionary, w: float, child: bool) -> void:
 	var outfit: String = look.get("outfit", "")
+	var person: String = look.get("person", "")
 	var cream := Palette.color("cloth_cream")
 	var gold := Palette.color("cloth_gold")
 	var robe: bool = look.get("shirt") == "monk_brown"
@@ -372,7 +397,7 @@ static func _clothes(st: SurfaceTool, look: Dictionary, w: float, child: bool) -
 			trim = gold
 		_panel(st, [
 			[0.898, 0.173, 0.123, PI, color.darkened(0.14)], [0.84, 0.203, 0.162, PI, color],
-			[0.72, 0.235, 0.215, PI, color], [0.59, 0.261, 0.233, PI, color],
+			[0.72, 0.235, 0.215, PI, color], [0.59, 0.261, 0.233, PI, color, "ruth" if person == "ruth" else ""],
 			[hem + 0.066, 0.292, 0.272, PI, color], [hem + 0.063, 0.292, 0.272, PI, trim],
 			[hem + 0.043, 0.298, 0.277, PI, trim], [hem + 0.04, 0.298, 0.277, PI, color],
 			[hem, 0.309, 0.285, PI, color.darkened(0.17)],
@@ -385,6 +410,10 @@ static func _clothes(st: SurfaceTool, look: Dictionary, w: float, child: bool) -
 		return
 	var apron := Palette.color(look.apron)
 	var trim := gold if outfit == "merchant" else apron.darkened(0.23)
+	match person:
+		"miriam", "hannah": trim = Palette.color("pine")
+		"tobias": trim = Palette.color("roof_red")
+		"amos": trim = Palette.color("cloth_tan")
 	var panel := [
 		[1.166, 0.208, 0.157, 0.55, trim], [1.142, 0.21, 0.161, 0.55, trim],
 		[1.138, 0.21, 0.161, 0.55, apron], [1.09, 0.208, 0.161, 0.57, apron],
@@ -393,7 +422,7 @@ static func _clothes(st: SurfaceTool, look: Dictionary, w: float, child: bool) -
 	]
 	var hem := 0.49 if skirt else 0.54
 	panel.append_array([
-		[0.605, 0.279, 0.253, 0.83, apron], [hem + 0.045, 0.291, 0.278, 0.8, apron],
+		[0.605 if skirt else 0.645, 0.279, 0.253, 0.83, apron, person], [hem + 0.045, 0.291, 0.278, 0.8, apron],
 		[hem + 0.04, 0.292, 0.279, 0.8, trim], [hem + 0.022, 0.294, 0.28, 0.78, trim],
 		[hem + 0.018, 0.294, 0.281, 0.77, apron], [hem, 0.295, 0.282, 0.72, apron],
 	])
@@ -469,7 +498,7 @@ static func _panel(st: SurfaceTool, profile: Array, w: float, back := false, sca
 	for ring: Array in profile:
 		var y: float = ring[0]
 		var flare := smoothstep(0.89, 0.37, y)
-		var daisies: bool = ring.size() > 5 and ring[5] == "daisies"
+		var motif: String = ring[5] if ring.size() > 5 else ""
 		var row: Array = []
 		for i in steps + 1:
 			var a: float = (2.0 * i / steps - 1.0) * ring[3]
@@ -504,21 +533,67 @@ static func _panel(st: SurfaceTool, profile: Array, w: float, back := false, sca
 					outward = -outward + Vector3.DOWN * 0.5
 				_tri(st, previous[i - 1], previous[i], v, outward)
 				_tri(st, previous[i - 1], v, row[i - 1], outward)
-			if daisies and i < steps and i % 8 == 0:
+			if motif == "daisies" and i < steps and i % 8 == 0:
 				_daisy(st, point, Vector3(x, 0.31, z).normalized(), bones)
+			elif not motif.is_empty() and motif != "daisies" and i < steps:
+				_embroidery(st, motif, i, point, Vector3(x, 0.31, z).normalized(), bones)
 		previous = row
 
 
-## Small cream daisies set into the crests of the pleats. Give each flower
+## Little woven marks follow the folds with each step. The apron spans ten
+## panels, with the centre at five. Ruth's pattern continues all the way round.
+static func _embroidery(st: SurfaceTool, person: String, i: int, point: Vector3, n: Vector3, bones: Array) -> void:
+	if i == 0 and person != "ruth":
+		return
+	var x := n.cross(Vector3.UP).normalized()
+	var y := x.cross(n)
+	var at := point + n * 0.007
+	match person:
+		"miriam":
+			if i == 5:
+				_daisy(st, point, n, bones, "flower_pink")
+			elif i in [2, 3, 4, 6, 7, 8]:
+				var tilt := 0.68 if i % 2 else -0.68
+				_stitch_mark(st, at, x.rotated(n, tilt) * 0.015, y.rotated(n, tilt) * 0.032, bones, "pine" if i % 2 else "leaf_light")
+		"tobias":
+			# Offset checks from the baker's red tea towel.
+			at += y * (0.015 if i % 2 else -0.015)
+			_stitch_mark(st, at, (y + x) * 0.017, (y - x) * 0.017, bones, "roof_red")
+		"ruth", "greta":
+			var size := 0.013 if i % 2 else 0.024
+			_stitch_mark(st, at, x * size, y * size * 1.32, bones, "gold")
+			if i % 2 == 0:
+				_stitch_mark(st, at + n * 0.003, x * 0.01, y * 0.015, bones, "felt_blue")
+		"amos":
+			_stitch_mark(st, at, x * 0.014, y * (0.014 if i in [1, 9] else 0.005), bones, "gold" if i in [1, 9] else "cloth_tan")
+		"hannah":
+			if i in [2, 5, 8]:
+				_stitch_mark(st, at, x * 0.005, y * 0.054, bones, "pine")
+				for side: float in [-1, 1]:
+					for k in 3:
+						var grain := at + x * side * 0.013 + y * (0.022 * k - 0.016)
+						_stitch_mark(st, grain, x * 0.01, x * side * 0.012 + y * 0.017, bones, "cloth_gold")
+
+
+static func _stitch_mark(st: SurfaceTool, at: Vector3, across: Vector3, up: Vector3, bones: Array, dye: String) -> void:
+	var row := []
+	for offset: Vector3 in [across, up, -across, -up]:
+		row.append({"p": at + offset, "bones": bones, "color": Palette.color(dye)})
+	var outward := up.cross(across)
+	_tri(st, row[0], row[1], row[2], outward)
+	_tri(st, row[0], row[2], row[3], outward)
+
+
+## Small daisies set into the crests of the pleats. Give each flower
 ## the weights of the fold beneath it so it can never float off the skirt.
-static func _daisy(st: SurfaceTool, point: Vector3, normal: Vector3, bones: Array) -> void:
+static func _daisy(st: SurfaceTool, point: Vector3, normal: Vector3, bones: Array, petals := "cloth_cream") -> void:
 	var across := normal.cross(Vector3.UP).normalized()
 	var up := across.cross(normal)
 	var center := point + normal * 0.006
 	for k in 7:
 		var a := k * TAU / 6.0
 		var axis := up * cos(a) + across * sin(a)
-		var tint := Palette.color("gold" if k == 6 else "cloth_cream")
+		var tint := Palette.color("gold" if k == 6 else petals)
 		var p := center + (normal * 0.002 if k == 6 else axis * 0.019)
 		var heart := {"p": p + normal * 0.002, "bones": bones, "color": tint}
 		var prev: Dictionary

@@ -35,10 +35,10 @@ func build() -> void:
 	Props.place(self, "wood_chest", Vector3(-3.8, 0, 2.6), 0.2)
 	Props.place(self, "rug_stripes", Vector3(0, 0.01, 2.4), 0.0)
 	# Brothers at their copying.
-	var robe := {"skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "monk_brown", "pants": "monk_brown", "apron": "monk_brown", "height": 1.0}
+	var robe := {"person": "copyist", "eyes": "iris_blue", "glasses": true, "skirt": "monk_brown", "skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "monk_brown", "pants": "monk_brown", "apron": "monk_brown", "height": 1.0}
 	passerby(robe, Vector3(-3.6, 0, -1.6), 1201, 0.4)
 	var robe2 := robe.duplicate()
-	robe2["skin"] = "skin_4"
+	robe2.merge({"person": "novice", "skin": "skin_4", "eyes": "iris_hazel", "glasses": false, "hair_style": "tousled"}, true)
 	robe2["hair"] = "hair_dark"
 	passerby(robe2, Vector3(3.6, 0, -1.6), 1202, 0.4)
 	add_activity_focus(Vector3(0, 0.8, -1.0))

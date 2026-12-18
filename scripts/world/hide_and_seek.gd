@@ -10,9 +10,16 @@ extends Node3D
 
 ## name, look, where they play.
 const FRIENDS := [
-	["Pip", {"skin": "skin_3", "hair": "hair_black", "hair_style": "curly", "shirt": "cloth_gold", "sleeves": "short", "pants": "cloth_blue", "height": 0.7}, Vector3(-3.18, 0, 3.54)],
-	["Rosie", {"skin": "skin_1", "hair": "hair_red", "hair_style": "long", "shirt": "cloth_purple", "sleeves": "short", "skirt": "cloth_cream", "pants": "cloth_cream", "height": 0.7}, Vector3(-3.27, 0, 4.94)],
-	["Tom", {"skin": "skin_4", "hair": "hair_brown", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_brown", "hat": "cap", "hat_color": "cloth_red", "height": 0.66}, Vector3(-1.74, 0, 4.56)],
+	["Pip", {"person": "pip", "gender": "boy", "skin": "skin_3", "hair": "hair_black", "hair_style": "curly",
+			"eyes": "iris_hazel", "glasses": true, "outfit": "overalls", "shirt": "cloth_gold", "sleeves": "short",
+			"pants": "cloth_blue", "shoes": "cloth_green", "height": 0.74}, Vector3(-3.18, 0, 3.54)],
+	["Rosie", {"person": "rosie", "gender": "girl", "skin": "skin_1", "hair": "hair_red", "hair_style": "long",
+			"eyes": "iris_green", "freckles": true, "hat": "bow", "hat_color": "cloth_gold", "outfit": "dress",
+			"shirt": "cloth_purple", "sleeves": "short", "skirt": "cloth_cream", "pants": "cloth_cream",
+			"shoes": "cloth_red", "height": 0.72}, Vector3(-3.27, 0, 4.94)],
+	["Tom", {"person": "tom", "gender": "boy", "skin": "skin_4", "hair": "hair_brown", "hair_style": "tousled",
+			"eyes": "iris_blue", "outfit": "play", "shirt": "cloth_blue", "sleeves": "short", "pants": "cloth_brown",
+			"hat": "cap", "hat_color": "cloth_red", "height": 0.68}, Vector3(-1.74, 0, 4.56)],
 ]
 ## Enough for a few steps without walking into the produce stall or bench.
 const HOME_RADIUS := 0.42
@@ -100,6 +107,7 @@ func _process(delta: float) -> void:
 func _hello(i: int) -> void:
 	var who := str(FRIENDS[i][0])
 	friends[i].pause_for(4.0)
+	friends[i].model.greet()
 	_say(who + ": " + tr(str((HELLOS[who] as Array).pick_random())), 4.5)
 
 
@@ -108,6 +116,8 @@ func start() -> void:
 	if playing:
 		return
 	playing = true
+	friends[1].pause_for(COUNT_DELAY)
+	friends[1].model.greet()
 	_ask.visible = false
 	_show_hellos(false)
 	_say(tr("Rosie: Yes! You count to ten, and we'll all hide. No peeking!"), 3.0)
@@ -148,6 +158,7 @@ func _found(i: int) -> void:
 	var w := friends[i]
 	(w.model as CharacterModel).sit(0.0)
 	w.pause_for(2.0)
+	w.model.greet()
 	AnimalMoments.wiggle(w.model)
 	ToyPiano.play_at(w, "giggle")
 	AnimalMoments.hearts(w, Vector3(0, 1.4, 0))

@@ -6,6 +6,8 @@ Picking up the work? Read [`HANDOFF.md`](HANDOFF.md) first. Design direction liv
 
 Children can create their own gardener, pick a pretend name or leave it blank, and change their look at the bedroom mirror. The same child walks through the village. Look for the nickname on the mailbox, in letters and greetings, and on the journal.
 
+The gardener and playmates share a young child's proportions. Watch how neighbours greet them. Pip nudges his glasses up, Captain Mara salutes and Finn shows just how big that fish was. Turn on **Less motion** in Settings for a quieter visit.
+
 ## Running it
 
 1. Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard build, not .NET).

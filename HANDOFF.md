@@ -5,7 +5,22 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after adding the gardener creator and bedroom mirror.
+Updated 2026-12-18 after bringing the village cast to life.
+
+## Meet the neighbours
+
+- Walk up to Miss Miriam with her basket, then step away and visit again.
+  She should open her free hand once on approach and look down at the child.
+  Compare Captain Mara's salute with Pip adjusting his spectacles. Try
+  "Less motion" to check that the large gestures stop.
+- Each villager keeps a `person` key across locations. Match that key in
+  `villager_faces.gd` and `villager_motion.gd` when adding someone new.
+  The 14 main characters have individual greetings. The other 18 share
+  gestures with varying timing, posture and stride.
+- The gardener stands about 1.18 m tall before hair or hats. The mirror
+  and village use the same child skeleton. Use `eye_height()` for gaze
+  and `hand_position()` for held objects. Check shoes, sleeves and the
+  kite string if you adjust the proportions in `body_mesh.gd`.
 
 ## Meet your gardener
 
@@ -174,7 +189,7 @@ Updated 2026-12-18 after adding the gardener creator and bedroom mirror.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (3,260 checks).
+  and save recovery (3,340 checks).
 
 ## How to work here
 

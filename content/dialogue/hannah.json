@@ -73,6 +73,7 @@
 			]
 		},
 		"offer": {
+			"mood": "gentle",
 			"text": "Would you like to help with the sheaves, or feed the cows?",
 			"choices": [
 				{
@@ -102,6 +103,7 @@
 			]
 		},
 		"offer_a": {
+			"mood": "wonder",
 			"text": "Hello again! Mind the hens, they're everywhere.",
 			"choices": [
 				{
@@ -121,6 +123,7 @@
 			]
 		},
 		"offer_b": {
+			"mood": "wonder",
 			"text": "Hello again! Mind the hens, they're everywhere.",
 			"choices": [
 				{

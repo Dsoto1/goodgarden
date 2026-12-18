@@ -93,6 +93,7 @@
 			"text": "Good morning, and a happy Sunday! No baking today. The oven rests, and so do I. Did you hear the bells?"
 		},
 		"hello": {
+			"mood": "joy",
 			"text": "Good day! I'm Mr. Tobias. I bake the bread for the whole village.",
 			"next": "bellhaven",
 			"actions": [
@@ -113,6 +114,7 @@
 			]
 		},
 		"bread_offer": {
+			"mood": "gentle",
 			"text": "The rolls are still warm. Will you help me fill the neighbours' baskets?",
 			"choices": [
 				{

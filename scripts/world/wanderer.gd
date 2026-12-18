@@ -19,6 +19,8 @@ var _wait := 0.0
 var _t := 0.0
 var _rng := RandomNumberGenerator.new()
 var _face_player := 0.0 # seconds left to stand still, turned toward the child
+var _noticed := false
+var _next_look := 0.0
 var _visit_until := -1.0 # while visiting (hens at scattered grain), when to go home
 var _usual_home: Vector3
 var _usual_radius := 0.0
@@ -115,6 +117,9 @@ func _process(delta: float) -> void:
 		radius = _usual_radius
 		_target = home
 	var listening := not talk_dialogue_id.is_empty() and Dialogue.active_id == talk_dialogue_id
+	if model is CharacterModel and not routine and not listening and _face_player <= 0.0 and _t >= _next_look:
+		_next_look = _t + 0.25
+		_notice_child(model)
 	if _face_player > 0.0 or listening:
 		_face_player = maxf(0.0, _face_player - delta)
 		var player := _turn_to_player(delta)
@@ -174,6 +179,24 @@ func _follow(delta: float) -> void:
 		(model as FarmAnimal).set_moving(true, pace)
 	elif model is CharacterModel:
 		model.animate(delta, pace, Settings.get_value("reduced_motion"))
+
+
+## Distant neighbours don't have a DailyRound. Notice an arrival once,
+## leaving seats, hiding places, parade steps and conversations alone.
+func _notice_child(person: CharacterModel) -> void:
+	if not person.personality or person._seat > 0 or not GameState.is_exploring() or not is_visible_in_tree():
+		return
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if not player:
+		return
+	var d := global_position.distance_squared_to(player.global_position)
+	if d > 5.5 * 5.5:
+		_noticed = false
+	var reach := 3.3 if not talk_dialogue_id.is_empty() else 2.25
+	if not _noticed and d < reach * reach and not Settings.get_value("reduced_motion"):
+		_noticed = true
+		pause_for(1.65)
+		person.greet()
 
 
 func _turn_to_player(delta: float) -> Player:

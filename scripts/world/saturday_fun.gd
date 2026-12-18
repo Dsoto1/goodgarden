@@ -29,7 +29,6 @@ const SNOW_STEPS := [
 var event := ""
 var _models: Array[CharacterModel] = []
 var _kites: Array[Node3D] = []
-var _kite_anchors: Array[Vector3] = []
 var _child_kite: Node3D
 var _child_kite_until := 0.0
 var _snow_step := 0
@@ -75,7 +74,6 @@ func _on_day(day: int) -> void:
 		c.queue_free()
 	_models.clear()
 	_kites.clear()
-	_kite_anchors.clear()
 	_child_kite = null
 	_snow_step = 0
 	event = event_for(day)
@@ -103,6 +101,7 @@ func _friend(i: int, at: Vector3, facing: float) -> CharacterModel:
 	_models.append(m)
 	MeshKit.solid(m, Vector3(0.4, 1.1, 0.4), Vector3(0, 0.55, 0), 0.0, MeshKit.LAYER_CHARACTER)
 	var hello := Interactable.create(m, Vector3.ZERO, "Say hello to %s" % f[0], func() -> void:
+		m.greet()
 		_say(str(f[0]) + ": " + tr(str((HideAndSeek.HELLOS.get(f[0], ["Hello! Isn't Saturday lovely?"]) as Array).pick_random())), 4.0), 0.6, 1.4)
 	hello.reach = 2.0
 	hello.gift_name = str(f[0])
@@ -146,11 +145,10 @@ func _build_kites() -> void:
 	var spots := [Vector3(-1.6, 0, 0.6), Vector3(0.4, 0, -0.3), Vector3(2.2, 0, 0.8)]
 	for i in 3:
 		var at: Vector3 = KITES + spots[i]
-		var m := _friend(i, at, 0.7) # looking up at the kites
+		_friend(i, at, 0.7) # looking up at the kites
 		var kite := _make_kite(KITE_COLOURS[i])
 		add_child(kite)
 		_kites.append(kite)
-		_kite_anchors.append(at + Vector3(0.15, 1.0, 0))
 	var fly := Interactable.create(self, KITES + Vector3(0.6, 0, 2.2), "Fly a kite", _fly_kite, 0.8, 1.2)
 	HappeningHints.register(fly, "kite")
 	fly.reach = 2.4
@@ -208,18 +206,20 @@ func _process(delta: float) -> void:
 			m.animate(delta, 0.0, still)
 	for i in _kites.size():
 		var sway := 0.0 if still else sin(_t * 0.9 + i * 1.7)
-		var top := global_transform * (_kite_anchors[i] + Vector3(-2.5 + sway * 0.8, 6.0 + i * 0.9 + sway * 0.4, -3.0))
-		_place_kite(_kites[i], global_transform * _kite_anchors[i], top, sway)
+		# The string follows each wrist. A wave should not jerk the kite.
+		var friend := _models[i]
+		var top := friend.global_position + Vector3(-2.35 + sway * 0.8, 7.0 + i * 0.9 + sway * 0.4, -3.0)
+		_place_kite(_kites[i], friend.hand_position(), top, sway)
 	if _child_kite and is_instance_valid(_child_kite):
-		var player := get_tree().get_first_node_in_group("player") as Node3D
+		var player := get_tree().get_first_node_in_group("player") as Player
 		if player == null or _t > _child_kite_until:
 			_child_kite.queue_free()
 			_child_kite = null
 			_say(tr("The wind drops and your kite floats gently down. That was fun!"), 3.5)
 		else:
 			var sway := 0.0 if still else sin(_t * 1.1)
-			var hand := player.global_position + Vector3(0, 1.0, 0)
-			_place_kite(_child_kite, hand, hand + Vector3(-2.0 + sway * 0.7, 5.5 + sway * 0.4, -2.5), sway)
+			var top := player.global_position + Vector3(-2.0 + sway * 0.7, 6.5 + sway * 0.4, -2.5)
+			_place_kite(_child_kite, player.model.hand_position(), top, sway)
 
 
 func _place_kite(kite: Node3D, hand: Vector3, top: Vector3, sway: float) -> void:

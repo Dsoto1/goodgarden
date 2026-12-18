@@ -33,6 +33,6 @@ func build() -> void:
 	Props.place(self, "food_salmon", Vector3(3.9, 1.0, 1.4), 0.4)
 	Props.place(self, "rug_oval", Vector3(0, 0.01, 1.0), 0.0, 1.1)
 	# A sailor at work.
-	var sailor := {"skin": "skin_3", "hair": "hair_dark", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_tan", "height": 1.02}
+	var sailor := {"person": "deckhand", "sleeves": "rolled", "hat": "scarf", "hat_color": "cloth_cream", "eyes": "iris_green", "skin": "skin_3", "hair": "hair_dark", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_tan", "height": 1.02}
 	passerby(sailor, Vector3(2.2, 0, 0.6), 1301, 0.8)
 	add_activity_focus(Vector3(0, 0.9, -1.4))

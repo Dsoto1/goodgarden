@@ -55,12 +55,12 @@ func build() -> void:
 	Props.place(self, "flag_blue", Vector3(shore - 2.5, 0, -1.4), 0.0)
 	for k in 7:
 		Props.place(self, "rock_b" if k % 2 == 0 else "rock_c", Vector3(shore + 1.5 + (k % 2) * 0.6, -0.6, -13.0 + k * 3.2 if k < 4 else 4.5 + (k - 4) * 3.4), k * 1.3, 1.2)
-	var sailor := {"skin": "skin_3", "hair": "hair_dark", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_tan", "height": 1.02}
+	var sailor := {"person": "deckhand", "sleeves": "rolled", "hat": "scarf", "hat_color": "cloth_cream", "eyes": "iris_green", "skin": "skin_3", "hair": "hair_dark", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_tan", "height": 1.02}
 	passerby(sailor, Vector3(q + 3.0, 0, 1.5), 801, 2.5)
 	var sailor2 := sailor.duplicate()
 	sailor2["skin"] = "skin_1"
 	sailor2["hair"] = "hair_red"
-	sailor2["shirt"] = "cloth_red"
+	sailor2.merge({"person": "rigger", "shirt": "cloth_red", "hat": "cap", "hat_color": "felt_blue", "freckles": true, "eyes": "iris_blue"}, true)
 	passerby(sailor2, Vector3(-4.0, 0, -2.0), 802, 2.5)
 	neighbour("mara", Vector3(shore - 3.4, 0, 2.6), 0.6)
 	add_anchor("coast_mara", Vector3(shore - 3.4, 0, 2.6), -PI / 2.0)

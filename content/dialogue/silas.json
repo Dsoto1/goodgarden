@@ -73,6 +73,7 @@
 			]
 		},
 		"offer": {
+			"mood": "thinking",
 			"text": "Shall we mark the trail with stones, or climb to the top?",
 			"choices": [
 				{
@@ -102,6 +103,7 @@
 			]
 		},
 		"offer_a": {
+			"mood": "gentle",
 			"text": "Good to see you. The air's clear today: a fine day for walking.",
 			"choices": [
 				{
@@ -121,6 +123,7 @@
 			]
 		},
 		"offer_b": {
+			"mood": "gentle",
 			"text": "Good to see you. The air's clear today: a fine day for walking.",
 			"choices": [
 				{

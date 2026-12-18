@@ -73,6 +73,7 @@
 			]
 		},
 		"offer": {
+			"mood": "gentle",
 			"text": "Would you like to help copy a page, or learn about the old maps today?",
 			"choices": [
 				{
@@ -102,6 +103,7 @@
 			]
 		},
 		"offer_a": {
+			"mood": "gentle",
 			"text": "Welcome back, my friend. The garden is lovely today, isn't it?",
 			"choices": [
 				{
@@ -121,6 +123,7 @@
 			]
 		},
 		"offer_b": {
+			"mood": "gentle",
 			"text": "Welcome back, my friend. The garden is lovely today, isn't it?",
 			"choices": [
 				{

@@ -156,9 +156,11 @@ func sync() -> void:
 		who.position = Vector3(2.75, 0.1, -1.2)
 		who.rotation.y = -PI / 2.0
 		_guest.add_child(who)
+		who.add_child(preload("res://scripts/world/visiting_neighbour.gd").new())
 		Props.place(_guest, "plate", Vector3(2.15, 0.86, -1.2))
 		Props.place(_guest, "stool", Vector3(2.65, 0.1, -1.2))
 		_guest_talk = Interactable.create(_guest, Vector3(2.75, 0, -1.2), "Talk to %s" % guest_name(today), func() -> void:
+			who.greet()
 			_say(guest_name(today) + ": " + tr(str(GUEST_LINES[id])), 5.0), 0.6, 1.9 * float(look.get("height", 1.0)))
 		_guest_talk.reach = 2.0
 		_guest_talk.gift_name = guest_name(today)

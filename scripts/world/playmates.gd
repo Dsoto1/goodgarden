@@ -253,6 +253,7 @@ func _march(delta: float, child: Vector3) -> void:
 	var still: bool = Settings.get_value("reduced_motion")
 	if leading:
 		_copy(world.player.model, _beat, still)
+	var eyes := world.player.model.global_position + Vector3.UP * world.player.model.eye_height()
 	for i in _friends.size():
 		var w := _friends[i]
 		var goal: Vector3
@@ -281,7 +282,7 @@ func _march(delta: float, child: Vector3) -> void:
 		var facing := child - p if speed < 0.15 else move
 		if facing.length_squared() > 0.000001:
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(-facing.x, -facing.z), minf(1.0, 10.0 * delta))
-		w.model.look_at_point(world.player.global_position + Vector3.UP if speed < 0.15 else null)
+		w.model.look_at_point(eyes if speed < 0.15 else null)
 		_copy(w.model, _beat - (i+1)*0.16, still)
 		w.model.animate(delta, speed, still)
 

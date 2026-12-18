@@ -2,10 +2,10 @@ extends RefCounted
 ## The dress-up styles are sculpted in millimetres around the head bone.
 ## Each lock carries its own painted highlight, baked into the head mesh.
 
-const SIDES := 10
-const STEPS := 10
 const SUN := Color("ffdb9f")
 
+var _sides := 10
+var _steps := 10
 var _head: Node3D
 var _key: String
 var _base: Color
@@ -14,6 +14,7 @@ var _shade: Color
 var _cloth: String
 var _covered: bool
 var _cap: bool
+var _wrapped: bool
 var _locks := SurfaceTool.new()
 var _vertex_count := 0
 
@@ -28,13 +29,28 @@ func style(head: Node3D, look: Dictionary) -> void:
 	var kind: String = look.get("hair_style", "tousled")
 	var hat: String = look.get("hat", "")
 	_cap = hat == "cap"
+	_wrapped = hat == "scarf"
 	_covered = hat in ["straw", "scarf", "cap", "hood"]
 	_locks.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# A continuous underlayer shows through between locks as the head turns.
-	_round(Vector3(0, 157, 39), Vector3(183, 165, 175), _shade)
-	for s: int in [-1, 1]:
-		_lock(Vector3(86*s,265,64), Vector3(167*s,231,119), Vector3(166*s,110,99), Vector3(89*s,47,92), 58, 49, _base)
-		_lock(Vector3(88*s,256,-31), Vector3(161*s,238,-87), Vector3(166*s,152,-47), Vector3(141*s,99,-76), 38, 34, _base)
+	if kind == "bald":
+		_round(Vector3(0,100,60), Vector3(178,96,148), _base)
+		if not look.has("beard"):
+			return
+	else:
+		# A continuous underlayer shows through between locks as the head turns.
+		_round(Vector3(0, 157, 39), Vector3(183, 165, 175), _shade)
+		for s: int in [-1, 1]:
+			_lock(Vector3(86*s,265,64), Vector3(167*s,231,119), Vector3(166*s,110,99), Vector3(89*s,47,92), 58, 49, _base)
+			_lock(Vector3(88*s,256,-31), Vector3(161*s,238,-87), Vector3(166*s,152,-47), Vector3(141*s,99,-76), 38, 34, _base)
+	_sculpt(look, kind, hat)
+	_locks.generate_normals()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = _locks.commit()
+	mesh.material_override = Style.material("solid", {"use_vertex_color": true})
+	head.add_child(mesh)
+
+
+func _sculpt(look: Dictionary, kind: String, hat: String) -> void:
 	if kind in ["long", "bob", "braid", "pigtails", "puffs", "bun"]:
 		_fringe(kind)
 	match kind:
@@ -51,11 +67,6 @@ func style(head: Node3D, look: Dictionary) -> void:
 			_curls(hat)
 		_:
 			_short(false)
-	_locks.generate_normals()
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = _locks.commit()
-	mesh.material_override = Style.material("solid", {"use_vertex_color": true})
-	head.add_child(mesh)
 
 
 func _short(tousled: bool) -> void:
@@ -196,28 +207,30 @@ func _round(at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
 ## A cubic sweep. Keep the section perpendicular to the curve through bends.
 func _lock(a: Vector3, b: Vector3, c: Vector3, d: Vector3, width: float, depth: float, tint: Color) -> void:
 	var first := _vertex_count
-	_vertex_count += (STEPS + 1) * SIDES
+	_vertex_count += (_steps + 1) * _sides
 	var normal := Vector3.FORWARD
-	for i in STEPS+1:
-		var t := float(i)/STEPS
+	for i in _steps+1:
+		var t := float(i)/_steps
 		var point := a.bezier_interpolate(b, c, d, t)
 		var tangent := a.bezier_derivative(b, c, d, t).normalized()
 		var across := tangent.cross(normal).normalized()
 		normal = across.cross(tangent)
 		var taper := pow(sin(PI*(0.001+0.998*t)), 0.66)*(1.22-0.34*t)
-		for j in SIDES:
-			var angle := TAU*j/SIDES
+		for j in _sides:
+			var angle := TAU*j/_sides
 			var p := point + (across*cos(angle)*width + normal*sin(angle)*depth)*taper
 			if _covered and p.y > 248:
 				p.y = 248 + (p.y-248)*0.32
 			if _cap and p.y > 194:
 				p.z *= 1.0 - 0.16*smoothstep(194,236,p.y)
+			if _wrapped and p.y > 121 and p.z > 0:
+				p.x *= 1.0 - 0.14*smoothstep(121,187,p.y)
 			var gleam := maxf(0, 1.0 - absf(t-0.40+cos(angle)*0.047)*6.5)
 			var shine := gleam * (0.08 + 0.16*absf(sin(angle)))
 			_locks.set_color(tint.darkened(0.24*absf(cos(angle))).lerp(SUN, shine))
 			_locks.add_vertex(p*0.001)
 			if i > 0:
-				var v := first + i*SIDES + j
-				var next := first + i*SIDES + (j+1)%SIDES
-				for index: int in [v-SIDES, next-SIDES, v, next-SIDES, next, v]:
+				var v := first + i*_sides + j
+				var next := first + i*_sides + (j+1)%_sides
+				for index: int in [v-_sides, next-_sides, v, next-_sides, next, v]:
 					_locks.add_index(index)

@@ -102,6 +102,7 @@
 			]
 		},
 		"offer_a": {
+			"mood": "wonder",
 			"text": "Back again! The fish are jumping today.",
 			"choices": [
 				{
@@ -121,6 +122,7 @@
 			]
 		},
 		"offer_b": {
+			"mood": "wonder",
 			"text": "Back again! The fish are jumping today.",
 			"choices": [
 				{

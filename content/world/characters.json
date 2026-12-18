@@ -18,7 +18,8 @@
 				"height": 0.96,
 				"carry": "basket",
 				"outfit": "gardener",
-				"sleeves": "rolled"
+				"sleeves": "rolled",
+				"person": "miriam"
 			}
 		},
 		"tobias": {
@@ -36,7 +37,9 @@
 				"height": 1.0,
 				"build": 1.2,
 				"outfit": "baker",
-				"sleeves": "rolled"
+				"sleeves": "rolled",
+				"person": "tobias",
+				"eyes": "iris_hazel"
 			}
 		},
 		"ruth": {
@@ -52,7 +55,9 @@
 				"hat": "scarf",
 				"hat_color": "cloth_gold",
 				"height": 0.95,
-				"outfit": "shawl"
+				"outfit": "shawl",
+				"person": "ruth",
+				"eyes": "iris_brown"
 			}
 		},
 		"amos": {
@@ -70,7 +75,9 @@
 				"height": 1.03,
 				"build": 1.1,
 				"outfit": "carpenter",
-				"sleeves": "rolled"
+				"sleeves": "rolled",
+				"person": "amos",
+				"eyes": "iris_blue"
 			}
 		},
 		"greta": {
@@ -85,7 +92,10 @@
 				"pants": "cloth_cream",
 				"apron": "cloth_purple",
 				"height": 0.97,
-				"outfit": "merchant"
+				"outfit": "merchant",
+				"person": "greta",
+				"eyes": "iris_green",
+				"glasses": true
 			}
 		},
 		"elias": {
@@ -101,7 +111,10 @@
 				"belt": "cloth_cream",
 				"height": 1.0,
 				"outfit": "scribe",
-				"skirt": "monk_brown"
+				"skirt": "monk_brown",
+				"person": "elias",
+				"eyes": "iris_grey",
+				"glasses": true
 			}
 		},
 		"mara": {
@@ -117,7 +130,10 @@
 				"hat": "scarf",
 				"hat_color": "cloth_red",
 				"height": 1.0,
-				"outfit": "captain"
+				"outfit": "captain",
+				"person": "mara",
+				"eyes": "iris_grey",
+				"freckles": true
 			}
 		},
 		"finn": {
@@ -134,7 +150,10 @@
 				"height": 1.02,
 				"outfit": "angler",
 				"vest": "cloth_tan",
-				"sleeves": "rolled"
+				"sleeves": "rolled",
+				"person": "finn",
+				"eyes": "iris_blue",
+				"freckles": true
 			}
 		},
 		"hannah": {
@@ -152,7 +171,9 @@
 				"hat_band": "cloth_green",
 				"height": 0.98,
 				"outfit": "farmer",
-				"sleeves": "rolled"
+				"sleeves": "rolled",
+				"person": "hannah",
+				"eyes": "iris_hazel"
 			}
 		},
 		"silas": {
@@ -167,7 +188,9 @@
 				"pants": "cloth_brown",
 				"vest": "cloth_red",
 				"height": 1.0,
-				"outfit": "shepherd"
+				"outfit": "shepherd",
+				"person": "silas",
+				"eyes": "iris_brown"
 			}
 		},
 		"narrator": {"name": ""},
@@ -186,7 +209,24 @@
 				"shoes": "shoe",
 				"height": 0.72,
 				"backpack": "cloth_tan",
-				"outfit": "explorer"
+				"outfit": "explorer",
+				"gender": "boy"
+			}
+		},
+		"sam": {
+			"name": "Sam",
+			"role": "Ruth’s grandson, a mapmaker and illustrator in Bellhaven.",
+			"look": {
+				"person": "sam",
+				"skin": "skin_3",
+				"hair": "hair_black",
+				"hair_style": "short",
+				"eyes": "iris_hazel",
+				"shirt": "cloth_green",
+				"pants": "cloth_brown",
+				"sleeves": "rolled",
+				"height": 0.98,
+				"outfit": "illustrator"
 			}
 		}
 	},
@@ -200,7 +240,9 @@
 			"pants": "cloth_cream",
 			"apron": "white",
 			"height": 0.95,
-			"carry": "basket"
+			"carry": "basket",
+			"person": "market_basket",
+			"eyes": "iris_grey"
 		},
 		{
 			"skin": "skin_1",
@@ -211,16 +253,23 @@
 			"vest": "leather",
 			"pants": "cloth_brown",
 			"height": 1.0,
-			"build": 1.1
+			"build": 1.1,
+			"person": "market_joiner",
+			"eyes": "iris_hazel"
 		},
 		{
 			"skin": "skin_3",
 			"hair": "hair_black",
-			"hair_style": "curly",
+			"hair_style": "cropped",
 			"shirt": "cloth_gold",
 			"sleeves": "short",
 			"pants": "cloth_blue",
-			"height": 0.7
+			"height": 0.71,
+			"person": "market_runner",
+			"eyes": "iris_brown",
+			"gender": "boy",
+			"outfit": "play",
+			"shoes": "cloth_green"
 		},
 		{
 			"skin": "skin_4",
@@ -231,18 +280,27 @@
 			"pants": "cloth_purple",
 			"hat": "scarf",
 			"hat_color": "cloth_green",
-			"height": 0.92
+			"height": 0.92,
+			"person": "market_granny",
+			"eyes": "iris_green",
+			"glasses": true
 		},
 		{
 			"skin": "skin_1",
 			"hair": "hair_red",
-			"hair_style": "tousled",
+			"hair_style": "pigtails",
 			"shirt": "white",
 			"sleeves": "short",
 			"pants": "cloth_green",
 			"hat": "cap",
 			"hat_color": "cloth_red",
-			"height": 0.68
+			"height": 0.69,
+			"person": "market_scout",
+			"eyes": "iris_blue",
+			"gender": "girl",
+			"freckles": true,
+			"outfit": "overalls",
+			"shoes": "cloth_red"
 		}
 	],
 	"comment": "Names, roles and looks. A look is plain data for CharacterModel (see scripts/world/character_model.gd for keys). 'player' is the child; 'villagers' are ambient neighbours."

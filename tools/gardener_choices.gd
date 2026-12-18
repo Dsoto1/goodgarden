@@ -49,8 +49,8 @@ func _ready() -> void:
 			child.position.x = 1000
 			child.rotation.y = PI - 0.12
 			child.animate(0.03, 0, true)
-			cam.size = 0.85 if key != "outfit" else 1.44
-			cam.position = Vector3(1000, 1.055 if key != "outfit" else 0.69, 3.2)
+			cam.size = 0.85 if key != "outfit" else 1.34
+			cam.position = Vector3(1000, child.eye_height() - 0.08 if key != "outfit" else 0.64, 3.2)
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var img := view.get_texture().get_image()

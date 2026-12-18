@@ -24,19 +24,19 @@ const SIGN_SPOKEN := ["This road goes to the wilderness.", "This road goes to Mr
 ## Travellers: road, metres along, side (left -1, right 1), look, lines, a
 ## companion animal ("" for none) and what petting it says.
 const TRAVELLERS := [
-	[WILD, 22.0, 1.0, {"skin": "skin_3", "hair": "hair_brown", "hair_style": "short", "shirt": "cloth_red", "pants": "cloth_brown", "hat": "cap", "height": 1.05},
+	[WILD, 22.0, 1.0, {"skin": "skin_3", "hair": "hair_brown", "hair_style": "short", "shirt": "cloth_red", "pants": "cloth_brown", "hat": "cap", "height": 1.05, "person": "woodcutter", "sleeves": "rolled", "build": 1.13, "vest": "leather", "eyes": "iris_hazel"},
 		["Good day! I'm the woodcutter. Listen: can you hear the woodpecker? Tap, tap, tap!", "I only cut the old trees, and I plant two for every one. Then there's always a forest."], ""],
-	[FARM, 30.0, -1.0, {"skin": "skin_1", "hair": "hair_red", "hair_style": "tousled", "shirt": "cloth_green", "pants": "cloth_brown", "hat": "straw", "height": 1.0},
+	[FARM, 30.0, -1.0, {"skin": "skin_1", "hair": "hair_red", "hair_style": "tousled", "shirt": "cloth_green", "pants": "cloth_brown", "hat": "straw", "height": 1.0, "person": "drover", "freckles": true, "eyes": "iris_green", "hat_band": "cloth_blue"},
 		["Hello! I'm walking this ewe down to Mrs. Hannah. She's a gentle old girl. Would you like to pet her?", "The milestones help me count the way. Only three more to the farm!"], "sheep"],
-	[LAKE, 18.0, 1.0, {"skin": "skin_2", "hair": "hair_blond", "hair_style": "braid", "shirt": "cloth_blue", "skirt": "cloth_cream", "pants": "cloth_cream", "height": 0.92, "carry": "basket"},
+	[LAKE, 18.0, 1.0, {"skin": "skin_2", "hair": "hair_blond", "hair_style": "braid", "shirt": "cloth_blue", "skirt": "cloth_cream", "pants": "cloth_cream", "height": 0.76, "carry": "basket", "person": "duck_feeder", "gender": "girl", "outfit": "dress", "sleeves": "short", "eyes": "iris_grey", "shoes": "cloth_blue"},
 		["Hello! I'm going fishing with Mr. Finn. He says to be quiet, so the fish don't hear us coming.", "I've got bread for the ducks in my basket. Not for the fish: they'd only argue over it!"], ""],
-	[COAST, 50.0, -1.0, {"skin": "skin_4", "hair": "hair_black", "hair_style": "bun", "shirt": "cloth_purple", "skirt": "cloth_blue", "pants": "cloth_blue", "hat": "scarf", "height": 1.0, "carry": "basket"},
+	[COAST, 50.0, -1.0, {"skin": "skin_4", "hair": "hair_black", "hair_style": "bun", "shirt": "cloth_purple", "skirt": "cloth_blue", "pants": "cloth_blue", "hat": "scarf", "height": 1.0, "carry": "basket", "person": "pedlar", "hat_color": "cloth_gold", "apron": "cloth_cream", "eyes": "iris_green"},
 		["Ribbons and buttons, thread and pins! I walk from the city to the sea and back, selling as I go.", "Just looking is free, little one. And a smile is the best price of all."], ""],
-	[MONASTERY, 34.0, 1.0, {"skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "cloth_brown", "pants": "cloth_brown", "height": 1.02},
+	[MONASTERY, 34.0, 1.0, {"skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "cloth_brown", "pants": "cloth_brown", "height": 1.02, "person": "pilgrim", "eyes": "iris_blue", "glasses": true, "beard": "hair_grey"},
 		["Peace be with you, little traveller. I'm walking to the monastery, to pray and to rest a while.", "Walking slowly is a good way to pray. You notice everything God has made."], ""],
-	[MOUNTAINS, 40.0, -1.0, {"skin": "skin_3", "hair": "hair_brown", "hair_style": "tousled", "shirt": "cloth_gold", "pants": "cloth_brown", "height": 0.9},
+	[MOUNTAINS, 40.0, -1.0, {"skin": "skin_3", "hair": "hair_brown", "hair_style": "tousled", "shirt": "cloth_gold", "pants": "cloth_brown", "height": 0.75, "person": "herder", "gender": "boy", "outfit": "explorer", "vest": "felt_blue", "backpack": "cloth_tan", "eyes": "iris_hazel"},
 		["Hello! I help Mr. Silas with the sheep. This is my dog. She's the best herder on the mountain!", "When the mist comes down, I follow the trail stones. You marked them, didn't you? Thank you!"], "dog"],
-	[CITY, 22.0, 1.0, {"skin": "skin_1", "hair": "hair_grey", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_brown", "hat": "cap", "height": 1.05},
+	[CITY, 22.0, 1.0, {"skin": "skin_1", "hair": "hair_grey", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_brown", "hat": "cap", "height": 1.05, "person": "keeper", "eyes": "iris_grey", "beard": "hair_grey", "hat_color": "felt_blue", "vest": "cloth_brown"},
 		["I keep the old watchtower. No soldiers now, just me and the swallows!", "From the top you can see the sea on a clear day, and the mountains, and your own valley."], ""],
 ]
 
@@ -194,6 +194,7 @@ func _traveller(t: Array) -> void:
 	var turn := [0]
 	it.action = func() -> void:
 		w.pause_for(6.0)
+		w.model.greet()
 		if _errand_due(road):
 			var e: Array = ERRANDS[Days.current_day]
 			WorldState.set_fact(_errand_fact(road), Days.current_day)

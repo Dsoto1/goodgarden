@@ -9,7 +9,6 @@ var _duration := 0.0
 var _elapsed := 0.0
 var _strength := 0.0
 var _thanks := false
-var _guest := false
 
 
 func _ready() -> void:
@@ -31,7 +30,6 @@ func _ready() -> void:
 		for child in actor.get_children():
 			if child is CharacterModel:
 				model = child
-				_guest = true
 				break
 	if not model:
 		return
@@ -95,7 +93,7 @@ func _speak(words: String, mood: String, thanks: bool) -> void:
 	_thanks = thanks
 	_elapsed = 0.0
 	_duration = clampf(0.35 + words.split(" ", false).size() * 0.32, 1.0, 7.5)
-	_strength = 0.78 if mood in ["joy", "wonder"] else (0.5 if mood == "smile" else 0.28)
+	_strength = 1.0 if mood in ["joy", "wonder"] else (0.76 if mood == "smile" else 0.48)
 	model.set_expression(mood)
 	set_process(true)
 
@@ -108,15 +106,14 @@ func _process(delta: float) -> void:
 	var fade := smoothstep(0.0, 0.17, _elapsed) * smoothstep(0.0, 0.32, _duration - _elapsed)
 	model.set_talking(fade if not still else 0.0)
 	# One small hand lift for emphasis, then listen with relaxed arms.
-	var lift := smoothstep(0.0, 0.45, _elapsed) * (1.0 - smoothstep(0.62, 1.35, _elapsed))
+	var beat := _elapsed * (model.personality.tempo if model.personality else 1.0)
+	var lift := smoothstep(0.0, 0.38, beat) * (1.0 - smoothstep(0.73, 1.47, beat))
 	model.gesture(lift * _strength * fade if not still else 0.0)
 	if _thanks and dialogue_id.is_empty():
 		var player := get_tree().get_first_node_in_group("player") as Player
 		model.look_at_point(player.global_position + Vector3.UP * player.model.eye_height() if player else null)
 	if _elapsed >= _duration:
 		_stop()
-	if _guest: # the house guest has no walking or idle animation driver
-		model.animate(delta if is_processing() else 0.25, 0.0, still)
 
 
 func _stop() -> void:

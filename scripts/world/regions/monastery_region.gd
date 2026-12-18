@@ -82,14 +82,14 @@ func build() -> void:
 	neighbour("elias", desk + Vector3(0.2, 0, -1.0), 0.4)
 	add_anchor("monastery_elias", desk + Vector3(0.2, 0, -1.0), PI)
 	# Monks at work in the gardens.
-	var robe := {"skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "monk_brown", "pants": "monk_brown", "apron": "monk_brown", "height": 1.0}
+	var robe := {"person": "copyist", "eyes": "iris_blue", "glasses": true, "skirt": "monk_brown", "skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "monk_brown", "pants": "monk_brown", "apron": "monk_brown", "height": 1.0}
 	passerby(robe, Vector3(-4.0, 0, 2.0), 701, 2.2)
 	var robe2 := robe.duplicate()
-	robe2["skin"] = "skin_4"
+	robe2.merge({"person": "novice", "skin": "skin_4", "eyes": "iris_hazel", "glasses": false, "hair_style": "tousled"}, true)
 	robe2["hair"] = "hair_dark"
 	passerby(robe2, Vector3(-12.0, 0, 9.0), 702, 2.0)
 	var robe3 := robe.duplicate()
-	robe3["skin"] = "skin_3"
+	robe3.merge({"person": "cantor", "skin": "skin_3", "eyes": "iris_brown", "glasses": false, "beard": "hair_black", "build": 1.1}, true)
 	robe3["hair"] = "hair_black"
 	passerby(robe3, Vector3(4.0, 0, -7.0), 703, 2.5)
 	SoundSpot.looping(self, "fountain", Vector3(0, 0.8, 2.0), 9.0, -10.0)

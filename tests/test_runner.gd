@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3259 # Excludes the final count check itself.
+const MIN_CHECKS := 3339 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -409,7 +409,7 @@ func test_atrium_stories() -> void:
 func test_sit_and_hold_rod() -> void:
 	var model := CharacterModel.new()
 	add_child(model)
-	model.build(Content.get_world("characters")["characters"]["player"]["look"])
+	model.build(Player.current_look())
 	model.animate(0.1, 0.0)
 	var standing := model._skeleton.get_bone_pose_position(BodyMesh.Bone.HIPS).y
 	model.sit(0.44)
@@ -417,7 +417,8 @@ func test_sit_and_hold_rod() -> void:
 	model.hold(rod)
 	model.animate(0.1, 0.0)
 	rod._process(0.1)
-	check(model._skeleton.get_bone_pose_position(BodyMesh.Bone.HIPS).y < standing - 0.1, "sitting lowers the hips")
+	var seated := model._skeleton.get_bone_pose_position(BodyMesh.Bone.HIPS).y
+	check(seated < standing and is_equal_approx(seated * model._height, 0.44), "the child sits at the actual height of the crate")
 	check(absf(rod._float.global_position.y - (-0.25 + 0.02)) < 0.02, "the float rests on the water")
 	check(rod.global_position.distance_to(model._r_hand.global_position) < 0.01, "the rod is in the child's hand")
 	model.hold(null)
@@ -1156,7 +1157,8 @@ func test_chores_review() -> void:
 
 
 func test_character_poses() -> void:
-	var child := CharacterModel.new().build(World.look_for("player"))
+	preload("res://tests/villager_personalities.gd").run(self)
+	var child := CharacterModel.new().build(Player.current_look())
 	var guide := CharacterModel.new().build(World.look_for("miriam"))
 	add_child(child)
 	add_child(guide)
