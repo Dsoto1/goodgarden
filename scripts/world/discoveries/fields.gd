@@ -4,29 +4,26 @@ extends "res://scripts/world/story_discovery.gd"
 
 const SPOTS := {
 	"creation": {
-		"pos": Vector3(1.55, 0, 8.82), "prompt": "Watch the sun and moon", "icon": "sun",
+		"pos": Vector3(1.55, 0, 8.82), "prompt": "Turn the sun and moon", "action": "Spin the sky", "icon": "sun",
 		"focus": Vector3(0, 0.95, 0), "camera": Vector3(2.25, 7, 5), "radius": 0.86,
 		"hint": "Step outside the cottage. Can you find the sun and moon hanging together?"
 	},
 	"good_shepherd": {
-		"pos": Vector3(23.25, 0, -24.2), "prompt": "Watch the shepherd’s bell", "icon": "sheep",
+		"pos": Vector3(23.25, 0, -24.2), "prompt": "Ring the shepherd’s bell", "action": "Ring the bell", "icon": "sheep",
 		"focus": Vector3(0, 0.98, 0), "camera": Vector3(2.3, 10, -26), "radius": 0.78,
 		"hint": "Follow the sound of the sheep. Who left a crook by the gate?"
 	},
 	"lost_sheep": {
-		"pos": Vector3(22.3, 0, -4.7), "prompt": "Look among the flowers", "icon": "sheep",
+		"pos": Vector3(22.3, 0, -4.7), "prompt": "Pet the lost lamb", "action": "Pet the lamb", "icon": "sheep",
 		"focus": Vector3(0, 0.42, 0), "camera": Vector3(2.05, 16, 8), "radius": 0.78,
+		"lawn": Rect2(-0.62, 0.06, 1.24, 0.85),
 		"hint": "Go past the far corner of the vegetable garden towards the river. Look for two little ears."
 	},
 	"sower": {
-		"pos": Vector3(11.6, 0, 9.55), "prompt": "Watch the grain", "icon": "wheat",
+		"pos": Vector3(11.6, 0, 9.55), "prompt": "Feed the little bird", "action": "Scatter grain", "icon": "wheat",
 		"focus": Vector3(0, 0.47, 0), "camera": Vector3(1.95, 14, 9),
+		"lawn": Rect2(-0.36, -0.1, 1.12, 0.88),
 		"hint": "Walk along the outside of the garden fence. Who is sharing the golden grain?"
-	},
-	"zacchaeus": {
-		"pos": Vector3(-9.2, 0, 2.7), "prompt": "Watch the figs", "icon": "tree",
-		"focus": Vector3(0, 0.84, 0), "camera": Vector3(2.72, 14, 7), "radius": 0.92,
-		"hint": "Walk from home to the orchard. Look up where a little ladder leans against a tree."
 	},
 }
 
@@ -34,6 +31,13 @@ var _moving: Node3D
 var _other: Node3D
 var _roots: Node3D
 var _head: Node3D
+var _eyes: Node3D
+var _hearts: Array[Node3D] = []
+var _glints: Array[Node3D] = []
+var _kernels: Array[Node3D] = []
+var _turn_from := 0.0
+var _turn_to := 0.0
+var _last_stroke := Vector2.ZERO
 
 
 func _group(at: Vector3, parent: Node3D = self) -> Node3D:
@@ -50,47 +54,146 @@ func _build() -> void:
 		"good_shepherd": _crook()
 		"lost_sheep": _lamb()
 		"sower": _grain()
-		"zacchaeus": _figs()
 	StaticBatch.bake_accessories(_roots)
 	if story != "good_shepherd":
 		StaticBatch.bake_accessories(_moving)
 
 
-func _animate(t: float, watching: bool) -> void:
-	var reveal := 0.0
-	if watching:
-		reveal = 1.0 if reduced else smoothstep(0.25, 1.8, t)
+func _targets() -> Array[Vector3]:
 	match story:
 		"creation":
-			_moving.rotation.y = sin(t * 0.82) * 0.3 + PI * reveal
-			_moving.rotation.z = sin(t * 1.52) * 0.06
+			return [_moving.transform * Vector3(-0.38, -0.46, 0), _moving.transform * Vector3(0.38, -0.4, 0)]
 		"good_shepherd":
-			var swing := sin(t * 4.0) * (0.09 + (0.55 * exp(-0.92 * t) if watching else 0.0))
+			return [_moving.transform * (Vector3.DOWN * 0.184)]
+		"lost_sheep":
+			return [_other.transform * _head.position, _other.position + Vector3.UP * 0.32]
+	return [Vector3(-0.27, 0.55, 0), _other.position + Vector3.UP * 0.15]
+
+
+func _reset_play() -> void:
+	_turn_from = 0
+	_turn_to = 0
+	_last_stroke = Vector2.ZERO
+
+
+func _play(index: int) -> void:
+	match story:
+		"creation":
+			_turn_from = _moving.rotation.y
+			_turn_to = _turn_from + PI * (1.0 if index == 0 else -1.0)
+			_echo("stars_appear" if play_count % 2 else "first_light")
+		"good_shepherd":
+			_echo("fold_opens")
+		"lost_sheep":
+			_echo("lamb_lifted" if play_count % 3 == 1 else "bless_children")
+		"sower":
+			_echo("seed_scatter" if play_count % 2 == 0 else "birds_peck")
+
+
+func _tap(point: Vector2) -> bool:
+	_last_stroke = point
+	return super(point)
+
+
+func _drag(point: Vector2) -> void:
+	if story != "lost_sheep" or point.distance_to(_last_stroke) < 42.0:
+		return
+	# A stroke across the wool renews the nuzzle, without a sound on every pixel.
+	if played < 0 or play_age >= 0.52 or reduced:
+		_tap(point)
+
+
+func _animate(t: float, watching: bool) -> void:
+	match story:
+		"creation":
+			var turn := lerpf(_turn_from, _turn_to, beat(1.45))
+			_moving.rotation.y = turn + sin(t * 0.82) * 0.23
+			_moving.rotation.z = sin(t * 1.52) * 0.06
+			_shimmer(Vector3(0, 0.96, 0), 0.71)
+		"good_shepherd":
+			var side := 1 if play_count % 2 else -1
+			var swing := 0.075 * sin(t * 4.0)
+			if watching and played >= 0:
+				swing += side * (0.54 if reduced else cos(play_age * 7.8) * 0.84 * exp(-play_age * 1.33))
 			_moving.rotation.z = swing
 			_other.rotation.z = -1.8 * swing
+			_shimmer(Vector3(0.19, 1.15, 0), 0.39)
 		"lost_sheep":
-			var hop := sin(PI * reveal)
-			_other.position = Vector3(0.2 - 0.33 * reveal, 0.19 * hop, -0.22 + 0.48 * reveal)
-			_other.rotation.y = -0.63 + 0.96 * reveal
-			_head.rotation.y = -0.27 + reveal * 0.53 + 0.11 * sin(t * 2.6)
-			_head.rotation.z = 0.13 * sin(t * 1.6) + 0.19 * reveal
-			_head.rotation.x = 0.09 - 0.23 * reveal + 0.06 * sin(t * 4.1)
-			_moving.position = Vector3(-0.51 + 0.93 * reveal + 0.09 * sin(2.6 * t), 0.64 + sin(4.1 * t) * 0.08 + hop * 0.3, 0.15 + 0.2 * reveal)
-			_moving.rotation.z = sin(t * 4.7) * 0.48
+			_pet(t, watching)
 		"sower":
-			_moving.rotation.z = sin(t * 1.75) * 0.055 - 0.12 * reveal
-			_other.rotation.x = -(0.1 + 1.05 * pow(maxf(0.0, sin(5.1 * t)), 4.0))
-			_other.position.y = 0.055 + 0.16 * sin(PI * reveal)
-			_other.position.x = 0.43 - 0.22 * reveal
-		"zacchaeus":
-			_moving.rotation.z = sin(t * 1.5) * 0.027
-			var fall := smoothstep(0.4, 1.1, t) if watching and not reduced else reveal
-			var bounce := maxf(0, sin((t - 1.1) * 9)) if t > 1.1 and t < 1.45 else 0.0
-			_other.position.y = 1.15 - 0.84 * fall + 0.1 * bounce * fall
-			_other.rotation.z = 0.62 * fall
+			_feed(t, watching)
+
+
+func _shimmer(center: Vector3, width: float) -> void:
+	for i in _glints.size():
+		var star := _glints[i]
+		star.visible = played >= 0 and (reduced or play_age < 2.1)
+		if not star.visible:
+			continue
+		var phase := 0.5 if reduced else beat(1.5, 0.11 * i)
+		var angle := TAU * i / _glints.size() + play_count * 0.59 + phase * 0.48
+		star.position = center + Vector3(cos(angle) * width, sin(angle) * 0.4, 0.12) * (0.62 + phase * 0.77)
+		star.scale = Vector3.ONE * maxf(0.01, sin(phase * PI))
+		star.rotation.z = 0.6 * sin(angle + phase)
+
+
+func _pet(t: float, watching: bool) -> void:
+	var emerge := (1.0 if reduced else smoothstep(0.25, 1.8, t)) if watching else 0.0
+	var side := 1 if play_count % 2 else -1
+	var cuddle := 0.0
+	if played >= 0:
+		cuddle = 1.0 if reduced else (0.46 + 0.54 * beat(0.3)) * (1.0 - beat(0.64, 0.81))
+	var hop := sin(PI * emerge)
+	var skip := sin(beat(0.64, 0.18) * PI) if play_count % 3 == 2 and not reduced else 0.0
+	_other.position = Vector3(0.2 - 0.33 * emerge, 0.19 * hop + 0.12 * skip, -0.22 + 0.48 * emerge + 0.075 * cuddle)
+	_other.rotation.y = -0.63 + 0.96 * emerge - 0.21 * cuddle
+	_head.rotation.y = -0.27 + emerge * 0.53 + 0.11 * sin(t * 2.6) - 0.22 * cuddle
+	_head.rotation.z = 0.13 * sin(t * 1.6) + 0.19 * emerge + side * 0.31 * cuddle
+	_head.rotation.x = 0.09 - 0.23 * emerge + 0.06 * sin(t * 4.1) - 0.13 * cuddle
+	_eyes.scale.y = 1.0 - 0.85 * cuddle
+	_moving.position = Vector3(-0.51 + 0.93 * emerge + 0.09 * sin(2.6 * t), 0.64 + sin(4.1 * t) * 0.08 + hop * 0.3, 0.15 + 0.2 * emerge)
+	_moving.rotation.z = sin(t * 4.7) * 0.48
+	for i in _hearts.size():
+		var heart := _hearts[i]
+		var phase := 0.46 if reduced else beat(1.47, 0.22 * i)
+		heart.visible = played >= 0 and phase < 1.0
+		var x := (-0.33 if i == 0 else 0.19) + side * 0.062 * phase
+		heart.position = Vector3(x, 0.71 + 0.31 * phase + 0.05 * i, 0.43)
+		heart.scale = Vector3.ONE * (0.98 - 0.32 * i) * (0.45 + 0.55 * sin(phase * PI)) * maxf(0.01, 1.0 - smoothstep(0.69, 1.0, phase))
+
+
+func _feed(t: float, watching: bool) -> void:
+	var fed := watching and played >= 0
+	var side := 1.0 if play_count % 2 else -1.0
+	var land := beat(0.61, 0.14)
+	var peck := pow(maxf(0.0, sin(5.1 * t)), 4.0)
+	_moving.rotation.z = sin(t * 1.75) * 0.055 - 0.18 * sin(PI * beat(0.67))
+	_other.position.x = lerpf(0.43, 0.38 - side * 0.13, land)
+	_other.position.y = 0.055 + 0.18 * sin(PI * land)
+	_other.rotation.x = -(0.1 + (1.06 if fed else 0.48) * peck)
+	if fed and reduced:
+		_other.rotation.x = -0.98 if play_count % 2 else -0.24
+	for i in _kernels.size():
+		var seed := _kernels[i]
+		seed.visible = fed
+		var p := beat(0.66, i * 0.041)
+		var start := Vector3(-0.21 + 0.09 * cos(i), 0.73, 0.03)
+		var end := Vector3(0.16 - side * 0.13 + 0.15 * sin(i * 4.7), 0.06, 0.29 + 0.11 * cos(i))
+		seed.position = start.lerp(end, p) + Vector3.UP * 0.21 * sin(PI * p)
+		seed.rotation.z = p * PI * 3.0 + i
+
+
+func _stars() -> void:
+	for i in 6:
+		var star := _group(Vector3.ZERO)
+		for j in 2:
+			MeshKit.sphere(star, 0.073, Vector3.ZERO, "glass_gold" if i % 2 else "white", Vector3(0.26, 1, 0.26), 6, 4).rotation.z = j * PI / 2
+		StaticBatch.bake_accessories(star)
+		_glints.append(star)
 
 
 func _sky() -> void:
+	_stars()
 	# A hanging mobile on a frame of painted timber.
 	for side in [-1, 1]:
 		var post := Vector3(side * 0.81, 0, 0)
@@ -118,6 +221,7 @@ func _sky() -> void:
 
 
 func _crook() -> void:
+	_stars()
 	MeshKit.cylinder(_roots, 0.049, 0.06, 1.44, Vector3(-0.27, 0.72, 0), "wood")
 	for i in 21:
 		var a := i * 0.17
@@ -165,13 +269,23 @@ func _lamb() -> void:
 		var ear := Vector3(side * 0.181, 0.041, 0)
 		MeshKit.sphere(_head, 0.094, ear, "hair_brown", Vector3(1, 0.49, 0.57)).rotation.z = -side * 0.28
 		MeshKit.sphere(_head, 0.062, ear + Vector3(0, 0, 0.032), "cheek", Vector3(1, 0.39, 0.39)).rotation.z = -side * 0.28
-		var eye := Vector3(side * 0.077, 0.031, 0.128)
-		MeshKit.sphere(_head, 0.032, eye, "hair_black", Vector3(1, 1.23, 1))
-		MeshKit.sphere(_head, 0.011, eye + Vector3(-0.007, 0.012, 0.026), "white")
 	for i in 5:
 		var a := (i - 2) * 0.57
 		MeshKit.sphere(_head, 0.073, Vector3(0.129 * sin(a), 0.066 + 0.084 * cos(a), 0.05), "white")
 	StaticBatch.bake_accessories(_head)
+	_eyes = _group(Vector3.UP * 0.031, _head)
+	for side in [-1, 1]:
+		var eye := Vector3(side * 0.077, 0, 0.128)
+		MeshKit.sphere(_eyes, 0.032, eye, "hair_black", Vector3(1, 1.23, 1))
+		MeshKit.sphere(_eyes, 0.011, eye + Vector3(-0.007, 0.012, 0.026), "white")
+	StaticBatch.bake_accessories(_eyes)
+	for colour: String in ["cloth_red", "flower_pink"]:
+		var heart := _group(Vector3.ZERO)
+		for side in [-1, 1]:
+			MeshKit.sphere(heart, 0.063, Vector3(0.028 * side, 0, 0), colour, Vector3(0.93, 1.52, 0.65), 10, 7).rotation.z = -side * 0.74
+		MeshKit.sphere(heart, 0.014, Vector3(-0.05, 0.038, 0.033), "white")
+		StaticBatch.bake_accessories(heart)
+		_hearts.append(heart)
 	_moving = _group(Vector3.ZERO)
 	for side in [-1, 1]:
 		MeshKit.sphere(_moving, 0.066, Vector3(side * 0.052, 0.05, 0), "flower_yellow", Vector3(0.68, 1.3, 0.42)).rotation.z = -side * 0.68
@@ -191,8 +305,8 @@ func _grain() -> void:
 			for j in 4:
 				MeshKit.sphere(stalk, 0.048, Vector3(side * 0.027, height + 0.05 * j, 0), "glass_gold" if i % 2 else "cloth_gold", Vector3(0.6, 1.25, 0.59), 6, 3).rotation.z = -side * 0.56
 		MeshKit.cone(stalk, 0.021, 0.145, Vector3.UP * (height + 0.215), "gold", 5)
-	for i in 13:
-		MeshKit.sphere(_roots, 0.025, Vector3(0.14 + 0.19 * sin(i), 0.05, 0.17 + 0.11 * cos(i * 2.6)), "glass_gold", Vector3(1, 0.65, 1.4))
+	for i in 9:
+		_kernels.append(MeshKit.sphere(self, 0.032, Vector3.ZERO, "glass_gold", Vector3(1.4, 0.65, 1)))
 	_other = _group(Vector3(0.38, 0.04, 0.2))
 	_other.rotation.y = 1.98
 	MeshKit.sphere(_other, 0.125, Vector3(0, 0.147, 0), "enamel_dark", Vector3(1, 0.94, 1.32))
@@ -205,32 +319,4 @@ func _grain() -> void:
 		MeshKit.sphere(_other, 0.02, Vector3(side * 0.097, 0.257, -0.154), "dark")
 		MeshKit.sphere(_other, 0.118, Vector3(side * 0.11, 0.16, 0.04), "enamel", Vector3(0.22, 0.64, 1.04))
 		MeshKit.cylinder(_other, 0.013, 0.013, 0.085, Vector3(side * 0.052, 0.04, 0), "gold")
-	StaticBatch.bake_accessories(_other)
-
-
-func _figs() -> void:
-	MeshKit.cylinder(_roots, 0.079, 0.137, 1.24, Vector3(0, 0.62, 0), "trunk")
-	_moving = _group(Vector3.UP * 0.78)
-	for side in [-1, 1]:
-		MeshKit.cylinder(_moving, 0.047, 0.071, 0.68, Vector3(side * 0.219, 0.245, 0), "wood").rotation.z = -side * 0.84
-	for i in 6:
-		MeshKit.sphere(_moving, 0.34, Vector3(0.54 * cos(i * 1.19), 0.61 + 0.28 * sin(i * 1.19), 0), "leaf" if i % 2 else "leaf_light", Vector3(1.1, 0.84, 1.1))
-	for i in 5:
-		MeshKit.sphere(_moving, 0.084, Vector3(-0.6 + 0.23 * i, 0.53 + 0.13 * cos(i * 2.3), 0.326), "cloth_purple", Vector3(1, 1.22, 1))
-	var ladder := _group(Vector3(-0.45, 0, 0.6), _roots)
-	ladder.rotation.x = -0.32
-	for side in [-1, 1]:
-		MeshKit.cylinder(ladder, 0.027, 0.036, 1.19, Vector3(side * 0.17, 0.59, 0), "wood_light")
-	for i in 5:
-		MeshKit.box(ladder, Vector3(0.39, 0.044, 0.052), Vector3.UP * (0.16 + i * 0.22), "wood")
-	var basket := Vector3(0.48, 0, 0.38)
-	MeshKit.cylinder(_roots, 0.245, 0.164, 0.24, basket + Vector3.UP * 0.12, "wood_light", 12)
-	for i in 3:
-		var r := 0.188 + 0.032 * i
-		MeshKit.cylinder(_roots, r, r, 0.026, basket + Vector3.UP * (0.04 + 0.094 * i), "bread", 12)
-	for i in 6:
-		MeshKit.sphere(_roots, 0.076, basket + Vector3(0.143 * cos(i), 0.236, 0.14 * sin(i)), "cloth_purple")
-	_other = _group(basket)
-	MeshKit.sphere(_other, 0.096, Vector3.ZERO, "cloth_purple", Vector3(1, 1.14, 1))
-	MeshKit.sphere(_other, 0.057, Vector3(0.028, 0.104, 0), "leaf_light", Vector3(1, 0.37, 0.53))
 	StaticBatch.bake_accessories(_other)

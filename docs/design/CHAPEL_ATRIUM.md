@@ -104,8 +104,17 @@ Each of the sixteen stories leaves something to find after the child puts
 the pieces away. Two birds shelter beside the chapel birdbath. A little
 boat rests on the river. At the bakery, dough rises in a blue bowl.
 The child's journal offers a clue on the story postcard, including when
-read aloud. A child can visit again, listen and watch as often as they
-like. The game remembers the story visit and keeps no tally of these walks.
+read aloud. Each scene invites a child to play. Stroke the lamb's wool,
+ring the shepherd's bell or help the two birds sing to one another.
+
+At Zacchaeus's tree, tap a fig and slide the basket under it. A fig that
+misses the basket waits on the grass. Tapping the fruit also gathers it.
+When all five are in the basket, share them with a visiting bluebird.
+
+Each discovery has a large action button with keyboard and controller
+support. Less motion gives a still response to a tap and gathers a fig
+in one press. Back leaves the scene ready to play again. The game remembers
+the story visit and keeps no tally of these walks.
 
 ## Sacred Calendar
 Future system may gently reflect Advent, Christmas, Lent, Holy Week, Easter, Pentecost and ordinary seasons. Avoid artificial urgency or streaks.

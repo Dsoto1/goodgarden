@@ -4,30 +4,35 @@ extends "res://scripts/world/story_discovery.gd"
 
 const SPOTS := {
 	"calming_storm": {
-		"pos": Vector3(0.2, Terrain.RIVER_LEVEL, -11.7), "prompt": "Watch the little boat", "icon": "boat",
+		"pos": Vector3(0.2, Terrain.RIVER_LEVEL, -11.7), "prompt": "Sail the little boat", "icon": "boat",
+		"action": "Fill the sail", "tap_size": 0.52,
 		"focus": Vector3(0, 0.39, 0), "camera": Vector3(1.89, 22, 12),
 		"touch": Vector3(0, 0, 0.4), "radius": 0.78, "reach": 2.25,
 		"hint": "Follow the river from the stone bridge towards the mill. Look for a little red flag."
 	},
 	"fishers": {
-		"pos": Vector3(21.55, Terrain.RIVER_LEVEL, -12.58), "prompt": "Watch the fish leap", "icon": "fish",
+		"pos": Vector3(21.55, Terrain.RIVER_LEVEL, -12.58), "prompt": "Play with the fish", "icon": "fish",
+		"action": "Make a fish leap",
 		"focus": Vector3(0, 0.22, 0), "camera": Vector3(1.76, 27, -9),
 		"touch": Vector3(0, 0, 0.44), "radius": 0.78, "reach": 2.25,
 		"hint": "Walk past the rowing boat on the river. Look for fish jumping beside an empty net."
 	},
 	"noah": {
-		"pos": Vector3(-24.1, 0.05, 8.44), "prompt": "Watch the dove", "icon": "bird",
+		"pos": Vector3(-24.1, 0.05, 8.44), "prompt": "Fly with the dove", "icon": "bird",
+		"action": "Light the rainbow", "tap_size": 0.56,
 		"focus": Vector3(0, 0.48, 0), "camera": Vector3(1.89, 19, 9),
 		"touch": Vector3(0.1, 0, 0.38), "radius": 0.85, "reach": 2.2,
 		"hint": "Walk round the pond beyond the orchard. Look for a white dove with a green leaf."
 	},
 	"nativity": {
-		"pos": Vector3(-19.70, 0, 2.95), "prompt": "Look in the manger", "icon": "sheep",
+		"pos": Vector3(-19.70, 0, 2.95), "prompt": "Visit the manger", "icon": "sheep",
+		"action": "Play a lullaby",
 		"focus": Vector3(0, 0.53, 0), "camera": Vector3(2.04, 18, -8), "radius": 0.76,
 		"hint": "On the way from home to the pond, look for a little manger at the end of the orchard."
 	},
 	"empty_tomb": {
-		"pos": Vector3(-30.25, 0.31, -26.64), "prompt": "Watch the lilies open", "icon": "flower",
+		"pos": Vector3(-30.25, 0.31, -26.64), "prompt": "Visit the lilies", "icon": "flower",
+		"action": "Open a lily",
 		"focus": Vector3(0, 0.37, 0.13), "camera": Vector3(2.18, 22, -13), "radius": 0.77,
 		"hint": "Walk round the outside of the chapel library. Look for white lilies by a round stone."
 	},
@@ -46,6 +51,66 @@ var _star: Node3D
 var _baby: Node3D
 var _lilies: Array[Node3D] = []
 var _butterfly: Node3D
+var _glints: Array[Node3D] = []
+var _notes: Array[Node3D] = []
+var _from := Vector3.ZERO
+var _course := 0.0
+var _jumped := [-10.0, -10.0]
+var _launch := [Vector3.ZERO, Vector3.ZERO]
+var _opened := 0
+
+
+func _targets() -> Array[Vector3]:
+	match story:
+		"calming_storm":
+			return [_boat.position + Vector3.UP * 0.48, Vector3(-0.73, 0.13, 0), Vector3(0.73, 0.13, 0)]
+		"fishers":
+			return [_fish[0].position, _fish[1].position]
+		"noah":
+			return [_dove.position, Vector3(-0.61, 0.45, -0.54), Vector3(0.61, 0.45, -0.54)]
+		"nativity":
+			return [_baby.position, _star.position + Vector3.DOWN * 0.36, _lamb.position]
+	var buds: Array[Vector3] = []
+	for lily in _lilies:
+		buds.append(lily.position + Vector3.UP * 0.055)
+	return buds
+
+
+func _choice() -> int:
+	match story:
+		"fishers": return play_count % 2
+		"nativity": return play_count % 3
+		"empty_tomb": return (played + 1) % _lilies.size()
+	return 0
+
+
+func _reset_play() -> void:
+	_course = 0
+	_jumped.fill(-10.0)
+	_opened = 0
+
+
+func _play(index: int) -> void:
+	match story:
+		"calming_storm", "noah":
+			# Touch a bank to steer, or touch the boat or bird to cross again.
+			var sailing := story == "calming_storm"
+			_from = _boat.position if sailing else _dove.position
+			var side := -1.0 if index == 1 or (index == 0 and _course > 0) else 1.0
+			var span := 0.46 if sailing else 0.39
+			_course = side * span if _course != side * span else 0.0
+			_echo("leave_nets" if sailing else "rainbow")
+		"fishers":
+			# Both fish can be in the air at once.
+			_launch[index] = _fish[index].position
+			_jumped[index] = _time
+			_echo("cast_net" if index == 0 else "sea_and_sky")
+		"nativity":
+			_echo(["manger_glow", "heavenly_host", "mary_remembers"][index])
+		"empty_tomb":
+			_from = _butterfly.position
+			_opened |= 1 << index
+			_echo("dawn" if play_count % 2 else "seed_sprouts")
 
 
 func _build() -> void:
@@ -140,17 +205,27 @@ static func _sail_edge(h: float) -> Vector3:
 
 
 func _sail(t: float, watching: bool) -> void:
-	# On inspection the wind falls. The boat never vanishes or capsizes.
-	var wind := 1.0 - smoothstep(1.1, 4.1, t) if watching else 0.48
+	# A puff of wind fills the sail. As the boat slows the pennant falls,
+	# leaving only the small rings of its wake.
+	var wind := 1.0 - smoothstep(0.15, 2.25, t) if watching else 0.48
+	var progress := beat(1.82)
+	var cross := 0.0
+	var heading := 0.0
+	var x := 0.065 * sin(t * 1.5)
+	if watching and played >= 0:
+		heading = signf(_course - _from.x)
+		cross = sin(progress * PI)
+		wind = 1.0 - beat(1.65, 0.63)
+		x = lerpf(_from.x, _course + x * 0.36, progress)
 	if reduced:
 		wind = 0.0
-	_boat.position = Vector3(0.065 * sin(t * 1.5), 0.008 + (0.008 + 0.032 * wind) * sin(t * 3.7), 0)
-	_boat.rotation = Vector3(0.026 + wind * 0.11 * sin(t * 3), -0.16 + 0.095 * sin(t), (0.018 + wind * 0.156) * cos(t * 3.7))
-	_pennant.rotation = Vector3(0, 0.36 * wind * sin(t * 8), 0.62 * (1.0 - wind) + 0.11 * cos(t * 6.1))
+	_boat.position = Vector3(x, 0.008 + (0.008 + 0.032 * wind) * sin(t * 3.7), 0.105 * cross)
+	_boat.rotation = Vector3(0.026 + wind * 0.11 * sin(t * 3), -0.16 + 0.095 * sin(t) - 0.28 * cross * heading, (0.018 + wind * 0.156) * cos(t * 3.7))
+	_pennant.rotation = Vector3(0, (PI if heading < 0 else 0.0) + 0.36 * wind * sin(t * 8), 0.62 * (1.0 - wind) + 0.11 * cos(t * 6.1))
 	for i in _ripples.size():
 		var u := fposmod(t * 0.48 + i / 3.0, 1.0)
 		var wave := _ripples[i]
-		wave.position = Vector3(0, 0.012, 0)
+		wave.position = Vector3(x - u * cross * heading * 0.51, 0.012, _boat.position.z)
 		wave.scale = Vector3(0.43 + 0.6 * u, 0.36, 0.17 + 0.42 * u)
 		wave.visible = u < 0.42 + wind * 0.56 and (wind > 0.05 or i == 1)
 
@@ -201,7 +276,10 @@ static func _knot(i: int, j: int) -> Vector3:
 
 func _leap(t: float, watching: bool) -> void:
 	for i in 2:
-		var u := fposmod(t + 0.57 - i * 0.63, 1.53 if watching else 3.38)
+		if watching:
+			_splash(i, t)
+			continue
+		var u := fposmod(t + 0.57 - i * 0.63, 3.38)
 		if reduced:
 			u = 0.73 - 0.51 * i
 		var x := lerpf(-0.29, 0.73, minf(u, 1))
@@ -222,6 +300,34 @@ func _leap(t: float, watching: bool) -> void:
 		ring.visible = u < 1.85
 
 
+## In the close-up, the fish linger just above the water where a little
+## finger can reach them. Each fish has its own takeoff and landing.
+func _splash(i: int, t: float) -> void:
+	var elapsed := t - float(_jumped[i])
+	if reduced:
+		_jumped[i] = -10.0
+		elapsed = (0.33 if play_count % 2 else 0.66) if played == i else 2.0
+	var u := clampf(elapsed, 0, 1)
+	var arc := 4.0 * u * (1.0 - u)
+	var x := 0.54 - 0.62 * i + 0.06 * sin(1.5 * t + i)
+	var z := 0.14 - 0.12 * i
+	var tilt := 0.08 * cos(3.2 * t + i) + 0.93 * sin(TAU * u)
+	_fish[i].visible = true
+	var pos := Vector3(x - 0.125 * sin(TAU * u), 0.047 + (0.58 - 0.08 * i) * arc + 0.012 * sin(3.2 * t), z)
+	# A second tap mid-leap mustn't teleport the fish down to the surface.
+	_fish[i].position = _launch[i].lerp(pos, smoothstep(0.0, 0.24, u))
+	_fish[i].rotation = Vector3(0, PI if i == 0 else 0.0, tilt)
+	var splash := maxf(1.0 - smoothstep(0.12, 0.74, elapsed), 1.0 - smoothstep(0.0, 0.39, absf(1.0 - elapsed)))
+	_spray[i].position = Vector3(x, 0, z)
+	_spray[i].visible = splash > 0.03
+	_spray[i].scale = Vector3(1.35, maxf(0.01, 1.45 * splash), 1.4)
+	var ring := _ripples[i]
+	var spread := 0.24 + 0.025 * cos(t * 3.2) + 0.18 * sin(PI * clampf(elapsed / 1.44, 0, 1))
+	ring.position = Vector3(x, 0.013, z)
+	ring.visible = true
+	ring.scale = Vector3(spread, 0.52, spread * 0.72)
+
+
 func _olive_leaf() -> void:
 	# The lower half of each ring is hidden below the pond. Shared edges
 	# between the coloured bands keep the bow continuous as it opens.
@@ -235,6 +341,17 @@ func _olive_leaf() -> void:
 		var band := ["cloth_purple", "flower_blue", "sprout", "flower_yellow", "bread", "cloth_red"][i] as String
 		MeshKit._instance(_rainbow, ring, Vector3.ZERO, band).rotation.x = PI / 2
 	StaticBatch.bake_accessories(_rainbow)
+	# A line of tiny gilded glints runs along the bow in the dove's wake.
+	for i in 9:
+		var light := _part(_rainbow)
+		var angle := PI * (0.08 + 0.105 * i)
+		light.position = Vector3(0.87 * cos(angle), 0.87 * sin(angle), 0.047)
+		for j in 4:
+			var ray := Vector3.UP.rotated(Vector3.BACK, j * PI / 2)
+			var length := 0.094 if j % 2 == 0 else 0.061
+			MeshKit.cone(light, 0.032, length, ray * length * 0.5, "glass", 4).rotation.z = j * PI / 2
+		StaticBatch.bake_accessories(light)
+		_glints.append(light)
 	# The seven long feathers fan from each shoulder as the wings rise.
 	_dove = _part(self)
 	MeshKit.sphere(_dove, 0.128, Vector3.ZERO, "white", Vector3(1, 0.93, 1.47), 14, 8)
@@ -265,13 +382,29 @@ func _olive_leaf() -> void:
 
 
 func _fly(t: float, watching: bool) -> void:
-	var arc := smoothstep(0.65, 3.65, t) if watching and not reduced else 1.0
-	_rainbow.position.y = -0.045 - 0.819 * (1 - arc)
+	var soaring := watching and played >= 0
+	var arc := beat(1.02) if watching and play_count <= 1 else 1.0
+	_rainbow.position.y = -0.045 - 0.68 * (1 - arc)
+	for i in _glints.size():
+		var delay := 0.092 * (8 - i if _course > 0 else i) + (0.38 if play_count == 1 else 0.0)
+		var brightness := beat(0.19, delay) * (1 - beat(0.67, delay + 0.34))
+		if reduced:
+			brightness = 1.0 if (i + play_count) % 2 == 0 else 0.33
+		_glints[i].visible = soaring and brightness > 0.01
+		_glints[i].scale = Vector3.ONE * maxf(0.01, brightness)
 	_dove.position = Vector3(sin(t * 0.87) * 0.24, 0.47 + 0.092 * sin(t * 1.6) + 0.03 * cos(t * 6.7), 0.074 * cos(t))
 	_dove.rotation = Vector3(-0.05, -0.18 + 0.28 * cos(t * 0.87), -0.12 * sin(t * 0.87))
-	var beat := 0.23 + 0.66 * cos(t * 6.7 + 0.75)
-	_wings[0].rotation.z = -beat
-	_wings[1].rotation.z = beat
+	if soaring:
+		var crossing := beat(1.59)
+		var bank := sin(crossing * PI) * signf(_course - _from.x)
+		_dove.position.x = _course + _dove.position.x * 0.33
+		_dove.position = _from.lerp(_dove.position, crossing)
+		_dove.position.y = lerpf(_dove.position.y, 0.655, absf(bank))
+		_dove.rotation.y += 0.72 * bank - _course * crossing
+		_dove.rotation.z -= 0.29 * bank
+	var flap := 0.23 + 0.66 * cos(t * 6.7 + 0.75)
+	_wings[0].rotation.z = -flap
+	_wings[1].rotation.z = flap
 	_ripples[0].position = Vector3(_dove.position.x, 0.011, 0.015)
 	_ripples[0].scale = Vector3(0.39 + 0.09 * sin(t * 1.6), 0.28, 0.24 + 0.063 * sin(t * 1.6))
 
@@ -344,15 +477,42 @@ func _manger() -> void:
 	StaticBatch.bake_accessories(_star)
 	var material := (_star.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
 	material.set_shader_parameter("emission_color", Color(0.8, 0.39, 0.046))
+	# Tiny wooden notes are already here before play. A fresh phrase rises
+	# beside the star each time the child taps the cradle, star or lamb.
+	for i in 3:
+		var note := _part(self)
+		var paint := "glass_gold" if i % 2 else "flower_yellow"
+		MeshKit.sphere(note, 0.042, Vector3.ZERO, paint, Vector3(1.18, 0.78, 0.53)).rotation.z = 0.33
+		_rod(note, Vector3(0.034, 0, 0), Vector3(0.034, 0.151, 0), 0.009, paint)
+		_rod(note, Vector3(0.034, 0.145, 0), Vector3(0.09, 0.117, 0), 0.015, paint)
+		StaticBatch.bake_accessories(note)
+		_notes.append(note)
 
 
 func _sleep(t: float, watching: bool) -> void:
-	_star.rotation.z = 0.19 * sin(1.85 * t)
+	var singing := watching and played >= 0
+	var nod := beat(0.8) * (1 - beat(0.96, 1.62)) if singing else 0.0
+	if reduced and singing:
+		nod = 1.0 if play_count % 2 else 0.5
+	_star.rotation.z = 0.19 * sin(1.85 * t) + (0.51 * sin(play_age * 5) * nod if not reduced else 0.0)
 	_star.rotation.y = 0.24 * sin(t * 2.7)
 	_baby.scale.y = 1.0 + sin(t * 2.9) * 0.044
-	var nod := smoothstep(1, 3, t) * (1 - smoothstep(5, 7, t)) if watching else 0.0
-	_lamb.rotation.y = -0.14 - 0.29 * nod
-	_lamb.rotation.z = 0.048 * cos(2 * t) + 0.205 * nod
+	_lamb.rotation.y = -0.14 - 0.47 * nod
+	_lamb.rotation.z = 0.048 * cos(2 * t) + 0.37 * nod
+	for i in _notes.size():
+		var note := _notes[i]
+		var amount := beat(1.95, i * 0.28) if singing else 0.0
+		if reduced and singing:
+			amount = 0.68 - 0.18 * i
+		note.visible = amount > 0.01 and amount < 0.99
+		if not note.visible:
+			continue
+		var side := -1.0 if (i + play_count) % 2 else 1.0
+		var origin := _targets()[played]
+		var top := Vector3(side * (0.48 + 0.123 * i), 1.1, 0.18)
+		note.position = origin.lerp(top, amount) + Vector3(0, 0.1, 0.21)
+		note.rotation.z = 0.17 * side + 0.11 * cos(t * 4.2)
+		note.scale = Vector3.ONE * maxf(0.02, sin(PI * amount))
 
 
 func _garden() -> void:
@@ -392,8 +552,8 @@ func _garden() -> void:
 			var sprig := p + Vector3(0.044 * (j - 1), 0.052 + 0.028 * (j % 2), 0.113)
 			MeshKit.sphere(hill, 0.032, sprig, "flower_blue" if i % 3 else "flower_pink")
 	for i in 5:
-		var foot := Vector3([-0.82, -0.693, -0.49, 0.78, 0.675][i], 0.035, [0.28, 0.47, 0.565, 0.13, 0.509][i])
-		var bud := foot + Vector3(-0.046, [0.39, 0.31, 0.215, 0.45, 0.208][i], 0.045)
+		var foot := Vector3([-0.82, -0.693, -0.49, 0.88, 0.675][i], 0.035, [0.28, 0.47, 0.565, 0.19, 0.509][i])
+		var bud := foot + Vector3(-0.046, [0.39, 0.31, 0.215, 0.57, 0.208][i], 0.045)
 		_rod(hill, foot, bud, 0.012, "pine")
 		for side in [-1, 1]:
 			var leaf := MeshKit.sphere(hill, 0.044, foot + Vector3(0.055 * side, 0.074, 0.034), "leaf_light", Vector3(1, 2.78, 0.54))
@@ -424,13 +584,26 @@ func _garden() -> void:
 
 func _bloom(t: float, watching: bool) -> void:
 	for i in _lilies.size():
-		var open := smoothstep(0.18, 1.55, t - i * 0.49) if watching and not reduced else 1.0
+		var open := 1.0
+		if watching:
+			open = 1.0 if _opened & (1 << i) else 0.17
+			if played == i:
+				open = 0.17 + beat(0.68) * 1.08
 		var flower := _lilies[i]
 		flower.rotation = Vector3(0.54, 0, 0.18 * sin(i * 2.4 + t))
 		flower.scale = Vector3(0.28 + 0.72 * open, 1.28 - 0.28 * open, 0.28 + 0.72 * open)
 	var x := -0.07 + 0.636 * sin(t * 0.92 - 1.44)
 	_butterfly.position = Vector3(x, 0.585 + 0.375 * (1 - x * x * 1.66) + 0.039 * sin(5 * t), 0.46 + 0.087 * cos(1.87 * t))
 	_butterfly.rotation = Vector3(0.76, 0.52 * cos(t), 0.13 * sin(t * 3.4))
+	if watching and played >= 0:
+		var flight := beat(1.28)
+		var side := 1.0 if play_count % 2 else -1.0
+		var perch := _lilies[played].position + Vector3(side * 0.061, 0.146 + 0.012 * sin(t * 3), 0.084)
+		_butterfly.position = _from.lerp(perch, flight)
+		_butterfly.position.y += sin(flight * PI) * 0.31
+		_butterfly.rotation.y = -side * 0.39
 	var flap := 0.68 + 0.58 * sin(t * 14.5)
+	if watching and played >= 0:
+		flap = lerpf(flap, 0.32 + 0.19 * sin(t * 3), beat(0.57, 1.05))
 	_wings[0].rotation.z = -flap
 	_wings[1].rotation.z = flap

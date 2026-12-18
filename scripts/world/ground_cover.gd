@@ -20,7 +20,7 @@ const LAYERS := [
 var instance_count := 0
 
 
-func build(area: Rect2, clearings: Array[Dictionary], density: float, seed_value: int) -> void:
+func build(area: Rect2, clearings: Array[Dictionary], density: float, seed_value: int, reserved: Array[Dictionary] = []) -> void:
 	var noise := FastNoiseLite.new()
 	noise.seed = seed_value
 	noise.frequency = 0.045
@@ -54,6 +54,10 @@ func build(area: Rect2, clearings: Array[Dictionary], density: float, seed_value
 						continue
 					var s := rng.randf_range(layer[3].x, layer[3].y)
 					var place := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, Terrain.height(p.x, p.y), p.y))
+					# Leave the lawn short under movable toys after consuming
+					# the random draws, so the rest of the meadow stays put.
+					if not reserved.is_empty() and _cleared(p, reserved):
+						continue
 					transforms.append(place * (parts["local"] as Transform3D))
 				if transforms.size() > 0:
 					_add_chunk(parts["mesh"], transforms)

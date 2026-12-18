@@ -3,33 +3,42 @@ extends "res://scripts/world/story_discovery.gd"
 ## moving part is baked independently, like the pieces of a wooden toy.
 
 const SPOTS := {
-	"leaven": {"pos": Vector3(2.08, 0, -35.25), "prompt": "Watch the dough rise", "icon": "bread",
+	"leaven": {"pos": Vector3(2.08, 0, -35.25), "prompt": "Play with the dough", "action": "Knead the dough", "tap_size": 0.45, "icon": "bread",
 		"focus": Vector3(0, 0.97, 0), "camera": Vector3(1.81, 21, 8),
 		"hint": "Find the blue bowl beside the bakery's bread table."},
-	"five_thousand": {"pos": Vector3(10.12, 0, -19.55), "prompt": "Look in the picnic basket", "icon": "fish",
+	"five_thousand": {"pos": Vector3(10.12, 0, -19.55), "prompt": "Share the picnic", "action": "Offer a crumb", "tap_size": 0.46, "icon": "bird",
 		"focus": Vector3(0, 0.28, 0), "camera": Vector3(1.94, 40, 5), "radius": 0.8,
+		"lawn": Rect2(-1.03, -0.79, 2.06, 1.58),
 		"hint": "Look for a picnic between the village well and the bridge."},
-	"good_samaritan": {"pos": Vector3(14.75, 0, -26.28), "prompt": "Greet the donkey", "icon": "heart",
+	"good_samaritan": {"pos": Vector3(14.75, 0, -26.28), "prompt": "Feed the donkey", "action": "Give a carrot", "tap_size": 0.51, "icon": "heart",
 		"focus": Vector3(-0.06, 0.9, 0), "camera": Vector3(2.59, 13, -19), "radius": 0.78,
 		"hint": "A little donkey is waiting beside the blue house in the village."},
-	"jesus_and_children": {"pos": Vector3(9.8, 0, -35.4), "prompt": "Watch the merry-go-round", "icon": "music",
+	"jesus_and_children": {"pos": Vector3(9.8, 0, -35.4), "prompt": "Play with the merry-go-round", "action": "Spin the ride", "tap_size": 0.51, "icon": "music",
 		"focus": Vector3(0, 0.96, 0), "camera": Vector3(2.37, 8, -9),
 		"hint": "Find a merry-go-round by the cart near Mr. Amos's workshop."},
-	"forgiving_father": {"pos": Vector3(-2.6, 0, -28.7), "prompt": "Watch the homecoming", "icon": "home",
+	"forgiving_father": {"pos": Vector3(-2.6, 0, -28.7), "prompt": "Visit the little house", "action": "Knock on the door", "tap_size": 0.52, "icon": "home",
 		"focus": Vector3(0, 0.87, 0), "camera": Vector3(1.97, 14, -3),
 		"hint": "Look for a tiny house beside the yellow house in the village."},
 }
 
 var _dough: Node3D
+var _before_press := 0.0
 var _bubbles: Array[Node3D] = []
 var _robin: Node3D
+var _hop_from: Vector3
+var _crumb: Node3D
 var _head: Node3D
 var _tail: Node3D
+var _carrot: Node3D
 var _ears: Array[Node3D] = []
 var _roundabout: Node3D
+var _spin_from := 0.0
+var _spin_to := 0.0
 var _doors: Array[Node3D] = []
 var _father: Node3D
 var _son: Node3D
+var _lamplight: Node3D
+var _garlands: Array[Node3D] = []
 
 
 func _build() -> void:
@@ -41,42 +50,157 @@ func _build() -> void:
 		"forgiving_father": _house()
 
 
-func _animate(t: float, watching: bool) -> void:
+func _targets() -> Array[Vector3]:
 	match story:
 		"leaven":
-			var rise := smoothstep(0.35, 3.7, t) if watching else 0.36 + sin(t * 1.5) * 0.085
-			_dough.scale.y = 0.36 + (0.9 if reduced else 0.92 * rise)
-			for i in _bubbles.size():
-				var phase := fposmod(t * 0.49 + i * 0.31, 1.0)
-				var bubble := _bubbles[i]
-				bubble.position.y = 1.02 + 0.265 * _dough.scale.y + phase * 0.32
-				bubble.scale = Vector3.ONE * (0.01 + sin(phase * PI) * (1.0 if watching else 0.64))
+			return [Vector3(-0.24, 1.09, 0), Vector3(0.24, 1.09, 0)]
 		"five_thousand":
-			var walk := smoothstep(0.5, 2.4, t) if watching else 0.0
-			var hop := absf(sin(walk * PI * 3))
-			_robin.position = Vector3(0.74 - walk * 0.24, 0.18 + 0.13 * hop, -0.36 + walk * 0.32)
-			var peck := pow(maxf(sin(4.1 * t), 0.0), 4)
-			_robin.rotation.z = (0.2 + walk * 0.77) * peck - hop * 0.12
+			return [Vector3(-0.3, 0.41, 0), _robin.position, Vector3(0.43, 0.24, 0.22)]
 		"good_samaritan":
-			var dip := pow(maxf(0.0, sin((t - 0.55) * 1.28)), 1.5) if watching else 0.0
-			_head.rotation.z = 0.07 * sin(1.8 * t) + dip * 1.09
-			_tail.rotation.x = 0.44 * sin(t * 2.3)
-			for i in 2:
-				_ears[i].rotation.x = (i * 2 - 1) * (0.31 + 0.16 * sin(4.4 * t + i)) + dip * 0.17
+			return [_head.transform * Vector3(-0.29, 0.32, 0.09), _muzzle(),
+				Vector3(0.17, 0.86, 0.18), Vector3(-0.77, 0.33, 0.4)]
 		"jesus_and_children":
-			_roundabout.rotation.y = 0.26 * t + (TAU * smoothstep(0.25, 5.4, t) if watching else 0.0)
+			return [Vector3(-0.36, 0.68, 0), Vector3(0.36, 0.68, 0),
+				Vector3(-0.36, 1.33, 0), Vector3(0.36, 1.33, 0)]
 		"forgiving_father":
-			var open := smoothstep(0.15, 1.2, t) if watching else 0.24
-			var meet := smoothstep(1.08, 2.98, t) if watching else 0.0
-			if reduced:
-				open = 1.0
-				meet = 1.0
-			for i in 2:
-				_doors[i].rotation.y = (i * 2 - 1) * open * (2.98 if i == 0 else 2.02)
-			_father.position = Vector3(0.332 - meet * 0.144, 0.529 + 0.032 * absf(sin(meet * PI * 5)), -0.195 + meet * 0.49)
-			_son.position.x = -0.49 + meet * 0.342
-			_father.rotation.z = 0.16 * meet + 0.022 * sin(t * 2)
-			_son.rotation.z = -0.095 * meet - 0.038 * sin(t * 2.4)
+			return [Vector3(0.23, 0.95, 0.07), _son.position + Vector3.UP * 0.26]
+	return []
+
+
+func _play(index: int) -> void:
+	match story:
+		"leaven":
+			_before_press = _dough.scale.y
+			_echo("dough_rises")
+		"five_thousand":
+			_hop_from = _robin.position
+			_echo("birds_peck" if play_count % 2 else "dawn")
+		"good_samaritan":
+			_echo("seed_scatter")
+		"jesus_and_children":
+			# Push either side of the wheel. A new push starts where the last
+			# one left off, with a different child coming round to the front.
+			_spin_from = fposmod(_roundabout.rotation.y, TAU)
+			var step := TAU / 5
+			var direction := 1 if index % 2 == 0 else -1
+			_spin_to = snappedf(_spin_from, step) + direction * (TAU + step)
+			_echo("feast_lanterns" if play_count % 2 else "bless_children")
+		"forgiving_father":
+			_echo("open_door")
+
+
+func _choice() -> int:
+	# The button kneads alternate sides just as two small hands might.
+	return play_count % 2 if story == "leaven" else 0
+
+
+func _drag(point: Vector2) -> void:
+	# A finger crossing the bowl can knead back and forth. Leave a little
+	# room in the middle so a wobbly hand makes just one press.
+	if story != "leaven" or played < 0:
+		return
+	var side := _target_at(point)
+	if side < 0 or side == played:
+		return
+	var centre := world.rig.camera.unproject_position(to_global(Vector3(0, 1.09, 0)))
+	if absf(point.x - centre.x) > 24:
+		_act(side)
+
+
+func _animate(t: float, watching: bool) -> void:
+	var active := watching and play_count > 0
+	match story:
+		"leaven": _knead(t, active)
+		"five_thousand": _share(t, active)
+		"good_samaritan": _nibble(t, active)
+		"jesus_and_children":
+			_roundabout.rotation.y = lerpf(_spin_from, _spin_to, beat(3.2)) if active else t * 0.26
+		"forgiving_father": _welcome(t, active)
+
+
+## Press one side of the dough, then let it rise through a little puff of bubbles.
+func _knead(t: float, active: bool) -> void:
+	var height := 1.09 + sin(t * 1.5) * 0.085
+	var press := 0.0
+	if active:
+		press = beat(0.13) - beat(1.94, 0.23)
+		height = lerpf(_before_press, 0.38, beat(0.13)) + 0.89 * beat(1.94, 0.23)
+		if reduced:
+			height = 0.38 if play_count % 2 else 1.27
+			press = 1.0 if play_count % 2 else 0.0
+	_dough.scale.y = height
+	_dough.rotation.z = press * (0.074 if played == 0 else -0.074)
+	for i in _bubbles.size():
+		var phase := fposmod(t * 0.49 + i * 0.31, 1.0)
+		if active and not reduced:
+			var age := maxf(play_age - i * 0.115, 0.0)
+			phase = smoothstep(0, 0.81, age) if age < 0.81 else fposmod((age - 0.81) * 0.49, 1.0)
+		var bubble := _bubbles[i]
+		bubble.position.y = 1.02 + 0.265 * height + phase * 0.32
+		bubble.scale = Vector3.ONE * (0.01 + sin(phase * PI) * (1.2 if active else 0.56))
+
+
+## Each crumb takes a short arc over the blanket. The robin hops to it,
+## pecks, then lifts its beak with the crumb still held there.
+func _share(t: float, active: bool) -> void:
+	_crumb.visible = active and (reduced or play_age < 1.78)
+	if not active:
+		_robin.position = Vector3(0.74, 0.18, -0.36)
+		_robin.rotation.z = 0.2 * pow(maxf(sin(4.1 * t), 0.0), 4)
+		return
+	var perch := Vector3(0.515, 0.18, -0.177) if play_count % 2 else Vector3(0.696, 0.18, -0.421)
+	var walk := beat(0.72, 0.17)
+	var peck := beat(0.21, 0.87) - beat(0.28, 1.12)
+	_robin.position = _hop_from.lerp(perch, walk) + Vector3.UP * (0.128 * absf(sin(TAU * walk)))
+	_robin.rotation.z = 0.65 * peck + 0.05 * sin(4.1 * t)
+	if reduced or play_age >= 1.08:
+		_crumb.position = _robin.transform * Vector3(-0.289, 0.134, 0)
+	else:
+		var flight := beat(0.62)
+		_crumb.position = Vector3(-0.31, 0.54, 0.1).lerp(perch + Vector3(-0.309, -0.058, 0), flight)
+		_crumb.position.y += sin(PI * flight) * 0.22
+
+
+func _muzzle() -> Vector3:
+	return _head.transform * Vector3(-0.467, 0.061, 0.303)
+
+
+func _nibble(t: float, active: bool) -> void:
+	var dip := 0.0
+	var bite := 0.0
+	_carrot.visible = active and (reduced or play_age < 2.6)
+	if active:
+		dip = beat(0.49) - beat(0.61, 0.57)
+		for i in 3:
+			var chew := beat(0.24, 1.11 + 0.47 * i)
+			dip += sin(PI * chew) * 0.16
+			bite += chew / 3.0
+		if reduced:
+			dip = 0.71 if play_count % 2 else 0.13
+			bite = 0.0 if play_count % 2 else 0.48
+	_head.rotation.z = 0.07 * sin(1.8 * t) + dip * 0.79
+	_tail.rotation.x = 0.44 * sin(t * 2.3) + 0.46 * dip
+	for i in 2:
+		_ears[i].rotation.x = (i * 2 - 1) * (0.31 + 0.16 * sin(4.4 * t + i)) + dip * 0.17
+	if _carrot.visible:
+		_carrot.position = Vector3(-0.98, 0.48, 0.48).lerp(_muzzle(), beat(0.48))
+		_carrot.scale = Vector3.ONE * maxf(0.01, 1.0 - bite)
+		_carrot.rotation.z = PI * 0.5 + 0.4 * dip
+
+
+func _welcome(t: float, active: bool) -> void:
+	var open := beat(0.83, 0.08) if active else 0.0
+	var meet := beat(1.73, 0.78) if active else 0.0
+	_lamplight.visible = active
+	for i in _garlands.size():
+		_garlands[i].visible = active and i == play_count % 2 and open > 0.01
+		_garlands[i].scale.y = maxf(0.01, open)
+	for i in 2:
+		_doors[i].rotation.y = (i * 2 - 1) * open * (2.98 if i == 0 else 2.02)
+	_father.position = Vector3(0.332 - meet * 0.144, 0.529 + 0.032 * absf(sin(meet * PI * 5)), -0.195 + meet * 0.49)
+	_son.position.x = -0.49 + meet * 0.342
+	_father.rotation.z = 0.16 * meet + 0.022 * sin(t * 2)
+	_son.rotation.z = -0.095 * meet - 0.038 * sin(t * 2.4)
 
 
 func _part(parent: Node3D, at := Vector3.ZERO) -> Node3D:
@@ -209,6 +333,10 @@ func _picnic() -> void:
 		_oval(_robin, Vector3(0.049, 0.082, 0.077 * side), Vector3(0.114, 0.067, 0.041), "wood_light")
 		_rod(_robin, Vector3(0, -0.08, 0.03 * side), Vector3(0, 0, 0.03 * side), 0.014, "wood_dark")
 	StaticBatch.bake_accessories(_robin)
+	_crumb = _part(self)
+	_oval(_crumb, Vector3.ZERO, Vector3(0.058, 0.045, 0.052), "bread")
+	_oval(_crumb, Vector3(-0.021, 0.008, 0.013), Vector3(0.047, 0.037, 0.051), "dough")
+	StaticBatch.bake_accessories(_crumb)
 
 
 ## The Samaritan's gentle animal. The oil flask and clean rolled bandages
@@ -279,6 +407,15 @@ func _donkey() -> void:
 		_oval(ear, Vector3(-0.056, 0.187, 0.047), Vector3(0.054, 0.181, 0.046), "cheek")
 		StaticBatch.bake_accessories(ear)
 		_ears.append(ear)
+	# The carrot's narrow end rests at the donkey's lips.
+	_carrot = _part(self)
+	var root := MeshKit.cylinder(_carrot, 0.08, 0.017, 0.318, Vector3.UP * 0.15, "bread", 10)
+	root.material_override = Style.flat(Color("ed782f"))
+	_oval(_carrot, Vector3.UP * 0.31, Vector3(0.081, 0.038, 0.081), "bread").material_override = root.material_override
+	for side in [-1, 0, 1]:
+		var p := Vector3(side * 0.044, 0.387, 0.034)
+		_oval(_carrot, p, Vector3(0.035, 0.106, 0.044), "leaf" if side else "leaf_light").rotation.z = -side * 0.56
+	StaticBatch.bake_accessories(_carrot)
 
 
 ## Painted wooden figures. The arms meet at the edge of the little circle.
@@ -388,3 +525,23 @@ func _house() -> void:
 	_figure(_son, "cloth_red", "skin_2", "hair_brown", 4)
 	_son.rotation.y = 0.717
 	StaticBatch.bake_accessories(_son)
+	_lamplight = _part(self)
+	MeshKit.box(_lamplight, Vector3(0.714, 0.66, 0.014), Vector3(0.233, 0.877, -0.362), "lantern")
+	_oval(_lamplight, Vector3(0.233, 1.339, 0.194), Vector3(0.06, 0.06, 0.012), "lantern")
+	for x: float in [-0.627, 0.627]:
+		var lamp := Vector3(x, 0.614, 0.348)
+		MeshKit.cylinder(_lamplight, 0.045, 0.054, 0.119, lamp, "lantern", 8)
+		MeshKit.cone(_lamplight, 0.07, 0.06, lamp + Vector3.UP * 0.089, "enamel_dark")
+		MeshKit.cylinder(_lamplight, 0.06, 0.069, 0.038, lamp - Vector3.UP * 0.066, "enamel_dark", 8)
+	StaticBatch.bake_accessories(_lamplight)
+	# Hang a fresh string of little flags or flowers for each homecoming.
+	for i in 2:
+		var garland := _part(self, Vector3(-0.16, 1.222, 0.178))
+		for j in 9:
+			var p := Vector3(j * 0.092, 0.012 - 0.055 * sin(PI * j / 8), 0)
+			if i == 0:
+				_flower(garland, p, 0.052, "white" if j % 2 else "flower_pink")
+			else:
+				MeshKit.cone(garland, 0.052, 0.113, p, ["enamel", "cloth_red", "gold"][j % 3], 4).rotation.z = PI
+		StaticBatch.bake_accessories(garland)
+		_garlands.append(garland)

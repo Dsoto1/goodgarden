@@ -4,9 +4,22 @@ extends Node3D
 
 const PLACES := [
 	preload("res://scripts/world/discoveries/fields.gd"),
+	preload("res://scripts/world/discoveries/fig_tree.gd"),
 	preload("res://scripts/world/discoveries/market.gd"),
 	preload("res://scripts/world/discoveries/waterside.gd"),
 ]
+
+
+static func clearings() -> Array[Dictionary]:
+	var patches: Array[Dictionary] = []
+	for place in PLACES:
+		for spec: Dictionary in place.SPOTS.values():
+			if spec.has("lawn"):
+				var p: Vector3 = spec.pos
+				var patch: Rect2 = spec.lawn
+				patch.position += Vector2(p.x, p.z)
+				patches.append({"rect": patch})
+	return patches
 
 
 static func hint(id: String) -> String:

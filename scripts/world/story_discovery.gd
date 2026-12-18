@@ -1,6 +1,6 @@
 extends Node3D
-## A small scene the child can approach and linger over. The only persistent
-## state is the story visit itself. Looking closer never changes the journal.
+## Each discovery is a little toy. Its play belongs to this visit alone.
+## The physical scene, its button and keyboard input share one action.
 
 var story: String
 var world: World
@@ -10,17 +10,15 @@ var _time := 0.0
 var _view: Dictionary
 var _near: Zone
 var _back: Button
+var _controls: HBoxContainer
+var _primary: Button
 var _sound: StorySounds
+var _last_sound := -1000
+var play_count := 0
+var played := -1
+var play_age := 0.0
 
 const StorySounds := preload("res://scripts/activity/story_sounds.gd")
-const ECHO := {
-	"creation": "stars_appear", "noah": "dove_returns", "nativity": "manger_glow",
-	"empty_tomb": "dawn", "fishers": "cast_net", "five_thousand": "count_gifts",
-	"jesus_and_children": "bless_children", "zacchaeus": "rustling_figs",
-	"good_shepherd": "fold_opens", "lost_sheep": "lamb_lifted",
-	"good_samaritan": "inn_lamplight", "forgiving_father": "feast_lanterns",
-	"sower": "birds_peck", "leaven": "dough_rises",
-}
 
 
 func setup(owner_world: World, id: String, view: Dictionary) -> void:
@@ -33,6 +31,10 @@ func setup(owner_world: World, id: String, view: Dictionary) -> void:
 
 func _ready() -> void:
 	set_process_unhandled_input(false)
+	_install()
+
+
+func _install() -> void:
 	reduced = Settings.get_value("reduced_motion")
 	_build()
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
@@ -62,7 +64,7 @@ func _settings(key: String) -> void:
 
 
 func _motion() -> void:
-	set_process(not reduced and (_near.inside or _back != null))
+	set_process(visible and not reduced and ((_near != null and _near.inside) or _back != null))
 
 
 func _process(delta: float) -> void:
@@ -70,6 +72,8 @@ func _process(delta: float) -> void:
 		return
 	var frame := int(_time * 24.0)
 	_time += delta
+	if played >= 0:
+		play_age += delta
 	if int(_time * 24.0) != frame:
 		_animate(_time, _back != null)
 
@@ -86,37 +90,136 @@ func _watch() -> void:
 	# Put the foliage cutaway in front of the diorama, away from its moving parts.
 	var pitch := deg_to_rad(camera.y)
 	var towards_eye := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, deg_to_rad(camera.z))
-	world.rig.focus_on(target, camera.x, camera.y, camera.z, target + towards_eye * minf(0.8, camera.x * 0.38))
+	var cutaway := target + towards_eye * minf(0.8, camera.x * 0.38)
+	if _view.has("cutaway"):
+		cutaway = to_global(_view.cutaway)
+	world.rig.focus_on(target, camera.x, camera.y, camera.z, cutaway)
+	_controls = HBoxContainer.new()
+	_controls.name = "DiscoveryPlay"
+	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_tree().call_group("main", "add_overlay", _controls)
 	_back = UiStyle.button(tr("Back"), false, "back")
-	get_tree().call_group("main", "add_overlay", _back)
-	_back.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 24)
+	_controls.add_child(_back)
+	_controls.add_spacer(false).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_primary = UiStyle.button(tr(_view.action), true, _view.icon)
+	_controls.add_child(_primary)
+	_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
+	_controls.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_primary.focus_neighbor_left = _primary.get_path_to(_back)
+	_back.focus_neighbor_right = _back.get_path_to(_primary)
 	_back.pressed.connect(_leave)
-	_back.call_deferred("grab_focus")
+	_primary.pressed.connect(_activate)
+	_primary.call_deferred("grab_focus")
 	set_process_unhandled_input(true)
 	_time = 0.0
-	if ECHO.has(story):
-		if not _sound:
-			_sound = StorySounds.new()
-			add_child(_sound)
-		_sound.answer(ECHO[story])
+	_clear_play()
 	_animate(0.0, true)
 	_motion()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if GameState.mode() == GameState.Mode.REFLECTION and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact")):
+	if not _playing():
+		return
+	if event.is_action_pressed("ui_cancel"):
 		_leave()
-		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact"):
+		_activate()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_tap(event.position)
+	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_drag(event.position)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _playing() -> bool:
+	return _back != null and GameState.mode() == GameState.Mode.REFLECTION
+
+
+func _activate() -> void:
+	if _playing():
+		_act(_choice())
+
+
+func _act(index: int) -> void:
+	if not _playing() or index < 0:
+		return
+	play_count += 1
+	played = index
+	play_age = 0.0
+	_play(index)
+	_animate(_time, true)
+
+
+func _clear_play() -> void:
+	play_count = 0
+	played = -1
+	play_age = 0.0
+	_last_sound = -1000
+	_reset_play()
+
+
+func _echo(cue: String) -> void:
+	# Rapid strokes on fur or repeated taps shouldn't pile up loud sounds.
+	var now := Time.get_ticks_msec()
+	if now - _last_sound < 160:
+		return
+	_last_sound = now
+	if not _sound:
+		_sound = StorySounds.new()
+		add_child(_sound)
+	_sound.answer(cue)
+
+
+func beat(duration: float, delay := 0.0) -> float:
+	if played < 0:
+		return 0.0
+	return 1.0 if reduced else smoothstep(delay, delay + duration, play_age)
+
+
+## The projected centres follow moving animals, even during the camera glide.
+## Tap the nearest of overlapping targets, with extra room for small fingers.
+func _target_at(point: Vector2) -> int:
+	var camera := world.rig.camera
+	var points := _targets()
+	var closest := INF
+	var selected := -1
+	for i in points.size():
+		var center := to_global(points[i])
+		if camera.is_position_behind(center):
+			continue
+		var screen := camera.unproject_position(center)
+		var edge := camera.unproject_position(center + camera.global_basis.x * float(_view.get("tap_size", 0.42)))
+		var distance := screen.distance_to(point)
+		if distance <= maxf(52.0, screen.distance_to(edge)) and distance < closest:
+			closest = distance
+			selected = i
+	return selected
+
+
+func _tap(point: Vector2) -> bool:
+	if not _playing():
+		return false
+	var index := _target_at(point)
+	if index < 0:
+		return false
+	_act(index)
+	return true
 
 
 func _leave() -> void:
 	if not _back:
 		return
 	set_process_unhandled_input(false)
-	_back.queue_free()
+	_controls.hide()
+	_controls.queue_free()
+	_controls = null
+	_primary = null
 	if _sound:
 		_sound.stop()
 	_back = null
+	_clear_play()
 	world.player.model.show()
 	world.rig.release_focus()
 	GameState.pop_mode(GameState.Mode.REFLECTION)
@@ -129,4 +232,24 @@ func _build() -> void:
 
 
 func _animate(_seconds: float, _watching: bool) -> void:
+	pass
+
+
+func _targets() -> Array[Vector3]:
+	return [_view.focus]
+
+
+func _choice() -> int:
+	return 0
+
+
+func _play(_index: int) -> void:
+	pass
+
+
+func _drag(_point: Vector2) -> void:
+	pass
+
+
+func _reset_play() -> void:
 	pass

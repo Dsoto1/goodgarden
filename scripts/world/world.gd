@@ -291,7 +291,8 @@ func _grow_ground_cover() -> void:
 	add_child(cover)
 	var area := ValleyRegion.BOUNDS.grow(10.0)
 	var density: float = Quality.value("cover_density")
-	cover.build(area, clearings, density, 2024)
+	var reserved := preload("res://scripts/world/story_discoveries.gd").clearings()
+	cover.build(area, clearings, density, 2024, reserved)
 	cover.fringe_paths(clearings, density, 2025)
 	for far: Region in regions.values():
 		if far is FarRegion and not far is RoomRegion:

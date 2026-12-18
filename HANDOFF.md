@@ -12,7 +12,12 @@ Updated 2026-12-18 after the chapel and village story pass.
 - Try **The Lost Sheep**. Pause at Luke 15:5, lift a figure, go Back and
   open the verse. Let the shepherd carry the lamb. Finish packing the
   box, then look for the clue on the journal postcard. The butterfly
-  visits the little lamb beyond Miriam's garden.
+  visits the little lamb beyond Miriam's garden. Pet the lamb and stroke
+  its wool to see it nuzzle and hop.
+- At Zacchaeus's tree, shake down a fig and slide the basket beneath it.
+  Let another one fall and pick it up. Share five with the bluebird.
+  All 16 discoveries also work from the large action button or keyboard.
+  See `tests/story_discoveries.gd` for input, replay and Less motion checks.
 - All 16 stories have a corresponding village scene. The 46 moments use
   the existing CSB readings and local narration. Test a device voice and
   silent reading, Less motion, and an older garden with prior visits.
@@ -143,7 +148,7 @@ Updated 2026-12-18 after the chapel and village story pass.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (2,838 checks).
+  and save recovery (3,002 checks).
 
 ## How to work here
 
