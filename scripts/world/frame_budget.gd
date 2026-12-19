@@ -28,7 +28,7 @@ func sample(delta: float) -> bool:
 	var fps := _frames / _elapsed
 	_frames = 0
 	_elapsed = 0.0
-	var slow := 26.0 if level == 0 else 21.0
+	var slow := 28.0 if level == 0 else 25.0
 	if level < 2 and fps < slow:
 		_streak = maxi(_streak, 0) + 1
 	elif level > 0 and fps > 42.0:

@@ -161,7 +161,9 @@ static func height(x: float, z: float) -> float:
 ## Heights at whole-metre points of the land's mesh, remembered: the visible
 ## mesh and the roads' ground both ask for the same corners.
 const _GRID_HALF := 320
-static var _grid_cache := PackedFloat32Array()
+# Baked from this same height function by tools/bake_tablet.tscn.
+# Unused cells remain NaN and are filled on demand as before.
+static var _grid_cache: PackedFloat32Array = preload("res://assets/land_grid.res").get_meta("heights")
 static func _grid_height(x: float, z: float) -> float:
 	var ix := int(x) + _GRID_HALF
 	var iz := int(z) + _GRID_HALF

@@ -297,7 +297,7 @@ func _build_environment() -> void:
 
 func _shadow_quality() -> void:
 	var high := Quality.tier() == "high"
-	RenderingServer.global_shader_parameter_set(&"gg_detail", 1.0 if high else (0.6 if Quality.tier() == "medium" else 0.0))
+	RenderingServer.global_shader_parameter_set(&"gg_detail", 1.0 if high else (0.6 if Quality.tier() == "medium" and _budget.level < 2 else 0.0))
 	# Keep the baked contact shade beneath objects even when a struggling
 	# device cannot afford another render pass for real-time sunlight.
 	sun.shadow_enabled = _budget.level < 2

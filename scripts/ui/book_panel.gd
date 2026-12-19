@@ -14,6 +14,7 @@ var _page := 0
 func show_shelf() -> void:
 	_books = Content.get_world("library").get("books", [])
 	open(880 + 360 * (UiStyle.text_scale() - 1.0))
+	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
 	_render_shelf()
 
 
@@ -32,7 +33,7 @@ func _render_shelf() -> void:
 		var pick := UiStyle.button("")
 		pick.set_meta(&"spoken", title)
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pick.pressed.connect(open_book.bind(b))
+		pick.pressed.connect(open_book.bind(b), CONNECT_DEFERRED)
 		shelf.add_child(pick)
 		var cover := Cover.new(b)
 		pick.add_child(cover)
@@ -121,19 +122,19 @@ func _render_page() -> void:
 	var shelf := UiStyle.button(tr("Shelf"), false, "book")
 	shelf.pressed.connect(func() -> void:
 		AudioService.stop_narration()
-		_render_shelf())
+		_render_shelf(), CONNECT_DEFERRED)
 	var read := UiStyle.read_button(tr("Read to me"))
 	read.pressed.connect(func() -> void: AudioService.narrate(text, true))
 	var back := UiStyle.button(tr("Back"), false, "back")
 	back.disabled = _page == 0
-	back.pressed.connect(func() -> void: turn(-1))
+	back.pressed.connect(turn.bind(-1), CONNECT_DEFERRED)
 	var last := _page == page_count() - 1
 	var next := UiStyle.button(tr("The end") if last else tr("Turn the page"), true, "yes" if last else "next")
 	next.pressed.connect(func() -> void:
 		if last:
 			_render_shelf()
 		else:
-			turn(1))
+			turn(1), CONNECT_DEFERRED)
 	add_buttons([shelf, read, back, next]).alignment = BoxContainer.ALIGNMENT_CENTER
 
 

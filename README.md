@@ -66,10 +66,14 @@ Builds leave out `tests/`, `tools/` and `docs/`. See [docs/PLAYTEST.md](docs/PLA
 | Walk | Tap the ground or drag to steer | WASD / arrows | Left stick / D-pad |
 | Use / talk | Tap the thing (the child walks over), or tap the green prompt | E / Space / Enter | A |
 | Watch a neighbour at work | Tap **Watch**, then **Back** to leave | G | X |
-| Move pieces in an activity | Drag | Arrows and **G** | Left stick moves a hand cursor, **X** grabs/drops |
+| Move pieces in an activity | Drag, or tap a piece and then its place on supported boards | Arrows and **G** | Left stick moves a hand cursor, **X** grabs/drops |
 | Journal / Map / Pause | Tap Backpack for Journal, Music and the unlocked Map. Pause stays beside it. | J / M / Esc | Y / Back / Start |
 
 The camera follows on its own. Drag anywhere in the world to bring up a little steering circle. Lift your finger to stop. **Pause → Take me home** returns to the cottage without ending the day.
+
+Tap a bookcase in the chapel or Bellhaven library to choose a book. In the chapel’s other wing, tap either tray shelf to browse four illustrated story covers at a time. **More** and **Back** turn the pages.
+
+On matching, sorting, counting, sharing, sequencing, pattern, word and label boards, tap a piece to give it a gold outline. Tap where it belongs, or tap it again to let go. You can still drag.
 
 ### Little things to look for
 

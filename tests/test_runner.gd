@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3952 # Excludes the final count check itself.
+const MIN_CHECKS := 3960 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -235,6 +235,20 @@ func test_match_to_outline_self_correction() -> void:
 	_drop(plate, step.slots[0].center())
 	eq(done.size(), 1, "all pieces placed completes")
 	step.queue_free()
+	var tapped := _make_step("match_to_outline", {"primitive": "match_to_outline", "slots": [{"kind": "plate", "pos": [200, 140]}, {"kind": "fork", "pos": [420, 140]}]})
+	var piece: DragPiece = tapped.pieces[0]
+	var slot: DropSlot = tapped.slots[0] if tapped.slots[0].fits(piece) else tapped.slots[1]
+	piece.tapped.emit(piece)
+	check(piece.selected, "tap selects a piece without lifting it")
+	piece.tapped.emit(piece)
+	check(not piece.selected, "a second tap cancels the selection")
+	piece.tapped.emit(piece)
+	tapped._place_at(slot.center() + Vector2(4, 3))
+	check(piece.placed_in == slot and not piece.selected, "a second tap places a piece using ordinary validation")
+	piece.tapped.emit(piece)
+	piece.grabbed.emit(piece)
+	check(not piece.selected, "drag clears tap selection")
+	tapped.queue_free()
 
 
 func test_story_handoff_and_put_away() -> void:
@@ -1525,8 +1539,20 @@ func test_vertical_slice_end_to_end() -> void:
 	await frames(2)
 
 	# 9-11. Chapel/Atrium: choose the Good Samaritan, listen, retell, put away.
-	var shelf := _interactable("Choose The Good Samaritan")
-	await _walk_and_use(world, shelf)
+	await _walk_and_use(world, _interactable("Choose a story"))
+	const StoryShelf := preload("res://scripts/ui/story_shelf.gd")
+	var shelf := _find(main, StoryShelf) as StoryShelf
+	var titles := {}
+	for page in 4:
+		shelf._turn(page)
+		for pick in shelf._grid.get_children():
+			titles[pick.get_meta(&"spoken")] = true
+	check(titles.size() == 16, "all sixteen chapel stories have their own choice")
+	shelf._turn(4)
+	check(shelf._page == 0, "more stories loops back to the first covers")
+	shelf._turn(2)
+	shelf._grid.get_child(3).pressed.emit()
+	await frames()
 	check(Discovery.is_discovered("chapel"), "chapel discovered by walking there")
 	eq(world.mood, "chapel", "chapel mood is active inside")
 	eq(world.player.surface(), "stone", "footsteps on the Chapel's stone floor")
@@ -2150,6 +2176,11 @@ func test_vertical_slice_end_to_end() -> void:
 		Days.start_day(Days.current_day)
 		await frames(2)
 		check(not dog.is_following(), "and goes home at the start of a new day")
+	for voice: String in ["piano", "bells"]:
+		var ready := true
+		for note in range(60, 73):
+			ready = ready and ToyPiano._load_note("%s%d" % [voice, note])
+		check(ready, "all 13 keys play without runtime synthesis for " + voice)
 	var c4 := ToyPiano._note(60, "piano")
 	check(c4 is AudioStreamWAV and c4.data.size() > 1000 and ToyPiano._note(60, "bells") != c4, "the toy piano has notes in two voices")
 	check(ToyPiano._fun("drum") is AudioStreamWAV, "and fun sounds")

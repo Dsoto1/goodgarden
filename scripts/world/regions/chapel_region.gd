@@ -275,7 +275,11 @@ func _library(c: Vector3) -> void:
 	MeshKit.solid(self, Vector3(0.7, 0.6, 0.7), t + Vector3(0, 0.3, 0))
 	var read := Interactable.create(self, c + Vector3(0.1, 0, -0.2), "Choose a book", func() -> void:
 		get_tree().call_group("main", "open_library"), 0.5, 1.3)
-	read.reach = 1.6
+	read.reach = 1.85
+	read.icon = "book"
+	read.tap_box(c + Vector3(0, 1.05, -1.9), Vector3(2.9, 2.1, 0.78))
+	read.tap_box(c + Vector3(-1.2, 1.05, 1.1), Vector3(0.8, 2.1, 1.55))
+	read.tap_box(t + Vector3(0, 0.53, 0), Vector3(0.93, 1.04, 0.93))
 
 
 func _shelf(at: Vector3, length: float, along_x := false) -> void:
@@ -399,8 +403,11 @@ func _material_trays(base: Vector3, shelf: String, length: float) -> void:
 		MeshKit.box(self, Vector3(spacing * 0.8, 0.06, 0.5) if north else Vector3(0.5, 0.06, spacing * 0.8), at, "wood_light")
 		MeshKit.box(self, Vector3(spacing * 0.7, 0.02, 0.44) if north else Vector3(0.44, 0.02, spacing * 0.7), at + Vector3(0, 0.04, 0), item.get("tray_color", "cloth_cream"))
 		_tray_picture(at + Vector3(0, 0.05, 0), str(item.get("picture", "")))
-		var activity_id := str(item["activity"])
-		var use := Interactable.create(self, at + stand, "Choose %s" % tr(str(item.get("label", activity_id))), func() -> void:
-			# The work happens at the Atrium's low table.
-			get_tree().call_group("main", "start_activity_here", activity_id, position + Vector3(4.6, 0.6, 1.45)), spacing * 0.48, 1.5)
-		use.reach = 1.5
+	# One broad target for each shelf. Choose the actual story from covers.
+	var use := Interactable.create(self, base + stand, "Choose a story", func() -> void:
+		get_tree().call_group("main", "open_story_shelf", shelf, to_global(Vector3(4.6, 0.6, 1.45))), 0.28, 1.5)
+	use.icon = "book"
+	use.reach = 2.1
+	use.tap_box(base + Vector3.DOWN * 0.15, Vector3(length + 0.15, 1.46, 0.88) if north else Vector3(0.88, 1.46, length + 0.15))
+	for item: Dictionary in items:
+		use.guide_jobs.append(item.activity)

@@ -594,6 +594,12 @@ func open_library() -> void:
 	p.show_shelf()
 
 
+func open_story_shelf(shelf: String, table: Vector3) -> void:
+	var panel := preload("res://scripts/ui/story_shelf.gd").new()
+	_overlay_root.add_child(panel)
+	panel.browse(shelf, table)
+
+
 func open_rose_window() -> void:
 	var p := preload("res://scripts/ui/rose_window_panel.gd").new()
 	_overlay_root.add_child(p)

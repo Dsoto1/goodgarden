@@ -125,9 +125,11 @@ func _prepare_all() -> void:
 	for sound: String in ["plop", "giggle", "clap", "drum", "splash", "whistle"]:
 		ToyPiano._fun(sound)
 		await get_tree().process_frame
-	for midi in range(48, 85):
+	for midi in range(60, 73):
 		for voice: String in ["piano", "bells"]:
 			await ToyPiano.prepare_note(get_tree(), midi, voice)
+	for bird_note in [84, 88]:
+		await ToyPiano.prepare_note(get_tree(), bird_note, "bells")
 
 
 ## The distinct [midi, voice] notes a tune uses.

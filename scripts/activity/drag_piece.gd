@@ -15,6 +15,10 @@ var kind := ""
 ## Extra drawing data (label, color) for PieceArt.
 var data: Dictionary = {}
 var draggable := true
+var selected := false:
+	set(value):
+		selected = value
+		queue_redraw()
 var dragging := false
 ## Where the piece rests when not placed; steps update this.
 var home := Vector2.ZERO
@@ -72,6 +76,11 @@ func _has_point(point: Vector2) -> bool:
 
 
 func _draw() -> void:
+	if selected:
+		var ring := Rect2(Vector2.ZERO, size).grow(7)
+		draw_rect(ring, Color("fff4a849"))
+		draw_rect(ring, Color("544026"), false, 8)
+		draw_rect(ring, Color("ffdf76"), false, 5)
 	if illustrated_hit.is_valid():
 		return
 	# A soft shadow on the table; it grows and drifts while the piece is lifted.

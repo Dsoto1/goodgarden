@@ -6,6 +6,7 @@ extends CharacterBody3D
 
 const SPEED := 3.4
 const ACCEL := 14.0
+const STEERING_ACCEL := 24.0
 const ARRIVE_DISTANCE := 0.25
 ## Distance between footstep sounds, in metres.
 const STRIDE := 0.85
@@ -288,6 +289,7 @@ func _pointer_at(screen_pos: Vector2, is_press: bool) -> void:
 	if target:
 		var dist := Vector2(target.global_position.x - global_position.x, target.global_position.z - global_position.z).length()
 		if dist <= target.reach:
+			stop()
 			Interaction.interact(target)
 		else:
 			walk_to(target.approach_point(global_position), target)
@@ -309,6 +311,10 @@ func _physics_process(delta: float) -> void:
 			_dest_marker.visible = false
 			var yaw := camera.global_rotation.y if camera else 0.0
 			desired = Vector3(input.x, 0, input.y).rotated(Vector3.UP, yaw) * SPEED
+		elif _pending_use and _pending_use.is_available() and global_position.distance_squared_to(_pending_use.global_position) <= _pending_use.reach * _pending_use.reach:
+			# A table or chair can block the planned standing point. Use the
+			# chosen object as soon as the child is within its normal reach.
+			_arrive()
 		elif _walk_target != null:
 			var to: Vector3 = _walk_target - global_position
 			to.y = 0.0
@@ -319,7 +325,8 @@ func _physics_process(delta: float) -> void:
 			else:
 				var slow := 1.0 if not _path.is_empty() else clampf(to.length() / 0.8, 0.35, 1.0)
 				desired = to.normalized() * (2.45 if on_parade else SPEED) * slow
-	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(desired, ACCEL * delta)
+	var acceleration := ACCEL if on_parade or _walk_target != null else STEERING_ACCEL
+	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(desired, acceleration * delta)
 	velocity = Vector3(horizontal.x, velocity.y - 20.0 * delta, horizontal.z)
 	move_and_slide()
 	if is_on_floor():

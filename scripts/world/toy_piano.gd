@@ -59,6 +59,7 @@ const NAMES := {60: "C", 62: "D", 64: "E", 65: "F", 67: "G", 69: "A", 71: "B", 7
 ## Each white key's colour, like a toy rainbow keyboard.
 const KEY_COLORS := {60: Color("f28b82"), 62: Color("fbbc6a"), 64: Color("fde68a"), 65: Color("a8e6a3"), 67: Color("8fd3f4"), 69: Color("a8b8f8"), 71: Color("d7a6f2"), 72: Color("f28b82")}
 
+const KEYS := preload("res://assets/instruments/keys.res")
 static var _cache := {}
 static var _players: Array[AudioStreamPlayer] = []
 static var _next := 0
@@ -109,6 +110,9 @@ static func _play(tree: SceneTree, stream: AudioStream) -> void:
 ## for a long time on a tablet. Other keyboard notes still use the synth.
 static func _load_note(key: String) -> bool:
 	if _cache.has(key):
+		return true
+	if KEYS.has_meta(key):
+		_cache[key] = KEYS.get_meta(key)
 		return true
 	var path := "res://assets/instruments/" + key + ".ogg"
 	if not ResourceLoader.exists(path):

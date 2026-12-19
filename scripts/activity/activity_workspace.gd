@@ -398,12 +398,14 @@ func _on_hear_pressed() -> void:
 func _on_hint_pressed() -> void:
 	if step and not step.is_done:
 		observed.emit("help_requested", {"step": step.config.get("id", "")})
+		step.clear_pick()
 		step.show_hint()
 
 
 func _on_restart_pressed() -> void:
 	if step and not step.is_done:
 		observed.emit("restarted", {"step": step.config.get("id", "")})
+		step.clear_pick()
 		step.reset_step()
 
 

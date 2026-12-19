@@ -16,6 +16,7 @@ var _keys := {} # note -> Button
 var _song: Array = []
 var _song_name := ""
 var _step := 0
+var _lit := -1
 var _hint: Label
 var _arrow: Control
 var _listen: Button
@@ -30,6 +31,7 @@ var _badge: Icon.Glyph
 
 func show_keyboard() -> void:
 	open(930, Color("fff5dc"))
+	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
 	_page = VBoxContainer.new()
 	_page.add_theme_constant_override("separation", 10)
 	content.add_child(_page)
@@ -301,9 +303,16 @@ func _glow() -> void:
 	if _arrow.visible:
 		var key: Button = _keys[int(_song[at])]
 		_arrow.position = Vector2(key.position.x + key.custom_minimum_size.x / 2.0 - 12, 0)
-	for note: int in _keys:
+	var next := -1 if _song.is_empty() else int(_song[at])
+	if next == _lit:
+		return
+	var previous := _lit
+	_lit = next
+	for note: int in [previous, next]:
+		if note < 0:
+			continue
 		var b: Button = _keys[note]
-		var glow := not _song.is_empty() and note == int(_song[at])
+		var glow := note == next
 		for state: String in ["normal", "hover"]:
 			var box := b.get_theme_stylebox(state) as StyleBoxFlat
 			box.border_color = Color("f2b53c") if glow else Color("5a3d28")

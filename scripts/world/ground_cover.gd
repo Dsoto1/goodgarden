@@ -86,12 +86,16 @@ func fringe_paths(clearings: Array[Dictionary], density: float, seed_value: int)
 		var dir := along / length
 		var side := Vector2(-dir.y, dir.x)
 		var half := float(c["width"]) * 0.5 + 0.16
+		# Only paths and beds intersecting this strip can exclude a tuft.
+		var strip := Rect2(a, Vector2.ZERO).expand(b).grow(half + 0.35)
+		var local := _clearings_in(clearings, strip)
+		var nearby_roads := _clearings_in(roads, strip)
 		var step := 0.4 / density
 		var t := 0.0
 		while t < length:
 			for s: float in [-1.0, 1.0]:
 				var p := a + dir * (t + rng.randf_range(-0.15, 0.15)) + side * s * (half + rng.randf_range(-0.12, 0.25))
-				if _cleared(p, roads) or _cleared_except(p, clearings, c) or Terrain.river_bank_distance(p.x, p.y) < 0.9:
+				if _cleared(p, nearby_roads) or _cleared_except(p, local, c) or Terrain.river_bank_distance(p.x, p.y) < 0.9:
 					continue
 				var basis := Basis(Vector3.UP, rng.randf() * TAU)
 				if rng.randf() < 0.05:

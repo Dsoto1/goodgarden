@@ -29,6 +29,11 @@ var context: Dictionary
 var snap_tolerance := 40.0
 var reduced_motion := false
 var is_done := false
+var _picked: DragPiece
+# These boards all resolve drops from the centre of the piece. Rotation,
+# free drawing, pouring and story poses retain their own tap gestures.
+const TAP_BOARDS := ["match_to_outline", "sort_into_bins", "count_into_slots", "share_equally",
+	"sequence_cards", "continue_pattern", "label_pictures", "build_word"]
 
 
 func _init() -> void:
@@ -53,11 +58,79 @@ func _process(_delta: float) -> void:
 ## Build the step's pieces. Called once after the node is in the tree.
 func begin(step_config: Dictionary, step_context: Dictionary) -> void:
 	config = step_config
+	if config.get("primitive", "") in TAP_BOARDS:
+		child_entered_tree.connect(_watch_piece)
+		child_exiting_tree.connect(_forget_piece)
 	context = step_context
 	# The step's prompt first, so anything the step says while building (a
 	# story's opening line) is what the child sees, not an empty prompt.
 	prompt_changed.emit(_initial_prompt())
 	_build()
+
+
+func _watch_piece(child: Node) -> void:
+	if child is DragPiece:
+		child.tapped.connect(_pick)
+		child.grabbed.connect(_cancel_pick)
+
+
+func _forget_piece(child: Node) -> void:
+	if child is DragPiece:
+		if child == _picked:
+			clear_pick()
+		if child.tapped.is_connected(_pick):
+			child.tapped.disconnect(_pick)
+			child.grabbed.disconnect(_cancel_pick)
+
+
+func _cancel_pick(_piece: DragPiece) -> void:
+	clear_pick()
+
+
+func clear_pick() -> void:
+	if is_instance_valid(_picked):
+		_picked.selected = false
+	_picked = null
+
+
+func _pick(piece: DragPiece) -> void:
+	if is_done or not piece.draggable:
+		return
+	if _picked and _picked != piece and piece.placed_in is DropSlot and not piece.placed_in.is_full():
+		_place_at(piece.placed_in.center())
+		return
+	var again := piece == _picked
+	clear_pick()
+	if not again:
+		_picked = piece
+		piece.selected = true
+
+
+func _gui_input(event: InputEvent) -> void:
+	if _picked and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_place_at(event.position)
+		accept_event()
+
+
+func _place_at(point: Vector2) -> void:
+	var piece := _picked
+	clear_pick()
+	if is_done or not piece or not piece.draggable:
+		return
+	var best: DropSlot
+	var distance := INF
+	for child in get_children():
+		if child is DropSlot and child.visible and not child.is_full() and child.near(point, snap_tolerance * 0.5):
+			var d := point.distance_squared_to(child.center())
+			if d < distance:
+				best = child
+				distance = d
+	if best:
+		# Use the usual drop validation, including mistakes and feedback.
+		piece.stop_move()
+		piece.grabbed.emit(piece)
+		piece.set_center(best.center())
+		piece.dropped.emit(piece)
 
 
 ## A step may use a visual instruction when a reading voice is off or absent.
@@ -114,6 +187,7 @@ func tuck_in() -> void:
 func finish(result: Dictionary = {}) -> void:
 	if is_done:
 		return
+	clear_pick()
 	is_done = true
 	completed.emit(result)
 

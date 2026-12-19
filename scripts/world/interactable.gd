@@ -80,6 +80,17 @@ func set_shape(radius: float, marker_height: float) -> void:
 	gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## Keep the walking destination in the aisle while the tap volume
+## follows the visible object. The empty floor stays available for walking.
+func tap_box(center_in_parent: Vector3, size: Vector3) -> void:
+	var box := BoxShape3D.new()
+	box.size = size
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.position = center_in_parent - position
+	add_child(shape)
+
+
 ## What the prompt button says now ("Give the flowers" while carrying some).
 func shown_prompt() -> String:
 	if not gift_name.is_empty() and Gifts.count() > 0:
