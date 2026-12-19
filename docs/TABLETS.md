@@ -31,8 +31,8 @@ Run the same dusk walk twice on each build. Compare the longest frame and the ca
 
 ### Camera jumps on the garden path (2026-12-19, on 6ea6ece)
 
-Reproduced on current code, then fixed in two separate commits on
-`claude/tablet-followup`. `tools/camera_steps.tscn` walks the child from
+Reproduced on current code, then fixed in two separate commits
+(`cb5a6c4`, `8e820a6`), now on main but not yet published. `tools/camera_steps.tscn` walks the child from
 the chapel side to Miss Miriam's gate in 1/60 s steps, as a tablet would,
 and prints the camera's largest one-step move. It needs no graphics.
 
