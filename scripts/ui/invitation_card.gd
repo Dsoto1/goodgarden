@@ -24,6 +24,11 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 		var thanks := tr(str(data.get("done", "Thank you for helping!")))
 		content.add_child(UiStyle.label(thanks, "LetterLabel"))
 		spoken += "\n" + thanks
+	var note := Journal.find_entry("family", invitation_id, Days.current_day)
+	if not note.is_empty():
+		body.text = body.text.replace("\n\n", "\n")
+		content.add_child(preload("res://scripts/family_letters.gd").keepsake(note))
+		spoken += "\nA little note from home. " + str(note.text)
 	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
 	var keep := UiStyle.button(tr("Keep it in my journal") if mark_read else tr("Close"), true, "journal" if mark_read else "yes")

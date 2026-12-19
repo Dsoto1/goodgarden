@@ -32,6 +32,7 @@ func open(invitation_id: String) -> Dictionary:
 	WorldState.set_fact("invitation.%s.read" % invitation_id, true)
 	Journal.add("invitation", str(data.get("body", "")), invitation_id)
 	if invitation_id == pending_id:
+		preload("res://scripts/family_letters.gd").deliver(invitation_id)
 		pending_id = ""
 	opened.emit(invitation_id)
 	return data

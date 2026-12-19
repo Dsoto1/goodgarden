@@ -32,12 +32,45 @@ var _migrations := {
 }
 
 
+const GARDENS := 6
+
+
+func garden_path(slot: int) -> String:
+	assert(slot >= 1 and slot <= GARDENS)
+	return "user://saves/garden_%d.json" % slot
+
+
+func active_slot() -> int:
+	if path == DEFAULT_PATH:
+		return 1
+	for slot in range(2, GARDENS + 1):
+		if path == garden_path(slot):
+			return slot
+	return 0 # tools and isolated tests
+
+
 func _web_slot() -> bool:
-	return OS.has_feature("web") and path == DEFAULT_PATH
+	return OS.has_feature("web") and active_slot() > 0
+
+
+## Never load a preview into game services or advance the open tab's
+## checkpoint. An unreadable garden still occupies its place.
+func garden_info(slot: int) -> Dictionary:
+	var file := garden_path(slot)
+	var quick := _browser.peek(slot) if OS.has_feature("web") else ""
+	var exists := FileAccess.file_exists(file)
+	if not exists and quick.is_empty():
+		return {}
+	var disk := _decode(FileAccess.get_file_as_string(file)) if exists else {}
+	var data := _choose_snapshot(disk, _decode(quick))
+	if data.is_empty():
+		return {"unavailable": true}
+	var nickname := preload("res://scripts/child_profile.gd").clean(str(data.world.get("player.name", "")))
+	return {"name": nickname, "revision": _sequence(data), "day": int(data.get("days", {}).get("current_day", 1))}
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(path) or (_web_slot() and not _browser.read().is_empty())
+	return FileAccess.file_exists(path) or (_web_slot() and not _browser.peek(active_slot()).is_empty())
 
 
 func autosave() -> void:
@@ -159,7 +192,7 @@ func _choose_snapshot(disk: Dictionary, quick: Dictionary) -> Dictionary:
 
 func load_game() -> bool:
 	var disk := _file_data()
-	var data := _choose_snapshot(disk, _decode(_browser.read())) if _web_slot() else migrate(disk)
+	var data := _choose_snapshot(disk, _decode(_browser.read(active_slot()))) if _web_slot() else migrate(disk)
 	if data.is_empty():
 		return false
 	_revision = _sequence(data)
@@ -236,7 +269,7 @@ func migrate(data: Dictionary) -> Dictionary:
 
 func delete_save() -> void:
 	if _web_slot():
-		_browser.clear()
+		_browser.clear(active_slot())
 		_revision = 0
 	for file: String in [path, path + ".tmp", path + ".previous"]:
 		if FileAccess.file_exists(file):
@@ -248,7 +281,7 @@ func new_game() -> void:
 	if _web_slot():
 		# A grown-up can replace a garden. Its first save must outrank
 		# any older copy still being synced by the browser.
-		_revision = maxi(0, maxi(_sequence(_file_data()), _sequence(_decode(_browser.read()))))
+		_revision = maxi(0, maxi(_sequence(_file_data()), _sequence(_decode(_browser.read(active_slot())))))
 		changed_elsewhere = false
 	Days.reset()
 	WorldState.reset()

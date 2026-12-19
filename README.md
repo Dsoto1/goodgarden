@@ -10,6 +10,14 @@ The gardener and playmates share a young child's proportions. Watch how neighbou
 
 On the first Monday, linger outside by the garden gate to see Mr. Tobias bring Miss Miriam fresh bread. Pause near the fountain to watch the children play catch and shoppers greet one another. On a dry Sunday, come out of chapel and sit down for a conversation over lunch.
 
+## Parent Garden
+
+After starting your first garden, choose **Family gardens → Add a gardener** on the title screen. Hold for three seconds, then create the next child. Up to six gardeners can play on one device. With siblings, choose **Choose my garden** at startup. Return through **Pause → Save and go to the main menu** to switch.
+
+Open your child's garden, then **Pause → For grown-ups → hold for three seconds → Letters**. Write a small invitation or adapt an idea, and tap **Add to letter**. You can edit or remove up to five pending notes per child. Each weekday letter they open carries one note, including today's if still unread. The journal keeps it. “I tried it” is optional and self-reported.
+
+These are local saves. Anyone with access to this browser profile can open any garden and see its notes. Use pretend names and avoid private information. Clearing browser data can erase every garden.
+
 ## Running it
 
 1. Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard build, not .NET).

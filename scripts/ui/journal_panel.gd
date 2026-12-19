@@ -109,6 +109,8 @@ func _spoken_page() -> String:
 				var clue := _story_clue(e)
 				if not clue.is_empty():
 					parts.append(clue)
+			"family":
+				parts.append(tr("A little note from home.") + " " + str(e.text))
 			"real_world":
 				parts.append(tr("For home, with a grown-up:") + " " + str(e["text"]))
 	return " ".join(parts)
@@ -155,6 +157,8 @@ func _render() -> void:
 					cards.add_theme_constant_override("v_separation", 16)
 					_page.add_child(cards)
 				cards.add_child(postcard(e, true))
+			"family":
+				_page.add_child(preload("res://scripts/family_letters.gd").keepsake(e))
 			"real_world":
 				_add_real_world(e)
 

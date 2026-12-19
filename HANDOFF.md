@@ -5,7 +5,33 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
-Updated 2026-12-18 after the changing score, quiet seats and supper visits.
+## Parent Garden
+
+Try the steps in README with two gardeners. Give one older work and a note, switch to the other and reload. Check the first child still has their weekday note and Sunday stays clear. Use isolated fake saves for testing. The original garden still occupies slot 1. Run the full suite including `tests/family_gardens.gd`.
+
+### Claude handoff
+
+```text
+Own the learning and time controls for Parent Garden in Dsoto1/goodgarden, Godot 4.3.
+Fetch origin/main, preserve existing work and use a separate worktree on
+claude/parent-garden-controls. Read CLAUDE.md and HANDOFF.md.
+
+Build scripts/ui/family_controls.gd with static func build(parent: VBoxContainer) -> void.
+Keep supporting code in scripts/family_controls/ and tests in tests/family_controls.gd.
+Codex will wire the controls into the parent panel.
+
+Let a parent choose interests and see 2–3 real activities for that child's work level.
+Explain where to find each one. Preserve normal letters and day progression.
+Add an optional playtime limit, off by default. Warn before stopping, save safely,
+offer a grown-up extension through existing parent access, and wait for a graceful
+stopping point. Never interrupt an activity, prayer or save. Coordinate with the
+existing rest reminder. Store per-child preferences in WorldState under family.controls.*.
+
+Use new files only. Document any Main hooks in a separate integration note.
+Test both work levels, large text, touch, switching children and reloading.
+Return a branch or draft PR, screenshots, test results and exact integration steps.
+Leave shared files, integration, merge and publishing to Codex.
+```
 
 ## Listen and take a seat
 

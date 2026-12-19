@@ -8,10 +8,15 @@ extends RefCounted
 ## Storage access itself can throw in a sandbox or private browser.
 const INSTALL := """
 window.goodGardenCheckpoint = (() => {
-  const key = 'the-good-garden:garden_1';
+  let key;
   let previous = null;
   return {
-    read() {
+    peek(slot) {
+      try { return localStorage.getItem('the-good-garden:garden_' + slot) || ''; }
+      catch { return ''; }
+    },
+    read(slot) {
+      key = 'the-good-garden:garden_' + slot;
       try {
         previous = localStorage.getItem(key);
         return previous || '';
@@ -40,12 +45,21 @@ var _store: JavaScriptObject
 var _started := false
 
 
-func read() -> String:
+func _start() -> void:
 	if not _started:
 		_started = true
 		JavaScriptBridge.eval(INSTALL, true)
 		_store = JavaScriptBridge.get_interface("goodGardenCheckpoint")
-	return str(_store.read()) if _store else ""
+
+
+func read(slot: int) -> String:
+	_start()
+	return str(_store.read(slot)) if _store else ""
+
+
+func peek(slot: int) -> String:
+	_start()
+	return str(_store.peek(slot)) if _store else ""
 
 
 func changed() -> bool:
@@ -56,8 +70,7 @@ func write(text: String) -> String:
 	return str(_store.write(text)) if _store else "unavailable"
 
 
-func clear() -> void:
-	if not _started:
-		read()
+func clear(slot: int) -> void:
+	read(slot)
 	if _store:
 		_store.clear()

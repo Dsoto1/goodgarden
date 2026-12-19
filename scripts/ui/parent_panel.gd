@@ -7,7 +7,7 @@ extends ModalPanel
 ## nothing anywhere; what it keeps stays on this device (docs/REVIEW.md).
 
 const HOLD_SECONDS := 3.0
-const TABS := [["week", "This week", "journal"], ["talk", "Talk about it", "talk"], ["settings", "Settings", "settings"], ["about", "About", "book"]]
+const TABS := [["week", "This week", "journal"], ["letters", "Letters", "letter"], ["talk", "Talk", "talk"], ["settings", "Settings", "settings"], ["about", "About", "book"]]
 
 ## Questions for the entries a child's day can hold, by the start of their ref.
 const TALK := [
@@ -31,7 +31,7 @@ var _hold: HoldButton
 ## of something else only a grown-up should decide (starting a new garden
 ## erases the old one): `why` says what, and passing it calls `then`.
 func show_gate(why := "", then := Callable()) -> void:
-	open(780)
+	open(940)
 	content.add_child(UiStyle.label(tr("For grown-ups"), "HeadingLabel"))
 	if not why.is_empty():
 		content.add_child(UiStyle.label(why))
@@ -230,9 +230,9 @@ func _show_page() -> void:
 		content.remove_child(c)
 		c.queue_free()
 	_button_rows.clear()
-	var bar := HBoxContainer.new()
-	bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	bar.add_theme_constant_override("separation", 8)
+	var bar := HFlowContainer.new()
+	bar.alignment = FlowContainer.ALIGNMENT_CENTER
+	bar.add_theme_constant_override("h_separation", 8)
 	content.add_child(bar)
 	for t: Array in TABS:
 		var b := UiStyle.button(tr(str(t[1])), false, str(t[2]))
@@ -241,6 +241,8 @@ func _show_page() -> void:
 		b.pressed.connect(func() -> void: show_tab(id))
 		bar.add_child(b)
 		_tab_buttons[id] = b
+	var child := preload("res://scripts/child_profile.gd").nickname()
+	content.add_child(UiStyle.label("Parent Garden" if child.is_empty() else "Parent Garden   ·   " + child, "HeadingLabel"))
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)
 	content.add_child(_body)
@@ -265,6 +267,10 @@ func show_tab(id: String) -> void:
 	match id:
 		"week":
 			_week_tab()
+		"letters":
+			var composer := preload("res://scripts/ui/parent_letters.gd").new()
+			composer.panel = self
+			_body.add_child(composer)
 		"talk":
 			_talk_tab()
 		"settings":
@@ -368,7 +374,7 @@ func _check(col: VBoxContainer, text: String, key: String) -> void:
 
 
 func _settings_tab() -> void:
-	var play := _group(tr("Play"), tr("How much help and challenge the work gives."))
+	var play := _group(tr("Play"), tr("These choices apply to this garden. Sound and comfort are shared on this device."))
 	var level_row := HBoxContainer.new()
 	play.add_child(level_row)
 	var level_label := UiStyle.label(tr("Work level:"))

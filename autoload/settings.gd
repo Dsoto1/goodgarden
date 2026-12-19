@@ -30,6 +30,8 @@ const DEFAULTS := {
 
 ## Tests turn this off so they never touch the developer's real settings file.
 var persist := true
+var garden_active := false
+const PERSONAL := ["work_level", "guide_bird", "bedtime_prayer", "real_world_invitations", "session_minutes"]
 
 var _values: Dictionary = DEFAULTS.duplicate(true)
 
@@ -39,11 +41,20 @@ func _ready() -> void:
 
 
 func get_value(key: String) -> Variant:
+	if garden_active and key in PERSONAL:
+		var fallback: Variant = DEFAULTS[key] if SaveService.active_slot() > 1 else _values[key]
+		var v: Variant = WorldState.get_fact("family.settings." + key, fallback)
+		return int(v) if key == "session_minutes" else v
 	return _values.get(key, DEFAULTS.get(key))
 
 
 func set_value(key: String, value: Variant) -> void:
 	assert(DEFAULTS.has(key), "Unknown setting: %s" % key)
+	if garden_active and key in PERSONAL:
+		if get_value(key) != value:
+			WorldState.set_fact("family.settings." + key, value)
+			changed.emit(key)
+		return
 	if _values.get(key) == value:
 		return
 	_values[key] = value

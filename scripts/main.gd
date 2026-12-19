@@ -153,28 +153,51 @@ func show_title() -> void:
 	AudioService.set_ambience("outdoor", 1.0)
 	title = TitleScreen.new()
 	title.continue_pressed.connect(func() -> void: _with_loading(continue_game))
+	title.gardens_pressed.connect(_family_gardens)
 	title.new_pressed.connect(func() -> void:
 		if SaveService.has_save():
 			# Starting over erases the garden and everything noticed in it, so
 			# a grown-up decides, behind the same gate as their own page.
+			var slot := SaveService.active_slot()
+			var expected := SaveService.garden_info(slot) if slot > 0 else {}
+			if expected.has("unavailable"):
+				return
+			var child := str(expected.get("name", ""))
+			var warning := tr("Start a brand new garden? The old garden will be gone.")
+			if not child.is_empty():
+				warning = tr("Erase %s’s garden and letters and start again?") % child
 			var gate := ParentPanel.new()
 			_overlay_root.add_child(gate)
-			gate.show_gate(tr("Starting a new garden erases this one, and everything on the grown-ups' page."), func() -> void:
+			gate.show_gate(tr("Starting over replaces only this gardener’s progress and notes."), func() -> void:
 				var c := ConfirmCard.new()
 				_overlay_root.add_child(c)
-				c.ask(tr("Start a brand new garden? The old garden will be gone."), tr("Yes, start over"), tr("Go back"), _new_gardener))
+				c.ask(warning, tr("Yes, start over"), tr("Go back"), _new_gardener.bind(slot, expected)))
 		else:
-			_new_gardener())
+			_new_gardener(SaveService.active_slot()))
 	title.settings_pressed.connect(open_settings)
 	title.close_pressed.connect(quit_game)
 	_overlay_root.add_child(title)
 
 
-func _new_gardener() -> void:
+func _family_gardens() -> void:
+	var page := preload("res://scripts/ui/family_gardens.gd").new()
+	add_overlay(page)
+	page.choose.connect(func(slot: int) -> void:
+		SaveService.path = SaveService.garden_path(slot)
+		_with_loading(continue_game))
+	page.add_gardener.connect(func(slot: int) -> void:
+		var gate := ParentPanel.new()
+		add_overlay(gate)
+		gate.show_gate(tr("Give another child a separate garden. Everyone keeps their progress."), _new_gardener.bind(slot)))
+	page.restart.connect(func() -> void: title.new_pressed.emit())
+	page.show_gardens()
+
+
+func _new_gardener(slot := 0, expected := {}) -> void:
 	if creator or _opening_garden:
 		return
 	title.hide()
-	_show_creator(true)
+	_show_creator(true, slot, expected)
 
 
 func open_mirror() -> void:
@@ -185,7 +208,7 @@ func open_mirror() -> void:
 	_show_creator(false)
 
 
-func _show_creator(fresh: bool) -> void:
+func _show_creator(fresh: bool, slot := 0, expected := {}) -> void:
 	creator = Creator.new()
 	add_overlay(creator)
 	creator.closed.connect(func() -> void:
@@ -195,7 +218,7 @@ func _show_creator(fresh: bool) -> void:
 			title.find_children("*", "Button", true, false)[0].grab_focus())
 	creator.accepted.connect(func(choices: Dictionary) -> void:
 		if fresh:
-			_with_loading(start_new_game.bind(choices))
+			_with_loading(_begin_garden.bind(slot, choices, expected))
 		else:
 			Profile.apply(choices)
 			world.player.refresh_look()
@@ -249,6 +272,18 @@ func _loading_cover() -> Control:
 	return cover
 
 
+func _begin_garden(slot: int, choices: Dictionary, expected: Dictionary) -> void:
+	# Recheck after the loading frames. Another tab could have claimed
+	# this slot while the child was choosing a name.
+	if slot > 0:
+		if SaveService.garden_info(slot) != expected:
+			title.show()
+			_family_gardens()
+			return
+		SaveService.path = SaveService.garden_path(slot)
+	start_new_game(choices)
+
+
 func start_new_game(choices: Dictionary = {}) -> void:
 	SaveService.new_game()
 	if not choices.is_empty():
@@ -274,6 +309,8 @@ func _enter_world() -> void:
 	if is_instance_valid(title):
 		title.queue_free()
 	_teardown_world()
+	Settings.garden_active = true
+	_apply_theme()
 	world = World.new()
 	world.name = "World"
 	add_child(world)
@@ -288,6 +325,7 @@ func _enter_world() -> void:
 
 
 func _teardown_world() -> void:
+	Settings.garden_active = false
 	_garden_path = ""
 	_checkpoint_pending = false
 	if ActivityRunner.is_running():

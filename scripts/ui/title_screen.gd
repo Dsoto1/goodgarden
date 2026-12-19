@@ -3,6 +3,7 @@ extends Control
 ## Storybook title card: continue the garden or begin a new one.
 
 signal continue_pressed
+signal gardens_pressed
 signal new_pressed
 signal settings_pressed
 signal close_pressed
@@ -38,15 +39,27 @@ func _ready() -> void:
 	col.custom_minimum_size.x = 410
 	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	cover.add_child(col)
-	if SaveService.has_save():
+	var saved := SaveService.has_save()
+	var shared := false
+	if SaveService.active_slot() > 0:
+		for slot in range(1, SaveService.GARDENS + 1):
+			if slot != SaveService.active_slot() and not SaveService.garden_info(slot).is_empty():
+				shared = true
+				break
+	if saved and not shared:
 		var cont := UiStyle.button(tr("Continue my garden"), true, "next")
 		cont.pressed.connect(func() -> void: continue_pressed.emit())
 		col.add_child(cont)
 		cont.call_deferred("grab_focus")
-	var fresh := UiStyle.button(tr("Begin a new garden"), not SaveService.has_save(), "seedling")
-	fresh.pressed.connect(func() -> void: new_pressed.emit())
+	var label := tr("Family gardens") if saved else tr("Begin a new garden")
+	var fresh := UiStyle.button(tr("Choose my garden") if shared else label, shared or not saved, "seedling")
+	fresh.pressed.connect(func() -> void:
+		if saved or shared:
+			gardens_pressed.emit()
+		else:
+			new_pressed.emit())
 	col.add_child(fresh)
-	if not SaveService.has_save():
+	if shared or not saved:
 		fresh.call_deferred("grab_focus")
 	var settings := UiStyle.button(tr("Settings"), false, "settings")
 	settings.pressed.connect(func() -> void: settings_pressed.emit())
