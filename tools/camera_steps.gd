@@ -36,6 +36,8 @@ func _ready() -> void:
 	player.set_physics_process(false)
 	var at: Vector2 = PATH[0]
 	player.global_position = Vector3(at.x, Terrain.height(at.x, at.y), at.y)
+	for i in 10:
+		await get_tree().physics_frame
 	rig.snap()
 	var moves: Array = [] # [metres, x, z, distance to child]
 	var last := rig.camera.global_position
@@ -46,6 +48,8 @@ func _ready() -> void:
 		while at.distance_to(goal) > 0.001:
 			at = at.move_toward(goal, SPEED * STEP)
 			player.global_position = Vector3(at.x, Terrain.height(at.x, at.y), at.y)
+			# Framing zones (indoors, doorways) notice the child on a physics tick.
+			await get_tree().physics_frame
 			rig._update(STEP, false)
 			var cam := rig.camera.global_position
 			var reach := cam.distance_to(player.global_position)

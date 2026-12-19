@@ -8,7 +8,7 @@ Baseline on 2026-12-19 is [90153ea](https://github.com/Dsoto1/goodgarden/commit/
 
 | Order | Work still open | Evidence to record |
 |---|---|---|
-| 1 | Reproduce the camera jump near the garden tree. Review Claude’s earlier route probe and test the thin-obstacle fix separately from the sky reflection change. | Same route and settings before and after, slowest frames, wall and altar visibility, any visual cost. |
+| 1 | Camera jumps on the garden path: reproduced on `6ea6ece` and fixed on branch `claude/tablet-followup` (tree fix, then a glide for walls; not merged). Still open: review and merge, feel on a real tablet, a browser run, and the separate sky reflection test. | [Measurements](TABLETS.md#camera-jumps-on-the-garden-path-2026-12-19-on-6ea6ece): one-step moves over 0.5 m went from 4 to 0, largest from 6.29 m to 0.32 m. Frame times unchanged. Walls still pull in. The altar view is checked by code and the suite, not by eye. |
 | 2 | Measure opening a garden and prototype deferring distant scenery. First isolate one expensive component, such as far-region ground cover. | Time to first controllable frame, longest pause when approaching a new area, and a successful Continue away from home. |
 | 3 | Verify piano, bookcases, story covers and tap-to-place on a physical tablet. Reproduce any remaining misses before tuning. | Model, OS, browser, settings, missed notes or taps and the exact scene. Use browser simulation where hardware is unavailable and label it. |
 | 4 | Recheck save safety and travel after any loading change. | Immediate close and reopen, two separate gardens, map and room travel, road gates and a full festival return. |

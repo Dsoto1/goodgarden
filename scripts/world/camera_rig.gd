@@ -23,6 +23,14 @@ var _zones: Array[Dictionary] = []
 var _focus: Dictionary = {} # {"point": Vector3, "pitch", "distance", "yaw"}
 var _look := Vector3.ZERO
 var _params := DEFAULT_FRAMING.duplicate()
+## How far along the arm the camera sits (1 = full length). It glides toward
+## what the spring arm allows, gathering and losing speed smoothly: in
+## briskly when a wall comes between, out more slowly, so clipping a corner
+## is a small dip and not a jump there and back.
+var _clear := 1.0
+var _clear_speed := 0.0
+const PULL_IN := 0.22 # seconds, roughly, to close in
+const LET_OUT := 0.6 # seconds, roughly, to ease back out
 
 
 func _ready() -> void:
@@ -137,7 +145,20 @@ func _update(delta: float, instant: bool) -> void:
 	var pitch: float = deg_to_rad(_params["pitch"])
 	var offset: Vector3 = Vector3(0, sin(pitch), cos(pitch)) * float(_params["distance"])
 	offset = offset.rotated(Vector3.UP, deg_to_rad(_params["yaw"]))
-	var clearance := _clearance(_look, offset)
+	var room := _clearance(_look, offset)
+	if instant:
+		_clear = room
+		_clear_speed = 0.0
+	else:
+		# A critically damped spring (the usual "smooth damp").
+		var omega := 2.0 / (PULL_IN if room < _clear else LET_OUT)
+		var x := omega * delta
+		var decay := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+		var gap := _clear - room
+		var push := (_clear_speed + omega * gap) * delta
+		_clear_speed = (_clear_speed - omega * push) * decay
+		_clear = clampf(room + (gap + push) * decay, 0.25, 1.0)
+	var clearance := _clear
 	var at := _look + offset * clearance
 	# Out in the hills, keep the camera above the slope behind the child.
 	if Terrain.outside(at.x, at.z) > 0.0:

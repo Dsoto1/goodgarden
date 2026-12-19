@@ -29,6 +29,45 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1024x768 res:
 
 Run the same dusk walk twice on each build. Compare the longest frame and the camera distance near the tree at world x = −5, z = −10. Inspect `git show baf4f77:docs/patches/camera-thin-obstacles.patch` against current `CameraRig._clearance`. Confirm walls still pull the camera in and the altar stays visible. Separately inspect `git show baf4f77:docs/patches/sky-reflections-off.patch` and compare water, windows, dusk and rain. Keep the old results separate from new measurements. For fixed views use `tools/perf_probe.tscn`.
 
+### Camera jumps on the garden path (2026-12-19, on 6ea6ece)
+
+Reproduced on current code, then fixed in two separate commits on
+`claude/tablet-followup`. `tools/camera_steps.tscn` walks the child from
+the chapel side to Miss Miriam's gate in 1/60 s steps, as a tablet would,
+and prints the camera's largest one-step move. It needs no graphics.
+
+| Build | One-step moves over 0.5 m | Largest one-step move | Steps pulled in close |
+|---|---:|---:|---:|
+| Main (`6ea6ece`, game code as live `90153ea`) | 4 | 6.29 m | 51 |
+| Tree fix only | 2 | 6.29 m | 44 |
+| Tree fix and glide | 0 | 0.32 m | 66 |
+
+- **The tree** at about (−4.5, −8): its trunk crossed the line from the
+  child to the camera for six steps (a tenth of a second), and the spring
+  arm jumped 6.3 m into the leaves and back. The arm now ignores box
+  colliders no wider than 0.8 m (trunks, posts) and still stops for walls.
+- **The cottage's back wall**: the arm correctly pulls in there, but it
+  snapped 6.1 m in and 6.3 m out. The arm's length now glides
+  (`CameraRig._clear`, a damped spring): about 0.22 s to close in and 0.6 s
+  to ease out. During the glide in, the see-through hole keeps the child in
+  view while the room passes by. "Less motion" still cuts straight there.
+  Framing a conversation, a seat or the altar bypasses the spring arm as
+  before. If the camera was pulled in at that moment, it now eases out
+  instead of snapping.
+
+Frame times did not change. One dusk walk each with `tools/route_probe.tscn`
+on software graphics (llvmpipe, Balanced, 1024 × 768) gave a mean of 236 ms
+on main and 257 ms on the branch. The branch was 6–9% slower on every
+stretch, including stretches where the camera behaves the same, so that is
+run-to-run noise. Earlier runs put the noise near 15%. On this build the
+frame at the tree was no longer among the slowest natively (garden worst
+269 ms on main). At about four frames a second, a 0.22 s glide finishes
+within one frame, so the route probe still prints the wall as a "pop". Use
+`camera_steps` for the jolt and the route probe for frame time. Not yet
+checked: the same walk in a browser, and how the glide feels on a real
+tablet. `tests/camera_glide.gd` guards both fixes. The sky-reflection
+experiment is untouched and still separate.
+
 ### Device checklist
 
 - Record model, OS, browser, quality tier and build. Use a disposable profile with fictional gardens. Compare a cold start, a warm Continue at home and a Continue in a distant room. Time through the first successful movement. Never clear a family's browser storage.
