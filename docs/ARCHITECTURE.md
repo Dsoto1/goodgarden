@@ -139,6 +139,10 @@ I evaluated Quaternius's free Universal Base Characters (CC0) and didn't use the
 
 All pointer input is ordinary mouse events (touch is emulated as mouse). `DragPiece` reads positions from the event, not the hardware cursor, so the gamepad's `VirtualCursor` drives every primitive by pushing the same events.
 
+World presses start in unhandled input. The player tracks motion and release in input, so a drag can finish over the HUD. Only a release under the drag threshold can activate a world object. While leading the parade the chalk plane gets first pick. Nearby closed road gates expose their outward direction so a short retreat can bypass an incorrect detour after a clearance check.
+
+Parade length comes from earlier dated parade entries in the Journal. The celebration calendar in `parade_company.gd` also keeps Saturday outings from claiming the same children. A song completion sets a per-garden world fact using the index in `ToyPiano.SONGS`. Append new songs without reordering old ones and supply matching artwork and Listen durations.
+
 ## Testing
 
 `tests/test_runner.tscn` runs unit tests for facts, conditions, saves and migrations, every primitive's completion and self-correction, observation wording, real pointer-event dragging, and an end-to-end playthrough. In the playthrough the avatar actually walks (navigation included) from the letter to Miriam, through planting, setting the table and the Atrium, then save → title → reload, then resting into day 2 to check the sprouts and Miriam's changed dialogue.

@@ -629,6 +629,13 @@ func travel_to(region_id: String) -> void:
 	GameState.pop_mode(GameState.Mode.TRANSITION)
 
 
+func return_home() -> void:
+	if not is_instance_valid(world) or not GameState.is_exploring():
+		return
+	world.move_player_to_anchor("home_spawn")
+	SaveService.autosave()
+
+
 func open_pause() -> void:
 	var p := PauseMenu.new()
 	_overlay_root.add_child(p)

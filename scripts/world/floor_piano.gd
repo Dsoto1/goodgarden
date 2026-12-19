@@ -18,16 +18,33 @@ func build() -> void:
 	for i in WHITE.size():
 		var note: int = WHITE[i]
 		_key(note, Vector3(left + (i + 0.5) * KEY_W, 0.1, 0), Vector3(KEY_W - 0.06, 0.06, KEY_L), ToyPiano.KEY_COLORS[note].lightened(0.25))
+		var letter := Label3D.new()
+		letter.text = "CDEFGABC"[i]
+		letter.font = UiStyle.font()
+		letter.font_size = 80
+		letter.pixel_size = 0.007
+		letter.modulate = Color("452f28")
+		letter.outline_size = 0
+		letter.rotation.x = -PI / 2
+		letter.position = Vector3(0, 0.038, 0.79)
+		_keys[note].add_child(letter)
 	for note: int in BLACK:
 		_key(note, Vector3(left + (BLACK[note] + 1) * KEY_W, 0.14, -KEY_L * 0.2), Vector3(KEY_W * 0.55, 0.06, KEY_L * 0.6), Color("3b3430"))
-	# A little sign: "Walk on me!"
+	# Match the wooden frame of the little keyboard.
+	var sign := Vector3(0, 0.8, -KEY_L / 2.0 - 0.6)
+	for side in [-1, 1]:
+		MeshKit.box(self, Vector3(0.13, 1.12, 0.12), sign + Vector3(side * 1.58, -0.23, -0.1), "wood")
+		MeshKit.box(self, Vector3(0.14, 0.12, 0.14), sign + Vector3(side * 1.58, 0.36, -0.1), "gold")
+	MeshKit.box(self, Vector3(3.75, 0.68, 0.13), sign, "wood_dark")
+	MeshKit.box(self, Vector3(3.61, 0.55, 0.055), sign + Vector3.BACK * 0.075, "cloth_cream")
 	var l := Label3D.new()
 	l.text = tr("Walk on the keys!")
 	l.font_size = 64
-	l.pixel_size = 0.006
+	l.font = UiStyle.font()
+	l.outline_size = 0
+	l.pixel_size = minf(0.006, 3.4 / l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x)
 	l.modulate = Color("3b3430")
-	l.position = Vector3(0, 0.8, -KEY_L / 2.0 - 0.6)
-	l.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	l.position = sign + Vector3.BACK * 0.115
 	add_child(l)
 
 

@@ -5,6 +5,12 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
+## Touch, music and the growing parade
+
+Test drag and release over the HUD as well as taps at the edges of the screen. In Pause, try Take me home and check the same day resumes. The gate checks in `tests/touch_routes.gd` use three approaches per barrier. Also try the seven room exits and a tablet in landscape.
+
+On separate dry weekdays finish the chalk parade and watch the square gain pictures. Try days 82–83, 166–167 or 250–251 after petting animals. Tap the sun again at the end. Leave the square to check that the villagers resume their routines. Open Music from the backpack, try Listen, finish a song, and reopen the garden to check the new song remains available.
+
 ## Bellhaven gate and signposts
 
 Before day 50 walk north from the fountain until the closed wooden gate stops you. Tap just below the child to come back. Test the middle and both sides without using keys. Check the view of the village road by the low stone wall and the signs at the cottage fork, stone bridge and chapel. The gate must still stop forward travel. See `tests/bellhaven_return.gd`.

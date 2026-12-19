@@ -3,7 +3,7 @@ extends RefCounted
 ## pass of white chalk keep these legible against the seams in the cobbles.
 
 const PAPER := Color("fffbe5")
-const INK := [Color("f8ad26"), Color("ef5677"), Color("409adc")]
+const INK := [Color("f8ad26"), Color("ef5677"), Color("409adc"), Color("dc72d7"), Color("50bd91"), Color("9a76f5")]
 
 var _st := SurfaceTool.new()
 var _rng := RandomNumberGenerator.new()
@@ -45,6 +45,23 @@ func draw(which: int) -> MeshInstance3D:
 				_triangle(Vector2.ZERO, p, q, ink, 0.0)
 				_line(p, q, 0.044, PAPER, 0.004)
 			_disk(Vector2(-0.12, -0.12), 0.045, PAPER, 0.005)
+		3:
+			for i in 8:
+				_disk(Vector2.from_angle(TAU * i / 8) * 0.33, 0.16, ink, 0)
+			_disk(Vector2.ZERO, 0.22, PAPER, 0.004)
+			_disk(Vector2.ZERO, 0.16, INK[0], 0.008)
+		4:
+			_disk(Vector2(0, 0.15), 0.26, ink, 0)
+			for i in [-1, 1]:
+				_disk(Vector2(0.34 * i, -0.13), 0.11, ink, 0)
+				_disk(Vector2(0.13 * i, -0.32), 0.12, ink, 0)
+		5:
+			for i in [-1, 1]:
+				_disk(Vector2(0.23 * i, -0.15), 0.23, ink, 0)
+				_disk(Vector2(0.2 * i, 0.2), 0.18, ink, 0)
+				_disk(Vector2(0.27 * i, -0.19), 0.085, PAPER, 0.004)
+				_line(Vector2(0, -0.2), Vector2(i * 0.1, -0.42), 0.035, PAPER, 0.005)
+			_line(Vector2(0, -0.25), Vector2(0, 0.32), 0.08, INK[0], 0.006)
 	var mark := MeshInstance3D.new()
 	mark.mesh = _st.commit()
 	var mat := StandardMaterial3D.new()

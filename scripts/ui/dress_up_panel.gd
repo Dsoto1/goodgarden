@@ -27,7 +27,7 @@ func _row(choices: Array, fact: String, default: String, swatches := false) -> H
 	var group := ButtonGroup.new()
 	var current := str(WorldState.get_fact(fact, default))
 	for c: Array in choices:
-		var b := UiStyle.button(tr(c[1]), false)
+		var b := UiStyle.button(tr(c[1]), false, str(c[0]) if c[0] else "bare")
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = str(c[0]) == current

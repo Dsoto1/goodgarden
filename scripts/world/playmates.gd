@@ -3,16 +3,22 @@ extends Node3D
 ## parade or follow in any order the child chooses. No separate game mode.
 
 const Chalk := preload("res://scripts/world/parade_chalk.gd")
-const PICTURES := [Vector3(0, 0, 4.9), Vector3(-2.1, 0, 2.95), Vector3(2.25, 0, 2.95)]
-const STEPS := ["Step on the sun", "Step on the heart", "Step on the star"]
+const Company := preload("res://scripts/world/parade_company.gd")
+const PICTURES := [Vector3(0, 0, 4.9), Vector3(-2.1, 0, 2.95), Vector3(2.25, 0, 2.95), Vector3(-2.1, 0, 4.85), Vector3(2.25, 0, 4.85), Vector3(0, 0, 2.95)]
+const STEPS := ["Step on the sun", "Step on the heart", "Step on the star", "Step on the flower", "Step on the paw", "Step on the butterfly"]
 const DEMO := [PICTURES[0], PICTURES[2], PICTURES[1]]
 const GAP := 0.87
+const FEAST_VIEW := {"pitch": 35.0, "distance": 11.0, "height": 1.25}
 const VIEW := {"pitch": 35.0, "distance": 8.1, "height": 1.75}
 
 @onready var world := get_parent() as World
 @onready var square: HideAndSeek = world.regions.village.get_node("HideAndSeek")
 
 var leading := false
+var company := Company.new()
+var count := 3
+var festival := false
+var _homeward := false
 var ball := preload("res://scripts/world/playground_ball.gd").new()
 var _catch_rest := 0.0
 var _friends: Array[Wanderer] = []
@@ -53,7 +59,7 @@ func _ready() -> void:
 		_pictures.append(pic)
 		var step := Interactable.create(self, PICTURES[i], STEPS[i], _step.bind(i), 0.68, 0.44)
 		step.reach = 1.65
-		step.icon = ["sun", "heart", "wonder"][i]
+		step.icon = ["sun", "heart", "wonder", "flower", "dog", "bug"][i]
 		steps.append(step)
 	# A keyboard/gamepad suggestion with no tap area. The chalk pictures
 	# and friends themselves stay tappable in any order.
@@ -66,6 +72,11 @@ func _ready() -> void:
 
 func _morning(day: int) -> void:
 	_stop()
+	festival = day in Company.FEASTS
+	count = PICTURES.size() if festival else mini(PICTURES.size(), 3 + Company.completed_before(day))
+	for i in steps.size():
+		steps[i].visible = i < count
+		_pictures[i].visible = i < count
 	_catch_rest = 0.0
 	_rest = 0.0
 	_shown = false
@@ -75,7 +86,7 @@ func _morning(day: int) -> void:
 	for job in TodaysWork.jobs(letter):
 		if job.get("fact") == "play.hide_seek_day":
 			_seek_first = true
-	visible = Days.weekday(day) not in ["saturday", "sunday"] and not Days.raining(day) and Days.snow() == 0.0
+	visible = festival or (Days.weekday(day) not in ["saturday", "sunday"] and not Days.raining(day) and Days.snow() == 0.0)
 	set_physics_process(visible)
 	visible = visible and _free()
 
@@ -98,6 +109,17 @@ func _interacted(it: Interactable) -> void:
 		_rest = 7.0
 
 
+## A passing friend should never intercept a tap on a chalk picture.
+func tap_picture(origin: Vector3, direction: Vector3) -> bool:
+	var point = Plane(Vector3.UP, global_position.y + 0.069).intersects_ray(origin, direction)
+	if point != null:
+		for i in count:
+			if steps[i].is_available() and steps[i].global_position.distance_to(point) < 0.85:
+				_step(i)
+				return true
+	return false
+
+
 func _step(i: int) -> void:
 	if not is_physics_processing() or not _free():
 		return
@@ -109,7 +131,10 @@ func _step(i: int) -> void:
 			_gather()
 		_demo = -1
 		leading = true
-		world.rig.push_zone(VIEW)
+		_homeward = false
+		company.gather(self, world.regions.village, count - 3, festival)
+		add_to_group("leading_parade")
+		world.rig.push_zone(FEAST_VIEW if festival else VIEW)
 		# From above, Tom is often just behind the child. Leave room for
 		# both heads under his speech bubble as they round the corner.
 		_friends[0].set_meta(&"speaker_height", 1.17)
@@ -117,11 +142,16 @@ func _step(i: int) -> void:
 		_invited = true
 		_trail.clear()
 		_trail.append(_child())
-		for j in steps.size():
+		for j in count:
 			steps[j].enabled = true
 			steps[j].prompt = STEPS[j]
 		_suggest()
-		_say(tr("Tom: Walk on the pictures! We'll follow!"))
+		if festival:
+			_say(tr("Tom: Everyone’s here! Let’s lead the festival parade!"))
+		elif count > 3:
+			_say(tr("Tom: Can you find the new pictures? We’ll follow you!"))
+		else:
+			_say(tr("Tom: Walk on the pictures! We’ll follow!"))
 	world.player.walk_to(to_global(PICTURES[i]))
 
 
@@ -154,19 +184,20 @@ func _physics_process(delta: float) -> void:
 		return
 	_catch_rest = maxf(0.0, _catch_rest - delta)
 	if leading:
-		_shortcut.enabled = _visited < steps.size() and Gifts.count() == 0
+		_shortcut.enabled = _visited < _goal() and Gifts.count() == 0
 		_shortcut.position = p
 		# The child can leave in any direction. Never follow into a stall,
 		# chase someone across the bridge, or recall them for a missed step.
 		if absf(p.x) > 4.1 or p.z < 1.65 or p.z > 7.0:
 			_stop()
 			return
+		company.march(delta, p)
 		_record(p)
 		_beat += delta
 		for i in steps.size():
 			if steps[i].enabled and p.distance_squared_to(PICTURES[i]) < 0.7 * 0.7:
 				_land(i)
-		if _visited == steps.size() and _beat > 1.4:
+		if _visited == _goal() and _beat > (4.0 if festival else 1.8):
 			_stop()
 			return
 	elif _demo < 0:
@@ -259,7 +290,9 @@ func _stop() -> void:
 			w.model.look_at_point(null)
 			w.model.set_expression("smile")
 		if leading:
-			world.rig.pop_zone(VIEW)
+			company.dismiss()
+			remove_from_group("leading_parade")
+			world.rig.pop_zone(FEAST_VIEW if festival else VIEW)
 			_friends[0].set_meta(&"speaker_height", HideAndSeek.FRIENDS[2][1].height)
 			world.player.model.gesture(0.0)
 			world.player.model.position.y = 0.0
@@ -339,20 +372,39 @@ static func _apart(p: Vector3, other: Vector3, radius: float) -> Vector3:
 	return p + away.normalized() * (radius - away.length())
 
 
+func _goal() -> int:
+	return count + (1 if festival else 0)
+
+
 func _land(i: int) -> void:
 	steps[i].enabled = false
 	_pictures[i].scale = Vector3(0.57, 1.0, 0.57)
 	_visited += 1
 	_suggest()
-	_shortcut.enabled = _visited < steps.size() and Gifts.count() == 0
+	_shortcut.enabled = _visited < _goal() and Gifts.count() == 0
 	_action = i
 	_beat = 0.0
-	ToyPiano.play_note(get_tree(), [60, 64, 67][i], "bells")
-	if _visited == steps.size():
-		_say(tr("Tom: We did it together! I love our little parade."))
+	ToyPiano.play_note(get_tree(), 72 if _homeward else [60, 64, 67, 65, 69, 71][i], "bells")
+	if festival and _visited == count:
+		_homeward = true
+		steps[0].enabled = true
+		steps[0].prompt = "Back to the sun"
+		_pictures[0].scale = Vector3.ONE * 1.14
+		_pictures[0].scale.y = 1.0
+		_suggest()
+		_say(tr("Rosie: Back to the sun for our last big cheer!"))
+		return
+	if _visited == _goal():
+		company.cheer()
+		_say(tr("Tom: Hooray! The whole village is marching together!") if festival else tr("Tom: We did it together! I love our little parade."))
 		var ref := "parade_%d" % Days.current_day
 		if not Journal.has_entry("work", ref):
-			Journal.add("work", tr("I led Pip, Rosie and Tom in a parade across the chalk pictures."), ref)
+			var memory := tr("I led Pip, Rosie and Tom in a parade across the chalk pictures.")
+			if festival:
+				memory = tr("I led the festival parade all the way back to the sun!")
+			if not company.animals.is_empty():
+				memory += " " + tr("My animal friends joined in.")
+			Journal.add("work", memory, ref)
 
 
 ## A hop for the sun, a wave for the heart, two little skips for the star.

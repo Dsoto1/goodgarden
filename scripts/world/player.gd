@@ -17,6 +17,10 @@ var _walk_target: Variant = null # Vector3 or null: the current waypoint
 var _path: PackedVector3Array = [] # remaining waypoints after the current one
 var _pending_use: Interactable
 var _pointer_held := false
+var _press_at := Vector2.ZERO
+var _steering := false
+var _stick := Vector2.ZERO
+var _pad := preload("res://scripts/world/walking_pad.gd").new()
 var _stuck_time := 0.0
 var _dest_marker: MeshInstance3D
 var _stride := 0.0
@@ -84,6 +88,11 @@ func wave_back() -> void:
 
 func _ready() -> void:
 	add_to_group("player")
+	var overlay := CanvasLayer.new()
+	add_child(overlay)
+	overlay.add_child(_pad)
+	_pad.hide()
+	set_process_input(false)
 	collision_layer = MeshKit.LAYER_PLAYER
 	collision_mask = MeshKit.LAYER_GROUND | MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_CHARACTER | MeshKit.LAYER_INVISIBLE
 	var shape := CollisionShape3D.new()
@@ -146,7 +155,7 @@ func _finish_giving() -> void:
 	model.set_expression("smile")
 
 
-func stop() -> void:
+func stop(cancel_pointer := true) -> void:
 	if GameState.is_exploring():
 		_end_rest()
 	if _giving > 0.0:
@@ -154,7 +163,8 @@ func stop() -> void:
 	_walk_target = null
 	_path.clear()
 	_pending_use = null
-	_pointer_held = false
+	if cancel_pointer:
+		_release_pointer()
 	_dest_marker.visible = false
 	velocity = Vector3.ZERO
 
@@ -187,13 +197,49 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		Interaction.interact_focused()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_pointer_held = event.pressed
-		if event.pressed:
-			_pointer_at(event.position, true)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		# Only start on the world, never on a button. Wait for release so a
+		# finger starting over a person can steer without starting a chat.
+		_pointer_held = true
+		_press_at = event.position
+		set_process_input(true)
+		get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	if not _pointer_held:
+		return
+	if event is InputEventMouseMotion:
+		var shift: Vector2 = event.position - _press_at
+		if not _steering and shift.length() >= 24.0:
+			_steering = true
+			_walk_target = null
+			_path.clear()
+			_pending_use = null
+			_dest_marker.visible = false
+		if _steering:
+			_stick = shift.limit_length(64.0) / 64.0
+			_pad.steer(_press_at, _stick)
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and _pointer_held:
-		_pointer_at(event.position, false)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		var tap: bool = not _steering and not event.canceled
+		_release_pointer()
+		if tap and GameState.is_exploring():
+			_pointer_at(_press_at, true)
+		get_viewport().set_input_as_handled()
+
+
+func _release_pointer() -> void:
+	_stick = Vector2.ZERO
+	_steering = false
+	_pointer_held = false
+	_pad.hide()
+	set_process_input(false)
+
+
+func _notification(what: int) -> void:
+	if _pointer_held and what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_MOUSE_EXIT]:
+		_release_pointer()
 
 
 ## Taps on things walk over and use them; taps or drags on ground walk there.
@@ -201,7 +247,12 @@ func _pointer_at(screen_pos: Vector2, is_press: bool) -> void:
 	if camera == null:
 		return
 	var from := camera.project_ray_origin(screen_pos)
-	var query := PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(screen_pos) * 200.0)
+	var direction := camera.project_ray_normal(screen_pos)
+	if is_press:
+		var parade := get_tree().get_first_node_in_group("leading_parade")
+		if parade and parade.tap_picture(from, direction):
+			return
+	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 200.0)
 	# Dragging steers on the ground. A tap can also use an object, but an
 	# unavailable one (a read letter, for example) must not swallow the tap.
 	query.collide_with_areas = is_press
@@ -231,6 +282,8 @@ func _physics_process(delta: float) -> void:
 	var desired := Vector3.ZERO
 	if GameState.is_exploring():
 		var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		if _steering:
+			input = _stick
 		if input.length() > 0.1:
 			_walk_target = null
 			_pending_use = null
@@ -281,6 +334,27 @@ func _navigation_path(point: Vector3) -> PackedVector3Array:
 	var map := get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return PackedVector3Array()
+	# A gate may sit on a slope outside the baked road link. A short
+	# retreat down the verge must never start with a walk into the fence.
+	var wish := point - global_position
+	wish.y = 0
+	if wish.length_squared() < 36.0:
+		for gate: StaticBody3D in get_tree().get_nodes_in_group("road_gates"):
+			if gate.collision_layer == 0 or gate.global_position.distance_squared_to(global_position) > 15.0:
+				continue
+			var outward: Vector3 = gate.get_meta("outward")
+			if wish.dot(outward) < -0.15 and (global_position - gate.global_position).dot(outward) <= 0:
+				var start := global_position + Vector3.UP * 0.5
+				var ray := PhysicsRayQueryParameters3D.create(start, start + wish, MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_INVISIBLE)
+				if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+					return PackedVector3Array([point])
+				# At the end of a rail a tap can land beyond the verge.
+				# Step back into the lane instead of following the fence.
+				var lane := gate.global_position - outward * 2.5
+				lane.y = global_position.y
+				ray.to = lane + Vector3.UP * 0.5
+				if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+					return PackedVector3Array([lane])
 	var path := NavigationServer3D.map_get_path(map, global_position, point, true)
 	if path.size() > 0:
 		path.remove_at(0) # our own position
@@ -333,7 +407,8 @@ func _next_waypoint() -> Vector3:
 
 func _arrive() -> void:
 	var use := _pending_use
-	stop()
+	# A new tap can begin just as the previous walk finishes.
+	stop(false)
 	if use and use.is_available():
 		var to := use.global_position - global_position
 		rotation.y = atan2(-to.x, -to.z)

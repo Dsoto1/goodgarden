@@ -334,6 +334,8 @@ func _gate(i: int, at: float, places: Array) -> void:
 		rail.rotation.y = atan2(right.x - left.x, right.z - left.z)
 		rail.rotation.x = -atan2(right.y - left.y, Vector2(right.x - left.x, right.z - left.z).length())
 	var blocker := MeshKit.solid(self, Vector3(0.4, 3.0, left.distance_to(right) + 0.4), (left + right) / 2.0 + Vector3(0, 1.5, 0), atan2(right.x - left.x, right.z - left.z), MeshKit.LAYER_INVISIBLE)
+	blocker.add_to_group("road_gates")
+	blocker.set_meta("outward", Vector3(dir.x, 0, dir.y))
 	_gates.append([node, blocker, places])
 
 

@@ -49,19 +49,23 @@ Builds leave out `tests/`, `tools/` and `docs/`. See [docs/PLAYTEST.md](docs/PLA
 
 | | Mouse / touch | Keyboard | Gamepad |
 |---|---|---|---|
-| Walk | Tap or hold on the ground | WASD / arrows | Left stick / D-pad |
+| Walk | Tap the ground or drag to steer | WASD / arrows | Left stick / D-pad |
 | Use / talk | Tap the thing (the child walks over), or tap the green prompt | E / Space / Enter | A |
 | Watch a neighbour at work | Tap **Watch**, then **Back** to leave | G | X |
 | Move pieces in an activity | Drag | Arrows and **G** | Left stick moves a hand cursor, **X** grabs/drops |
 | Journal / Map / Pause | Tap Backpack for Journal, Music and the unlocked Map. Pause stays beside it. | J / M / Esc | Y / Back / Start |
 
-The camera follows on its own. The child never has to steer it.
+The camera follows on its own. Drag anywhere in the world to bring up a little steering circle. Lift your finger to stop. **Pause → Take me home** returns to the cottage without ending the day.
 
 ### Little things to look for
 
 Pause near the rabbit in the clover outside the cottage. Peek under the cabbage leaves in Miriam’s garden. By the stone bridge, offer the bluebirds a twig and visit on later mornings to see what hatches.
 
-On a dry weekday, look for a chalk sun as you enter the village square. Lead the other children over the heart and star in either order. At dusk, follow the road between the bakery and workshop and sit on the bench overlooking Bellhaven.
+On a dry weekday, look for a chalk sun as you enter the village square. Lead the other children over the heart and star in either order. Finish on different days to add a flower, a paw print and a butterfly. At the Harvest Supper, Spring Festival and Harvest Home, look for animal friends and lead everyone back to the sun for one last cheer.
+
+Open **Backpack → Music → Songs** to choose a picture. **Listen** plays the tune. Follow the gold arrow at your own pace. Each different song you finish opens another until the book has twelve.
+
+At dusk, follow the road between the bakery and workshop and sit on the bench overlooking Bellhaven.
 
 ## The first day
 

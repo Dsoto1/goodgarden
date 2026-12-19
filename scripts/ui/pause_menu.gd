@@ -4,21 +4,32 @@ extends ModalPanel
 
 
 func show_menu() -> void:
-	open(460)
+	var walking := GameState.is_exploring()
+	open(500)
 	get_tree().paused = true
 	content.add_child(UiStyle.label(tr("Resting for a moment"), "HeadingLabel"))
 	AudioService.narrate(tr("Resting for a moment."))
 	for item: Array in [
 		[tr("Keep playing"), close, true, "next"],
+	] + ([[tr("Take me home"), _ask_home, false, "home"]] if walking else []) + [
 		[tr("Settings"), func() -> void: _sub("open_settings"), false, "settings"],
 		[tr("For grown-ups"), func() -> void: _sub("open_parents"), false, "lock"],
-		[tr("Save and go to the main menu"), _ask_to_stop, false, "home"],
+		[tr("Save and go to the main menu"), _ask_to_stop, false, "journal"],
 	] + ([[tr("Save and close the game"), _ask_to_close, false, "door"]] if Main.can_close_itself() else []):
 		var b := UiStyle.button(item[0], item[2], item[3])
 		b.pressed.connect(item[1])
 		content.add_child(b)
 		if item[2]:
 			b.call_deferred("grab_focus")
+
+
+func _ask_home() -> void:
+	var main := get_tree().get_first_node_in_group("main") as Main
+	var root := get_parent()
+	close()
+	var card := ConfirmCard.new()
+	root.add_child(card)
+	card.ask(tr("Go back to your cottage? It will still be the same day."), tr("Go home"), tr("Stay here"), main.return_home)
 
 
 func _ask_to_stop() -> void:

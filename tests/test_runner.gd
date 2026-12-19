@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3721 # Excludes the final count check itself.
+const MIN_CHECKS := 3796 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_songbook, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -1324,6 +1324,10 @@ func test_vertical_slice_end_to_end() -> void:
 	# Walk over the stone bridge for real, both ways (its ends must not catch the feet).
 	var start_pos := world.player.global_position
 	await preload("res://tests/bellhaven_return.gd").run(self, world)
+	await preload("res://tests/touch_routes.gd").run(self, world)
+	var road_day := Days.current_day
+	main.return_home()
+	check(world.player.global_position.distance_to(world.anchor("home_spawn").global_position) < 0.1 and Days.current_day == road_day, "a child can go home without losing the day")
 	for leg: Array in [[Vector3(5.5, 0.1, -8.5), Vector3(5.5, 0, -19.5)], [Vector3(5.5, 0.1, -19.5), Vector3(5.5, 0, -8.5)]]:
 		world.player.teleport(leg[0], 0.0)
 		await get_tree().physics_frame
@@ -2578,3 +2582,25 @@ func _play_outro(ws: ActivityWorkspace) -> void:
 		ws.press_primary()
 		await frames()
 		guard += 1
+
+
+func test_songbook() -> void:
+	var panel := ToyKeyboardPanel.new()
+	add_child(panel)
+	panel.show_keyboard()
+	check(ToyPiano.available() == 4, "four tunes open a new songbook")
+	panel._start_song("Twinkle, Twinkle")
+	panel._demo()
+	panel._stop_demo()
+	panel._played(62)
+	check(panel._step == 0 and ToyPiano.available() == 4, "listening and experimenting never finish a song")
+	for i in ToyPiano.SONGS.size():
+		var song: String = ToyPiano.SONGS.keys()[i]
+		check(ToyPiano.RHYTHMS[song].length() == ToyPiano.SONGS[song].size(), "every note has a duration in " + song)
+		for repeat in 2:
+			panel._start_song(ToyPiano.SONGS.keys()[i])
+			for note in panel._song:
+				panel._played(note)
+			check(ToyPiano.learned(i) and ToyPiano.available() == mini(12, 5 + i), "song %d unlocks only once" % i)
+	panel.close()
+	await frames(2)

@@ -32,6 +32,63 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 					ci.draw_circle(c + Vector2(x, -0.06) * s, s * 0.042, Color("ffd374"))
 			_pack_patch(ci, c, s, Rect2(-0.245, 0.08, 0.49, 0.29), Color("ffda86"), 0.06)
 			draw(ci, "seedling", Rect2(c + Vector2(-0.125, 0.095) * s, Vector2.ONE * s * 0.25))
+		"piano":
+			_pack_patch(ci, c, s, Rect2(-0.46,-0.34,0.92,0.7), Color("925539"), 0.09)
+			for i in 5:
+				_pack_patch(ci, c, s, Rect2(-0.415+i*0.166,-0.17,0.17,0.48), Color("fff8dc"), 0.035)
+			for i in [1,2,4]:
+				ci.draw_rect(Rect2(c+s*Vector2(-0.47+i*0.166,-0.18),Vector2(0.105,0.29)*s),Color("362536"))
+		"waltz":
+			draw(ci, "sheep", Rect2(c - Vector2(0.46, 0.31) * s, Vector2.ONE * s * 0.8), color)
+			draw(ci, "music", Rect2(c + Vector2(0.04, -0.48) * s, Vector2.ONE * s * 0.46), color)
+		"bells":
+			ci.draw_circle(c + Vector2.UP * s * 0.3, 0.095*s, color)
+			ci.draw_circle(c + Vector2.DOWN * s * 0.28, 0.11*s, Color("a45426"))
+			ci.draw_colored_polygon(_oval(c, Vector2(0.25,0.31)*s), Color("efaa31"))
+			_pack_patch(ci,c,s,Rect2(-0.35,0.14,0.7,0.13),Color("ffd562"),0.06)
+			ci.draw_arc(c,0.18*s,PI,PI*1.45,10,Color("fff3b4"),0.06*s,true)
+		"drum":
+			_pack_patch(ci,c,s,Rect2(-0.35,-0.12,0.70,0.45),Color("b84b44"),0.07)
+			for i in 4:
+				ci.draw_line(c+Vector2(-0.32+i*0.16,0.04 if i%2 else 0.29)*s,c+Vector2(-0.16+i*0.16,0.29 if i%2 else 0.04)*s,Color("ffdb72"),0.044*s,true)
+			ci.draw_colored_polygon(_oval(c+Vector2.UP*0.1*s,Vector2(0.35,0.13)*s),Color("ffdb99"))
+			for side in [-1,1]:
+				ci.draw_line(c+Vector2(side*0.36,-0.42)*s,c+Vector2(side*0.1,-0.12)*s,color,0.045*s,true)
+				ci.draw_circle(c+Vector2(side*0.1,-0.12)*s,0.066*s,Color("8e4428"))
+		"clap":
+			for side in [-1,1]:
+				ci.draw_circle(c+Vector2(side*0.14,0.11)*s,0.155*s,Color("ec9955"))
+				for i in 4:
+					var start := c+Vector2(side*(0.04+i*0.07),0.12)*s
+					ci.draw_line(start,start+Vector2(-side*0.065,-0.36+i*0.034)*s,Color("bd693f"),0.056*s,true)
+				ci.draw_line(c+Vector2(side*0.14,-0.31)*s,c+Vector2(side*0.23,-0.43)*s,Color("f2a61a"),0.05*s)
+		"whistle":
+			_pack_patch(ci,c,s,Rect2(-0.16,-0.2,0.59,0.22),Color("65beb1"),0.05)
+			ci.draw_circle(c+Vector2(-0.15,0.04)*s,0.265*s,color)
+			ci.draw_circle(c+Vector2(-0.15,0.04)*s,0.215*s,Color("4db6ad"))
+			ci.draw_circle(c+Vector2(-0.15,0.04)*s,0.10*s,Color("fff4ce"))
+			ci.draw_line(c+Vector2(0,-0.24)*s,c+Vector2(0.08,-0.42)*s,color,0.048*s)
+		"straw", "cap", "scarf", "crown", "bow", "bare":
+			var fill: Color = {"straw": Color("edb944"), "cap": Color("5989c5"), "scarf": Color("ce5244"), "crown": Color("66884a"), "bow": Color("ee6484"), "bare": Color("804d31")}[kind]
+			ci.draw_circle(c+Vector2.DOWN*0.08*s,0.29*s,Color("f3c692"))
+			for side in [-1,1]:
+				ci.draw_circle(c+Vector2(side*0.11,0.08)*s,0.04*s,color)
+			ci.draw_arc(c+Vector2.DOWN*0.04*s,0.266*s,PI,TAU,20,fill,s*0.15,true)
+			if kind in ["straw","cap"]:
+				ci.draw_line(c+Vector2(-0.4,-0.04)*s,c+Vector2(0.4 if kind=="straw" else 0.16,-0.04)*s,fill,0.1*s)
+			if kind == "crown":
+				for i in 5:
+					ci.draw_circle(c+Vector2.from_angle(PI*1.1+i*0.2*PI)*0.32*s,0.09*s,Color.WHITE)
+			if kind == "bow":
+				for side in [-1,1]:
+					ci.draw_circle(c+Vector2(side*0.11,-0.3)*s,0.13*s,fill)
+				ci.draw_circle(c+Vector2.UP*0.30*s,0.065*s,Color("bd3453"))
+		"cloth_cream", "cloth_blue", "cloth_red", "cloth_green", "cloth_gold", "cloth_purple":
+			var shirt := PackedVector2Array()
+			for q in [Vector2(-0.23,0.36),Vector2(-0.23,0),Vector2(-0.37,0.06),Vector2(-0.45,-0.18),Vector2(-0.15,-0.35),Vector2(0,-0.23),Vector2(0.15,-0.35),Vector2(0.45,-0.18),Vector2(0.37,0.06),Vector2(0.23,0),Vector2(0.23,0.36)]:
+				shirt.append(c+q*s)
+			ci.draw_colored_polygon(shirt,Palette.color(kind))
+			ci.draw_polyline(shirt+PackedVector2Array([shirt[0]]),color,1.6,true)
 		"music":
 			# Two quavers joined by a beam.
 			var notes := [c + Vector2(-0.22, 0.24) * s, c + Vector2(0.2, 0.16) * s]
@@ -467,6 +524,8 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 			ci.draw_colored_polygon(cone, color)
 			for k in 2:
 				ci.draw_arc(c + Vector2(0.02, 0) * s, (0.16 + k * 0.14) * s, -0.9, 0.9, 10, color, maxf(1.5, s * 0.06))
+		"stop":
+			ci.draw_rect(Rect2(c - Vector2.ONE * 0.32 * s, Vector2.ONE * 0.64 * s), Color("b74e3e"))
 		"pause":
 			for x: float in [-0.14, 0.14]:
 				ci.draw_rect(Rect2(c + Vector2(x - 0.07, -0.26) * s, Vector2(0.14, 0.52) * s), color)

@@ -60,7 +60,7 @@ func show_workshop() -> void:
 	_make_palette(work)
 	var back := UiStyle.button(tr("Back"), false, "back")
 	back.pressed.connect(close)
-	_undo = UiStyle.button(tr("Undo"))
+	_undo = UiStyle.button(tr("Undo"), false, "restart")
 	_undo.pressed.connect(_undo_last)
 	var keep := UiStyle.button(tr("Keep it"), true, "yes")
 	keep.pressed.connect(_keep)

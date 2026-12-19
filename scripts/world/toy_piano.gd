@@ -4,7 +4,7 @@ extends RefCounted
 ## in code (no recordings), in two voices, "piano" (a bright, quickly fading
 ## tone) and "bells" (a pure ring that lasts), plus a few fun sounds: a drum,
 ## a clap and a whistle, and the animals' own voices from AudioService.
-## Songs are simple public-domain tunes, given as note numbers (MIDI).
+## Songs are traditional tunes and original village melodies, given as note numbers (MIDI).
 
 const RATE := 22050
 ## Samples made per frame while preparing a note ahead of time.
@@ -14,7 +14,46 @@ const SONGS := {
 	"Mary Had a Little Lamb": [64, 62, 60, 62, 64, 64, 64, 62, 62, 62, 64, 67, 67],
 	"Frère Jacques": [60, 62, 64, 60, 60, 62, 64, 60, 64, 65, 67, 64, 65, 67],
 	"Hot Cross Buns": [64, 62, 60, 64, 62, 60, 60, 60, 60, 60, 62, 62, 62, 62, 64, 62, 60],
+	"Row Your Boat": [60,60,60,62,64,64,62,64,65,67,72,72,72,67,67,67,64,64,64,60,60,60,67,65,64,62,60],
+	"Ode to Joy": [64,64,65,67,67,65,64,62,60,60,62,64,64,62,62],
+	"London Bridge": [67,69,67,65,64,65,67,62,64,65,64,65,67,67,69,67,65,64,65,67,62,67,64,60],
+	"Jingle Bells": [64,64,64,64,64,64,64,67,60,62,64,65,65,65,65,65,64,64,64,64,62,62,64,62,67],
+	"Bluebird’s Hello": [67,72,71,67,64,67,65,62,64,67,72,67,64,62,60],
+	"The Lamb’s Waltz": [60,64,67,62,65,69,64,67,72,71,69,67,65,62,60],
+	"Chapel Chimes": [72,67,64,60,65,69,67,64,62,67,71,72],
+	"Festival March": [60,64,67,65,69,71,72,72,67,69,67,64,60,62,64,65,67,71,72],
 }
+const SONG_ART := ["wonder", "sheep", "moon", "bun", "boat", "sun", "bridge", "bells", "bird", "waltz", "chapel", "flag"]
+## Half-beats for Listen only. The child can take as long as they want.
+const RHYTHMS := {
+	"Twinkle, Twinkle": "22222242222224",
+	"Mary Had a Little Lamb": "2222224224224",
+	"Frère Jacques": "22222222224224",
+	"Hot Cross Buns": "22422411111111224",
+	"Row Your Boat": "332132133111111111111213213",
+	"Ode to Joy": "222222222222314",
+	"London Bridge": "312222422422431222242244",
+	"Jingle Bells": "2242242222611112222112244",
+	"Bluebird’s Hello": "132213221322224",
+	"The Lamb’s Waltz": "222222222222224",
+	"Chapel Chimes": "222422242224",
+	"Festival March": "2222114221122222114",
+}
+const SONG_FACT := "music.songs."
+
+
+static func learned(index: int) -> bool:
+	return WorldState.get_fact(SONG_FACT + str(index), false) == true
+
+
+static func available() -> int:
+	var n := 4
+	for i in SONGS.size():
+		if i < n and learned(i):
+			n += 1
+	return mini(SONGS.size(), n)
+
+
 ## The note names a child sees on the keys (C major, from middle C).
 const NAMES := {60: "C", 62: "D", 64: "E", 65: "F", 67: "G", 69: "A", 71: "B", 72: "C"}
 ## Each white key's colour, like a toy rainbow keyboard.

@@ -49,7 +49,7 @@ func build() -> void:
 ## What happens this Saturday ("" on other days): picnic or kites by week,
 ## and a snowman whenever snow lies on the ground.
 static func event_for(day: int) -> String:
-	if Days.weekday(day) != "saturday":
+	if Days.weekday(day) != "saturday" or day in preload("res://scripts/world/parade_company.gd").FEASTS:
 		return ""
 	if float(Content.get_day(day).get("snow", 0.0)) > 0.3:
 		return "snowman"

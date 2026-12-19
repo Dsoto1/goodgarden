@@ -7,8 +7,8 @@ extends ModalPanel
 
 const WHITE := [60, 62, 64, 65, 67, 69, 71, 72]
 const BLACK := {61: 0, 63: 1, 66: 3, 68: 4, 70: 5} # note -> white key it sits after
-const KEY_W := 70.0
-const KEY_H := 170.0
+const KEY_W := 104.0
+const KEY_H := 194.0
 const FUN := [["drum", "Drum"], ["clap", "Clap"], ["whistle", "Whistle"], ["dog", "Dog"], ["meow", "Cat"], ["sheep", "Sheep"], ["cow", "Cow"], ["hens", "Hen"]]
 
 var _voice := "piano"
@@ -17,71 +17,212 @@ var _song: Array = []
 var _song_name := ""
 var _step := 0
 var _hint: Label
-var _arrow: Label
+var _arrow: Control
+var _listen: Button
+var _preview: Timer
+var _index := 0
+var _page: VBoxContainer
+var _book: VBoxContainer
+var _staff: Control
+var _free: Button
+var _badge: Icon.Glyph
 
 
 func show_keyboard() -> void:
-	open(720)
-	content.add_child(UiStyle.label(tr("Play a tune!"), "PromptLabel"))
-	var voices := HBoxContainer.new()
-	voices.add_theme_constant_override("separation", 10)
+	open(930, Color("fff5dc"))
+	_page = VBoxContainer.new()
+	_page.add_theme_constant_override("separation", 10)
+	content.add_child(_page)
+	var tools := HFlowContainer.new()
+	tools.alignment = FlowContainer.ALIGNMENT_CENTER
+	tools.add_theme_constant_override("h_separation", 10)
+	_page.add_child(tools)
 	var group := ButtonGroup.new()
 	for v: Array in [["piano", "Piano"], ["bells", "Bells"]]:
-		var b := UiStyle.button(tr(v[1]), false)
+		var b := UiStyle.button(tr(v[1]), false, v[0])
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = v[0] == _voice
 		var voice: String = v[0]
 		b.pressed.connect(func() -> void: _voice = voice)
-		voices.add_child(b)
-	content.add_child(voices)
-	content.add_child(_keyboard())
-	content.add_child(UiStyle.label(tr("Play a song: follow the glowing key."), "SmallLabel"))
-	var songs := HFlowContainer.new()
-	songs.add_theme_constant_override("h_separation", 8)
-	songs.add_theme_constant_override("v_separation", 8)
-	for name: String in ToyPiano.SONGS:
-		var b := UiStyle.button(tr(name), false, "next")
-		b.pressed.connect(func() -> void: _start_song(name))
-		songs.add_child(b)
-	content.add_child(songs)
-	var fun := HFlowContainer.new()
-	fun.add_theme_constant_override("h_separation", 8)
-	fun.add_theme_constant_override("v_separation", 8)
+		tools.add_child(b)
+	var songs := UiStyle.button("Songs", false, "book")
+	songs.pressed.connect(_show_book)
+	tools.add_child(songs)
+	_listen = UiStyle.button("Listen", false, "speaker")
+	_listen.pressed.connect(_demo)
+	_listen.hide()
+	tools.add_child(_listen)
+	_free = UiStyle.button("Free play", false, "music")
+	_free.pressed.connect(_free_play)
+	_free.hide()
+	tools.add_child(_free)
+	_preview = Timer.new()
+	_preview.one_shot = true
+	_preview.timeout.connect(_sample)
+	add_child(_preview)
+	var header := HBoxContainer.new()
+	header.alignment = BoxContainer.ALIGNMENT_CENTER
+	_page.add_child(header)
+	_badge = Icon.Glyph.new("bird", 50)
+	header.add_child(_badge)
+	_hint = UiStyle.label("Play a tune or open the songbook!", "PromptLabel")
+	_hint.size_flags_horizontal = SIZE_EXPAND_FILL
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.add_child(_hint)
+	_staff = Control.new()
+	_staff.custom_minimum_size.y = 44
+	_staff.draw.connect(_draw_staff)
+	_page.add_child(_staff)
+	_page.add_child(_keyboard())
+	var fun := HBoxContainer.new()
+	fun.alignment = BoxContainer.ALIGNMENT_CENTER
+	fun.add_theme_constant_override("separation", 9)
 	for f: Array in FUN:
-		var b := UiStyle.button(tr(f[1]), false)
 		var sound: String = f[0]
+		var b := Icon.Tile.new({"meow":"cat", "hens":"hen"}.get(sound, sound), tr(f[1]))
+		b.custom_minimum_size = Vector2(96, 94)
+		b.set_meta(&"spoken", tr(f[1]))
 		b.pressed.connect(func() -> void: ToyPiano.play_fun(get_tree(), sound))
 		fun.add_child(b)
-	content.add_child(fun)
-	_hint = UiStyle.label("", "SmallLabel")
-	content.add_child(_hint)
+	_page.add_child(fun)
+	_book = VBoxContainer.new()
+	_book.hide()
+	content.add_child(_book)
 	var done := UiStyle.button(tr("All done"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done], 0)
 	AudioService.narrate(tr("Play a tune! Tap the keys, or choose a song and follow the glowing key."))
 
 
+func _draw_staff() -> void:
+	var width := _staff.size.x
+	for y in [12,22,32]:
+		_staff.draw_line(Vector2(12,y), Vector2(width-12,y), Color("d9bb88"), 1.5)
+	var notes: Array = WHITE if _song.is_empty() else _song
+	var gap := minf(63.0, (width-32)/notes.size())
+	for i in notes.size():
+		var note: int = notes[i]
+		var pos := Vector2(width/2 + (i - (notes.size()-1)*0.5)*gap, 31-WHITE.find(note)*2.3)
+		var active := not _song.is_empty() and i == (_step if _preview.is_stopped() else _index - 1)
+		if active:
+			_staff.draw_circle(pos, 15, Color("f6b83b"))
+		var ink := Color("397357") if i < _step else Color("67412e")
+		_staff.draw_line(pos+Vector2(7,0),pos+Vector2(7,-15),ink,3,true)
+		_staff.draw_circle(pos,9,ink)
+		_staff.draw_circle(pos,6,ToyPiano.KEY_COLORS[note] if i >= _step else Color("397357"))
+
+
+func _show_book() -> void:
+	_stop_demo()
+	_page.hide()
+	for old in _book.get_children():
+		_book.remove_child(old)
+		old.queue_free()
+	_book.show()
+	_book.add_child(UiStyle.label("My songbook", "HeadingLabel"))
+	var available := ToyPiano.available()
+	var help := "Play a new tune all the way through to find another." if available < ToyPiano.SONGS.size() else "All the songs are here. Which shall we play?"
+	_book.add_child(UiStyle.label(help, "SmallLabel"))
+	var grid := HFlowContainer.new()
+	grid.alignment = FlowContainer.ALIGNMENT_CENTER
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_book.add_child(grid)
+	for i in available:
+		var song: String = ToyPiano.SONGS.keys()[i]
+		var b := Icon.Tile.new(ToyPiano.SONG_ART[i], tr(song))
+		b.custom_minimum_size = Vector2(266, 120)
+		b.set_meta(&"spoken", tr(song))
+		if ToyPiano.learned(i):
+			var badge := Icon.Glyph.new("yes", 38)
+			badge.position = Vector2(12, 12)
+			b.add_child(badge)
+		b.pressed.connect(_start_song.bind(song))
+		grid.add_child(b)
+	var back := UiStyle.button("Back to the keys", false, "piano")
+	back.pressed.connect(_show_keys)
+	_book.add_child(back)
+	refit()
+
+
+func _show_keys() -> void:
+	_book.hide()
+	_page.show()
+	var scroll := content.get_node_or_null("FitScroll") as ScrollContainer
+	if scroll:
+		scroll.scroll_vertical = 0
+	refit()
+
+
+func _free_play() -> void:
+	_stop_demo()
+	_song = []
+	_step = 0
+	_hint.text = "Play your own tune!"
+	_badge.kind = "music"
+	_badge.queue_redraw()
+	_free.hide()
+	_listen.hide()
+	_glow()
+
+
+func _demo() -> void:
+	if not _preview.is_stopped():
+		_stop_demo()
+		return
+	_index = 0
+	_listen.text = "Stop"
+	(_listen as Icon.IconButton).kind = "stop"
+	_sample()
+
+
+func _sample() -> void:
+	if _index >= _song.size():
+		_stop_demo()
+		return
+	ToyPiano.play_note(get_tree(), _song[_index], _voice)
+	var rhythm: String = ToyPiano.RHYTHMS[_song_name]
+	_preview.start(0.23 * int(rhythm[_index]))
+	_index += 1
+	_glow()
+
+
+func _stop_demo() -> void:
+	_preview.stop()
+	_listen.text = "Listen"
+	(_listen as Icon.IconButton).kind = "speaker"
+	_glow()
+
+
 func _keyboard() -> Control:
 	var board := Control.new()
-	board.custom_minimum_size = Vector2(KEY_W * WHITE.size(), KEY_H + 56)
+	board.custom_minimum_size = Vector2(KEY_W * WHITE.size() + 24, KEY_H + 62)
+	board.draw.connect(func() -> void:
+		var oak := UiStyle.card(Color("814528"), 22)
+		oak.border_color = Color("542e24")
+		board.draw_style_box(oak, Rect2(Vector2.ZERO, board.size))
+		board.draw_line(Vector2(16,29),Vector2(board.size.x-16,29),Color("d7974f"),3)
+		for x in [19, board.size.x - 19]:
+			board.draw_circle(Vector2(x,16),5,Color("ffd36d")))
 	board.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for i in WHITE.size():
 		var note: int = WHITE[i]
 		var b := _key(ToyPiano.KEY_COLORS[note], Vector2(KEY_W - 4, KEY_H), ToyPiano.NAMES[note])
-		b.position = Vector2(i * KEY_W, 34)
+		b.position = Vector2(14 + i * KEY_W, 39)
 		board.add_child(b)
 		_bind(b, note)
 	for note: int in BLACK:
 		var b := _key(Color("3b3430"), Vector2(KEY_W * 0.58, KEY_H * 0.6), "")
-		b.position = Vector2((BLACK[note] + 1) * KEY_W - KEY_W * 0.29 - 2, 34)
+		b.position = Vector2((BLACK[note] + 1) * KEY_W - KEY_W * 0.29 + 12, 39)
 		board.add_child(b)
 		_bind(b, note)
 	# The gold arrow over the next key of a song.
-	_arrow = Label.new()
-	_arrow.text = "▼"
-	_arrow.add_theme_font_size_override("font_size", 30)
-	_arrow.add_theme_color_override("font_color", Color("e8a33c"))
+	_arrow = Control.new()
+	_arrow.mouse_filter = MOUSE_FILTER_IGNORE
+	_arrow.draw.connect(func() -> void:
+		_arrow.draw_circle(Vector2(12,16),14,Color("ffe08e"))
+		_arrow.draw_colored_polygon(PackedVector2Array([Vector2(2,13),Vector2(22,13),Vector2(12,24)]),Color("76362a")))
 	_arrow.visible = false
 	board.add_child(_arrow)
 	return board
@@ -93,6 +234,7 @@ func _key(color: Color, size: Vector2, text: String) -> Button:
 	b.size = size
 	b.focus_mode = Control.FOCUS_NONE
 	b.text = text
+	b.add_theme_font_size_override("font_size", 32)
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for state: String in ["normal", "hover", "pressed", "focus"]:
@@ -103,7 +245,7 @@ func _key(color: Color, size: Vector2, text: String) -> Button:
 		box.corner_radius_top_right = 2
 		box.border_color = Color("5a3d28")
 		box.set_border_width_all(2)
-		box.content_margin_top = size.y - 50
+		box.content_margin_top = size.y - 68 if not text.is_empty() else 2
 		box.content_margin_bottom = 4
 		b.add_theme_stylebox_override(state, box)
 	b.add_theme_color_override("font_color", Color("3b3430"))
@@ -114,14 +256,21 @@ func _bind(b: Button, note: int) -> void:
 	_keys[note] = b
 	b.button_down.connect(func() -> void:
 		ToyPiano.play_note(get_tree(), note, _voice)
+		if not _preview.is_stopped():
+			_stop_demo()
 		_played(note))
 
 
 func _start_song(name: String) -> void:
+	_show_keys()
+	_listen.show()
+	_free.show()
+	_badge.kind = ToyPiano.SONG_ART[ToyPiano.SONGS.keys().find(name)]
+	_badge.queue_redraw()
 	_song = ToyPiano.SONGS[name]
 	_song_name = name
 	_step = 0
-	_hint.text = tr("Follow the glowing key: %s") % tr(name)
+	_hint.text = tr(name)
 	_glow()
 
 
@@ -130,7 +279,14 @@ func _played(note: int) -> void:
 		return
 	_step += 1
 	if _step >= _song.size():
-		_hint.text = tr("You played %s! Well done!") % tr(_song_name)
+		var old := ToyPiano.available()
+		WorldState.set_fact(ToyPiano.SONG_FACT + str(ToyPiano.SONGS.keys().find(_song_name)), true)
+		_hint.text = "New song! " + str(ToyPiano.SONGS.keys()[old]) if ToyPiano.available() > old else "You played " + _song_name + "!"
+		_listen.hide()
+		_step = 0
+		_badge.kind = "yes"
+		_badge.queue_redraw()
+		refit()
 		AudioService.narrate(_hint.text)
 		_song = []
 	_glow()
@@ -139,13 +295,15 @@ func _played(note: int) -> void:
 ## The next key of the song glows gold, with an arrow over it; the others
 ## are as they were.
 func _glow() -> void:
+	_staff.queue_redraw()
+	var at := _step if _preview.is_stopped() else _index - 1
 	_arrow.visible = not _song.is_empty()
 	if _arrow.visible:
-		var key: Button = _keys[int(_song[_step])]
+		var key: Button = _keys[int(_song[at])]
 		_arrow.position = Vector2(key.position.x + key.custom_minimum_size.x / 2.0 - 12, 0)
 	for note: int in _keys:
 		var b: Button = _keys[note]
-		var glow := not _song.is_empty() and note == int(_song[_step])
+		var glow := not _song.is_empty() and note == int(_song[at])
 		for state: String in ["normal", "hover"]:
 			var box := b.get_theme_stylebox(state) as StyleBoxFlat
 			box.border_color = Color("f2b53c") if glow else Color("5a3d28")
