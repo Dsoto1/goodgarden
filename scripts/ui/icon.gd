@@ -393,14 +393,15 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 		"stone":
 			ci.draw_colored_polygon(_oval(c + Vector2(-0.14, 0.1) * s, Vector2(0.24, 0.16) * s), Color("b7aea0"))
 			ci.draw_colored_polygon(_oval(c + Vector2(0.22, -0.12) * s, Vector2(0.14, 0.1) * s), Color("9a9184"))
-		"bird":
+		"bird", "bluebird":
+			var blue := kind == "bluebird"
 			# A little round songbird.
-			ci.draw_circle(c + Vector2(0, 0.06) * s, 0.24 * s, Color("8a5a3a"))
-			ci.draw_circle(c + Vector2(0.18, -0.16) * s, 0.13 * s, Color("8a5a3a"))
+			ci.draw_circle(c + Vector2(0, 0.06) * s, 0.24 * s, Color("328ad1") if blue else Color("8a5a3a"))
+			ci.draw_circle(c + Vector2(0.18, -0.16) * s, 0.13 * s, Color("328ad1") if blue else Color("8a5a3a"))
 			ci.draw_circle(c + Vector2(0.06, 0.12) * s, 0.14 * s, Color("d9733a"))
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0.3, -0.18) * s, c + Vector2(0.42, -0.14) * s, c + Vector2(0.3, -0.1) * s]), Color("e0b64c"))
 			ci.draw_circle(c + Vector2(0.21, -0.19) * s, 0.025 * s, Color("2a2420"))
-			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.2, 0.0) * s, c + Vector2(-0.44, -0.12) * s, c + Vector2(-0.36, 0.1) * s]), Color("6a4a2e"))
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.2, 0.0) * s, c + Vector2(-0.44, -0.12) * s, c + Vector2(-0.36, 0.1) * s]), Color("234983") if blue else Color("6a4a2e"))
 		"shapes":
 			# A square, a triangle and a circle.
 			ci.draw_rect(Rect2(c + Vector2(-0.4, 0.02) * s, Vector2(0.32, 0.32) * s), Color("5f8fd0"))

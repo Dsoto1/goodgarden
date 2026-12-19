@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3796 # Excludes the final count check itself.
+const MIN_CHECKS := 3899 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_songbook, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_songbook, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -1243,8 +1243,13 @@ func test_personal_greetings() -> void:
 	await preload("res://tests/personal_greetings.gd").run(self)
 
 
+func test_family_controls() -> void:
+	await preload("res://tests/family_controls.gd").run(self)
+
+
 func test_family_gardens() -> void:
 	preload("res://tests/family_gardens.gd").run(self)
+	preload("res://tests/family_tree.gd").run(self)
 
 
 func test_garden_safety() -> void:
@@ -1991,11 +1996,18 @@ func test_vertical_slice_end_to_end() -> void:
 	for button: Icon.Tile in pocket.get_child(0).get_children():
 		if button == main.hud._map_tile:
 			continue
+		if button == main.hud._family:
+			check(not button.visible, "the family pocket stays tucked away until a parent opts in")
+			preload("res://scripts/family.gd").share_tree(true)
 		bag.pressed.emit()
 		button.pressed.emit()
 		await frames(2)
 		var page := main._overlay_root.get_child(-1) as ModalPanel
-		check(not pocket.visible and (page is JournalPanel if button.kind == "journal" else page is ToyKeyboardPanel), "the backpack opens " + button.kind)
+		if button == main.hud._family:
+			check(button.visible and not pocket.visible and page != null and page.get_script() == preload("res://scripts/ui/family_post.gd"), "the family pocket opens after opt-in")
+			preload("res://scripts/family.gd").share_tree(false)
+		else:
+			check(not pocket.visible and (page is JournalPanel if button.kind == "journal" else page is ToyKeyboardPanel), "the backpack opens " + button.kind)
 		if page:
 			page.close()
 		await frames(2)
@@ -2271,7 +2283,7 @@ func test_vertical_slice_end_to_end() -> void:
 	parents._hold.progress = 0.999
 	await frames(3)
 	check(parents._body != null and parents.tab == "about", "holding the button opens the page, on what the game is the first time")
-	for parent_tab: String in ["week", "talk", "settings", "about"]:
+	for parent_tab: String in ["week", "letters", "family", "talk", "settings", "about"]:
 		parents.show_tab(parent_tab)
 		await frames(1)
 	check(parents._body.get_child_count() > 0, "every tab of the grown-ups' page fills in")

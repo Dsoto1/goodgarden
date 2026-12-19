@@ -38,9 +38,9 @@ static func run(suite: Node, main: Main) -> void:
 	WorldState.set_fact("animals.dog.petted_day", 2)
 	Days.start_day(167)
 	player.teleport(game.to_global(Parade.PICTURES[0]), 0)
-	await suite.frames(3)
+	await _settle(suite)
 	Interaction.interact(game.steps[0])
-	await suite.frames(3)
+	await _settle(suite)
 	suite.check(game.leading and game.count == 6 and game.company.guests.size() >= 4 and game.company.animals.size() >= 1, "the festival brings the neighbours and animal friends")
 	for i in range(1, 6):
 		var picture := game.to_global(Parade.PICTURES[i])
@@ -48,13 +48,19 @@ static func run(suite: Node, main: Main) -> void:
 		player._pointer_at(player.camera.unproject_position(picture), true)
 		suite.check(player.walk_goal() != null and player.walk_goal().distance_to(picture) < 0.2, "tap picture %d through the crowd" % i)
 		player.teleport(picture, 0)
-		await suite.frames(3)
+		await _settle(suite)
 	suite.check(game.steps[0].enabled and not Journal.has_entry("work", "parade_167"), "the festival ends back at the sun")
 	player.teleport(game.to_global(Parade.PICTURES[0]), 0)
-	await suite.frames(3)
+	await _settle(suite)
 	suite.check(Journal.has_entry("work", "parade_167"), "the last cheer goes in the journal")
 	game._stop()
 	suite.check(game.company.guests.is_empty() and game.company.animals.is_empty(), "festival guests return home")
 	player.teleport(before.origin, before.basis.get_euler().y)
 	Days.start_day(day)
 	await suite.get_tree().physics_frame
+
+
+static func _settle(suite: Node) -> void:
+	# The parade records landings during physics, independent of draw rate.
+	for tick in 3:
+		await suite.get_tree().physics_frame

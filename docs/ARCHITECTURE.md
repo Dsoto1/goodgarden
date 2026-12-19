@@ -143,6 +143,10 @@ World presses start in unhandled input. The player tracks motion and release in 
 
 Parade length comes from earlier dated parade entries in the Journal. The celebration calendar in `parade_company.gd` also keeps Saturday outings from claiming the same children. A song completion sets a per-garden world fact using the index in `ToyPiano.SONGS`. Append new songs without reordering old ones and supply matching artwork and Listen durations.
 
+## Local family sharing
+
+`scripts/family.gd` pairs garden identities by slot and a random branch ID. Gardens from before this feature use a stable original identity until replaced. New and restored gardens receive new IDs. Each connection has a fresh token. Only the sender writes a card, in a bounded slot in their own save. On opening Family the reader previews linked gardens and accepts only matching tokens and preset gift and note IDs. No other garden is loaded into gameplay services. Tree visibility, relationships and connection tokens live in device settings. These are household controls, not security boundaries between people using the same device.
+
 ## Testing
 
 `tests/test_runner.tscn` runs unit tests for facts, conditions, saves and migrations, every primitive's completion and self-correction, observation wording, real pointer-event dragging, and an end-to-end playthrough. In the playthrough the avatar actually walks (navigation included) from the letter to Miriam, through planting, setting the table and the Atrium, then save → title → reload, then resting into day 2 to check the sprouts and Miriam's changed dialogue.

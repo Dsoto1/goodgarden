@@ -52,6 +52,8 @@ static func install(slot: int, data: Dictionary) -> bool:
 		return false
 	var copy := data.duplicate(true)
 	copy.revision = 1
+	# Restoring a garden never restores sharing permissions.
+	copy.world["family.branch"] = Crypto.new().generate_random_bytes(12).hex_encode()
 	var text := JSON.stringify(copy)
 	var path := SaveService.garden_path(slot)
 	var tmp := path + ".restore"

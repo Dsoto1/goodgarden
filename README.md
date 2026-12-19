@@ -18,6 +18,20 @@ Open your child's garden, then **Pause → For grown-ups → hold for three seco
 
 These are local saves. Anyone with access to this browser profile can open any garden and see its notes. Use pretend names and avoid private information. Clearing browser data can erase every garden.
 
+### Learning and playtime
+
+In **For grown-ups → Settings**, choose interests for activity suggestions based on that child’s upcoming days and work level. The optional daily playtime limit starts off. When enabled, it counts active play on this device’s calendar day. The child gets a warning and can finish a story or activity. A grown-up can add 10 or 20 minutes for today. Each child has separate choices.
+
+### Siblings and relatives
+
+Open **Pause → For grown-ups → Family** inside a child’s garden. Choose **Connect** beside a sibling on the same device and browser profile. That one choice connects them both. **Kindness ideas** adds an optional activity for the current child to do for their sibling. You can edit or remove it under **Letters**.
+
+In **Backpack → Family**, tap a gardener, choose a picture gift and a preset note, then review it and tap **Send with Bluebird**. Each child can send one card per sibling per game day. The other child sees the latest card when they open Family. Wording uses the gardens’ younger or older work levels. No birthdays, chat or purchases are involved. Disconnecting hides both cards. Already queued or delivered parent letters stay in the garden.
+
+To share family stories, choose **Add a relative**, select the relationship and whom it connects to, and optionally add where they grew up, a short memory and a remembrance flower. For example, add Papa as a parent of the children, then Grandma Rose as a parent of Papa. Tap **Show the tree in this garden** for each child who should see it. Open **Backpack → Family → Our family tree** and tap a name. Relatives do not need accounts or saves.
+
+The tree is shared by all gardens that opt in, so use relationships that fit those children. Anyone using this browser can open a child's garden. Keep private details out. The tree and permissions are device settings outside garden backups. Clearing site data can erase them. Restarted and restored gardens need fresh permission.
+
 ### Parent PIN and backups
 
 Choose **Parent PIN and backups** on the title screen. Hold for three seconds until you set a six-digit PIN. Write down the recovery code somewhere private before confirming. Enter that code instead of a forgotten PIN, then change the PIN. The same gate protects grown-up pages, creating additional gardeners and starting over. Keep the code separately. There is no online reset. Children can still open gardens without the PIN.

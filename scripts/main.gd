@@ -22,6 +22,7 @@ var _talk_target: Node3D
 var _speaker: CharacterModel
 var _play_seconds := 0.0
 var _rest_reminded := false
+var _playtime: PlaytimeGuard
 var _theme: Theme
 var _save_problem: ConfirmCard
 var _handles_close := false
@@ -62,6 +63,9 @@ func _ready() -> void:
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_root.add_child(_fade)
+	_playtime = PlaytimeGuard.new()
+	_playtime.name = "PlaytimeGuard"
+	add_child(_playtime)
 	ActivityRunner.host = _activity_root
 	ActivityRunner.activity_started.connect(_on_activity_started)
 	ActivityRunner.activity_finished.connect(_on_activity_finished)
@@ -121,6 +125,8 @@ func _notification(what: int) -> void:
 		quit_game()
 	elif what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("web")):
 		if _can_checkpoint():
+			if is_instance_valid(_playtime):
+				_playtime.flush()
 			SaveService.autosave()
 
 
@@ -286,6 +292,8 @@ func _begin_garden(slot: int, choices: Dictionary, expected: Dictionary) -> void
 
 func start_new_game(choices: Dictionary = {}) -> void:
 	SaveService.new_game()
+	if SaveService.active_slot() > 0:
+		WorldState.set_fact("family.branch", Crypto.new().generate_random_bytes(12).hex_encode())
 	if not choices.is_empty():
 		Profile.apply(choices)
 	_enter_world()
@@ -372,6 +380,8 @@ func quit_to_title() -> void:
 
 ## Saves (when a garden is open) and closes the game.
 func quit_game() -> void:
+	if is_instance_valid(_playtime):
+		_playtime.flush()
 	if is_instance_valid(world) and SaveService.player_provider.is_valid() and not SaveService.save_game():
 		_warn_save_failed(quit_game)
 		return
@@ -596,6 +606,12 @@ func open_seed_picker(kinds: Array, on_pick: Callable) -> void:
 	p.show_seeds(kinds, on_pick)
 
 
+func open_family() -> void:
+	var p := preload("res://scripts/ui/family_post.gd").new()
+	_overlay_root.add_child(p)
+	p.show_family()
+
+
 func open_keyboard() -> void:
 	var p := ToyKeyboardPanel.new()
 	_overlay_root.add_child(p)
@@ -812,6 +828,8 @@ func _process(delta: float) -> void:
 	var minutes := int(Settings.get_value("session_minutes"))
 	if minutes > 0 and not _rest_reminded and _play_seconds >= minutes * 60.0:
 		_rest_reminded = true
+		if preload("res://scripts/family_controls/playtime_limit.gd").covers_rest_reminder(minutes):
+			return
 		var c := ConfirmCard.new()
 		_overlay_root.add_child(c)
 		c.ask(tr("Good work today! Time to rest your eyes and play outside."), tr("Save and rest"), tr("Keep playing"), quit_to_title)

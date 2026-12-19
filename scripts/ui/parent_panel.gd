@@ -8,7 +8,7 @@ extends ModalPanel
 
 const Pin := preload("res://scripts/parent_pin.gd")
 const HOLD_SECONDS := 3.0
-const TABS := [["week", "This week", "journal"], ["letters", "Letters", "letter"], ["talk", "Talk", "talk"], ["settings", "Settings", "settings"], ["about", "About", "book"]]
+const TABS := [["week", "This week", "journal"], ["letters", "Letters", "letter"], ["family", "Family", "tree"], ["talk", "Talk", "talk"], ["settings", "Settings", "settings"], ["about", "About", "book"]]
 
 ## Questions for the entries a child's day can hold, by the start of their ref.
 const TALK := [
@@ -297,6 +297,10 @@ func show_tab(id: String) -> void:
 			var composer := preload("res://scripts/ui/parent_letters.gd").new()
 			composer.panel = self
 			_body.add_child(composer)
+		"family":
+			var family := preload("res://scripts/ui/family_setup.gd").new()
+			family.panel = self
+			_body.add_child(family)
 		"talk":
 			_talk_tab()
 		"settings":
@@ -434,6 +438,7 @@ func _settings_tab() -> void:
 	opt.select(maxi(0, [0, 15, 30, 45].find(int(Settings.get_value("session_minutes")))))
 	opt.item_selected.connect(func(i: int) -> void: Settings.set_value("session_minutes", opt.get_item_id(i)))
 	row.add_child(opt)
+	preload("res://scripts/ui/family_controls.gd").build(_body)
 	var comfort := _group(tr("Sound and comfort"), tr("The reading voice starts off. To hear this device’s voice, turn on Read words aloud in Settings. Children can change this, text size, sounds and motion from the pause menu."))
 	var open_settings := UiStyle.button(tr("Open those settings"), false, "settings")
 	open_settings.pressed.connect(func() -> void: get_tree().call_group("main", "open_settings"))

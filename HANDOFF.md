@@ -5,6 +5,10 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
+## Shared family tree and picture post
+
+Use pretend names in two isolated garden slots. Check **For grown-ups → Family** from both gardens. Connecting once should suffice. Send from one, reopen the other, check the incoming card, disconnect and reconnect, and check old cards stay hidden. Create a relative linked to another relative, then rename the first one. Check the memory and the link survive, and that a restored copy has no sharing permissions. Watch for browser settings persistence. Tree data and permissions stay outside garden backups.
+
 ## Touch, music and the growing parade
 
 Test drag and release over the HUD as well as taps at the edges of the screen. In Pause, try Take me home and check the same day resumes. The gate checks in `tests/touch_routes.gd` use three approaches per barrier. Also try the seven room exits and a tablet in landscape.

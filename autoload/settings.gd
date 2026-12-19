@@ -10,6 +10,9 @@ signal changed(key: String)
 const PATH := "user://settings.json"
 const FORMAT := 2
 const DEFAULTS := {
+	"family_links": {},
+	"family_tree": [],
+	"tree_readers": {},
 	"text_scale": 1.0, # 1.0 .. 1.6
 	"read_aloud": false, # the family can opt in to the device's reading voice
 	"reduced_motion": false,

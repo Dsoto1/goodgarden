@@ -17,6 +17,7 @@ var _invite_glyph: Icon.Glyph
 var _right: VBoxContainer
 var _tiles: HBoxContainer
 var _map_tile: Button
+var _family: Icon.Tile
 var _pack: Icon.Tile
 var _pocket: PanelContainer
 var _caption: PanelContainer
@@ -132,6 +133,8 @@ func _ready() -> void:
 	_pack_item(tools, "journal", tr("Journal"), "open_journal")
 	_map_tile = _pack_item(tools, "map", tr("Map"), "open_map")
 	_pack_item(tools, "music", tr("Music"), "open_keyboard")
+	_family = _pack_item(tools, "tree", tr("Family"), "open_family")
+	_family.hide()
 	_pocket.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 	_pocket.position.y -= 102.0
 	_pocket.hide()
@@ -247,6 +250,8 @@ func _close_pack() -> void:
 
 func _show_pack(opened: bool) -> void:
 	if opened:
+		var family := preload("res://scripts/family.gd")
+		_family.visible = family.can_read() or family.has_links()
 		_pocket.show()
 		_pocket.reset_size()
 		set_process_input(true)
