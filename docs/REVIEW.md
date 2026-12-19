@@ -21,7 +21,7 @@ were written by an AI reviewer on 2026-12-12 and are kept in `docs/review/` as
 written; their line numbers refer to the code before the fixes.
 
 To play: open the web build, or ask the developer for a tablet build. The
-grown-ups' page is behind a three-second press-and-hold in the pause menu; its
+grown-ups' page is behind a PIN or a three-second hold in the pause menu. Its
 "Work level" setting switches between the younger (about 5 to 7) and older
 (about 8 to 10) versions of each activity.
 
@@ -237,7 +237,8 @@ rules for the wording.
 - The gardener creator and bedroom mirror offer an optional pretend name. Choose a suggestion, type up to 14 characters or leave it blank. The garden save stores it as `player.name` alongside appearance choices. A child could enter a real name. It is visible to anyone who can open that garden. Clear the field at the mirror and choose “Keep this look” to remove it from the current garden. Existing backups may retain earlier values.
 - The nickname appears on screen in greetings, letters, the journal and on the mailbox. The game keeps it out of saved letter text, narration and the weekly picture. Review third-party keyboards, screenshots and device backups on each platform before release.
 - The game does not request age, photo or voice. A grown-up chooses "younger" or "older" work.
-- Up to six gardens share a device. Each saves its world, journal, activity log and preferences. Anyone on the same browser profile can open any garden. The parent hold discourages accidental edits. It provides no authentication.
+- Up to six gardens share a device. Each saves its world, journal, activity log and preferences. Anyone on the same browser profile can open any garden. Parents can replace the three-second hold with a device PIN. This discourages accidental changes. It does not restrict which child can open a garden.
+- Manual family backups contain plaintext names, activity and letter content. Shared Downloads folders and synced storage can expose the file. Store privately. Credentials stay outside backups.
 - A grown-up can type free text for weekday letters. Pending notes are editable and removable. Delivered notes and voluntary replies stay in the journal until the garden is replaced. With narration enabled, the device can speak this text. Avoid personal details.
 - Each web save uses IndexedDB plus a localStorage recovery copy. Clearing site data can erase all gardens.
 

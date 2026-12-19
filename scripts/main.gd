@@ -641,6 +641,22 @@ func open_settings() -> void:
 	p.show_settings()
 
 
+func open_safety() -> void:
+	var gate := ParentPanel.new()
+	add_overlay(gate)
+	gate.show_gate("", show_safety)
+
+
+func show_safety() -> void:
+	var panel := preload("res://scripts/ui/garden_safety.gd").new()
+	add_overlay(panel)
+	panel.closed.connect(func() -> void:
+		if panel.restored and is_instance_valid(title):
+			title.queue_free()
+			show_title())
+	panel.show_home()
+
+
 func open_parents() -> void:
 	var p := ParentPanel.new()
 	_overlay_root.add_child(p)

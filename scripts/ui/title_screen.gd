@@ -61,6 +61,9 @@ func _ready() -> void:
 	col.add_child(fresh)
 	if shared or not saved:
 		fresh.call_deferred("grab_focus")
+	var safety := UiStyle.button("Parent PIN and backups", false, "lock")
+	safety.pressed.connect(func() -> void: get_tree().call_group("main", "open_safety"))
+	col.add_child(safety)
 	var settings := UiStyle.button(tr("Settings"), false, "settings")
 	settings.pressed.connect(func() -> void: settings_pressed.emit())
 	col.add_child(settings)

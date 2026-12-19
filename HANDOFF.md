@@ -9,6 +9,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 Try the steps in README with two gardeners. Give one older work and a note, switch to the other and reload. Check the first child still has their weekday note and Sunday stays clear. Use isolated fake saves for testing. The original garden still occupies slot 1. Run the full suite including `tests/family_gardens.gd`.
 
+The title offers **Parent PIN and backups** even before any garden exists. Exercise the PIN with a disposable browser profile, never a real family profile. Test a downloaded backup on a fresh profile and verify the restored child can open the next letter. Reuse `ParentPanel.show_gate` for parent extensions so both PIN and hold work.
+
 ### Claude handoff
 
 ```text

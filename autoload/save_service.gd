@@ -55,7 +55,7 @@ func _web_slot() -> bool:
 
 ## Never load a preview into game services or advance the open tab's
 ## checkpoint. An unreadable garden still occupies its place.
-func garden_info(slot: int) -> Dictionary:
+func garden_data(slot: int) -> Dictionary:
 	var file := garden_path(slot)
 	var quick := _browser.peek(slot) if OS.has_feature("web") else ""
 	var exists := FileAccess.file_exists(file)
@@ -65,6 +65,13 @@ func garden_info(slot: int) -> Dictionary:
 	var data := _choose_snapshot(disk, _decode(quick))
 	if data.is_empty():
 		return {"unavailable": true}
+	return data
+
+
+func garden_info(slot: int) -> Dictionary:
+	var data := garden_data(slot)
+	if not data.has("world"):
+		return data
 	var nickname := preload("res://scripts/child_profile.gd").clean(str(data.world.get("player.name", "")))
 	return {"name": nickname, "revision": _sequence(data), "day": int(data.get("days", {}).get("current_day", 1))}
 

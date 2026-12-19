@@ -18,6 +18,14 @@ Open your child's garden, then **Pause → For grown-ups → hold for three seco
 
 These are local saves. Anyone with access to this browser profile can open any garden and see its notes. Use pretend names and avoid private information. Clearing browser data can erase every garden.
 
+### Parent PIN and backups
+
+Choose **Parent PIN and backups** on the title screen. Hold for three seconds until you set a six-digit PIN. Write down the recovery code somewhere private before confirming. Enter that code instead of a forgotten PIN, then change the PIN. The same gate protects grown-up pages, creating additional gardeners and starting over. Keep the code separately. There is no online reset. Children can still open gardens without the PIN.
+
+Choose **Save a family backup** and check the downloaded JSON file. On desktop, choose a new filename. This is a manual snapshot of readable gardens, including pending notes and letters. Review the number included and any warnings. Keep a private copy somewhere off the device. Repeat after important progress and before clearing storage. The file is unencrypted and excludes the PIN and recovery code.
+
+On the receiving device choose **Parent PIN and backups → Restore from a backup**. Use only your own trusted files. Pick a child, check the day and confirm. Repeat for siblings. Each copy needs an empty slot. If all six are occupied, use another browser profile or device. Open the copy and check progress before retiring the original.
+
 ## Running it
 
 1. Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard build, not .NET).

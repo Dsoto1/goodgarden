@@ -44,6 +44,10 @@ tests/               Headless test runner (unit + end-to-end)
 
 `Main` groups world facts, map discoveries and journal changes from one action into a single deferred checkpoint before the next frame. An explicit save supersedes it. `ActivityRunner.activity_committed` applies persistent effects when the final step succeeds, including guests and discoveries. `activity_finished` still drives camera and dismissal feedback. An unfinished board has no completion credit.
 
+`parent_pin.gd` stores device-only salted verifiers for an optional six-digit PIN and a random recovery code. A 30-second in-process cooldown follows five misses. This is a casual household control. Someone with storage access can remove it. The PIN does not encrypt saves. The gate protects the Parent Garden, add and restart flows. Reuse `ParentPanel.show_gate` for future gated actions.
+
+`garden_backup.gd` wraps up to six validated snapshots in a versioned JSON envelope with a checksum for accidental damage. Impose a 16 MiB file limit. Treat input as trusted family data. Title-only restore checks for vacancy again before committing and verifies the installed snapshot. It never switches the open save path. Web imports require writable localStorage for synchronous recovery. A restored garden starts its own revision history.
+
 Six gardens use `user://saves/garden_N.json` (1 through 6). Slot 1 keeps the original path and settings fallback. The chooser previews both stores without loading game services or changing the browser write baseline. Settings reads five per-child preferences from `family.settings.*` while a world is active. Audio and accessibility stay on the device.
 
 `family.letters.queue` holds up to five plain strings of at most 140 characters. Opening a pending weekday invitation moves one note to a journal entry keyed by day and invitation. Rereading and Sunday chapel mail leave the queue alone. The optional tried flag lives on the entry, outside scores, observations and quest conditions.

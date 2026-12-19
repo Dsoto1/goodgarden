@@ -45,6 +45,10 @@ func get_value(key: String) -> Variant:
 		var fallback: Variant = DEFAULTS[key] if SaveService.active_slot() > 1 else _values[key]
 		var v: Variant = WorldState.get_fact("family.settings." + key, fallback)
 		return int(v) if key == "session_minutes" else v
+	return device_value(key)
+
+
+func device_value(key: String) -> Variant:
 	return _values.get(key, DEFAULTS.get(key))
 
 

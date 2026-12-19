@@ -6,6 +6,7 @@ extends ModalPanel
 ## picture to keep, settings in groups, and what the game is. The game sends
 ## nothing anywhere; what it keeps stays on this device (docs/REVIEW.md).
 
+const Pin := preload("res://scripts/parent_pin.gd")
 const HOLD_SECONDS := 3.0
 const TABS := [["week", "This week", "journal"], ["letters", "Letters", "letter"], ["talk", "Talk", "talk"], ["settings", "Settings", "settings"], ["about", "About", "book"]]
 
@@ -35,20 +36,45 @@ func show_gate(why := "", then := Callable()) -> void:
 	content.add_child(UiStyle.label(tr("For grown-ups"), "HeadingLabel"))
 	if not why.is_empty():
 		content.add_child(UiStyle.label(why))
-	content.add_child(UiStyle.label(tr("Press and hold the button for three seconds to continue.")))
-	_hold = HoldButton.new(tr("Hold here"), HOLD_SECONDS)
-	# Holding a button is how a child hears it, so the gate stays silent
-	# rather than reading out how to pass it.
-	_hold.set_meta(&"spoken", "")
-	if then.is_valid():
-		_hold.held.connect(func() -> void:
+	var saved := Pin.read()
+	var unlock := func() -> void:
+		if saved != Pin.read():
 			close()
-			then.call())
+		elif then.is_valid():
+			close()
+			then.call()
+		else:
+			_show_page()
+	if saved == "!":
+		content.add_child(UiStyle.label("Parent access needs local storage. Check your browser or device settings."))
+	elif saved.is_empty():
+		content.add_child(UiStyle.label(tr("Press and hold the button for three seconds to continue.")))
+		_hold = HoldButton.new(tr("Hold here"), HOLD_SECONDS)
+		_hold.set_meta(&"spoken", "")
+		_hold.held.connect(unlock)
+		var centre := CenterContainer.new()
+		centre.add_child(_hold)
+		content.add_child(centre)
 	else:
-		_hold.held.connect(_show_page)
-	var centre := CenterContainer.new()
-	centre.add_child(_hold)
-	content.add_child(centre)
+		var field := LineEdit.new()
+		field.placeholder_text = "Parent PIN or recovery code"
+		field.secret = true
+		field.max_length = 20
+		field.custom_minimum_size.y = 64
+		content.add_child(field)
+		var message := UiStyle.label("Forgot your PIN? Use your saved recovery code here, then change your PIN.", "SmallLabel")
+		content.add_child(message)
+		var submit := UiStyle.button("Unlock", true, "lock")
+		var attempt := func() -> void:
+			var ok := Pin.check(saved, field.text)
+			field.clear()
+			if ok:
+				unlock.call()
+			else:
+				message.text = "Too many tries. Wait 30 seconds." if Pin.wait_until > Time.get_ticks_msec() else "That code didn’t match. Try again."
+		submit.pressed.connect(attempt)
+		field.text_submitted.connect(attempt.unbind(1))
+		content.add_child(submit)
 	var back := UiStyle.button(tr("Back"))
 	back.pressed.connect(close)
 	add_buttons([back])
@@ -374,6 +400,11 @@ func _check(col: VBoxContainer, text: String, key: String) -> void:
 
 
 func _settings_tab() -> void:
+	var safety := UiStyle.button("Parent PIN and backups", false, "lock")
+	safety.pressed.connect(func() -> void:
+		close()
+		get_tree().call_group("main", "show_safety"))
+	_body.add_child(safety)
 	var play := _group(tr("Play"), tr("These choices apply to this garden. Sound and comfort are shared on this device."))
 	var level_row := HBoxContainer.new()
 	play.add_child(level_row)
