@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3899 # Excludes the final count check itself.
+const MIN_CHECKS := 3930 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -90,6 +90,19 @@ func test_wider_world_opens_in_time() -> void:
 	check(World.is_open(coast), "the coast opens in week 10")
 	check(Terrain.height(Terrain.SEA_X + 30.0, 0.0) < Terrain.SEA_LEVEL, "beyond the shore is the sea")
 	check(absf(Terrain.height(Terrain.SITES["coast"][0].x, Terrain.SITES["coast"][0].y) - Terrain.site_level("coast")) < 0.01, "the harbour stands on level ground")
+	const Route := preload("res://scripts/world/parade_route.gd")
+	for day in [19, 33, 40, 47, 54, 61, 68]:
+		Days.current_day = day
+		var prize := Route.prize(day)
+		check(not prize.is_empty() and not World.is_open(prize), "Friday road is still locked before parade %d" % day)
+		WorldState.set_fact("parade.road." + prize.id, day)
+		check(World.is_open(prize) and Discovery.map_unlocked(), "the early road is available on the map")
+		for entry in Content.get_world("regions").regions:
+			if entry.get("parade_road") == prize.id:
+				check(World.is_open(entry), "open the indoor door with " + prize.id)
+		WorldState.clear_fact("parade.road." + prize.id)
+		Days.current_day += 3
+		check(World.is_open(prize), "the road still opens on Monday without a parade")
 	Days.current_day = 1
 
 

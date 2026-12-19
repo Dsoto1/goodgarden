@@ -19,6 +19,8 @@ var _pending_use: Interactable
 var _pointer_held := false
 var _press_at := Vector2.ZERO
 var _steering := false
+var on_parade := false
+var finished_parade := false
 var _stick := Vector2.ZERO
 var _pad := preload("res://scripts/world/walking_pad.gd").new()
 var _stuck_time := 0.0
@@ -113,7 +115,10 @@ func _ready() -> void:
 	_dest_marker.visible = false
 	_dest_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	GameState.mode_changed.connect(func(_m: GameState.Mode) -> void:
-		if not GameState.is_exploring():
+		if on_parade and _m == GameState.Mode.MENU:
+			_release_pointer()
+			velocity = Vector3.ZERO
+		elif not GameState.is_exploring():
 			stop())
 
 
@@ -155,7 +160,18 @@ func _finish_giving() -> void:
 	model.set_expression("smile")
 
 
+## These are the village lanes, already checked for clearance. A new
+## destination, steering or leaving the world hands control straight back.
+func lead_parade(lanes: PackedVector3Array) -> void:
+	stop()
+	finished_parade = false
+	on_parade = true
+	_path = lanes
+	_walk_target = _next_waypoint()
+
+
 func stop(cancel_pointer := true) -> void:
+	on_parade = false
 	if GameState.is_exploring():
 		_end_rest()
 	if _giving > 0.0:
@@ -172,6 +188,7 @@ func stop(cancel_pointer := true) -> void:
 ## Walks around obstacles using the world's navigation mesh when it's ready,
 ## otherwise straight toward the point.
 func walk_to(point: Vector3, use: Interactable = null) -> void:
+	on_parade = false
 	_path = _navigation_path(point)
 	if _path.is_empty():
 		_path = PackedVector3Array([point])
@@ -212,6 +229,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var shift: Vector2 = event.position - _press_at
 		if not _steering and shift.length() >= 24.0:
+			on_parade = false
 			_steering = true
 			_walk_target = null
 			_path.clear()
@@ -285,6 +303,7 @@ func _physics_process(delta: float) -> void:
 		if _steering:
 			input = _stick
 		if input.length() > 0.1:
+			on_parade = false
 			_walk_target = null
 			_pending_use = null
 			_dest_marker.visible = false
@@ -299,7 +318,7 @@ func _physics_process(delta: float) -> void:
 				_arrive()
 			else:
 				var slow := 1.0 if not _path.is_empty() else clampf(to.length() / 0.8, 0.35, 1.0)
-				desired = to.normalized() * SPEED * slow
+				desired = to.normalized() * (2.45 if on_parade else SPEED) * slow
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(desired, ACCEL * delta)
 	velocity = Vector3(horizontal.x, velocity.y - 20.0 * delta, horizontal.z)
 	move_and_slide()
@@ -324,7 +343,7 @@ func _physics_process(delta: float) -> void:
 			_greeting = -1.0
 		elif _greeting > 0.44:
 			preload("res://scripts/world/work_poses.gd").wave(model, _greeting - 0.44)
-	if GameState.is_exploring():
+	if GameState.is_exploring() and not on_parade:
 		Interaction.update_focus(global_position, facing())
 	elif Interaction.focused:
 		Interaction.clear_focus()
@@ -406,6 +425,7 @@ func _next_waypoint() -> Vector3:
 
 
 func _arrive() -> void:
+	finished_parade = on_parade
 	var use := _pending_use
 	# A new tap can begin just as the previous walk finishes.
 	stop(false)

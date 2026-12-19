@@ -75,7 +75,9 @@ The camera follows on its own. Drag anywhere in the world to bring up a little s
 
 Pause near the rabbit in the clover outside the cottage. Peek under the cabbage leaves in Miriam’s garden. By the stone bridge, offer the bluebirds a twig and visit on later mornings to see what hatches.
 
-On a dry weekday, look for a chalk sun as you enter the village square. Lead the other children over the heart and star in either order. Finish on different days to add a flower, a paw print and a butterfly. At the Harvest Supper, Spring Festival and Harvest Home, look for animal friends and lead everyone back to the sun for one last cheer.
+On a dry weekday, look for a chalk sun as you enter the village square. Lead the other children over the heart and star in either order. Finish on different days to add a flower, a paw print and a butterfly. Once the flower appears, tap the sun again after the last picture. Your child leads a march past the cottages, bakery and workshop and back to the fountain. The route takes in the overlook once Bellhaven is open. Tap the ground or steer to leave the march.
+
+Look for a flag in Friday’s letter on days 19, 33, 40, 47, 54, 61 and 68. Finish the parade to open the next road and its map destination three days early. If you miss it, the road opens on Monday as usual. The Harvest Supper, Spring Festival and Harvest Home still have full parades with animal friends.
 
 Open **Backpack → Music → Songs** to choose a picture. **Listen** plays the tune. Follow the gold arrow at your own pace. Each different song you finish opens another until the book has twelve.
 

@@ -348,7 +348,11 @@ func refresh() -> void:
 	_map_tile.visible = Discovery.map_unlocked()
 	var helping := target and TodaysWork.is_step(target, _step)
 	var giving := target and Gifts.count() > 0 and not target.gift_name.is_empty()
-	_prompt_panel.visible = exploring and not chatting and not _pocket.visible and target and (by_letter or not _hints.quiet or _listening or helping or giving)
+	# Keep the chosen chalk step tappable while Tom or Rosie is talking.
+	# Otherwise a second tap here can send the child out of the square.
+	var marching := target and target.is_in_group("parade_step")
+	var offer := not chatting and (by_letter or not _hints.quiet or _listening or helping or giving)
+	_prompt_panel.visible = exploring and not _pocket.visible and target and (marching or offer)
 	if _prompt_panel.visible:
 		var words := tr(target.shown_prompt())
 		if _prompt_label.text != words:

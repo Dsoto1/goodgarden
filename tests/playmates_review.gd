@@ -41,6 +41,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _settle(suite)
 	Interaction.interact(game.steps[0])
 	await _settle(suite)
+	suite.check(main.hud._prompt_panel.visible and Interaction.focused == game._shortcut, "the next picture stays tappable during the welcome")
 	suite.check(game.leading and game.count == 6 and game.company.guests.size() >= 4 and game.company.animals.size() >= 1, "the festival brings the neighbours and animal friends")
 	for i in range(1, 6):
 		var picture := game.to_global(Parade.PICTURES[i])
@@ -52,9 +53,31 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(game.steps[0].enabled and not Journal.has_entry("work", "parade_167"), "the festival ends back at the sun")
 	player.teleport(game.to_global(Parade.PICTURES[0]), 0)
 	await _settle(suite)
-	suite.check(Journal.has_entry("work", "parade_167"), "the last cheer goes in the journal")
+	suite.check(game.touring and not Journal.has_entry("work", "parade_167"), "tapping the sun starts the real village circuit")
+	var bounds := Rect2(Vector2.ZERO, Vector2.ZERO)
+	for tick in 1900:
+		if not game.touring:
+			break
+		var pos := game._child()
+		bounds = bounds.expand(Vector2(pos.x, pos.z))
+		await suite.get_tree().physics_frame
+	suite.check(bounds.position.x < -7 and bounds.end.x > 7 and bounds.position.y < -14, "the procession visits both lanes and the open city overlook")
+	suite.check(Journal.has_entry("work", "parade_167") and game._child().distance_to(Parade.PICTURES[0]) < 0.55, "the last cheer goes in the journal only after returning")
 	game._stop()
 	suite.check(game.company.guests.is_empty() and game.company.animals.is_empty(), "festival guests return home")
+	Days.start_day(19)
+	player.teleport(game.to_global(Parade.PICTURES[0]), 0)
+	await _settle(suite)
+	var mask := player.collision_mask
+	Interaction.interact(game.steps[0])
+	await _settle(suite)
+	for i in [1, 2, 3, 4, 5, 0]:
+		player.teleport(game.to_global(Parade.PICTURES[i]), 0)
+		await _settle(suite)
+	suite.check(game.touring and game._prize.id == "wilderness", "first road festival is ready on Friday")
+	player.walk_to(game.to_global(Vector3(0, 0, 6.7)))
+	await _settle(suite)
+	suite.check(not game.leading and player.collision_mask == mask and player.walk_goal() != null and not World.earned_road(game._prize), "a new tap leaves the march without an early prize or a lost destination")
 	player.teleport(before.origin, before.basis.get_euler().y)
 	Days.start_day(day)
 	await suite.get_tree().physics_frame

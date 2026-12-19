@@ -51,7 +51,12 @@ func discovered_ids() -> Array:
 
 
 func map_unlocked() -> bool:
-	return _discovered.size() >= MAP_UNLOCK_COUNT
+	if _discovered.size() >= MAP_UNLOCK_COUNT:
+		return true
+	for road in Roads.PLACES:
+		if WorldState.has_fact("parade.road." + road):
+			return true
+	return false
 
 
 func reset() -> void:

@@ -85,7 +85,11 @@ func _update(delta: float, instant: bool) -> void:
 	var look_goal := target.global_position + Vector3(0, goal["height"], 0) if target else Vector3.ZERO
 	# Walking somewhere: lean the view a little toward the destination, so the
 	# child sees where they're going, not just themselves.
-	if target is Player and _focus.is_empty():
+	if target is Player and target.on_parade:
+		# Keep the friends in frame around bends and over the shop roofs.
+		goal.merge({"pitch": 46.0, "distance": 13.0, "height": 1.0}, true)
+		look_goal.y = target.global_position.y + 1.0
+	elif target is Player and _focus.is_empty():
 		var dest: Variant = (target as Player).walk_goal()
 		if dest != null:
 			var ahead: Vector3 = dest - target.global_position

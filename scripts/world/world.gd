@@ -469,7 +469,15 @@ func travel_to(region_id: String) -> bool:
 
 ## A place in the wider world is open once its "open_when" conditions hold.
 static func is_open(entry: Dictionary) -> bool:
-	return entry.get("reachable", true) and entry.has("open_when") and WorldState.matches(entry["open_when"])
+	if not entry.get("reachable", true) or not entry.has("open_when"):
+		return false
+	return WorldState.matches(entry["open_when"]) or earned_road(entry)
+
+
+## Doors along the newly opened road must work on the same afternoon.
+static func earned_road(entry: Dictionary) -> bool:
+	var road: String = entry.get("parade_road", entry.get("id", ""))
+	return not road.is_empty() and WorldState.has_fact("parade.road." + road)
 
 
 func _spawn_npcs() -> void:

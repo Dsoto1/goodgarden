@@ -13,6 +13,8 @@ Use pretend names in two isolated garden slots. Check **For grown-ups → Family
 
 Test drag and release over the HUD as well as taps at the edges of the screen. In Pause, try Take me home and check the same day resumes. The gate checks in `tests/touch_routes.gd` use three approaches per barrier. Also try the seven room exits and a tablet in landscape.
 
+Test days 19, 33, 40, 47, 54, 61 and 68. With all pictures visited, the second tap on the sun starts an automatic circuit. Confirm the new destination appears in Backpack → Map → The wider world only after the return. Check an early visit to the farmhouse or library, too. Interrupt the loop on a different run by tapping the ground. The child should continue to that point with normal collisions restored. The story calendar is unchanged.
+
 On separate dry weekdays finish the chalk parade and watch the square gain pictures. Try days 82–83, 166–167 or 250–251 after petting animals. Tap the sun again at the end. Leave the square to check that the villagers resume their routines. Open Music from the backpack, try Listen, finish a song, and reopen the garden to check the new song remains available.
 
 ## Bellhaven gate and signposts

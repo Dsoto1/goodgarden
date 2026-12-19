@@ -24,6 +24,16 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 		var thanks := tr(str(data.get("done", "Thank you for helping!")))
 		content.add_child(UiStyle.label(thanks, "LetterLabel"))
 		spoken += "\n" + thanks
+	var prize := preload("res://scripts/world/parade_route.gd").prize(Days.current_day)
+	if not prize.is_empty() and not World.is_open(prize) and invitation_id == Days.definition().get("invitation"):
+		var festival := HBoxContainer.new()
+		festival.add_child(Icon.Glyph.new("flag", 48))
+		var line := tr("Today’s parade can open the road to %s early. Find the chalk sun in the square.") % tr(prize.name)
+		var hint := UiStyle.label(line, "SmallLabel")
+		hint.size_flags_horizontal = SIZE_EXPAND_FILL
+		festival.add_child(hint)
+		content.add_child(festival)
+		spoken += "\n" + line
 	var note := Journal.find_entry("family", invitation_id, Days.current_day)
 	if not note.is_empty():
 		body.text = body.text.replace("\n\n", "\n")

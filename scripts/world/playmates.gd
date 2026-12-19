@@ -2,6 +2,7 @@ extends Node3D
 ## On dry cobbles the three friends play catch, show a lap of the chalk
 ## parade or follow in any order the child chooses. No separate game mode.
 
+const Route := preload("res://scripts/world/parade_route.gd")
 const Chalk := preload("res://scripts/world/parade_chalk.gd")
 const Company := preload("res://scripts/world/parade_company.gd")
 const PICTURES := [Vector3(0, 0, 4.9), Vector3(-2.1, 0, 2.95), Vector3(2.25, 0, 2.95), Vector3(-2.1, 0, 4.85), Vector3(2.25, 0, 4.85), Vector3(0, 0, 2.95)]
@@ -18,6 +19,13 @@ var leading := false
 var company := Company.new()
 var count := 3
 var festival := false
+var touring := false
+var _prize := {}
+var _flags: Array[Node3D] = []
+var _starts: Array[Transform3D] = []
+var _next_note := 0.0
+var _note := 0
+var _mask := 0
 var _homeward := false
 var ball := preload("res://scripts/world/playground_ball.gd").new()
 var _catch_rest := 0.0
@@ -63,6 +71,7 @@ func _ready() -> void:
 		steps.append(step)
 	# A keyboard/gamepad suggestion with no tap area. The chalk pictures
 	# and friends themselves stay tappable in any order.
+	_shortcut.add_to_group("parade_step")
 	_shortcut.reach = 0.2
 	add_child(_shortcut)
 	Days.day_started.connect(_morning)
@@ -72,7 +81,8 @@ func _ready() -> void:
 
 func _morning(day: int) -> void:
 	_stop()
-	festival = day in Company.FEASTS
+	_prize = Route.prize(day)
+	festival = day in Company.FEASTS or not _prize.is_empty()
 	count = PICTURES.size() if festival else mini(PICTURES.size(), 3 + Company.completed_before(day))
 	for i in steps.size():
 		steps[i].visible = i < count
@@ -92,6 +102,8 @@ func _morning(day: int) -> void:
 
 
 func _free() -> bool:
+	if touring:
+		return true
 	if square.away or square.playing or square.at_lunch:
 		return false
 	if _seek_first and int(WorldState.get_fact("play.hide_seek_day", -1)) != Days.current_day:
@@ -121,7 +133,7 @@ func tap_picture(origin: Vector3, direction: Vector3) -> bool:
 
 
 func _step(i: int) -> void:
-	if not is_physics_processing() or not _free():
+	if touring or not is_physics_processing() or not _free():
 		return
 	if not leading:
 		if i != 0:
@@ -146,7 +158,9 @@ func _step(i: int) -> void:
 			steps[j].enabled = true
 			steps[j].prompt = STEPS[j]
 		_suggest()
-		if festival:
+		if not _prize.is_empty() and not World.is_open(_prize):
+			_say(tr("Tom: Lead us around the village to open the road to %s!") % tr(_prize.name))
+		elif festival:
 			_say(tr("Tom: Everyone’s here! Let’s lead the festival parade!"))
 		elif count > 3:
 			_say(tr("Tom: Can you find the new pictures? We’ll follow you!"))
@@ -183,6 +197,9 @@ func _physics_process(delta: float) -> void:
 			_stop()
 		return
 	_catch_rest = maxf(0.0, _catch_rest - delta)
+	if touring:
+		_tour(delta, p)
+		return
 	if leading:
 		_shortcut.enabled = _visited < _goal() and Gifts.count() == 0
 		_shortcut.position = p
@@ -191,7 +208,10 @@ func _physics_process(delta: float) -> void:
 		if absf(p.x) > 4.1 or p.z < 1.65 or p.z > 7.0:
 			_stop()
 			return
-		company.march(delta, p)
+		if _homeward and _visited == _goal():
+			company.march(delta, p, _behind)
+		else:
+			company.march(delta, p)
 		_record(p)
 		_beat += delta
 		for i in steps.size():
@@ -221,7 +241,10 @@ func _physics_process(delta: float) -> void:
 			var main := world.get_parent() as Main
 			if main and main.hud and main.hud.caption_text().is_empty() and not AudioService.is_speaking():
 				_invited = true
-				_say(tr("Tom: Want to lead our parade? Start at the chalk sun!"))
+				if not _prize.is_empty() and not World.is_open(_prize):
+					_say(tr("Tom: Today’s parade opens the road to %s! Tap the sun.") % tr(_prize.name))
+				else:
+					_say(tr("Tom: Want to lead our parade? Start at the chalk sun!"))
 		if _demo < 0:
 			return
 	if _demo >= 0:
@@ -276,6 +299,8 @@ func _gather() -> void:
 
 
 func _stop() -> void:
+	if touring:
+		_end_tour(true)
 	_put_away()
 	if leading or _demo >= 0:
 		# Give the children a chance to settle and respond to the player
@@ -307,12 +332,12 @@ func _stop() -> void:
 	steps[0].prompt = "Lead the parade"
 
 
-## Keep only three strides of footsteps. Sampling by distance (not by
+## Keep enough footsteps for the last friend or animal. Sampling by distance (not by
 ## frames) means the line stops and turns wherever the child does.
 func _record(p: Vector3) -> void:
 	if _trail[0].distance_to(p) > 0.1:
 		_trail.push_front(p)
-		if _trail.size() > 30:
+		if _trail.size() > (136 if touring else 30):
 			_trail.pop_back()
 
 
@@ -345,14 +370,16 @@ func _march(delta: float, child: Vector3) -> void:
 		var p := w.position.move_toward(goal, pace * delta)
 		# The square has two roaming neighbours, a dog and the other two
 		# friends. Avoid those bodies as well as the child's own footsteps.
-		for other in _bystanders:
-			p = _apart(p, other.position, 0.68)
+		if not touring:
+			for other in _bystanders:
+				p = _apart(p, other.position, 0.68)
 		for other in _friends:
 			if other != w:
 				p = _apart(p, other.position, 0.7)
 		p = _apart(p, child, 0.83)
-		p.x = clampf(p.x, -3.45, 3.15)
-		p.z = clampf(p.z, 2.22, 5.46)
+		if not touring:
+			p.x = clampf(p.x, -3.45, 3.15)
+			p.z = clampf(p.z, 2.22, 5.46)
 		var move := (p - w.position).limit_length(4.2 * delta)
 		w.position += move
 		var speed := move.length() / delta
@@ -373,7 +400,7 @@ static func _apart(p: Vector3, other: Vector3, radius: float) -> Vector3:
 
 
 func _goal() -> int:
-	return count + (1 if festival else 0)
+	return count + (1 if count > 3 else 0)
 
 
 func _land(i: int) -> void:
@@ -385,26 +412,93 @@ func _land(i: int) -> void:
 	_action = i
 	_beat = 0.0
 	ToyPiano.play_note(get_tree(), 72 if _homeward else [60, 64, 67, 65, 69, 71][i], "bells")
-	if festival and _visited == count:
+	if count > 3 and _visited == count:
 		_homeward = true
 		steps[0].enabled = true
-		steps[0].prompt = "Back to the sun"
+		steps[0].prompt = "March through the village"
 		_pictures[0].scale = Vector3.ONE * 1.14
 		_pictures[0].scale.y = 1.0
 		_suggest()
-		_say(tr("Rosie: Back to the sun for our last big cheer!"))
+		_say(tr("Rosie: Tap the sun for a march around the village!"))
 		return
 	if _visited == _goal():
-		company.cheer()
+		if _homeward:
+			_begin_tour()
+		else:
+			_finish()
+
+
+func _begin_tour() -> void:
+	touring = true
+	_next_note = 0.0
+	_note = 0
+	_mask = world.player.collision_mask
+	world.player.collision_mask &= ~MeshKit.LAYER_CHARACTER
+	for w in _friends:
+		_starts.append(w.transform)
+		_flags.append(Route.pennant(w, _flags.size()))
+	world.player.lead_parade(Route.lanes(self))
+	_say(tr("Tom: Here we go! Tap the ground to leave the march."))
+
+
+func _tour(delta: float, child: Vector3) -> void:
+	if not world.player.on_parade:
+		if world.player.finished_parade and child.distance_to(PICTURES[0]) < 0.55:
+			_end_tour(false)
+			_finish()
+		else:
+			_stop()
+		return
+	_record(child)
+	_beat += delta
+	_march(delta, child)
+	company.march(delta, child, _behind)
+	if not Settings.get_value("reduced_motion"):
+		for i in _flags.size():
+			_flags[i].rotation.z = 0.12 * sin(_beat * 7 + i)
+	_next_note -= delta
+	if _next_note <= 0:
+		var tune: Array = ToyPiano.SONGS["Festival March"]
+		ToyPiano.play_note(get_tree(), tune[_note], "bells")
+		_next_note += 0.23 * int(ToyPiano.RHYTHMS["Festival March"][_note])
+		_note = (_note + 1) % tune.size()
+
+
+func _end_tour(interrupted: bool) -> void:
+	touring = false
+	world.player.collision_mask = _mask
+	if world.player.on_parade:
+		world.player.stop()
+	for i in _friends.size():
+		_flags[i].queue_free()
+		if interrupted:
+			_friends[i].transform = _starts[i]
+	_flags.clear()
+	_starts.clear()
+
+
+func _finish() -> void:
+	_beat = 0.0
+	company.cheer()
+	var reward := ""
+	if not _prize.is_empty() and not World.is_open(_prize):
+		WorldState.set_fact("parade.road." + str(_prize.id), Days.current_day)
+		reward = tr("The road to %s is open! Look on your map.") % tr(_prize.name)
+		_say(tr("Tom: We did it! ") + reward)
+	else:
 		_say(tr("Tom: Hooray! The whole village is marching together!") if festival else tr("Tom: We did it together! I love our little parade."))
-		var ref := "parade_%d" % Days.current_day
-		if not Journal.has_entry("work", ref):
-			var memory := tr("I led Pip, Rosie and Tom in a parade across the chalk pictures.")
-			if festival:
-				memory = tr("I led the festival parade all the way back to the sun!")
-			if not company.animals.is_empty():
-				memory += " " + tr("My animal friends joined in.")
-			Journal.add("work", memory, ref)
+	var ref := "parade_%d" % Days.current_day
+	if not Journal.has_entry("work", ref):
+		var memory := tr("I led Pip, Rosie and Tom in a parade across the chalk pictures.")
+		if festival:
+			memory = tr("I led the festival parade all the way back to the sun!")
+		elif count > 3:
+			memory = tr("We marched past the bakery and the workshop and back to the square.")
+		if reward:
+			memory += " " + reward
+		if not company.animals.is_empty():
+			memory += " " + tr("My animal friends joined in.")
+		Journal.add("work", memory, ref)
 
 
 ## A hop for the sun, a wave for the heart, two little skips for the star.

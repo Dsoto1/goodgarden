@@ -458,7 +458,7 @@ func rest_until_morning() -> void:
 func newly_open_places() -> Array[String]:
 	var out: Array[String] = []
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
-		if not World.is_open(entry):
+		if not World.is_open(entry) or World.earned_road(entry):
 			continue
 		for c: Dictionary in entry["open_when"]:
 			if int(c.get("day_at_least", -1)) == Days.current_day:

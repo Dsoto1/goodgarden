@@ -141,7 +141,7 @@ All pointer input is ordinary mouse events (touch is emulated as mouse). `DragPi
 
 World presses start in unhandled input. The player tracks motion and release in input, so a drag can finish over the HUD. Only a release under the drag threshold can activate a world object. While leading the parade the chalk plane gets first pick. Nearby closed road gates expose their outward direction so a short retreat can bypass an incorrect detour after a clearance check.
 
-Parade length comes from earlier dated parade entries in the Journal. The celebration calendar in `parade_company.gd` also keeps Saturday outings from claiming the same children. A song completion sets a per-garden world fact using the index in `ToyPiano.SONGS`. Append new songs without reordering old ones and supply matching artwork and Listen durations.
+Parade length comes from earlier dated parade entries in the Journal. Starting with the flower, the last visit to the sun starts the village circuit in `parade_route.gd`. The child walks the lanes through ordinary player physics. Friends and animals sample the actual trail. Road festivals use the Friday three days before each scheduled map opening. On completing the circuit `parade.road.<id>` opens the road, map destination and any room tagged with its `parade_road`. Calendar access is independent. The route never marks a destination as visited. The celebration calendar in `parade_company.gd` also keeps Saturday outings from claiming the same children. A song completion sets a per-garden world fact using the index in `ToyPiano.SONGS`. Append new songs without reordering old ones and supply matching artwork and Listen durations.
 
 ## Local family sharing
 
