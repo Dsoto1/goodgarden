@@ -15,7 +15,7 @@ Test drag and release over the HUD as well as taps at the edges of the screen. I
 
 Test days 19, 33, 40, 47, 54, 61 and 68. With all pictures visited, the second tap on the sun starts an automatic circuit. Confirm the new destination appears in Backpack → Map → The wider world only after the return. Check an early visit to the farmhouse or library, too. Interrupt the loop on a different run by tapping the ground. The child should continue to that point with normal collisions restored. The story calendar is unchanged.
 
-On separate dry weekdays finish the chalk parade and watch the square gain pictures. Try days 82–83, 166–167 or 250–251 after petting animals. Tap the sun again at the end. Leave the square to check that the villagers resume their routines. Open Music from the backpack, try Listen, finish a song, and reopen the garden to check the new song remains available.
+On separate dry weekdays finish the chalk parade and watch the square gain pictures. Try days 82–83, 166–167 or 250–251 after petting animals. Tap the sun again at the end. Follow all seven regional songs back to the square, then try leaving mid-march by tapping the ground. Check that the villagers resume their routines and the child can explore that region. On day 19 finish once to open the Wilderness and lead again to watch the butterflies. Open Music from the backpack, try Listen, finish a song, and reopen the garden to check the new song remains available.
 
 ## Bellhaven gate and signposts
 

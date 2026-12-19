@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3930 # Excludes the final count check itself.
+const MIN_CHECKS := 3952 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -95,7 +95,9 @@ func test_wider_world_opens_in_time() -> void:
 		Days.current_day = day
 		var prize := Route.prize(day)
 		check(not prize.is_empty() and not World.is_open(prize), "Friday road is still locked before parade %d" % day)
+		check(prize.id not in Route.open_roads(), "the parade respects locked roads")
 		WorldState.set_fact("parade.road." + prize.id, day)
+		check(prize.id in Route.open_roads(), "the next parade includes the early road")
 		check(World.is_open(prize) and Discovery.map_unlocked(), "the early road is available on the map")
 		for entry in Content.get_world("regions").regions:
 			if entry.get("parade_road") == prize.id:

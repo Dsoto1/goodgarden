@@ -12,6 +12,7 @@ const DEFAULT_FRAMING := {"pitch": 16.5, "distance": 8.35, "yaw": 0.0, "height":
 ## How far the view leans toward where the child is walking to.
 const LOOK_AHEAD := 2.0
 
+var parade_direction := Vector3.ZERO
 var target: Node3D
 var camera: Camera3D
 ## What the see-through keeps in view (the child, or what is being framed).
@@ -89,6 +90,13 @@ func _update(delta: float, instant: bool) -> void:
 		# Keep the friends in frame around bends and over the shop roofs.
 		goal.merge({"pitch": 46.0, "distance": 13.0, "height": 1.0}, true)
 		look_goal.y = target.global_position.y + 1.0
+		if not parade_direction.is_zero_approx():
+			# A fixed three-quarter view along each road keeps the tail in
+			# shot without swinging around at every bend.
+			goal.yaw = rad_to_deg(atan2(-parade_direction.x, -parade_direction.z)) + 54.0
+			goal.distance = 14.0
+			goal.pitch = 36.0
+			look_goal -= parade_direction * 2.35
 	elif target is Player and _focus.is_empty():
 		var dest: Variant = (target as Player).walk_goal()
 		if dest != null:

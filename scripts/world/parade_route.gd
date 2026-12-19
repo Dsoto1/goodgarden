@@ -22,15 +22,40 @@ static func prize(day: int) -> Dictionary:
 	return {}
 
 
-static func lanes(host: Node3D) -> PackedVector3Array:
-	var path := PackedVector3Array()
-	var lookout := Discovery.is_discovered("city")
+## Each walk starts partway down the approach so the tail can file into
+## view. The village's west and east lanes bookend every trip.
+const WALKS := {
+	"wilderness": [Vector2(8, 7), Vector2(3, 3), Vector2(-4, -4)],
+	"farmlands": [Vector2(0.4, -12), Vector2(-0.5, -2), Vector2(0, 3)],
+	"lake": [Vector2(-10, 2.5), Vector2(-8, 2), Vector2(-2, 0.5)],
+	"city": [Vector2(0.4, 12), Vector2(-0.3, 4), Vector2(-0.2, -3)],
+	"monastery": [Vector2(0, 11), Vector2(0, 5.1), Vector2(2.3, 4.3), Vector2(2.9, 2), Vector2(2.3, -0.3), Vector2(0, -1.1), Vector2(0, -4)],
+	"coast": [Vector2(-8, 3.5), Vector2(0, 1.5)],
+	"mountains": [Vector2(-8, 7.3), Vector2(-2, 2), Vector2(4, -3.3)],
+}
+
+
+static func open_roads() -> Array[String]:
+	var roads: Array[String] = []
 	for entry: Dictionary in Content.get_world("regions").regions:
-		if entry.id == "city":
-			lookout = lookout or World.is_open(entry)
-	for point: Vector2 in WEST + (OVERLOOK if lookout else []) + EAST:
-		path.append(host.to_global(Vector3(point.x, 0, point.y)))
-	return path
+		if entry.id in WALKS and entry.get("reachable", true) and (World.is_open(entry) or Discovery.is_discovered(entry.id)):
+			roads.append(entry.id)
+	return roads
+
+
+static func path(host: Node3D, points: Array) -> PackedVector3Array:
+	var result := PackedVector3Array()
+	for point: Vector2 in points:
+		result.append(host.to_global(Vector3(point.x, 0, point.y)))
+	return result
+
+
+static func walk(region: FarRegion) -> PackedVector3Array:
+	var result := path(region, WALKS[region.region_id])
+	# Follow the actual waterline generated for each shore.
+	if region.region_id in ["lake", "coast"]:
+		result.append(region.to_global(Vector3(region.area.end.x - 1.8, 0, 0.6)))
+	return result
 
 
 static func pennant(parent: Node3D, index: int) -> Node3D:

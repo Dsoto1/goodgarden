@@ -55,12 +55,25 @@ static func run(suite: Node, main: Main) -> void:
 	await _settle(suite)
 	suite.check(game.touring and not Journal.has_entry("work", "parade_167"), "tapping the sun starts the real village circuit")
 	var bounds := Rect2(Vector2.ZERO, Vector2.ZERO)
-	for tick in 1900:
+	var visits := {}
+	var songs := {}
+	var discoveries := Discovery.to_save()
+	for tick in 6800:
 		if not game.touring:
 			break
 		var pos := game._child()
-		bounds = bounds.expand(Vector2(pos.x, pos.z))
+		if game._leg < 0 or game._leg == game._roads.size():
+			bounds = bounds.expand(Vector2(pos.x, pos.z))
+		else:
+			var id := game._roads[game._leg]
+			if Discovery.current == id:
+				visits[id] = visits.get(id, 0) + 1
+				songs[game._celebration.song] = true
 		await suite.get_tree().physics_frame
+	for id in ["wilderness", "farmlands", "lake", "city", "monastery", "coast", "mountains"]:
+		suite.check(visits.get(id, 0) > 120, "the procession walks inside " + id)
+	suite.check(songs.size() == 7 and not game._celebration._decor, "each place has its own song and the decorations stay behind")
+	Discovery.from_save(discoveries)
 	suite.check(bounds.position.x < -7 and bounds.end.x > 7 and bounds.position.y < -14, "the procession visits both lanes and the open city overlook")
 	suite.check(Journal.has_entry("work", "parade_167") and game._child().distance_to(Parade.PICTURES[0]) < 0.55, "the last cheer goes in the journal only after returning")
 	game._stop()

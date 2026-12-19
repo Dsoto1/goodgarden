@@ -75,7 +75,7 @@ func gather(host: Node3D, village: Node3D, level: int, feast: bool) -> void:
 	march(0, Vector3(0, 0, 4.9))
 
 
-func march(delta: float, child: Vector3, trail := Callable()) -> void:
+func march(delta: float, child: Vector3, trail := Callable(), regroup := false) -> void:
 	_elapsed += delta
 	var still: bool = Settings.get_value("reduced_motion")
 	# Two columns come from the bridge. Small animals keep pace with
@@ -89,8 +89,10 @@ func march(delta: float, child: Vector3, trail := Callable()) -> void:
 			goal = child + Vector3(0.65, 1.48, 0.25)
 		elif trail.is_valid():
 			goal = trail.call(child, 3.65 + i * 1.07)
-			goal.y = 0.05
-		if delta == 0 and animal != _dog:
+			goal.y += 0.05
+		if regroup:
+			animal.position = goal
+		elif delta == 0 and animal != _dog:
 			animal.position = goal if still or animal.name == "Bird" else goal + Vector3.FORWARD * 0.56
 		var move := (goal - animal.position).limit_length(delta * (3.7 if trail.is_valid() else 1.55))
 		animal.position += move

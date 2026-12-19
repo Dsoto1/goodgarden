@@ -25,6 +25,9 @@ var _flags: Array[Node3D] = []
 var _starts: Array[Transform3D] = []
 var _next_note := 0.0
 var _note := 0
+var _roads: Array[String] = []
+var _leg := -1
+var _celebration := preload("res://scripts/world/parade_festival.gd").new()
 var _mask := 0
 var _homeward := false
 var ball := preload("res://scripts/world/playground_ball.gd").new()
@@ -182,7 +185,7 @@ func _suggest() -> void:
 
 func _child() -> Vector3:
 	var p := to_local(world.player.global_position)
-	return Vector3(p.x, 0.0, p.z)
+	return Vector3(p.x, p.y if touring else 0.0, p.z)
 
 
 func _physics_process(delta: float) -> void:
@@ -419,7 +422,7 @@ func _land(i: int) -> void:
 		_pictures[0].scale = Vector3.ONE * 1.14
 		_pictures[0].scale.y = 1.0
 		_suggest()
-		_say(tr("Rosie: Tap the sun for a march around the village!"))
+		_say(tr("Rosie: Tap the sun to lead us down the open roads!"))
 		return
 	if _visited == _goal():
 		if _homeward:
@@ -437,13 +440,56 @@ func _begin_tour() -> void:
 	for w in _friends:
 		_starts.append(w.transform)
 		_flags.append(Route.pennant(w, _flags.size()))
-	world.player.lead_parade(Route.lanes(self))
+	_roads = Route.open_roads()
+	_leg = -1
+	var lanes := Route.path(self, Route.WEST)
+	if _roads.is_empty():
+		lanes.append_array(Route.path(self, Route.EAST))
+	world.player.lead_parade(lanes)
 	_say(tr("Tom: Here we go! Tap the ground to leave the march."))
+
+
+## Cut across the long connecting roads under a fade. The walkers keep
+## using the same village-relative coordinates, including each hill's height.
+func _next_walk() -> void:
+	_leg += 1
+	var lanes: PackedVector3Array
+	var place := ""
+	if _leg < _roads.size():
+		place = _roads[_leg]
+		lanes = Route.walk(world.regions[place])
+	else:
+		var back := Route.OVERLOOK + Route.EAST if "city" in _roads else Route.EAST
+		lanes = Route.path(self, [Route.WEST.back()] + back)
+	var start := lanes[0]
+	lanes.remove_at(0)
+	var dir := start.direction_to(lanes[0])
+	var yaw := atan2(-dir.x, -dir.z)
+	world.player.teleport(start + Vector3.UP * 0.04, yaw)
+	world.player.lead_parade(lanes)
+	var local := to_local(start)
+	_trail.assign([local, local - dir * 13])
+	if place.is_empty():
+		_trail.clear()
+		for point: Vector2 in Route.WEST:
+			_trail.push_front(Vector3(point.x, 0, point.y))
+	for i in _friends.size():
+		_friends[i].position = _behind(local, GAP * (i + 1))
+		_friends[i].rotation.y = yaw
+	company.march(0, local, _behind, true)
+	world.rig.parade_direction = Vector3.ZERO if place.is_empty() else dir
+	world.rig.snap()
+	_beat = 0.0
+	_next_note = 0.0
+	_note = 0
+	_celebration.begin(self, place, start, dir)
 
 
 func _tour(delta: float, child: Vector3) -> void:
 	if not world.player.on_parade:
-		if world.player.finished_parade and child.distance_to(PICTURES[0]) < 0.55:
+		if world.player.finished_parade and not _roads.is_empty() and _leg < _roads.size():
+			_next_walk()
+		elif world.player.finished_parade and child.distance_to(PICTURES[0]) < 0.55:
 			_end_tour(false)
 			_finish()
 		else:
@@ -451,6 +497,10 @@ func _tour(delta: float, child: Vector3) -> void:
 		return
 	_record(child)
 	_beat += delta
+	_celebration.tick(self, _beat)
+	if not _roads.is_empty() and _leg < _roads.size():
+		var goal: Vector3 = world.player.walk_goal()
+		_celebration.fade_out(self, world.player.global_position.distance_to(goal))
 	_march(delta, child)
 	company.march(delta, child, _behind)
 	if not Settings.get_value("reduced_motion"):
@@ -458,14 +508,16 @@ func _tour(delta: float, child: Vector3) -> void:
 			_flags[i].rotation.z = 0.12 * sin(_beat * 7 + i)
 	_next_note -= delta
 	if _next_note <= 0:
-		var tune: Array = ToyPiano.SONGS["Festival March"]
-		ToyPiano.play_note(get_tree(), tune[_note], "bells")
-		_next_note += 0.23 * int(ToyPiano.RHYTHMS["Festival March"][_note])
+		var tune: Array = ToyPiano.SONGS[_celebration.song]
+		ToyPiano.play_note(get_tree(), tune[_note], _celebration.voice)
+		_next_note += _celebration.tempo * int(ToyPiano.RHYTHMS[_celebration.song][_note])
 		_note = (_note + 1) % tune.size()
 
 
 func _end_tour(interrupted: bool) -> void:
 	touring = false
+	world.rig.parade_direction = Vector3.ZERO
+	_celebration.clear()
 	world.player.collision_mask = _mask
 	if world.player.on_parade:
 		world.player.stop()
@@ -494,6 +546,11 @@ func _finish() -> void:
 			memory = tr("I led the festival parade all the way back to the sun!")
 		elif count > 3:
 			memory = tr("We marched past the bakery and the workshop and back to the square.")
+		if count > 3 and not _roads.is_empty():
+			if _roads.size() > 1:
+				memory += " " + tr("We marched through %d places together!") % _roads.size()
+			else:
+				memory += " " + tr("We followed the road beyond the village!")
 		if reward:
 			memory += " " + reward
 		if not company.animals.is_empty():
