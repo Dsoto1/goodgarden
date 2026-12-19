@@ -1,0 +1,45 @@
+--- a/scripts/world/camera_rig.gd
++++ b/scripts/world/camera_rig.gd
+@@ -68,14 +68,38 @@
+ 
+ 
+ ## Spring arm: if a wall stands between the child and the camera, move in.
++## Tree trunks and posts are thinner than the child: the view looks past
++## them. Pulling in for one would jolt the camera into the leaves for the
++## moment it takes to walk by, and those leaf-filled frames are the slowest
++## of the walk on a tablet.
+ func _clearance(from: Vector3, offset: Vector3) -> float:
+ 	if not is_inside_tree() or not _focus.is_empty():
+ 		return 1.0
+ 	var query := PhysicsRayQueryParameters3D.create(from, from + offset, MeshKit.LAYER_OBSTACLE)
+-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+-	if hit.is_empty():
+-		return 1.0
+-	return clampf((from.distance_to(hit.position) - 0.4) / offset.length(), 0.25, 1.0)
++	var space := get_world_3d().direct_space_state
++	for attempt in 4:
++		var hit := space.intersect_ray(query)
++		if hit.is_empty():
++			return 1.0
++		if not _thin(hit):
++			return clampf((from.distance_to(hit.position) - 0.4) / offset.length(), 0.25, 1.0)
++		var skip := query.exclude
++		skip.append(hit.rid)
++		query.exclude = skip
++	return 1.0
++
++
++## A box collider no wider than THIN_METRES across the ground.
++const THIN_METRES := 0.8
++static func _thin(hit: Dictionary) -> bool:
++	var body := hit.get("collider") as CollisionObject3D
++	if body == null:
++		return false
++	var holder := body.shape_owner_get_owner(body.shape_find_owner(int(hit.get("shape", 0)))) as CollisionShape3D
++	if holder == null or not holder.shape is BoxShape3D:
++		return false
++	var size: Vector3 = (holder.shape as BoxShape3D).size * holder.global_basis.get_scale()
++	return maxf(size.x, size.z) <= THIN_METRES
+ 
+ 
+ func _update(delta: float, instant: bool) -> void:

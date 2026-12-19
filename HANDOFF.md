@@ -398,7 +398,10 @@ want them. Confirm with the owner before starting anything large.
    `docs/TABLETS.md` ("Route timing at dusk") has a repeatable route
    probe and a waiting patch: `docs/patches/sky-reflections-off.patch`
    (about 12% faster frames in a software web test, about 2% darker) for
-   whoever owns `world.gd` to apply or turn down.
+   whoever owns `world.gd` to apply or turn down, and
+   `docs/patches/camera-thin-obstacles.patch`, which stops the camera
+   jumping into a tree's leaves beside the garden path (the walk's
+   4.2 s frame becomes 1.5 s at worst) for whoever owns `camera_rig.gd`.
 
 Keep this file current. Update it when a thread finishes or a new decision
 is made.

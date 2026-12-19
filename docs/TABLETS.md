@@ -177,13 +177,44 @@ pictures taken without the change differ by under 0.5 levels.
 `world.gd` was being changed by another session, so this is left as a
 patch, not applied.
 
+**The long garden frame was the camera jumping into a tree.** Near
+(−5, −10) the path passes about a metre from a tree in the valley. Its
+trunk collider is a box 0.29 m × 3.27 m × 0.31 m. For one frame the trunk
+crosses the line from the child to the camera. The spring arm
+(`CameraRig._clearance`), meant for walls, then pulls the camera in to its
+25% minimum: 6 m forward and 2 m down, into the canopy, and back the next
+frame. `--trace=-5,-10,4` shows it. On both laps, the frame before the
+slow one has the camera at (−4.8, 2.4, −7.2) instead of about
+(−5.2, 4.2, −1.4), and the ray hits the trunk 0.9 m behind the child,
+0.27 m above the point the camera looks at. That view is mostly leaves, so
+it draws fewer objects (487 against about 590) but costs far more to fill.
+On a real tablet at 30–60 frames a second, the same trunk would block the
+view for several frames: a visible jolt into the leaves and back.
+
+`docs/patches/camera-thin-obstacles.patch` (for whoever owns
+`camera_rig.gd`; it applies to origin/main 2d0c4e3) lets the spring arm look
+past box colliders no wider than 0.8 m across the ground (trunks and posts)
+and still pull in for walls. Same route, alternated runs (ms per frame):
+
+| Run | Mean | p95 | p99 | Worst | Worst near (−5, −10) | Camera jumps |
+| --- | --- | --- | --- | --- | --- | --- |
+| Native llvmpipe, before | 271.7 | 313.5 | 331.1 | 397.9 | 397.9 | 9 |
+| Native llvmpipe, after | 267.5 | 301.1 | 325.9 | 345.7 | under 304 (not among the 12 longest) | 7 |
+| Web SwiftShader, before | 810.3 | 991.2 | 1498.4 | 4228.7 | 4228.7 | 6 |
+| Web SwiftShader, after | 763.5 | 924.8 | 1417.4 | 1532.6 | 977.7 | 4 |
+
+(The web runs on this day were slower across the board than the morning's
+sky-reflection runs. Compare within this table only.) The worst web frame
+drops from 4.2 s to 1.5 s. The jump pair at (1, −7) and (4, −6) remains:
+there the ray meets the cottage's back wall (8.2 m wide) for about six
+frames, which is the spring arm doing its job. It is now the slowest moment
+of the walk (1.2–1.5 s on the web). Easing the pull-in over a few frames,
+instead of snapping, would soften it. That changes how the camera feels, so
+it is left for the camera's owner. The other jumps (1.9–2.5 m) come from
+framing zones at doorways.
+
 **Still open.**
 
-- **A long frame in the garden** near (−5, −10): about 2.7–3.6 s on the
-  web, against 1–1.7 s around it. It happens again on a second lap, so it
-  is not a first-time shader compile. Scripts and draw calls are low
-  there, so the time is in rendering. The worst garden frame was lowest
-  with shadows off, but that is not proven.
 - **Sun shadows** remain the largest single cost after screen size.
   Changing them changes the art, so they were left alone.
 - **Fill rate.** Rendering at a lower resolution helped most of all, so

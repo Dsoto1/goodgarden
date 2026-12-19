@@ -7,6 +7,8 @@ extends Node
 ## On the web, pass the same scene path and arguments through GODOT_CONFIG.args.
 ## Prints "ROUTE" lines: per-segment frame-time statistics and the longest frames.
 ## Uses a throwaway save in user://route_probe; never a player's garden.
+## --trace=x,z,r prints every frame near a spot with what the camera ray hits;
+## "ROUTE pop" lines mark one-frame camera jumps anywhere on the route.
 
 const ROUTE := [
 	["cottage", "home_door", Vector3(0, 0, 1.6)],
@@ -37,6 +39,16 @@ var _rows: Array = [] # [segment, ms, process_ms, draws, position, render_cpu_ms
 var _process_start := 0
 var _physics_start := 0
 var _physics_ms := 0.0
+## With --trace=x,z,r every frame within r metres of x,z prints a "ROUTE trace"
+## line: frame time, draws, memory, the camera and the nodes that appeared.
+var _trace: Variant = null
+var _added: PackedStringArray = []
+var _last_mem := 0
+## The camera's place last frame: a jump of more than POP_METRES in one frame
+## is printed as a "ROUTE pop" line (the spring arm snapping in or out).
+const POP_METRES := 1.5
+var _last_cam := Vector3.INF
+var _pops := 0
 
 
 ## Runs before every other node's _process, so the probe can time the whole
@@ -66,6 +78,12 @@ func _ready() -> void:
 			_shots = arg.substr(8)
 		if arg.begins_with("--kinds="):
 			_kinds = arg.substr(8).split(",")
+		if arg.begins_with("--trace="):
+			var t := arg.substr(8).split(",")
+			_trace = Vector3(float(t[0]), float(t[1]), float(t[2]) if t.size() > 2 else 3.0)
+			get_tree().node_added.connect(func(n: Node) -> void:
+				if _added.size() < 400:
+					_added.append("%s:%s" % [n.get_class(), n.name]))
 		if arg.begins_with("--ablate="):
 			_ablate = arg.substr(9).split(",")
 	process_priority = 1 << 30
@@ -150,6 +168,56 @@ func _process(_delta: float) -> void:
 	_rows.append([_segment, ms, processing,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		"%.0f,%.0f" % [p.x, p.z], RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(), physics])
+	if _trace != null:
+		_trace_frame(ms, p)
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		if _last_cam != Vector3.INF and cam.global_position.distance_to(_last_cam) > POP_METRES:
+			_pops += 1
+			print("ROUTE pop %s at %.0f,%.0f camera moved %.1f m" % [_segment, p.x, p.z, cam.global_position.distance_to(_last_cam)])
+		_last_cam = cam.global_position
+
+
+func _trace_frame(ms: float, p: Vector3) -> void:
+	var mem := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
+	var added := _added
+	_added = []
+	var t: Vector3 = _trace
+	var near := Vector2(p.x, p.z).distance_to(Vector2(t.x, t.y)) < t.z
+	if near:
+		var cam := get_viewport().get_camera_3d()
+		var kinds := {}
+		for a in added:
+			var k := a.get_slice(":", 0)
+			kinds[k] = int(kinds.get(k, 0)) + 1
+		print("ROUTE trace %s %7.1f ms draws %d objs %d prims %d vmem %+d KB cam %s yaw %.0f pitch %.0f added %d %s %s" % [
+			_segment, ms,
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+			(mem - _last_mem) / 1024, "%.1f,%.1f,%.1f" % [cam.global_position.x, cam.global_position.y, cam.global_position.z] if cam else "-",
+			rad_to_deg(cam.global_rotation.y) if cam else 0.0, rad_to_deg(cam.global_rotation.x) if cam else 0.0,
+			added.size(), kinds, ",".join(added.slice(0, 6))])
+		# The camera's spring-arm ray, as CameraRig._clearance casts it: what
+		# stands between the child and the camera this frame.
+		var rig: CameraRig = main.world.rig
+		var pitch := deg_to_rad(float(rig._params["pitch"]))
+		var offset := (Vector3(0, sin(pitch), cos(pitch)) * float(rig._params["distance"])).rotated(Vector3.UP, deg_to_rad(float(rig._params["yaw"])))
+		var query := PhysicsRayQueryParameters3D.create(rig._look, rig._look + offset, MeshKit.LAYER_OBSTACLE)
+		var hit := rig.get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			var col: Object = hit.collider
+			var shape := ""
+			if col is CollisionObject3D:
+				var owner_id: int = (col as CollisionObject3D).shape_find_owner(int(hit.shape))
+				var sh := (col as CollisionObject3D).shape_owner_get_owner(owner_id) as Node
+				shape = str(sh.get_path()) if sh else ""
+				if sh is CollisionShape3D:
+					var cs := sh as CollisionShape3D
+					var box := cs.shape.get_debug_mesh().get_aabb() if cs.shape else AABB()
+					shape += " %s at %s size %s" % [cs.shape.get_class() if cs.shape else "-", cs.global_position, box.size]
+			print("ROUTE trace   camera ray hits %s at %s (%s)" % [(col as Node).get_path() if col is Node else col, hit.position, shape])
+	_last_mem = mem
 
 
 func _report() -> void:
@@ -157,6 +225,7 @@ func _report() -> void:
 	for lap in _laps:
 		for leg: Array in ROUTE:
 			segments.append(leg[0] + ("" if lap == 0 else str(lap + 1)))
+	print("ROUTE camera pops %d (one-frame jumps over %.1f m; a later lap's teleport counts one)" % [_pops, POP_METRES])
 	print("ROUTE segment   frames  mean_ms  p50   p95   p99   max   >33ms >50ms >100ms  process  physics render_cpu draws")
 	for s: String in segments:
 		var rows := _rows.filter(func(r: Array) -> bool: return s == "all" or r[0] == s)
