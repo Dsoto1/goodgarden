@@ -5,6 +5,10 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
+## Bellhaven gate and signposts
+
+Before day 50 walk north from the fountain until the closed wooden gate stops you. Tap just below the child to come back. Test the middle and both sides without using keys. Check the view of the village road by the low stone wall and the signs at the cottage fork, stone bridge and chapel. The gate must still stop forward travel. See `tests/bellhaven_return.gd`.
+
 ## Parent Garden
 
 Try the steps in README with two gardeners. Give one older work and a note, switch to the other and reload. Check the first child still has their weekday note and Sunday stays clear. Use isolated fake saves for testing. The original garden still occupies slot 1. Run the full suite including `tests/family_gardens.gd`.

@@ -101,13 +101,20 @@ func _update(delta: float, instant: bool) -> void:
 	var pitch: float = deg_to_rad(_params["pitch"])
 	var offset: Vector3 = Vector3(0, sin(pitch), cos(pitch)) * float(_params["distance"])
 	offset = offset.rotated(Vector3.UP, deg_to_rad(_params["yaw"]))
-	var at := _look + offset * _clearance(_look, offset)
+	var clearance := _clearance(_look, offset)
+	var at := _look + offset * clearance
 	# Out in the hills, keep the camera above the slope behind the child.
 	if Terrain.outside(at.x, at.z) > 0.0:
 		at.y = maxf(at.y, Terrain.height(at.x, at.z) + 1.5)
 	camera.global_position = at
 	camera.fov = _params["fov"]
-	camera.look_at(_look, Vector3.UP)
+	# When a building shortens the spring arm, keep enough of the floor
+	# below the child's feet for a return tap. Leave seated vistas alone.
+	var aim := _look
+	if clearance < 1.0 and target is Player and _focus.is_empty():
+		var reach := Vector2(at.x - _look.x, at.z - _look.z).length()
+		aim.y = minf(aim.y, target.global_position.y + maxf(0.65, reach * 0.23))
+	camera.look_at(aim, Vector3.UP)
 	_update_cutaway(at)
 
 

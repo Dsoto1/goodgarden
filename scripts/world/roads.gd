@@ -277,6 +277,7 @@ func _links(i: int) -> void:
 
 func _link(inner: Vector2, outer: Vector2) -> void:
 	var l := NavigationLink3D.new()
+	l.add_to_group("road_crossings")
 	l.bidirectional = true
 	l.start_position = Vector3(inner.x, Terrain.height(inner.x, inner.y), inner.y)
 	l.end_position = Vector3(outer.x, Terrain.height(outer.x, outer.y), outer.y)

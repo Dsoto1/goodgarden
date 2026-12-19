@@ -142,8 +142,8 @@ func build() -> void:
 	CraftedProps.rowboat(self, Vector3(16.9, Terrain.RIVER_LEVEL - 0.05, shore.call(16.9) - 1.9), 1.45)
 	CraftedProps.creel_and_rope(self, Vector3(15.0, 0.21, shore.call(15.2) - 1.8), 0.4)
 	CraftedProps.net_rack(self, Vector3(17.8, 0, shore.call(17.8) + 1.7), -0.15)
-	CraftedProps.signpost(self, Vector3(6.9, 0, 5.8), [["Village", 0.0], ["Home", PI / 2.0], ["Garden", -PI / 2.0]])
-	CraftedProps.signpost(self, Vector3(3.2, 0, -18.6), [["Village", -0.3], ["Chapel", PI / 2.0], ["Home", PI]])
+	CraftedProps.signpost(self, Vector3(7.47, 0, 4.32), [["Village", 0.0], ["Home", PI / 2.0], ["Garden", -PI / 2.0]], -0.26)
+	CraftedProps.signpost(self, Vector3(3.55, 0, -18.94), [["Village", -0.3], ["Chapel", PI / 2.0], ["Home", PI]], 0.21)
 	for i in 3:
 		var sheep := Wanderer.new().setup(AnimalModel.make("sheep"), 80 + i)
 		sheep.position = Vector3(26 + i * 1.3, 0, -23.5 + i)
@@ -610,7 +610,7 @@ func _grove() -> void:
 	add_place_zone("grove", g + Vector3(0, 1, 0), Vector3(18, 3, 11))
 	# Round the chapel's east side, past its back wall, into the grove.
 	path([Vector3(-17.4, 0, -19.6), Vector3(-13.4, 0, -22.8), Vector3(-12.4, 0, -26.5), Vector3(-12.5, 0, -31.5), STONE_PATH[0], STONE_PATH[1], g + Vector3(1.5, 0, 0.6)], 1.3)
-	CraftedProps.signpost(self, Vector3(-11.4, 0, -23.6), [["Grove", PI], ["Chapel", PI / 2.0]])
+	CraftedProps.signpost(self, Vector3(-11.66, 0, -22.63), [["Grove", -0.22], ["Chapel", PI / 2.0]], -0.18)
 
 	# Fallen leaves, heaped by the oak: from day 22 the child sorts them.
 	_grove_leaves = group_node("GroveLeaves")

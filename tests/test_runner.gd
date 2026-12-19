@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3713 # Excludes the final count check itself.
+const MIN_CHECKS := 3721 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -1323,6 +1323,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(Vector2(sheep_end.x, sheep_end.z).distance_to(Vector2(27.5, -22.5)) < 0.5, "the child can walk through the open gate in among the sheep")
 	# Walk over the stone bridge for real, both ways (its ends must not catch the feet).
 	var start_pos := world.player.global_position
+	await preload("res://tests/bellhaven_return.gd").run(self, world)
 	for leg: Array in [[Vector3(5.5, 0.1, -8.5), Vector3(5.5, 0, -19.5)], [Vector3(5.5, 0.1, -19.5), Vector3(5.5, 0, -8.5)]]:
 		world.player.teleport(leg[0], 0.0)
 		await get_tree().physics_frame

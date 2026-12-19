@@ -215,8 +215,6 @@ static func watering_can(parent: Node3D, pos: Vector3, rot_y := 0.0) -> Node3D:
 	return r
 
 
-## A signpost with one arm per destination. Each arm is [label, yaw] where
-## yaw points the arm (0 = -Z). The words are real text, for reading.
 ## A little painted name sign on a stake, the child's own lettering ("hen"),
 ## readable from both sides.
 static func name_sign(parent: Node3D, pos: Vector3, rot_y: float, word: String) -> Node3D:
@@ -251,30 +249,8 @@ static func sync_name_signs(holder: Node3D, spots: Dictionary, fact := "home.sig
 			have.free()
 
 
-static func signpost(parent: Node3D, pos: Vector3, arms: Array) -> Node3D:
-	var r := _root(parent, "Signpost", pos, 0.0)
-	MeshKit.box(r, Vector3(0.12, 2.1, 0.12), Vector3(0, 1.05, 0), "wood_dark")
-	MeshKit.cone(r, 0.1, 0.14, Vector3(0, 2.17, 0), "wood_dark", 4)
-	for i in arms.size():
-		var arm := Node3D.new()
-		arm.position.y = 1.85 - i * 0.32
-		arm.rotation.y = float(arms[i][1])
-		r.add_child(arm)
-		MeshKit.box(arm, Vector3(0.05, 0.24, 1.0), Vector3(0, 0, -0.55), "wood_light")
-		MeshKit.box(arm, Vector3(0.05, 0.17, 0.17), Vector3(0, 0, -1.05), "wood_light").rotation.x = PI / 4.0
-		for side: float in [-1.0, 1.0]:
-			var label := Label3D.new()
-			label.text = str(arms[i][0]) # Label3D translates its text itself
-			label.font = UiStyle.font()
-			label.font_size = 64
-			label.pixel_size = 0.0034
-			label.modulate = Color("3b3430")
-			label.outline_size = 0
-			label.position = Vector3(side * 0.03, 0, -0.55)
-			label.rotation.y = side * PI / 2.0
-			arm.add_child(label)
-	MeshKit.solid(r, Vector3(0.3, 2.0, 0.3), Vector3(0, 1.0, 0))
-	return r
+static func signpost(parent: Node3D, pos: Vector3, arms: Array, turn := 0.0) -> Node3D:
+	return preload("res://scripts/world/wayfinding.gd").make(parent, pos, arms, turn)
 
 
 ## A small plank jetty reaching from the bank over the water, on posts.

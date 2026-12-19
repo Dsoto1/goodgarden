@@ -163,18 +163,9 @@ func build() -> void:
 	overlook = Interactable.create(self, LOOKOUT, "Sit and look at the sky", _watch_sky, 0.66, 1.35)
 	overlook.icon = "lens"
 	overlook.reach = 1.65
-	var sign_post := MeshKit.box(self, Vector3(0.12, 1.8, 0.12), Vector3(2.0, 0.9, -14.2), "wood")
-	sign_post.name = "SignPost"
-	MeshKit.box(self, Vector3(1.4, 0.4, 0.08), Vector3(2.5, 1.55, -14.2), "wood_light")
-	var label := Label3D.new()
-	label.text = tr("To Bellhaven")
-	label.font_size = 48
-	label.pixel_size = 0.005
-	label.modulate = Color("3b3430")
-	label.outline_size = 0
-	label.position = Vector3(2.5, 1.55, -14.14)
-	add_child(label)
-	add_camera_zone(Vector3(0, 1, -14.5), Vector3(11, 3, 4.5), {"pitch": 9.0, "distance": 7.0, "height": 1.8, "fov": 52.0})
+	# Nest the sign beside the parapet, clear of the view through the gap.
+	CraftedProps.signpost(self, Vector3(3.36, 0, -16.02), [["Bellhaven", 0.0]], -0.24)
+	add_camera_zone(Vector3(0, 1, -14.5), Vector3(11, 3, 4.5), {"pitch": 11.0, "distance": 8.8, "height": 1.25, "fov": 54.0})
 	add_anchor("village_overlook", Vector3(0, 0, -14.5), 0.0)
 
 	_villager("tobias", World.look_for("tobias"), Vector3(-8.4, 0, -8.2), 1.2)

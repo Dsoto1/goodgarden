@@ -284,10 +284,45 @@ func _navigation_path(point: Vector3) -> PackedVector3Array:
 	var path := NavigationServer3D.map_get_path(map, global_position, point, true)
 	if path.size() > 0:
 		path.remove_at(0) # our own position
+		_trim_road_detour(path, point)
 		# Finish exactly at the requested point (e.g. in front of a shelf) when it is reachable.
 		if path.size() > 0 and path[path.size() - 1].distance_to(point) < 0.6:
 			path[path.size() - 1] = point
 	return path
+
+
+## At the seam between the road and valley meshes the path can double
+## back to enter a link beyond a closed gate. Join the crossing in place,
+## only when the walking capsule has a clear route on this stretch of road.
+func _trim_road_detour(path: PackedVector3Array, point: Vector3) -> void:
+	if path.size() < 2:
+		return
+	var back := path[0] - global_position
+	var wish := point - global_position
+	back.y = 0.0
+	wish.y = 0.0
+	if back.dot(wish) >= 0.0:
+		return
+	for node in get_tree().get_nodes_in_group("road_crossings"):
+		var link := node as NavigationLink3D
+		var a := link.get_global_start_position()
+		var b := link.get_global_end_position()
+		var near := Geometry3D.get_closest_point_to_segment(global_position, a, b)
+		if near.distance_to(global_position) > Roads.VERGE:
+			continue
+		if wish.length() <= a.distance_to(b) and not test_move(global_transform, wish):
+			path.clear()
+			path.append(point)
+			return
+		# A distant destination still needs the rest of its route.
+		var exit_point := a if wish.dot(a - b) > 0 else b
+		for i in mini(path.size(), 5):
+			var across := path[i] - global_position
+			across.y = 0.0
+			if path[i].distance_to(exit_point) < 0.9 and across.dot(wish) > 0 and not test_move(global_transform, across):
+				for j in i:
+					path.remove_at(0)
+				return
 
 
 func _next_waypoint() -> Vector3:

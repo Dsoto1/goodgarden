@@ -135,25 +135,12 @@ func _signpost(i: int) -> void:
 		while k < 40.0 and ValleyRegion.BOUNDS.has_point(_point_on(line, k)):
 			k += 0.5
 		at = k + 1.5
-	var s := spot(i, at, -BESIDE)
-	var root := Node3D.new()
+	# Keep the painted face toward the valley camera even on east-west
+	# trails. The arrow follows the actual tangent of this stretch of road.
+	var side := 1.0 if i in [FARM, MONASTERY, LAKE] else -1.0
+	var s := spot(i, at, side * BESIDE)
+	var root := preload("res://scripts/world/wayfinding.gd").make(self, s.pos, [[SIGN_NAMES[i], s.yaw]], -side * 0.21, false)
 	root.name = "Signpost_" + Roads.PLACES[i]
-	root.position = s["pos"]
-	root.rotation.y = s["yaw"]
-	add_child(root)
-	MeshKit.box(root, Vector3(0.14, 1.9, 0.14), Vector3(0, 0.95, 0), "wood_dark")
-	MeshKit.box(root, Vector3(1.5, 0.42, 0.08), Vector3(0, 1.6, 0), "wood_light")
-	var l := Label3D.new()
-	l.text = tr(SIGN_NAMES[i])
-	l.font_size = 52
-	l.pixel_size = 0.005
-	l.modulate = Color("3b3430")
-	l.position = Vector3(0, 1.6, 0.05)
-	root.add_child(l)
-	var back := l.duplicate() as Label3D
-	back.position = Vector3(0, 1.6, -0.05)
-	back.rotation.y = PI
-	root.add_child(back)
 	var it := Interactable.create(root, Vector3.ZERO, tr("Read the sign"), Callable(), 0.6, 2.0)
 	it.reach = 2.2
 	var spoken: String = SIGN_SPOKEN[i]
