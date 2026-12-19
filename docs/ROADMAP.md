@@ -1,8 +1,25 @@
 # Roadmap
 
-Where The Good Garden stands against the design docs (`docs/design/`), and
-what comes next. Reviewed and agreed 2026-10-22. Update this file as phases
-finish.
+This is the master work list. Update the active queue and the handoff after each tested change. The phase history below records earlier design decisions.
+
+## Active queue for Claude
+
+Baseline on 2026-12-19 is [90153ea](https://github.com/Dsoto1/goodgarden/commit/90153eae3031639f1377af501dee865c1e3b2721). Start with [the handoff](../HANDOFF.md) and [tablet checks](TABLETS.md). The owner’s most recent playtest priorities are movement, loading, piano response and choosing activities by touch.
+
+| Order | Work still open | Evidence to record |
+|---|---|---|
+| 1 | Reproduce the camera jump near the garden tree. Review Claude’s earlier route probe and test the thin-obstacle fix separately from the sky reflection change. | Same route and settings before and after, slowest frames, wall and altar visibility, any visual cost. |
+| 2 | Measure opening a garden and prototype deferring distant scenery. First isolate one expensive component, such as far-region ground cover. | Time to first controllable frame, longest pause when approaching a new area, and a successful Continue away from home. |
+| 3 | Verify piano, bookcases, story covers and tap-to-place on a physical tablet. Reproduce any remaining misses before tuning. | Model, OS, browser, settings, missed notes or taps and the exact scene. Use browser simulation where hardware is unavailable and label it. |
+| 4 | Recheck save safety and travel after any loading change. | Immediate close and reopen, two separate gardens, map and room travel, road gates and a full festival return. |
+
+Physical testing can run as soon as hardware is available. Keep season four, more rooms and additional stories in the backlog while performance is the focus. The [outside review packet](REVIEW.md) remains open.
+
+## Recently delivered
+
+- **90153ea** prepared terrain heights and keyboard notes, faster steering response, automatic approach within reach, larger book and tray targets, four illustrated story covers per page, and optional tap-to-place on eight board types.
+- **16c5dc3 and fb1c4f1** added regional celebrations and music, walking through open regions with fades between them, and seven optional Friday road openings. The new stop joins the next parade. Monday access remains automatic.
+- **8804e02** integrated learning suggestions and optional daily limits, sibling connections, picture post and the family tree with remembrance flowers. **0fed20b** added drag steering, the growing parade and the picture songbook.
 
 ## Where we are
 
@@ -14,7 +31,7 @@ Atrium, and save / quit / reload.
 
 Beyond the slice:
 
-- Parent Garden supports six local saves, individual play settings and short family assignments in weekday letters. Parents can enable a local PIN and export family backups for restoration into empty slots. Learning recommendations and enforced session limits remain open.
+- Parent Garden supports six local saves, individual play settings and short family assignments in weekday letters. Parents can enable a local PIN and export family backups for restoration into empty slots. Learning ideas and an optional daily play limit are in Settings. See [family controls](family-controls-integration.md).
 
 - Three seasons of days, 36 weeks, each week Monday to Sunday (see below).
 - The corner note shows one job at a time. Free days have no required work.
@@ -373,9 +390,9 @@ toward the day's work.
 
 ## Alongside, when it fits
 
-- **Atrium presentations:** 15 written (resumed 2026-12-12); up to 20 with
+- **Atrium presentations:** 16 drafts awaiting review; up to 20 with
   Abraham, Moses, David, the Last Supper or Pentecost after review.
-- **Identity art:** custom protagonist and neighbours (`ART_DIRECTION.md`
+- **Identity art:** refine the existing custom protagonist and neighbours (`ART_DIRECTION.md`
   "custom first").
 - **Sound:** a CC0 horse voice when one with a clear licence turns up.
 - **Tablets:** performance testing on real devices.

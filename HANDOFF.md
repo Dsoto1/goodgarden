@@ -5,6 +5,18 @@ Good Garden. Read this first, then `docs/ROADMAP.md` (what is built and what
 comes next) and `docs/ARCHITECTURE.md` (how it fits together). The design
 intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
+## Start here, Claude
+
+Claude is taking the lead for the next few days. Use the [active queue](docs/ROADMAP.md#active-queue-for-claude) as the master list. Start with a measured walk to the garden. The old Parent Garden assignment is complete.
+
+1. Run `git status -sb`, `git fetch origin` and `git log -1 --oneline origin/main`. Preserve local work in older sessions. Start new work from current `origin/main` in a separate worktree if needed. A safe example from the repository root is `git worktree add -b claude/tablet-followup ../goodgarden-tablet origin/main`.
+2. At handoff, both game branches and [ToshiroPlay](https://toshiroplay.com/play/the-good-garden/) had game revision `90153ea`. This documentation update comes later. Confirm [current.json](https://toshiroplay.com/play/the-good-garden/current.json) before comparing builds. A newer Git commit does not by itself change the game on the site.
+3. Read the [tablet baseline and earlier Claude work](docs/TABLETS.md#current-baseline-and-next-run). The two experiments on `claude/tablet-performance` predate the parade camera changes. Reproduce on current code before applying either. Keep each experiment independently measurable.
+4. For loading work, trace `Main._with_loading` → `World._ready` → `_load_region`, `_bake_navigation` and `_grow_ground_cover`. Today the game builds all regions up front. Preserve saved positions, named anchors, navigation links, NPC schedules, discovery zones, guide jobs and parade paths. A child may resume in a distant room or arrive by map without approaching on foot.
+5. At each stopping point update the active queue with the commit, measurements and remaining risks. Report tested Git revision and live revision separately. Never use real children's data for a test.
+
+The last gameplay release passed **3,961 checks**, with 217 activities, 253 day definitions and 10 dialogues validated. Both GitHub branches passed. [Publication run](https://github.com/Dsoto1/toshiroplay/actions/runs/50504306369) succeeded. All nine published files and a simulated-touch browser session were checked. Physical tablet performance is still unverified.
+
 ## Shared family tree and picture post
 
 Use pretend names in two isolated garden slots. Check **For grown-ups → Family** from both gardens. Connecting once should suffice. Send from one, reopen the other, check the incoming card, disconnect and reconnect, and check old cards stay hidden. Create a relative linked to another relative, then rename the first one. Check the memory and the link survive, and that a restored copy has no sharing permissions. Watch for browser settings persistence. Tree data and permissions stay outside garden backups.
@@ -27,29 +39,9 @@ Try the steps in README with two gardeners. Give one older work and a note, swit
 
 The title offers **Parent PIN and backups** even before any garden exists. Exercise the PIN with a disposable browser profile, never a real family profile. Test a downloaded backup on a fresh profile and verify the restored child can open the next letter. Reuse `ParentPanel.show_gate` for parent extensions so both PIN and hold work.
 
-### Claude handoff
+### Learning and time controls are integrated
 
-```text
-Own the learning and time controls for Parent Garden in Dsoto1/goodgarden, Godot 4.3.
-Fetch origin/main, preserve existing work and use a separate worktree on
-claude/parent-garden-controls. Read CLAUDE.md and HANDOFF.md.
-
-Build scripts/ui/family_controls.gd with static func build(parent: VBoxContainer) -> void.
-Keep supporting code in scripts/family_controls/ and tests in tests/family_controls.gd.
-Codex will wire the controls into the parent panel.
-
-Let a parent choose interests and see 2–3 real activities for that child's work level.
-Explain where to find each one. Preserve normal letters and day progression.
-Add an optional playtime limit, off by default. Warn before stopping, save safely,
-offer a grown-up extension through existing parent access, and wait for a graceful
-stopping point. Never interrupt an activity, prayer or save. Coordinate with the
-existing rest reminder. Store per-child preferences in WorldState under family.controls.*.
-
-Use new files only. Document any Main hooks in a separate integration note.
-Test both work levels, large text, touch, switching children and reloading.
-Return a branch or draft PR, screenshots, test results and exact integration steps.
-Leave shared files, integration, merge and publishing to Codex.
-```
+Claude’s `954a82b` was integrated with adjustments in `8804e02`. Do not reapply the old branch. See [integration notes](docs/family-controls-integration.md) and `tests/family_controls.gd`. Verify the optional daily limit waits for a safe break, the parent gate protects extensions and a sibling’s garden keeps its own time.
 
 ## Listen and take a seat
 
@@ -248,12 +240,12 @@ Leave shared files, integration, merge and publishing to Codex.
 - **The valley** is the home world: home, Miss Miriam's garden, the
   village, the chapel and Atrium, the mill, the oven, the orchard, the
   pond, the sheepfold and the Grove.
-- **Seven places in the wider world** open one by one, from day 22 to
+- **Seven places in the wider world** open on the regular schedule from day 22 to
   day 71: the Wilderness, the Farmlands, the Lake, Bellhaven, the
   Monastery, the Coast and the Mountains. Each has someone to meet and two
   jobs. `docs/ROADMAP.md` has the table of who is where and when each
   opens. The child can walk there along the roads (`Roads`) or travel by
-  the map.
+  the map. Friday parades can open them three days early.
 - **The Atrium** in the chapel has 16 Scripture presentations on two
   shelves: stories of God's people and the life of Jesus on the east wall,
   the parables on the north wall (`docs/design/CHAPEL_ATRIUM.md`). All are
@@ -276,12 +268,11 @@ Leave shared files, integration, merge and publishing to Codex.
 - **Tests** include the end-to-end first day, all three seasons of letter
   counts, board input, guide coverage, path clearance, light transitions,
   motion settings, friendship follow-ups, village routines, discoveries
-  and save recovery (3,461 checks).
+  and save recovery. See the release baseline above.
 
 ## How to work here
 
-**Engine.** Godot 4.3, GDScript. In the cloud container it lives at
-`/opt/godot/Godot_v4.3-stable_linux.x86_64`.
+**Engine.** Use Godot 4.3 stable and GDScript. Check `godot --version` in this workspace. On Ubuntu x86-64, `bash tools/build_web.sh --test-only` runs import, validation and the suite using the pinned version. Set `GODOT` to an existing 4.3 executable to reuse it.
 
 **Before the first run on a fresh clone**, build the class cache. Do this
 again whenever you add assets or a new `class_name`:
@@ -405,10 +396,9 @@ squares (see the guide).
 - **Read every script you rewrite to the end.** Text-replacing "from here
   to the end of the file" once deleted the coast's lighthouse function.
 
-## What to do next
+## Longer-term backlog
 
-These are the open threads, roughly in the order the owner would likely
-want them. Confirm with the owner before starting anything large.
+Use the active queue at the top for current priorities. These are future options.
 
 1. **A fourth season** could follow the same pattern (season three's
    generator scripts were throwaway Python like season two's; the content

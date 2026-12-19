@@ -4,6 +4,40 @@ Three ways to get The Good Garden onto a tablet for playtesting. All of them
 play the same game as the desktop builds; touch works everywhere (tap to walk
 and use, drag pieces, hold a button to hear it).
 
+## Current baseline and next run
+
+The live build verified on 2026-12-19 was `90153ea`. The download grew by 1,075,552 bytes to 70,799,352 bytes. Local Godot 4.3 headless measurements on Balanced gave the following single-run comparisons. Repeat before making performance claims on a device.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| Synchronous world construction | 9.61 s | 8.17 s |
+| Looking up all 13 keys in both voices, including any synthesis needed | 178 ms | 0.09 ms |
+
+These exclude the full network and startup wait. On the published game, Chromium touch simulation triggered eight audio starts from eight taps. The browser recorded 1–10 ms from the touch event to starting the audio source. Speaker latency, tablet frame pacing and real finger accuracy are still unknown. Balanced and Light hold a still background behind the piano and reading panels. Fixed Full keeps rendering.
+
+### Recover the earlier measurements
+
+Claude’s [route probe and observations](https://github.com/Dsoto1/goodgarden/blob/baf4f77/docs/TABLETS.md) are on a separate branch. The probe and proposed patches are absent from `90153ea`. In a clean test worktree at current main, inspect the files and bring over only the probe for comparison.
+
+```sh
+git fetch origin claude/tablet-performance
+git show baf4f77:tools/route_probe.gd
+git restore --source=baf4f77 --worktree -- tools/route_probe.gd tools/route_probe.tscn
+godot --headless --path . --import
+xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1024x768 res://tools/route_probe.tscn -- --tier=medium --trace=-5,-10,4
+```
+
+Run the same dusk walk twice on each build. Compare the longest frame and the camera distance near the tree at world x = −5, z = −10. Inspect `git show baf4f77:docs/patches/camera-thin-obstacles.patch` against current `CameraRig._clearance`. Confirm walls still pull the camera in and the altar stays visible. Separately inspect `git show baf4f77:docs/patches/sky-reflections-off.patch` and compare water, windows, dusk and rain. Keep the old results separate from new measurements. For fixed views use `tools/perf_probe.tscn`.
+
+### Device checklist
+
+- Record model, OS, browser, quality tier and build. Use a disposable profile with fictional gardens. Compare a cold start, a warm Continue at home and a Continue in a distant room. Time through the first successful movement. Never clear a family's browser storage.
+- Walk cottage → square → chapel → garden on Automatic, then Light. Try short taps, reversing a drag, releasing over the HUD and returning from both sides of a locked gate.
+- In Backpack → Music, play all eight white keys quickly, alternate black and white keys, switch to Bells and try Listen. Close and reopen. Record missed notes, delay and whether the world resumes.
+- Tap the spines and reading table in the chapel and Bellhaven. Turn a page, return to Shelf and choose another book. In the Atrium try both walls and all four pages. Open Jesus Calms the Storm. Repeat with large text.
+- Try a gold selection outline followed by a destination tap, a wrong destination, a second tap to cancel and an ordinary drag. Cover matching, sorting, counting, sharing, sequencing, patterns, words and labels.
+- Check an immediate close after progress, sibling isolation and a day 167 parade. Use the [handoff](../HANDOFF.md) for the festival dates and save cases.
+
 ## Android tablet (or Amazon Fire)
 
 `GoodGarden.apk` installs directly. It needs Android 5.0 or newer and asks
@@ -61,7 +95,7 @@ again from Xcode. A paid Apple Developer account ($99 a year) removes that
 limit and allows TestFlight, which sends the app to other families' iPads
 without a cable.
 
-## Performance check (December 2026)
+## Historical performance check before the keyboard cache
 
 `tools/perf_probe.tscn` on the tablet ("low") tier, compared with the build
 before the play features (fishing onward), with the same imported assets:
@@ -74,11 +108,7 @@ before the play features (fishing onward), with the same imported assets:
 | River | 775 | 752 | 549k | 550k |
 | Overlook | 275 | 272 | 441k | 454k |
 
-The new things at home and in the village hide until needed and add
-nothing measurable. The one real risk was sound: music notes are made in
-GDScript (about 50,000 samples each), which could stall a slow tablet for a
-moment the first time a tune played. They are now made a little each frame
-from startup. When measuring an older commit in a git worktree, copy the
+This earlier build synthesized notes incrementally. The current build ships a prepared keyboard bank and a terrain grid. See [the rebuild instructions](ARCHITECTURE.md#listening-and-sitting). When measuring an older commit in a git worktree, copy the
 `*.import` files across (they are git-ignored), or models fail to load and
 the numbers come out too low.
 
