@@ -6,7 +6,7 @@ and use, drag pieces, hold a button to hear it).
 
 ## Current baseline and next run
 
-The live build verified on 2026-12-19 was `90153ea`. The download grew by 1,075,552 bytes to 70,799,352 bytes. Local Godot 4.3 headless measurements on Balanced gave the following single-run comparisons. Repeat before making performance claims on a device.
+The live build verified on 2026-12-19 was `90153ea`. On 2026-12-20, `2c811fe` (the camera fixes below) replaced it on the site; its download is 70,800,264 bytes. The download grew by 1,075,552 bytes to 70,799,352 bytes. Local Godot 4.3 headless measurements on Balanced gave the following single-run comparisons. Repeat before making performance claims on a device.
 
 | Measurement | Before | After |
 |---|---:|---:|
@@ -32,7 +32,7 @@ Run the same dusk walk twice on each build. Compare the longest frame and the ca
 ### Camera jumps on the garden path (2026-12-19, on 6ea6ece)
 
 Reproduced on current code, then fixed in two separate commits
-(`cb5a6c4`, `8e820a6`), now on main but not yet published. `tools/camera_steps.tscn` walks the child from
+(`cb5a6c4`, `8e820a6`), now on main and published to the site as `2c811fe` on 2026-12-20. `tools/camera_steps.tscn` walks the child from
 the chapel side to Miss Miriam's gate in 1/60 s steps, as a tablet would,
 and prints the camera's largest one-step move. It needs no graphics.
 
