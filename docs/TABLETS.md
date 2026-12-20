@@ -75,6 +75,7 @@ experiment is untouched and still separate.
 - In Backpack → Music, play all eight white keys quickly, alternate black and white keys, switch to Bells and try Listen. Close and reopen. Record missed notes, delay and whether the world resumes.
 - Tap the spines and reading table in the chapel and Bellhaven. Turn a page, return to Shelf and choose another book. In the Atrium try both walls and all four pages. Open Jesus Calms the Storm. Repeat with large text.
 - Try a gold selection outline followed by a destination tap, a wrong destination, a second tap to cancel and an ordinary drag. Cover matching, sorting, counting, sharing, sequencing, patterns, words and labels.
+- Reading voice (branch `claude/voice-picker`): open Parent Garden → Settings → Reading voice. Note which voices the list shows and which one "Best on this device" names. On an iPad, check that no joke voice (Albert, Bubbles, Zarvox) or old one (Rocko, Grandpa) is chosen. Download an Enhanced voice as the card's steps say, reload the page, choose Look for new voices and confirm it appears as "softer" and reads. On Android, note whether Google's offline voices appear at all in Chrome; the game drops any voice the browser does not mark as on the device. Tests use made-up voice lists, so these are the first real ones.
 - Check an immediate close after progress, sibling isolation and a day 167 parade. Use the [handoff](../HANDOFF.md) for the festival dates and save cases.
 
 ## Android tablet (or Amazon Fire)

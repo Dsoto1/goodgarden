@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 3966 # Excludes the final count check itself.
+const MIN_CHECKS := 4006 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -463,6 +463,7 @@ func test_sit_and_hold_rod() -> void:
 ## small pieces are easy to pick up, and counting is spoken.
 func test_young_child_access() -> void:
 	await preload("res://tests/voice_choice.gd").run(self)
+	await preload("res://tests/voice_picker.gd").run(self)
 	var card := ConfirmCard.new()
 	add_child(card)
 	card.ask("Stop now?", "Yes, stop", "Keep going", func() -> void: pass)

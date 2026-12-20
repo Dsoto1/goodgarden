@@ -30,6 +30,8 @@ func _voice_note(on: bool) -> String:
 		return tr("This uses your device’s voice. Words stay on screen.")
 	if not AudioService.has_voice():
 		return tr("No English voice found on this device. You can still read along.")
+	if preload("res://scripts/voice/voice_ranking.gd").could_be_softer(AudioService.voice_choices()):
+		return tr("Hold a button to hear its words. A grown-up can find a softer voice in the Parent Garden.")
 	return tr("Hold a button to hear its words.")
 
 

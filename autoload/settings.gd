@@ -15,6 +15,7 @@ const DEFAULTS := {
 	"tree_readers": {},
 	"text_scale": 1.0, # 1.0 .. 1.6
 	"read_aloud": false, # the family can opt in to the device's reading voice
+	"reading_voice": "", # a voice id the family chose; "" = the best voice on this device
 	"reduced_motion": false,
 	"volume_master": 0.8,
 	"volume_ambience": 0.7,

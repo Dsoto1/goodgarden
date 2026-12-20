@@ -12,6 +12,7 @@ extends Node
 signal narration_unavailable
 signal reading_changed(enabled: bool)
 
+const VoiceRanking := preload("res://scripts/voice/voice_ranking.gd")
 const MIX_RATE := 22050
 const BUSES := ["Ambience", "Effects", "Voice", "Music"]
 const AUDIO_DIR := "res://assets/third_party/audio/"
@@ -45,9 +46,6 @@ const LEVELS := {"place": -6.0, "return": -9.0, "step": -8.0, "page": -6.0, "foo
 const SYNTH_WORLD := ["purr", "bells"]
 ## Looping sounds, so their streams repeat seamlessly.
 const LOOPS := ["outdoor", "interior", "river", "waterfall", "fountain"]
-## The game's words are English, so they are read with an English voice
-## whatever language the device is set to.
-const VOICE_LANGUAGE := "en"
 ## Browsers fill their list of voices a moment after the page opens, so a
 ## missing voice is looked for again, at most this often.
 const VOICE_RECHECK_MSEC := 2000
@@ -68,6 +66,10 @@ var _voice_checked_msec := -VOICE_RECHECK_MSEC
 var _last_nav_msec := -10000
 var _pointer_is_mouse := true
 var _told_no_voice := false
+## Tests set a made-up voice list (and the kind of device it came from) in
+## place of the device's own; null uses the device's voices.
+var test_voices: Variant = null
+var test_device := "other"
 
 
 func _ready() -> void:
@@ -210,6 +212,10 @@ func world_stream(sound: String) -> AudioStream:
 func _setting_changed(key: String) -> void:
 	if key.begins_with("volume_"):
 		_apply_volumes()
+	if key == "reading_voice":
+		stop_narration()
+		_voice_id = ""
+		_voice_checked_msec = -VOICE_RECHECK_MSEC
 	if key in ["read_aloud", "volume_voice", "volume_master"]:
 		var enabled := reading_enabled()
 		if not enabled:
@@ -237,8 +243,9 @@ func narrate(text: String, requested: bool = false) -> bool:
 			_told_no_voice = true
 			narration_unavailable.emit()
 		return false
-	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text, _voice_id, _voice_volume())
+	if _tts_supported():
+		DisplayServer.tts_stop()
+		DisplayServer.tts_speak(text, _voice_id, _voice_volume())
 	return true
 
 
@@ -262,40 +269,72 @@ func has_voice() -> bool:
 	return not _voice_id.is_empty()
 
 
-## A voice that runs on this device, or "" when there is none. Online voices
-## (Chrome's "Google ..." and Edge's "... Online" voices in a browser,
-## "-network" voices on Android) would send every sentence read aloud to
-## their maker, so they are never chosen: with no voice on the device the
-## words simply stay on screen. A voice for the device's own region (en-GB,
-## en-US ...) is preferred.
+## The family's chosen voice if this device still has it, else the best one,
+## or "" when there is none (see VoiceRanking for what counts as best and why
+## online voices are never used). With no voice on the device the words
+## simply stay on screen.
 func _pick_voice() -> String:
 	_voice_checked_msec = Time.get_ticks_msec()
-	if not _tts_supported():
+	var choices := voice_choices()
+	if choices.is_empty():
 		return ""
-	var on_web := OS.has_feature("web")
-	var local_names := _web_local_voice_names() if on_web else PackedStringArray()
-	var region := OS.get_locale().replace("_", "-").to_lower()
-	var first := ""
-	for voice: Dictionary in DisplayServer.tts_get_voices():
-		var id := str(voice.get("id", ""))
-		var language := str(voice.get("language", "")).replace("_", "-").to_lower()
-		if id.is_empty() or not language.begins_with(VOICE_LANGUAGE):
-			continue
-		if (on_web and not id in local_names) or "network" in id.to_lower():
-			continue
-		if language == region:
-			return id
-		if first.is_empty():
-			first = id
-	return first
+	var wanted := str(Settings.get_value("reading_voice"))
+	for v: Dictionary in choices:
+		if v.id == wanted:
+			return wanted
+	return choices[0].id
 
 
-## The names of the browser's voices that run on this device (its
-## `localService` flag; Godot's own voice list leaves that out). In a
-## browser, Godot's voice id is the voice's name.
-static func _web_local_voice_names() -> PackedStringArray:
-	var names: Variant = JavaScriptBridge.eval("(function () { try { return window.speechSynthesis.getVoices().filter(function (v) { return v.localService; }).map(function (v) { return v.name; }).join('\\n'); } catch (e) { return ''; } })()", true)
-	return (names as String).split("\n", false) if names is String else PackedStringArray()
+## The voices a grown-up can choose from, best first (VoiceRanking.rank).
+func voice_choices() -> Array[Dictionary]:
+	if test_voices != null:
+		return VoiceRanking.rank(test_voices, test_device, "en-us")
+	if not _tts_supported():
+		return []
+	return VoiceRanking.rank(_device_voices(), device_kind(), OS.get_locale())
+
+
+## The kind of device, for download steps (VoiceRanking.device_kind).
+func device_kind() -> String:
+	return test_device if test_voices != null else VoiceRanking.device_kind()
+
+
+## The voice now used, or "" (looks again first if there was none).
+func voice_in_use() -> String:
+	return _voice_id if has_voice() else ""
+
+
+## Forgets the voice list so a newly downloaded voice can be found.
+func refresh_voices() -> void:
+	_voice_id = ""
+	_voice_checked_msec = -VOICE_RECHECK_MSEC
+	_told_no_voice = false
+
+
+## Lets a grown-up hear one voice in the Parent Garden, even before reading
+## aloud is on. Children cannot reach this: it is only behind the grown-ups'
+## gate, and the reading voice's volume still applies.
+func preview_voice(id: String, text: String) -> bool:
+	if _voice_volume() <= 0 or not voice_choices().any(func(v: Dictionary) -> bool: return v.id == id):
+		return false
+	if _tts_supported():
+		DisplayServer.tts_stop()
+		DisplayServer.tts_speak(text, id, _voice_volume())
+	return true
+
+
+## Every voice the device reports, in VoiceRanking's shape. In a browser,
+## Godot's list leaves out where a voice runs and its fuller identifier, so
+## the page asks the browser itself (Godot's voice id there is the name).
+func _device_voices() -> Array:
+	if not OS.has_feature("web"):
+		var out := []
+		for v: Dictionary in DisplayServer.tts_get_voices():
+			out.append({"id": v.get("id", ""), "name": v.get("name", ""), "language": v.get("language", ""), "uri": v.get("id", ""), "local": true})
+		return out
+	var json: Variant = JavaScriptBridge.eval("(function () { try { return JSON.stringify(window.speechSynthesis.getVoices().map(function (v) { return {id: v.name, name: v.name, language: v.lang, uri: v.voiceURI, local: v.localService}; })); } catch (e) { return '[]'; } })()", true)
+	var parsed: Variant = JSON.parse_string(json) if json is String else null
+	return parsed if parsed is Array else []
 
 
 func _tts_supported() -> bool:
