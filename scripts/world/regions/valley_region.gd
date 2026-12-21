@@ -7,6 +7,8 @@ extends Region
 const FORD_X := -12.5
 
 const BOUNDS := Rect2(-36, -46, 70, 59) # x, z, width, depth of the walkable area
+## How far beyond the south edge its groves stand (behind the play camera).
+const SOUTH_GROVES := 8.5
 ## Feeding troughs along the sheepfold's north fence.
 const TROUGHS := [Vector3(25.8, 0, -25.2), Vector3(27.6, 0, -25.2), Vector3(29.4, 0, -25.2)]
 
@@ -352,12 +354,16 @@ func _patches() -> void:
 
 
 func _trees() -> void:
+	# None stands within about 9 m south of a job or an animal: the play
+	# camera looks north from there (see Region.hides_view and
+	# tests/view_clearance.gd). Two that stood south of the bean beds now
+	# stand out behind the lens, beyond the valley's south edge.
 	var spots := [
 		[-15.5, 15.5, 1.0, "tree_a"], [-15, -4, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-16, -5, 1.0, "grove_a_small"],
-		[12, 11, 1.0, "tree_a"], [20, 11, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
+		[12, 21.5, 1.0, "tree_a"], [20, 22.0, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
 		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [19, -17.5, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
 		[-33, -31, 1.0, "grove_b_medium"], [-12, -45, 1.0, "grove_a_small"],
-		[26, -43, 1.0, "tree_a"], [-22, 2.5, 1.0, "grove_a_medium"], [29, -15, 1.0, "tree_b"],
+		[26, -43, 1.0, "tree_a"], [-22, 2.5, 1.0, "grove_a_medium"], [32.5, -25.5, 1.0, "tree_b"],
 	]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
@@ -368,13 +374,16 @@ func _trees() -> void:
 			var c := Terrain.river_z(at.x)
 			var north := at.z < c
 			at.z = c + (Terrain.river_half_width(at.x, north) + 2.4) * (-1.0 if north else 1.0)
+		if at.z > BOUNDS.end.y:
+			at.y = Terrain.height(at.x, at.z) - 0.2 # out behind the lens
 		Props.place(self, s[3], at, rng.randf() * TAU, s[2])
 	# A few old twisted trees as landmarks the child can steer by.
 	Props.place(self, "twisted_tree", Vector3(-33, 0, -25), 0.6)
-	# South of the orchard, so it never stands between the camera and the work.
-	Props.place(self, "twisted_tree_b", Vector3(-7, 0, 14), 2.4)
+	# West of the hen yard, behind nothing the child tends: at (-7, 14) its
+	# red crown filled the view of the hens.
+	Props.place(self, "twisted_tree_b", Vector3(-17.0, 0, 11.5), 2.4)
 	Props.place(self, "twisted_tree", Vector3(25, 0, -42), 4.0, 0.9)
-	for m: Array in [[-34.6, -21.4], [-35.2, -22.6], [-6, 15.4], [-8.2, 13.1]]:
+	for m: Array in [[-34.6, -21.4], [-35.2, -22.6], [-16.0, 12.9], [-18.2, 10.6]]:
 		Props.place(self, "mushroom", Vector3(m[0], 0, m[1]), rng.randf() * TAU)
 	# Working buildings and fields that make the valley feel lived in.
 	Props.place(self, "windmill", Vector3(28, 0, -29), -0.4)
@@ -568,7 +577,12 @@ func _boundary() -> void:
 		if Roads.distance(Vector2(at.x, at.z)) > 5.0:
 			Props.place(self, kind, at, yaw)
 	while x <= b.end.x:
-		grove.call(groves[rng.randi() % 4], Vector3(x + rng.randf_range(-1, 1), 0, b.end.y + 2.5 + rng.randf_range(0, 2)), rng.randf() * TAU)
+		# The south edge is the camera's side: the play view looks north
+		# from about 8 m behind the child. Stand these groves back beyond
+		# the lens, so the hens and the beds by the edge stay in view.
+		var south := Vector3(x + rng.randf_range(-1, 1), 0, b.end.y + SOUTH_GROVES + rng.randf_range(0, 2))
+		south.y = Terrain.height(south.x, south.z) - 0.2
+		grove.call(groves[rng.randi() % 4], south, rng.randf() * TAU)
 		if x < -6 or x > 22:
 			grove.call(groves[rng.randi() % 4], Vector3(x + rng.randf_range(-1, 1), 0, b.position.y - 2.5 - rng.randf_range(0, 2)), rng.randf() * TAU)
 		elif Roads.distance(Vector2(x, b.position.y - 0.8)) > 4.0:

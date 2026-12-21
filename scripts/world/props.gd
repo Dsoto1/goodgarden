@@ -40,6 +40,7 @@ static func place(parent: Node3D, id: String, pos: Vector3, rot_y := 0.0, scale_
 	root.name = id.to_pascal_case()
 	root.position = pos
 	root.rotation.y = rot_y
+	root.set_meta(&"prop", id) # what it is, for the sightline checks
 	parent.add_child(root)
 	var model: Node3D = (_scenes[path] as PackedScene).instantiate()
 	var s := float(p.get("scale", 1.0)) * scale_mul

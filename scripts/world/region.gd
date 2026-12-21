@@ -21,12 +21,31 @@ var interiors: Array[Zone] = [] # rooms indoors (no snow falls in them)
 func _ready() -> void:
 	build()
 	_build_job_spots()
+	_open_views()
 	WorldState.fact_changed.connect(_on_fact_changed)
 	Days.day_started.connect(func(_d: int) -> void: sync_with_world())
 	Days.day_started.connect(func(_d: int) -> void: _sync_job_spots())
 	ActivityRunner.activity_finished.connect(func(_def: ActivityDefinition, _done: bool) -> void: _sync_job_spots())
 	sync_with_world()
 	_sync_job_spots()
+
+
+## Props with a full crown, which the play camera can't see through.
+const TREES := ["tree_a", "tree_b", "grove_a_small", "grove_a_medium", "grove_a_large", "grove_b_small", "grove_b_medium", "pine_wide", "twisted_tree", "twisted_tree_b"]
+
+
+## Moves scenery that would hide the child's work from the play camera.
+func _open_views() -> void:
+	pass
+
+
+## Whether a tree at `tree` (local x/z) stands between the play camera and
+## `spot`. The camera follows from behind the child (from the south, +z,
+## unless the place turns it by `yaw` radians), about 8 m back and 4 m up,
+## so the risk is a crown up to ~9.5 m on that side of the spot.
+static func hides_view(tree: Vector3, spot: Vector3, yaw := 0.0) -> bool:
+	var d := (tree - spot).rotated(Vector3.UP, -yaw)
+	return d.z > -1.0 and d.z < 9.5 and absf(d.x) < 2.8
 
 
 ## Job spots (content/world/job_spots.json): places in this region where a

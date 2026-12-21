@@ -21,7 +21,7 @@ static func run(suite: Node, main: Main) -> void:
 	var tom := game.square.friends[2]
 	var start := tom.position
 	for i: int in [0, 2, 1]:
-		player.teleport(game.to_global(Parade.PICTURES[i]), 0)
+		player.teleport(game.to_global(game.spots[i]), 0)
 		await suite.get_tree().physics_frame
 		await suite.get_tree().physics_frame
 	suite.check(tom.position.distance_to(start) > 0.01, "Tom follows the child's footsteps")
@@ -35,23 +35,37 @@ static func run(suite: Node, main: Main) -> void:
 		suite.check(not game.steps[0].is_available(), "chalk stays away on weekends and wet or snowy days (%d)" % d)
 	Days.start_day(2)
 	suite.check(game.count == 4 and game.steps[3].visible, "a finished parade adds a flower tomorrow")
+	_check_spacing(suite, game, 4)
+	# Each finished parade adds one more picture, and the loop spreads them out.
+	var journal := Journal.to_save()
+	Journal.add("work", "A test parade.", "parade_2")
+	var grown := true
+	for d: int in [3, 4, 5, 8, 9]:
+		Days.start_day(d)
+		var expected := mini(Parade.STEPS.size(), 3 + Parade.Company.completed_before(d))
+		grown = grown and game.count == expected and game.spots.size() == expected
+		_check_spacing(suite, game, expected)
+		Journal.add("work", "A test parade.", "parade_%d" % d)
+	suite.check(grown and game.count == Parade.STEPS.size(), "the parade gains a picture each day until all %d are out" % Parade.STEPS.size())
+	Journal.from_save(journal)
 	WorldState.set_fact("animals.dog.petted_day", 2)
 	Days.start_day(167)
-	player.teleport(game.to_global(Parade.PICTURES[0]), 0)
+	player.teleport(game.to_global(Parade.SUN), 0)
 	await _settle(suite)
 	Interaction.interact(game.steps[0])
 	await _settle(suite)
 	suite.check(main.hud._prompt_panel.visible and Interaction.focused == game._shortcut, "the next picture stays tappable during the welcome")
-	suite.check(game.leading and game.count == 6 and game.company.guests.size() >= 4 and game.company.animals.size() >= 1, "the festival brings the neighbours and animal friends")
-	for i in range(1, 6):
-		var picture := game.to_global(Parade.PICTURES[i])
+	suite.check(game.leading and game.count == Parade.STEPS.size() and game.company.guests.size() >= 4 and game.company.animals.size() >= 1, "the festival brings the neighbours and animal friends")
+	_check_spacing(suite, game, Parade.STEPS.size())
+	for i in range(1, game.count):
+		var picture := game.to_global(game.spots[i])
 		main.world.rig.snap()
 		player._pointer_at(player.camera.unproject_position(picture), true)
 		suite.check(player.walk_goal() != null and player.walk_goal().distance_to(picture) < 0.2, "tap picture %d through the crowd" % i)
 		player.teleport(picture, 0)
 		await _settle(suite)
 	suite.check(game.steps[0].enabled and not Journal.has_entry("work", "parade_167"), "the festival ends back at the sun")
-	player.teleport(game.to_global(Parade.PICTURES[0]), 0)
+	player.teleport(game.to_global(Parade.SUN), 0)
 	await _settle(suite)
 	suite.check(game.touring and not Journal.has_entry("work", "parade_167"), "tapping the sun starts the real village circuit")
 	var bounds := Rect2(Vector2.ZERO, Vector2.ZERO)
@@ -75,17 +89,17 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(songs.size() == 7 and not game._celebration._decor, "each place has its own song and the decorations stay behind")
 	Discovery.from_save(discoveries)
 	suite.check(bounds.position.x < -7 and bounds.end.x > 7 and bounds.position.y < -14, "the procession visits both lanes and the open city overlook")
-	suite.check(Journal.has_entry("work", "parade_167") and game._child().distance_to(Parade.PICTURES[0]) < 0.55, "the last cheer goes in the journal only after returning")
+	suite.check(Journal.has_entry("work", "parade_167") and game._child().distance_to(Parade.SUN) < 0.55, "the last cheer goes in the journal only after returning")
 	game._stop()
 	suite.check(game.company.guests.is_empty() and game.company.animals.is_empty(), "festival guests return home")
 	Days.start_day(19)
-	player.teleport(game.to_global(Parade.PICTURES[0]), 0)
+	player.teleport(game.to_global(Parade.SUN), 0)
 	await _settle(suite)
 	var mask := player.collision_mask
 	Interaction.interact(game.steps[0])
 	await _settle(suite)
-	for i in [1, 2, 3, 4, 5, 0]:
-		player.teleport(game.to_global(Parade.PICTURES[i]), 0)
+	for i in range(1, game.count) + [0]:
+		player.teleport(game.to_global(game.spots[i]), 0)
 		await _settle(suite)
 	suite.check(game.touring and game._prize.id == "wilderness", "first road festival is ready on Friday")
 	player.walk_to(game.to_global(Vector3(0, 0, 6.7)))
@@ -94,6 +108,26 @@ static func run(suite: Node, main: Main) -> void:
 	player.teleport(before.origin, before.basis.get_euler().y)
 	Days.start_day(day)
 	await suite.get_tree().physics_frame
+
+
+## The pictures stand round the fountain, evenly apart, wherever they are.
+static func _check_spacing(suite: Node, game: Parade, expected: int) -> void:
+	var fountain := Vector3.ZERO
+	var nearest := INF
+	var farthest := 0.0
+	var clear := INF
+	for i in game.count:
+		clear = minf(clear, game.spots[i].distance_to(fountain))
+		var gap := INF
+		for j in game.count:
+			if j != i:
+				gap = minf(gap, game.spots[i].distance_to(game.spots[j]))
+		nearest = minf(nearest, gap)
+		farthest = maxf(farthest, gap)
+		suite.check(game.steps[i].position.is_equal_approx(game.spots[i]) and game._pictures[i].visible, "picture %d of %d stands at its place on the loop" % [i, expected])
+	suite.check(game.count == expected and (expected == Parade.STEPS.size() or not game._pictures[expected].visible), "%d pictures today, the rest put away" % expected)
+	suite.check(nearest > 2.6 and farthest - nearest < 0.5, "%d pictures stand evenly apart (%.2f to %.2f m)" % [expected, nearest, farthest])
+	suite.check(clear > 2.4, "the pictures go round the fountain, not over it (%.2f m)" % clear)
 
 
 static func _settle(suite: Node) -> void:

@@ -3,7 +3,7 @@ extends RefCounted
 ## pass of white chalk keep these legible against the seams in the cobbles.
 
 const PAPER := Color("fffbe5")
-const INK := [Color("f8ad26"), Color("ef5677"), Color("409adc"), Color("dc72d7"), Color("50bd91"), Color("9a76f5")]
+const INK := [Color("f8ad26"), Color("ef5677"), Color("409adc"), Color("dc72d7"), Color("50bd91"), Color("9a76f5"), Color("f2c230"), Color("3fb7c9")]
 
 var _st := SurfaceTool.new()
 var _rng := RandomNumberGenerator.new()
@@ -62,6 +62,28 @@ func draw(which: int) -> MeshInstance3D:
 				_disk(Vector2(0.27 * i, -0.19), 0.085, PAPER, 0.004)
 				_line(Vector2(0, -0.2), Vector2(i * 0.1, -0.42), 0.035, PAPER, 0.005)
 			_line(Vector2(0, -0.25), Vector2(0, 0.32), 0.08, INK[0], 0.006)
+		6:
+			# A crescent moon, a thick stroke that tapers at both tips, and a star.
+			var prev := Vector2.ZERO
+			for k in 17:
+				var f := k / 16.0
+				var at := Vector2.from_angle(PI * (0.3 + 1.4 * f)) * 0.3
+				if k > 0:
+					_line(prev, at, 0.05 + 0.2 * sin(f * PI), ink, 0.0)
+				prev = at
+			_disk(Vector2(0.2, -0.16), 0.07, PAPER, 0.004)
+		7:
+			# A fish swimming left, with a forked tail and a bright eye.
+			var body := PackedVector2Array()
+			for k in 20:
+				var a := TAU * k / 20
+				body.append(Vector2(-0.06 + 0.33 * cos(a), 0.19 * sin(a)))
+			for k in 20:
+				_triangle(Vector2(-0.06, 0), body[k], body[(k + 1) % 20], ink, 0.0)
+			_triangle(Vector2(0.22, 0), Vector2(0.5, -0.22), Vector2(0.5, 0.22), ink, 0.0)
+			_disk(Vector2(-0.24, -0.05), 0.045, PAPER, 0.004)
+			for k in 3:
+				_line(Vector2(-0.02 + k * 0.08, -0.1), Vector2(0.02 + k * 0.08, 0.1), 0.025, PAPER, 0.003)
 	var mark := MeshInstance3D.new()
 	mark.mesh = _st.commit()
 	var mat := StandardMaterial3D.new()

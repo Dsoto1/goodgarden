@@ -68,3 +68,50 @@ static func pennant(parent: Node3D, index: int) -> Node3D:
 	for i in 5:
 		MeshKit.box(root, Vector3(0.09, 0.32 - 0.059 * i, 0.025), Vector3(0.045 + i*0.09, 0.86, 0), shade if i != 1 else "cloth_gold")
 	return root
+
+
+## The chalk pictures go round the fountain, starting from the sun on its
+## south side (the camera's side) and leading east, north behind the
+## fountain and back down the west. They stand evenly along the loop, so
+## each new picture spreads the others out instead of crowding them. The
+## festival loop is wider and reaches between the market stalls.
+const SUN := Vector3(0, 0, 4.9)
+## [half width, centre z, south reach, north reach]. The north side stops
+## short of the long supper table (its near edge is at z -3.45).
+const LOOP := [3.4, 1.1, 3.8, 3.6]
+const FESTIVAL_LOOP := [4.4, 0.6, 4.3, 3.15]
+
+
+static func loop_point(angle: float, festival: bool) -> Vector3:
+	var shape: Array = FESTIVAL_LOOP if festival else LOOP
+	var reach: float = shape[2] if cos(angle) > 0.0 else shape[3]
+	return Vector3(float(shape[0]) * sin(angle), 0, float(shape[1]) + reach * cos(angle))
+
+
+## `count` points spaced evenly by distance along the loop, the sun first.
+static func pictures(count: int, festival: bool) -> Array[Vector3]:
+	const SAMPLES := 360
+	var lengths: Array[float] = [0.0]
+	var prev := loop_point(0.0, festival)
+	for k in range(1, SAMPLES + 1):
+		var p := loop_point(TAU * k / SAMPLES, festival)
+		lengths.append(lengths[-1] + prev.distance_to(p))
+		prev = p
+	var out: Array[Vector3] = []
+	var k := 0
+	for i in count:
+		var want := lengths[-1] * i / count
+		while lengths[k + 1] < want:
+			k += 1
+		var f := (want - lengths[k]) / maxf(lengths[k + 1] - lengths[k], 0.0001)
+		out.append(loop_point(TAU * (k + f) / SAMPLES, festival))
+	return out
+
+
+## Whether a point in the square is still part of the parade: on or near
+## the loop, or inside it around the fountain.
+static func in_parade_area(p: Vector3, festival: bool) -> bool:
+	var shape: Array = FESTIVAL_LOOP if festival else LOOP
+	var dz := p.z - float(shape[1])
+	var reach: float = float(shape[2]) + 2.1 if dz > 0.0 else float(shape[3]) + 0.9
+	return pow(p.x / (float(shape[0]) + 1.6), 2) + pow(dz / reach, 2) <= 1.0
