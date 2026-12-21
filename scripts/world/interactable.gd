@@ -104,10 +104,25 @@ func shown_prompt() -> String:
 
 
 func is_available() -> bool:
-	return enabled and is_visible_in_tree() and WorldState.matches(conditions)
+	return enabled and is_visible_in_tree() and WorldState.matches(conditions) and not used_today()
+
+
+## A WorldState fact for things that are only worth doing once a day (a
+## friend's hello): once used, it isn't offered again until tomorrow, so the
+## same line doesn't pop up every time the child walks by. Giving flowers
+## to that friend still works.
+var once_a_day := ""
+
+
+func used_today() -> bool:
+	if once_a_day.is_empty() or (not gift_name.is_empty() and Gifts.count() > 0):
+		return false
+	return int(WorldState.get_fact(once_a_day, 0)) == Days.current_day
 
 
 func trigger() -> void:
+	if not once_a_day.is_empty():
+		WorldState.set_fact(once_a_day, Days.current_day)
 	triggered.emit()
 	if action.is_valid():
 		action.call()

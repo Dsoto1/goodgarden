@@ -106,6 +106,7 @@ func _friend(i: int, at: Vector3, facing: float) -> CharacterModel:
 		_say(str(f[0]) + ": " + tr(str((HideAndSeek.HELLOS.get(f[0], ["Hello! Isn't Saturday lovely?"]) as Array).pick_random())), 4.0), 0.6, 1.4)
 	hello.reach = 2.0
 	hello.gift_name = str(f[0])
+	hello.once_a_day = "play.hello.%s" % str(f[0]).to_lower()
 	return m
 
 

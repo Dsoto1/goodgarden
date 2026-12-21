@@ -64,6 +64,21 @@ static func run(suite: Node) -> void:
 	hens.enabled = false
 	suite.eq(Interaction.near_tap(camera, at_hens, foot), null, "something not on offer is left alone")
 	hens.enabled = true
+	suite.eq(Interaction.near_tap(camera, at_hens + Vector2(slack * 0.6, 0), foot + Vector3(0.5, 0, 0), foot + Vector3(0.8, 0, 0.8)), null, "standing beside it already, a tap on the grass walks on")
+
+	# --- A friend's hello once a day ----------------------------------------
+	var hellos := []
+	var pip := Interactable.create(room, Vector3(-3, 0, 0), "Say hello to Pip", func() -> void: hellos.append(1), 0.6, 1.5)
+	pip.gift_name = "Pip"
+	pip.once_a_day = "play.hello.test_pip"
+	WorldState.clear_fact(pip.once_a_day)
+	suite.check(pip.is_available(), "a friend can be greeted")
+	pip.trigger()
+	suite.check(hellos.size() == 1 and not pip.is_available(), "after one hello, the friend isn't offered again today")
+	suite.check(Interaction.near_tap(camera, camera.unproject_position(pip.global_position + Vector3(0, 0.6, 0)), pip.global_position) == null, "so a tap near them walks instead of saying hello again")
+	WorldState.set_fact(pip.once_a_day, Days.current_day - 1)
+	suite.check(pip.is_available(), "tomorrow they say hello again")
+	WorldState.clear_fact(pip.once_a_day)
 
 	# --- Markers on things a few steps away ---------------------------------
 	var spots: Array[Interactable] = []

@@ -86,6 +86,7 @@ func build() -> void:
 			var hello := Interactable.create(w, Vector3.ZERO, "Say hello to %s" % f[0], _hello.bind(i), 0.6, 1.5)
 			hello.reach = 2.2
 			hello.gift_name = str(f[0])
+			hello.once_a_day = "play.hello.%s" % str(f[0]).to_lower()
 			_hellos.append(hello)
 	Days.day_started.connect(func(_d: int) -> void: stop())
 

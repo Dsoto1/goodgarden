@@ -63,7 +63,7 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 const TAP_SLACK := 0.075
 const TAP_GROUND := 1.6
 
-func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3) -> Interactable:
+func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Vector3.INF) -> Interactable:
 	if camera == null:
 		return null
 	var slack := TAP_SLACK * camera.get_viewport().get_visible_rect().size.y
@@ -74,6 +74,12 @@ func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3) -> Interac
 		flat.y = 0.0
 		if flat.length() > TAP_GROUND + target.reach * 0.25:
 			continue
+		# Already standing beside it: a tap on the grass means "walk on".
+		if from != Vector3.INF:
+			var here := target.global_position - from
+			here.y = 0.0
+			if here.length() <= target.reach + 0.5:
+				continue
 		var top := target.global_position + Vector3.UP * target.tap_height()
 		if camera.is_position_behind(target.global_position) or camera.is_position_behind(top):
 			continue
