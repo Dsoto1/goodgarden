@@ -9,6 +9,9 @@ extends Node
 ## the platform text-to-speech voice when read-aloud is on; captions always show.
 ## Only a voice that runs on this device is used (see _pick_voice).
 
+## Every request to read something aloud, voiced or not (tests check that a
+## name the child typed is never among them).
+signal asked_to_narrate(text: String)
 signal narration_unavailable
 signal reading_changed(enabled: bool)
 
@@ -234,6 +237,7 @@ func reading_enabled() -> bool:
 ## A request (a card, hint or "Hear it") may explain a missing voice.
 ## It can never turn the voice back on, even for one word.
 func narrate(text: String, requested: bool = false) -> bool:
+	asked_to_narrate.emit(text)
 	if not reading_enabled():
 		return false
 	if not has_voice():

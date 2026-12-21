@@ -31,6 +31,28 @@ Less motion version; read-aloud never speaks a name the child typed.
 
 ## 1. My pets
 
+### Built so far (branch `claude/pets`)
+
+**Step 1, the cat is hers.** The yard cat is the child's from the start
+(`scripts/world/pets.gd` keeps the facts below; an old save has the cat,
+unnamed). The first pat opens its card (`scripts/ui/pet_card.gd`); after that a
+pat is only a pat and the card lives in the backpack (**Pets**). Page one: eight
+picture names, **My own name** (a tray of big A–Z letters and the device
+keyboard; letters only, at most twelve, never read aloud), and **Walk with me**
+or **Stay home**. Page two: coat, markings and collar, shown at once on a
+little turning picture of the cat in the card and on the cat in the world
+(`pet_model.gd`, one merged mesh per material). A name shows on a tag on the
+cat's basket by the stove. The walking pet (`pet_follower.gd`) follows the
+navigation map to a spot 1.4 m behind her, reappears behind her after travel
+or when lost, waits outside rooms and the chapel, sits still during talks and
+jobs, lies down beside her seat (moment 4) and, after a night's rest, stretches
+by the bed and waits on the doorstep until she steps out (moment 5). Parent
+Garden → Settings → Play has **Pets may walk with my child** (per child, on by
+default; off sends the pet home, hides the button and keeps the choice).
+Answers used: 1.1 six kinds, no cows or horse; 1.2 a neighbour's young one
+comes with a blessing in one caption; 1.4 yes, with the hold; 1.5 the eight
+names.
+
 ### What the child sees and does
 
 **Which animals can come home.** One of each kind, six kinds in all:
