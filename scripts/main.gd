@@ -637,6 +637,12 @@ func open_family() -> void:
 	p.show_family()
 
 
+func open_family_tree() -> void:
+	var p := preload("res://scripts/ui/family_post.gd").new()
+	_overlay_root.add_child(p)
+	p.show_tree()
+
+
 func open_keyboard() -> void:
 	var p := ToyKeyboardPanel.new()
 	_overlay_root.add_child(p)
