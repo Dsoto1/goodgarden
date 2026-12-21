@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4105 # Excludes the final count check itself.
+const MIN_CHECKS := 4184 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -1295,7 +1295,7 @@ func test_family_controls() -> void:
 
 func test_family_gardens() -> void:
 	preload("res://tests/family_gardens.gd").run(self)
-	preload("res://tests/family_tree.gd").run(self)
+	await preload("res://tests/family_tree.gd").run(self)
 
 
 func test_garden_safety() -> void:
