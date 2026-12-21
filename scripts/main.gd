@@ -29,6 +29,8 @@ var _handles_close := false
 var _opening_garden := false
 var _garden_path := ""
 var _checkpoint_pending := false
+var _cover: LoadingCover # while a garden opens
+var _cover_drawn := 0
 ## Gentle tunes now and then, and the lullaby at bedtime.
 var music: MusicBox
 
@@ -84,6 +86,15 @@ func _ready() -> void:
 	bird.name = "GuideBird"
 	add_child(bird)
 	show_title()
+	_title_shown()
+
+
+## In the browser, the page's download picture stays up until the title has
+## been drawn, so the child never sees a blank or half-made screen.
+func _title_shown() -> void:
+	for i in 2:
+		await get_tree().process_frame
+	WebLoading.title_ready()
 
 
 func _exit_tree() -> void:
@@ -236,15 +247,21 @@ func _show_creator(fresh: bool, slot := 0, expected := {}) -> void:
 ## Builds the world behind a "getting ready" screen, so the wait after
 ## pressing a button is never a frozen title. Warm the outdoor shaders
 ## behind the cover. A single view is enough on a tablet or browser.
+## The build itself holds the main thread (see docs/ROADMAP.md, opening the
+## garden), so the cover's seedling grows as World reports each step.
 func _with_loading(work: Callable) -> void:
 	if _opening_garden:
 		return
 	_opening_garden = true
-	var cover := _loading_cover()
-	_overlay_root.add_child(cover)
+	_cover = LoadingCover.new()
+	_overlay_root.add_child(_cover)
+	WebLoading.show_garden_cover(tr("Getting the garden ready…"), _cover.lines(), bool(Settings.get_value("reduced_motion")))
+	_cover_drawn = Time.get_ticks_msec()
 	for i in 3:
 		await get_tree().process_frame # let the cover show before the long build
 	work.call()
+	if is_instance_valid(_cover):
+		_cover.set_progress(1.0)
 	if is_instance_valid(world) and world.rig and world.player:
 		var at := world.player.global_position + Vector3(0, 1.0, 0)
 		var full := Quality.tier() == "high"
@@ -257,25 +274,26 @@ func _with_loading(work: Callable) -> void:
 		world.rig.release_focus()
 		world.rig.snap()
 		await get_tree().process_frame
-	cover.queue_free()
+	if is_instance_valid(_cover):
+		_cover.queue_free()
+	_cover = null
+	WebLoading.hide_garden_cover()
 	_opening_garden = false
 
 
-func _loading_cover() -> Control:
-	var cover := ColorRect.new()
-	cover.name = "Loading"
-	cover.color = Color("a9cf8c")
-	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cover.mouse_filter = Control.MOUSE_FILTER_STOP
-	var label := Label.new()
-	label.text = tr("Getting the garden ready…")
-	label.add_theme_font_size_override("font_size", 40)
-	label.add_theme_color_override("font_color", Color("3b3430"))
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cover.add_child(label)
-	return cover
+## World reports each finished step of its build. Outside the browser,
+## draw the cover once more now and then, so the seedling visibly grows
+## during the long build. A browser only shows the page once the build
+## returns, so there the page's own animated copy of the cover stands in.
+func _on_world_progress(fraction: float) -> void:
+	if not is_instance_valid(_cover):
+		return
+	_cover.set_progress(fraction)
+	if OS.has_feature("web") or DisplayServer.get_name() == "headless":
+		return
+	if Time.get_ticks_msec() - _cover_drawn >= 250:
+		RenderingServer.force_draw(true, 0.0)
+		_cover_drawn = Time.get_ticks_msec()
 
 
 func _begin_garden(slot: int, choices: Dictionary, expected: Dictionary) -> void:
@@ -321,6 +339,7 @@ func _enter_world() -> void:
 	_apply_theme()
 	world = World.new()
 	world.name = "World"
+	world.build_progress.connect(_on_world_progress)
 	add_child(world)
 	move_child(world, 0)
 	hud = Hud.new()

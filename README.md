@@ -116,6 +116,9 @@ The **Tests** workflow runs on pushes and pull requests. A push to `main` or a
 manual run also exports a single-threaded Web release after the checks pass.
 Download `goodgarden-web-<commit SHA>` from the run within 14 days. Serve the
 whole artifact over HTTPS, including `licenses.txt`.
+The page itself is `html/shell.html` (Godot 4.3's shell with the title valley
+and a growing seedling in place of the progress bar). It copies
+`assets/title_valley.svg`; the tests say when the copy is out of date.
 
 On Ubuntu x86-64, run `bash tools/build_web.sh` to rebuild `build/web/`, or
 add `--test-only` to skip the export. The script verifies the official Godot

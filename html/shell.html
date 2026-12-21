@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<!-- The Good Garden's page: Godot 4.3's own shell, with the title valley
+		and a seedling that grows with the download instead of a bar. Everything
+		is in this file; it asks nothing of any other website. -->
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: #254e40;
+	background-color: #d7e9df;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#gg-valley, #status, #gg-garden {
+	position: absolute;
+	inset: 0;
+}
+
+#gg-valley {
+	z-index: 1;
+	background: #d7e9df;
+}
+
+#gg-valley svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+#status, #gg-garden {
+	z-index: 2;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 1rem;
+	box-sizing: border-box;
+	font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+}
+
+#status {
+	visibility: hidden;
+}
+
+#gg-garden[hidden], #gg-valley[hidden] {
+	display: none;
+}
+
+.gg-fade {
+	opacity: 0;
+	transition: opacity 0.45s ease;
+}
+
+.gg-card {
+	background: rgba(255, 248, 226, 0.92);
+	border-radius: 2rem;
+	box-shadow: 0 6px 24px rgba(38, 64, 51, 0.18);
+	padding: 1.2rem 2.6rem 1.5rem;
+	max-width: 32rem;
+	text-align: center;
+}
+
+.gg-card h1 {
+	margin: 0.2rem 0 0;
+	font-size: clamp(1.6rem, 5vw, 2.6rem);
+	font-weight: 600;
+	color: #254e40;
+}
+
+.gg-line {
+	margin: 0.4rem 0 0;
+	min-height: 1.5em;
+	font-size: clamp(1.1rem, 3.4vw, 1.6rem);
+	color: #44695b;
+}
+
+.gg-sprout {
+	width: clamp(6rem, 22vmin, 9.5rem);
+	height: clamp(6rem, 22vmin, 9.5rem);
+	margin: 0 auto;
+	transform-origin: 50% 88%;
+	will-change: transform;
+	animation: gg-sway 3.2s ease-in-out infinite alternate;
+}
+
+.gg-sprout svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+/* The seedling grows with the download (main thread, which is free then). */
+.gg-stem {
+	transform-origin: 60px 104px;
+	transform: scaleY(var(--grow, 0.25));
+	transition: transform 0.6s ease-out;
+}
+
+.gg-leaf {
+	transform-box: fill-box;
+	transform: scale(0);
+	transition: transform 0.6s ease-out;
+}
+
+.gg-leaf-a { transform-origin: 100% 100%; }
+.gg-leaf-b { transform-origin: 0% 100%; }
+.gg-bud { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); transition: transform 0.6s ease-out; }
+.gg-g1 .gg-leaf-a, .gg-g2 .gg-leaf-b, .gg-g3 .gg-bud { transform: scale(1); }
+
+/* While a garden opens the game holds the main thread. Only transform and
+opacity animations keep running then, so the lines take turns by opacity. */
+.gg-lines {
+	position: relative;
+	min-height: 1.5em;
+}
+
+.gg-lines span {
+	position: absolute;
+	left: 0;
+	right: 0;
+	opacity: 0;
+	will-change: opacity;
+	animation: gg-turn 12s linear infinite;
+	animation-delay: calc(var(--i) * 3s);
+}
+
+.gg-lines span:first-child {
+	position: static;
+	display: block;
+}
+
+.gg-dots span {
+	display: inline-block;
+	will-change: opacity;
+	animation: gg-dot 1.5s ease-in-out infinite;
+}
+
+.gg-dots span:nth-child(2) { animation-delay: 0.25s; }
+.gg-dots span:nth-child(3) { animation-delay: 0.5s; }
+
+@keyframes gg-sway {
+	from { transform: rotate(-3deg); }
+	to { transform: rotate(3deg); }
+}
+
+/* Four lines, three seconds each. */
+@keyframes gg-turn {
+	0% { opacity: 0; }
+	4% { opacity: 1; }
+	22% { opacity: 1; }
+	26% { opacity: 0; }
+	100% { opacity: 0; }
+}
+
+@keyframes gg-dot {
+	0%, 100% { opacity: 0.25; }
+	50% { opacity: 1; }
+}
+
+#status-notice {
+	display: none;
+	background-color: #fff3e8;
+	border-radius: 0.8rem;
+	border: 2px solid #c2754f;
+	color: #5b3428;
+	font-family: system-ui, 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	font-size: 1rem;
+	line-height: 1.4;
+	margin: 0.8rem 0 0;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+}
+
+.gg-still .gg-sprout, .gg-still .gg-dots span {
+	animation: none;
+}
+
+.gg-still .gg-lines span {
+	animation: none;
+}
+
+.gg-still .gg-lines span:first-child {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gg-sprout, .gg-dots span, .gg-lines span { animation: none; }
+	.gg-lines span:first-child { opacity: 1; }
+	.gg-stem, .gg-leaf, .gg-bud, .gg-fade { transition: none; }
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="gg-valley" aria-hidden="true">
+<svg preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720">
+  <title>Morning in the valley</title>
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#89c8dd"/><stop offset="30%" stop-color="#d7e9df"/><stop offset="57%" stop-color="#fff1cc"/><stop offset="100%" stop-color="#fff1cc"/>
+    </linearGradient>
+    <linearGradient id="grass" x2=".2" y2="1">
+      <stop stop-color="#e3df81"/><stop offset=".45" stop-color="#a5c662"/><stop offset="1" stop-color="#59925b"/>
+    </linearGradient>
+    <linearGradient id="path" x2="0" y2="1">
+      <stop stop-color="#fff1c3"/><stop offset="1" stop-color="#dcaa69"/>
+    </linearGradient>
+    <linearGradient id="tree" x2=".4" y2="1">
+      <stop stop-color="#a8c963"/><stop offset=".5" stop-color="#669f56"/><stop offset="1" stop-color="#397255"/>
+    </linearGradient>
+    <g id="poplar">
+      <path fill="#457e62" d="M-3 0V-19C-27-23-12-101 0-107C14-102 26-22 3-19V0Z"/>
+      <path fill="#76a45a" d="M0-107Q13-95 14-51Q10-42 1-36L3-62L-4-52Q-8-86 0-107"/>
+    </g>
+    <g id="chestnut">
+      <path fill="url(#tree)" d="M1-184Q32-186 40-150Q64-146 62-114Q93-76 54-60Q19-36 0-53Q-31-41-52-64Q-83-62-74-94Q-82-132-54-138Q-53-167-26-163Q-21-182 1-184Z"/>
+      <path fill="#427b4b" d="M-63-115q23 3 37 22q-24 0-37-22m87-20q19 3 23 20q-18-2-23-20M7-96q14-17 30-11Q25-93 7-96"/>
+      <path fill="#c2d866" d="M-25-148q11-17 28-19q-1 16-28 19m-22 7q18-2 22 15q-14-1-22-15m35 26q7-21 24-16q-5 16-24 16"/>
+      <path fill="#735039" d="M-9 0L-5-69L-41-103L-4-78L-2-127L6-84L40-109L6-73L10 0Z"/>
+      <g fill="#e36c43"><circle cx="43" cy="-83" r="6"/><circle cx="-39" cy="-119" r="7"/><circle cx="17" cy="-148" r="6"/><circle cx="-24" cy="-76" r="5"/></g>
+    </g>
+    <g id="cottage">
+      <path fill="#bf835e" d="M41-63V-114H61V-51Z"/><path fill="#875245" d="M37-119H65V-110H37Z"/>
+      <path fill="#ffe6ae" d="M-75 0V-68L-22-122L32-64V0Z"/><path fill="#d49e6a" d="M32 0V-65H101V-6Z"/>
+      <path fill="#b84d35" d="M-90-62L-22-129H61L116-62H32L-22-115L-75-62Z"/>
+      <path fill="#db693e" d="M-22-129H61L109-71H36Z"/>
+      <path fill="#f38e56" d="M-22-129H61L67-123H-15ZM15-96H89L93-92H19Z"/>
+      <path fill="#764239" d="M-90-62L-22-124L38-65H117V-58H29L-22-109L-78-58Z"/>
+      <path fill="#74503b" d="M-38 0V-33A16 16 0 0 1-6-33V0M-75-64H-69V0H-75ZM28-64H34V0H28Z"/>
+      <path fill="#62453a" d="M43-46H62V-19H43ZM75-46H94V-19H75Z"/>
+      <circle cx="-22" cy="-77" r="12" fill="#8d6241"/><circle cx="-22" cy="-77" r="8" fill="#82afb2"/>
+      <path fill="#55888c" d="M-64-39H-47V-20H-64ZM3-39H20V-20H3ZM46-43H59V-22H46ZM78-43H91V-22H78Z"/>
+      <path stroke="#ffebbf" stroke-width="2" d="M-22-85V-69M-30-77H-14M-55-39V-20M-64-29H-47M11-39V-20M3-29H20"/>
+      <circle cx="-12" cy="-20" r="2.6" fill="#ffd965"/>
+    </g>
+    <g id="daisy">
+      <path d="M0 63Q5 17 0 0" stroke="#427144" stroke-width="3" fill="none"/>
+      <path fill="#89bb56" d="M0 48Q-28 49-30 25Q-4 25 0 48M1 39Q7 13 26 19Q25 32 1 39"/>
+      <path fill="#fff6d9" d="M0-6C4-26 19-20 8-5C28-12 26 6 9 4C20 23 4 24 0 9C-7 26-19 18-9 4C-29 8-24-11-8-5C-18-22-1-24 0-6"/>
+      <circle fill="#efa72e" r="6"/>
+    </g>
+    <g id="poppy">
+      <path fill="none" stroke="#30644b" stroke-width="3" d="M0 62Q-7 40 0 0"/>
+      <path fill="#e35139" d="M0 12Q-27 9-22-12Q-13-18-4-10Q2-24 14-13Q25-14 19-3Q18 10 0 12"/>
+      <path fill="#fa7a46" d="M-1-4Q-8-22 8-18Q18-16 15-3Z"/>
+      <circle cy="3" r="5" fill="#6c4032"/>
+    </g>
+    <g id="leaves">
+      <path fill="#42734a" d="M-72 2Q-107-25-130-60Q-89-64-56-37Q-95-80-82-113Q-40-101-27-49Q-29-118 0-133Q30-110 18-60Q37-90 81-101Q85-63 48-36Q104-60 116-36L85 1Z"/>
+      <path fill="#6b9850" d="M-49 0Q-107-17-96-38Q-64-42-41-24Q-61-56-49-74Q-24-74-11-36Q-14-79 19-76Q37-69 19-36Q55-69 70-37L58 0Z"/>
+    </g>
+    <g id="fence">
+      <path fill="#aa6d3e" d="M0-73L405-47V-27L0-46ZM0-28L405-12V3L0 3Z"/>
+      <path fill="#f1bd78" d="M0-73L405-47V-41L0-63ZM0-28L405-12V-7L0-20Z"/>
+      <path fill="#cc904e" d="M48 9V-95L65-110L80-95V9ZM200 6V-84L213-97L228-83V6ZM352 1V-71L364-83L376-70V1Z"/>
+      <path fill="#895338" d="M73 9V-99L80-95V9ZM222 6V-87L228-83V6ZM371 1V-74L376-70V1Z"/>
+    </g>
+  </defs>
+  <path fill="#b6dce0" d="M0 0H1280V720H0Z"/>
+  <path fill="url(#sky)" d="M0 0H1280V720H0Z"/>
+  <circle cx="1038" cy="152" r="98" fill="#fff4cb" opacity=".32"/>
+  <circle cx="1038" cy="152" r="72" fill="#fff4cb"/>
+  <path fill="#fff8de" opacity=".83" d="M0 182Q17 134 76 148Q99 78 177 110Q204 118 210 152Q260 134 288 174Q329 168 352 190H0ZM885 223Q922 194 957 202Q975 163 1036 181Q1069 141 1122 167Q1194 106 1280 154V229Z"/>
+  <path fill="none" stroke="#486b61" stroke-width="4" stroke-linecap="round" d="M241 84q15-3 24 9q2-15 19-19m23 52q12 0 16 7q4-12 16-12m-121 8q11 0 15 7q4-11 16-11"/>
+  <!-- Mountain ridge and the valley farms -->
+  <path fill="#99b7ad" d="M0 281L60 252L106 274L207 191L255 252L294 233L389 320L437 305L550 383H823L946 285L967 297L1064 240L1104 270L1196 196L1280 262V490H0Z"/>
+  <path fill="#cee0cb" d="M106 274L207 191L179 249L203 236L151 301ZM389 320L294 233L322 284ZM1080 290L1196 196L1172 254L1157 241Z"/>
+  <path fill="#719e84" d="M0 330Q154 244 349 332T652 364Q819 294 997 334Q1159 279 1280 267V480H0Z"/>
+  <path fill="#93b860" d="M0 399Q405 282 825 425Q1128 283 1280 343V575H0Z"/>
+  <path fill="#c5d575" d="M0 388Q237 315 501 396Q192 356 0 471ZM740 454Q1038 311 1280 355Q1007 377 930 477Z"/>
+  <use xlink:href="#cottage" transform="translate(876 385) scale(.35)"/>
+  <use xlink:href="#cottage" transform="translate(947 365) scale(.23)"/>
+  <use xlink:href="#poplar" transform="translate(920 384) scale(.64)"/>
+  <use xlink:href="#poplar" transform="translate(982 378) scale(.8)"/>
+  <!-- Windmill -->
+  <path fill="#ffedbf" d="M1038 389L1051 281H1092L1107 389Z"/>
+  <path fill="#cd9c6c" d="M1092 281L1107 389H1086L1080 281Z"/>
+  <path fill="#b6543f" d="M1036 282L1071 244L1108 282Z"/>
+  <path fill="#83513a" d="M1062 390V362A9 9 0 0 1 1080 362V390Z"/>
+  <g transform="translate(1072 287) rotate(29)">
+    <path stroke="#85553d" stroke-width="5" d="M0-84V84M-84 0H84"/>
+    <path stroke="#97694b" stroke-width="2" fill="#fff0cd" d="M0-84H19V-25H0ZM0 84H-19V25H0ZM84 0V19H25V0ZM-84 0V-19H-25V0Z"/>
+    <circle r="9" fill="#88523d"/>
+  </g>
+  <use xlink:href="#poplar" transform="translate(74 418) scale(1.6)"/>
+  <use xlink:href="#poplar" transform="translate(105 432) scale(1.3)"/>
+  <use xlink:href="#poplar" transform="translate(346 397) scale(1.1)"/>
+  <use xlink:href="#poplar" transform="translate(385 396) scale(.83)"/>
+  <path fill="url(#grass)" d="M0 398Q330 386 639 437Q970 376 1280 382V720H0Z"/>
+  <path fill="url(#path)" d="M222 436C265 475 588 442 655 526C737 627 423 624 390 720H829C660 637 845 549 738 494C627 437 325 459 267 431Z"/>
+  <use xlink:href="#cottage" transform="translate(222 435) scale(1.18)"/>
+  <use xlink:href="#chestnut" transform="translate(98 455) scale(1.45)"/>
+  <use xlink:href="#chestnut" transform="translate(371 450) scale(.69)"/>
+  <use xlink:href="#chestnut" transform="translate(1180 438) scale(1.16)"/>
+  <path fill="#8fb453" d="M0 406Q243 476 380 453Q221 529 0 499ZM880 481Q1096 427 1280 439V557Z"/>
+  <use xlink:href="#fence" transform="translate(-69 567) rotate(-4)"/>
+  <use xlink:href="#fence" transform="translate(1342 561) scale(-1.06 1) rotate(-5)"/>
+  <path fill="#588a48" d="M0 522Q147 531 299 506Q431 482 591 579Q317 554 0 682ZM1280 523Q1011 482 811 568Q1094 570 1280 701Z"/>
+  <g fill="#e5dc6c"><path d="M175 545q45 12 150-7q-84 32-150 7M868 543q43-26 138-21Q926 526 868 543M702 625q122-48 261-23Q808 604 702 625"/></g>
+  <use xlink:href="#leaves" transform="translate(47 676) scale(1.5)"/>
+  <use xlink:href="#leaves" transform="translate(214 694) scale(.94)"/>
+  <use xlink:href="#leaves" transform="translate(1237 649) scale(1.4)"/>
+  <use xlink:href="#leaves" transform="translate(1005 702) scale(1.02)"/>
+  <use xlink:href="#daisy" transform="translate(152 549) rotate(8) scale(1.25)"/>
+  <use xlink:href="#daisy" transform="translate(201 579) rotate(-19) scale(.86)"/>
+  <use xlink:href="#daisy" transform="translate(301 555) rotate(-11) scale(.56)"/>
+  <use xlink:href="#poppy" transform="translate(268 603) rotate(-10)"/>
+  <use xlink:href="#poppy" transform="translate(343 553) rotate(5) scale(.73)"/>
+  <use xlink:href="#poppy" transform="translate(85 526) rotate(21) scale(1.49)"/>
+  <use xlink:href="#daisy" transform="translate(1102 563) rotate(8) scale(1.32)"/>
+  <use xlink:href="#poppy" transform="translate(1025 562) rotate(-5) scale(1.3)"/>
+  <use xlink:href="#poppy" transform="translate(1187 492) rotate(5) scale(1.61)"/>
+  <use xlink:href="#daisy" transform="translate(956 584) rotate(9) scale(.7)"/>
+  <use xlink:href="#daisy" transform="translate(900 570) rotate(-9) scale(.55)"/>
+  <path fill="#306c50" d="M0 611Q238 580 461 720H0ZM1280 570Q955 612 802 720H1280Z"/>
+  <use xlink:href="#leaves" transform="translate(0 728) scale(1.2)"/>
+  <use xlink:href="#leaves" transform="translate(326 758) scale(.85)"/>
+  <use xlink:href="#leaves" transform="translate(1204 730) scale(1.2)"/>
+  <use xlink:href="#daisy" transform="translate(50 648) rotate(-18) scale(1.57)"/>
+  <use xlink:href="#daisy" transform="translate(272 659) rotate(19) scale(1.04)"/>
+  <use xlink:href="#poppy" transform="translate(158 666) rotate(11) scale(1.76)"/>
+  <use xlink:href="#poppy" transform="translate(1056 668) rotate(11) scale(1.65)"/>
+  <use xlink:href="#daisy" transform="translate(1170 642) rotate(-11) scale(1.54)"/>
+  <use xlink:href="#daisy" transform="translate(1237 610) rotate(4) scale(1.05)"/>
+</svg>
+		</div>
+
+		<template id="gg-sprout">
+			<div class="gg-sprout">
+				<svg viewBox="0 0 120 120" aria-hidden="true">
+					<g class="gg-stem">
+						<path d="M60 104 Q63 78 60 46" fill="none" stroke="#4f7a3a" stroke-width="5" stroke-linecap="round"/>
+						<path class="gg-leaf gg-leaf-a" d="M60 72 Q40 74 28 60 Q46 52 60 72Z" fill="#76a45a"/>
+						<path class="gg-leaf gg-leaf-b" d="M61 60 Q80 60 90 46 Q72 40 61 60Z" fill="#a5c662"/>
+						<circle class="gg-bud" cx="60" cy="42" r="6" fill="#e36c43"/>
+					</g>
+					<path d="M10 106 Q60 82 110 106Z" fill="#9a6b45"/>
+					<path d="M28 104 Q60 92 92 104Z" fill="#b9845a"/>
+				</svg>
+			</div>
+		</template>
+
+		<div id="status">
+			<div class="gg-card" id="status-card">
+				<div id="status-sprout"></div>
+				<h1>$GODOT_PROJECT_NAME</h1>
+				<p class="gg-line" id="status-line">Planting the seeds<span class="gg-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>
+				<div id="status-progress" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100"></div>
+				<div id="status-notice" role="alert"></div>
+			</div>
+		</div>
+
+		<div id="gg-garden" hidden role="status">
+			<div class="gg-card">
+				<div id="gg-garden-sprout"></div>
+				<h1 id="gg-garden-title"></h1>
+				<p class="gg-line gg-lines" id="gg-garden-lines"></p>
+			</div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusCard = document.getElementById('status-card');
+	const statusProgress = document.getElementById('status-progress');
+	const statusLine = document.getElementById('status-line');
+	const statusNotice = document.getElementById('status-notice');
+	const valley = document.getElementById('gg-valley');
+	const garden = document.getElementById('gg-garden');
+	const sproutTemplate = document.getElementById('gg-sprout');
+
+	function sprout(into) {
+		const s = sproutTemplate.content.firstElementChild.cloneNode(true);
+		into.replaceChildren(s);
+		return s;
+	}
+
+	const bootSprout = sprout(document.getElementById('status-sprout'));
+
+	// 0 to 1: the stem rises and the leaves and bud open along the way.
+	function grow(s, fraction) {
+		s.style.setProperty('--grow', String(0.25 + 0.75 * fraction));
+		s.classList.toggle('gg-g1', fraction >= 0.3);
+		s.classList.toggle('gg-g2', fraction >= 0.6);
+		s.classList.toggle('gg-g3', fraction >= 0.95);
+	}
+
+	function setLine(text) {
+		statusLine.firstChild.nodeValue = text;
+	}
+
+	grow(bootSprout, 0);
+
+	let initializing = true;
+	let statusMode = '';
+	let gameReady = false;
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			// The engine has started. Keep the picture until the game says its
+			// title is drawn (window.goodGardenLoading.ready), or a while longer.
+			initializing = false;
+			grow(bootSprout, 1);
+			setLine('Opening the garden gate');
+			setTimeout(removeBootCover, 20000);
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		if (mode === 'notice') {
+			statusLine.style.display = 'none';
+			bootSprout.style.animation = 'none';
+		}
+		statusMode = mode;
+	}
+
+	function removeBootCover() {
+		if (gameReady) {
+			return;
+		}
+		gameReady = true;
+		statusOverlay.remove();
+		if (garden.hidden) {
+			valley.hidden = true;
+		}
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occured');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	// The game calls these through JavaScriptBridge (scripts/web_loading.gd).
+	let hideTimer = 0;
+	let failsafe = 0;
+	window.goodGardenLoading = {
+		ready() {
+			removeBootCover();
+		},
+		show(title, lines, still) {
+			clearTimeout(hideTimer);
+			clearTimeout(failsafe);
+			const words = String(lines).split('\n').filter((l) => l.length > 0);
+			document.getElementById('gg-garden-title').textContent = String(title);
+			const box = document.getElementById('gg-garden-lines');
+			box.replaceChildren(...words.map((w, i) => {
+				const span = document.createElement('span');
+				span.textContent = w;
+				span.style.setProperty('--i', String(i));
+				return span;
+			}));
+			const s = sprout(document.getElementById('gg-garden-sprout'));
+			grow(s, 1);
+			garden.classList.toggle('gg-still', Boolean(still));
+			for (const el of [valley, garden]) {
+				el.classList.remove('gg-fade');
+				el.style.opacity = '';
+				el.hidden = false;
+			}
+			// Never leave the page covered if the game stops answering.
+			failsafe = setTimeout(() => window.goodGardenLoading.hide(), 90000);
+		},
+		hide() {
+			clearTimeout(failsafe);
+			if (garden.hidden) {
+				return;
+			}
+			const els = gameReady ? [valley, garden] : [garden];
+			for (const el of els) {
+				el.classList.add('gg-fade');
+			}
+			hideTimer = setTimeout(() => {
+				for (const el of els) {
+					el.hidden = true;
+					el.classList.remove('gg-fade');
+				}
+			}, 500);
+		},
+	};
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				navigator.serviceWorker.getRegistration().then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			}).then(() => {
+				window.location.reload();
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					const fraction = Math.min(current / total, 1);
+					grow(bootSprout, fraction);
+					statusProgress.setAttribute('aria-valuenow', String(Math.round(fraction * 100)));
+					if (fraction >= 1) {
+						setLine('Waking up the garden');
+					}
+				} else {
+					statusProgress.removeAttribute('aria-valuenow');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>

@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4006 # Excludes the final count check itself.
+const MIN_CHECKS := 4042 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_songbook, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -1277,6 +1277,10 @@ func test_camera_glide() -> void:
 	await preload("res://tests/camera_glide.gd").run(self)
 
 
+func test_loading_screen() -> void:
+	preload("res://tests/loading_screen.gd").run(self)
+
+
 func test_family_controls() -> void:
 	await preload("res://tests/family_controls.gd").run(self)
 
@@ -1314,8 +1318,21 @@ func test_vertical_slice_end_to_end() -> void:
 	main.creator._options.gender.boy.pressed.emit()
 	main.creator._options.gender.girl.pressed.emit()
 	check(main.creator.draft.hair_style == "long", "choosing a starting outfit keeps the child's chosen hairstyle")
+	var built: Array[float] = []
+	var watch := func(n: Node) -> void:
+		if n is World:
+			(n as World).build_progress.connect(func(f: float) -> void: built.append(f))
+	get_tree().node_added.connect(watch)
 	(main.creator.find_child("Keep", true, false) as Button).pressed.emit()
+	var cover := main._overlay_root.get_node_or_null("Loading") as LoadingCover
+	check(cover != null and cover.get_node("Valley").texture != null, "the garden opens behind the valley picture with a seedling")
 	await frames(23)
+	get_tree().node_added.disconnect(watch)
+	var rising: bool = built.size() == Content.get_world("regions").get("regions", []).size() + 4 and built[-1] == 1.0
+	for i in range(1, built.size()):
+		rising = rising and built[i] > built[i - 1]
+	check(rising, "the world reports each step of its build, rising to 1 (%s)" % [built])
+	check(not is_instance_valid(cover) and main._cover == null, "the cover goes once the garden is ready")
 	check(not main.creator and SaveService.has_save() and not WorldState.has_fact("player.name"), "the child can begin without giving a name")
 	check(Player.current_look().gender == "girl" and Player.current_look().hair == "hair_dirty_blond", "the chosen girl and color enter the world")
 	var world := main.world

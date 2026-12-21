@@ -68,6 +68,50 @@ checked: the same walk in a browser, and how the glide feels on a real
 tablet. `tests/camera_glide.gd` guards both fixes. The sky-reflection
 experiment is untouched and still separate.
 
+### Opening a garden (2026-12-21, on 27a60d8)
+
+A playtester (aged 5) found the loading "long and boring". Measured with
+throwaway saves (a scratch tool timing `Main.start_new_game`,
+`continue_game` and the full `_with_loading`), headless on this 4-core
+container, Balanced:
+
+| What | Time |
+|---|---:|
+| New garden, world build only | 9.5–10.6 s |
+| Continue, world build only | 8.1–11.9 s |
+| `_with_loading` (cover, build, first view) | 7.9–8.3 s, of which one frame of 7.5–7.8 s |
+| Same with software graphics (llvmpipe, 1024 × 768) | 9.8–12.1 s |
+
+Where `World._ready` spends it (second run, files already read): the 20
+region scenes about 5.2–5.7 s, almost all in their own `_ready` (village
+1.3 s, valley 0.8–1.2 s, city 0.5–0.6 s, farmlands 0.2–0.5 s, monastery 0.3 s,
+coast 0.2 s). Reading the scene files is about 1.2 s on the first open only.
+Then ground cover 0.8–1.3 s, the roadside 0.5–0.6 s, navigation 0.45 s,
+forest 0.2 s; everything else together is under 0.5 s.
+
+Nothing is deferred yet. Splitting the build across frames would let
+calls queued with `call_deferred` during region set-up run before the rest of
+the world exists. `SaturdayFun` waits for "every region built", Sunday lunch
+and the chapel bells do the same, and a new garden would see them before
+`Days.start_day(1)`. The cover therefore stays over one long frame:
+
+- On desktop and Android, World reports each finished step (`build_progress`)
+  and Main redraws the cover at most every 0.25 s with
+  `RenderingServer.force_draw`, so the seedling grows and the line changes
+  ("Waking the hens…", "Watering the beans…"…). Each redraw cost 35–85 ms on
+  software graphics (about 1 s extra in total there); on a real GPU it should
+  be a few milliseconds. No redraw happens in the browser or headless.
+- In the browser a redraw is not shown until the build returns. The page
+  (`html/shell.html`) shows its own copy of the cover. The seedling sways and
+  the lines take turns by CSS transform and opacity animation, which the
+  browser keeps running without the main thread. In headless Chromium the
+  seedling kept moving while the page's main thread was held for 7 s.
+  Safari and real tablets are not yet checked.
+
+The next step for item 2 of the queue is still to try one deferral that
+does not touch deferred calls, such as far-region ground cover, behind its
+own test.
+
 ### Device checklist
 
 - Record model, OS, browser, quality tier and build. Use a disposable profile with fictional gardens. Compare a cold start, a warm Continue at home and a Continue in a distant room. Time through the first successful movement. Never clear a family's browser storage.
