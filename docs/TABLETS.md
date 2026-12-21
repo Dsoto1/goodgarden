@@ -227,6 +227,36 @@ The game's own CPU work is small: under 1 ms a frame on this machine
 (headless Godot sleeps about 6.9 ms a frame by itself, so subtract that when
 timing frames). The GPU is the budget that matters on a tablet.
 
+## My pets: the pen and the walking pet (December 2026)
+
+Draw calls from `tools/perf_probe.tscn` (1280×800). "Without" is the same
+build with the pen left out; "full" is `--pets`: all five pen animals home,
+the sign mended and painted, the puppy walking along (`--walk=<kind>` picks
+another walker, `--walk=` none; `--views=pen,garden` measures only those).
+The new **pen** view stands on the path south of the pen, looking at it.
+
+| View | Low without | Low, empty pen | Low, full | Medium without | Medium, empty | Medium, full |
+| --- | --- | --- | --- | --- | --- | --- |
+| Home | 317 | 321 | 332 | 354 | 358 | 372 |
+| Pen | 577 | 589 | 621 | 704 | 716 | 748 |
+| Garden | 679 | 680 | 685 | 836 | 840 | 846 |
+| River | 679 | 682 | 687 | 753 | 755 | 761 |
+
+- **The walking pet** costs 2 to 4 draw calls anywhere (village 473 → 477
+  on low with the puppy, the bird or the cat; the cat at home costs nothing,
+  as the yard cat hides while it walks).
+- **The full pen** adds 15 at the cottage (18 on medium) and 44 standing on
+  the path right in front of it, over the ~30 hoped for in that one close
+  view. Roughly: the five pets two each, their names one each, the sign
+  three (its loose letters are one each until mended), the houses one or
+  two, and the tap markers of the animals in reach. The fence, trough and
+  straw are drawn with the rest of the yard (plain scenery in the region's
+  merge, 12 for the empty pen with its broken sign and markers), and all the
+  houses and boards are one merged mesh, rebuilt when an animal comes or
+  goes. Pets and names aren't drawn beyond 20 m, houses beyond 40 m, the
+  sign beyond 30 m.
+- Not measured on a real tablet.
+
 ## Layout pass (December 2026)
 
 Every screen was checked at three shapes: an iPad (1024×768), an iPad with

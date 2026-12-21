@@ -657,6 +657,13 @@ func open_pets(kind := "") -> void:
 	p.show_pet(kind)
 
 
+## Paint a mended pen sign (see PenSign).
+func open_sign_paint(sign: PenSign) -> void:
+	var p := SignPaintCard.new()
+	_overlay_root.add_child(p)
+	p.show_sign(sign)
+
+
 func open_journal() -> void:
 	var p := JournalPanel.new()
 	_overlay_root.add_child(p)

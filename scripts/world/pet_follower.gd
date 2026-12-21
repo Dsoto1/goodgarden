@@ -154,7 +154,11 @@ func _process(delta: float) -> void:
 			model.rotation.z = 0.0
 		return
 	if waits_outside(player):
+		_set_riding(false)
 		_settle(delta)
+		return
+	if kind == "bird":
+		_ride(player)
 		return
 	if player.is_sitting():
 		_rest_beside(player, delta)
@@ -166,6 +170,25 @@ func _process(delta: float) -> void:
 		_settle(delta)
 		return
 	_walk_after(player, delta)
+
+
+## The little bird rides on her shoulder and looks about. While it rides it
+## can't be tapped, so it never steals a tap meant for something else.
+func _ride(player: Player) -> void:
+	_set_riding(true)
+	global_position = player.model.shoulder_position()
+	rotation.y = player.model.global_rotation.y
+	if Settings.get_value("reduced_motion"):
+		model.rotation.y = 0.0
+	else:
+		model.rotation.y = sin(_t * 0.9) * 0.5
+	model.position.y = 0.0
+	_path.clear()
+
+
+func _set_riding(on: bool) -> void:
+	if is_instance_valid(_use):
+		_use.enabled = not on
 
 
 ## Separate rooms and the chapel: the pet sits by the door outside and joins

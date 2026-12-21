@@ -79,7 +79,7 @@ static func home_kinds() -> Array[String]:
 
 ## The pet kind a world animal belongs to (a neighbour's dog sends a puppy).
 static func kind_for_animal(animal_kind: String) -> String:
-	return str({"cat": "cat", "lamb": "lamb", "sheep": "lamb", "dog": "puppy", "pig": "piglet", "rabbit": "bunny", "bird": "bird"}.get(animal_kind, ""))
+	return str({"cat": "cat", "lamb": "lamb", "dog": "puppy", "pig": "piglet", "rabbit": "bunny", "bird": "bird"}.get(animal_kind, ""))
 
 
 ## Brings a kind home today. Returns false if it was already home.
