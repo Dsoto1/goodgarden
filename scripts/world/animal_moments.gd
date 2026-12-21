@@ -9,7 +9,8 @@ extends RefCounted
 ## `lines` are what the caption may say (one is picked each time); `sound`
 ## is a world sound name (see AudioService.FILES), played from the animal.
 ## Petting sets the fact "animals.<kind>.petted_day" (lamb, sheep, cat,
-## dog, cow, horse, pig), so a day's letter can ask for it.
+## dog, cow, horse, pig), so a day's letter can ask for it. A lamb, dog or
+## pig then offers a young one to come home (PetInvite).
 static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", level_db := -4.0) -> Interactable:
 	var it := Interactable.create(w, Vector3.ZERO, prompt, Callable(), 0.6, _marker_height(w))
 	it.guide_jobs.append("animals.%s.petted_day" % kind_of(w))
@@ -28,6 +29,9 @@ static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", lev
 		if not sound.is_empty():
 			w.create_tween().tween_callback(SoundSpot.once.bind(w, sound, Vector3(0, 0.6, 0), 14.0, level_db)).set_delay(0.35)
 		w.get_tree().call_group("main", "show_caption", tr_line(lines.pick_random()), 3.0)
+		# A young one of a pen kind may then be invited home (see PetInvite).
+		if not w.is_in_group("home_pets") and not w is PetFollower:
+			PetInvite.offer(Pets.kind_for_animal(kind_of(w)), w, _marker_height(w), it)
 	return it
 
 
@@ -130,6 +134,8 @@ static func tr_line(text: String) -> String:
 
 
 static func kind_of(w: Wanderer) -> String:
+	if w.has_meta(&"animal_kind"):
+		return str(w.get_meta(&"animal_kind"))
 	return (w.model as FarmAnimal).kind if w.model is FarmAnimal else "cat"
 
 

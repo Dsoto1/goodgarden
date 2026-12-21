@@ -5,9 +5,12 @@ extends RefCounted
 ## child who can't read yet can still tell "yes" from "not yet".
 
 const INK := Color("5a3d28")
+const _PetIcons := preload("res://scripts/ui/pet_icons.gd")
 
 
 static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
+	if _PetIcons.draw(ci, kind, r, color):
+		return
 	var c := r.get_center()
 	var s := minf(r.size.x, r.size.y)
 	match kind:

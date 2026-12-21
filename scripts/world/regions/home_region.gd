@@ -8,6 +8,9 @@ const Room := preload("res://scripts/world/regions/cottage_room.gd")
 const BedroomMirror := preload("res://scripts/world/bedroom_mirror.gd")
 const ChildProfile := preload("res://scripts/child_profile.gd")
 const Supper := preload("res://scripts/world/regions/supper.gd")
+## The pets' pen (PetPen): west of the big tree, north of the fig tree story spot
+## (Zacchaeus, (-9.2, 0, 2.7)) so the two never share a tap.
+const PEN_AT := Vector3(-9.8, 0, -1.3)
 
 var _letter: Node3D
 var _letter_use: Interactable
@@ -25,6 +28,9 @@ var _egg_baskets: Node3D # the baskets of eggs, on a day they are collected
 var surprises: HomeSurprises
 ## What the child has grown, found and caught, kept by the west wall.
 var keepsakes: HomeKeepsakes
+var _cat: Wanderer
+var _cat_look := {}
+var _cat_tag: Label3D
 
 
 func build() -> void:
@@ -97,13 +103,21 @@ func build() -> void:
 	CraftedProps.chopping_block(self, Vector3(-5.5, 0, -3.6), 0.6)
 	# The washing hangs in the back garden, never between the camera and the door.
 	CraftedProps.clothesline(self, Vector3(-1.6, 0, -5.6), Vector3(2.6, 0, -5.9))
-	var cat := Wanderer.new().setup(AnimalModel.make("cat"), 3)
+	# The yard cat is the child's own from the start (see Pets): it wears the
+	# coat and collar chosen on its card, and hides while it walks along.
+	_cat_look = Pets.look("cat")
+	var cat := Wanderer.new().setup(PetModel.make("cat", _cat_look), 3)
+	cat.name = "Cat"
 	cat.position = Vector3(1.8, 0, 5.2)
 	cat.radius = 1.2
 	cat.speed = 0.35
 	cat.pause_range = Vector2(6, 14)
+	cat.set_meta(&"pet_kind", "cat")
+	cat.add_to_group("home_pets")
 	add_child(cat)
-	AnimalMoments.pettable(cat, "Pet the cat", ["The cat purrs and rubs against your hand.", "Purr, purr. The cat stays to be petted."], "purr")
+	_cat = cat
+	PetMoments.pettable(cat, "cat")
+	_cat_basket(Vector3(3.15, 0.1, -0.45))
 	SoundSpot.calling(cat, "meow", Vector3(0, 0.3, 0), 10.0, Vector2(30, 70), -10.0)
 	_sign_bench(Vector3(-3.9, 0, 6.6))
 	keepsakes = HomeKeepsakes.new()
@@ -117,6 +131,9 @@ func build() -> void:
 
 	add_clearing(Vector3(0, 0, 0.3), Vector2(8.8, 7.4))
 	add_clearing(Vector3(-6.5, 0, 8.5), Vector2(2.6, 2.4))
+	# The pets' pen in the west yard, there from the first day (see PetPen).
+	PetPen.make(self, PEN_AT)
+	add_clearing(PEN_AT + Vector3(0, 0, 0.3), Vector2(4.0, 4.0))
 	# Wake facing the stand, in reach of the letter and clear of the bed.
 	add_anchor("home_spawn", Vector3(-0.4, 0.1, 1.1), PI - 0.65)
 	add_anchor("home_door", Vector3(0, 0, 5.0), 0.0)
@@ -177,6 +194,48 @@ func _on_fact_changed(key: String, value: Variant) -> void:
 	super(key, value)
 	if key == "player.name":
 		_sync_nameplate()
+	if key.begins_with("pets.cat."):
+		_sync_cat()
+
+
+## A wicker basket with a cushion by the stove, where the cat sleeps, and a
+## little tag with its name (display only, like the nameplate).
+func _cat_basket(at: Vector3) -> void:
+	var basket := Node3D.new()
+	basket.name = "CatBasket"
+	basket.position = at
+	add_child(basket)
+	MeshKit.cylinder(basket, 0.3, 0.24, 0.16, Vector3(0, 0.08, 0), "wood_light", 12)
+	MeshKit.cylinder(basket, 0.26, 0.26, 0.05, Vector3(0, 0.14, 0), "cloth_red", 12)
+	MeshKit.box(basket, Vector3(0.2, 0.12, 0.02), Vector3(0, 0.14, 0.3), "wood_dark")
+	_cat_tag = Label3D.new()
+	_cat_tag.name = "CatName"
+	_cat_tag.font = UiStyle.font()
+	_cat_tag.font_size = 64
+	_cat_tag.pixel_size = 0.0022
+	_cat_tag.outline_size = 0
+	_cat_tag.modulate = Color("f7ecd3")
+	_cat_tag.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_cat_tag.position = Vector3(0, 0.14, 0.315)
+	_cat_tag.visibility_range_end = 18.0
+	basket.add_child(_cat_tag)
+	_sync_cat()
+
+
+func _sync_cat() -> void:
+	if _cat_tag:
+		_cat_tag.text = Pets.display_name("cat") if Pets.is_named("cat") else ""
+		var width := _cat_tag.font.get_string_size(_cat_tag.text, HORIZONTAL_ALIGNMENT_CENTER, -1, _cat_tag.font_size).x
+		_cat_tag.pixel_size = minf(0.0016, 0.19 / maxf(width, 1.0))
+	var look := Pets.look("cat")
+	if not is_instance_valid(_cat) or look == _cat_look:
+		return
+	_cat_look = look
+	var old := _cat.model
+	_cat.model = PetModel.make("cat", look)
+	_cat.add_child(_cat.model)
+	_cat.move_child(_cat.model, 0)
+	old.queue_free()
 
 
 func _build_coop(at: Vector3) -> void:

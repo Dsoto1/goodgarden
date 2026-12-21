@@ -4,9 +4,14 @@ extends Node
 ##   xvfb-run godot --path . --rendering-driver opengl3 --resolution 1280x800 res://tools/perf_probe.tscn
 ## Reports draw calls, visible objects and triangles per view (independent of
 ## the machine), plus frame time on this machine (only comparable between tiers).
+## --pets brings every pen animal home, mends the pen sign and has the puppy
+## walk along, for the "home, full pen" and "garden with follower" budgets
+## (--walk=<kind> picks another walker, --walk= none). --views=a,b measures
+## only those views.
 
 const VIEWS := [
 	["home", "home_spawn", Vector3(3.2, 0, -0.2)],
+	["pen", "home_door", Vector3(-9.4, 0, -2.0)],
 	["garden", "garden_miriam", Vector3(-2.2, 0, 0.2)],
 	["village", "village_plaza", Vector3.ZERO],
 	["river", "riverbank", Vector3.ZERO],
@@ -23,9 +28,17 @@ func _ready() -> void:
 	SaveService.delete_save()
 	print("tier    view       draws  shadow  objects  triangles    ms/frame")
 	var tiers := ["high", "medium", "low"]
+	var pets := false
+	var walker := "puppy"
+	var only: PackedStringArray = []
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--tiers="):
 			tiers = arg.substr(8).split(",")
+		pets = pets or arg == "--pets"
+		if arg.begins_with("--walk="):
+			walker = arg.substr(7)
+		if arg.begins_with("--views="):
+			only = arg.substr(8).split(",")
 	for tier: String in tiers:
 		Settings.set_value("scenery_quality", tier)
 		main = load("res://scenes/main.tscn").instantiate()
@@ -33,8 +46,16 @@ func _ready() -> void:
 		await _frames(5)
 		main.start_new_game()
 		await _frames(20)
+		if pets:
+			for kind: String in Pets.PEN_KINDS:
+				Pets.invite(kind)
+				Pets.mark_met(kind)
+			WorldState.set_fact("pens.pets.sign", Days.current_day)
+			WorldState.set_fact("pens.pets.sign_color", "cloth_blue")
+			Pets.set_walking(walker)
+			await _frames(5)
 		for view: Array in VIEWS:
-			if main.world.anchor(view[1]) == null:
+			if main.world.anchor(view[1]) == null or not only.is_empty() and not view[0] in only:
 				continue
 			var a := main.world.anchor(view[1])
 			main.world.player.teleport(a.global_position + view[2], a.global_rotation.y)

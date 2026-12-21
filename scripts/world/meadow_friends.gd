@@ -100,6 +100,9 @@ func _process(delta: float) -> void:
 		var yaw := atan2(facing.x, facing.z) if near else 0.65
 		_rabbit.rotation.y = rotate_toward(_rabbit.rotation.y, yaw, delta * 6.0)
 	_rabbit.pose(_time, _hop, _rear, _crouch, still)
+	# Once she knows the rabbit, a quiet visit may offer a bunny of her own.
+	if visit and settled and _rear > 0.8 and _familiar:
+		PetInvite.offer("bunny", _rabbit, 0.4)
 	if visit and settled and _rear > 0.8 and not _familiar:
 		_familiar = true
 		Journal.add("found", tr("I stood very still. A little rabbit hopped over to sniff my shoes!"), MEMORY)

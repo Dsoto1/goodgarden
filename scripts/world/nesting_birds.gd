@@ -127,6 +127,10 @@ func _leave() -> void:
 	world.player.model.show()
 	world.rig.release_focus()
 	GameState.pop_mode(GameState.Mode.REFLECTION)
+	# Once the chicks have hatched, one may come to live in her pen.
+	if chicks.visible:
+		set_meta(&"keep_still", true)
+		PetInvite.offer("bird", self, 1.3, watch)
 
 
 func _give() -> void:

@@ -1,0 +1,265 @@
+extends RefCounted
+## "My pets" (docs/design/PLAYTEST_FUN.md, section 1): the cat is the child's
+## own, with a name, a look and a walk; and later the pen, the invite and the
+## mended sign. Uses the running garden; restores every fact it touches.
+
+
+static func run(suite: Node, main: Main) -> void:
+	var before := SaveService.snapshot()
+	before.player = SaveService.loaded_player
+	var still: bool = Settings.get_value("reduced_motion")
+	Settings.set_value("reduced_motion", true)
+	var heard: Array[String] = []
+	var listen := func(text: String) -> void: heard.append(text)
+	AudioService.asked_to_narrate.connect(listen)
+	_clear()
+	_facts(suite)
+	await _card(suite, main, heard)
+	await _walking(suite, main)
+	await _moments(suite, main)
+	await _parent_switch(suite, main)
+	for text in heard:
+		suite.check(not text.contains("Mittens") and not text.contains("Zuzu"), "a typed pet name is never read aloud (%s)" % text)
+	AudioService.asked_to_narrate.disconnect(listen)
+	main.world.player.rise()
+	_clear()
+	SaveService.restore(before)
+	Settings.set_value("reduced_motion", still)
+	await suite.frames(3)
+
+
+static func _clear() -> void:
+	for kind: String in Pets.KINDS:
+		for part: String in ["name", "coat", "marks", "extra", "met", "since"]:
+			WorldState.clear_fact("pets.%s.%s" % [kind, part])
+	WorldState.clear_fact("pets.walking")
+	WorldState.clear_fact("family.settings.pets_follow")
+
+
+static func _facts(suite: Node) -> void:
+	suite.eq(Pets.home_kinds(), ["cat"] as Array[String], "a garden without pet facts has the home cat only")
+	suite.eq(Pets.display_name("cat"), "cat", "an unnamed cat's sign says what it is")
+	suite.eq(Pets.walking(), "", "nobody walks along until the child chooses")
+	suite.check(Pets.may_walk(), "a grown-up allows walking by default")
+	Pets.set_picture_name("cat", "clover")
+	suite.eq([Pets.display_name("cat"), Pets.spoken_name("cat")], ["Clover", "Clover"], "a picture name is shown and may be spoken")
+	Pets.set_picture_name("cat", "nonsense")
+	suite.eq(Pets.picture_name("cat"), "clover", "only the eight picture names can be picked")
+	Pets.set_typed_name("cat", " Mit<b>tens!! 42\n")
+	suite.eq(Pets.display_name("cat"), "Mitbtens", "a typed name keeps letters only")
+	Pets.set_typed_name("cat", "Mittens")
+	suite.eq([Pets.typed_name("cat"), Pets.spoken_name("cat")], ["Mittens", "your cat"], "a typed name is for the eyes; read-aloud says 'your cat'")
+	Pets.set_typed_name("cat", "Abcdefghijklmnopq")
+	suite.eq(Pets.typed_name("cat").length(), Pets.MAX_NAME, "a pet's name is at most twelve letters")
+	Pets.set_typed_name("cat", "!!")
+	suite.check(not Pets.is_named("cat"), "nothing usable leaves the pet unnamed")
+	suite.eq(Pets.look("cat"), {"coat": "ginger", "marks": "none", "extra": ""}, "the cat starts ginger and plain, as before")
+	Pets.set_look("cat", "coat", "purple_spots")
+	suite.eq(Pets.look("cat").coat, "ginger", "only listed coats can be chosen")
+	WorldState.set_fact("pets.cat.coat", "tartan")
+	WorldState.set_fact("pets.cat.name", 42)
+	WorldState.set_fact("pets.cat.since", "yesterday")
+	WorldState.set_fact("pets.walking", "dragon")
+	suite.eq(Pets.look("cat").coat, "ginger", "an unknown coat falls back to the cat's own")
+	Pets.repair()
+	suite.check(not WorldState.has_fact("pets.cat.coat") and not WorldState.has_fact("pets.cat.name") and not WorldState.has_fact("pets.cat.since"), "loading repairs damaged pet facts")
+	suite.eq(WorldState.get_fact("pets.walking"), "", "an unknown walker is sent home")
+	suite.check(not Pets.invite("cat") and not Pets.invite("dragon"), "the cat is already home and only the six kinds can come")
+	Pets.set_walking("lamb")
+	suite.eq(Pets.walking(), "", "a pet that is not home cannot walk along")
+	_clear()
+
+
+static func _card(suite: Node, main: Main, heard: Array[String]) -> void:
+	var world := main.world
+	var cat := _home_cat(world)
+	suite.check(cat != null and cat.visible and cat.is_in_group("home_pets"), "the yard cat is the child's pet")
+	var pat: Interactable = cat.find_children("*", "Interactable", false, false)[0] if cat else null
+	suite.check(pat != null and pat.prompt == "Pet the cat", "the cat is still petted the same way")
+	if pat == null:
+		return
+	pat.trigger()
+	await suite.wait(1.3)
+	var card := suite._find(main, PetCard) as PetCard
+	suite.check(card != null and card.kind == "cat" and card.page == "name", "the first pat opens the cat's card at its name page")
+	if card == null:
+		return
+	suite.check(Pets.has_met("cat"), "and is remembered")
+	var tiles := card.find_children("*", "", true, false).filter(func(t: Node) -> bool: return t is Icon.Tile and (t as Icon.Tile).kind.begins_with("name_"))
+	suite.eq(tiles.size(), 8, "eight picture names to choose from")
+	(tiles[3] as Button).button_pressed = true
+	(tiles[3] as Button).pressed.emit()
+	suite.eq(Pets.picture_name("cat"), "pebble", "tapping a picture names the cat")
+	suite.eq(card._title.text, "Pebble", "and the card shows it at once")
+	suite.check(card._tray != null and not card._tray.visible, "the letters wait until asked for")
+	var letters := card._tray.find_children("*", "Button", true, false)
+	suite.check(letters.size() == 27 and letters.all(func(b: Node) -> bool: return (b as Button).custom_minimum_size.x >= 52), "a tray of 26 big letters and a rub-out")
+	for i in [25, 20, 25, 20]:
+		(letters[i] as Button).pressed.emit()
+	suite.eq(Pets.typed_name("cat"), "Zuzu", "letters typed on the tray make the name")
+	suite.check(not (tiles[3] as Button).button_pressed, "the picture name lets go")
+	(letters[26] as Button).pressed.emit()
+	suite.eq(Pets.typed_name("cat"), "Zuz", "rub-out takes off the last letter")
+	card._field.text = "Mittens"
+	card._typed("Mittens")
+	suite.eq(card._title.text, "Mittens", "the device keyboard works too")
+	var home: Region = world.regions["home"]
+	await suite.frames(2)
+	var tag := home.find_child("CatName", true, false) as Label3D
+	suite.check(tag != null and tag.text == "Mittens" and tag.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED, "the cat's basket shows its name")
+	var walk := card.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return (b as Button).text == "Walk with me")
+	suite.eq(walk.size(), 1, "the card offers a walk")
+	# Looks: every choice shows at once on the cat in the world.
+	card.page = "looks"
+	card._fill_page()
+	await suite.frames(1)
+	var swatches := card._body.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion() and not b.get_parent().is_queued_for_deletion())
+	suite.eq(swatches.size(), 4 + 4 + 6, "coats, markings and collars")
+	var grey := swatches.filter(func(b: Node) -> bool: return (b as Button).text == "Grey")
+	(grey[0] as Button).pressed.emit()
+	await suite.frames(2)
+	suite.eq(Pets.look("cat").coat, "grey", "a coat is chosen in one tap")
+	var drawn := cat.model.find_children("*", "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return (m as MeshInstance3D).mesh != null)
+	suite.check(drawn.size() <= 3, "the cat stays a few merged meshes in any look (%d)" % drawn.size())
+	for b: Button in card.find_children("*", "Button", true, false):
+		if b.text.contains("Mittens"):
+			suite.check(b.has_meta(&"spoken") and not str(b.get_meta(&"spoken")).contains("Mittens"), "a button showing the typed name speaks another word")
+	card.close()
+	await suite.frames(2)
+	pat.trigger()
+	await suite.wait(1.3)
+	suite.check(suite._find(main, PetCard) == null, "after that, a pat is only a pat")
+	await suite.wait(0.2)
+	suite.check(heard.size() > 0, "the card speaks when read-aloud is on")
+
+
+static func _walking(suite: Node, main: Main) -> void:
+	var world := main.world
+	var follower := world.get_node("PetFollower") as PetFollower
+	var cat := _home_cat(world)
+	var home: Region = world.regions["home"]
+	var player := world.player
+	player.teleport(home.to_global(Vector3(-2, 0, 6.5)), 0.0)
+	Pets.set_walking("cat")
+	await suite.frames(3)
+	suite.check(follower.is_walking() and follower.kind == "cat" and follower.visible, "Walk with me: the cat walks along")
+	suite.check(not cat.visible, "and is not also at home")
+	suite.check(follower.global_position.distance_to(player.global_position) < 2.5, "it starts just behind the child")
+	suite.check(follower._use != null and not follower._use.has_marker(), "a walking pet carries no marker")
+	player.teleport(home.to_global(Vector3(-2, 0, 12.5)), 0.0)
+	await suite.wait(1.0)
+	var gap := follower.global_position.distance_to(player.global_position)
+	suite.check(gap < 5.5, "it trots after her along the path (%.1f m)" % gap)
+	await suite.wait(2.0)
+	gap = follower.global_position.distance_to(player.global_position)
+	suite.check(gap < 2.6 and gap > 0.8, "and keeps a step behind (%.1f m)" % gap)
+	# Map travel: it arrives with her.
+	main.world.move_player_to_anchor("village_plaza")
+	await suite.frames(4)
+	suite.check(follower.global_position.distance_to(player.global_position) < 3.0, "after travel it is right behind her")
+	# Rooms and the chapel: it waits outside.
+	var room: Region = null
+	for r: Region in world.regions.values():
+		if r is RoomRegion:
+			room = r
+			break
+	if room:
+		var outside := follower.global_position
+		player.teleport(room.to_global(Vector3(0, 0, 1)), 0.0)
+		await suite.wait(0.5)
+		suite.check(follower.in_room(player.global_position) and follower.global_position.distance_to(outside) < 0.2, "it waits by the door of a room")
+		player.teleport(outside + Vector3(1, 0, 1), 0.0)
+		await suite.frames(3)
+	# One pet at a time.
+	WorldState.set_fact("pets.puppy.since", Days.current_day)
+	Pets.set_walking("puppy")
+	await suite.frames(3)
+	suite.check(follower.kind == "puppy" and cat.visible, "choosing another sends the first one home")
+	suite.check(follower.model is FarmAnimal, "the puppy is the young of the farm dog")
+	Pets.set_walking("cat")
+	WorldState.clear_fact("pets.puppy.since")
+	await suite.frames(3)
+	# During talks and jobs it sits still.
+	GameState.push_mode(GameState.Mode.DIALOGUE)
+	var at := follower.global_position
+	player.teleport(player.global_position + Vector3(4, 0, 0), 0.0)
+	await suite.wait(0.4)
+	suite.check(follower.global_position.distance_to(at) < 0.05, "it sits still while she talks or works")
+	GameState.pop_mode(GameState.Mode.DIALOGUE)
+	await suite.frames(2)
+
+
+static func _moments(suite: Node, main: Main) -> void:
+	var world := main.world
+	var follower := world.get_node("PetFollower") as PetFollower
+	var player := world.player
+	var home: Region = world.regions["home"]
+	# Moment 4: she sits, the cat curls up beside her.
+	player.teleport(home.to_global(Vector3(-2, 0, 6.5)), 0.0)
+	follower.appear_behind(true)
+	player.settle_at(player.global_position + Vector3(0, 0.45, 0), 0.0, false)
+	GameState.push_mode(GameState.Mode.REFLECTION)
+	await suite.wait(1.5)
+	suite.check(follower._curled, "when she sits, the cat lies down beside her")
+	suite.check(follower.global_position.distance_to(player.model.global_position) < 1.2, "close by her seat")
+	suite.check(follower.model.position.y == 0.0, "with Less motion it lies still")
+	GameState.pop_mode(GameState.Mode.REFLECTION)
+	player.rise()
+	await suite.frames(3)
+	suite.check(not follower._curled, "and gets up with her")
+	# Moment 5: after a night's rest, a stretch by the bed and the doorstep.
+	world.move_player_to_anchor("home_spawn")
+	Days.day_started.emit(Days.current_day)
+	await suite.wait(0.6)
+	suite.check(follower._waiting_at_door, "in the morning the walking cat waits on the doorstep")
+	suite.check(follower.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) < 0.5, "outside the door")
+	player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.6, 0, 1.6)), 0.0)
+	await suite.wait(0.4)
+	suite.check(not follower._waiting_at_door, "and comes along when she steps out")
+	# Without a walker, the yard cat does the stretch and goes back out.
+	Pets.set_walking("")
+	await suite.frames(2)
+	var cat := _home_cat(world)
+	world.move_player_to_anchor("home_spawn")
+	Days.day_started.emit(Days.current_day)
+	await suite.wait(0.6)
+	suite.check(cat.is_processing() and cat.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) < 1.5, "the yard cat pads to the door and potters off")
+
+
+static func _parent_switch(suite: Node, main: Main) -> void:
+	var follower := main.world.get_node("PetFollower") as PetFollower
+	Pets.set_walking("cat")
+	await suite.frames(2)
+	suite.check(follower.is_walking(), "walking again")
+	Settings.set_value("pets_follow", false)
+	await suite.frames(2)
+	suite.eq(WorldState.get_fact("family.settings.pets_follow"), false, "the switch is kept per child")
+	suite.check(not follower.is_walking() and _home_cat(main.world).visible, "turning walking off sends the pet home")
+	suite.eq(Pets.chosen_walker(), "cat", "the child's choice is kept for when it is on again")
+	main.open_pets("cat")
+	await suite.frames(2)
+	var card := suite._find(main, PetCard) as PetCard
+	suite.check(card != null and card.find_children("*", "Button", true, false).all(func(b: Node) -> bool: return (b as Button).text != "Walk with me"), "and the card shows no 'Walk with me'")
+	if card:
+		card.close()
+	var panel := ParentPanel.new()
+	main.add_overlay(panel)
+	panel.open(940)
+	panel._body = VBoxContainer.new()
+	panel.content.add_child(panel._body)
+	panel._settings_tab()
+	var switches := panel.find_children("*", "CheckButton", true, false).filter(func(c: Node) -> bool: return (c as CheckButton).text == "Pets may walk with my child")
+	suite.check(switches.size() == 1 and not (switches[0] as CheckButton).button_pressed, "Parent Garden has the switch, showing it off")
+	panel.close()
+	Settings.set_value("pets_follow", true)
+	await suite.frames(2)
+	suite.check(follower.is_walking(), "on again, the cat walks along")
+	Pets.set_walking("")
+	await suite.frames(2)
+
+
+static func _home_cat(world: World) -> Wanderer:
+	for w in world.get_tree().get_nodes_in_group("home_pets"):
+		if str(w.get_meta(&"pet_kind", "")) == "cat":
+			return w
+	return null

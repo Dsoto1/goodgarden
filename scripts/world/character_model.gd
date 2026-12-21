@@ -308,6 +308,13 @@ func hand_position() -> Vector3:
 	return _skeleton.to_global(_skeleton.get_bone_global_pose(B.R_HAND).origin)
 
 
+## Where a little bird rides: on top of the left shoulder (see PetFollower).
+func shoulder_position() -> Vector3:
+	var arm := _skeleton.get_bone_global_pose(B.L_ARM).origin
+	var out := Vector3(arm.x, 0, 0).normalized() * 0.04
+	return _skeleton.to_global(arm + out) + Vector3(0, 0.08, 0)
+
+
 ## Holds `item` in the right hand, pointing forward (null puts it away). The
 ## item keeps its own orientation relative to the body, so a long thing such
 ## as a rod stays steady while the hand moves it.
