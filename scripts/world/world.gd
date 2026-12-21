@@ -10,6 +10,10 @@ const MOODS := {
 	"chapel": {"sun": 0.25, "ambient": 0.25, "ambient_color": Color("e8cfa8"), "chapel_light": 1.6},
 }
 
+## Each finished step of the build in `_ready`, as a fraction of the whole
+## (for the loading cover). Emitted synchronously: the build never waits.
+signal build_progress(fraction: float)
+
 var regions: Dictionary = {} # id -> Region
 var player: Player
 var rig: CameraRig
@@ -37,12 +41,18 @@ func _ready() -> void:
 	Settings.changed.connect(_on_setting_changed)
 	_build_environment()
 	_water_bodies()
-	for entry: Dictionary in Content.get_world("regions").get("regions", []):
-		_load_region(entry)
+	var entries: Array = Content.get_world("regions").get("regions", [])
+	# Regions take about three quarters of the time, then the shared pieces.
+	var steps := entries.size() + 4
+	for i in entries.size():
+		_load_region(entries[i])
+		build_progress.emit((i + 1.0) / steps)
 	_build_roads()
 	preload("res://scripts/world/contact_shade.gd").build(self)
 	_bake_navigation()
+	build_progress.emit((entries.size() + 1.0) / steps)
 	_grow_ground_cover()
+	build_progress.emit((entries.size() + 2.0) / steps)
 	var waysides := Waysides.new()
 	waysides.name = "Waysides"
 	add_child(waysides)
@@ -54,6 +64,7 @@ func _ready() -> void:
 	roadside.name = "Roadside"
 	add_child(roadside)
 	roadside.build()
+	build_progress.emit((steps - 1.0) / steps)
 	var wildflowers := Wildflowers.new()
 	wildflowers.name = "Wildflowers"
 	add_child(wildflowers)
@@ -71,6 +82,7 @@ func _ready() -> void:
 	forest.name = "Forest"
 	add_child(forest)
 	forest.build(77, Quality.value("forest_density"))
+	build_progress.emit(1.0)
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
