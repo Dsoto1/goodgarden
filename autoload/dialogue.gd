@@ -16,12 +16,19 @@ signal conversation_started(dialogue_id: String)
 ## with "Hello!".
 signal line_shown(line: Dictionary)
 signal conversation_ended(dialogue_id: String)
+## A grown-up the child already heard out today waves instead of talking.
+signal waved(speaker: String, words: String)
 
 var active_id := ""
 var _data: Dictionary
 var _node: Dictionary
 var _queued_activity := ""
 var _first_line := false
+var _heard_start := ""
+var _finished := false # the talk reached its last line (not cut short)
+## What a grown-up says when the child comes back after hearing them out.
+## A dialogue entry can give its own ("again": "...").
+const AGAIN := ["Hello again, little gardener!", "Lovely to see you again!", "Off you go and enjoy the day!", "I'm glad you came by."]
 
 
 func is_active() -> bool:
@@ -42,7 +49,14 @@ func start(dialogue_id: String) -> bool:
 			break
 	if start_node.is_empty():
 		return false
+	if heard_today(dialogue_id, start_node) and not _leads_to_work(data, start_node):
+		# The child has already heard this today and nothing waits on it:
+		# a wave and a short line instead of the whole talk again.
+		_wave(data, start_node)
+		return true
 	active_id = dialogue_id
+	_heard_start = start_node
+	_finished = false
 	_data = data
 	_queued_activity = ""
 	GameState.push_mode(GameState.Mode.DIALOGUE)
@@ -62,6 +76,7 @@ func advance() -> void:
 		_mark_greeted()
 	var next := str(_node.get("next", ""))
 	if next.is_empty():
+		_finished = true
 		end()
 	else:
 		_show(next)
@@ -79,6 +94,7 @@ func choose(index: int) -> void:
 	_run_actions(choice.get("actions", []))
 	var next := str(choice.get("next", ""))
 	if next.is_empty():
+		_finished = true
 		end()
 	else:
 		_show(next)
@@ -88,6 +104,9 @@ func end() -> void:
 	if not is_active():
 		return
 	var finished := active_id
+	if _finished:
+		_finished = false
+		WorldState.set_fact("talk.%s.heard" % finished, "%d:%s" % [Days.current_day, _heard_start])
 	active_id = ""
 	_node = {}
 	GameState.pop_mode(GameState.Mode.DIALOGUE)
@@ -175,3 +194,45 @@ func _run_actions(actions: Array) -> void:
 static func character_name(speaker_id: String) -> String:
 	var characters: Dictionary = Content.get_world("characters").get("characters", {})
 	return str(characters.get(speaker_id, {}).get("name", speaker_id.capitalize()))
+
+
+## True when the child heard this conversation through to the end today.
+static func heard_today(dialogue_id: String, start_node: String) -> bool:
+	return str(WorldState.get_fact("talk.%s.heard" % dialogue_id, "")) == "%d:%s" % [Days.current_day, start_node]
+
+
+## True when some path from `start_node` starts an activity: the child may
+## have said "not yet", so the offer is made again.
+static func _leads_to_work(data: Dictionary, start_node: String) -> bool:
+	var nodes: Dictionary = data.get("nodes", {})
+	var seen := {}
+	var queue := [start_node]
+	while not queue.is_empty():
+		var id := str(queue.pop_back())
+		if seen.has(id) or not nodes.has(id):
+			continue
+		seen[id] = true
+		var node: Dictionary = nodes[id]
+		var steps: Array = [node]
+		steps.append_array(node.get("choices", []))
+		for step: Dictionary in steps:
+			for action: Dictionary in step.get("actions", []):
+				if action.get("op", "") == "start_activity":
+					return true
+			if not str(step.get("next", "")).is_empty():
+				queue.append(str(step.next))
+	return false
+
+
+func _wave(data: Dictionary, start_node: String) -> void:
+	var speaker := str(data.get("speaker", ""))
+	var words := ""
+	for entry: Dictionary in data.get("entries", []):
+		if entry.get("start", "") == start_node:
+			words = str(entry.get("again", ""))
+	if words.is_empty():
+		var count := int(WorldState.get_fact("talk.waves", 0))
+		WorldState.set_fact("talk.waves", count + 1)
+		words = AGAIN[count % AGAIN.size()]
+	waved.emit(speaker, tr(words))
+	get_tree().call_group("main", "show_caption", "%s: %s" % [character_name(speaker), tr(words)], 3.0)

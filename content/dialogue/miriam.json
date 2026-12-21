@@ -49,7 +49,8 @@
 			"when": [
 				{"fact": "garden.watered", "is_today": true}
 			],
-			"start": "watered"
+			"start": "watered",
+			"again": "The beans are drinking it all up. Thank you!"
 		},
 		{
 			"when": [
@@ -78,20 +79,23 @@
 				{"day_at_least": 3},
 				{"fact": "village.bread_day", "exists": false}
 			],
-			"start": "taller"
+			"start": "taller",
+			"again": "Those leaves are reaching for the light!"
 		},
 		{
 			"when": [
 				{"fact": "garden.bed_1", "exists": true},
 				{"day_at_least": 2}
 			],
-			"start": "growing"
+			"start": "growing",
+			"again": "Still growing! Let's peek again tomorrow."
 		},
 		{
 			"when": [
 				{"fact": "garden.bed_1", "exists": true}
 			],
-			"start": "after_planting"
+			"start": "after_planting",
+			"again": "Our beans are tucked in. Now they need sun and time!"
 		},
 		{
 			"when": [

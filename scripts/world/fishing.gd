@@ -100,8 +100,14 @@ func bite() -> void:
 		_button.grow_vertical = Control.GROW_DIRECTION_END
 		_button.pressed.connect(pull)
 		get_tree().call_group("main", "add_overlay", _button)
-		# At the top, clear of the float and the caption.
-		_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 24)
+	# Low in the middle, just above "Stand up": clear of the caption's words
+	# at the top and close to where a hand already is.
+	_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 0)
+	var hud := get_tree().get_first_node_in_group("hud")
+	var floor_y: float = hud.prompt_top() if hud and hud.has_method("prompt_top") else _button.get_viewport_rect().size.y - 110.0
+	var h := _button.get_combined_minimum_size().y
+	_button.offset_top = floor_y - 14.0 - h - _button.get_viewport_rect().size.y
+	_button.offset_bottom = _button.offset_top + h
 	_button.visible = true
 	_button.grab_focus()
 

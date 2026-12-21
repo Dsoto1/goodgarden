@@ -61,7 +61,7 @@ func run(def: ActivityDefinition) -> void:
 	if not Settings.get_value("reduced_motion"):
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.4)
-	_play_lines(def.intro, _next_step)
+	_play_lines(intro_lines(def), _next_step)
 	if ActivityRunner.workspace == self:
 		preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self, 1.0)
 
@@ -222,6 +222,20 @@ func board_scale() -> float:
 
 
 # --- Spoken lines (intro/outro) --------------------------------------------
+
+## The opening words to show. The first time, all of them; when the child
+## has done this work before, only the last (with its Begin button) and any
+## that change the board, so coming back is one tap, not a page of Next.
+static func intro_lines(def: ActivityDefinition) -> Array:
+	if def.intro.size() <= 1 or not WorldState.has_fact("activity.%s.last_day" % def.id):
+		return def.intro
+	var keep := []
+	for i in def.intro.size():
+		var line: Dictionary = def.intro[i]
+		if i == def.intro.size() - 1 or line.has("board"):
+			keep.append(line)
+	return keep
+
 
 func _play_lines(lines: Array, then: Callable) -> void:
 	_lines = lines

@@ -33,6 +33,9 @@ static func make(picture: Control, title: String, first: bool) -> PictureCard:
 static func pop(tree: SceneTree, card: PictureCard, seconds := 3.6) -> PictureCard:
 	tree.call_group("main", "add_overlay", card)
 	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 20)
+	_below_caption(tree, card)
+	# The caption may still be growing to fit its words this frame.
+	(func() -> void: if is_instance_valid(card): _below_caption(tree, card)).call_deferred()
 	card.pivot_offset = card.size / 2.0
 	card.scale = Vector2.ONE * 0.6
 	card.modulate.a = 0.0
@@ -43,3 +46,13 @@ static func pop(tree: SceneTree, card: PictureCard, seconds := 3.6) -> PictureCa
 	tw.tween_property(card, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(card.queue_free)
 	return card
+
+
+## Keeps the card clear of the caption's words ("You caught a minnow!").
+static func _below_caption(tree: SceneTree, card: Control) -> void:
+	var hud := tree.get_first_node_in_group("hud")
+	var top := 20.0
+	if hud and hud.has_method("caption_bottom"):
+		top = maxf(top, float(hud.caption_bottom()) + 12.0)
+	card.offset_top = top
+	card.offset_bottom = top + card.get_combined_minimum_size().y

@@ -286,6 +286,8 @@ func _pointer_at(screen_pos: Vector2, is_press: bool) -> void:
 	if hit.is_empty():
 		return
 	var target: Interactable = hit.collider as Interactable
+	if target == null and is_press:
+		target = Interaction.near_tap(camera, screen_pos, hit.position)
 	if target:
 		var dist := Vector2(target.global_position.x - global_position.x, target.global_position.z - global_position.z).length()
 		if dist <= target.reach:

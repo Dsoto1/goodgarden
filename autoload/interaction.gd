@@ -16,12 +16,23 @@ func register(target: Interactable) -> void:
 
 func unregister(target: Interactable) -> void:
 	_all.erase(target)
+	_nearby.erase(target)
 	if focused == target:
 		_set_focus(null)
 
 
+## How far away usable things show a small marker, and how many at once.
+const NEARBY_METRES := 7.0
+const NEARBY_MAX := 6
+var _nearby: Array[Interactable] = []
+var _nearby_tick := 0
+
+
 ## Called by the player each physics frame while exploring.
 func update_focus(from: Vector3, facing: Vector3) -> void:
+	_nearby_tick += 1
+	if _nearby_tick % 12 == 0:
+		_update_nearby(from)
 	var best: Interactable = null
 	var best_score := INF
 	for target in _all:
@@ -44,8 +55,91 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 	_set_focus(best)
 
 
+## Small fingers and trackpads rarely land on the thing itself. A tap on the
+## ground counts as a tap on something usable when it lands close to it on
+## screen (within TAP_SLACK of the screen's height) and on the ground (within
+## TAP_GROUND metres). Doors are left out, so walking past a house never
+## takes the child inside by surprise.
+const TAP_SLACK := 0.075
+const TAP_GROUND := 1.6
+
+func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3) -> Interactable:
+	if camera == null:
+		return null
+	var slack := TAP_SLACK * camera.get_viewport().get_visible_rect().size.y
+	var best: Interactable = null
+	var best_px := slack
+	for target in _all:
+		var flat := target.global_position - ground
+		flat.y = 0.0
+		if flat.length() > TAP_GROUND + target.reach * 0.25:
+			continue
+		var top := target.global_position + Vector3.UP * target.tap_height()
+		if camera.is_position_behind(target.global_position) or camera.is_position_behind(top):
+			continue
+		# Distance on screen to the thing, from its foot to its marker.
+		var px := Geometry2D.get_closest_point_to_segment(screen_pos, camera.unproject_position(target.global_position), camera.unproject_position(top)).distance_to(screen_pos)
+		if px >= best_px or not target.is_available() or target.is_door():
+			continue
+		best_px = px
+		best = target
+	return best
+
+
 func clear_focus() -> void:
 	_set_focus(null)
+	_mark_nearby([])
+
+
+## The closest few usable things within NEARBY_METRES get a small marker.
+func _update_nearby(from: Vector3) -> void:
+	var close: Array = []
+	for target in _all:
+		var to := target.global_position - from
+		to.y = 0.0
+		var d := to.length_squared()
+		if d <= NEARBY_METRES * NEARBY_METRES:
+			close.append([d, target])
+	close.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var keep: Array[Interactable] = []
+	for pair: Array in close:
+		if keep.size() >= NEARBY_MAX:
+			break
+		var t: Interactable = pair[1]
+		# Benches are everywhere and need no pointing out.
+		if t.has_marker() and t.is_available() and PromptIcons.for_prompt(t.prompt, t.icon) != "sit" and _in_sight(from, t):
+			keep.append(t)
+	_mark_nearby(keep)
+
+
+## No wall between the child and the thing: whatever is inside the cottage
+## stays unmarked while the child walks round the back of it.
+func _in_sight(from: Vector3, t: Interactable) -> bool:
+	var space := t.get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from + Vector3.UP, t.global_position + Vector3.UP * minf(t.tap_height(), 1.0))
+	query.collision_mask = MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_INVISIBLE
+	query.collide_with_areas = false
+	var hit := space.intersect_ray(query)
+	# A thing's own table or stall doesn't count as a wall.
+	return hit.is_empty() or Vector2(hit.position.x - t.global_position.x, hit.position.z - t.global_position.z).length() < 1.2
+
+
+func _mark_nearby(keep: Array[Interactable]) -> void:
+	for t in _nearby:
+		if is_instance_valid(t) and t not in keep:
+			t.set_nearby(false)
+	for t in keep:
+		t.set_nearby(true)
+	_nearby = keep
+
+
+## The things now showing a small marker (for tests).
+func nearby() -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	for t in _nearby:
+		if is_instance_valid(t):
+			out.append(t)
+	return out
 
 
 func interact_focused() -> void:

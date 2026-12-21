@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4006 # Excludes the final count check itself.
+const MIN_CHECKS := 4028 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -464,6 +464,7 @@ func test_sit_and_hold_rod() -> void:
 func test_young_child_access() -> void:
 	await preload("res://tests/voice_choice.gd").run(self)
 	await preload("res://tests/voice_picker.gd").run(self)
+	await preload("res://tests/playtest_friction.gd").run(self)
 	var card := ConfirmCard.new()
 	add_child(card)
 	card.ask("Stop now?", "Yes, stop", "Keep going", func() -> void: pass)
@@ -511,6 +512,8 @@ func test_young_child_access() -> void:
 	Dialogue.advance()
 	eq(Dialogue.current_line()["reply"], "Goodbye, Mrs. Ruth!", "and says goodbye at the end")
 	Dialogue.advance()
+	check(Dialogue.start("ruth") and not Dialogue.is_active(), "coming back to Ruth the same day gets a wave, not the whole talk")
+	WorldState.set_fact("talk.ruth.heard", "") # as if she had something new to say
 	check(Dialogue.start("ruth"), "talk to Ruth again")
 	check(Dialogue.current_line()["reply"] != "Hello, Mrs. Ruth!", "only one hello a day")
 	Dialogue.end()

@@ -42,6 +42,7 @@ var _announce_quietly := false
 var _spoken_target: Interactable
 var _spoken_places := {}
 var _bubbles: SpeechBubbles
+var _last_mode := -1
 var _hints: HappeningHints
 var _prompt_icon: Icon.Glyph
 var _prompt_label: Label
@@ -295,7 +296,11 @@ func _chip_box(fill := UiStyle.PAPER, edge := UiStyle.PAPER_EDGE) -> StyleBoxFla
 
 func refresh() -> void:
 	var exploring := GameState.is_exploring()
-	if GameState.mode() in [GameState.Mode.DIALOGUE, GameState.Mode.ACTIVITY, GameState.Mode.REFLECTION]:
+	# Quiet sitting (fishing, the chapel) has its own captions ("You caught a
+	# minnow!"): clear old words only on the way in, not on every refresh.
+	var entering_quiet := GameState.mode() == GameState.Mode.REFLECTION and _last_mode != GameState.Mode.REFLECTION
+	_last_mode = GameState.mode()
+	if GameState.mode() in [GameState.Mode.DIALOGUE, GameState.Mode.ACTIVITY] or entering_quiet:
 		_caption.visible = false
 		_bubbles.clear()
 	# A speaker gets the stage. The child can still open the map or pause.
@@ -520,6 +525,17 @@ func set_quiet(quiet: bool) -> void:
 func show_neighbour(speaker: String, words: String) -> void:
 	var prefix := speaker + ": "
 	_caption_words(prefix + preload("res://scripts/ui/greeting_words.gd").neighbour(words), prefix + words, 4.5)
+
+
+## Where the caption ends (0 when none shows), so cards that pop up at the
+## top of the screen can sit below it instead of over its words.
+func caption_bottom() -> float:
+	return _caption.get_rect().end.y if _caption.visible else 0.0
+
+
+## The top of the action button row at the bottom ("Stand up").
+func prompt_top() -> float:
+	return _prompt_panel.position.y if _prompt_panel.visible else size.y - 24.0
 
 
 func show_caption(text: String, seconds := 4.5) -> void:

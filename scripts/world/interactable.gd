@@ -36,6 +36,9 @@ var focus_point: Vector3
 var _marker: Node3D
 var _marker_height := 1.6
 var _marker_time := 0.0
+var _highlighted := false
+var _nearby := false
+const NEARBY_SCALE := 0.65
 
 
 static func create(parent: Node3D, pos: Vector3, prompt_text: String, on_use: Callable, radius := 0.8, marker_height := 1.6) -> Interactable:
@@ -76,8 +79,10 @@ func set_shape(radius: float, marker_height: float) -> void:
 	_marker.position.y = marker_height
 	_marker.visible = false
 	add_child(_marker)
-	var gem := MeshKit.sphere(_marker, 0.12, Vector3.ZERO, "marker", Vector3(0.8, 1.3, 0.8), 4, 2)
+	var gem := MeshKit.sphere(_marker, 0.17, Vector3.ZERO, "marker", Vector3(0.8, 1.3, 0.8), 4, 2)
 	gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rim := MeshKit.sphere(_marker, 0.17 * 1.3, Vector3.ZERO, "marker_rim", Vector3(0.8, 1.3, 0.8), 4, 2)
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Keep the walking destination in the aisle while the tap volume
@@ -109,9 +114,43 @@ func trigger() -> void:
 
 
 func set_highlighted(on: bool) -> void:
-	if _marker:
-		_marker.visible = on
-		set_process(on)
+	_highlighted = on
+	_show_marker()
+
+
+## Something usable a few steps away shows a smaller, still marker, so the
+## child can see from afar what there is to do (Interaction.update_focus).
+func set_nearby(on: bool) -> void:
+	_nearby = on
+	_show_marker()
+
+
+func has_marker() -> bool:
+	return _marker != null
+
+
+func is_marked() -> bool:
+	return _marker != null and _marker.visible
+
+
+func _show_marker() -> void:
+	if _marker == null:
+		return
+	_marker.visible = _highlighted or _nearby
+	_marker.scale = Vector3.ONE if _highlighted else Vector3.ONE * NEARBY_SCALE
+	if not _highlighted:
+		_marker.position.y = _marker_height
+	set_process(_highlighted)
+
+
+## How tall the thing looks, for taps near it (Interaction.near_tap).
+func tap_height() -> float:
+	return _marker_height
+
+
+## Doors need a tap on the door itself (see Interaction.near_tap).
+func is_door() -> bool:
+	return PromptIcons.for_prompt(prompt, icon) == "door"
 
 
 ## Where the avatar should stand to use this, approaching from `from`.
