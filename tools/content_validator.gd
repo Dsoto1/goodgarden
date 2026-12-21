@@ -135,6 +135,11 @@ func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 		_check_activity(board.at_level("older"), region_ids)
 	if def.surface not in KNOWN_SURFACES:
 		errors.append("%s: unknown surface '%s'" % [where, def.surface])
+	# The finishing card names the work in a line or two, read aloud.
+	if def.achievement.length() > 110:
+		errors.append("%s: achievement is longer than 110 characters" % where)
+	if not def.ends_quietly() and DoneSeal.achievement_for(def).length() > 160:
+		errors.append("%s: the first sentence of the journal line is too long for the finishing card (add an \"achievement\")" % where)
 	if not def.location.is_empty() and def.location not in region_ids:
 		errors.append("%s: location '%s' is not a region" % [where, def.location])
 	if not def.real_world_invitation.is_empty() and Content.get_real_world(def.real_world_invitation).is_empty():

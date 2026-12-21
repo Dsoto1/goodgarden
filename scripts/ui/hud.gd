@@ -475,7 +475,7 @@ func _say_day_done(quiet := false) -> void:
 	var day := Days.current_day
 	await get_tree().process_frame
 	var guard := 0.0
-	while (_caption.visible or _bubbles.speaking()) and guard < 12.0:
+	while (_caption.visible or _bubbles.speaking() or _celebrating()) and guard < 12.0:
 		await get_tree().create_timer(0.25).timeout
 		guard += 0.25
 	if Days.current_day != day or not is_inside_tree():
@@ -622,6 +622,21 @@ func _no_voice() -> void:
 
 
 var _last_bubble := ""
+
+
+## The finishing card (DoneSeal) is still naming the work just done.
+func _celebrating() -> bool:
+	return get_tree().get_nodes_in_group("celebration").any(func(n: Node) -> bool: return not n.is_leaving())
+
+
+## Screen areas holding words the child may need (the letter's note, a
+## caption, the button for what is in reach), so a passing card keeps clear.
+func text_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for c: Control in [_right, _caption, _prompt_panel, _place_chip]:
+		if c and c.is_visible_in_tree():
+			out.append(c.get_global_rect())
+	return out
 
 
 func caption_text() -> String:

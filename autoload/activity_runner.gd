@@ -19,6 +19,9 @@ const WORKSPACE_SCENE := "res://scenes/activities/activity_workspace.tscn"
 var host: Node
 var current: ActivityDefinition
 var workspace: ActivityWorkspace
+## The last work the child finished (as it was offered: day and level), so
+## the finishing card can name it after `current` is cleared.
+var last_completed: ActivityDefinition
 var _committed := false
 
 
@@ -83,8 +86,12 @@ func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
 	WorldState.increment(completion_fact(def.id))
 	WorldState.set_fact("activity.%s.last_day" % def.id, Days.current_day)
 	Observations.record("activity_completed", def.id)
+	last_completed = def
 	if not def.journal_line.is_empty():
-		Journal.add("work", tr(def.journal_line), def.id)
+		# Practical work leaves a stamp on the day's journal page; stories
+		# and prayers are not "done", so they keep only their words.
+		var details := {} if def.ends_quietly() else {"stamp": DoneSeal.stamp_icon(def), "new": true}
+		Journal.add("work", tr(def.journal_line), def.id, details)
 	_offer_real_world_invitation(def)
 	activity_committed.emit(def)
 	SaveService.autosave()

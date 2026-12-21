@@ -31,6 +31,10 @@ var replay: String
 var real_world_invitation: String
 ## Child-facing sentence added to the Journal on completion.
 var journal_line: String
+## Optional words said to the child when the work is finished, naming what
+## they did ("Your beans are planted!"). Without it, the first sentence of
+## the journal line is turned to "you" (see DoneSeal.achievement_for).
+var achievement: String
 ## Gentle line shown when the child tries it but it isn't available right now.
 var unavailable_text: String
 var review_status: String
@@ -66,6 +70,7 @@ static func from_dict(data: Dictionary) -> ActivityDefinition:
 	def.replay = str(data.get("replay", "free"))
 	def.real_world_invitation = str(data.get("real_world_invitation", ""))
 	def.journal_line = str(data.get("journal_line", ""))
+	def.achievement = str(data.get("achievement", ""))
 	def.unavailable_text = str(data.get("unavailable_text", ""))
 	def.review_status = str(data.get("review_status", ""))
 	def.source = data.get("source", {})
@@ -101,6 +106,8 @@ func with_variation(choice: Dictionary) -> ActivityDefinition:
 	def.steps = choice.get("steps", steps)
 	def.outro = choice.get("outro", outro)
 	def.journal_line = str(choice.get("journal_line", journal_line))
+	# A different board on this date did different work: name that work.
+	def.achievement = str(choice.get("achievement", "" if choice.has("journal_line") else achievement))
 	def.older = choice.get("older", {})
 	return def
 
@@ -122,6 +129,7 @@ func at_level(level: String) -> ActivityDefinition:
 	def.intro = older.get("intro", intro)
 	def.outro = older.get("outro", outro)
 	def.journal_line = str(older.get("journal_line", journal_line))
+	def.achievement = str(older.get("achievement", achievement))
 	return def
 
 

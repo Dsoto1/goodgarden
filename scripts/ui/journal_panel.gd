@@ -11,6 +11,8 @@ var _next: Button
 var _found_button: Button
 ## True while the journal shows "Things I've Found" instead of a day's page.
 var _found := false
+## Work stamped since the journal was last opened.
+var _fresh: Array[Dictionary] = []
 
 ## The places on the "Things I've Found" page, in the order a child meets them.
 const FOUND_PLACES := ["garden", "village", "chapel", "farmlands", "wilderness", "lake", "monastery", "coast", "mountains", "city"]
@@ -61,6 +63,12 @@ func show_journal() -> void:
 	done.pressed.connect(close)
 	add_buttons([done])
 	_day = Days.current_day
+	# Stamps pressed since the journal was last open stay golden while it is.
+	for e: Dictionary in Journal.entries():
+		var details: Variant = e.get("details")
+		if details is Dictionary and details.get("new", false):
+			details.erase("new")
+			_fresh.append(e)
 	_render()
 	AudioService.narrate(_spoken_page())
 
@@ -98,6 +106,9 @@ func _spoken_page() -> String:
 		return " ".join(said)
 	var parts: Array[String] = [_date() + "."]
 	var entries := Journal.entries_for_day(_day)
+	var stamps := entries.filter(func(e: Dictionary) -> bool: return e.get("kind") == "work" and e.get("details") is Dictionary and e["details"].has("stamp")).size()
+	if stamps > 0:
+		parts.append(tr("A stamp for the work I finished.") if stamps == 1 else tr("Stamps for the work I finished."))
 	if entries.is_empty():
 		parts.append(tr("This page is waiting for today's work."))
 	for e in entries:
@@ -140,6 +151,7 @@ func _render() -> void:
 	var entries := Journal.entries_for_day(_day)
 	if entries.is_empty():
 		_page.add_child(UiStyle.label(tr("This page is waiting for today's work.")))
+	_add_stamps(entries)
 	var cards: GridContainer = null
 	for e in entries:
 		match e["kind"]:
@@ -215,6 +227,39 @@ static func postcard(e: Dictionary, with_clue := false) -> Control:
 	stamp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(stamp)
 	return card
+
+
+## The stamps the day's finished work pressed onto the page, one for each
+## piece, in the order it was done. One that is new since the journal was
+## last opened is golden and settles in with a little press.
+func _add_stamps(entries: Array[Dictionary]) -> void:
+	var stamped := entries.filter(func(e: Dictionary) -> bool: return e.get("kind") == "work" and e.get("details") is Dictionary and e["details"].has("stamp"))
+	if stamped.is_empty():
+		return
+	_page.add_child(UiStyle.label(tr("My stamps"), "SmallLabel"))
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 10)
+	flow.add_theme_constant_override("v_separation", 8)
+	_page.add_child(flow)
+	var edge := 60.0 * minf(UiStyle.text_scale(), 1.4)
+	for e: Dictionary in stamped:
+		var sticker := DoneSeal.Sticker.new(str(e["details"]["stamp"]), edge)
+		sticker.fresh = _fresh.any(func(f: Dictionary) -> bool: return is_same(f, e))
+		flow.add_child(sticker)
+		if sticker.fresh:
+			if not Settings.get_value("reduced_motion"):
+				_press_in.call_deferred(sticker)
+
+
+static func _press_in(sticker: Control) -> void:
+	if not is_instance_valid(sticker) or not sticker.is_inside_tree():
+		return
+	sticker.pivot_offset = sticker.size / 2.0
+	sticker.scale = Vector2.ONE * 1.5
+	sticker.modulate.a = 0.0
+	var tw := sticker.create_tween().set_parallel()
+	tw.tween_property(sticker, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25)
+	tw.tween_property(sticker, "modulate:a", 1.0, 0.2).set_delay(0.25)
 
 
 static func _story_clue(e: Dictionary) -> String:

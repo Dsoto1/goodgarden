@@ -147,5 +147,6 @@
 	"replay": "free",
 	"real_world_invitation": "rw_count_out",
 	"journal_line": "I collected the hens' eggs and counted them into baskets to share.",
+	"achievement": "The eggs are gathered and counted, ready to share.",
 	"unavailable_text": "The eggs are collected for today. The hens will lay more tomorrow."
 }

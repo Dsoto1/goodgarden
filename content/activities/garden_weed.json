@@ -156,5 +156,6 @@
 	"replay": "once",
 	"real_world_invitation": "rw_weed_patch",
 	"journal_line": "I pulled the weeds from the bean row and picked out the stones.",
+	"achievement": "The bean row is clear of weeds and stones. The beans have room to grow.",
 	"unavailable_text": "The bean row is weeded. It looks so tidy!"
 }
