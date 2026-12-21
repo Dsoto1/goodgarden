@@ -7,14 +7,16 @@ const VillageArt := preload("res://scripts/world/village_art.gd")
 const Fountain := preload("res://scripts/world/village_fountain.gd")
 
 ## The market square: an even octagon of cobbles (corner radius, metres).
-const SQUARE_RADIUS := 7.4
+## Wide enough for the chalk parade to go right round the fountain.
+const SQUARE_RADIUS := 8.4
 ## Stalls in two tidy rows facing each other across the fountain:
-## [position, awning, goods on the counter].
+## [position, awning, goods on the counter]. They stand back far enough
+## for a lane between their counters and the festival parade's loop.
 const STALLS := [
-	[Vector3(-4.6, 0, -2.3), "awning_blue", ["bread"]],
-	[Vector3(-4.6, 0, 2.3), "awning_red", ["food_cabbage", "food_pumpkin", "food_carrot", "food_onion"]],
-	[Vector3(4.6, 0, -2.3), "awning_green", ["food_apple_red", "food_pear", "food_apple_green", "food_plum", "food_grapes"]],
-	[Vector3(4.6, 0, 2.3), "awning_red", ["food_cheese_wheel", "food_honey", "food_jam", "food_honey"]],
+	[Vector3(-5.6, 0, -2.3), "awning_blue", ["bread"]],
+	[Vector3(-5.6, 0, 2.3), "awning_red", ["food_cabbage", "food_pumpkin", "food_carrot", "food_onion"]],
+	[Vector3(5.6, 0, -2.3), "awning_green", ["food_apple_red", "food_pear", "food_apple_green", "food_plum", "food_grapes"]],
+	[Vector3(5.6, 0, 2.3), "awning_red", ["food_cheese_wheel", "food_honey", "food_jam", "food_honey"]],
 ]
 
 var _pantry_labels: Node3D # labels on Mrs. Ruth's pantry shelf, once made
@@ -134,7 +136,7 @@ func build() -> void:
 	Props.place(self, "wheelbarrow", Vector3(13.0, 0, -6.2), 2.2)
 	Props.place(self, "bucket", Vector3(5.6, 0, 6.8))
 	Props.place(self, "tree_a", Vector3(-17.2, 0, 2.6), 0.5)
-	Props.place(self, "tree_b", Vector3(16.4, 0, 9.4), 1.2)
+	Props.place(self, "tree_b", Vector3(13.4, 0, 9.4), 1.2) # west of the sheepfold's view
 	_village_life()
 	for f: Array in [[-7.4, 8.4, "flowers_a"], [8.4, 9.0, "flowers_b"], [-3.2, 8.9, "bush_flowers"], [3.4, 9.0, "flowers_a"]]:
 		Props.place(self, f[2], Vector3(f[0], 0, f[1]), f[0])

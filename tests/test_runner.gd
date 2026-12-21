@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4110 # Excludes the final count check itself.
+const MIN_CHECKS := 4200 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -106,6 +106,27 @@ func test_wider_world_opens_in_time() -> void:
 		Days.current_day += 3
 		check(World.is_open(prize), "the road still opens on Monday without a parade")
 	Days.current_day = 1
+	# The chalk pictures spread round the fountain for every size of parade.
+	const VillageRegion := preload("res://scripts/world/regions/village_region.gd")
+	for festival: bool in [false, true]:
+		var widest := 0.0
+		for n in range(3, 9):
+			var points := Route.pictures(n, festival)
+			var gap := INF
+			var ok := points.size() == n and points[0].is_equal_approx(Route.SUN)
+			for i in n:
+				var p: Vector3 = points[i]
+				gap = minf(gap, p.distance_to(points[(i + 1) % n]))
+				for j in n:
+					if j != i:
+						ok = ok and p.distance_to(points[j]) > 2.6
+				# Clear of the fountain, the stall counters and the long table.
+				ok = ok and p.distance_to(Vector3.ZERO) > 2.4 and absf(p.x) < absf(VillageRegion.STALLS[0][0].x) - 1.0
+				ok = ok and p.z > VillageRegion.LONG_TABLE.z + 1.9 and Route.in_parade_area(p, festival)
+			widest = maxf(widest, absf(points[min(2, n - 1)].x))
+			check(ok and gap > (3.0 if n <= 6 else 2.6), "%d %s pictures stand apart round the fountain (%.2f m)" % [n, "festival" if festival else "parade", gap])
+		check(widest > (4.0 if festival else 3.0), "the %s loop reaches out across the square" % ["festival" if festival else "parade"])
+	check(Route.pictures(8, true)[2].distance_to(Route.pictures(8, true)[3]) > Route.pictures(8, false)[2].distance_to(Route.pictures(8, false)[3]), "the festival loop is the bigger one")
 
 
 func test_conditions_and_tokens() -> void:
@@ -1346,6 +1367,7 @@ func test_vertical_slice_end_to_end() -> void:
 	var world := main.world
 	check(world != null, "world built")
 	preload("res://tests/path_clearance.gd").run(self, world)
+	preload("res://tests/view_clearance.gd").run(self, world)
 	check(world.has_node("ContactShade"), "permanent scenery casts contact shadows")
 	eq(GameState.mode(), GameState.Mode.EXPLORE, "exploring after start")
 	eq(Days.current_day, 1, "day 1")
