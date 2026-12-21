@@ -119,5 +119,6 @@
 	"replay": "free",
 	"real_world_invitation": "rw_pour_home",
 	"journal_line": "I poured water for supper, stopping each glass at its line.",
+	"achievement": "Every glass is filled to its line. Supper has water to drink.",
 	"unavailable_text": "The water is already poured for today."
 }

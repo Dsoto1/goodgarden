@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4006 # Excludes the final count check itself.
+const MIN_CHECKS := 4047 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_songbook, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_songbook, test_celebration, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -456,6 +456,11 @@ func test_sit_and_hold_rod() -> void:
 	model.animate(0.1, 0.0)
 	check(absf(model._skeleton.get_bone_pose_position(BodyMesh.Bone.HIPS).y - standing) < 0.05, "standing up again")
 	model.queue_free()
+
+
+## Finishing work: the card names it, shows what's next and leaves a stamp.
+func test_celebration() -> void:
+	await preload("res://tests/celebration.gd").run(self)
 
 
 ## Help for a five-year-old who can't read yet: questions start on the safe

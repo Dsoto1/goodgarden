@@ -90,5 +90,6 @@
 	"replay": "once",
 	"real_world_invitation": "rw_seed_look",
 	"journal_line": "I planted a row of beans with Miss Miriam. I measured the spaces with a stick and put three seeds in each hole.",
+	"achievement": "Your beans are planted! Miss Miriam's row is ready to grow.",
 	"unavailable_text": "The bean row is already planted. Now it needs sun, rain and time."
 }

@@ -89,6 +89,7 @@ A day's `"npcs"` can send a neighbour somewhere for the day (`"ruth": "sheepfold
 | `replay` | `"free"` (repeat by choice) or `"once"` |
 | `real_world_invitation` | id from `content/real_world` |
 | `journal_line` | child-voice sentence added to the Journal |
+| `achievement` | optional: what the finishing card says to the child, naming the work ("Your beans are planted! Miss Miriam's row is ready to grow."). One or two short sentences (110 characters at most), about the work, never praise or a score. Without it, the card tells back the first sentence of `journal_line` ("I planted…" becomes "You planted…!"). A date's `variations` entry or `older` may carry its own; a variation with its own `journal_line` and no `achievement` uses its journal line |
 | `unavailable_text` | gentle line if the child tries it when it isn't offered |
 | `prayer` | `true` when the heart of the activity is a prayer (a grace, a thank-you to God): it ends like a chapel story, with no "Done!" seal or confetti, and is not counted as work on the grown-ups' page |
 | `review_status`, `source` | editorial tracking, e.g. Scripture reference |

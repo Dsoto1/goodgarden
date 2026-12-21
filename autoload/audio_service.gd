@@ -181,7 +181,7 @@ func _ambience_level(ambience: String) -> float:
 
 # --- Effects --------------------------------------------------------------
 
-## Short, soft cues: "place", "return", "page", "complete", "step", and
+## Short, soft cues: "place", "return", "page", "complete", "celebrate", "step", and
 ## footsteps ("foot_grass", "foot_wood", "foot_stone").
 func play(effect: String) -> void:
 	var p := _effects[_next_effect]
@@ -393,6 +393,8 @@ func _synthesize(sound: String) -> AudioStreamWAV:
 			for f: float in [523.25, 659.25, 783.99]:
 				s.append_array(_tone([f], 0.32, 0.2))
 			return _wav(s, false)
+		"celebrate":
+			return _wav(_celebrate(), false)
 		"page":
 			return _wav(_noise_burst(0.18, 0.12), false)
 		"outdoor":
@@ -416,6 +418,33 @@ func _synthesize(sound: String) -> AudioStreamWAV:
 			return _wav(_pad([110.0, 165.0, 220.0, 277.25, 330.0], 8.0), true)
 	push_warning("AudioService: unknown sound '%s'" % sound)
 	return _wav(PackedFloat32Array([0.0]), false)
+
+
+## Finishing a piece of work: four soft bell notes climbing a major chord,
+## each still ringing as the next begins, then a faint high shimmer. Short
+## and cheerful, quieter than the voice.
+func _celebrate() -> PackedFloat32Array:
+	var notes := [783.99, 1046.5, 1318.5, 1568.0]
+	var gap := 0.11
+	var ring := 0.9
+	var n := int((gap * notes.size() + ring + 0.3) * MIX_RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for k in notes.size():
+		var f: float = notes[k]
+		var start := int(k * gap * MIX_RATE)
+		for i in int(ring * MIX_RATE):
+			var t := float(i) / MIX_RATE
+			var env := minf(t / 0.006, 1.0) * exp(-t * 4.5)
+			# A bell-like partial on top keeps it bright without being sharp.
+			var v := sin(TAU * f * t) + 0.3 * sin(TAU * f * 2.76 * t) * exp(-t * 9.0)
+			out[start + i] += v * env * 0.13
+	var shimmer_at := int(gap * notes.size() * MIX_RATE)
+	for i in int(0.5 * MIX_RATE):
+		var t := float(i) / MIX_RATE
+		var env := sin(PI * t / 0.5) * 0.025
+		out[shimmer_at + i] += (sin(TAU * 2093.0 * t) + sin(TAU * 2637.0 * t + 1.0)) * env * (0.6 + 0.4 * sin(TAU * 9.0 * t))
+	return out
 
 
 func _tone(freqs: Array, seconds: float, amp: float) -> PackedFloat32Array:

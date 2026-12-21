@@ -17,6 +17,10 @@ Claude is taking the lead for the next few days. Use the [active queue](docs/ROA
 
 The last gameplay release passed **3,961 checks**, with 217 activities, 253 day definitions and 10 dialogues validated. Both GitHub branches passed. [Publication run](https://github.com/Dsoto1/toshiroplay/actions/runs/50504306369) succeeded. All nine published files and a simulated-touch browser session were checked. Physical tablet performance is still unverified.
 
+## Finishing a job (playtest follow-up)
+
+A five-year-old wanted clearer feedback on finished work. The finishing card (`scripts/ui/done_seal.gd`) now names the work, from the activity's `achievement` line or its journal line told back as "you". It shows the next job on the letter, or "Today's work is done — time to play!". It adds a stamp to the day's journal page, golden until the journal is next opened. A soft chime and a puff of petals greet it. It has no button. It fades after about 4.6 s, or sooner with any tap, key or controller button, and the press still reaches the world. It moves away when a caption, the prompt or a menu needs the space. With **Less motion** the card holds still and there are no petals. Read-aloud says the work and the next job. The HUD says the day is done after the card. Plant the beans on day one, set the table, then feed the hens. Try a tap during the card, **Less motion**, text size 1.6 and read-aloud on a real tablet. Screenshots are `docs/screenshots/celebration_*.png`; see `tests/celebration.gd`.
+
 ## Shared family tree and picture post
 
 Use pretend names in two isolated garden slots. Check **For grown-ups → Family** from both gardens. Connecting once should suffice. Send from one, reopen the other, check the incoming card, disconnect and reconnect, and check old cards stay hidden. Create a relative linked to another relative, then rename the first one. Check the memory and the link survive, and that a restored copy has no sharing permissions. Watch for browser settings persistence. Tree data and permissions stay outside garden backups.

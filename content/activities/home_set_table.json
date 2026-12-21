@@ -159,5 +159,6 @@
 	"replay": "free",
 	"real_world_invitation": "rw_set_table",
 	"journal_line": "I set the table for supper: a napkin, fork, plate, spoon and cup for each place.",
+	"achievement": "The table is set! Every place has what it needs for supper.",
 	"unavailable_text": "The table is already set for today. Supper will be lovely."
 }
