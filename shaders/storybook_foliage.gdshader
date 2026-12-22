@@ -11,11 +11,14 @@ uniform float alpha_cut = 0.5;
 // point up) and darken toward the root, so they melt into the ground colour.
 uniform bool up_normals = false;
 uniform float root_shade = 1.0;
+// A tree: its crown's radius, in the model's own units (0: not a tree).
+uniform float crown_reach = 0.0;
 #include "res://shaders/daylight.gdshaderinc"
 
 varying float height_frac;
 varying vec3 world_pos;
 varying vec3 world_normal;
+varying flat float aside;
 
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -24,6 +27,7 @@ void vertex() {
 	// Sway grows with height above the plant's base, so trunks and roots stay put.
 	float h = clamp((world.y - MODEL_MATRIX[3].y) / 4.0, 0.0, 1.0);
 	height_frac = clamp((world.y - MODEL_MATRIX[3].y) / 0.45, 0.0, 1.0);
+	aside = crown_reach > 0.0 ? steps_aside(MODEL_MATRIX[3].xyz, crown_reach * length(MODEL_MATRIX[0].xyz)) : 0.0;
 	float t = TIME * 1.2 + world.x * 0.35 + world.z * 0.27;
 	vec3 push = vec3(sin(t) + 0.4 * sin(t * 2.3), 0.0, 0.6 * cos(t * 0.8)) * sway * gg_wind * h * h * 0.12;
 	if (up_normals && gg_wind > 0.0) {
@@ -43,9 +47,15 @@ void vertex() {
 }
 
 void fragment() {
+	bool cut = see_through_cut(world_pos, FRAGCOORD.xy);
 	// (The sun's shadow pass looks along straight rays: a crown cleared from
-	// the lens still throws its whole shadow.)
-	if (see_through_cut(world_pos, FRAGCOORD.xy) || (PROJECTION_MATRIX[3][3] < 0.5 && lens_cut(world_pos, FRAGCOORD.xy))) {
+	// the view still throws its whole shadow. The foot of the trunk stays too,
+	// so nobody walks into nothing.)
+	if (!cut && PROJECTION_MATRIX[3][3] < 0.5) {
+		cut = lens_cut(world_pos, FRAGCOORD.xy)
+				|| (aside > 0.0 && stippled(FRAGCOORD.xy, aside * smoothstep(0.7, 1.0, height_frac)));
+	}
+	if (cut) {
 		discard;
 	}
 	vec4 c = albedo_color;

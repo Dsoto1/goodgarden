@@ -48,6 +48,21 @@ static func hides_view(tree: Vector3, spot: Vector3, yaw := 0.0) -> bool:
 	return d.z > -1.0 and d.z < 9.5 and absf(d.x) < 2.8
 
 
+## How far a tree standing at `foot`, its crown `reach` metres wide each way,
+## has stepped out of the picture while the camera at `lens` follows a child
+## at `child`: 0 is whole, 1 gone. (The rule in see_through.gdshaderinc.)
+static func steps_aside(foot: Vector3, reach: float, child: Vector3, lens: Vector3) -> float:
+	var ahead := Vector2(child.x - lens.x, child.z - lens.z)
+	var dist := ahead.length()
+	if dist < 1.0:
+		return 0.0
+	ahead /= dist
+	var at := Vector2(foot.x - lens.x, foot.z - lens.z)
+	var t := at.dot(ahead) / dist
+	var room := absf(at.cross(ahead)) - reach - 0.6 - 1.2 * t
+	return (1.0 - smoothstep(0.0, 0.4, room)) * smoothstep(-0.12, 0.0, t) * (1.0 - smoothstep(0.88, 0.95, t))
+
+
 ## Job spots (content/world/job_spots.json): places in this region where a
 ## day's work is started, each with a little sign of the work waiting (a
 ## crate, a basket, a table). The thing shows from its first day until the

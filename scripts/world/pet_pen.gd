@@ -33,9 +33,9 @@ const HOUSES_FAR := 40.0
 const NEAR := 8.0
 
 var pets := {} # kind -> Wanderer
-var _houses := {} # kind -> Node3D (an empty marker; the meshes are in _built)
-var _signs := {} # kind -> Label3D: the words on the boards (drawn in _built)
-var _built: Node3D # the houses at home, their boards and names, as one merged mesh
+var _houses := {} # kind -> Node3D (holds the name; the meshes are in _built)
+var _signs := {} # kind -> Label3D: the words on the boards
+var _built: Node3D # the houses at home and their boards, as one merged mesh
 var _built_for := ""
 var _home: Region
 var _away := false
@@ -143,10 +143,11 @@ static func _board_at(kind: String) -> Vector3:
 	return Vector3(0, 0, 0.42) if kind != "bird" else Vector3(0, 0, 0.15)
 
 
-## A small board by each house: its post, plank and painted name are built
-## with the house into one merged mesh (_build_houses). This label keeps the
-## name on it, the kind until named; it is not drawn itself. A typed name is
-## display only (no translation, never spoken).
+## The words on the small board by each house (its post and plank are built
+## with the house): the name, or the kind until it has one. A label rather
+## than a TextMesh, which leaves out the W and the g of this font (their
+## strokes overlap), so Maggie read "Ma ie". A typed name is display only (no
+## translation, never spoken).
 func _name_label(house: Node3D, kind: String) -> Label3D:
 	var l := Label3D.new()
 	l.name = "Name"
@@ -157,46 +158,21 @@ func _name_label(house: Node3D, kind: String) -> Label3D:
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.position = _board_at(kind) + Vector3(0, 0.44, 0.02)
 	l.visibility_range_end = FAR
-	l.visible = false
 	house.add_child(l)
 	return l
 
 
-## The name painted on a board, as glyph geometry so the merge draws all the
-## names with the houses (five labels were five more draw calls).
-static func _name_mesh(parent: Node3D, kind: String, text: String) -> void:
-	if text.is_empty():
-		return
-	var tm := TextMesh.new()
-	tm.text = text
-	tm.font = UiStyle.font()
-	tm.font_size = 64
-	tm.curve_step = 2.0
-	tm.depth = 0.004
-	var width := tm.font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, tm.font_size).x
-	tm.pixel_size = minf(0.0028, 0.38 / maxf(width, 1.0))
-	var mi := MeshInstance3D.new()
-	mi.name = "Name"
-	mi.mesh = tm
-	mi.material_override = _ink()
-	mi.position = _board_at(kind) + Vector3(0, 0.435, 0.019)
-	parent.add_child(mi)
-
-
-static var _ink_mat: Material
-
-
-static func _ink() -> Material:
-	if _ink_mat == null:
-		_ink_mat = Style.flat(Color("8a2f26"))
-	return _ink_mat
+## Writes a name as large as its board allows.
+static func _write(l: Label3D, text: String) -> void:
+	l.text = text
+	var width := l.font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size).x
+	l.pixel_size = minf(0.0028, 0.38 / maxf(width, 1.0))
 
 
 ## Rebuilds the houses at home as one merged mesh (a few draw calls for the
 ## whole pen, however many have come home).
 func _build_houses(kinds: Array) -> void:
-	var names: Array = kinds.map(func(k: String) -> String: return Pets.display_name(k))
-	var key := ",".join(kinds) + "|" + "\t".join(names)
+	var key := ",".join(kinds)
 	if key == _built_for:
 		return
 	_built_for = key
@@ -212,9 +188,8 @@ func _build_houses(kinds: Array) -> void:
 		_built.add_child(house)
 		_build_house(house, kind)
 		var at := _board_at(kind)
-		MeshKit.box(house, Vector3(0.05, 0.42, 0.05), at + Vector3(0, 0.21, 0), "wood_dark")
+		MeshKit.box(house, Vector3(0.05, 0.42, 0.05), at + Vector3(0, 0.21, -0.03), "wood_dark") # behind the plank, clear of the name
 		MeshKit.box(house, Vector3(0.44, 0.15, 0.03), at + Vector3(0, 0.44, 0), "wood_light")
-		_name_mesh(house, kind, Pets.display_name(kind))
 	StaticBatch.merge(_built, INF)
 	_fade_out(_built, HOUSES_FAR)
 
@@ -237,7 +212,7 @@ func sync() -> void:
 	for kind: String in HOUSES:
 		var home := Pets.is_home(kind)
 		(_houses[kind] as Node3D).visible = home
-		(_signs[kind] as Label3D).text = Pets.display_name(kind) if home else ""
+		_write(_signs[kind], Pets.display_name(kind) if home else "")
 		var have: Wanderer = pets.get(kind)
 		if home and have == null:
 			_add_pet(kind)

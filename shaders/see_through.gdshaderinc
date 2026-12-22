@@ -51,3 +51,20 @@ bool lens_cut(vec3 p, vec2 frag) {
 	float room = min(3.2, 0.4 * distance(gg_view_from, gg_view_to));
 	return stippled(frag, 1.0 - smoothstep(room * 0.7, room, distance(p, gg_view_from)));
 }
+
+// A tree between the lens and the child steps out of the picture altogether:
+// a hole round the child would leave its crown filling the view. 0 is whole,
+// 1 gone. `foot` is where it stands, `reach` its crown's radius in metres.
+// (Region.steps_aside is the same rule, for the checks.)
+float steps_aside(vec3 foot, float reach) {
+	vec2 ahead = gg_view_to.xz - gg_view_from.xz;
+	float dist = length(ahead);
+	if (dist < 1.0) {
+		return 0.0;
+	}
+	ahead /= dist;
+	vec2 at = foot.xz - gg_view_from.xz;
+	float t = dot(at, ahead) / dist;
+	float room = abs(at.x * ahead.y - at.y * ahead.x) - reach - 0.6 - 1.2 * t;
+	return (1.0 - smoothstep(0.0, 0.4, room)) * smoothstep(-0.12, 0.0, t) * (1.0 - smoothstep(0.88, 0.95, t));
+}

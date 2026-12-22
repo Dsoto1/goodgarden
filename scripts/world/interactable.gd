@@ -61,6 +61,9 @@ var _wall_light: ShaderMaterial
 var _used := {}
 var _starts_activity := -1 # -1 unknown, then 0 or 1
 var _leaving := false
+## Whether it glows a few steps away. A friend in hiding doesn't: the light
+## would give the hiding place away, so it waits until the child is beside them.
+var from_afar := true
 ## Whether the facts in guide_jobs say it is done for today. Animals clear
 ## this: petting one cow should not stop the others glowing.
 var done_from_jobs := true

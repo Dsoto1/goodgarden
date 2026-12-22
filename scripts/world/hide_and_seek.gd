@@ -75,6 +75,7 @@ func build() -> void:
 		MeshKit.solid(w, Vector3(0.4, 1.2, 0.4), Vector3(0, 0.6, 0), 0.0, MeshKit.LAYER_CHARACTER)
 		var found := Interactable.create(w, Vector3.ZERO, "Found you!", _found.bind(i), 0.6, 1.0)
 		found.reach = 2.3
+		found.from_afar = false
 		found.visible = false
 		_found_prompts.append(found)
 		if i == 1:

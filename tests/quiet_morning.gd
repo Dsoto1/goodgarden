@@ -16,6 +16,16 @@ static func run(suite: Node, main: Main) -> void:
 	SaveService.loaded_player = {"position": [-2.4, 0.1, -0.6], "facing": 1.2}
 	world._place_player()
 	suite.check(world.player.global_position.is_equal_approx(Vector3(-2.4, 0.1, -0.6)), "an existing child stays where they walked")
+	# The windmill moved behind the cows: a game saved there opens beside it.
+	var mill := Vector3(31.2, 0, -42.4)
+	SaveService.loaded_player = {"position": [mill.x, mill.y, mill.z], "facing": 0.0}
+	world._place_player()
+	var beside := world.player.global_position
+	await suite.frames(3)
+	world.player.velocity = Vector3.ZERO
+	world.player.move_and_collide((beside - mill).normalized() * 0.5)
+	suite.check(beside.distance_to(mill) > 0.5 and beside.distance_to(mill) < 4.0 and world.player.global_position.distance_to(beside) > 0.4,
+		"a child who saved where something stands now is beside it and can walk (%s)" % beside)
 	SaveService.loaded_player = saved
 
 	# Crossing the bridge on the way here passes the chalk sun. Let any

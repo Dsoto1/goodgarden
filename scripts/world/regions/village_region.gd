@@ -174,6 +174,7 @@ func build() -> void:
 	# goes up when the road opens (Roads).
 	_bellhaven_sign = group_node("BellhavenSign")
 	CraftedProps.signpost(_bellhaven_sign, Vector3(3.36, 0, -16.02), [["Bellhaven", 0.0]], -0.24)
+	StaticBatch.merge(_bellhaven_sign, INF) # some thirty pieces, drawn as one
 	add_camera_zone(Vector3(0, 1, -14.5), Vector3(11, 3, 4.5), {"pitch": 11.0, "distance": 8.8, "height": 1.25, "fov": 54.0})
 	add_anchor("village_overlook", Vector3(0, 0, -14.5), 0.0)
 

@@ -12,6 +12,7 @@ extends RefCounted
 const SECONDS := 8.0
 const AGAIN_AFTER_MS := 45000
 const PROMPT := "Come home with me"
+const SIZE := 1.25 # about as big as the usual picture from the play camera
 ## The one line after inviting; a neighbour's young one comes with a blessing.
 const CAPTIONS := {
 	"bunny": "The bunny will wait for you in your pen.",
@@ -39,7 +40,7 @@ static func offer(kind: String, holder: Node3D, height: float, use: Interactable
 	if not can_offer(kind) or not holder.is_inside_tree():
 		return false
 	_offered[kind] = [Days.current_day, Time.get_ticks_msec()]
-	var bubble := _bubble(holder, Vector3(0.32, height + 0.25, 0))
+	var bubble := _bubble(holder, Vector3(0, height + 0.3, 0))
 	_live[kind] = bubble
 	var own := use == null
 	if own:
@@ -105,10 +106,12 @@ static func _accept(kind: String, holder: Node3D, bubble: Node3D) -> void:
 
 
 ## A round white bubble with a little cottage and a heart, facing the camera.
+## It stands in for the usual picture (FocusBadge), so there is only ever one.
 static func _bubble(holder: Node3D, pos: Vector3) -> Node3D:
 	var b := Node3D.new()
 	b.name = "ComeHomeBubble"
 	b.position = pos
+	b.set_script(preload("res://scripts/world/face_camera.gd")) # before it joins the scene, or it never turns
 	holder.add_child(b)
 	MeshKit.sphere(b, 0.19, Vector3.ZERO, "flour", Vector3(1, 1, 0.25), 12, 6)
 	MeshKit.sphere(b, 0.04, Vector3(-0.13, -0.2, 0), "flour", Vector3.ONE, 6, 3)
@@ -119,10 +122,10 @@ static func _bubble(holder: Node3D, pos: Vector3) -> Node3D:
 	HeartPuffs.still(b, Vector3(0, -0.045, 0.08), 0.42)
 	for mi in b.find_children("*", "GeometryInstance3D", true, false):
 		(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	b.set_script(preload("res://scripts/world/face_camera.gd"))
+	b.scale = Vector3.ONE * SIZE
 	if not Settings.get_value("reduced_motion"):
 		b.scale = Vector3.ONE * 0.05
-		b.create_tween().tween_property(b, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		b.create_tween().tween_property(b, "scale", Vector3.ONE * SIZE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return b
 
 

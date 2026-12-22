@@ -31,6 +31,7 @@ const Manner := preload("res://scripts/world/villager_motion.gd")
 const Rest := preload("res://scripts/world/rest_pose.gd")
 const HOLD_ARM := 0.75
 const SEAT_OFFSET := 0.094 # bottom of the trousers to the hip joint, in unscaled metres
+const CROWN := 0.03 # the middle of the head, a little behind the head bone
 var personality: Manner
 ## The gardener borrows a friend's sign for one beat, with a separate clock.
 var _echo: Manner
@@ -58,6 +59,7 @@ var _glance_left := 0.0
 var _carrying := false
 var _head_yaw := 0.0
 var _height := 1.0
+var _perch := -1.0 # the top of the hair or hat, measured when a bird first asks
 var _seat := 0.0 # hip height above the feet while sitting, in metres; 0 = standing
 var _settle := 0.0
 var _on_ground := false
@@ -308,11 +310,28 @@ func hand_position() -> Vector3:
 	return _skeleton.to_global(_skeleton.get_bone_global_pose(B.R_HAND).origin)
 
 
-## Where a little bird rides: on top of the left shoulder (see PetFollower).
-func shoulder_position() -> Vector3:
-	var arm := _skeleton.get_bone_global_pose(B.L_ARM).origin
-	var out := Vector3(arm.x, 0, 0).normalized() * 0.04
-	return _skeleton.to_global(arm + out) + Vector3(0, 0.08, 0)
+## Where a little bird rides: on top of the hair or the hat (see PetFollower).
+## On a shoulder her hair hid it from the play camera, whichever way she faced.
+func perch_position() -> Vector3:
+	if _perch < 0.0:
+		_perch = _head_top()
+	return _skeleton.to_global(_skeleton.get_bone_global_pose(B.HEAD) * (_head.transform * Vector3(0, _perch, CROWN)))
+
+
+## The highest point near the middle of the head, in the head's own space.
+func _head_top() -> float:
+	var top := 0.0
+	for part: MeshInstance3D in _head.find_children("*", "MeshInstance3D", true, false):
+		var xform := _head.global_transform.affine_inverse() * part.global_transform
+		for s in part.mesh.get_surface_count() if part.mesh else 0:
+			var arrays := part.mesh.surface_get_arrays(s)
+			if arrays.is_empty(): # the browser won't read a model back
+				continue
+			for v: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				var at := xform * v
+				if Vector2(at.x, at.z - CROWN).length() < 0.06:
+					top = maxf(top, at.y)
+	return (top if top > 0.1 else 0.39) - 0.025 # settled in a little, not hovering
 
 
 ## Holds `item` in the right hand, pointing forward (null puts it away). The

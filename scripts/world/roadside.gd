@@ -154,6 +154,7 @@ func _signpost(i: int) -> void:
 func _sign(id: String, s: Dictionary, side: float, words: String, spoken: String) -> Node3D:
 	var root: Node3D = preload("res://scripts/world/wayfinding.gd").make(self, s.pos, [[words, s.yaw]], -side * 0.21, false)
 	root.name = id
+	StaticBatch.merge(root, INF) # some thirty pieces, drawn as one
 	var it := Interactable.create(root, Vector3.ZERO, tr("Read the sign"), Callable(), 0.6, 2.0)
 	it.reach = 2.2
 	it.action = func() -> void:

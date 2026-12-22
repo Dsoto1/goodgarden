@@ -89,7 +89,11 @@ static func apply(root: Node, grade: Dictionary, sway: float, cache_key: String)
 		for i in mi.mesh.get_surface_count():
 			var source := mi.get_active_material(i)
 			if source:
-				mi.set_surface_override_material(i, convert_material(source, grade, sway, cache_key))
+				var m := convert_material(source, grade, sway, cache_key)
+				if cache_key in Region.TREES: # it steps out of the play camera's way
+					var size := mi.mesh.get_aabb().size
+					(m as ShaderMaterial).set_shader_parameter("crown_reach", 0.44 * maxf(size.x, size.z))
+				mi.set_surface_override_material(i, m)
 
 
 ## Keeps snow off a model in the winter weeks (people and animals): its

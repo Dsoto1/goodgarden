@@ -114,6 +114,22 @@ static func run(suite: Node) -> void:
 	Interaction.clear_focus()
 	Interaction._update_nearby(room.global_position)
 	suite.check(pet_chick.is_marked(), "the chick glows before it is petted")
+	# Animals live behind fences: a rail in between must not put the light out.
+	var penned := Wanderer.new().setup(AnimalModel.make("chicken"), 5)
+	penned.position = Vector3(-4.0, 0, -4.0)
+	room.add_child(penned)
+	var pet_penned := AnimalMoments.pettable(penned, "Pet the hen", ["Cluck!"], "")
+	for barrier: Array in [[1.2, true, "a hen behind a fence glows"], [2.6, false, "one behind a house wall doesn't"]]:
+		var solid := MeshKit.solid(room, Vector3(3.0, barrier[0], 0.2), Vector3(-2.0, barrier[0] / 2.0, -2.0), PI / 4.0)
+		await suite.get_tree().physics_frame
+		await suite.get_tree().physics_frame
+		Interaction._update_nearby(room.global_position)
+		suite.eq(pet_penned.is_marked(), barrier[1], barrier[2])
+		solid.free()
+	penned.free()
+	await suite.get_tree().physics_frame
+	await suite.get_tree().physics_frame
+	Interaction._update_nearby(room.global_position)
 	for k in 12:
 		pet_chick.trigger()
 	suite.check(pet_chick.is_available(), "a chick can be petted again and again")

@@ -70,7 +70,8 @@ caption says where it waits (a neighbour's young one comes with a blessing:
 once a visit. In the pen each kind gets its house (hutch, kennel, straw
 shelter, bird house on a post) and a little board with its name; a new pet
 waits by the gate until its first pat opens its card. The animal she met
-stays where it was, still there to pet. A walking bird rides on her shoulder.
+stays where it was, still there to pet. A walking bird rides on top of her
+hair or hat (on her shoulder the hair hid it from every side).
 Moment 1: coming home after being more than 22 m away, the pets trot to the
 nearest rail, the hens come over and the cat comes to the door (with Less
 motion they stay put and wriggle).
@@ -171,7 +172,7 @@ applies at once on the animal standing behind the card, like the dress-up peg:
 |---|---|---|---|
 | Cat (`AnimalModel` "cat") | ginger (today's), grey, black, cream | none, white socks, white bib, tabby stripes | collar in 5 colours with a gold bell |
 | Bunny (`meadow_rabbit.gd`) | brown (today's), grey, white, black | white blaze (today's), band, spots | ribbon bow in 5 colours |
-| Bird (`AnimalModel` "bird") | bluebird, robin, canary, dove | none, wing bars, little crest | rides on the shoulder or the hat |
+| Bird (`AnimalModel` "bird") | bluebird, robin, canary, dove | none, wing bars, little crest | rides on top of the hair or the hat |
 | Lamb, puppy, piglet (Quaternius CC0 models) | as they are | – | ribbon or collar in 5 colours |
 
 Colours come from `Palette` names, with a few added if needed. Markings are a
@@ -198,14 +199,14 @@ house). Choosing one is a single tap and closes nothing.
   her when she comes out. The chapel stays quiet.
 - **During jobs and talks** it sits a step away, outside the activity's view,
   and never blocks a tap target or the camera.
-- **Bird** rides on her shoulder or hat (a new `shoulder_position()` beside
+- **Bird** rides on top of her hair or hat (`perch_position()`, beside
   `CharacterModel.hand_position()`), hopping off to a fence or branch when she
   sits.
 - **Bedtime.** When she rests, the pet goes home. Her choice is kept: next
   morning the pet is waiting on the doorstep and comes along.
 - **Less motion.** The pet glides at a steady pace with no hops, jumps or
-  fades; it simply appears behind her after travel. Bird stays still on the
-  shoulder.
+  fades; it simply appears behind her after travel. Bird stays still on her
+  head.
 
 **Parent Garden switch.** In Parent Garden → Settings → Play, a check box:
 "Pets may walk with my child" (on by default). It is a per-child setting
@@ -261,7 +262,7 @@ Today's home view is about 258 draw calls on Low and 272 on Medium
 `home_region.gd` (pen, basket), `crafted_props.gd` (signs), `animal_model.gd`
 and `meadow_rabbit.gd` (coats and marks), `farm_animal.gd` (young sizes: lamb
 already exists; puppy and piglet at a smaller scale), `character_model.gd`
-(shoulder point), `settings.gd` and `parent_panel.gd` (switch),
+(where the bird rides), `settings.gd` and `parent_panel.gd` (switch),
 `bedtime_panel.gd` (picture names only), `dress_up_panel.gd` (pattern for the
 live card). New: `scripts/world/pets.gd` (who is home, the pen),
 `scripts/world/pet_follower.gd`, `scripts/ui/pet_card.gd`.

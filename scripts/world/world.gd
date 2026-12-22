@@ -472,9 +472,27 @@ func _place_player() -> void:
 		var old_start := Days.current_day == 1 and Invitations.pending_id == "inv_day_001" \
 			and Journal.entries().is_empty() and Vector2(here.x, here.z).is_equal_approx(Vector2(-2, -0.6))
 		if not old_start:
-			player.teleport(here, float(saved.get("facing", 0.0)))
+			player.teleport(_open_spot(here), float(saved.get("facing", 0.0)))
 			return
 	move_player_to_anchor("home_spawn")
+
+
+## The nearest spot the child fits: a windmill or a flower bed may have moved
+## since the game was saved, and nobody wakes up inside it, unable to walk.
+func _open_spot(here: Vector3) -> Vector3:
+	var body := CapsuleShape3D.new()
+	body.radius = 0.18
+	body.height = 0.9
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.collision_mask = MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_INVISIBLE
+	for ring in 17:
+		for k in maxi(ring * 6, 1):
+			var at := here + Vector3(ring * 0.25, 0, 0).rotated(Vector3.UP, TAU * k / maxi(ring * 6, 1))
+			query.transform.origin = at + Vector3(0, 0.62, 0)
+			if get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+				return at
+	return here
 
 
 func move_player_to_anchor(anchor_id: String) -> void:

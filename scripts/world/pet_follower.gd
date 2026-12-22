@@ -172,11 +172,11 @@ func _process(delta: float) -> void:
 	_walk_after(player, delta)
 
 
-## The little bird rides on her shoulder and looks about. While it rides it
+## The little bird rides on her hair or hat and looks about. While it rides it
 ## can't be tapped, so it never steals a tap meant for something else.
 func _ride(player: Player) -> void:
 	_set_riding(true)
-	global_position = player.model.shoulder_position()
+	global_position = player.model.perch_position()
 	rotation.y = player.model.global_rotation.y
 	if Settings.get_value("reduced_motion"):
 		model.rotation.y = 0.0

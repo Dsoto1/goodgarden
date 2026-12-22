@@ -1,6 +1,6 @@
 extends RefCounted
 ## "My pets", step 3 of the build order: the pen in the west yard, the
-## one-tap invite, the mended and painted pen sign, the bird on her shoulder
+## one-tap invite, the mended and painted pen sign, the bird on her head
 ## and moment 1 (welcome home). Uses the running garden and restores it.
 
 
@@ -24,7 +24,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _invite(suite, main, pen)
 	await _pen_pets(suite, main, pen)
 	await _sign(suite, main)
-	await _shoulder(suite, main)
+	await _perch(suite, main)
 	await _welcome(suite, main, pen)
 	_clear()
 	await suite.frames(2)
@@ -66,6 +66,18 @@ static func _invite(suite: Node, main: Main, pen: PetPen) -> void:
 	suite.check(holder.has_node("ComeHomeBubble"), "after a pat, a little picture bubble offers a home")
 	suite.check(holder.get_node_or_null("ComeHomeBubble/Heart") is MeshInstance3D, "with a heart on the little cottage")
 	suite.eq([lamb.prompt, lamb.icon], [PetInvite.PROMPT, "come_home"], "the same tap now says 'Come home with me', with the picture")
+	# The bubble is flat: edge on, a child would never see the invitation.
+	holder.set_process(false)
+	holder.rotation.y += 1.6
+	world.player.teleport(lamb.global_position + Vector3(0, 0, 0.6), 0.0) # right by this one, not its brother
+	await suite.frames(12)
+	var bubble := holder.get_node_or_null("ComeHomeBubble") as Node3D
+	var lens := world.get_viewport().get_camera_3d().global_position
+	if bubble:
+		var turn := bubble.global_basis.z.slide(Vector3.UP).angle_to((lens - bubble.global_position).slide(Vector3.UP))
+		suite.check(turn < 0.1, "the bubble faces the camera, whichever way the lamb stands (%.2f)" % turn)
+	suite.check(Interaction.focused == lamb and main.hud._badge.shown_for() == null, "and is the only picture over it")
+	holder.set_process(true)
 	suite.check(suite._find(main, ModalPanel) == null and not Dialogue.is_active(), "no box and no conversation")
 	lamb.trigger()
 	await suite.frames(3)
@@ -126,12 +138,17 @@ static func _pen_pets(suite: Node, main: Main, pen: PetPen) -> void:
 	if card == null:
 		return
 	suite.check(card.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is Icon.Tile and (n as Icon.Tile).kind == "sheep"), "with a picture tab for each pet at home")
+	card._typed("Wigglemaggie")
+	await suite.frames(2)
+	var board := pen._signs["lamb"] as Label3D
+	var wide := board.font.get_string_size(board.text, HORIZONTAL_ALIGNMENT_CENTER, -1, board.font_size).x * board.pixel_size
+	suite.check(board.text == "Wigglemaggie" and wide < 0.4, "the longest name fits its board (%.2f of 0.44 m)" % wide)
 	card._typed("Woolly")
 	await suite.frames(2)
-	suite.eq((pen._signs["lamb"] as Label3D).text, "Woolly", "the typed name goes on its sign")
-	suite.eq((pen._signs["lamb"] as Label3D).auto_translate_mode, Node.AUTO_TRANSLATE_MODE_DISABLED, "never translated")
-	var labels := pen.find_children("*", "Label3D", true, false).filter(func(l: Label3D) -> bool: return l.is_visible_in_tree())
-	suite.check(labels.is_empty() and pen._built_for.contains("Woolly"), "the name is painted into the houses' one merged mesh, not a label of its own")
+	suite.eq(board.text, "Woolly", "the typed name goes on its sign")
+	suite.eq(board.auto_translate_mode, Node.AUTO_TRANSLATE_MODE_DISABLED, "never translated")
+	# Letter shapes (TextMesh) can't fill this font's W and g: a label can.
+	suite.check(board.is_visible_in_tree() and pen.find_children("*", "MeshInstance3D", true, false).all(func(m: MeshInstance3D) -> bool: return not m.mesh is TextMesh), "written with every letter, so she can read it")
 	suite.check(card.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is ParentPanel.HoldButton), "it can go back to its first home, with a hold")
 	Pets.set_look("lamb", "extra", "cloth_blue")
 	await suite.frames(2)
@@ -207,7 +224,7 @@ static func _sign(suite: Node, main: Main) -> void:
 	suite.eq(sign.paint(), "", "an unknown paint shows bare wood")
 
 
-static func _shoulder(suite: Node, main: Main) -> void:
+static func _perch(suite: Node, main: Main) -> void:
 	var follower := main.world.get_node("PetFollower") as PetFollower
 	var player := main.world.player
 	WorldState.set_fact("pets.bird.since", Days.current_day)
@@ -216,8 +233,9 @@ static func _shoulder(suite: Node, main: Main) -> void:
 	suite.check(follower.kind == "bird", "the bird can come along")
 	player.teleport(player.global_position + Vector3(3, 0, 0), 0.0)
 	await suite.wait(0.2) # she lands against a fence, which moves her off it
-	var shoulder := player.model.shoulder_position()
-	suite.check(follower.global_position.distance_to(shoulder) < 0.25, "riding on her shoulder")
+	var perch := player.model.perch_position()
+	suite.check(follower.global_position.distance_to(perch) < 0.25, "riding along on top of her head")
+	suite.check(perch.y > player.model.global_position.y + player.model.eye_height() + 0.1, "where her hair can't hide it (%.2f above her eyes)" % (perch.y - player.model.global_position.y - player.model.eye_height()))
 	Pets.set_walking("")
 	await suite.frames(2)
 

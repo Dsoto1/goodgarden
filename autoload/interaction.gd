@@ -24,6 +24,8 @@ func unregister(target: Interactable) -> void:
 ## How far away usable things glow, and how many at once.
 const NEARBY_METRES := 7.0
 const NEARBY_MAX := 6
+## A little above every fence (they stop the child at up to 1.2 m).
+const OVER_FENCES := Vector3(0, 1.4, 0)
 var _nearby: Array[Interactable] = []
 var _nearby_tick := 0
 
@@ -120,16 +122,17 @@ func _update_nearby(from: Vector3) -> void:
 			break
 		var t: Interactable = pair[1]
 		# Benches are everywhere and need no pointing out.
-		if t.has_marker() and t.is_offered() and PromptIcons.for_prompt(t.prompt, t.icon) != "sit" and _in_sight(from, t):
+		if t.from_afar and t.has_marker() and t.is_offered() and PromptIcons.for_prompt(t.prompt, t.icon) != "sit" and _in_sight(from, t):
 			keep.append(t)
 	_mark_nearby(keep)
 
 
 ## No wall between the child and the thing: whatever is inside the cottage
-## stays unmarked while the child walks round the back of it.
+## stays unmarked while the child walks round the back of it. The look goes over
+## the fences: animals in a pen and beds in the garden glow from outside too.
 func _in_sight(from: Vector3, t: Interactable) -> bool:
 	var space := t.get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(from + Vector3.UP, t.global_position + Vector3.UP * minf(t.tap_height(), 1.0))
+	var query := PhysicsRayQueryParameters3D.create(from + OVER_FENCES, t.global_position + OVER_FENCES)
 	query.collision_mask = MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_INVISIBLE
 	query.collide_with_areas = false
 	var hit := space.intersect_ray(query)

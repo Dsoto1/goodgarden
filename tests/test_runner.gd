@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4620 # Excludes the final count check itself.
+const MIN_CHECKS := 4634 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -2286,6 +2286,15 @@ func test_vertical_slice_end_to_end() -> void:
 		seek.start()
 		seek.hide_all([0, 4, 7])
 		check(seek.hidden.size() == 3 and seek.friends[1].global_position.distance_to(seek.to_global(HideAndSeek.SPOTS[4][0])) < 0.01, "they hide in the village's hiding places")
+		var rosie: Interactable = seek._found_prompts[1]
+		var given_away := false
+		for side in 8:
+			Interaction._update_nearby(rosie.global_position + Vector3(3.0, 0, 0).rotated(Vector3.UP, TAU * side / 8.0))
+			given_away = given_away or rosie.is_marked()
+		check(not given_away, "no glow gives a hiding place away")
+		Interaction.update_focus(rosie.global_position + Vector3(0.6, 0, 0), Vector3.LEFT)
+		check(Interaction.focused == rosie and rosie.is_marked(), "right beside a friend, the light and 'Found you!' show")
+		Interaction.clear_focus()
 		seek.giggle()
 		seek._found(0)
 		seek._found(0)

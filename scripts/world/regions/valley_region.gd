@@ -299,7 +299,7 @@ func _paddock(r: Rect2, gate: String) -> void:
 		CraftedProps.fold_gate(self, mid, {"n": PI, "e": -PI / 2.0, "s": 0.0, "w": PI / 2.0}[gate], true)
 
 
-## Cows in a pasture past the windmill, the horse in a paddock west of the
+## Cows in a pasture by the windmill, the horse in a paddock west of the
 ## mill, and pigs in their sty beside it. Each can be petted.
 func _farm_animals() -> void:
 	_paddock(Rect2(26.5, -38.6, 7.0, 5.0), "s")
@@ -365,9 +365,10 @@ func _trees() -> void:
 	# Region.hides_view and tests/view_clearance.gd). Two that stood south of
 	# the bean beds now stand out behind the lens, beyond the valley's south
 	# edge; the two groves by the mill path and the tree by the sheepfold's
-	# path moved to where nobody walks past them on the north side.
+	# path moved to where nobody walks past them on the north side. A tree
+	# someone does walk behind steps out of the picture (Region.steps_aside).
 	var spots := [
-		[-18.3, 16.0, 1.0, "tree_a"], [-23.0, -5.6, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-25.2, -2.4, 1.0, "grove_a_small"],
+		[-18.3, 16.0, 1.0, "tree_a"], [-34.6, -5.0, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-25.2, -2.4, 1.0, "grove_a_small"],
 		[12, 21.5, 1.0, "tree_a"], [20, 22.0, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
 		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [21.0, -7.2, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
 		[-33, -31, 1.0, "grove_b_medium"], [-12, -45, 1.0, "grove_a_small"],
@@ -395,7 +396,9 @@ func _trees() -> void:
 	for m: Array in [[-34.6, -21.4], [-35.2, -22.6], [-5.0, -42.6], [-7.1, -44.3]]:
 		Props.place(self, "mushroom", Vector3(m[0], 0, m[1]), rng.randf() * TAU)
 	# Working buildings and fields that make the valley feel lived in.
-	Props.place(self, "windmill", Vector3(28, 0, -29), -0.4)
+	# Behind the cows: in front of their gate it squeezed the camera in until a
+	# child going to pet one saw only its legs.
+	Props.place(self, "windmill", Vector3(31.2, 0, -42.4), -0.4)
 	var mill_at := Vector3(-21, 0, Terrain.river_z(-21) + Terrain.river_half_width(-21, false) + 0.1)
 	Props.place(self, "watermill", mill_at, PI)
 	# From day 8 the mill takes grain to clean and flour to weigh; sacks of

@@ -45,8 +45,9 @@ func _process(delta: float) -> void:
 	# Whether it's still on offer changes rarely; look a few times a second.
 	if _target and _check <= 0:
 		_check = 8
-		# (The pet that walks behind the child has no marker: it is always there.)
-		_offered = _target.has_marker() and _target.is_offered() and PromptIcons.for_prompt(_target.prompt, _target.icon) != "sit"
+		# (The pet that walks behind the child has no marker: it is always there.
+		# An invitation has its own bubble, which floats off home: see PetInvite.)
+		_offered = _target.has_marker() and _target.icon != "come_home" and _target.is_offered() and PromptIcons.for_prompt(_target.prompt, _target.icon) != "sit"
 	_check -= 1
 	var cam := get_viewport().get_camera_3d()
 	var show := _target != null and _offered and cam != null and GameState.is_exploring() and is_visible_in_tree() and _target.is_inside_tree()

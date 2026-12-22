@@ -14,6 +14,8 @@ const FOV := 55.0
 ## The most of the screen one tree may cover while the child walks a path or
 ## stands at something to do.
 const CROWDED := 0.10
+## The most of it a tree beside the child may cover as they come up to one.
+const NEARBY := 0.22
 
 
 static func run(suite: Node, world: World) -> void:
@@ -40,6 +42,7 @@ static func run(suite: Node, world: World) -> void:
 					rooms.append(AABB(shape.global_position - size / 2.0, size).grow(0.5))
 	var near := _near(trees, crowns)
 	var crowded := {}
+	var around := {}
 	var checked := 0
 	var hidden: Array[String] = []
 	var blocked: Array[String] = []
@@ -50,8 +53,11 @@ static func run(suite: Node, world: World) -> void:
 			continue
 		checked += 1
 		var yaw := _view_yaw(world, spot)
-		for t: Array in near:
-			_note(crowded, t, _covers(spot, spot + ((t[1] as Vector3) - spot).rotated(Vector3.UP, -yaw), t[2]), it.prompt)
+		var turned := near.map(func(t: Array) -> Array: return [t[0], spot + ((t[1] as Vector3) - spot).rotated(Vector3.UP, -yaw), t[2]])
+		for t: Array in turned:
+			_note(crowded, t, _covers(spot, t[1], t[2]), it.prompt)
+			for k in 8:
+				_note(around, t, _covers(spot + Vector3(3, 0, 0).rotated(Vector3.UP, TAU * k / 8.0), t[1], t[2]), it.prompt, NEARBY)
 		var look := spot + Vector3(0, HEIGHT, 0)
 		var camera := look + (Vector3(0, sin(deg_to_rad(PITCH)), cos(deg_to_rad(PITCH))) * DISTANCE).rotated(Vector3.UP, yaw)
 		var ends := [spot + Vector3.UP * 0.5, spot + Vector3.UP * 0.9]
@@ -74,6 +80,8 @@ static func run(suite: Node, world: World) -> void:
 	suite.check(hidden.is_empty(), "no tree crown hides a job, animal or thing to tap from the play camera %s" % str(hidden))
 	suite.check(blocked.is_empty(), "no tree trunk stands on the walk in from the camera's side %s" % str(blocked))
 	suite.check(crowded.is_empty(), "no tree fills the view at something to do %s" % [crowded])
+	suite.check(around.is_empty(), "nor from three metres off on any side of it %s" % [around])
+	_stepping_aside(suite, trees)
 	_paths(suite, world, near)
 	_sky_bench(suite, world)
 	_behind_houses(suite, world)
@@ -82,6 +90,26 @@ static func run(suite: Node, world: World) -> void:
 	# The rule the regions use to move trees agrees with the camera.
 	suite.check(Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO) and not Region.hides_view(Vector3(0, 0, -3), Vector3.ZERO), "a tree south of a spot hides it, one north of it does not")
 	suite.check(Region.hides_view(Vector3(6, 0, 0), Vector3.ZERO, PI / 2.0) and not Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO, PI / 2.0), "a turned camera turns the rule with it")
+
+
+## A tree between the lens and the child leaves the picture; one beside or
+## behind the child, or off to the side, stays. (Region.steps_aside is what
+## these checks go by, the leaf shader what the child sees.)
+static func _stepping_aside(suite: Node, trees: Array[Node3D]) -> void:
+	var lens := Vector3(0, 4.2, 8)
+	var gone := func(x: float, z: float) -> float: return Region.steps_aside(Vector3(x, 0, z), 1.7, Vector3.ZERO, lens)
+	suite.check(gone.call(0, 4) == 1.0 and gone.call(-2.2, 5) == 1.0 and gone.call(1.5, 1.2) == 1.0, "a tree in front of the child steps out of the picture")
+	suite.check(gone.call(0, -2) == 0.0 and gone.call(1.5, 0.1) == 0.0 and gone.call(-4.5, 4) == 0.0, "a tree behind, beside or well to the side of the child stays")
+	var turned := Region.steps_aside(Vector3(4, 0, 0), 1.7, Vector3.ZERO, Vector3(8, 4.2, 0))
+	suite.check(turned == 1.0, "whichever way the camera looks")
+	var plain := {}
+	for tree in trees:
+		for mi: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+			for s in mi.get_surface_override_material_count():
+				var m := mi.get_surface_override_material(s) as ShaderMaterial
+				if m and not (m.shader == Style.shader("foliage") and float(m.get_shader_parameter("crown_reach")) > 0.3):
+					plain[tree.get_meta(&"prop")] = true
+	suite.check(plain.is_empty() and Style.shader("foliage").code.contains("steps_aside("), "every kind of tree is drawn that way %s" % [plain.keys()])
 
 
 ## From in front of the bench at the end of the village the camera keeps its
@@ -211,8 +239,8 @@ static func _near(trees: Array[Node3D], crowns: Dictionary) -> Array:
 
 
 ## Keeps the worst view each tree spoils, if it is worse than CROWDED.
-static func _note(crowded: Dictionary, t: Array, share: float, from: String) -> void:
-	if share <= CROWDED:
+static func _note(crowded: Dictionary, t: Array, share: float, from: String, most := CROWDED) -> void:
+	if share <= most:
 		return
 	var tree: Node3D = t[0]
 	var name := "%s at %s" % [tree.get_meta(&"prop"), Vector2(tree.global_position.x, tree.global_position.z).snapped(Vector2.ONE * 0.1)]
@@ -245,17 +273,19 @@ static func _paths(suite: Node, world: World, near: Array) -> void:
 	suite.check(crowded.is_empty(), "no tree fills the view from a path or the pets' pen %s" % [crowded])
 	# On the hills the roads are kept as clear: a tree close to the south of
 	# one would fill the view of a walk there, so none is planted.
-	suite.check(_covers(Vector3.ZERO, Vector3(0, 2.6, 5), Vector3(2.0, 1.6, 2.0)) > CROWDED, "a hill tree just south of a road would fill the view")
+	suite.check(_covers(Vector3.ZERO, Vector3(0, 2.6, 5), Vector3(2.0, 1.6, 2.0), true) > CROWDED, "a hill tree just south of a road would fill the view")
 	var road: Vector2 = Terrain.ROADS[0][0]
 	suite.check(Forest.fills_road_view(road + Vector2(0, 5)), "so the forest leaves that ground open")
 
 
 ## The share of the screen a crown (an ellipsoid round `centre`) covers while
-## the camera follows a child at `spot`.
-static func _covers(spot: Vector3, centre: Vector3, reach: Vector3) -> float:
+## the camera follows a child at `spot`. The hills' trees never step aside.
+static func _covers(spot: Vector3, centre: Vector3, reach: Vector3, hill := false) -> float:
 	var back := Vector3(0, sin(deg_to_rad(PITCH)), cos(deg_to_rad(PITCH)))
 	var camera := spot + Vector3(0, HEIGHT, 0) + back * DISTANCE
 	if centre.z + reach.z < spot.z or centre.z - reach.z > camera.z - 0.7 or absf(centre.x - spot.x) > 7.0 + reach.x:
+		return 0.0
+	if not hill and Region.steps_aside(centre, reach.x, spot, camera) == 1.0:
 		return 0.0
 	var squash := Vector3.ONE / reach
 	var from := (camera - centre) * squash
