@@ -21,25 +21,36 @@ static func run(suite: Node, main: Main) -> void:
 	var gate := false
 	var clear := true
 	var dt := 1.0 / 30.0
-	for i in 290:
+	var farthest := 0.0
+	for i in 340:
 		if not bird.is_leading():
 			break
-		if i > 30:
-			player.global_position = line.path.sample_baked((i - 30) * 2.8 * dt)
+		if i > 80:
+			player.global_position = line.path.sample_baked((i - 80) * 2.8 * dt)
+		var was := bird.global_position
 		bird._process(dt)
 		var p := bird.global_position
+		farthest = maxf(farthest, was.distance_to(p))
 		if absf(p.z - 3.0) < 0.13 and absf(p.x) < 4.0:
 			door = true
-			clear = clear and absf(p.x) < 0.41 and p.y < 1.48
+			clear = clear and absf(p.x) < 0.2 and p.y < 1.48
 		if absf(p.x - 8.0) < 0.13:
 			gate = true
-			clear = clear and absf(p.z - 3.0) < 1.05 # between the posts, 1.1 m either side
+			clear = clear and absf(p.z - 3.0) < 0.85 # a wing's width inside the posts, 1.1 m either side
 		if i == 5:
-			suite.check(line.visible and bird._flight > 0.1 and bird._flight < bird.AHEAD, "the thread grows behind the flying bird")
-		if i == 29:
-			suite.check(line.visible and is_equal_approx(bird._flight, bird.AHEAD), "the bird waits for the child at a bend")
-	suite.check(door and gate and clear, "both bird and thread travel through the cottage door and garden gate")
-	suite.check(not bird.is_leading() and not line.visible, "the thread clears when the child reaches Miriam")
+			suite.check(line.visible and line.strength > 0.0 and line.strength < 0.5 and bird._flight > 0.1 and bird._flight < 1.5, "the bird sets off gently and the light comes up under it")
+		if i == 79:
+			var back := player.global_position - p
+			back.y = 0.0
+			suite.check(line.strength == 1.0 and bird._flight > 2.0 and bird._flight <= bird.AHEAD and absf(bird._pace) < 1.0, "the bird waits a few steps ahead of a child who stands still")
+			suite.check((-bird.global_basis.z).dot(back.normalized()) > 0.3, "and looks round at them")
+	suite.check(door and gate and clear, "both bird and light travel through the cottage door and garden gate")
+	suite.check(farthest < 0.25, "the bird never jumps on the way (at most %.2f m in a thirtieth of a second)" % farthest)
+	suite.check(not bird.is_leading() and line.strength > 0.0, "the light melts away when the child reaches Miriam")
+	for i in 32:
+		bird._process(dt)
+	suite.check(not bird.visible and not line.visible, "a second later the bird and its light are gone")
+	_strays(suite, main, bird, player)
 	# Just over two metres in a straight line, but the gate is on the west.
 	bird.hide_now()
 	player.teleport(Vector3(14.5, 0, 9.45), 0)
@@ -61,3 +72,37 @@ static func run(suite: Node, main: Main) -> void:
 	player.teleport(home, yaw)
 	Settings.set_value("reduced_motion", still)
 	bird.show_way()
+
+
+## A child never keeps to a line. A step or two aside changes nothing, and
+## when the bird does need another way it glides over to it.
+static func _strays(suite: Node, main: Main, bird: GuideBird, player: Player) -> void:
+	var dt := 1.0 / 30.0
+	var line := bird._ribbon
+	bird.hide_now()
+	player.teleport(Vector3(-3.0, 0, 9.0), 0) # open grass
+	suite.check(bird.show_way(true), "the bird leads from the front garden")
+	for i in 45:
+		bird._process(dt)
+	var way := line.mesh
+	var aside := line.path.sample_baked(1.0)
+	var ahead := bird._ahead(1.0)
+	var across := Vector3(-ahead.z, 0, ahead.x)
+	for i in 30:
+		player.global_position = aside + across * 1.1 * sin(i * 0.2)
+		bird._process(dt)
+	suite.check(line.mesh == way, "a step to the side keeps the same way")
+	var farthest := 0.0
+	var turned := 0.0
+	player.global_position = aside + across * 3.0
+	for i in 60:
+		var was := bird.global_position
+		var facing := bird.rotation.y
+		bird._process(dt)
+		farthest = maxf(farthest, was.distance_to(bird.global_position))
+		turned = maxf(turned, absf(wrapf(bird.rotation.y - facing, -PI, PI)))
+		if i == 1:
+			suite.check(line.mesh != way and line._old.visible and line._old_strength > 0.8, "somewhere else, a new way comes up while the old one melts away")
+	suite.check(farthest < 0.3 and turned < 0.2, "and the bird glides over to it without a jump (%.2f m, %.0f degrees)" % [farthest, rad_to_deg(turned)])
+	suite.check(line.path.sample_baked(0.0).distance_to(player.global_position) < 0.5 and not line._old.visible, "the new way starts at the child")
+	bird.hide_now()
