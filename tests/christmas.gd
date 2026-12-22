@@ -45,7 +45,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _presents(suite, main)
 	await _manger(suite, main)
 	await _snowmen(suite, town)
-	await _saturday(suite, world)
+	await _saturday(suite, main)
 	_words(suite)
 
 	Settings.set_value("reduced_motion", still)
@@ -379,7 +379,8 @@ static func _snowmen(suite: Node, town: ChristmasTown) -> void:
 
 ## Saturday's snowman: built by hand from one small snowball. He stays until
 ## the snow goes, or until the friends build the next one.
-static func _saturday(suite: Node, world: World) -> void:
+static func _saturday(suite: Node, main: Main) -> void:
+	var world := main.world
 	var fun := _saturday_fun(world)
 	var today := Days.current_day
 	var pages := Journal._entries.duplicate(true)
@@ -397,15 +398,24 @@ static func _saturday(suite: Node, world: World) -> void:
 	Settings.set_value("reduced_motion", false)
 	var child := world.player
 	var before := [child.global_position, child.rotation.y]
+	child.teleport(fun.to_global(SaturdayFun.SNOWMAN + SaturdayFun.SNOW_SPOT + Vector3(0, 0.05, 0)), 0.0)
+	await suite.frames(4)
+	main.hud._listening = true
+	main.hud.refresh()
+	var says := [main.hud._prompt_label.text]
+	Interaction.interact_focused()
+	await suite.frames(2)
+	says.append(main.hud._prompt_label.text)
+	suite.eq(says, ["Roll the big snowball", "Roll the middle"], "the button says what the next tap does")
 	child.teleport(fun.to_global(SaturdayFun.SNOWMAN + Vector3(0.9, 0.05, -0.5)), 0.0) # behind him
-	for k in 4: # faster than the snowballs roll
+	for k in 3: # faster than the snowballs roll
 		fun._snow_next()
 	await suite.wait(1.2)
 	suite.check(child.global_position.distance_to(fun.to_global(SaturdayFun.SNOWMAN + SaturdayFun.SNOW_SPOT)) < 0.45, "the child steps round to the helper's place")
 	child.teleport(before[0], before[1])
 	var man := fun._finished
 	var left := fun.get_children().filter(func(n: Node) -> bool: return n is StaticBody3D or n == fun._snowman)
-	suite.check(man != null and man.use.is_available() and man.use.prompt == "Wave to the snowman" and not use.is_available() and left.is_empty(), "after four quick taps he is finished, and can be waved to")
+	suite.check(man != null and man.use.is_available() and man.use.prompt == "Wave to the snowman" and not use.is_available() and left.is_empty(), "after three more quick taps he is finished, and can be waved to")
 	await open.call(6)
 	suite.check(is_instance_valid(fun._finished) and not is_instance_valid(use) and fun._models.size() == 3, "he is still there when the garden is opened again")
 	await open.call(9)

@@ -221,6 +221,8 @@ func _ready() -> void:
 		_listening = false
 		_spoken_target = null
 		refresh())
+	# A tap can change what the next one does (the snowman, ball by ball).
+	Interaction.interacted.connect(func(_t: Interactable) -> void: refresh(), CONNECT_DEFERRED)
 	GameState.mode_changed.connect(func(_m: GameState.Mode) -> void: refresh())
 	Discovery.discovered.connect(func(_id: String) -> void: refresh())
 	Discovery.entered.connect(func(id: String) -> void:
