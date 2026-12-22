@@ -2,12 +2,16 @@ extends RefCounted
 ## Keep trees out of the play camera's way. From where the camera follows a
 ## child standing at each job, animal and thing to tap outdoors, the line of
 ## sight to it must not pass through a tree's crown, and no trunk may stand
-## on the straight walk in from the camera's side. Placement data that
+## on the straight walk in from the camera's side. Nor may a crown fill much
+## of the screen from any point of the valley's paths. Placement data that
 ## regresses fails here, naming the tree and the spot.
 
 const PITCH := 16.5
 const DISTANCE := 8.35
 const HEIGHT := 1.85
+const FOV := 55.0
+## The most of the screen one tree may cover while the child walks a path.
+const CROWDED := 0.10
 
 
 static func run(suite: Node, world: World) -> void:
@@ -64,9 +68,63 @@ static func run(suite: Node, world: World) -> void:
 	suite.check(checked > 200, "every outdoor spot is checked for a clear view (%d)" % checked)
 	suite.check(hidden.is_empty(), "no tree crown hides a job, animal or thing to tap from the play camera %s" % str(hidden))
 	suite.check(blocked.is_empty(), "no tree trunk stands on the walk in from the camera's side %s" % str(blocked))
+	_paths(suite, world, trees, crowns)
 	# The rule the regions use to move trees agrees with the camera.
 	suite.check(Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO) and not Region.hides_view(Vector3(0, 0, -3), Vector3.ZERO), "a tree south of a spot hides it, one north of it does not")
 	suite.check(Region.hides_view(Vector3(6, 0, 0), Vector3.ZERO, PI / 2.0) and not Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO, PI / 2.0), "a turned camera turns the rule with it")
+
+
+## Walk every path in the valley a metre at a time and look for a tree in the
+## way. (Far places turn the camera, and slide their own trees.)
+static func _paths(suite: Node, world: World, trees: Array[Node3D], crowns: Dictionary) -> void:
+	var near: Array = []
+	for tree in trees:
+		if ValleyRegion.BOUNDS.grow(16.0).has_point(Vector2(tree.global_position.x, tree.global_position.z)):
+			var box: AABB = crowns[tree.get_meta(&"prop")]
+			var own: float = (tree.get_child(0) as Node3D).scale.x / float(Props.catalog()["props"][str(tree.get_meta(&"prop"))].get("scale", 1.0))
+			var wide := 0.44 * maxf(box.size.x, box.size.z) * own
+			near.append([tree, tree.global_position + Vector3.UP * box.size.y * own * 0.64, Vector3(wide, 0.36 * box.size.y * own, wide)])
+	var walked := 0
+	var crowded := {}
+	for id: String in ["valley", "home", "garden", "village", "chapel"]:
+		for strip: Dictionary in (world.regions[id] as Region).clearings:
+			if not strip.has("a"):
+				continue
+			var steps := maxi(1, int((strip["a"] as Vector2).distance_to(strip["b"])))
+			for k in steps:
+				var at: Vector2 = (strip["a"] as Vector2).lerp(strip["b"], float(k) / steps)
+				walked += 1
+				for t: Array in near:
+					var share := _covers(Vector3(at.x, 0, at.y), t[1], t[2])
+					var name := "%s at %s" % [t[0].get_meta(&"prop"), Vector2(t[0].global_position.x, t[0].global_position.z).snapped(Vector2.ONE * 0.1)]
+					if share > maxf(CROWDED, crowded.get(name, [0.0])[0]):
+						crowded[name] = [share, "%d%% from %s" % [roundi(share * 100.0), at.snapped(Vector2.ONE)]]
+	suite.check(walked > 150, "the valley's paths are walked from end to end (%d m)" % walked)
+	suite.check(crowded.is_empty(), "no tree fills the view from a path %s" % [crowded])
+
+
+## The share of the screen a crown (an ellipsoid round `centre`) covers while
+## the camera follows a child at `spot`.
+static func _covers(spot: Vector3, centre: Vector3, reach: Vector3) -> float:
+	var back := Vector3(0, sin(deg_to_rad(PITCH)), cos(deg_to_rad(PITCH)))
+	var camera := spot + Vector3(0, HEIGHT, 0) + back * DISTANCE
+	if centre.z + reach.z < spot.z or centre.z - reach.z > camera.z - 0.7 or absf(centre.x - spot.x) > 7.0 + reach.x:
+		return 0.0
+	var squash := Vector3.ONE / reach
+	var from := (camera - centre) * squash
+	var half := tan(deg_to_rad(FOV / 2.0))
+	var up := Vector3.RIGHT.cross(-back)
+	var hits := 0
+	for ix in 16:
+		for iy in 12:
+			var ray := (-back + Vector3.RIGHT * lerpf(-1.333, 1.333, (ix + 0.5) / 16.0) * half + up * lerpf(-1.0, 1.0, (iy + 0.5) / 12.0) * half) * squash
+			var a := ray.dot(ray)
+			var b := 2.0 * from.dot(ray)
+			var inside := b * b - 4.0 * a * (from.dot(from) - 1.0)
+			# In front of the near plane, and nearer than the child.
+			if inside > 0.0 and (-b + sqrt(inside)) / (2.0 * a) > 0.8 and (-b - sqrt(inside)) / (2.0 * a) < DISTANCE:
+				hits += 1
+	return hits / 192.0
 
 
 static func _through_crown(camera: Vector3, ends: Array, centre: Vector3, radius: float, low: float, high: float) -> bool:

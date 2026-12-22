@@ -145,7 +145,8 @@ func build() -> void:
 	CraftedProps.creel_and_rope(self, Vector3(15.0, 0.21, shore.call(15.2) - 1.8), 0.4)
 	CraftedProps.net_rack(self, Vector3(17.8, 0, shore.call(17.8) + 1.7), -0.15)
 	CraftedProps.signpost(self, Vector3(7.47, 0, 4.32), [["Village", 0.0], ["Home", PI / 2.0], ["Garden", -PI / 2.0]], -0.26)
-	CraftedProps.signpost(self, Vector3(3.55, 0, -18.94), [["Village", -0.3], ["Chapel", PI / 2.0], ["Home", PI]], 0.21)
+	# West of the bridge's end, out of the view of the square from the bridge.
+	CraftedProps.signpost(self, Vector3(1.75, 0, -19.35), [["Village", -0.5], ["Chapel", PI / 2.0], ["Home", PI]], 0.21)
 	for i in 3:
 		var sheep := Wanderer.new().setup(AnimalModel.make("sheep"), 80 + i)
 		sheep.position = Vector3(26 + i * 1.3, 0, -23.5 + i)
@@ -354,14 +355,16 @@ func _patches() -> void:
 
 
 func _trees() -> void:
-	# None stands within about 9 m south of a job or an animal: the play
-	# camera looks north from there (see Region.hides_view and
-	# tests/view_clearance.gd). Two that stood south of the bean beds now
-	# stand out behind the lens, beyond the valley's south edge.
+	# None stands within about 9 m south of a job, an animal or a path: the
+	# play camera looks north from there, so a crown would fill the view (see
+	# Region.hides_view and tests/view_clearance.gd). Two that stood south of
+	# the bean beds now stand out behind the lens, beyond the valley's south
+	# edge; the two groves by the mill path and the tree by the sheepfold's
+	# path moved to where nobody walks past them on the north side.
 	var spots := [
-		[-15.5, 15.5, 1.0, "tree_a"], [-15, -4, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-16, -5, 1.0, "grove_a_small"],
+		[-15.5, 15.5, 1.0, "tree_a"], [-23.0, -5.6, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-25.2, -2.4, 1.0, "grove_a_small"],
 		[12, 21.5, 1.0, "tree_a"], [20, 22.0, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
-		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [19, -17.5, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
+		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [21.0, -7.2, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
 		[-33, -31, 1.0, "grove_b_medium"], [-12, -45, 1.0, "grove_a_small"],
 		[26, -43, 1.0, "tree_a"], [-22, 2.5, 1.0, "grove_a_medium"], [32.5, -25.5, 1.0, "tree_b"],
 	]
@@ -379,11 +382,11 @@ func _trees() -> void:
 		Props.place(self, s[3], at, rng.randf() * TAU, s[2])
 	# A few old twisted trees as landmarks the child can steer by.
 	Props.place(self, "twisted_tree", Vector3(-33, 0, -25), 0.6)
-	# West of the hen yard, behind nothing the child tends: at (-7, 14) its
-	# red crown filled the view of the hens.
-	Props.place(self, "twisted_tree_b", Vector3(-17.0, 0, 11.5), 2.4)
+	# Its red crown shows over the bakery's roof from the square. Nearer home
+	# it filled the view: of the hens first, then of the path to the pond.
+	Props.place(self, "twisted_tree_b", Vector3(-6.0, 0, -43.5), 2.4)
 	Props.place(self, "twisted_tree", Vector3(25, 0, -42), 4.0, 0.9)
-	for m: Array in [[-34.6, -21.4], [-35.2, -22.6], [-16.0, 12.9], [-18.2, 10.6]]:
+	for m: Array in [[-34.6, -21.4], [-35.2, -22.6], [-5.0, -42.6], [-7.1, -44.3]]:
 		Props.place(self, "mushroom", Vector3(m[0], 0, m[1]), rng.randf() * TAU)
 	# Working buildings and fields that make the valley feel lived in.
 	Props.place(self, "windmill", Vector3(28, 0, -29), -0.4)

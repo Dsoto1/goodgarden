@@ -9,13 +9,17 @@ extends RefCounted
 ## `lines` are what the caption may say (one is picked each time); `sound`
 ## is a world sound name (see AudioService.FILES), played from the animal.
 ## Petting sets the fact "animals.<kind>.petted_day" (lamb, sheep, cat,
-## dog, cow, horse, pig), so a day's letter can ask for it. A lamb, dog or
+## dog, cow, horse, pig, hen), so a day's letter can ask for it. A lamb, dog or
 ## pig then offers a young one to come home (PetInvite).
 static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", level_db := -4.0) -> Interactable:
 	var it := Interactable.create(w, Vector3.ZERO, prompt, Callable(), 0.6, _marker_height(w))
 	it.guide_jobs.append("animals.%s.petted_day" % kind_of(w))
 	it.reach = 1.6
 	it.done_from_jobs = false # each animal stops glowing once it is petted
+	# Opened again later the same day, the garden remembers which kinds were
+	# petted, not which lamb, so none of that kind asks again until tomorrow.
+	if int(WorldState.get_fact("animals.%s.petted_day" % kind_of(w), -1)) == Days.current_day:
+		it.mark_used()
 	it.action = func() -> void:
 		w.pause_for(5.0)
 		WorldState.set_fact("animals.%s.petted_day" % kind_of(w), Days.current_day)

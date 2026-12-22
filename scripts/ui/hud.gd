@@ -362,6 +362,8 @@ func refresh() -> void:
 	# Otherwise a second tap here can send the child out of the square.
 	var marching := target and target.is_in_group("parade_step")
 	var offer := not chatting and (by_letter or not _hints.quiet or _listening or helping or giving)
+	if target and target.finished_today():
+		offer = false # the hens are fed: nothing asks for it twice
 	_prompt_panel.visible = exploring and not _pocket.visible and target and (marching or offer)
 	if _prompt_panel.visible:
 		var words := tr(target.shown_prompt())

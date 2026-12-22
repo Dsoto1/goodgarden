@@ -135,8 +135,10 @@ func build() -> void:
 	Props.place(self, "lumber", Vector3(12.0, 0, -5.4), 0.4, 0.8)
 	Props.place(self, "wheelbarrow", Vector3(13.0, 0, -6.2), 2.2)
 	Props.place(self, "bucket", Vector3(5.6, 0, 6.8))
-	Props.place(self, "tree_a", Vector3(-17.2, 0, 2.6), 0.5)
-	Props.place(self, "tree_b", Vector3(13.4, 0, 9.4), 1.2) # west of the sheepfold's view
+	# Hiding places (HideAndSeek): bushes, since a tree here filled the view
+	# from the paths to the Grove and the sheepfold.
+	Props.place(self, "bush_flowers", Vector3(-17.2, 0, 2.6), 0.5, 1.75)
+	Props.place(self, "bush_flowers", Vector3(13.4, 0, 9.4), 1.2, 1.75)
 	_village_life()
 	for f: Array in [[-7.4, 8.4, "flowers_a"], [8.4, 9.0, "flowers_b"], [-3.2, 8.9, "bush_flowers"], [3.4, 9.0, "flowers_a"]]:
 		Props.place(self, f[2], Vector3(f[0], 0, f[1]), f[0])

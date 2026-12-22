@@ -65,6 +65,19 @@ static func burst(host: Node, at: Vector3, kind := "heart", count := 3) -> Array
 	return used
 
 
+## One heart that stays put on something else (the "come home" bubble). It
+## isn't from the pool: whatever it sits on takes it along.
+static func still(parent: Node3D, pos: Vector3, size := 1.0) -> MeshInstance3D:
+	var heart := MeshInstance3D.new()
+	heart.name = "Heart"
+	heart.mesh = _mesh("heart")
+	heart.material_override = _material("heart")
+	heart.position = pos
+	heart.scale = Vector3.ONE * size
+	parent.add_child(heart)
+	return heart
+
+
 ## How many pieces exist now (for tests).
 static func pool_size() -> int:
 	_prune()

@@ -116,9 +116,7 @@ static func _bubble(holder: Node3D, pos: Vector3) -> Node3D:
 	var roof := MeshKit.box(b, Vector3(0.15, 0.15, 0.03), Vector3(0, 0.04, 0.045), "roof_red")
 	roof.rotation.z = PI / 4.0
 	roof.scale = Vector3(1, 1, 1)
-	var heart := AnimalMoments.heart(b, Vector3(0, -0.04, 0.08))
-	heart.scale = Vector3.ONE * 0.45
-	heart.set_script(null)
+	HeartPuffs.still(b, Vector3(0, -0.045, 0.08), 0.42)
 	for mi in b.find_children("*", "GeometryInstance3D", true, false):
 		(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	b.set_script(preload("res://scripts/world/face_camera.gd"))

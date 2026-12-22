@@ -50,7 +50,8 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 		var facing_penalty := 0.0
 		if dist > 0.3 and facing.length() > 0.1:
 			facing_penalty = (1.0 - facing.normalized().dot(to / dist)) * 0.8
-		var score := dist + facing_penalty
+		# What is still to do comes before a job already finished today.
+		var score := dist + facing_penalty + (1.0 if target.finished_today() else 0.0)
 		if score < best_score:
 			best_score = score
 			best = target

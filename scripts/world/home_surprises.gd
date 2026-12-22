@@ -174,6 +174,7 @@ func sync() -> void:
 		chick.speed = 0.4
 		chick.radius = 1.2
 		chick.position = Vector3(-6.0, 0, 10.0)
+		chick.set_meta(&"animal_kind", "hen")
 		_chicks.add_child(chick)
 		AnimalMoments.pettable(chick, "Pet the chick", ["The chick is soft as a dandelion. Peep, peep!", "Peep! The chick snuggles into your hands."], "hens")
 

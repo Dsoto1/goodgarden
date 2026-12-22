@@ -69,7 +69,10 @@ static func run(suite: Node) -> void:
 	suite.check(not bin.is_marked(), "so its glow goes at once")
 	await suite.frames(12)
 	suite.eq(badge.shown_for(), null, "and so does its picture")
-	bin._used_on = "" # as after reloading the garden later the same day
+	suite.check(bin.finished_today(), "and the big button at the bottom rests")
+	Interaction.update_focus(room.global_position + Vector3(0.0, 0, 0.3), Vector3.ZERO)
+	suite.eq(Interaction.focused, pet_chick, "beside the finished bin, what is still to do comes first")
+	bin._used.clear() # as after reloading the garden later the same day
 	suite.check(bin.done_today() and not bin.is_offered(), "the day's fact keeps it quiet after a reload, too")
 	Interaction._update_nearby(room.global_position)
 	suite.check(bin not in Interaction.nearby(), "a done thing leaves room for something new to glow")
@@ -85,7 +88,18 @@ static func run(suite: Node) -> void:
 	suite.check(pet_chick.is_available(), "a chick can be petted again and again")
 	suite.check(not pet_chick.is_offered() and not pet_chick.is_marked(), "but stops glowing after the first pet today")
 	suite.check(pet_chick._glow_meshes.is_empty() and chick_meshes.all(func(m: GeometryInstance3D) -> bool: return m.material_overlay == null), "its meshes lose the glow")
+	suite.check(not pet_chick.finished_today(), "its button stays, for petting again and again")
 	suite.check(pet_kitten.is_offered(), "another animal still glows (the fact for its kind is shared)")
+	WorldState.set_fact("animals.%s.petted_day" % AnimalMoments.kind_of(chick), today)
+	var again := AnimalMoments.pettable(chick, "Pet the chick", ["Peep!"], "")
+	suite.check(again.is_available() and not again.is_offered(), "the garden opened again the same day remembers the chick was petted")
+	again.free()
+	# For a moment it may say something else ("Come home with me").
+	pet_chick.prompt = PetInvite.PROMPT
+	suite.check(pet_chick.is_offered(), "an invitation glows, though the chick was petted")
+	pet_chick.trigger()
+	pet_chick.prompt = "Pet the chick"
+	suite.check(not pet_chick.is_offered(), "and afterwards it still remembers its pat")
 	suite.check(HeartPuffs.pool_size() <= HeartPuffs.POOL_MAX, "a dozen pets make at most %d hearts" % HeartPuffs.POOL_MAX)
 	var still: Variant = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", false)
@@ -140,6 +154,16 @@ static func run(suite: Node) -> void:
 	suite.check(not bed.done_today(), "opening an activity and going back doesn't count as done")
 	WorldState.set_fact("activity.garden_bean_row.last_day", today)
 	suite.check(bed.done_today(), "finishing it today does")
+
+	# --- A hen is not a cat -------------------------------------------------
+	var hen := Wanderer.new().setup(AnimalModel.make("chicken"), 6)
+	hen.set_meta(&"animal_kind", "hen")
+	room.add_child(hen)
+	var pet_hen := AnimalMoments.pettable(hen, "Pet Hetty", ["Cluck."], "")
+	WorldState.clear_fact("animals.cat.petted_day")
+	pet_hen.trigger()
+	suite.check(WorldState.get_fact("animals.hen.petted_day") == today and not WorldState.has_fact("animals.cat.petted_day"), "petting a hen doesn't tick off petting the cat")
+	WorldState.clear_fact("animals.hen.petted_day")
 
 	GameState.pop_mode(GameState.Mode.EXPLORE)
 	Interaction.clear_focus()

@@ -113,6 +113,11 @@ func _morning(day: int) -> void:
 			_seek_first = true
 	visible = festival or (Days.weekday(day) not in ["saturday", "sunday"] and not Days.raining(day) and Days.snow() == 0.0)
 	set_physics_process(visible)
+	# Passers-by leave the pictures free for the child to hop onto.
+	Wanderer.keep_clear.clear()
+	if visible:
+		for i in count:
+			Wanderer.keep_clear.append(to_global(spots[i]))
 	visible = visible and _free()
 
 

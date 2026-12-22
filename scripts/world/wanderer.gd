@@ -12,6 +12,11 @@ extends Node3D
 var talk_dialogue_id := ""
 var routine: Node
 
+## Places nobody potters to and stands on, in world space: the parade's chalk
+## pictures, so the child can always hop onto the next one (Playmates).
+static var keep_clear: Array[Vector3] = []
+const KEEP_CLEAR := 0.95 # metres
+
 var home: Vector3
 var model: Node3D
 var _target: Vector3
@@ -151,8 +156,7 @@ func _process(delta: float) -> void:
 	to.y = 0.0
 	if to.length() < 0.1:
 		_wait = _rng.randf_range(pause_range.x, pause_range.y)
-		var ang := _rng.randf() * TAU
-		_target = home + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(0.3, radius)
+		_target = _somewhere()
 		return
 	var step := to.normalized() * speed * delta
 	position += step
@@ -167,6 +171,20 @@ func _process(delta: float) -> void:
 	else:
 		model.rotation.x = 0.0
 		model.position.y = absf(sin(_t * 8.0)) * 0.02
+
+
+## The next spot to stroll to, never on a place that is kept clear.
+func _somewhere() -> Vector3:
+	var at := home
+	for tries in 6:
+		var ang := _rng.randf() * TAU
+		at = home + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(0.3, radius)
+		if keep_clear.is_empty():
+			break
+		var spot := global_position + (at - position) # regions are never turned
+		if not keep_clear.any(func(p: Vector3) -> bool: return Vector2(p.x - spot.x, p.z - spot.z).length() < KEEP_CLEAR):
+			break
+	return at
 
 
 ## Keeps a step or two behind the child, hurrying to catch up, and goes home

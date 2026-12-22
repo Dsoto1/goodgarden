@@ -79,7 +79,7 @@ func build() -> void:
 	Props.place(self, "crate_lettuce", Vector3(5.2, 0, -1.8), 0.2)
 	Props.place(self, "crate_carrots", Vector3(5.2, 0, -0.8), -0.1)
 	Props.place(self, "sack", Vector3(-4.9, 0, 4.6), 0.5)
-	Props.place(self, "tree_b", Vector3(-10.6, 0, -8.4), 0.3)
+	Props.place(self, "tree_b", Vector3(3.0, 0, -7.8), 0.3) # north of the fence, not beside the lane to the bridge
 	Props.place(self, "tree_a", Vector3(11.0, 0, 6.0), 1.1) # east of the beds, clear of their view
 	Props.place(self, "mushroom", Vector3(7.4, 0, 7.3), 0.4)
 	Props.place(self, "fern", Vector3(-6.6, 0, -3.4), 0.2)

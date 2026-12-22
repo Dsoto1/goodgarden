@@ -92,7 +92,7 @@ func build() -> void:
 	# Yard.
 	for f: Array in [[-3.2, 4.0, "flowers_a"], [-2.0, 4.4, "flowers_b"], [-3.6, 3.6, "bush_flowers"], [2.2, 4.3, "flowers_b"], [3.3, 4.0, "flowers_a"], [3.7, 3.6, "bush"]]:
 		Props.place(self, f[2], Vector3(f[0], 0, f[1]), f[0])
-	Props.place(self, "tree_a", Vector3(-6.5, 0, -1.5), 0.2, 1.1)
+	Props.place(self, "tree_a", Vector3(-6.6, 0, 0.5), 0.2, 1.1) # south enough for the path behind the house to see past it
 	Props.place(self, "tree_b", Vector3(-6, 0, 4.5), 1.0)
 	Props.place(self, "lumber", Vector3(-5.6, 0, 1.2), PI / 2.0, 0.7)
 	_build_coop(Vector3(-6.5, 0, 8.5))
@@ -254,6 +254,7 @@ func _build_coop(at: Vector3) -> void:
 		# Each hen has a name, so the child can say hello to her.
 		var hen_name := str(HomeSurprises.HENS[i])
 		hen.name = hen_name
+		hen.set_meta(&"animal_kind", "hen") # petting her isn't petting the cat
 		AnimalMoments.pettable(hen, "Pet %s" % hen_name, ["%s clucks softly and fluffs up her feathers." % hen_name, "%s tilts her head at you. Cluck, cluck!" % hen_name], "hens", -8.0)
 	AnimalMoments.grain_bin(self, at + Vector3(1.4, 0, -0.7), at + Vector3(0.4, 0, 2.2), hens)
 	# A nest box on the coop's west side. From the third week the child

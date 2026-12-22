@@ -47,8 +47,10 @@ var _glowing := false
 ## while it glows, and a freed object must never be cast to a type.
 var _glow_meshes: Array = []
 var _halo: MeshInstance3D
-## "<day>|<prompt>" once it was used today (see done_today).
-var _used_on := ""
+## Each prompt and the day it was last used (see done_today). An animal says
+## something else for a moment when it may come home (PetInvite), and must
+## still remember its pat afterwards.
+var _used := {}
 var _starts_activity := -1 # -1 unknown, then 0 or 1
 var _leaving := false
 ## Whether the facts in guide_jobs say it is done for today. Animals clear
@@ -155,16 +157,30 @@ func done_today() -> bool:
 	var today := Days.current_day
 	if not gift_name.is_empty() and Gifts.count() > 0:
 		return Gifts.received(gift_name) > 0
-	if used_today() or _used_on == "%d|%s" % [today, prompt]:
+	return used_today() or int(_used.get(prompt, -1)) == today or _job_done(today)
+
+
+## Remembers it was used today (a tap does this; so does opening a garden
+## again later the same day).
+func mark_used() -> void:
+	_used[prompt] = Days.current_day
+
+
+func _job_done(today: int) -> bool:
+	if not done_from_jobs:
+		return false
+	var activity := str(get_meta(&"activity", ""))
+	if not activity.is_empty() and _key_done(activity, today):
 		return true
-	if done_from_jobs:
-		var activity := str(get_meta(&"activity", ""))
-		if not activity.is_empty() and _key_done(activity, today):
-			return true
-		for key in guide_jobs:
-			if _key_done(key, today):
-				return true
-	return false
+	return guide_jobs.any(func(key: String) -> bool: return _key_done(key, today))
+
+
+## The job here is finished for today (the hens are fed), so the big button
+## at the bottom of the screen rests as well: nothing asks the child to do it
+## twice. A tap on the thing itself still works. Petting, sitting down again
+## and people to talk to keep their button.
+func finished_today() -> bool:
+	return gift_name.is_empty() and _job_done(Days.current_day) and not is_offered()
 
 
 static func _key_done(key: String, today: int) -> bool:
@@ -202,7 +218,7 @@ func trigger() -> void:
 	# Activities count as done when finished (ActivityRunner), not when a
 	# child opens one and goes back.
 	if not _opens_activity():
-		_used_on = "%d|%s" % [Days.current_day, prompt]
+		mark_used()
 	triggered.emit()
 	if action.is_valid():
 		action.call()
