@@ -108,6 +108,7 @@ static func run(suite: Node) -> void:
 	suite.eq(HeartPuffs.burst(room, room.global_position + Vector3.UP, "heart", 3).size(), 1 if still else 3, "with Less motion, one heart rises")
 	suite.check(hearts.size() == 3 and hearts.all(func(h: MeshInstance3D) -> bool: return h.visible), "hearts puff up from the pool")
 	suite.check(hearts[0].mesh == hearts[1].mesh and hearts[0].material_override == hearts[1].material_override, "each heart is one shared mesh and material")
+	suite.check(HeartPuffs._larger(room, camera.global_position + Vector3(0, 0, -8.35)) > 1.8 and is_equal_approx(HeartPuffs._larger(room, camera.global_position + Vector3(0, 0, -3.0)), 1.0), "from the play camera hearts are made larger, close up they keep their size")
 
 	# --- Bug: a flower brought every friend's marker back -------------------
 	var rosie := Interactable.create(room, Vector3(0, 0, -1.5), "Say hello to Rosie", func() -> void: pass, 0.6, 1.4)

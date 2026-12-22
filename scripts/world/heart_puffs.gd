@@ -9,6 +9,11 @@ extends RefCounted
 
 const POOL_MAX := 8
 const RISE := 0.85 # metres
+## Seen from this near, a heart is its own size (0.2 m). The play camera
+## stands twice as far away, so there the pieces are made larger, and look as
+## big on a tablet as they do close up.
+const CLOSE := 4.2
+const LARGEST := 2.2
 
 static var _pool: Array[MeshInstance3D] = []
 static var _meshes := {} # "heart" / "sparkle" -> Mesh
@@ -25,6 +30,7 @@ static func burst(host: Node, at: Vector3, kind := "heart", count := 3) -> Array
 	var reduced: bool = Settings.get_value("reduced_motion")
 	if reduced:
 		count = 1
+	var larger := _larger(host, at)
 	for i in count:
 		var piece := _take(host)
 		if piece == null:
@@ -32,13 +38,13 @@ static func burst(host: Node, at: Vector3, kind := "heart", count := 3) -> Array
 		used.append(piece)
 		piece.mesh = _mesh(kind)
 		piece.material_override = _material(kind)
-		var side := (i - (count - 1) / 2.0) * 0.16 + randf_range(-0.04, 0.04)
+		var side := ((i - (count - 1) / 2.0) * 0.16 + randf_range(-0.04, 0.04)) * larger
 		var start := at + Vector3(side, 0, 0)
 		piece.global_position = start
 		piece.rotation = Vector3.ZERO
 		piece.scale = Vector3.ONE * 0.01
 		piece.visible = true
-		var size := (1.0 if i == 0 else 0.72) * (1.0 if kind == "heart" else 0.7)
+		var size := (1.0 if i == 0 else 0.72) * (1.0 if kind == "heart" else 0.7) * larger
 		var delay := i * 0.12
 		var tw := piece.create_tween()
 		piece.set_meta(&"tween", tw)
@@ -51,7 +57,7 @@ static func burst(host: Node, at: Vector3, kind := "heart", count := 3) -> Array
 		tw.tween_property(piece, "scale", Vector3.ONE * size, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		var life := 1.6 if not reduced else 1.0
 		var rise := tw.parallel()
-		rise.tween_property(piece, "global_position:y", start.y + (0.2 if reduced else RISE + 0.12 * i), life).set_delay(0.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		rise.tween_property(piece, "global_position:y", start.y + (0.2 if reduced else (RISE + 0.12 * i) * sqrt(larger)), life).set_delay(0.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 		if not reduced:
 			# Drift aside and wobble, like a leaf on a breeze.
 			var drift := 0.12 * (1.0 if i % 2 == 0 else -1.0)
@@ -63,6 +69,11 @@ static func burst(host: Node, at: Vector3, kind := "heart", count := 3) -> Array
 		tw.tween_property(piece, "scale", Vector3.ONE * 0.01, 0.25).set_trans(Tween.TRANS_SINE)
 		tw.tween_callback(piece.hide)
 	return used
+
+
+static func _larger(host: Node, at: Vector3) -> float:
+	var camera := host.get_viewport().get_camera_3d()
+	return clampf(camera.global_position.distance_to(at) / CLOSE, 1.0, LARGEST) if camera else 1.0
 
 
 ## One heart that stays put on something else (the "come home" bubble). It
