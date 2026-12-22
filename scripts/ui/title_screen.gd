@@ -8,18 +8,24 @@ signal new_pressed
 signal settings_pressed
 signal close_pressed
 
+const ChristmasTitle := preload("res://scripts/ui/title_christmas.gd")
+
+var _valley: TextureRect
+var _lights: Control # the string of lights and the snow, at Christmas
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# On first import Godot parses this script before the SVG has a loader.
-	# Read it when the title opens, still before building the 3D world.
-	var valley := TextureRect.new()
-	valley.texture = load("res://assets/title_valley.svg")
-	valley.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	valley.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	valley.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	valley.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(valley)
+	_valley = TextureRect.new()
+	_valley.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_valley.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_valley.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_valley.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_valley)
+	_paint()
+	Settings.changed.connect(func(key: String) -> void:
+		if key == Christmas.KEY:
+			_paint())
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -71,3 +77,20 @@ func _ready() -> void:
 		var bye := UiStyle.button(tr("Close the game"), false, "door")
 		bye.pressed.connect(func() -> void: close_pressed.emit())
 		col.add_child(bye)
+
+
+## The valley on a summer morning, or at Christmas.
+func _paint() -> void:
+	if _lights:
+		_lights.queue_free()
+		_lights = null
+	var snowy := ChristmasTitle.picture() if Christmas.on() else null
+	if snowy:
+		_valley.texture = snowy
+		_lights = ChristmasTitle.new()
+		add_child(_lights)
+		move_child(_lights, _valley.get_index() + 1)
+		return
+	# On first import Godot parses this script before the SVG has a loader.
+	# Read it when the title opens, still before building the 3D world.
+	_valley.texture = load("res://assets/title_valley.svg")
