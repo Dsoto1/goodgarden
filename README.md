@@ -36,13 +36,16 @@ To share family stories, choose **Add a relative**, select the relationship and 
 
 The tree is shared by all gardens that opt in, so use relationships that fit those children. Anyone using this browser can open a child's garden. Keep private details out. The tree and permissions are device settings outside garden backups. Clearing site data can erase them. Restarted and restored gardens need fresh permission.
 
-### Parent PIN and backups
+### Saving, copies and the parent PIN
 
-Choose **Parent PIN and backups** on the title screen. Hold for three seconds until you set a six-digit PIN. Write down the recovery code somewhere private before confirming. Enter that code instead of a forgotten PIN, then change the PIN. The same gate protects grown-up pages, creating additional gardeners and starting over. Keep the code separately. There is no online reset. Children can still open gardens without the PIN.
+The garden saves by itself: after every step, about once a minute on a walk, and when the tablet goes to sleep or the page is closed. A small **Saved** sign shows now and then, and **Pause** says whether the last save worked. Gardens live in this browser on this device. Clearing website data deletes them, and Safari may do the same when the site isn't opened for a week, so keep a copy.
 
-Choose **Save a family backup** and check the downloaded JSON file. On desktop, choose a new filename. This is a manual snapshot of readable gardens, including pending notes and letters. Review the number included and any warnings. Keep a private copy somewhere off the device. Repeat after important progress and before clearing storage. The file is unencrypted and excludes the PIN and recovery code.
+**Pause → Save a copy…** and, on the title screen, **Save or bring in a garden** open the page for it. Hold for three seconds first, or enter the PIN.
 
-On the receiving device choose **Parent PIN and backups → Restore from a backup**. Use only your own trusted files. Pick a child, check the day and confirm. Repeat for siblings. Each copy needs an empty slot. If all six are occupied, use another browser profile or device. Open the copy and check progress before retiring the original.
+- **Save a copy** hands over one file with everything in the garden: letters, pets and names. A tablet opens its share sheet (Save to Files, AirDrop), a computer downloads the file. With more than one garden you can choose one or all of them. The file isn't encrypted, so keep it somewhere private.
+- **Bring in a garden**, on the title screen, opens such a file here or on another device. Pick the child, check the day and confirm. The garden goes into an empty spot, and the ones you have stay as they are. If all six spots are taken, use another browser profile or device. Use only your own trusted files. Open the garden and check its day before you give up the old device.
+
+**Set a PIN…** on the same page puts six digits in place of the three-second hold. Write down the recovery code somewhere private before confirming. It works in place of a forgotten PIN, there is no online reset, and neither goes into a copy. The gate protects the grown-ups' pages, adding a gardener and starting over. Children can still open every garden without it.
 
 ## Running it
 

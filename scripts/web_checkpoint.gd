@@ -36,6 +36,15 @@ window.goodGardenCheckpoint = (() => {
     },
     clear() {
       try { localStorage.removeItem(key); previous = null; } catch {}
+    },
+    // Another app, the lock screen, a closed tab: an iPad says no more than
+    // this before it may drop the page.
+    leaving(save) {
+      document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+      addEventListener('pagehide', () => save());
+      // Ask the browser not to clear the gardens when it is short of room.
+      // Firefox would put up a question for it, so it isn't asked there.
+      try { if (!/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch {}
     }
   };
 })();
@@ -43,6 +52,7 @@ window.goodGardenCheckpoint = (() => {
 
 var _store: JavaScriptObject
 var _started := false
+var _leaving: JavaScriptObject
 
 
 func _start() -> void:
@@ -50,6 +60,15 @@ func _start() -> void:
 		_started = true
 		JavaScriptBridge.eval(INSTALL, true)
 		_store = JavaScriptBridge.get_interface("goodGardenCheckpoint")
+
+
+## `save` is called while the page is being put away, and once more if it is
+## closed. It has to be done when it returns.
+func when_leaving(save: Callable) -> void:
+	_start()
+	if _store:
+		_leaving = JavaScriptBridge.create_callback(save.unbind(1))
+		_store.leaving(_leaving)
 
 
 func read(slot: int) -> String:

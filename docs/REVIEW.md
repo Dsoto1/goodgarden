@@ -238,7 +238,7 @@ rules for the wording.
 - The nickname appears on screen in greetings, letters, the journal and on the mailbox. The game keeps it out of saved letter text, narration and the weekly picture. Review third-party keyboards, screenshots and device backups on each platform before release.
 - The game does not request age, photo or voice. A grown-up chooses "younger" or "older" work.
 - Up to six gardens share a device. Each saves its world, journal, activity log and preferences. Anyone on the same browser profile can open any garden. Parents can replace the three-second hold with a device PIN. This discourages accidental changes. It does not restrict which child can open a garden.
-- Manual family backups contain plaintext names, activity and letter content. Shared Downloads folders and synced storage can expose the file. Store privately. Credentials stay outside backups.
+- Copies that a grown-up saves (**Save a copy**, behind the gate) contain plaintext names, activity and letter content. Shared Downloads folders and synced storage can expose the file. Store privately. On a tablet the file goes to the system's share sheet, where the grown-up picks the place or the person; the game sends it nowhere itself. The PIN and its recovery code stay outside copies.
 - A grown-up can type free text for weekday letters. Pending notes are editable and removable. Delivered notes and voluntary replies stay in the journal until the garden is replaced. With narration enabled, the device can speak this text. Avoid personal details.
 - Each web save uses IndexedDB plus a localStorage recovery copy. Clearing site data can erase all gardens.
 

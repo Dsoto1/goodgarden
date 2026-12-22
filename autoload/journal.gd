@@ -6,6 +6,7 @@ signal entry_added(entry: Dictionary)
 signal changed
 
 var _entries: Array[Dictionary] = []
+var _text := preload("res://scripts/kept_text.gd").new()
 
 
 func add(kind: String, text: String, ref: String = "", details: Dictionary = {}) -> void:
@@ -65,6 +66,11 @@ func reset() -> void:
 
 func to_save() -> Array:
 	return _entries.duplicate(true)
+
+
+## The same as JSON (see SaveService.save_text).
+func save_text() -> String:
+	return _text.of(_entries)
 
 
 func from_save(data: Array) -> void:

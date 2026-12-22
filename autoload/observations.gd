@@ -21,6 +21,7 @@ const ACTIVITY_KINDS := ["activity_started", "activity_completed", "activity_set
 const GAME_KINDS := ["real_world_marked"]
 
 var _entries: Array[Dictionary] = []
+var _text := preload("res://scripts/kept_text.gd").new()
 
 
 ## True when the grown-ups' page uses this kind of event.
@@ -39,7 +40,8 @@ func record(kind: String, activity_id: String = "", data: Dictionary = {}) -> vo
 	}
 	_entries.append(entry)
 	if _entries.size() > MAX_ENTRIES:
-		_entries.pop_front()
+		# A hundred at a time, so the text kept for the rest lasts a while.
+		_entries = _entries.slice(100)
 	recorded.emit(entry)
 
 
@@ -121,6 +123,11 @@ func reset() -> void:
 
 func to_save() -> Array:
 	return _entries.duplicate(true)
+
+
+## The same as JSON (see SaveService.save_text).
+func save_text() -> String:
+	return _text.of(_entries)
 
 
 ## Older saves also held clock times, mistakes and durations; loading keeps

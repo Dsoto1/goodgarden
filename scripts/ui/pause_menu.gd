@@ -1,14 +1,28 @@
 class_name PauseMenu
 extends ModalPanel
-## Pause anywhere. The world stops while this is open.
+## Pause anywhere. The world stops while this is open. The garden has just
+## been saved (`saved`, see Main.open_pause), and the menu says so.
 
 
-func show_menu() -> void:
+func show_menu(saved := true) -> void:
 	var walking := GameState.is_exploring()
 	open(500)
 	get_tree().paused = true
 	content.add_child(UiStyle.label(tr("Resting for a moment"), "HeadingLabel"))
 	AudioService.narrate(tr("Resting for a moment."))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	content.add_child(row)
+	row.add_child(Icon.Glyph.new("yes" if saved else "stop", 34))
+	var words := UiStyle.label(tr("Garden saved") if saved else tr("Not saved just now"), "SmallLabel")
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(words)
+	# For a grown-up: the page behind it has its own gate.
+	var copy := UiStyle.button(tr("Save a copy…"), false, "keep")
+	copy.name = "Copy"
+	copy.pressed.connect(func() -> void: _sub("open_safety"))
+	row.add_child(copy)
 	for item: Array in [
 		[tr("Keep playing"), close, true, "next"],
 	] + ([[tr("Take me home"), _ask_home, false, "home"]] if walking else []) + [

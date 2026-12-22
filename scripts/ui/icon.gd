@@ -586,6 +586,19 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 			ci.draw_rect(Rect2(c + Vector2(-0.38, -0.08) * s, Vector2(0.76, 0.44) * s), Color("c49a6c"))
 			ci.draw_rect(Rect2(c + Vector2(-0.38, -0.08) * s, Vector2(0.76, 0.44) * s), color, false, 2.0)
 			ci.draw_rect(Rect2(c + Vector2(-0.44, -0.26) * s, Vector2(0.88, 0.16) * s), Color("7b5338"))
+		"keep", "bring":
+			# A wooden box for a garden's file: an arrow into it for "save a
+			# copy", a seedling coming out of it for "bring in a garden".
+			var crate := Rect2(c + Vector2(-0.38, 0.08) * s, Vector2(0.76, 0.34) * s)
+			ci.draw_rect(Rect2(c + Vector2(-0.34, 0.0) * s, Vector2(0.68, 0.1) * s), Color("7b5338"))
+			if kind == "bring":
+				draw(ci, "seedling", Rect2(c + Vector2(-0.3, -0.5) * s, Vector2(0.6, 0.6) * s))
+			else:
+				ci.draw_rect(Rect2(c + Vector2(-0.07, -0.44) * s, Vector2(0.14, 0.26) * s), Color("4f7a3a"))
+				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.2, -0.2) * s, c + Vector2(0.2, -0.2) * s, c + Vector2(0, 0.04) * s]), Color("4f7a3a"))
+			ci.draw_rect(crate, Color("c49a6c"))
+			ci.draw_line(crate.position + Vector2(0, 0.17) * s, crate.position + Vector2(0.76, 0.17) * s, Color(color, 0.45), maxf(1.0, s * 0.03))
+			ci.draw_rect(crate, color, false, 2.0)
 		"wonder":
 			# A little sparkle for wondering questions.
 			var star := PackedVector2Array()

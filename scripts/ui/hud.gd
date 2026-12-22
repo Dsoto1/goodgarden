@@ -51,6 +51,9 @@ var _prompt_icon: Icon.Glyph
 var _prompt_label: Label
 var _prompt_card: PanelContainer
 var _watch: Button
+var _saved: PanelContainer
+var _saved_wait := 0.0 # seconds until the "Saved" sign may show again
+const SAVED_EVERY := 60.0
 
 
 func _ready() -> void:
@@ -194,13 +197,30 @@ func _ready() -> void:
 	add_child(_watch)
 	_watch.hide()
 
+	# The garden saves after nearly everything a child does. Now and then a
+	# small sign says so, for the grown-up looking on.
+	_saved = _chip()
+	_saved.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_saved.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_saved.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var saved_row := HBoxContainer.new()
+	saved_row.add_theme_constant_override("separation", 6)
+	saved_row.add_child(Icon.Glyph.new("yes", 26))
+	var saved_words := UiStyle.label(tr("Saved"), "SmallLabel")
+	saved_words.autowrap_mode = TextServer.AUTOWRAP_OFF
+	saved_row.add_child(saved_words)
+	_saved.add_child(saved_row)
+	add_child(_saved)
+	_saved.hide()
+	SaveService.saved.connect(_say_saved.unbind(1))
+
 	_hints = HappeningHints.new()
 	add_child(_hints)
 	_badge = FocusBadge.new()
 	add_child(_badge)
 	_bubbles = SpeechBubbles.new()
 	add_child(_bubbles)
-	_bubbles.avoid = [_right, _place_chip, _tiles, _pocket, _watch]
+	_bubbles.avoid = [_right, _place_chip, _tiles, _pocket, _watch, _saved]
 
 	_caption = PanelContainer.new()
 	_caption.custom_minimum_size.x = 560
@@ -406,7 +426,23 @@ func refresh() -> void:
 	_place_caption()
 
 
+func _say_saved() -> void:
+	if _saved_wait > 0.0 or not _tiles.is_visible_in_tree() or _pocket.visible:
+		return
+	_saved_wait = SAVED_EVERY
+	_saved.reset_size()
+	_saved.position = _tiles.position + Vector2(_tiles.size.x - _saved.size.x, -_saved.size.y - 10.0)
+	_saved.modulate.a = 1.0
+	_saved.show()
+	var tw := _saved.create_tween()
+	tw.tween_interval(1.6)
+	if not Settings.get_value("reduced_motion"):
+		tw.tween_property(_saved, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(_saved.hide)
+
+
 func _process(delta: float) -> void:
+	_saved_wait -= delta
 	if _place_left > 0.0 and GameState.is_exploring():
 		_place_left -= delta
 		if _place_left <= 0.0:

@@ -132,7 +132,7 @@ Before day 50 walk north from the fountain until the flowering bushes stop you. 
 
 Try the steps in README with two gardeners. Give one older work and a note, switch to the other and reload. Check the first child still has their weekday note and Sunday stays clear. Use isolated fake saves for testing. The original garden still occupies slot 1. Run the full suite including `tests/family_gardens.gd`.
 
-The title offers **Parent PIN and backups** even before any garden exists. Exercise the PIN with a disposable browser profile, never a real family profile. Test a downloaded backup on a fresh profile and verify the restored child can open the next letter. Reuse `ParentPanel.show_gate` for parent extensions so both PIN and hold work.
+The title offers **Bring in a garden** even before any garden exists; the parent PIN is on the same page. Exercise the PIN with a disposable browser profile, never a real family profile. Test a saved copy on a fresh profile and verify the child in it can open the next letter. Reuse `ParentPanel.show_gate` for parent extensions so both PIN and hold work.
 
 ### Learning and time controls are integrated
 

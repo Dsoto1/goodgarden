@@ -404,7 +404,7 @@ func _check(col: VBoxContainer, text: String, key: String) -> void:
 
 
 func _settings_tab() -> void:
-	var safety := UiStyle.button("Parent PIN and backups", false, "lock")
+	var safety := UiStyle.button(tr("Save a copy of the garden, or set a PIN"), false, "keep")
 	safety.pressed.connect(func() -> void:
 		close()
 		get_tree().call_group("main", "show_safety"))

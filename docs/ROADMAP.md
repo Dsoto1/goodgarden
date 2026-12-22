@@ -42,7 +42,7 @@ Atrium, and save / quit / reload.
 
 Beyond the slice:
 
-- Parent Garden supports six local saves, individual play settings and short family assignments in weekday letters. Parents can enable a local PIN and export family backups for restoration into empty slots. Learning ideas and an optional daily play limit are in Settings. See [family controls](family-controls-integration.md).
+- Parent Garden supports six local saves, individual play settings and short family assignments in weekday letters. Parents can enable a local PIN, save a copy of one garden or all of them as a file, and bring it into an empty spot here or on another device. Learning ideas and an optional daily play limit are in Settings. See [family controls](family-controls-integration.md).
 
 - Three seasons of days, 36 weeks, each week Monday to Sunday (see below).
 - The corner note shows one job at a time. Free days have no required work.

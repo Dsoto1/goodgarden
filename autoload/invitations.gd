@@ -40,11 +40,11 @@ func open(invitation_id: String) -> Dictionary:
 
 ## The most recent invitation the child has read, for re-reading from the HUD.
 func latest_read() -> String:
-	var latest := ""
-	for e in Journal.entries():
-		if e["kind"] == "invitation":
-			latest = e["ref"]
-	return latest
+	var pages := Journal.entries()
+	for i in range(pages.size() - 1, -1, -1):
+		if pages[i]["kind"] == "invitation":
+			return pages[i]["ref"]
+	return ""
 
 
 func reset() -> void:

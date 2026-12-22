@@ -76,6 +76,12 @@ func garden_info(slot: int) -> Dictionary:
 	return {"name": nickname, "revision": _sequence(data), "day": int(data.get("days", {}).get("current_day", 1))}
 
 
+## In the browser, calls `save` when the page is put away or closed.
+func when_leaving(save: Callable) -> void:
+	if OS.has_feature("web"):
+		_browser.when_leaving(save)
+
+
 func has_save() -> bool:
 	return FileAccess.file_exists(path) or (_web_slot() and not _browser.peek(active_slot()).is_empty())
 
@@ -94,10 +100,7 @@ func save_game() -> bool:
 	# Keep the last good garden intact until the new one has been written
 	# and checked. The temporary file shares its directory for the rename.
 	var pending := path + ".tmp"
-	var data := snapshot()
-	if _web_slot():
-		data["revision"] = _revision + 1
-	var text := JSON.stringify(data)
+	var text := save_text(_revision + 1 if _web_slot() else 0)
 	var bytes := text.to_utf8_buffer()
 	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
 		return false
@@ -146,19 +149,36 @@ func _install_file(pending: String) -> bool:
 
 
 func snapshot() -> Dictionary:
-	var player := {}
-	if player_provider.is_valid():
-		player = player_provider.call()
+	var data := _short_parts()
+	data["journal"] = Journal.to_save()
+	data["observations"] = Observations.to_save()
+	return data
+
+
+## Everything but the two long lists.
+func _short_parts() -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
 		"days": Days.to_save(),
 		"world": WorldState.to_save(),
 		"invitations": Invitations.to_save(),
-		"journal": Journal.to_save(),
-		"observations": Observations.to_save(),
 		"discovery": Discovery.to_save(),
-		"player": player,
+		"player": player_provider.call() if player_provider.is_valid() else {},
 	}
+
+
+## The snapshot as text for the file, letter for letter what JSON.stringify
+## makes of it, but without writing out every old journal page again.
+func save_text(revision := 0) -> String:
+	var data := _short_parts()
+	if revision > 0:
+		data["revision"] = revision
+	var lists := {"journal": Journal.save_text(), "observations": Observations.save_text()}
+	var parts := PackedStringArray()
+	for key: String in ["days", "discovery", "invitations", "journal", "observations", "player", "revision", "schema_version", "world"]:
+		if lists.has(key) or data.has(key):
+			parts.append("\"%s\":%s" % [key, lists[key] if lists.has(key) else JSON.stringify(data[key])])
+	return "{%s}" % ",".join(parts)
 
 
 func _file_data() -> Dictionary:

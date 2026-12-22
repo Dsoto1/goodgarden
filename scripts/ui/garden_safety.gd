@@ -1,11 +1,17 @@
 extends ModalPanel
+## Save or bring in a garden: a grown-up keeps a copy of the gardens as a
+## file, or opens one from another device. The parent PIN lives here too.
+## Bringing in always fills an empty spot and never changes a garden that is
+## already here, so it is offered only from the main menu.
+
+signal open_garden(slot: int)
 
 const Pin := preload("res://scripts/parent_pin.gd")
 const Backup := preload("res://scripts/garden_backup.gd")
 const Profile := preload("res://scripts/child_profile.gd")
+const Files := preload("res://scripts/web_files.gd")
 var restored := false
 var _expected := ""
-var _callback: JavaScriptObject
 var _notice: Label
 var _pending: Array = []
 
@@ -18,7 +24,8 @@ func _page(heading: String) -> void:
 		child.queue_free()
 	_button_rows.clear()
 	content.add_child(UiStyle.label(heading, "HeadingLabel"))
-	_notice = UiStyle.label("", "SmallLabel")
+	_notice = UiStyle.label("")
+	_notice.add_theme_color_override("font_color", UiStyle.LEAF_DARK)
 	_notice.visible = false
 	content.add_child(_notice)
 	refit()
@@ -30,32 +37,66 @@ func _say(words: String) -> void:
 	refit()
 
 
-func _button(words: String, action: Callable, icon := "") -> void:
-	var b := UiStyle.button(words, false, icon)
+func _button(words: String, action: Callable, icon := "", primary := false, into: Control = null) -> Button:
+	var b := UiStyle.button(words, primary, icon)
 	b.pressed.connect(action)
-	content.add_child(b)
+	(into if into else content).add_child(b)
+	return b
 
 
 func _footer(home := false) -> void:
-	var b := UiStyle.button("Done" if home else "Back", true)
+	var b := UiStyle.button(tr("Done") if home else tr("Back"), home, "yes" if home else "back")
 	b.pressed.connect(close if home else show_home)
 	add_buttons([b])
 
 
 func show_home() -> void:
-	_page("Parent Garden")
+	_page(tr("Save or bring in a garden"))
 	_expected = Pin.read()
-	content.add_child(UiStyle.label("The PIN protects grown-up actions on this device. Children can still choose any garden.", "SmallLabel"))
-	_button("Set parent PIN" if _expected.is_empty() else "Change parent PIN", _setup, "lock")
-	if not _expected.is_empty():
-		_button("Turn off PIN…", _remove)
-	content.add_child(UiStyle.label("Back up all gardens, including names and letters. Keep the file somewhere private, away from this device. The file is not encrypted.", "SmallLabel"))
-	_button("Save a family backup", _export, "journal")
+	var web := OS.has_feature("web")
+	content.add_child(UiStyle.label(tr("Gardens save by themselves while you play, in this browser on this device.") if web else tr("Gardens save by themselves while you play, on this device."), "SmallLabel"))
+	var both := HBoxContainer.new()
+	both.add_theme_constant_override("separation", 14)
+	content.add_child(both)
+	_tile(both, "keep", tr("Save a copy"), tr("One file with everything in it: letters, pets, names. Keep it somewhere private, for another device or in case this one is ever cleared."), _choose_copy)
 	if Settings.garden_active:
-		content.add_child(UiStyle.label("To restore, save and return to the main menu, then choose Parent PIN and backups.", "SmallLabel"))
+		_tile(both, "bring", tr("Bring in a garden"), tr("Open a copy you saved, here or on another device. You do that from the main menu. This garden is saved first."), _to_menu, tr("Go to the main menu"))
 	else:
-		_button("Restore from a backup…", _pick, "seedling")
+		_tile(both, "bring", tr("Bring in a garden"), tr("Open a copy you saved, here or on another device. It gets its own spot. The gardens you have stay as they are."), _pick)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	content.add_child(row)
+	var words := UiStyle.label(tr("A parent PIN keeps children out of this page.") if _expected.is_empty() else tr("The parent PIN is on."), "SmallLabel")
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(words)
+	if not _expected.is_empty():
+		_button(tr("Turn off…"), _remove, "", false, row)
+	_button(tr("Set a PIN…") if _expected.is_empty() else tr("Change it…"), _setup, "lock", false, row)
 	_footer(true)
+
+
+## One of the two things to do: a picture, a sentence and its button.
+func _tile(row: Control, icon: String, title: String, about: String, action: Callable, words := "") -> void:
+	var tile := PanelContainer.new()
+	var paper := UiStyle.card(Color("fffaf0"), 16)
+	paper.border_color = UiStyle.PAPER_EDGE
+	paper.shadow_size = 0
+	tile.add_theme_stylebox_override("panel", paper)
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.size_flags_stretch_ratio = 1.0
+	tile.custom_minimum_size.x = 420
+	row.add_child(tile)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	tile.add_child(col)
+	var picture := Icon.Glyph.new(icon, 84)
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(picture)
+	var text := UiStyle.label(about, "SmallLabel")
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(text)
+	_button(title if words.is_empty() else words, action, "", true, col)
 
 
 func _field(hint: String) -> LineEdit:
@@ -70,166 +111,201 @@ func _field(hint: String) -> LineEdit:
 
 
 func _setup() -> void:
-	_page("Set a six-digit parent PIN")
-	var first := _field("New PIN")
-	var second := _field("Repeat PIN")
-	_button("Continue", func() -> void:
+	_page(tr("Set a six-digit parent PIN"))
+	content.add_child(UiStyle.label(tr("It guards the grown-ups’ pages on this device. Children can still choose any garden."), "SmallLabel"))
+	var first := _field(tr("New PIN"))
+	var second := _field(tr("Repeat PIN"))
+	_button(tr("Continue"), func() -> void:
 		if not Pin.valid(first.text) or first.text != second.text:
-			_say("Enter the same six digits in both boxes.")
+			_say(tr("Enter the same six digits in both boxes."))
 			return
 		var code := Crypto.new().generate_random_bytes(8).hex_encode()
 		var record := Pin.record(first.text, code)
 		first.clear()
 		second.clear()
-		_page("Keep your recovery code")
-		content.add_child(UiStyle.label("Write this down privately. If you forget your PIN, enter this code to unlock the parent page. It won’t be shown again."))
+		_page(tr("Keep your recovery code"))
+		content.add_child(UiStyle.label(tr("Write this down privately. If you forget your PIN, enter this code to unlock the parent page. It won’t be shown again.")))
 		content.add_child(UiStyle.label("%s-%s-%s-%s" % [code.left(4), code.substr(4, 4), code.substr(8, 4), code.right(4)], "HeadingLabel"))
-		_button("I saved the code. Set PIN", _commit.bind(record), "lock")
+		_button(tr("I saved the code. Set PIN"), _commit.bind(record), "lock")
 		_footer())
 	_footer()
 
 
 func _remove() -> void:
-	_page("Turn off the PIN?")
-	content.add_child(UiStyle.label("Anyone who holds the button for three seconds will be able to change parent settings and restart gardens."))
-	_button("Turn off PIN", _commit.bind(""))
+	_page(tr("Turn off the PIN?"))
+	content.add_child(UiStyle.label(tr("Anyone who holds the button for three seconds will be able to change parent settings and restart gardens.")))
+	_button(tr("Turn off PIN"), _commit.bind(""))
 	_footer()
 
 
 func _commit(value: String) -> void:
 	if Pin.store(value, _expected):
 		show_home()
-		_say("Three-second hold restored." if value.is_empty() else "PIN saved. Choose Done to lock the parent page.")
+		_say(tr("Three-second hold restored.") if value.is_empty() else tr("PIN saved. Choose Done to lock the parent page."))
 	else:
-		_say("Couldn’t update parent access. Close this page and check your storage.")
+		_say(tr("Couldn’t update parent access. Close this page and check your storage."))
 
 
-func _export() -> void:
-	if Settings.garden_active and not SaveService.save_game():
-		_say("Couldn’t save the open garden. Check storage and other open tabs.")
-		return
-	var gardens := []
-	var skipped := 0
+# --- Save a copy ----------------------------------------------------------------
+
+## Every garden here that can be read, as {slot, data}.
+func _gardens() -> Array:
+	var out := []
 	for slot in range(1, SaveService.GARDENS + 1):
 		var data := SaveService.garden_data(slot)
-		if data.has("unavailable"):
-			skipped += 1
-		elif not data.is_empty():
-			# Slot one can inherit preferences from pre-profile installations.
-			# Make those choices portable even on a fresh device.
-			if slot == 1:
-				for key: String in Settings.PERSONAL:
-					if not data.world.has("family.settings." + key):
-						data.world["family.settings." + key] = Settings.device_value(key)
-			gardens.append(data)
-	if gardens.is_empty():
-		_say("No readable gardens to back up yet.")
+		if data.is_empty() or data.has("unavailable"):
+			continue
+		# Slot one can inherit preferences from pre-profile installations.
+		# Make those choices portable even on a fresh device.
+		if slot == 1:
+			for key: String in Settings.PERSONAL:
+				if not data.world.has("family.settings." + key):
+					data.world["family.settings." + key] = Settings.device_value(key)
+		out.append({"slot": slot, "data": data})
+	return out
+
+
+## "Fern  ·  Day 97", or "Garden 2  ·  Day 5" for a child without a name.
+static func title_of(data: Dictionary, slot := 0) -> String:
+	var child := Profile.clean(str(data.world.get("player.name", "")))
+	if child.is_empty():
+		child = TranslationServer.translate("Garden %d") % slot if slot else TranslationServer.translate("A garden")
+	return "%s  ·  %s" % [child, TranslationServer.translate("Day %d") % int(data.days.current_day)]
+
+
+func _choose_copy() -> void:
+	if Settings.garden_active and not SaveService.save_game():
+		_say(tr("Couldn’t save the open garden. Check storage and other open tabs."))
 		return
-	var text := Backup.pack(gardens)
+	var gardens := _gardens()
+	if gardens.is_empty():
+		_say(tr("There is no garden to copy yet."))
+	elif gardens.size() == 1:
+		_copy(gardens)
+	else:
+		_page(tr("Which gardens go in the copy?"))
+		_button(tr("All of them"), _copy.bind(gardens), "keep", true)
+		for g: Dictionary in gardens:
+			_button(title_of(g.data, g.slot), _copy.bind([g]), "seedling")
+		_footer()
+
+
+func _copy(gardens: Array) -> void:
+	var text := Backup.pack(gardens.map(func(g: Dictionary) -> Dictionary: return g.data))
 	if Backup.unpack(text).size() != gardens.size():
-		_say("Backup could not be verified. Keep your current gardens on this device.")
+		_say(tr("The copy could not be checked. Keep your gardens on this device."))
 		return
 	var filename := "good-garden-" + Time.get_datetime_string_from_system().replace(":", "-") + ".json"
-	var info := "Gardens included: %d." % gardens.size()
-	if skipped:
-		info += " Couldn’t read %d other gardens." % skipped
 	if OS.has_feature("web"):
-		JavaScriptBridge.download_buffer(text.to_utf8_buffer(), filename, "application/json")
-		_say(info + " Check Downloads for the file before clearing any data.")
-	else:
-		var dialog := _dialog(FileDialog.FILE_MODE_SAVE_FILE)
-		dialog.current_file = filename
-		dialog.file_selected.connect(func(path: String) -> void:
-			if FileAccess.file_exists(path):
-				_say("Choose a new filename to keep the previous backup safe.")
-				return
-			var f := FileAccess.open(path, FileAccess.WRITE)
-			if f:
-				f.store_string(text)
-				f.close()
-			_say(info + " Backup verified." if f and FileAccess.get_file_as_string(path) == text else "Couldn’t save the backup. Choose another folder."))
+		Files.give(text, filename, _handed_over)
+		return
+	var dialog := _dialog(FileDialog.FILE_MODE_SAVE_FILE)
+	dialog.current_file = filename
+	dialog.file_selected.connect(func(path: String) -> void:
+		if FileAccess.file_exists(path):
+			_say(tr("Choose a new filename to keep the previous copy safe."))
+			return
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f:
+			f.store_string(text)
+			f.close()
+		_handed_over("saved" if f and FileAccess.get_file_as_string(path) == text else "failed"))
+
+
+func _handed_over(how: String) -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	show_home()
+	_say({
+		"shared": tr("The copy is on its way. Keep the file somewhere private: it has names and letters in it."),
+		"downloaded": tr("Look for the copy in your Downloads. Keep it somewhere private: it has names and letters in it."),
+		"saved": tr("Copy saved. Keep it somewhere private: it has names and letters in it."),
+		"cancelled": tr("No copy was made."),
+	}.get(how, tr("Couldn’t save the copy. Choose another folder.")))
 
 
 func _dialog(mode: FileDialog.FileMode) -> FileDialog:
 	var dialog := FileDialog.new()
 	dialog.access = FileDialog.ACCESS_FILESYSTEM
 	dialog.file_mode = mode
-	dialog.add_filter("*.json", "Garden backup")
+	dialog.add_filter("*.json", tr("Garden copy"))
 	add_child(dialog)
 	dialog.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
 	dialog.popup_centered_ratio(0.85)
 	return dialog
 
 
+# --- Bring in a garden ------------------------------------------------------------
+
+func _to_menu() -> void:
+	close()
+	get_tree().call_group("main", "leave_for_safety")
+
+
 func _pick() -> void:
 	if not Backup.vacant():
-		_say("All six gardens are in use. Restore on another device or browser profile to keep them safe.")
+		_say(tr("All six gardens are in use. Bring this one in on another device to keep them safe."))
 		return
-	_say("Choose a backup your family saved. You’ll review it before restoring.")
 	if OS.has_feature("web"):
-		_callback = JavaScriptBridge.create_callback(_picked)
-		JavaScriptBridge.eval("""
-		window.goodGardenPicker = { open(done, limit) {
-		  const el = document.createElement('input');
-		  el.type = 'file';
-		  el.accept = '.json,application/json';
-		  el.onchange = async () => {
-		    const file = el.files[0];
-		    try { done(file && file.size <= limit ? await file.text() : ''); }
-		    catch { done(''); }
-		  };
-		  el.click();
-		}};
-		""", true)
-		JavaScriptBridge.get_interface("goodGardenPicker").open(_callback, Backup.MAX_BYTES)
+		Files.pick(Backup.MAX_BYTES, _preview)
 	else:
 		_dialog(FileDialog.FILE_MODE_OPEN_FILE).file_selected.connect(func(path: String) -> void:
 			var f := FileAccess.open(path, FileAccess.READ)
 			_preview(f.get_as_text() if f and f.get_length() <= Backup.MAX_BYTES else ""))
 
 
-func _picked(args: Array) -> void:
-	_preview(str(args[0]))
-
-
 func _preview(text: String) -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
 	_pending = Backup.unpack(text)
 	if _pending.is_empty():
-		_say("This file is damaged, too large or incompatible. No gardens changed.")
-		return
-	_list()
+		show_home()
+		_say(tr("That file isn’t a garden this game can open. Nothing was changed."))
+	elif _pending.size() == 1:
+		_confirm(0)
+	else:
+		_list()
 
 
 func _list() -> void:
-	_page("Which garden would you like to restore?")
-	content.add_child(UiStyle.label("Each restore makes a separate copy in an empty spot. Your existing gardens stay as they are.", "SmallLabel"))
+	_page(tr("Which garden would you like to bring in?"))
+	content.add_child(UiStyle.label(tr("Each one gets its own empty spot. The gardens you have stay as they are."), "SmallLabel"))
 	for i in _pending.size():
-		var data: Dictionary = _pending[i]
-		var child := Profile.clean(data.world.get("player.name", ""))
-		var label := "%s  ·  Day %d" % [child if child else "Gardener", int(data.days.current_day)]
-		_button(label, _confirm.bind(i, label), "seedling")
+		_button(title_of(_pending[i]), _confirm.bind(i), "seedling")
 	_footer()
 
 
-func _confirm(index: int, label: String) -> void:
+func _confirm(index: int) -> void:
 	var slot := Backup.vacant()
 	if not slot:
 		show_home()
-		_say("All six gardens are in use.")
+		_say(tr("All six gardens are in use."))
 		return
-	_page("Restore a copy?")
-	content.add_child(UiStyle.label("%s will go into empty garden %d." % [label, slot]))
-	_button("Restore this garden", func() -> void:
-		var ok := _expected == Pin.read() and Backup.install(slot, _pending[index])
-		if ok:
-			restored = true
-			_pending.remove_at(index)
-		if ok and not _pending.is_empty() and Backup.vacant():
-			_list()
-		else:
-			show_home()
-		if ok:
-			_say("Restored %s." % label)
-		else:
-			_say("Couldn’t verify the restore. Check storage and the garden list before trying again."), "yes")
+	var label := title_of(_pending[index])
+	_page(tr("Bring in this garden?"))
+	content.add_child(UiStyle.label(label, "HeadingLabel"))
+	var where := tr("It goes into spot %d, which is empty.") % slot
+	if not _gardens().is_empty():
+		where += " " + tr("The gardens you have stay as they are.")
+	content.add_child(UiStyle.label(where))
+	_button(tr("Bring it in"), _install.bind(slot, index), "bring", true)
 	_footer()
+
+
+func _install(slot: int, index: int) -> void:
+	var label := title_of(_pending[index])
+	if _expected != Pin.read() or not Backup.install(slot, _pending[index]):
+		show_home()
+		_say(tr("Couldn’t bring it in. Check storage and the garden list before trying again."))
+		return
+	restored = true
+	_pending.remove_at(index)
+	_page(tr("%s is here now") % label)
+	content.add_child(UiStyle.label(tr("From now on you find it in the main menu, with your other gardens.") if _gardens().size() > 1 else tr("From now on you find it in the main menu.")))
+	_button(tr("Open this garden"), func() -> void:
+		restored = false # the main menu is about to go
+		close()
+		open_garden.emit(slot), "next", true)
+	if not _pending.is_empty() and Backup.vacant():
+		_button(tr("Bring in another one"), _list, "bring")
+	_footer(true)

@@ -29,6 +29,9 @@ var _handles_close := false
 var _opening_garden := false
 var _garden_path := ""
 var _checkpoint_pending := false
+const WALK_SECONDS := 60.0
+var _unsaved_walk := 0.0 # seconds outdoors since the garden was last saved
+var _saved_at := Vector3.ZERO # where the child stood then
 var _cover: LoadingCover # while a garden opens
 var _cover_drawn := 0
 ## Gentle tunes now and then, and the lullaby at bedtime.
@@ -65,6 +68,10 @@ func _ready() -> void:
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_root.add_child(_fade)
+	SaveService.when_leaving(_save_before_sleep)
+	const Typing := preload("res://scripts/web_typing.gd")
+	if Typing.wanted():
+		add_child(Typing.new())
 	_playtime = PlaytimeGuard.new()
 	_playtime.name = "PlaytimeGuard"
 	add_child(_playtime)
@@ -119,6 +126,9 @@ func _request_checkpoint() -> void:
 
 func _checkpoint_written() -> void:
 	_checkpoint_pending = false
+	_unsaved_walk = 0.0
+	if is_instance_valid(world) and is_instance_valid(world.player):
+		_saved_at = world.player.global_position
 
 
 func _flush_checkpoint() -> void:
@@ -129,16 +139,35 @@ func _flush_checkpoint() -> void:
 		SaveService.autosave()
 
 
+## Things a child does are saved as they happen. A long walk is not, so
+## while one goes on the garden is saved every minute, at the next moment
+## the child stands still (or half a minute later, if they never do).
+func _save_walk(delta: float) -> void:
+	_unsaved_walk += delta
+	if _unsaved_walk < WALK_SECONDS or not _can_checkpoint():
+		return
+	var moved := world.player.global_position.distance_to(_saved_at) > 3.0
+	if moved and world.player.velocity.length() > 0.2 and _unsaved_walk < WALK_SECONDS + 30.0:
+		return
+	_unsaved_walk = 0.0 # also when it fails: the next try is a minute away
+	if moved:
+		SaveService.autosave()
+
+
 ## Save on a system close too, and before a tablet puts the app to sleep.
-## The title and the loading screen have no open garden to write.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and _handles_close:
 		quit_game()
 	elif what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("web")):
-		if _can_checkpoint():
-			if is_instance_valid(_playtime):
-				_playtime.flush()
-			SaveService.autosave()
+		_save_before_sleep()
+
+
+## The title and the loading screen have no open garden to write.
+func _save_before_sleep() -> void:
+	if _can_checkpoint():
+		if is_instance_valid(_playtime):
+			_playtime.flush()
+		SaveService.autosave()
 
 
 func _layer(index: int, mode: Node.ProcessMode) -> Control:
@@ -695,9 +724,10 @@ func return_home() -> void:
 
 
 func open_pause() -> void:
+	var saved := _can_checkpoint() and SaveService.save_game()
 	var p := PauseMenu.new()
 	_overlay_root.add_child(p)
-	p.show_menu()
+	p.show_menu(saved)
 
 
 func open_settings() -> void:
@@ -719,7 +749,18 @@ func show_safety() -> void:
 		if panel.restored and is_instance_valid(title):
 			title.queue_free()
 			show_title())
+	panel.open_garden.connect(func(slot: int) -> void:
+		SaveService.path = SaveService.garden_path(slot)
+		_with_loading(continue_game))
 	panel.show_home()
+
+
+## A garden can only be brought in from the main menu: save this one, go
+## there and open the same page again.
+func leave_for_safety() -> void:
+	quit_to_title()
+	if not is_instance_valid(world):
+		show_safety()
 
 
 func open_parents() -> void:
@@ -867,6 +908,7 @@ func _process(delta: float) -> void:
 	_play_seconds += delta
 	if not GameState.is_exploring():
 		return
+	_save_walk(delta)
 	var minutes := int(Settings.get_value("session_minutes"))
 	if minutes > 0 and not _rest_reminded and _play_seconds >= minutes * 60.0:
 		_rest_reminded = true
