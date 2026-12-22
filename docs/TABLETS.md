@@ -119,15 +119,19 @@ loading". Three causes, each measured in Chromium at 1180×820 with the drawing
 calls left out, so that counts are exact and times can be compared with one
 another (not with a tablet's):
 
+Two visits of 20 seconds, one to a well-filled garden (rain, evening, village,
+chapel, farmhouse) and one to a new garden, both versions right after one
+another:
+
 | | Live (`53c9992`) | Now |
 | --- | --- | --- |
-| Programs built on the first walk after loading | 26–27, all in one frame | 0 |
-| Longest frame there | 571–657 ms | 48 ms |
-| Sound copied in the first half minute | about 1,000 MB | 30 MB |
-| Sound held after loading | about 720 MB | 100 MB |
-| Long sounds started again in that time | 40–57 | 0 |
-| Longest frame at the first tap on a hen | 90 ms | 36 ms |
-| First step into the chapel | 448 ms | 44 ms |
+| Longest frame | 520 and 544 ms, on the first walk | 64 and 49 ms |
+| Frames over 100 ms | 5 and 4 | 0 |
+| Programs built after loading | 94 and 60, 27 or 28 in one frame | 15 and 6 |
+| Sound copied while loading | 546 and 573 MB | 118 and 114 MB |
+| Sound copied in those 20 s | 311 and 308 MB | 17 and 12 MB |
+| Long sounds started again | 13 and 12 times | 0 |
+| First step into the chapel | 229 ms | 27 ms |
 
 - **Drawing.** A browser builds a small program for a material when it is
   first drawn. `DrawAhead` draws what a walk needs while the loading picture is

@@ -41,7 +41,11 @@ backpack, **Music**.
   a garden and bringing one in).
 
 The newest pictures (backpack, drum, bells, Bible, clothes) have a dark outline
-and rounded shapes. That is the look to bring the others to.
+and rounded shapes. That is the look to bring the others to. The wooden animals
+on the pens' signs have it too: hen, pig, horse, sheep, cow, a paw in a heart,
+eggs and a milk can (`scripts/world/sign_shapes.gd`; `Icon` draws them as
+`sign_hen` and so on). The plain `cow`, `sheep` and `hen` icons could borrow
+their shapes.
 
 ## How a picture is made here
 
