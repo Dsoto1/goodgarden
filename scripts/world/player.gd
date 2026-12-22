@@ -25,6 +25,10 @@ var finished_parade := false
 var _stick := Vector2.ZERO
 var _pad := preload("res://scripts/world/walking_pad.gd").new()
 var _stuck_time := 0.0
+var _walls: PackedVector3Array = [] # which way each wall, post or person the child touches is facing
+var _passing: Array[Node] = [] # who stands in the way and is being walked round now
+var _way := Vector3.ZERO # to which side
+var _sidesteps := 0 # taken on this walk
 var _spots: Array[TapLight] = [] # where the child is going; the newest first
 var _stride := 0.0
 var _prints := SnowPrints.new()
@@ -98,6 +102,7 @@ func _ready() -> void:
 	set_process_input(false)
 	collision_layer = MeshKit.LAYER_PLAYER
 	collision_mask = MeshKit.LAYER_GROUND | MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_CHARACTER | MeshKit.LAYER_INVISIBLE
+	wall_min_slide_angle = 0.0
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	# A little narrower than the navigation mesh's agent (0.25 m), so any gap
@@ -193,6 +198,8 @@ func walk_to(point: Vector3, use: Interactable = null) -> void:
 	_walk_target = _next_waypoint()
 	_pending_use = use
 	_stuck_time = 0.0
+	_passing.clear()
+	_sidesteps = 0
 	_no_spot()
 	if use == null:
 		_spots.reverse()
@@ -217,6 +224,7 @@ func teleport(point: Vector3, facing_y: float) -> void:
 	global_position = point
 	rotation.y = facing_y
 	velocity = Vector3.ZERO
+	_walls.clear()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -339,8 +347,15 @@ func _physics_process(delta: float) -> void:
 				desired = to.normalized() * (2.45 if on_parade else SPEED) * slow
 	var acceleration := ACCEL if on_parade or _walk_target != null else STEERING_ACCEL
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(desired, acceleration * delta)
-	velocity = Vector3(horizontal.x, velocity.y - 20.0 * delta, horizontal.z)
+	# Glide along what the child is touching. The engine alone stops her dead
+	# when she heads almost straight at a post, and now and then at a corner.
+	var along := horizontal
+	for wall in _walls:
+		if along.dot(wall) < 0.0:
+			along = along.slide(wall) + wall * 0.02 # a hair off it, or it still counts as a bump
+	velocity = Vector3(along.x, velocity.y - 20.0 * delta, along.z)
 	move_and_slide()
+	_feel()
 	if is_on_floor():
 		velocity.y = 0.0
 		_footsteps(get_real_velocity().length() * delta)
@@ -438,6 +453,7 @@ func _trim_road_detour(path: PackedVector3Array, point: Vector3) -> void:
 
 
 func _next_waypoint() -> Vector3:
+	_passing.clear()
 	var p := _path[0]
 	_path.remove_at(0)
 	return Vector3(p.x, global_position.y, p.z)
@@ -452,6 +468,61 @@ func _arrive() -> void:
 		var to := use.global_position - global_position
 		rotation.y = atan2(-to.x, -to.z)
 		Interaction.interact(use)
+
+
+## Notes what the body touches now.
+func _feel() -> void:
+	_walls.clear()
+	for k in get_slide_collision_count():
+		var hit := get_slide_collision(k)
+		for i in hit.get_collision_count(): # the ground often comes first
+			var n := hit.get_normal(i)
+			if absf(n.y) > 0.7:
+				continue
+			_walls.append(_level(n).normalized())
+			var body := hit.get_collider(i) as StaticBody3D
+			if body and body.collision_layer & MeshKit.LAYER_CHARACTER and _walk_target != null and body not in _passing:
+				_step_round(body)
+	# Now and then the engine holds a body fast to the very ground it is on.
+	if _walls.is_empty() and velocity.length() > 0.3 and get_real_velocity().length() < 0.1:
+		global_position.y += 0.02
+
+
+## People aren't on the navigation map, as they move about, so one may stand
+## right on the way. Go past them on the side that is nearer and free, and on
+## round the same side when somebody stands next to them.
+func _step_round(body: StaticBody3D) -> void:
+	var path := _path.duplicate()
+	if _passing.is_empty():
+		path.insert(0, _walk_target)
+	var size := ((body.get_child(0) as CollisionShape3D).shape as BoxShape3D).size
+	var room := Vector2(size.x, size.z).length() / 2.0 + 0.3
+	var there := _level(body.global_position - global_position)
+	while path.size() > 1 and _level(path[0] - body.global_position).length() < room:
+		path.remove_at(0) # a corner of the way that they are standing on
+	var ahead := _level(path[0] - global_position)
+	# Already past them, or the walk ends right where they are.
+	if there.dot(ahead) <= 0.0 or (ahead - there).length() < room or _sidesteps >= 10:
+		return
+	var on := ahead.normalized()
+	var side := on.cross(Vector3.UP)
+	if there.dot(side) > 0.0 if _passing.is_empty() else side.dot(_way) < 0.0:
+		side = -side
+	for way: Vector3 in [side, -side] if _passing.is_empty() else [side]:
+		var step := there + way * room + on * ARRIVE_DISTANCE
+		var from := global_position + Vector3.UP * 0.4
+		var ray := PhysicsRayQueryParameters3D.create(from, from + step + way * 0.2, MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_INVISIBLE)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			_path = path
+			_walk_target = global_position + step
+			_passing.append(body)
+			_way = way
+			_sidesteps += 1
+			return
+
+
+func _level(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0, v.z)
 
 
 ## Tap-to-walk into a wall should not leave the avatar pushing forever.
