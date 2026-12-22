@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Before the menu** — [Download, startup and garden covers](review/OPENING_THE_GARDEN.md#before-the-menu). This follows `5b596c1`. Keep the indexed PNG in the Web release and the animated flower in sync with the native illustration. Check a slow first download, a saved Christmas garden and Less motion on a physical tablet.
+
 **Opening the garden** — [Screenshots and tablet checks](review/OPENING_THE_GARDEN.md). This pass builds on `5b4b0de`. It adds illustrated menus, Parent Garden stationery, chapel figures, icon sheets and the 3D kitten. Keep the shared piece IDs, whole-card touch targets and parent gate intact. Confirm the live revision in current.json. Real tablet timing and feel are still open.
 
 **Painted village** — [In-game captures and tablet checks](review/STORYBOOK.md). This integrates the artwork with the six pockets in the Christmas build `53c9992`. Preserve Calendar, Pets, Map discovery and parent opt-in. Use the latest main for new work. Check the live revision separately. Physical tablet testing remains open.

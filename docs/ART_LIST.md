@@ -1,68 +1,77 @@
 # Art updates: the list
 
-For whoever does the art pass (the owner calls them Astra). The owner has
-talked some of it over with them already, and not all of that is written down
-here, so ask the owner first. The feeling to aim for:
-[Art direction](design/ART_DIRECTION.md).
+For whoever does the next art pass (the owner calls them Astra). The feeling to
+aim for: [Art direction](design/ART_DIRECTION.md). Ask the owner first: some of
+it they have talked over with the artist, and not all of that is written here.
 
-## 1. The music page (the owner's request, 2026-12-22)
+**Start from the newest version.** Three art updates went straight to `main` on
+2026-12-22 while a round of playtest work was under way in the same files. All
+three are in this version, but fitting them together cost time. Take the branch
+named at the top of the [handoff](../HANDOFF.md), and let one person at a time
+change `scripts/ui/`.
 
-> "the clap icon looks very odd. will have astra take an art pass on this
-> section."
+## Painted already
 
-![The music page](screenshots/music_page.jpg)
+`5b4b0de` ([pictures](review/STORYBOOK.md)), `5b596c1` and `d3963d6`
+([pictures](review/OPENING_THE_GARDEN.md)): the loading pictures, the backpack,
+letters, the journal, ten portraits, the calendar, the family tree, the pets'
+name pictures, the title in summer and at Christmas, the pause menu, settings,
+Parent Garden, seeds, the library, the chapel's stories and figures, 75 icons,
+and new models for the kitten, the bunny and the bird.
 
-- **Clap** first. It should read as two hands meeting, even at 30 pixels.
-- **The eight sounds as one family:** drum, clap, whistle, dog, cat, sheep,
-  cow, hen. Drum and whistle have a dark outline, the animals have none. The
-  sheep and the cow are white on cream and nearly vanish, the cat's tail isn't
-  joined to it, and the cow's horns can't be seen.
-- **The buttons on top** (piano, bells, songs, listen, free play), the keyboard
-  itself, and the songbook's pictures (`ToyPiano.SONG_ART`).
-- The notes were cut off along the top. That was the layout and is mended: they
-  sit whole on a stave of five lines. Their places on it are true, so keep
-  those.
+**The music page** the owner asked for is among them: a clap that reads as two
+hands, and the eight sounds as one family. The notes above the keys had been cut
+off by the layout. They sit whole on a stave of five lines now, each in its true
+place, so keep those places.
 
-Code: `scripts/ui/toy_keyboard_panel.gd`. The page opens from the
-backpack, **Music**.
+## Still in the old look
 
-## 2. Others that look weak (from the icon sheet; not asked for yet)
+None of this has been asked for yet. In the order a child meets it:
 
-- **`hand`** is a circle on a stalk. It matters most of these: it stands for
-  "do this" wherever no better picture fits.
-- **`moon`** is a yellow disc with a pale one over it, and the pale one shows.
-  `sleep` in `calendar_icons.gd` is a true crescent.
-- **`home`, `village`, `come_home`** have cream walls that melt into the paper.
-- **`cow`, `lid`, `stone`, `paint`** are hard to tell at button size.
-- Market goods without a picture of their own (ribbon, cloth, spice, honey, a
-  scarf, rope) borrow another one in the Bellhaven stalls: a ribbon shows a
-  flag. For honey there is already a jar, `name_honey`.
-- New this round and drawn in a hurry: `keep` and `bring` (a crate, for saving
-  a garden and bringing one in).
+1. **`hand`**, a circle on a stalk. It stands for "do this" wherever no better
+   picture fits, so it is the most important one left.
+2. **Pages on a plain card:** the map, dressing up, the questions with a yes and
+   a no (`confirm_card.gd`), bedtime, and My gardener (the mirror).
+3. **My pets in winter.** The six pictures show snow, and the orchard behind the
+   page is still in summer. A winter `meadow` would do it.
+4. **The lamb, the puppy and the piglet** are farm models with flat faces, next
+   to a round-eyed kitten.
+5. **My pets, the drawn parts:** the child with a pet on **Walk with me**, the
+   name board, the palette and the small animals on **Looks**
+   (`pet_figures.gd`, `pet_tiles.gd`). They are drawn in code because they take
+   on each pet's coat and collar.
+6. **The rest of the icons:**
 
-The newest pictures (backpack, drum, bells, Bible, clothes) have a dark outline
-and rounded shapes. That is the look to bring the others to. The wooden animals
-on the pens' signs have it too: hen, pig, horse, sheep, cow, a paw in a heart,
-eggs and a milk can (`scripts/world/sign_shapes.gd`; `Icon` draws them as
-`sign_hen` and so on). The plain `cow`, `sheep` and `hen` icons could borrow
-their shapes.
+![The icons that are still drawn in code](screenshots/icons_to_paint.jpg)
 
-## How a picture is made here
+The wooden animals on the pens' signs (`scripts/world/sign_shapes.gd`) can stay:
+the same outlines are cut from wood in the valley, and the page where the child
+paints a sign shows the very sign that stands outside.
 
-Icons are drawn in code, so they stay crisp at every text size and add nothing
-to the download. `Icon.draw(ci, kind, rect, color)` in `scripts/ui/icon.gd` has
-one entry for each name (`pet_icons.gd` and `calendar_icons.gd` have their
-own). `c` is the middle of the square and `s` its side, and everything is a
-fraction of `s`. The ink is `#5a3d28`, the paper `#fff5dc`.
+## How a picture gets in
 
-They show at 30 pixels in a button, 48 beside a prompt, and about 60 on a tile.
+**An icon** goes on a sheet: 400 × 400 pixels, five by five, with a clear
+background (`assets/storybook/keepsakes.webp`, `village.webp`, `play.webp`).
+Write its name in the same place in `Icon.STAMPS` (`scripts/ui/icon.gd`). Leave
+four pixels of air round each one: the windmill's sails had reached into the
+square above and showed as two dashes under the letter blocks.
+
+**A page** is one picture, 1280 × 720 or smaller, opened with
+`painted_page(width, "piece")` (`scripts/ui/modal_panel.gd`). Leave room for the
+largest text size and for a tablet's shape (4:3 shows more of the top and
+bottom). The first time a page opens, a browser stops for 20 to 50 ms to read
+its picture, so no bigger than it has to be. After that the picture stays read
+(`storybook.gd`, up to 3 MB each). One that a child sees every day belongs in
+`EVERYDAY` there: it is read while the loading picture is still up.
+
+**Drawn in code** is still right for anything that changes its colour or has to
+stay crisp at every size: `Icon.draw(ci, kind, rect, color)`, `c` the middle of
+the square, `s` its side, the ink `#5a3d28`.
 
 Keep the names. The content files, the letter's jobs, the journal's stamps and
 the guide bird all look pictures up by name.
 
-A painted picture (SVG or PNG) is fine too where drawing in code can't do it.
-Keep it small: loading time in the browser is what the owner's family minds
-most. Anything not made for this game must be CC0 and be listed in
+Anything not made for this game must be CC0 and be listed in
 `assets/third_party/manifest.json`. Ask the owner before spending any credits.
 
 ## See it, then check it

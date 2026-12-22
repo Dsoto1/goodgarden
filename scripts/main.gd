@@ -285,7 +285,7 @@ func _with_loading(work: Callable) -> void:
 	_opening_garden = true
 	_cover = LoadingCover.new()
 	_overlay_root.add_child(_cover)
-	WebLoading.show_garden_cover(tr("Getting the garden ready…"), _cover.lines(), bool(Settings.get_value("reduced_motion")))
+	_cover.show_caption()
 	_cover_drawn = Time.get_ticks_msec()
 	for i in 3:
 		await get_tree().process_frame # let the cover show before the long build
@@ -306,7 +306,7 @@ func _with_loading(work: Callable) -> void:
 ## World reports each finished step of its build. Outside the browser,
 ## draw the cover once more now and then, so the seedling visibly grows
 ## during the long build. A browser only shows the page once the build
-## returns, so there the page's own animated copy of the cover stands in.
+## returns, so there the page animates the flower and words over the painting.
 func _on_world_progress(fraction: float) -> void:
 	if not is_instance_valid(_cover):
 		return

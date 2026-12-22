@@ -9,16 +9,26 @@ static func run(suite: Node) -> void:
 	_boot_splash(suite)
 	# Outside a browser the page calls are quiet no-ops.
 	WebLoading.title_ready()
-	WebLoading.show_garden_cover("Getting the garden ready…", ["Waking the hens…"], true)
+	suite.check(not WebLoading.show_garden_cover("Getting the garden ready…", ["Waking the hens…"], true), "a native build uses the local flower")
 	WebLoading.hide_garden_cover()
-	suite.check(true, "the page's loading calls do nothing outside a browser")
 
 
 static func _cover(suite: Node) -> void:
+	var season: bool = Christmas.on()
+	Settings._values[Christmas.KEY] = true
+	var winter := LoadingCover.new()
+	suite.eq(winter.get_node("Valley").texture, load("res://assets/storybook/noel.webp"), "opening a Christmas garden keeps the snowy kitten")
+	winter.free()
+	Settings._values[Christmas.KEY] = false
 	var cover := LoadingCover.new()
+	Settings._values[Christmas.KEY] = season
 	suite.add_child(cover)
 	var valley := cover.get_node("Valley") as TextureRect
-	suite.check(valley.texture != null and valley.texture.get_width() > 0, "the garden cover shows the title valley")
+	suite.eq(valley.texture, load("res://assets/storybook/welcome.webp"), "opening a garden keeps the illustrated title")
+	cover.show_caption()
+	suite.check(cover._caption.visible and cover._bloom.texture != null, "native loading has the illustrated flower")
+	suite.eq(TitleScreen.picture_size(Vector2(1024, 768)), Vector2(1152, 768), "4:3 keeps the left edge and kitten in view")
+	suite.eq(TitleScreen.picture_size(Vector2(720, 1280)), Vector2(720, 432), "portrait layout fits the entire lettering")
 	suite.eq(cover.mouse_filter, Control.MOUSE_FILTER_STOP, "the cover keeps taps off the half-built world")
 	var first := cover.line.text
 	var seen := {first: true}
@@ -53,16 +63,15 @@ static func _web_page(suite: Node) -> void:
 	# or scripts from elsewhere.
 	var outside := RegEx.create_from_string("(src|href)\\s*=\\s*[\"']?(https?:)?//|url\\(\\s*[\"']?(https?:)?//|@import|fetch\\(|XMLHttpRequest|sendBeacon")
 	suite.check(outside.search(page) == null, "the page asks nothing of other websites")
-	# The page's valley is a copy of the title art. Copy it again after
-	# changing assets/title_valley.svg (all but its first line).
-	var art := FileAccess.get_file_as_string("res://assets/title_valley.svg").strip_edges()
-	suite.check(page.contains(art.substr(art.find("\n") + 1)), "the page's valley matches assets/title_valley.svg")
+	suite.check(page.contains('src="$GODOT_SPLASH"'), "the download screen reuses the engine splash")
+	var art := FileAccess.get_file_as_string("res://assets/storybook/bloom.svg").strip_edges()
+	suite.check(not art.is_empty() and page.contains(art), "the opening flower matches the native illustration")
 	suite.check(page.length() < 40000, "the page stays light (%d bytes)" % page.length())
 
 
 static func _boot_splash(suite: Node) -> void:
 	var path := str(ProjectSettings.get_setting("application/boot_splash/image", ""))
 	var image: Image = Image.load_from_file(path) if FileAccess.file_exists(path) else null
-	suite.check(image != null and image.get_width() >= 960, "the engine's boot splash is the title valley")
+	suite.check(image != null and image.get_width() >= 960, "the engine splash is large enough for the painted lettering")
 	suite.check(FileAccess.get_file_as_bytes(path).size() < 300000, "the boot splash stays small")
 	suite.check(FileAccess.file_exists(path.get_base_dir().path_join(".gdignore")), "the splash is kept as a file, not imported as a second texture")

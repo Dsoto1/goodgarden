@@ -3,7 +3,7 @@ extends RefCounted
 ## Talks to the loading picture in the game's Web page (html/shell.html).
 ## The page shows a growing seedling while the game downloads and keeps it
 ## up until the title is ready. While a garden opens, the game's own work
-## holds the browser's main thread, so the page's copy of the cover sways
+## holds the browser's main thread, so the flower above the game's painting sways
 ## and changes its line by CSS animation alone, which the browser keeps
 ## running without the main thread.
 ##
@@ -27,10 +27,9 @@ static func title_ready() -> void:
 
 
 ## Cover the page while a garden opens. `still` keeps the picture still.
-static func show_garden_cover(title: String, lines: Array[String], still: bool) -> void:
+static func show_garden_cover(title: String, lines: Array[String], still: bool) -> bool:
 	var api := _api()
-	if api:
-		api.show(title, "\n".join(lines), still)
+	return api != null and api.show(title, "\n".join(lines), still) == true
 
 
 static func hide_garden_cover() -> void:
