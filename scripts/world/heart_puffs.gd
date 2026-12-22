@@ -184,10 +184,15 @@ static func _material(kind: String) -> Material:
 		return _mats[kind]
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
-	m.albedo_color = Color("ff7aa8") if kind == "heart" else Color("ffd45e")
-	m.emission_enabled = true
-	m.emission = m.albedo_color * 0.35 # still bright at dusk
-	m.roughness = 0.55
+	if kind == "heart":
+		m.albedo_color = Color("ff7aa8")
+		m.emission_enabled = true
+		m.emission = m.albedo_color * 0.35 # still bright at dusk
+		m.roughness = 0.55
+	else:
+		# Gold in any light: with the sun behind it, over snow, it went brown.
+		m.albedo_color = Color("ffcc47")
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_mats[kind] = m
 	return m

@@ -16,6 +16,7 @@ const RULES := [
 	[["pet ", "stroke "], "heart"],
 	[["hello", "talk to", "ask ", "say "], "talk"],
 	[["hide-and-seek", "found you"], "child"],
+	[["snowman", "snowball"], "snowman"],
 	[["fish", "catch", "pull it in"], "fish"],
 	[["egg"], "egg"],
 	[["stone", "stepping-stone", "milestone"], "stone"],

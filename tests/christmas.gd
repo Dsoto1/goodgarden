@@ -32,6 +32,8 @@ static func run(suite: Node, main: Main) -> void:
 	_weather(suite)
 	await _wardrobe(suite, world, bare)
 	var keepsakes := await _keepsakes(suite)
+	WorldState.set_fact(SaturdayFun.BUILT, Days.current_day)
+	_saturday_fun(world)._on_day(Days.current_day) # last Saturday's snowman still stands
 	_room_to_walk(suite, world)
 	_room_beside(suite, town, keepsakes)
 	_clear_views(suite, world)
@@ -43,6 +45,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _presents(suite, main)
 	await _manger(suite, main)
 	await _snowmen(suite, town)
+	await _saturday(suite, world)
 	_words(suite)
 
 	Settings.set_value("reduced_motion", still)
@@ -143,10 +146,14 @@ static func _wardrobe(suite: Node, world: World, bare: Array) -> void:
 
 # --- Room to walk, work and see ----------------------------------------------------------
 
+static func _saturday_fun(world: World) -> SaturdayFun:
+	return world.find_children("SaturdayFun", "", true, false)[0]
+
+
 ## The solid pieces, as [middle, half width, half depth] on the ground.
 static func _solid(world: World) -> Array:
 	var out := []
-	for node: Node in world.christmas._up + [world.regions.village.flour_cart]: # the cart has moved
+	for node: Node in world.christmas._up + [world.regions.village.flour_cart, _saturday_fun(world)._finished]: # the cart has moved
 		var shapes := node.find_children("*", "CollisionShape3D", true, false)
 		for shape: CollisionShape3D in shapes:
 			if shape.shape is BoxShape3D and shape.get_parent() is StaticBody3D:
@@ -234,7 +241,7 @@ static func _room_to_walk(suite: Node, world: World) -> void:
 ## Nothing tall stands between the play camera and a job, animal or neighbour.
 static func _clear_views(suite: Node, world: World) -> void:
 	var tall := []
-	for node: Node in world.christmas._up:
+	for node: Node in world.christmas._up + [_saturday_fun(world)._finished]:
 		if node is ChristmasTree:
 			tall.append([(node as Node3D).global_position, 1.3, 0.8, 5.6])
 		elif node is Snowman:
@@ -368,6 +375,69 @@ static func _snowmen(suite: Node, town: ChristmasTown) -> void:
 		man.use.trigger()
 	await suite.wait(1.1)
 	suite.check(man._hat.position.length() < 0.01 and man._body.scale.is_equal_approx(Vector3.ONE), "and lands back on his head, however often they wave")
+
+
+## Saturday's snowman: built by hand from one small snowball. He stays until
+## the snow goes, or until the friends build the next one.
+static func _saturday(suite: Node, world: World) -> void:
+	var fun := _saturday_fun(world)
+	var today := Days.current_day
+	var pages := Journal._entries.duplicate(true)
+	WorldState.clear_fact(SaturdayFun.BUILT)
+	var open := func(day: int) -> void:
+		Days.current_day = day
+		fun._on_day(day)
+		await suite.frames(2)
+	await open.call(6)
+	var use := fun._snow_use
+	suite.eq(_hidden_at_snowman(fun), [], "from the helper's place the snowman and all the friends are in view")
+	var ball := fun._snowman.get_child(0) as Node3D
+	var lit := (use.global_position + use._thing - ball.global_position) * Vector3(1, 0, 1)
+	suite.check(fun.event == "snowman" and use.is_available() and fun._snowman.get_child_count() == 1 and lit.length() < 0.05, "on a Saturday the light stands behind a first small snowball")
+	Settings.set_value("reduced_motion", false)
+	var child := world.player
+	var before := [child.global_position, child.rotation.y]
+	child.teleport(fun.to_global(SaturdayFun.SNOWMAN + Vector3(0.9, 0.05, -0.5)), 0.0) # behind him
+	for k in 4: # faster than the snowballs roll
+		fun._snow_next()
+	await suite.wait(1.2)
+	suite.check(child.global_position.distance_to(fun.to_global(SaturdayFun.SNOWMAN + SaturdayFun.SNOW_SPOT)) < 0.45, "the child steps round to the helper's place")
+	child.teleport(before[0], before[1])
+	var man := fun._finished
+	var left := fun.get_children().filter(func(n: Node) -> bool: return n is StaticBody3D or n == fun._snowman)
+	suite.check(man != null and man.use.is_available() and man.use.prompt == "Wave to the snowman" and not use.is_available() and left.is_empty(), "after four quick taps he is finished, and can be waved to")
+	await open.call(6)
+	suite.check(is_instance_valid(fun._finished) and not is_instance_valid(use) and fun._models.size() == 3, "he is still there when the garden is opened again")
+	await open.call(9)
+	suite.check(fun.event.is_empty() and is_instance_valid(fun._finished) and fun._models.is_empty(), "and in the days after, when the friends are back in the square")
+	Settings._values[Christmas.KEY] = false # without redressing the valley
+	fun._on_setting_changed(Christmas.KEY)
+	suite.check(fun._finished == null, "he goes with the snow")
+	Settings._values[Christmas.KEY] = true
+	await open.call(13)
+	suite.check(fun.event == "snowman" and fun._finished == null and fun._snow_use.is_available(), "and next Saturday there is a new one to build")
+	WorldState.clear_fact(SaturdayFun.BUILT)
+	Journal._entries = pages
+	await open.call(today)
+
+
+## Who can't be seen past somebody else while the child helps.
+static func _hidden_at_snowman(fun: SaturdayFun) -> Array:
+	var view := SaturdayFun.SNOW_VIEW
+	var tilt := deg_to_rad(view.pitch)
+	var camera: Vector3 = SaturdayFun.SNOW_SPOT + Vector3(0, view.height, 0) + Vector3(0, sin(tilt), cos(tilt)) * float(view.distance)
+	var folk := [["the child", SaturdayFun.SNOW_SPOT, 0.22, 1.1], ["the snowman", Vector3.ZERO, 0.4, 1.5]]
+	for i in 3:
+		folk.append([str(fun._models[i].name), SaturdayFun.SNOW_FRIENDS[i], 0.22, 1.0])
+	var hidden := []
+	for one: Array in folk:
+		for other: Array in folk:
+			if other == one:
+				continue
+			var middle: Vector3 = other[1] + Vector3.UP * float(other[3]) * 0.5
+			if Views._through_crown(camera, [one[1] + Vector3.UP * 0.5, one[1] + Vector3.UP * 0.9], middle, other[2], 0.0, other[3]):
+				hidden.append("%s behind %s" % [one[0], other[0]])
+	return hidden
 
 
 static func _words(suite: Node) -> void:

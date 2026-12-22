@@ -209,8 +209,10 @@ func stocking(at: Vector3, size: float, turn := Basis.IDENTITY, colour := RED) -
 
 ## A snowman in a scarf, facing `turn`'s +Z. His hat is a shape of its own
 ## (snowman_hat, put on at the same place), because it may hop (see Snowman).
-func snowman(at: Vector3, height: float, turn := Basis.IDENTITY, scarf := RED) -> void:
-	put(_made("snowman" + scarf.to_html(false), _snowman.bind(scarf)), Transform3D(_sized(turn, Vector3.ONE * height), at))
+## While he is being built, `ball` is the one snowball to make: 1 the bottom,
+## 2 the middle, 3 the head.
+func snowman(at: Vector3, height: float, turn := Basis.IDENTITY, scarf := RED, ball := 0) -> void:
+	put(_made("snowman%s%d" % [scarf.to_html(false), ball], _snowman.bind(scarf, ball)), Transform3D(_sized(turn, Vector3.ONE * height), at))
 
 
 func snowman_hat(at: Vector3, height: float, turn := Basis.IDENTITY, wool := RED, top_hat := true) -> void:
@@ -373,10 +375,15 @@ static func _stocking(t: Trimmings, colour: Color) -> void:
 	t.stick(Vector3(0, -0.15, 0), Vector3(0, 0.05, 0), 0.215, CREAM, 1.0, 0.0, 10)
 
 
-static func _snowman(t: Trimmings, scarf: Color) -> void:
-	t.ball(Vector3(0, 0.22, 0), 0.26, SNOW, Vector3(1, 0.9, 1))
-	t.ball(Vector3(0, 0.55, 0), 0.19, SNOW)
-	t.ball(Vector3(0, 0.79, 0), 0.145, SNOW)
+static func _snowman(t: Trimmings, scarf: Color, only: int) -> void:
+	if only in [0, 1]:
+		t.ball(Vector3(0, 0.22, 0), 0.26, SNOW, Vector3(1, 0.9, 1))
+	if only in [0, 2]:
+		t.ball(Vector3(0, 0.55, 0), 0.19, SNOW)
+	if only in [0, 3]:
+		t.ball(Vector3(0, 0.79, 0), 0.145, SNOW)
+	if only > 0:
+		return
 	for s: float in [-1.0, 1.0]:
 		t.ball(Vector3(s * 0.052, 0.825, 0.128), 0.019, COAL)
 		for k in 2:

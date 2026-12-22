@@ -10,6 +10,18 @@ extends Node3D
 const PICNIC := Vector3(-14.0, 0, 9.0)
 const KITES := Vector3(-36.0, 0, -7.0)
 const SNOWMAN := Vector3(-14.0, 0, 9.0)
+const SNOWMAN_TALL := 1.55
+## The child helps from the front, a step to the side. Seen from there, he
+## stands in the middle with a friend or two on either side, and nobody hides
+## anybody. The first small snowball lies at the child's feet.
+const SNOW_SPOT := Vector3(0.95, 0, 0.9)
+const SNOW_FRIENDS := [Vector3(-1.35, 0, 0.35), Vector3(-1.2, 0, -1.5), Vector3(1.65, 0, -0.45)]
+const SNOWBALL := Vector3(0.62, 0, 0.45)
+## How high he is before each step, for the light behind him.
+const SNOW_HIGH := [0.32, 0.76, 1.15, 1.46]
+## The view comes closer while he is built.
+const SNOW_VIEW := {"distance": 6.3, "pitch": 15.0, "height": 1.2}
+const BUILT := "play.snowman_day" # the day he was finished
 ## Kite colours, one for each friend (and the child's own).
 const KITE_COLOURS := [Color("e8b33c"), Color("a46ac8"), Color("d9564a"), Color("4f8fd0")]
 ## The picnic's little moments as the child sits down with the friends.
@@ -39,7 +51,10 @@ var _child_kite: Node3D
 var _child_kite_until := 0.0
 var _snow_step := 0
 var _snow_use: Interactable
-var _snowman: Node3D
+var _snowman: Node3D # while he is being built
+var _snow_solid: Node3D
+var _rolling: Tween # the snowball on its way to its place
+var _finished: Snowman
 var _t := 0.0
 var _village_friends: HideAndSeek
 var _picnic_chat: Tween
@@ -56,7 +71,7 @@ func build() -> void:
 
 ## Snow for Christmas on a Saturday: the friends build a snowman instead.
 func _on_setting_changed(key: String) -> void:
-	if key == Christmas.KEY and event != event_for(Days.current_day):
+	if key == Christmas.KEY and (event != event_for(Days.current_day) or is_instance_valid(_finished) != _still_stands()):
 		_on_day(Days.current_day)
 
 
@@ -91,6 +106,8 @@ func _on_day(day: int) -> void:
 	_kites.clear()
 	_child_kite = null
 	_snow_step = 0
+	_snow_solid = null
+	_finished = null
 	event = event_for(day)
 	if _village_friends == null:
 		_village_friends = get_tree().get_first_node_in_group("hide_and_seek") as HideAndSeek
@@ -103,6 +120,8 @@ func _on_day(day: int) -> void:
 			_build_kites()
 		"snowman":
 			_build_snowman()
+		"" when _still_stands():
+			_stand()
 
 
 func _friend(i: int, at: Vector3, facing: float) -> CharacterModel:
@@ -279,54 +298,132 @@ func _place_kite(kite: Node3D, hand: Vector3, top: Vector3, sway: float) -> void
 # --- Snowman ----------------------------------------------------------------
 
 func _build_snowman() -> void:
-	var spots := [Vector3(-1.4, 0, 0.3), Vector3(0.1, 0, -1.3), Vector3(1.4, 0, 0.2)]
 	for i in 3:
-		var at: Vector3 = SNOWMAN + spots[i]
+		var at: Vector3 = SNOWMAN + SNOW_FRIENDS[i]
 		_friend(i, at, atan2(at.x - SNOWMAN.x, at.z - SNOWMAN.z))
+	if _still_stands():
+		_stand() # built this morning, and the game was closed since
+		return
 	_snowman = Node3D.new()
 	_snowman.position = SNOWMAN
 	add_child(_snowman)
-	_snow_use = Interactable.create(self, SNOWMAN + Vector3(0, 0, 1.3), str(SNOW_STEPS[0][0]), _snow_next, 0.8, 1.2)
-	HappeningHints.register(_snow_use, "child")
-	_snow_use.round_thing(SNOWMAN + Vector3(0, 0.6, 0), Vector2(0.9, 1.2))
-	_snow_use.reach = 2.4
+	var small := _snowball(1)
+	small.position = SNOWBALL
+	small.scale = Vector3.ONE * 0.42
+	_snow_use = Interactable.create(self, SNOWMAN + SNOW_SPOT, str(SNOW_STEPS[0][0]), _snow_next, 0.8, 1.2)
+	_snow_use.icon = "snowman" # for every step, whatever its words
+	_snow_use.reach = 1.8
+	HappeningHints.register(_snow_use, "snowman")
+	_snow_use.tap_box(SNOWMAN + Vector3(0, 0.8, 0), Vector3(1.1, 1.8, 0.5))
+	_snow_use.round_thing(SNOWMAN + SNOWBALL + Vector3(0, SNOW_HIGH[0] / 2.0, 0), Vector2(0.36, SNOW_HIGH[0]))
+	var near := Zone.create(self, SNOWMAN + Vector3(0.4, 1, 0.8), Vector3(5.0, 3, 4.2))
+	near.player_entered.connect(func() -> void: get_tree().call_group("camera_rig", "push_zone", SNOW_VIEW))
+	near.player_exited.connect(func() -> void: get_tree().call_group("camera_rig", "pop_zone", SNOW_VIEW))
+	near.tree_exiting.connect(func() -> void: get_tree().call_group("camera_rig", "pop_zone", SNOW_VIEW))
+
+
+func _snowball(which: int) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "Snowball%d" % which
+	_snowman.add_child(holder)
+	var t := Trimmings.new()
+	t.snowman(Vector3.ZERO, SNOWMAN_TALL, Basis.IDENTITY, Trimmings.RED, which)
+	t.finish(holder, "Snow")
+	return holder
 
 
 ## One step of the snowman; returns how many steps are done.
 func _snow_next() -> int:
 	if _snow_step >= SNOW_STEPS.size():
 		return _snow_step
-	var snow := Color("f6f8fb")
-	match _snow_step:
-		0:
-			MeshKit.sphere(_snowman, 0.45, Vector3(0, 0.4, 0), "white", Vector3.ONE, 12, 8).material_override = Style.flat(snow)
-		1:
-			MeshKit.sphere(_snowman, 0.32, Vector3(0, 1.0, 0), "white", Vector3.ONE, 12, 8).material_override = Style.flat(snow)
-		2:
-			MeshKit.sphere(_snowman, 0.22, Vector3(0, 1.45, 0), "white", Vector3.ONE, 10, 6).material_override = Style.flat(snow)
-		3:
-			var nose := MeshInstance3D.new()
-			var cone := CylinderMesh.new()
-			cone.top_radius = 0.0
-			cone.bottom_radius = 0.045
-			cone.height = 0.22
-			nose.mesh = cone
-			nose.material_override = Style.flat(Color("e8822e"))
-			nose.position = Vector3(0, 1.45, 0.3)
-			nose.rotation.x = PI / 2.0
-			_snowman.add_child(nose)
-			for side in [-1, 1]:
-				MeshKit.sphere(_snowman, 0.03, Vector3(side * 0.08, 1.52, 0.19), "dark", Vector3.ONE, 6, 3)
-			var scarf := MeshKit.sphere(_snowman, 0.25, Vector3(0, 1.25, 0), "cloth_red", Vector3(1, 0.25, 1), 10, 4)
-			scarf.material_override = Style.flat(Color("c9423a"))
-	_say(tr(str(SNOW_STEPS[_snow_step][1])), 4.0)
+	if _rolling and _rolling.is_running():
+		_rolling.custom_step(2.0) # an eager child: the last snowball lands first
+	var step := _snow_step
 	_snow_step += 1
+	_say(tr(str(SNOW_STEPS[step][1])), 4.0)
+	_step_up()
+	match step:
+		0:
+			_bring(_snowman.get_child(0), SNOWBALL, 0.0, 0.9)
+		1:
+			_bring(_snowball(2), Vector3(0.85, -0.55, -0.5), 0.5, 0.7) # Tom heaves it up
+			_models[2].greet()
+		2:
+			_bring(_snowball(3), Vector3(-0.85, -0.7, 0.2), 0.45, 0.7) # and Pip the head
+			_models[0].greet()
+		3:
+			_snowman.queue_free()
+			_snow_use.visible = false
+			if _snow_solid:
+				_snow_solid.queue_free()
+			_stand()
+			_finished.hello()
+			for friend in _models:
+				friend.greet()
+			WorldState.set_fact(BUILT, Days.current_day)
+			_note("I built a snowman with Pip, Rosie and Tom.")
+			SaveService.autosave()
 	if _snow_step < SNOW_STEPS.size():
 		_snow_use.prompt = str(SNOW_STEPS[_snow_step][0])
-	else:
-		_snow_use.visible = false
-		_note("I built a snowman with Pip, Rosie and Tom.")
+		_snow_use.round_thing(SNOWMAN + Vector3(0, SNOW_HIGH[_snow_step] / 2.0, 0), Vector2(0.8, SNOW_HIGH[_snow_step]), false)
 	return _snow_step
+
+
+## Rolls or lifts one snowball from `start` to its place, where it lands with
+## a plop. The small one grows as it rolls. With less motion it is there at once.
+func _bring(ball: Node3D, start: Vector3, lift: float, seconds: float) -> void:
+	var small := ball.scale
+	var way := func(t: float) -> void:
+		ball.position = start.lerp(Vector3.ZERO, t) + Vector3.UP * lift * sin(t * PI)
+		ball.scale = small.lerp(Vector3.ONE, t)
+	if Settings.get_value("reduced_motion"):
+		way.call(1.0)
+		_landed()
+		return
+	way.call(0.0)
+	_rolling = ball.create_tween()
+	_rolling.tween_method(way, 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE)
+	_rolling.tween_callback(_landed)
+
+
+func _landed() -> void:
+	ToyPiano.play_fun(get_tree(), "plop")
+	HeartPuffs.burst(self, to_global(SNOWMAN + Vector3(0, SNOW_HIGH[mini(_snow_step, 3)] + 0.15, 0.25)), "sparkle", 2)
+	if _snow_solid == null:
+		_snow_solid = MeshKit.solid(self, Vector3(0.68, 1.2, 0.68), SNOWMAN + Vector3(0, 0.6, 0), 0.0, MeshKit.LAYER_CHARACTER)
+	if Settings.get_value("reduced_motion"):
+		return
+	var squash := _snowman.create_tween()
+	squash.tween_property(_snowman, "scale", Vector3(1.07, 0.92, 1.07), 0.09).set_trans(Tween.TRANS_SINE)
+	squash.tween_property(_snowman, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## The child comes to the helper's place, or turns to him when already there.
+func _step_up() -> void:
+	var child := get_tree().get_first_node_in_group("player") as Player
+	if child == null:
+		return
+	var spot := to_global(SNOWMAN + SNOW_SPOT)
+	if Vector2(child.global_position.x - spot.x, child.global_position.z - spot.z).length() > 0.4:
+		child.walk_to(spot)
+		return
+	child.stop()
+	var way := to_global(SNOWMAN) - child.global_position
+	var turn := child.rotation.y + angle_difference(child.rotation.y, atan2(-way.x, -way.z))
+	child.create_tween().tween_property(child, "rotation:y", turn, 0.01 if Settings.get_value("reduced_motion") else 0.25)
+
+
+## The finished snowman, who likes to be waved to.
+func _stand() -> void:
+	_finished = Snowman.make(self, SNOWMAN, SNOWMAN_TALL)
+	_finished.greetable(SNOW_SPOT)
+
+
+## He stays in the meadow until the snow goes, or the friends come to build
+## the next one.
+func _still_stands() -> bool:
+	var ago := Days.current_day - int(WorldState.get_fact(BUILT, -99))
+	return ago >= 0 and ago < 7 and Days.snow() > 0.3
 
 
 # --- Shared -----------------------------------------------------------------
