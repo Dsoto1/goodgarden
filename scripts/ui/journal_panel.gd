@@ -22,46 +22,60 @@ const FOUND_ANIMALS := [["lamb", "Lamb", "sheep"], ["sheep", "Sheep", "sheep"], 
 const FOUND_WONDERS := {"nest": ["Bird's nest", "egg"], "ladybird": ["Ladybird", "bug"], "strawberries": ["Wild strawberries", "flower"], "snail": ["Snail", "bug"], "mushrooms": ["Fairy ring", "seedling"], "butterflies": ["Butterflies", "flower"], "frog": ["Frog", "water"], "feather": ["Feather", "bird"], "robin": ["Robin", "bird"], "acorns": ["Acorns", "acorn"]}
 
 
+const Story := preload("res://scripts/ui/storybook.gd")
+var _illustration: TextureRect
+var _scroll: ScrollContainer
+
+
 func show_journal() -> void:
-	open(720, Color("fbf3dc"))
-	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
-	# The page's day on its own line, so it never squeezes between the buttons.
+	open_surface()
+	var book := Story.Board.new()
+	book.texture = Story.art("book")
+	Story.place(self, book, 0, 0, 1, 1)
 	_heading = UiStyle.label("", "HeadingLabel")
+	_heading.add_theme_font_size_override("font_size", mini(37, roundi(34 * UiStyle.text_scale())))
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(_heading)
+	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_heading.add_theme_color_override("font_color", Color("134740"))
+	Story.place(book, _heading, 0.106, 0.177, 0.36, 0.14)
+	_illustration = TextureRect.new()
+	_illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	Story.place(book, _illustration, 0.098, 0.33, 0.37, 0.505)
+	_prev = Story.hit(tr("Earlier"))
+	_prev.pressed.connect(_turn.bind(-1))
+	Story.place(book, _prev, 0, 0.81, 0.13, 0.18)
+	_next = Story.hit(tr("Later"))
+	_next.pressed.connect(_turn.bind(1))
+	Story.place(book, _next, 0.87, 0.81, 0.13, 0.18)
+	var done := Story.hit(tr("Close the journal"))
+	done.pressed.connect(close)
+	Story.place(book, done, 0.925, 0, 0.075, 0.14)
+	_focus_button.call_deferred(done)
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	top.add_theme_constant_override("separation", 10)
-	content.add_child(top)
-	_prev = UiStyle.button(tr("Earlier"), false, "back")
-	_prev.pressed.connect(func() -> void: _turn(-1))
-	top.add_child(_prev)
-	_next = UiStyle.button(tr("Later"), false, "next")
-	_next.pressed.connect(func() -> void: _turn(1))
-	top.add_child(_next)
-	_found_button = UiStyle.button(tr("Things I've Found"), false, "lens")
+	Story.place(book, top, 0.525, 0.16, 0.37, 0.10)
+	_found_button = UiStyle.story_button(tr("Things I've Found"), false, "lens")
+	_found_button.add_theme_font_size_override("font_size", mini(32, roundi(26 * UiStyle.text_scale())))
 	_found_button.pressed.connect(_toggle_found)
 	top.add_child(_found_button)
-	var hear := UiStyle.read_button(tr("Hear it"))
+	var hear := UiStyle.read_button("")
+	hear.tooltip_text = tr("Hear it")
 	hear.focus_mode = Control.FOCUS_NONE
 	hear.pressed.connect(func() -> void: AudioService.narrate(_spoken_page(), true))
 	top.add_child(hear)
-	var scroll := ScrollContainer.new()
-	# Use the screen: a taller page on a taller screen, never less than before.
-	scroll.custom_minimum_size.y = clampf(get_viewport_rect().size.y - 360.0, 320.0, 560.0)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.follow_focus = true
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	Story.place(book, _scroll, 0.532, 0.29, 0.367, 0.525)
 	_page = VBoxContainer.new()
 	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_page.add_theme_constant_override("separation", 14)
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pad.add_theme_constant_override("margin_right", 18)
+	pad.add_theme_constant_override("margin_right", 12)
 	pad.add_child(_page)
-	scroll.add_child(pad)
-	var done := UiStyle.button(tr("Close the journal"), true, "yes")
-	done.pressed.connect(close)
-	add_buttons([done])
+	_scroll.add_child(pad)
 	_day = Days.current_day
 	# Stamps pressed since the journal was last open stay golden while it is.
 	for e: Dictionary in Journal.entries():
@@ -137,14 +151,33 @@ func _date() -> String:
 	return tr("%s, week %d") % [Days.weekday_name(_day), (_day - 1) / 7 + 1]
 
 
+func _picture() -> int:
+	if _found:
+		return 1
+	var picture := 2
+	for entry in Journal.entries_for_day(_day):
+		if entry.kind == "family":
+			picture = 2
+		elif entry.kind in ["work", "found"]:
+			var words := str(entry.text).to_lower()
+			if "lamb" in words or "sheep" in words:
+				return 1
+			if "chapel" in words or "prayer" in words:
+				return 3
+			picture = 0
+	return picture
+
+
 func _render() -> void:
+	_scroll.scroll_vertical = 0
+	_illustration.texture = Story.art("memory%d" % _picture())
 	for c in _page.get_children():
 		c.queue_free()
 	if _found:
 		_render_found()
 		return
 	var child := preload("res://scripts/child_profile.gd").nickname()
-	_heading.text = _date() if child.is_empty() else tr("%s’s journal · %s") % [child, _date()]
+	_heading.text = _date() if child.is_empty() else tr("%s’s journal\n%s") % [child, _date()]
 	var days := Journal.days_with_entries()
 	_prev.disabled = days.is_empty() or days[0] >= _day
 	_next.disabled = _day >= Days.current_day
@@ -164,7 +197,7 @@ func _render() -> void:
 				# The day's work and finds, each a postcard with a picture.
 				if cards == null:
 					cards = GridContainer.new()
-					cards.columns = 1 if UiStyle.text_scale() > 1.25 else 2
+					cards.columns = 1
 					cards.add_theme_constant_override("h_separation", 18)
 					cards.add_theme_constant_override("v_separation", 16)
 					_page.add_child(cards)

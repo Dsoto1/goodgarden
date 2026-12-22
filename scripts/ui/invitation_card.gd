@@ -5,12 +5,13 @@ extends ModalPanel
 
 func show_invitation(invitation_id: String, mark_read := true) -> void:
 	var data := Invitations.open(invitation_id) if mark_read else Content.get_invitation(invitation_id)
-	open(760, Color("fbf3dc"))
+	painted_page(780, "letter")
 	var spoken := tr(str(data.get("body", "")))
 	var body := UiStyle.label(preload("res://scripts/ui/greeting_words.gd").opening(spoken), "LetterLabel")
 	content.add_child(body)
 	var sig := UiStyle.label("— %s" % tr(str(data.get("signature", ""))), "LetterLabel")
 	sig.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	sig.add_theme_color_override("font_color", Color("165949"))
 	content.add_child(sig)
 	# An invitation to just one thing. Come back later and the same letter
 	# points to the next place, including any missed prerequisite.
@@ -41,14 +42,14 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 		spoken += "\nA little note from home. " + str(note.text)
 	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
-	var keep := UiStyle.button(tr("Keep it in my journal") if mark_read else tr("Close"), true, "journal" if mark_read else "yes")
+	var keep := UiStyle.story_button(tr("Keep it in my journal") if mark_read else tr("Close"), true, "journal" if mark_read else "yes")
 	keep.pressed.connect(close)
 	var buttons := [hear, keep]
 	if not mark_read and Settings.get_value("guide_bird") and not step.is_empty():
-		var guide := UiStyle.button(tr("Show the way"), false, "bird")
+		var guide := UiStyle.story_button(tr("Show the way"), false, "bird")
 		guide.pressed.connect(func() -> void:
 			close()
 			get_tree().call_group("guide_bird", "guide_from_letter"))
 		buttons.insert(1, guide)
-	add_buttons(buttons)
+	add_buttons(buttons).alignment = BoxContainer.ALIGNMENT_CENTER
 	AudioService.narrate(spoken)

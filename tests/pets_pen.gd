@@ -70,6 +70,13 @@ static func _invite(suite: Node, main: Main, pen: PetPen) -> void:
 	holder.set_process(false)
 	holder.rotation.y += 1.6
 	world.player.teleport(lamb.global_position + Vector3(0, 0, 0.6), 0.0) # right by this one, not its brother
+	# Reproduce a sheep walking up behind the child at 30 FPS.
+	var other := Interactable.create(world, world.to_local(world.player.global_position + Vector3(0, 0, 0.14)), "Pet the sheep", Callable())
+	Interaction.update_focus(world.player.global_position, Vector3.FORWARD)
+	suite.check(Interaction.focused == lamb, "a sheep underfoot cannot steal the invitation in front")
+	Interaction.update_focus(world.player.global_position, Vector3.BACK)
+	suite.check(Interaction.focused != lamb, "turning away releases the invitation")
+	other.free()
 	await suite.frames(12)
 	var bubble := holder.get_node_or_null("ComeHomeBubble") as Node3D
 	var lens := world.get_viewport().get_camera_3d().global_position

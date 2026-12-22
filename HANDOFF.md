@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Painted village** — [In-game captures and tablet checks](docs/review/STORYBOOK.md). This integrates the artwork with the six pockets in the Christmas build `53c9992`. Preserve Calendar, Pets, Map discovery and parent opt-in. Use the latest main for new work. Check the live revision separately. Physical tablet testing remains open.
+
 Claude is taking the lead for the next few days. Use the [active queue](docs/ROADMAP.md#active-queue-for-claude) as the master list. Start with a measured walk to the garden. The old Parent Garden assignment is complete.
 
 1. Run `git status -sb`, `git fetch origin` and `git log -1 --oneline origin/main`. Preserve local work in older sessions. Start new work from current `origin/main` in a separate worktree if needed. A safe example from the repository root is `git worktree add -b claude/tablet-followup ../goodgarden-tablet origin/main`.
@@ -15,12 +17,12 @@ Claude is taking the lead for the next few days. Use the [active queue](docs/ROA
 4. For loading work, trace `Main._with_loading` → `World._ready` → `_load_region`, `_bake_navigation` and `_grow_ground_cover`. Today the game builds all regions up front. Preserve saved positions, named anchors, navigation links, NPC schedules, discovery zones, guide jobs and parade paths. A child may resume in a distant room or arrive by map without approaching on foot.
 5. At each stopping point update the active queue with the commit, measurements and remaining risks. Report tested Git revision and live revision separately. Never use real children's data for a test.
 
-Status on 2026-12-22: `main` and the live game are both `ec5d2a6`. Two finished rounds wait on `claude/nifty-brown-a73kyb`, the branch this work is assigned to, for the owner to look and say publish:
+Status on 2026-12-22: published. The owner said "Publish everything", and `main` and the live game are both `53c9992` (previous build `ec5d2a6`). It holds two rounds of work from `claude/nifty-brown-a73kyb`, the branch this work is assigned to:
 
 1. The answer to the second playtest (pets and their pen, the family tree, clear views, the parade round the fountain, the soft glow, the calendar and quiet edges), complete at `f94a536` with 4,621 checks. (Its first half was also pushed to `claude/playtest-round-3`, which now stops at `f6790c8`.)
-2. On top of it, Christmas Mode and the calmer guide bird, described next. They are separate commits, so the first round can still go out alone.
+2. On top of it, Christmas Mode and the calmer guide bird, described next.
 
-The full suite passes with **4,712 checks**, and 218 activities, 253 days and 10 dialogues validate. Nothing in either round has been tried on a physical tablet or a MacBook.
+The full suite passes with **4,712 checks**, and 218 activities, 253 days and 10 dialogues validate. On the live page, a fresh desktop Chromium continued a saved garden, switched Christmas Mode on behind the grown-ups' gate, found it still on after a reload, and began a new garden, without an error. Nothing in either round has been tried on a physical tablet or a MacBook.
 
 ## Christmas Mode (owner's request, 2026-12-22)
 
@@ -38,11 +40,11 @@ What the child finds:
 - **Carols** instead of each place's own tune, by turns (`MusicBox.CAROLS`): Jingle Bells, Deck the Halls, Joy to the World, We Wish You a Merry Christmas, The First Noel, Silent Night, Away in a Manger and O Christmas Tree. All are old tunes, written out as notes like the rest of the music.
 - **The title screen** has its own snowy picture (`title_christmas.gd`), drawn from 16 KB of text.
 
-There is no Santa figure: the heart of it is lights, giving, carols and the manger. That was my choice, not yet the owner's.
+There is no Santa figure: the heart of it is lights, giving, carols and the manger. That was my choice. The owner was told before publishing and left it so.
 
 **Different on purpose.** A rainy day is a snowy one. Every Saturday is for the snowman, instead of the picnic or the kites. Butterflies, bees and drifting petals stay away. The neighbours, the children, the fireflies and the farm animals go by the day's own snow (`Days.winter_snow`), so there is as much to do as ever.
 
-**For the owner to read.** The manger card is new wording from Luke 2 and hasn't been reviewed, like the chapel's other drafts: "Mary wrapped her son in cloths and laid him in a manger, where animals feed. That night, shepherds came in a hurry and found them: Mary and Joseph, and baby Jesus in the manger."
+**The manger card** is new wording from Luke 2. The owner had it to read before publishing. It hasn't had the review that the chapel's other drafts also wait for: "Mary wrapped her son in cloths and laid him in a manger, where animals feed. That night, shepherds came in a hurry and found them: Mary and Joseph, and baby Jesus in the manger."
 
 **When you add something to the valley,** keep it clear of Christmas. `tests/christmas.gd` puts out every keepsake the chapel's stories leave, turns the switch on, and checks that every road, path, parade, view and place to stand is as open as without it. It found the manger standing on the Mustard Seed's shrub and the child hanging ornaments from inside the merry-go-round. The flour cart moves up the road for the big tree and mustn't be hidden: some days the child packs it. A new house gets its lights from one line, `Christmas.house(root, shape)`. Decorations are built in code: `Trimmings` puts any number of garlands, bows and presents into one mesh, and `FairyLights` draws any number of bulbs in one call. They need no download.
 

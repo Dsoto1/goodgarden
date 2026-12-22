@@ -1,6 +1,8 @@
 # Godot
 .godot/
 *.import
+# Keep the storybook art compressed in exported tablet builds.
+!assets/storybook/*.webp.import
 *.translation
 # Local tooling
 /build/

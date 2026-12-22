@@ -11,6 +11,14 @@ static func run(suite: Node) -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var box := DialogueBox.new()
 	root.add_child(box)
+	var story := preload("res://scripts/ui/storybook.gd")
+	var seen := []
+	for id: String in Content.dialogue:
+		var portrait := story.portrait(Content.dialogue[id].speaker)
+		var key: Rect2 = portrait.region if portrait is AtlasTexture else Rect2()
+		suite.check(portrait != null and key not in seen, "distinct illustrated portrait for " + id)
+		seen.append(key)
+	suite.check(story.portrait("narrator") == null, "narration never borrows a face")
 	var original: String = Content.get_invitation("inv_day_001").body
 	suite.eq(Words.opening(original), original, "a letter needs no nickname")
 	WorldState.set_fact("player.name", CHILD)

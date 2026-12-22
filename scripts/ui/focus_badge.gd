@@ -21,6 +21,15 @@ func _ready() -> void:
 	_ring = Ring.new()
 	add_child(_ring)
 	_ring.hide()
+	# Pet invitations change the prompt on the same animal. Retire its
+	# old badge immediately instead of waiting for the next periodic check.
+	Interaction.focus_changed.connect(_refresh_offer)
+
+
+func _refresh_offer(target: Interactable) -> void:
+	_check = 0
+	if target == null or target.icon == "come_home":
+		_ring.hide()
 
 
 ## The thing whose picture shows now (null when none, for tests).

@@ -371,6 +371,13 @@ Loading takes as long as without it (about 12.4 s either way on a desktop
 without a graphics card), and turning the switch on in the middle of play
 takes 0.18 s there.
 
+In software-drawn desktop Chromium the finished web build (`53c9992`) draws
+1.7 to 2.2 pictures a second with the mode off, the same as the round before
+it (`f94a536`, 1.7), and 1.3 to 1.7 with it on: up to a fifth slower. The
+same view wanders by about 10% from run to run, so read these as rough.
+Switching the mode seven times left no nodes, memory or draw calls behind,
+and seven minutes of standing still didn't slow it down.
+
 ### Daylight without shadows (2026-12-22)
 
 When the frame rate stays below 25, the world stops drawing real-time shadows.

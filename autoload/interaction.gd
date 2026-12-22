@@ -54,6 +54,11 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 			facing_penalty = (1.0 - facing.normalized().dot(to / dist)) * 0.8
 		# What is still to do comes before a job already finished today.
 		var score := dist + facing_penalty + (1.0 if target.finished_today() else 0.0)
+		# A second animal can wander right underfoot between the pat
+		# and the invitation. Keep the invitation while facing it close
+		# up. Explicit taps on other animals bypass focus as usual.
+		if target.icon == "come_home" and dist <= 1.0 and facing_penalty <= 0.3:
+			score -= 1.0
 		if score < best_score:
 			best_score = score
 			best = target

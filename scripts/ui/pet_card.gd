@@ -27,7 +27,7 @@ func show_pet(pet_kind := "", start_page := "name") -> void:
 	if kind.is_empty():
 		kind = Pets.walking() if not Pets.walking().is_empty() else "cat"
 	page = start_page
-	open(720)
+	painted_page(720, "meadow", Color("fff3db"))
 	Pets.mark_met(kind)
 	_build()
 	AudioService.narrate(tr("This is %s. Choose a name, if you like.") % Pets.spoken_name(kind))
@@ -76,7 +76,7 @@ func _build() -> void:
 	right.add_child(pages)
 	var group := ButtonGroup.new()
 	for p: Array in [["name", "Name", "letters"], ["looks", "Looks", "paint"]]:
-		var b := UiStyle.button(tr(p[1]), false, p[2])
+		var b := UiStyle.story_button(tr(p[1]), false, p[2])
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = page == p[0]
@@ -90,7 +90,7 @@ func _build() -> void:
 	_body.add_theme_constant_override("separation", 12)
 	content.add_child(_body)
 	_fill_page()
-	var done := UiStyle.button(tr("All done"), true, "yes")
+	var done := UiStyle.story_button(tr("All done"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done], 0)
 	_sync_title()
@@ -129,6 +129,8 @@ func _name_page() -> void:
 		t.toggle_mode = true
 		t.button_group = group
 		t.button_pressed = Pets.picture_name(kind) == id
+		t.picture = preload("res://scripts/ui/storybook.gd").cell("names", names.get_child_count(), 4, 2)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		t.custom_minimum_size = Vector2(118, 104)
 		t.pressed.connect(func() -> void:
 			if t.button_pressed:
@@ -145,7 +147,7 @@ func _name_page() -> void:
 	var own := HBoxContainer.new()
 	own.add_theme_constant_override("separation", 10)
 	_body.add_child(own)
-	var mine := UiStyle.button(tr("My own name"), false, "letters")
+	var mine := UiStyle.story_button(tr("My own name"), false, "letters")
 	own.add_child(mine)
 	_field = LineEdit.new()
 	_field.max_length = Pets.MAX_NAME
@@ -180,7 +182,7 @@ func _name_page() -> void:
 		var walk_group := ButtonGroup.new()
 		var walking := Pets.walking() == kind
 		for w: Array in [["walk", "Walk with me", true], ["home", "Stay home", false]]:
-			var b := UiStyle.button(tr(w[1]), false, w[0])
+			var b := UiStyle.story_button(tr(w[1]), false, w[0])
 			b.toggle_mode = true
 			b.button_group = walk_group
 			b.button_pressed = walking == bool(w[2])
@@ -223,7 +225,7 @@ func _letter_tray() -> Control:
 			var sound := str(preload("res://scripts/activity/primitives/build_word.gd").SOUNDS.get(letter.to_lower(), "")).get_slice(",", 0)
 			AudioService.narrate(sound, true))
 		tray.add_child(b)
-	var rub := UiStyle.button("", false, "back")
+	var rub := UiStyle.story_button("", false, "back")
 	rub.custom_minimum_size = Vector2(LETTER.x * 1.6, LETTER.y)
 	rub.set_meta(&"spoken", tr("Rub out"))
 	rub.pressed.connect(func() -> void:
@@ -257,7 +259,7 @@ func _looks_page() -> void:
 		var current := str(Pets.look(kind).get(part, ""))
 		for o: Array in options:
 			var swatch := str(o[2])
-			var b := UiStyle.button(tr(o[1]), false, "swatch_" + (swatch if not swatch.is_empty() else "none"))
+			var b := UiStyle.story_button(tr(o[1]), false, "swatch_" + (swatch if not swatch.is_empty() else "none"))
 			b.toggle_mode = true
 			b.button_group = group
 			b.button_pressed = str(o[0]) == current
