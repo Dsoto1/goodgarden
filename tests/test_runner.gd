@@ -2566,6 +2566,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/village_life_review.gd").run(self, main)
 		await preload("res://tests/child_profile.gd").run(self, main)
 		await preload("res://tests/pets.gd").run(self, main)
+		await preload("res://tests/pets_pen.gd").run(self, main)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()

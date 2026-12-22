@@ -53,6 +53,45 @@ Answers used: 1.1 six kinds, no cows or horse; 1.2 a neighbour's young one
 comes with a blessing in one caption; 1.4 yes, with the hold; 1.5 the eight
 names.
 
+**Step 3, the pen and the invite.** The pen (`scripts/world/pet_pen.gd`) is in
+the west yard at home-local (−9.8, 0, −1.3), west of the big tree and north of
+the sapling crate and the woodpile, checked in screenshots from the path
+(answer 1.3; the coop fallback was not needed). The first try, (−8.3, 0, 1.0),
+put the pen's gate on the fig tree story spot (Zacchaeus, (−9.2, 0, 2.7),
+which only appears after that story), so the pen moved north. It is there from the first day, empty,
+so the navigation map never changes: low post-and-rail fences with a gap for
+a gate, a trough, straw and wildflowers. After a pat, a lamb, a dog or a pig
+in the world (and the meadow rabbit once it knows her, and the bluebirds once
+the chicks have hatched) shows a small bubble with the cottage and a heart for
+eight seconds, and the same tap says **Come home with me** with that picture
+(`pet_invite.gd`; no box). One tap: it hops, the bubble floats off home, one
+caption says where it waits (a neighbour's young one comes with a blessing:
+"The shepherd says a lamb may live with you"). Ignored, the bubble fades; it offers at most
+once a visit. In the pen each kind gets its house (hutch, kennel, straw
+shelter, bird house on a post) and a little board with its name; a new pet
+waits by the gate until its first pat opens its card. The animal she met
+stays where it was, still there to pet. A walking bird rides on her shoulder.
+Moment 1: coming home after being more than 22 m away, the pets trot to the
+nearest rail, the hens come over and the cat comes to the door (with Less
+motion they stay put and wriggle).
+
+**The pen sign.** The sign on the gate post (`scripts/world/pen_sign.gd`)
+starts fallen apart: a crooked board, loose tilted letters and the last letter
+lying in the grass. **Mend the sign** (hammer) starts `pen_sign_pets`, the
+same `build_word` letters-in-order work as the animal signs, with the word
+PETS (older children: no letter hints, two extra letters). Done, the board
+hangs straight with every letter in place, and **Paint the sign** offers six
+colours (`scripts/ui/sign_paint_card.gd`; one tap paints the world sign and
+the little sign on the card at once). Facts: `pens.pets.sign` (the day it
+was mended) and `pens.pets.sign_color`.
+
+*Other pens reuse it* with two lines: `PenSign.make(region, "<pen>", "<word>",
+at, turn)` beside the pen's gate, and a copy of
+`content/activities/pen_sign_pets.json` with the id `pen_sign_<pen>`, the
+word and its picture, and the facts `pens.<pen>.sign`. Short, sound-out
+words suit 5–7: the sheepfold "lamb", the pig sty "pig", the hen coop "hen",
+the cow byre "cow".
+
 ### What the child sees and does
 
 **Which animals can come home.** One of each kind, six kinds in all:
