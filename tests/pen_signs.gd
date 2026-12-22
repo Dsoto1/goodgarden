@@ -70,6 +70,8 @@ static func _jobs(suite: Node) -> void:
 		var last: DropSlot = step.slots.back()
 		if step.slots.size() != SOUNDS[pen].size() or step.slots[0].position.x < 330.0 or last.position.x + last.size.x > 970.0:
 			wrong.append(pen + ": the word doesn't fit its board")
+		if step.tiles.map(func(t: DragPiece) -> String: return str(t.data["letter"])) == SOUNDS[pen]:
+			wrong.append(pen + ": the word lies there ready made")
 		if not def.world_effects.any(func(e: Dictionary) -> bool: return e["fact"] == "pens.%s.sign" % pen and str(e["value"]) == "$day"):
 			wrong.append(pen + ": nothing remembers it")
 		if SignShapes.mesh(str(PenSign.PENS[pen]["shape"])).get_surface_count() != 1:

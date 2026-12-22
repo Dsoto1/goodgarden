@@ -146,11 +146,15 @@ func _next_word() -> void:
 		while ch in word:
 			ch = spare[rng.randi() % spare.length()]
 		letters.append(ch)
-	for k in range(letters.size() - 1, 0, -1):
-		var j := rng.randi() % (k + 1)
-		var tmp := letters[k]
-		letters[k] = letters[j]
-		letters[j] = tmp
+	var solved := letters.duplicate()
+	for attempt in 9: # the word never lies there ready made
+		for k in range(letters.size() - 1, 0, -1):
+			var j := rng.randi() % (k + 1)
+			var tmp := letters[k]
+			letters[k] = letters[j]
+			letters[j] = tmp
+		if letters != solved:
+			break
 	var gap := minf(24.0, (BOX.size.x - 40 - _row_width(letters, 0.0)) / letters.size())
 	x = BOX.position.x + (BOX.size.x - _row_width(letters, gap)) / 2.0
 	for i in letters.size():
