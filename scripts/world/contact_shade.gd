@@ -1,7 +1,10 @@
 extends RefCounted
 ## Soft shade at ground level under benches, trees, stalls and walls. Use
 ## the existing footprints on the flat valley floor, baked once as a single
-## mesh. A story prop that comes and goes must never leave a shadow behind.
+## mesh. A story prop that comes and goes must never leave a shadow behind,
+## unless something else always takes its place (STANDS_FOR).
+
+const STANDS_FOR := &"always_something_here"
 
 
 static func build(world: World) -> void:
@@ -40,6 +43,8 @@ static func build(world: World) -> void:
 
 static func _permanent(obj: Node, region: Region) -> bool:
 	while obj != region:
+		if obj.has_meta(STANDS_FOR):
+			return true
 		if obj.has_meta(StaticBatch.LIVE_META) or obj.get_script() != null:
 			return false
 		obj = obj.get_parent()

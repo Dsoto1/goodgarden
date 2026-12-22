@@ -67,14 +67,27 @@ func look() -> void:
 	note.closed.connect(_leave)
 	get_tree().call_group("main", "add_overlay", note)
 	AudioService.play("page")
-	var middle := global_position + Vector3(0, 0.62, 0.3)
-	var large := UiStyle.text_scale() > 1.25
-	# Near enough to see their faces, with the angel on the roof still in view.
-	_world.rig.focus_on(middle + Vector3(0, -0.36 if large else -0.16, 0), 4.8 if large else 4.4, 9.0, 0.0, middle + Vector3.BACK)
+	_frame.call_deferred(note)
 	note.read(tr("The first Christmas"), tr("Mary wrapped her son in cloths and laid him in a manger, where animals feed. That night, shepherds came in a hurry and found them: Mary and Joseph, and baby Jesus in the manger."))
 	if not WorldState.has_fact(SEEN):
 		WorldState.set_fact(SEEN, Days.current_day)
 		Journal.add("found", tr("I looked at the manger by the chapel, with Mary, Joseph and baby Jesus."), "christmas_crib")
+
+
+## The whole stable, from the straw to the angel on the roof, in the room the
+## card leaves above it: large letters and a wide screen make a tall card.
+func _frame(note: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(note) or note.is_queued_for_deletion():
+		return
+	const TALL := 3.0
+	const WIDE := 3.7
+	var view := note.get_viewport_rect().size
+	var free := clampf((note.get_child(0) as Control).position.y / view.y, 0.2, 0.75)
+	var high := maxf(TALL / free, WIDE * view.y / view.x) # metres from the picture's top to its bottom
+	var middle := global_position + Vector3(0, TALL * 0.5 - 0.08, 0.3)
+	var distance := high * 0.5 / tan(deg_to_rad(_world.rig.camera.fov) * 0.5)
+	_world.rig.focus_on(middle + Vector3.DOWN * high * (1.0 - free) * 0.5, distance, 9.0, 0.0, middle + Vector3.BACK)
 
 
 func _leave() -> void:

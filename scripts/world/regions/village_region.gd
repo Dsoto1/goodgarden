@@ -290,6 +290,7 @@ func _village_life() -> void:
 		CraftedProps.flower_pot(self, f[0], f[1])
 	# In Christmas Mode the cart makes room here for the big tree.
 	flour_cart = group_node("FlourCart")
+	flour_cart.set_meta(preload("res://scripts/world/contact_shade.gd").STANDS_FOR, true)
 	StaticBatch.merge(CraftedProps.hand_cart(flour_cart, Vector3(4.0, 0, -10.6), -0.2), INF)
 	# Low dry-stone walls either side of the road up from the bridge.
 	CraftedProps.stone_wall(self, Vector3(-2.6, 0, 8.0), Vector3(-2.9, 0, 10.6), 1)

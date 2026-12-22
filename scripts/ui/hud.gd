@@ -598,6 +598,10 @@ func _caption_words(text: String, spoken: String, seconds: float) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _caption_label.get_theme_font_size("font_size")).x
 	_caption_label.custom_minimum_size.x = clampf(ceilf(width) + 8.0, 168.0, 520.0)
 	_caption.custom_minimum_size.x = _caption_label.custom_minimum_size.x + 40.0
+	# Now, not at the next layout: its height was counted at the width of the
+	# caption before, which left a long line in a box three lines tall.
+	_caption_label.size = Vector2(_caption_label.custom_minimum_size.x, 0)
+	_caption_label.update_minimum_size()
 	_caption.visible = true
 	_caption.size = Vector2.ZERO
 	_caption.reset_size()

@@ -2442,6 +2442,11 @@ func test_vertical_slice_end_to_end() -> void:
 	world.add_child(bubble_friend)
 	bubble_friend.global_position = bubble_cam.global_position - bubble_cam.global_basis.z * 6.0 - Vector3(0, 1.5, 0)
 	SpeechBubbles.register(bubble_friend, "Bubble Friend", 1.0)
+	main.hud.show_caption("Good morning!")
+	var one_line := main.hud._caption.size.y
+	main.hud.show_caption("A longer line, still on one row!")
+	eq(main.hud._caption.size.y, one_line, "a caption is only as tall as its own words, whatever was there before")
+	main.hud._caption.hide()
 	main.hud.show_caption("Bubble Friend: The beans are nearly ready.")
 	await frames(2)
 	check(main.hud._bubbles.texts().size() == 1 and main.hud.caption_text().contains("nearly ready"), "a friend's words show in a bubble over their head")
