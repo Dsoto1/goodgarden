@@ -283,14 +283,17 @@ Draw calls, 1280×800, same build for each column (pen left out for "without"):
   pen is twice the size. Of that, about 5 are the tap markers of the animals
   in reach (a gem and a rim each), which the marker work on another branch
   changes.
-- Where it came from: the five names are glyph meshes (`TextMesh`) merged into
-  the houses' one mesh (5 labels were 5 draws; the hidden `Label3D`s still
-  hold the text); the bird house is plaster, not cloth, so it merges too; the
+- Where it came from: the five names were glyph meshes (`TextMesh`) merged
+  into the houses' one mesh; the bird house is plaster, not cloth, so it
+  merges too; the
   sign post is plain scenery in the region merge; the cat, bunny and bird and
   a farm pet's collar use one soft finish so each merges into one draw
   (`PetModel._one_finish`); and on Balanced and Light the pen pets skip the
   shadow pass like the yard's other small things (about 8 draws).
 - The farm pets (lamb, puppy, piglet) are still two surfaces each.
+- Later in the same month the names went back to labels, one draw each: a
+  `TextMesh` leaves the W and the g of the game's font blank, at any size.
+  Today's costs are in the table for the whole round, below.
 
 ### Roads and places that aren't open yet (December 2026)
 
@@ -313,6 +316,34 @@ The saving shrinks as places open and is gone by day 71 (`--day=71` measures
 that). The mist adds a few sums per pixel, only beyond the village's north
 wall and only until Bellhaven opens. The wall calendar is one mesh. Not
 measured on a real tablet.
+
+### The whole round against the live game (2026-12-22)
+
+Draw calls on the low tier, 1280×800, from the same views in the live build
+(`ec5d2a6`) and in this round (pets, family tree, clear views, glow, calendar
+and quiet edges together). "All pets" has five pets at home, the sign painted
+and the puppy walking along.
+
+| View | Day 1 live | Day 1 now | Day 71 live | Day 71 now | Day 71, all pets |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Home | 314 | 306 | 319 | 314 | 316 |
+| Pen | 541 | 510 | 544 | 550 | 569 |
+| Garden | 678 | 646 | 701 | 708 | 713 |
+| Village | 473 | 438 | 521 | 529 | 533 |
+| River | 686 | 643 | 692 | 682 | 689 |
+| Overlook | 226 | 193 | 218 | 243 | 247 |
+
+So a new garden draws less than before, and the busiest view (the garden, with
+everything open) about the same. The overlook draws a little more once
+Bellhaven is open, because the tower, the cottages and the road on the way
+there now wait for their day as separate pieces. It stays far below the
+others. On the medium tier the busiest view is 896 live and 895 now (905 with
+all pets).
+
+A signpost is some thirty small pieces. Merge each one as it is made
+(`StaticBatch.merge(sign, INF)`), or a single sign costs that many draws.
+Trees that step aside (see the handoff) cost no draws, only a few sums per
+leaf. Speed on a real tablet is still to be measured.
 
 ## Layout pass (December 2026)
 
