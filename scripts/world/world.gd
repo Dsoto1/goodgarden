@@ -321,8 +321,11 @@ func _shadow_quality() -> void:
 	var high := Quality.tier() == "high"
 	RenderingServer.global_shader_parameter_set(&"gg_detail", 1.0 if high else (0.6 if Quality.tier() == "medium" and _budget.level < 2 else 0.0))
 	# Keep the baked contact shade beneath objects even when a struggling
-	# device cannot afford another render pass for real-time sunlight.
-	sun.shadow_enabled = _budget.level < 2
+	# device cannot afford another render pass for real-time shadows.
+	var shadows: bool = _budget.level < 2
+	if sun.shadow_enabled != shadows:
+		sun.shadow_enabled = shadows
+		_refresh_light(false)
 	sun.directional_shadow_max_distance = Quality.value("shadow_distance") if _budget.level == 0 else 16.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high else DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_split_1 = 0.38
@@ -624,9 +627,16 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 		bounce += (0.16 if rain else 0.0) - 0.045 * twilight
 		sky_fill = sky_fill.lerp(Color("aaacf6"), evening)
 	RenderingServer.global_shader_parameter_set(&"gg_dusk", evening)
+	var sunlight := SUN_DAY.lerp(SUN_EVENING, evening)
+	if not sun.shadow_enabled:
+		var same := _without_shadow_pass(sunlight.srgb_to_linear() * direct, sky_fill.srgb_to_linear() * bounce)
+		direct = maxf(0.001, maxf(same[0].r, maxf(same[0].g, same[0].b)))
+		bounce = maxf(0.001, maxf(same[1].r, maxf(same[1].g, same[1].b)))
+		sunlight = (same[0] / direct).linear_to_srgb()
+		sky_fill = (same[1] / bounce).linear_to_srgb()
 	environment.fog_density = 0.008 if rain else lerpf(0.0042, 0.0051, evening)
 	environment.fog_light_color = Color("a5c3d4") if rain else Color("a2c6e5").lerp(Color("c79dcc"), evening)
-	sun.light_color = SUN_DAY.lerp(SUN_EVENING, evening)
+	sun.light_color = sunlight
 	sun.rotation_degrees = Vector3(lerpf(-41.0, -16.5, evening), lerpf(-42.0, -153.0, evening), 0.0)
 	if _light_transition and _light_transition.is_running():
 		if keep_transition:
@@ -645,6 +655,28 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 		environment.ambient_light_color = sky_fill
 		for lamp in get_tree().get_nodes_in_group("chapel_light"):
 			lamp.light_energy = m.chapel_light
+
+
+## The sun and sky that look the same without real-time shadows. With them
+## the engine draws the sunlight as a layer of its own, added to the finished
+## picture, and that comes out far brighter than sun and sky mixed in one go:
+## on a slow tablet summer went dull and the snow turned grey.
+static func _without_shadow_pass(sunlight: Color, sky: Color) -> Array[Color]:
+	const LIT := 0.8 # how much of the sun the open ground gets (storybook light())
+	var shade: Vector3 = Vector3(0.55, 0.62, 0.9) * 0.17 # gg_shadow_tint, where the sun isn't
+	var out: Array[Color] = [Color.BLACK, Color.BLACK]
+	for i in 3:
+		var dark := _layered(sky[i], shade[i]) - shade[i]
+		var bright := _layered(sky[i], sunlight[i] * LIT + shade[i] * (1.0 - LIT))
+		# (An evening sun has less blue than the shade. The shade keeps its lavender.)
+		out[0][i] = maxf(0.0, bright - dark - shade[i] * (1.0 - LIT)) / LIT
+		out[1][i] = dark
+	return out
+
+
+## Two lights drawn one over the other on the screen, as one light.
+static func _layered(a: float, b: float) -> float:
+	return pow(pow(a, 1.0 / 2.2) + pow(b, 1.0 / 2.2), 2.2)
 
 
 ## Resting before the sunset finishes must not turn the new morning gold.

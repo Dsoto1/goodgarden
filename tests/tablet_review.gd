@@ -53,6 +53,7 @@ class CheckpointBatch:
 
 
 static func checkpoints(suite: Node, main: Main) -> void:
+	_same_light(suite, main.world)
 	var batch := CheckpointBatch.new()
 	await suite.frames(2)
 	await batch.finish()
@@ -81,3 +82,44 @@ static func checkpoints(suite: Node, main: Main) -> void:
 	SaveService.restore(original)
 	SaveService.autosave()
 	await suite.frames()
+
+
+## Without the shadow pass sun and sky are mixed in one go, which is darker
+## on screen (by 28% on open ground). A struggling tablet may lose the shadows
+## but not the daylight.
+static func _same_light(suite: Node, world: World) -> void:
+	var level: int = world._budget.level
+	var evening := world.evening
+	var worst := 0.0
+	for dusk: float in [0.0, 0.5, 1.0]:
+		world._budget.level = 0
+		world._shadow_quality()
+		world.set_evening(dusk)
+		var with := _on_the_ground(world)
+		world._budget.level = 2
+		world._shadow_quality()
+		var without := _on_the_ground(world)
+		for i in 3:
+			worst = maxf(worst, absf(without[i] / with[i] - 1.0))
+	suite.check(not world.sun.shadow_enabled and worst < 0.15, "a struggling tablet keeps its daylight when the shadows go (%.1f%% off at most)" % (worst * 100.0))
+	world._budget.level = 1
+	world._shadow_quality()
+	world.set_evening(0.0)
+	suite.check(world.sun.shadow_enabled and is_equal_approx(world.sun.light_color.r, World.SUN_DAY.r) and world.environment.ambient_light_energy < 0.5, "and has the ordinary sun and sky again when they come back")
+	world._budget.level = level
+	world._shadow_quality()
+	world.set_evening(evening)
+
+
+## What the open ground gets, as bright as it comes out on the screen.
+static func _on_the_ground(world: World) -> Color:
+	var sun := world.sun.light_color.srgb_to_linear() * world.sun.light_energy * 0.8
+	var sky := world.environment.ambient_light_color.srgb_to_linear() * world.environment.ambient_light_energy
+	var out := Color.BLACK
+	for i in 3:
+		var shade := [0.55, 0.62, 0.9][i] * 0.17 * 0.2 as float
+		if world.sun.shadow_enabled: # two layers, one added over the other
+			out[i] = pow(sky[i], 1.0 / 2.2) + pow(sun[i] + shade, 1.0 / 2.2)
+		else:
+			out[i] = pow(sky[i] + sun[i] + shade, 1.0 / 2.2)
+	return out
