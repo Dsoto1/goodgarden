@@ -2078,7 +2078,12 @@ func test_vertical_slice_end_to_end() -> void:
 			check(button.visible and not pocket.visible and page != null and page.get_script() == preload("res://scripts/ui/family_post.gd"), "the family pocket opens after opt-in")
 			preload("res://scripts/family.gd").share_tree(false)
 		else:
-			check(not pocket.visible and (page is JournalPanel if button.kind == "journal" else page is ToyKeyboardPanel), "the backpack opens " + button.kind)
+			var opened := page is ToyKeyboardPanel
+			if button.kind == "journal":
+				opened = page is JournalPanel
+			elif button.kind == "pets":
+				opened = page is PetCard
+			check(not pocket.visible and opened, "the backpack opens " + button.kind)
 		if page:
 			page.close()
 		await frames(2)
@@ -2560,6 +2565,7 @@ func test_vertical_slice_end_to_end() -> void:
 		preload("res://tests/meadow_friends_review.gd").run(self, main)
 		await preload("res://tests/village_life_review.gd").run(self, main)
 		await preload("res://tests/child_profile.gd").run(self, main)
+		await preload("res://tests/pets.gd").run(self, main)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()

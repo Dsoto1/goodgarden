@@ -649,6 +649,14 @@ func open_dress_up() -> void:
 	p.show_peg()
 
 
+## A pet's card: its name, its looks and "Walk with me" (from the backpack,
+## or the first pat of a new pet).
+func open_pets(kind := "") -> void:
+	var p := PetCard.new()
+	_overlay_root.add_child(p)
+	p.show_pet(kind)
+
+
 func open_journal() -> void:
 	var p := JournalPanel.new()
 	_overlay_root.add_child(p)

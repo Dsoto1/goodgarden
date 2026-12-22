@@ -130,6 +130,8 @@ static func tr_line(text: String) -> String:
 
 
 static func kind_of(w: Wanderer) -> String:
+	if w.has_meta(&"animal_kind"):
+		return str(w.get_meta(&"animal_kind"))
 	return (w.model as FarmAnimal).kind if w.model is FarmAnimal else "cat"
 
 

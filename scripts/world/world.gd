@@ -122,6 +122,7 @@ func _ready() -> void:
 	var playmates := preload("res://scripts/world/playmates.gd").new()
 	playmates.name = "Playmates"
 	add_child(playmates)
+	add_child(PetFollower.new())
 	_limit_detail_range()
 	add_child(sounds)
 

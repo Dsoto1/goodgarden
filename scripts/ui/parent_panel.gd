@@ -424,6 +424,7 @@ func _settings_tab() -> void:
 	play.add_child(UiStyle.label(tr("Older children get bigger numbers and fewer helps in the same work. Bible stories are the same for everyone."), "SmallLabel"))
 	_check(play, tr("A little bird shows the way to the next job"), "guide_bird")
 	_check(play, tr("Offer real-world invitations"), "real_world_invitations")
+	_check(play, tr("Pets may walk with my child"), "pets_follow")
 	var faith := _group(tr("Faith"), tr("Gentle and never scored."))
 	_check(faith, tr("A short prayer at bedtime"), "bedtime_prayer")
 	var time := _group(tr("Time"), tr("A soft reminder to rest; the game never nags or rewards long play."))

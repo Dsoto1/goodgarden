@@ -30,12 +30,13 @@ const DEFAULTS := {
 	"real_world_invitations": true,
 	"work_level": "younger", # younger (about 5-7) | older (about 8-10): how much each activity asks
 	"session_minutes": 0, # 0 = no gentle rest reminder
+	"pets_follow": true, # a pet the child chooses may walk along
 }
 
 ## Tests turn this off so they never touch the developer's real settings file.
 var persist := true
 var garden_active := false
-const PERSONAL := ["work_level", "guide_bird", "bedtime_prayer", "real_world_invitations", "session_minutes"]
+const PERSONAL := ["work_level", "guide_bird", "bedtime_prayer", "real_world_invitations", "session_minutes", "pets_follow"]
 
 var _values: Dictionary = DEFAULTS.duplicate(true)
 

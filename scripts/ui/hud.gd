@@ -134,6 +134,7 @@ func _ready() -> void:
 	_pack_item(tools, "journal", tr("Journal"), "open_journal")
 	_map_tile = _pack_item(tools, "map", tr("Map"), "open_map")
 	_pack_item(tools, "music", tr("Music"), "open_keyboard")
+	_pack_item(tools, "pets", tr("Pets"), "open_pets")
 	_family = _pack_item(tools, "tree", tr("Family"), "open_family")
 	_family.hide()
 	_pocket.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
