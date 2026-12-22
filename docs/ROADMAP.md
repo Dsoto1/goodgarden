@@ -17,7 +17,12 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 
 ## Recently delivered
 
-- **The calendar and quieter edges** (branch `claude/calendar`, not yet published): a page that shows the year, this week and a faint next week, and closed roads, signs and far places that stay out of sight until they open. See the [handoff](../HANDOFF.md#the-calendar-and-ways-that-arent-open-yet-playtest-follow-up).
+- **The second playtest round** (branch `claude/playtest-round-3`, not yet published). Each part has its own section in the [handoff](../HANDOFF.md):
+  - *My pets:* the cat is hers, a pen with a sign to mend and paint, animals that ask to come home, one that walks along.
+  - *The family tree* as a picture, and lanterns on the great oak.
+  - *Clear views:* no tree fills the screen at a job, an animal or along a path, and the parade goes round the fountain, growing by a picture each time.
+  - *Soft glow* and one small picture instead of gold gems. Things done today go quiet.
+  - *The calendar*, and closed roads, signs and far places that stay out of sight until they open.
 - **90153ea** prepared terrain heights and keyboard notes, faster steering response, automatic approach within reach, larger book and tray targets, four illustrated story covers per page, and optional tap-to-place on eight board types.
 - **16c5dc3 and fb1c4f1** added regional celebrations and music, walking through open regions with fades between them, and seven optional Friday road openings. The new stop joins the next parade. Monday access remains automatic.
 - **8804e02** integrated learning suggestions and optional daily limits, sibling connections, picture post and the family tree with remembrance flowers. **0fed20b** added drag steering, the growing parade and the picture songbook.

@@ -15,7 +15,6 @@ const STAND := Vector3(0.5, 0, 1.2)
 var look: Interactable
 var _page: Node3D
 var _shown := -1
-var _light: ShaderMaterial
 
 
 ## `at` is the middle of the page, on the wall's face, facing the room (+z).
@@ -33,8 +32,7 @@ static func make(parent: Node3D, at: Vector3) -> WallCalendar:
 	# A tap on the page itself counts, wherever the child is in the room, and
 	# the page is what glows until it has been looked at today.
 	c.look.tap_box(at, Vector3(SIZE.x + 0.1, SIZE.y + 0.2, 0.25))
-	c.look.mark_at(at + Vector3(0, SIZE.y / 2.0 + 0.05, 0.1))
-	c.look.own_glow = c._glow()
+	c.look.on_wall(at, SIZE)
 	return c
 
 
@@ -60,33 +58,6 @@ func refresh() -> void:
 	StaticBatch.bake_accessories(_page)
 	for m: MeshInstance3D in _page.get_children():
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-func _glow() -> MeshInstance3D:
-	const REACH := 0.22
-	var quad := QuadMesh.new()
-	quad.size = SIZE + Vector2.ONE * REACH * 2.0
-	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/page_glow.gdshader")
-	m.set_shader_parameter("page", SIZE / 2.0)
-	m.set_shader_parameter("reach", REACH)
-	_light = m
-	_on_setting("reduced_motion")
-	Settings.changed.connect(_on_setting) # (a method, so it goes with the page)
-	var glow := MeshInstance3D.new()
-	glow.name = "Glow"
-	glow.mesh = quad
-	glow.material_override = m
-	glow.position.z = 0.012
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	glow.visible = false
-	add_child(glow)
-	return glow
-
-
-func _on_setting(key: String) -> void:
-	if key == "reduced_motion":
-		_light.set_shader_parameter("pulse", 0.0 if Settings.get_value("reduced_motion") else 1.0)
 
 
 ## Which days the page marks as gone, for tests.

@@ -47,9 +47,10 @@ var _glowing := false
 ## while it glows, and a freed object must never be cast to a type.
 var _glow_meshes: Array = []
 var _halo: MeshInstance3D
-## Something made with a glow of its own (a gold edge round a page on the
-## wall), shown instead of the soft light, which would sink into the wall.
+## A glow lying flat round something on a wall (see on_wall), shown instead
+## of the soft light, which would stand on the floor by the child.
 var own_glow: Node3D
+var _wall_light: ShaderMaterial
 ## Each prompt and the day it was last used (see done_today). An animal says
 ## something else for a moment when it may come home (PetInvite), and must
 ## still remember its pat afterwards.
@@ -127,10 +128,28 @@ func tap_box(center_in_parent: Vector3, size: Vector3) -> void:
 	add_child(shape)
 
 
-## Float the picture over the thing itself when the child stands well away
-## from it (a page on the wall behind the bed).
-func mark_at(point_in_parent: Vector3) -> void:
-	_marker.position = point_in_parent - position
+## For something hung on a wall, with the child standing on the floor before
+## it: a soft gold edge round the thing itself, and the picture over it.
+## `middle` is in the parent's space, `yaw` the way the wall faces (0 = +z).
+func on_wall(middle: Vector3, size: Vector2, yaw := 0.0) -> void:
+	const REACH := 0.22
+	var quad := QuadMesh.new()
+	quad.size = size + Vector2.ONE * REACH * 2.0
+	_wall_light = ShaderMaterial.new()
+	_wall_light.shader = preload("res://shaders/wall_glow.gdshader")
+	_wall_light.set_shader_parameter("page", size / 2.0)
+	_wall_light.set_shader_parameter("reach", REACH)
+	var glow := MeshInstance3D.new()
+	glow.name = "WallGlow"
+	glow.mesh = quad
+	glow.material_override = _wall_light
+	glow.position = middle - position + Vector3(0, 0, 0.012).rotated(Vector3.UP, yaw)
+	glow.rotation.y = yaw
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.visible = false
+	add_child(glow)
+	own_glow = glow
+	_marker.position = middle - position + Vector3(0, size.y / 2.0 + 0.05, 0)
 
 
 ## What the prompt button says now ("Give the flowers" while carrying some).
@@ -283,6 +302,7 @@ func _set_glow(on: bool) -> void:
 	_glowing = on
 	if is_instance_valid(own_glow):
 		own_glow.visible = on
+		_wall_light.set_shader_parameter("pulse", 0.0 if Settings.get_value("reduced_motion") else 1.0)
 		return
 	if not on:
 		for v: Variant in _glow_meshes:

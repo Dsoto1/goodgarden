@@ -200,11 +200,11 @@ static func run_world(suite: Node, main: Main) -> void:
 	suite.eq(world.get_world_3d().direct_space_state.intersect_ray(query).get("collider"), wall.look, "a tap on the page reaches it, not the bed below")
 	wall.look._used.clear()
 	wall.look.set_nearby(true)
-	suite.check(wall.look.is_marked() and wall.get_node("Glow").visible and wall.look._halo == null, "the page itself glows softly until it is looked at")
+	suite.check(wall.look.is_marked() and wall.look.own_glow.visible and wall.look._halo == null, "the page itself glows softly until it is looked at")
 	suite.check(wall.look.marker_position().distance_to(wall.global_position) < 0.8, "and its picture floats over the page, not over the floor")
 	wall.look.trigger()
 	await suite.frames(2)
-	suite.check(not wall.get_node("Glow").visible and wall.look.is_available(), "looked at today, it stops glowing but still opens")
+	suite.check(not wall.look.own_glow.visible and wall.look.is_available(), "looked at today, it stops glowing but still opens")
 	var page := main._overlay_root.get_child(-1) as CalendarPanel
 	suite.check(page != null and page.selected == Days.current_day, "looking at it opens the calendar")
 	if page:

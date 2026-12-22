@@ -96,6 +96,10 @@ moment is enough.
 | Friends | Plays hide-and-seek? Skips stones with Pip? | |
 | Home | Notices the hidden egg, the supper guest, the keepsake table? | |
 | Journal | Opens it? Looks at "Things I've Found"? | |
+| Glow | Sees what there is to do from the soft glow? Knows what the small picture means? | |
+| Pets | Pets one again and again? Brings one home, names it, mends the sign? | |
+| Calendar | Looks at it? Understands today, the stamps and the moons? | |
+| Other places | Still asks about places that aren't open? What made them ask? | |
 | Evening and bed | Notices the golden light? Goes home to rest? The prayer? | |
 | Mood | Leaning in / smiling — or bored, frustrated, wanting to stop? | |
 | Help given | What did you say, and when? | |

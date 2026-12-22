@@ -335,4 +335,5 @@ func _dress_up_peg(at: Vector3) -> void:
 	MeshKit.box(self, Vector3(0.04, 0.5, 0.16), at + Vector3(-0.12, 1.28, 0.45), "cloth_red")
 	var it := Interactable.create(self, at + Vector3(-0.7, 0, 0), "Dress up", func() -> void:
 		get_tree().call_group("main", "open_dress_up"), 0.6, 1.8)
+	it.on_wall(at + Vector3(-0.03, 1.42, 0), Vector2(1.3, 0.62), -PI / 2.0)
 	it.reach = 1.6
