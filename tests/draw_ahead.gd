@@ -12,6 +12,8 @@ static func run(suite: Node, main: Main) -> void:
 	_reads(suite, main)
 	var shell := FileAccess.get_file_as_string("res://html/shell.html")
 	suite.check("touch-callout: none" in shell and "overscroll-behavior: none" in shell and "user-select: none" in shell, "a finger held on the game is left to the game")
+	var early := shell.get_slice("<script src=\"$GODOT_URL\">", 0)
+	suite.check("gl.shaderSource = " in early and "gl.getBufferSubData = " in early, "the page skips the engine's unused programs and remembers small shapes, before the engine starts")
 	suite.check(ProjectSettings.get_setting("rendering/driver/depth_prepass/enable.web") == false, "in a browser each thing is drawn once")
 
 

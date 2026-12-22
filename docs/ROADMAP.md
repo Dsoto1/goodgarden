@@ -15,7 +15,7 @@ Baseline on 2026-12-19 is [90153ea](https://github.com/Dsoto1/goodgarden/commit/
 | Order | Work still open | Evidence to record |
 |---|---|---|
 | 1 | Camera jumps on the garden path: reproduced on `6ea6ece` and fixed on main in `cb5a6c4` (tree trunks) and `8e820a6` (a glide for walls). Published to the site as `2c811fe` on 2026-12-20. Still open: feel on a real tablet, a browser run, and the separate sky reflection test. | [Measurements](TABLETS.md#camera-jumps-on-the-garden-path-2026-12-19-on-6ea6ece): one-step moves over 0.5 m went from 4 to 0, largest from 6.29 m to 0.32 m. Frame times unchanged. Walls still pull in. The altar view is checked by code and the suite, not by eye. |
-| 2 | Measure opening a garden and prototype deferring distant scenery. First isolate one expensive component, such as far-region ground cover. Measured on 2026-12-21 (branch `claude/playtest-loading`): about 8–10 s headless, three quarters of it in region set-up. The loading cover and the Web page are friendlier now, but nothing is deferred yet. See [Opening a garden](TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8). | Time to first controllable frame, longest pause when approaching a new area, and a successful Continue away from home. |
+| 2 | Measure opening a garden and prototype deferring distant scenery. First isolate one expensive component, such as far-region ground cover. Measured on 2026-12-21 (branch `claude/playtest-loading`): about 8–10 s headless, three quarters of it in region set-up. The loading cover and the Web page are friendlier now, but nothing is deferred yet. On 2026-12-22 a third of the wait in a browser turned out to be the engine reading small shapes back from the graphics card; the page answers that itself now. See [Opening a garden](TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8). | Time to first controllable frame, longest pause when approaching a new area, and a successful Continue away from home. |
 | 3 | Verify piano, bookcases, story covers and tap-to-place on a physical tablet. Reproduce any remaining misses before tuning. | Model, OS, browser, settings, missed notes or taps and the exact scene. Use browser simulation where hardware is unavailable and label it. |
 | 4 | Recheck save safety and travel after any loading change. | Immediate close and reopen, two separate gardens, map and room travel, road gates and a full festival return. |
 
@@ -23,7 +23,8 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 
 ## Recently delivered
 
-- **The iPad in the browser, saving, and the pauses after loading** (built on 2026-12-22, not published yet). See [the handoff](../HANDOFF.md):
+- **The iPad in the browser, saving, loading, and the pauses after it** (built on 2026-12-22, not published yet). See [the handoff](../HANDOFF.md):
+  - *A garden opens in two thirds of the time* in a browser: 20 seconds instead of 31 on a slow computer. [How](TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8).
   - *Everything a walk needs is drawn while the loading picture is still up*, so the game no longer stands still after leaving the house. *Sounds are no longer copied* again and again in the browser, which had cost a small stop about every second. [Numbers](TABLETS.md#the-first-minutes-in-a-browser-2026-12-22).
   - *Saving* also happens on a walk and when the page is put away, and shows. *Save or bring in a garden* takes a copy along to another device.
   - *Typing* works on a tablet in the browser: names, letters, the PIN.

@@ -108,6 +108,29 @@ and the chapel bells do the same, and a new garden would see them before
   The game's Less motion setting also applies once the garden opens.
   Test a cold start and a return to a saved garden in Safari on a real tablet.
 
+**A third less waiting in a browser (2026-12-22).** The same build takes a
+browser two to three times as long as the desktop, and a third of that was not
+work at all. To join small pieces into one shape (`StaticBatch`), the engine
+reads their points back from the graphics card, and a browser stands still for
+every answer: 54,500 times while a garden opens. A script in `html/shell.html`
+now remembers each shape of up to 4 KB when it goes up (9 MB in all) and
+answers in the card's place. Whoever changes that page must keep its two
+scripts in front of the engine; `tests/draw_ahead.gd` looks for them.
+
+A well-filled garden, the three versions in turn, twice, in Chromium on this
+4-core container with the drawing calls left out:
+
+| | Live, afternoon (`5b596c1`) | This round without the script | With it |
+| --- | ---: | ---: | ---: |
+| From **Continue** to the garden | 31.3 and 30.2 s | 30.2 and 31.3 s | 21.4 and 19.7 s |
+
+To be sure of the copies, a test page asked the card as well and compared every
+answer, 163,294 of them, in an old and a new garden: the loading, My pets, the
+mirror, the map, Christmas on and off, a rainy day, the bakery and the
+farmhouse. None differed. What a browser still waits for is its programs, about
+2 s here. The rest is the engine's own work. A real tablet asks the same
+questions, but how long it waited for each answer hasn't been measured.
+
 The next step for item 2 of the queue is still to try one deferral that
 does not touch deferred calls, such as far-region ground cover, behind its
 own test.
@@ -126,13 +149,13 @@ changed the loading pictures:
 
 | | Live, afternoon (`5b596c1`) | Now |
 | --- | --- | --- |
-| Longest frame | 548 and 519 ms, on the first walk | 63 and 57 ms |
+| Longest frame | 548 and 519 ms, on the first walk | 60 and 47 ms |
 | Frames over 100 ms | 5 and 3 | 0 |
 | Programs built after loading | 93 and 60, 27 in one frame | 15 and 6 |
 | Sound copied while loading | 581 and 627 MB | 118 and 114 MB |
-| Sound copied in those 20 s | 435 and 1,073 MB | 18 and 11 MB |
+| Sound copied in those 20 s | 435 and 1,073 MB | 17 and 10 MB |
 | Long sounds started again | 18 and 54 times | 0 |
-| First step into the chapel | 337 ms | 36 ms |
+| First step into the chapel | 337 ms | 24 ms |
 
 - **Drawing.** A browser builds a small program for a material when it is
   first drawn. `DrawAhead` draws what a walk needs while the loading picture is
@@ -157,9 +180,9 @@ changed the loading pictures:
   50 and 10, calendar 63 and 32, music 41 and 15, Pause 41 and 19. A pet or a
   bird is shaped once for each look, too (`PetModel`), not once per bird.
 
-Still long, each once: the map's first opening (337 ms, 15 programs), the
-mirror (185 ms) and switching Christmas on (704 ms). The calendar needs 60 to
-90 ms for its own drawing whenever it opens.
+Still long, each once: the map's first opening (190 ms, live 350) and
+switching Christmas on (350 ms, live 930). The calendar needs 60 to 90 ms for
+its own drawing whenever it opens.
 
 ### Device checklist
 

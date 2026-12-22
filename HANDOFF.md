@@ -30,7 +30,7 @@ Published on 2026-12-22, after the owner's "Publish everything", as `53c9992`: t
 
 On the live page, a fresh desktop Chromium continued a saved garden, switched Christmas Mode on behind the grown-ups' gate, found it still on after a reload, and began a new garden, without an error. Three painted updates by another agent followed the same day, `5b4b0de`, `5b596c1` and `d3963d6`.
 
-This round, not published yet, is the next two sections. With it the full suite passes with **5,066 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
+This round, not published yet, is the next two sections. With it the full suite passes with **5,067 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
 
 ## An iPad in the browser, saving, and no more long pauses (owner's requests, 2026-12-22)
 
@@ -47,6 +47,8 @@ The family plays on an iPad from toshiroplay.com, in the browser. The owner wrot
 **The pauses had two causes.** *Drawing:* a browser builds the program for a material the first time it is drawn, and the game stands still for it. Some 26 of them came in one go, about eight seconds after leaving the house: more than half a second even on a fast computer. `scripts/world/draw_ahead.gd` now draws the places nearest home, in both of the lights they may need, while the loading picture is still up, together with everything that is hidden at first (hearts, rain, the light under a tap). Join a new effect that starts hidden to `DrawAhead.GROUP`; `tests/draw_ahead.gd` names any that is missing. The browser no longer draws everything twice either (`depth_prepass`), which halves the drawing commands, and it skips the four programs per material that the engine builds but this game never uses (`html/shell.html`).
 
 *Sound:* Godot 4.3's code for browsers copied a whole recording for everyone who played it, 30 MB for the river, and copied it once more each time a loop came round. With seventeen pieces of water in the valley that was a small stop about every second for as long as the game ran, and over 500 MB of memory on the tablet. `tools/web_sound.gd` mends the exported page and `tools/build_web.sh` runs it, so a build made by hand from the editor doesn't have it. The chapel's quiet tone and the bells, which took up to half a second to work out when first heard, are small files now (`AudioService.KEPT`). [Numbers for both](docs/TABLETS.md#the-first-minutes-in-a-browser-2026-12-22).
+
+**Loading is a third shorter in a browser**, 20 seconds instead of 31 on a slow computer. The engine reads every small shape back from the graphics card before it joins them, 54,500 times, and a browser stands still each time. `html/shell.html` remembers the small ones and answers itself ([how, and the proof](docs/TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8)). Keep that page's two scripts in front of the engine when you change it.
 
 **Try** on the iPad: leave the house right after loading, talk to Miss Miriam and open the bean row; lock the screen in the middle of a walk, come back and look where the child stands; save a copy to Files and bring it in again.
 

@@ -280,6 +280,55 @@ Only these small elements need to move while the main thread is building it. */
 		give.call(this, shader, text);
 	};
 }());
+
+// To join hundreds of small pieces into one shape the engine needs their
+// points, and it asks the graphics card for them, tens of thousands of times
+// while a garden opens. The game stands still until each answer is there,
+// and that was a third of the whole wait. So the page remembers a small
+// shape when it goes up and answers in the card's place. The copy goes when
+// the shape does, some 9 MB in all. Whatever is larger, or changes later, or
+// comes in another way is asked as before.
+(function () {
+	const gl = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	if (!gl) {
+		return;
+	}
+	const SMALL = 4096; // bytes: 97 of 100 questions
+	const kept = new WeakMap();
+	const binding = {};
+	binding[gl.ARRAY_BUFFER] = gl.ARRAY_BUFFER_BINDING;
+	binding[gl.ELEMENT_ARRAY_BUFFER] = gl.ELEMENT_ARRAY_BUFFER_BINDING;
+	const send = gl.bufferData;
+	const change = gl.bufferSubData;
+	const ask = gl.getBufferSubData;
+	gl.bufferData = function (target, bytes, usage, from, size) {
+		send.apply(this, arguments);
+		if (binding[target]) {
+			const buffer = this.getParameter(binding[target]);
+			if (buffer && size && size <= SMALL && usage === gl.STATIC_DRAW && bytes instanceof Uint8Array) {
+				kept.set(buffer, bytes.slice(from, from + size));
+			} else if (buffer) {
+				kept.delete(buffer);
+			}
+		}
+	};
+	gl.bufferSubData = function (target) {
+		change.apply(this, arguments);
+		const buffer = binding[target] && this.getParameter(binding[target]);
+		if (buffer) {
+			kept.delete(buffer);
+		}
+	};
+	gl.getBufferSubData = function (target, from, into, at, size) {
+		const buffer = binding[target] && this.getParameter(binding[target]);
+		const copy = buffer && kept.get(buffer);
+		if (copy && size && from + size <= copy.length && into instanceof Uint8Array) {
+			into.set(copy.subarray(from, from + size), at);
+		} else {
+			ask.apply(this, arguments);
+		}
+	};
+}());
 		</script>
 		<script src="$GODOT_URL"></script>
 		<script>
