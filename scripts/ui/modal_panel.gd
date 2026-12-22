@@ -10,14 +10,18 @@ var _mode_pushed := false
 var _button_rows: Array[Control] = []
 
 
-func open(width := 680.0, fill := UiStyle.PAPER) -> VBoxContainer:
+func open_surface() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	content = UiStyle.modal(self, width, fill)
 	GameState.push_mode(GameState.Mode.MENU)
 	_mode_pushed = true
 	AudioService.play("page")
+
+
+func open(width := 680.0, fill := UiStyle.PAPER) -> VBoxContainer:
+	open_surface()
+	content = UiStyle.modal(self, width, fill)
 	_fit_to_screen.call_deferred()
 	return content
 

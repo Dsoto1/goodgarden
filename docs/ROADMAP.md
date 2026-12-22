@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Storybook tablet check** — See the [three in-game captures and test plan](review/STORYBOOK.md) on `codex/storybook-ui`, based on `ec5d2a6`. Compare first and repeat opens, touch targets, large text, and the first piano note. Keep the existing loading work separate. This branch has not been published to ToshiroPlay.
+
 Baseline on 2026-12-19 is [90153ea](https://github.com/Dsoto1/goodgarden/commit/90153eae3031639f1377af501dee865c1e3b2721). Start with [the handoff](../HANDOFF.md) and [tablet checks](TABLETS.md). The owner’s most recent playtest priorities are movement, loading, piano response and choosing activities by touch.
 
 | Order | Work still open | Evidence to record |

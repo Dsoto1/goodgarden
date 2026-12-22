@@ -17,9 +17,11 @@ var _invite_glyph: Icon.Glyph
 var _right: VBoxContainer
 var _tiles: HBoxContainer
 var _map_tile: Button
-var _family: Icon.Tile
+var _family: Button
 var _pack: Icon.Tile
-var _pocket: PanelContainer
+const Story := preload("res://scripts/ui/storybook.gd")
+var _pocket: TextureRect
+var _pack_title: Label
 var _caption: PanelContainer
 var _caption_label: Label
 var _caption_timer: SceneTreeTimer
@@ -119,25 +121,25 @@ func _ready() -> void:
 	_pack.custom_minimum_size.x = 108
 	_pack.pressed.connect(func() -> void: _show_pack(not _pocket.visible))
 	_tiles.add_child(_pack)
-	_pocket = PanelContainer.new()
+	_pocket = Story.Board.new()
 	_pocket.name = "Pocket"
-	_pocket.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_pocket.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var leather := UiStyle.card(Color("965631"), 21)
-	leather.border_color = Color("673f29")
-	leather.set_content_margin_all(10)
-	_pocket.add_theme_stylebox_override("panel", leather)
-	add_child(_pocket)
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 8)
-	_pocket.add_child(tools)
-	_pack_item(tools, "journal", tr("Journal"), "open_journal")
-	_map_tile = _pack_item(tools, "map", tr("Map"), "open_map")
-	_pack_item(tools, "music", tr("Music"), "open_keyboard")
-	_family = _pack_item(tools, "tree", tr("Family"), "open_family")
+	Story.place(self, _pocket, 0, 0, 1, 1)
+	var tools := Control.new()
+	Story.place(_pocket, tools, 0, 0, 1, 1)
+	_pack_item(tools, "journal", tr("Journal"), "open_journal", 0.22)
+	_map_tile = _pack_item(tools, "map", tr("Map"), "open_map", 0.424)
+	_pack_item(tools, "music", tr("Music"), "open_keyboard", 0.626)
+	_family = _pack_item(tools, "tree", tr("Family"), "open_family", 0.835)
 	_family.hide()
-	_pocket.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
-	_pocket.position.y -= 102.0
+	var close := Story.hit(tr("Close"))
+	Story.place(_pocket, close, 0.876, 0, 0.12, 0.21)
+	close.pressed.connect(_show_pack.bind(false))
+	_pack_title = Story.caption(_pocket, "", 35)
+	_pack_title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_pack_title.anchor_bottom = 0.115
+	_pack_title.anchor_top = 0.008
+	_pack_title.anchor_left = 0.32
+	_pack_title.anchor_right = 0.70
 	_pocket.hide()
 	set_process_input(false)
 	# Opens the pause menu (keep playing, settings, grown-ups, save and stop).
@@ -231,41 +233,65 @@ func _ready() -> void:
 	refresh()
 
 
-func _pack_item(row: HBoxContainer, icon: String, label: String, action: String) -> Icon.Tile:
-	var item := Icon.Tile.new(icon, label)
+func _pack_item(row: Control, id: String, label: String, action: String, center: float) -> Button:
+	var item := Story.hit(label)
+	item.name = id
+	Story.place(row, item, center - 0.095, 0.27, 0.19, 0.57)
+	var caption := Story.caption(item, label, mini(46, roundi(41 * UiStyle.text_scale())))
+	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption.anchor_top = 0.73
 	item.pressed.connect(func() -> void:
 		_show_pack(false)
 		get_tree().call_group("main", action))
-	row.add_child(item)
+	# A closed pocket covers both the illustration and its label.
+	var flap := Panel.new()
+	flap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var seam := UiStyle.card(Color("135247"), 23)
+	seam.border_color = Color("d69a50")
+	seam.set_border_width_all(4)
+	flap.add_theme_stylebox_override("panel", seam)
+	Story.place(_pocket, flap, center - 0.10, 0.245, 0.20, 0.61)
+	var button := Icon.Glyph.new("flower", 64)
+	Story.place(flap, button, 0.28, 0.38, 0.44, 0.24)
+	# Hidden children don't emit visibility_changed when the bag opens.
+	_pocket.visibility_changed.connect(func() -> void: flap.visible = not item.visible)
+	item.visibility_changed.connect(func() -> void: flap.visible = not item.visible)
 	return item
 
 
 func _close_pack() -> void:
+	if not _pocket.visible:
+		return
 	_pocket.hide()
+	_pocket.texture = null
+	GameState.pop_mode(GameState.Mode.MENU)
 	set_process_input(false)
-	_pack.kind = "backpack"
-	_pack.caption = tr("Backpack")
-	_pack.tooltip_text = _pack.caption
-	_pack.queue_redraw()
 
 
 func _show_pack(opened: bool) -> void:
+	if opened == _pocket.visible:
+		return
 	if opened:
 		var family := preload("res://scripts/family.gd")
 		_family.visible = family.can_read() or family.has_links()
+		var child := preload("res://scripts/child_profile.gd").nickname()
+		_pack_title.text = tr("Backpack") if child.is_empty() else tr("%s’s Backpack") % child
+		var points := 44
+		while points > 18 and UiStyle.font().get_string_size(_pack_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > _pocket.size.x * 0.36:
+			points -= 1
+		_pack_title.add_theme_font_size_override("font_size", points)
+		_pocket.texture = Story.art("pack")
+		_pocket.move_to_front()
 		_pocket.show()
-		_pocket.reset_size()
+		GameState.push_mode(GameState.Mode.MENU)
 		set_process_input(true)
-		_pack.kind = "backpack_open"
-		_pack.caption = tr("Close")
-		_pack.tooltip_text = _pack.caption
-		_pack.queue_redraw()
+		_pocket.get_child(0).get_child(0).grab_focus()
 	else:
 		_close_pack()
 	refresh()
 
 
-## Dismiss before the walking controller sees a tap on the scenery.
+## The leather around the pockets also dismisses the bag.
 func _input(event: InputEvent) -> void:
 	if not _pocket.visible:
 		return
@@ -274,7 +300,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var point := get_global_transform_with_canvas().affine_inverse() * (event as InputEventMouseButton).position
-		if not _pocket.get_rect().has_point(point) and not _tiles.get_rect().has_point(point):
+		var uv := point / _pocket.size
+		var on_tools := Rect2(0.12, 0.24, 0.82, 0.62).has_point(uv)
+		var on_close := uv.x >= 0.87 and uv.y <= 0.22
+		if not on_tools and not on_close:
 			_show_pack(false)
 			get_viewport().set_input_as_handled()
 
@@ -304,7 +333,7 @@ func refresh() -> void:
 		_caption.visible = false
 		_bubbles.clear()
 	# A speaker gets the stage. The child can still open the map or pause.
-	if not exploring and _pocket.visible:
+	if GameState.mode() != GameState.Mode.MENU and _pocket.visible:
 		_close_pack()
 	var chatting := _bubbles.speaking()
 	_tiles.visible = exploring
@@ -513,7 +542,7 @@ func _on_invitation_pressed() -> void:
 ## Softer HUD in the Chapel.
 func set_quiet(quiet: bool) -> void:
 	var a := 0.45 if quiet else 1.0
-	for n: Control in [_right, _tiles, _pocket, _place_chip]:
+	for n: Control in [_right, _tiles, _place_chip]:
 		if Settings.get_value("reduced_motion"):
 			n.modulate.a = a
 		else:

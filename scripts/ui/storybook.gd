@@ -1,0 +1,78 @@
+extends RefCounted
+## Art uses normalized coordinates so painted controls and their hit areas
+## stay together on wider screens. Only the current board owns its textures.
+
+static func art(piece: String) -> Texture2D:
+	return load("res://assets/storybook/%s.webp" % piece) as Texture2D
+
+
+static func place(parent: Control, node: Control, x: float, y: float, w: float, h: float) -> void:
+	parent.add_child(node)
+	node.anchor_left = x
+	node.anchor_top = y
+	node.anchor_right = x + w
+	node.anchor_bottom = y + h
+	node.offset_left = 0
+	node.offset_top = 0
+	node.offset_right = 0
+	node.offset_bottom = 0
+
+
+static func hit(label: String) -> Button:
+	var b := Button.new()
+	b.tooltip_text = label
+	b.custom_minimum_size = Vector2(72, 72)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color.TRANSPARENT
+		box.set_corner_radius_all(32)
+		if state == "hover" or state == "pressed":
+			box.bg_color = Color(1, 0.88, 0.45, 0.24 if state == "pressed" else 0.1)
+		if state == "focus":
+			box.set_border_width_all(4)
+			box.border_color = Color("ffcc60")
+		b.add_theme_stylebox_override(state, box)
+	return b
+
+
+static func caption(parent: Control, words: String, points: int) -> Label:
+	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = words
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.clip_text = true
+	label.add_theme_color_override("font_color", Color("402418"))
+	label.add_theme_font_size_override("font_size", points)
+	parent.add_child(label)
+	return label
+
+
+## These opaque full-screen paintings need no camera snapshot. Restore the
+## viewport synchronously when switching from the bag to another activity.
+class Board:
+	extends TextureRect
+	var _holding := false
+
+	func _init() -> void:
+		expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		visibility_changed.connect(_sync)
+
+	func _ready() -> void:
+		_sync()
+
+	func _sync() -> void:
+		if is_visible_in_tree() and texture != null:
+			if not get_viewport().disable_3d:
+				get_viewport().disable_3d = true
+				_holding = true
+		else:
+			_release()
+
+	func _exit_tree() -> void:
+		_release()
+
+	func _release() -> void:
+		if _holding:
+			get_viewport().disable_3d = false
+			_holding = false

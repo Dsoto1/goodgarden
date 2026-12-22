@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Storybook tablet check** — See the [three in-game captures and test plan](docs/review/STORYBOOK.md) on `codex/storybook-ui`, based on `ec5d2a6`. Compare first and repeat opens, touch targets, large text, and the first piano note. Keep the existing loading work separate. This branch has not been published to ToshiroPlay.
+
 Claude is taking the lead for the next few days. Use the [active queue](docs/ROADMAP.md#active-queue-for-claude) as the master list. Start with a measured walk to the garden. The old Parent Garden assignment is complete.
 
 1. Run `git status -sb`, `git fetch origin` and `git log -1 --oneline origin/main`. Preserve local work in older sessions. Start new work from current `origin/main` in a separate worktree if needed. A safe example from the repository root is `git worktree add -b claude/tablet-followup ../goodgarden-tablet origin/main`.

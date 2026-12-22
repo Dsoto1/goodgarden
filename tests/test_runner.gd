@@ -2048,6 +2048,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(not pocket.visible and bag.visible and main.hud._tiles.get_child_count() == 2, "only Backpack and Pause take room on the walk")
 	bag.pressed.emit()
 	await frames(2)
+	check(GameState.mode() == GameState.Mode.MENU and get_viewport().disable_3d, "the opaque bag stops walking and skips the hidden world draw")
 	check(pocket.visible and main.hud._map_tile.is_visible_in_tree() and not main.hud._prompt_panel.visible, "opening the backpack reveals the unlocked map")
 	var tap_pack := InputEventMouseButton.new()
 	tap_pack.button_index = MOUSE_BUTTON_LEFT
@@ -2057,14 +2058,15 @@ func test_vertical_slice_end_to_end() -> void:
 	check(pocket.visible, "tapping inside the pocket still lets the button receive the tap")
 	tap_pack.position = Vector2(150, 220)
 	main.hud._input(tap_pack)
-	check(not pocket.visible and GameState.is_exploring(), "a tap on scenery closes the pocket")
+	check(not pocket.visible and GameState.is_exploring(), "a tap on the leather closes the pocket")
+	check(not get_viewport().disable_3d and pocket.texture == null, "closing the bag restores the village and releases the painting")
 	bag.pressed.emit()
 	var close_pack := InputEventAction.new()
 	close_pack.action = &"pause"
 	close_pack.pressed = true
 	main.hud._input(close_pack)
 	check(not pocket.visible and GameState.is_exploring(), "back closes the backpack without pausing")
-	for button: Icon.Tile in pocket.get_child(0).get_children():
+	for button: Button in pocket.get_child(0).get_children():
 		if button == main.hud._map_tile:
 			continue
 		if button == main.hud._family:
@@ -2078,7 +2080,7 @@ func test_vertical_slice_end_to_end() -> void:
 			check(button.visible and not pocket.visible and page != null and page.get_script() == preload("res://scripts/ui/family_post.gd"), "the family pocket opens after opt-in")
 			preload("res://scripts/family.gd").share_tree(false)
 		else:
-			check(not pocket.visible and (page is JournalPanel if button.kind == "journal" else page is ToyKeyboardPanel), "the backpack opens " + button.kind)
+			check(not pocket.visible and (page is JournalPanel if button.name == "journal" else page is ToyKeyboardPanel), "the backpack opens " + button.name)
 		if page:
 			page.close()
 		await frames(2)
