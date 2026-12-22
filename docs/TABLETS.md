@@ -292,6 +292,28 @@ Draw calls, 1280×800, same build for each column (pen left out for "without"):
   shadow pass like the yard's other small things (about 8 draws).
 - The farm pets (lamb, puppy, piglet) are still two surfaces each.
 
+### Roads and places that aren't open yet (December 2026)
+
+Closed roads' signs and travellers, the closed far places and the buildings
+on the Bellhaven road are no longer drawn, and a thicket (three or four
+instanced plants) replaced each fence. On day 1 every view is lighter. Draw
+calls with `tools/perf_probe.tscn -- --tiers=low,medium`, 1280×800, on
+`e8135b9` and on the calendar branch:
+
+| View | Low before | Low after | Medium before | Medium after |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 311 | 297 | 351 | 334 |
+| Pen | 551 | 524 | 688 | 661 |
+| Garden | 672 | 644 | 830 | 804 |
+| Village | 469 | 438 | 522 | 489 |
+| River | 692 | 649 | 766 | 724 |
+| Overlook | 233 | 189 | 265 | 211 |
+
+The saving shrinks as places open and is gone by day 71 (`--day=71` measures
+that). The mist adds a few sums per pixel, only beyond the village's north
+wall and only until Bellhaven opens. The wall calendar is one mesh. Not
+measured on a real tablet.
+
 ## Layout pass (December 2026)
 
 Every screen was checked at three shapes: an iPad (1024×768), an iPad with

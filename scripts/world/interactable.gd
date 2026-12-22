@@ -47,6 +47,9 @@ var _glowing := false
 ## while it glows, and a freed object must never be cast to a type.
 var _glow_meshes: Array = []
 var _halo: MeshInstance3D
+## Something made with a glow of its own (a gold edge round a page on the
+## wall), shown instead of the soft light, which would sink into the wall.
+var own_glow: Node3D
 ## Each prompt and the day it was last used (see done_today). An animal says
 ## something else for a moment when it may come home (PetInvite), and must
 ## still remember its pat afterwards.
@@ -122,6 +125,12 @@ func tap_box(center_in_parent: Vector3, size: Vector3) -> void:
 	shape.shape = box
 	shape.position = center_in_parent - position
 	add_child(shape)
+
+
+## Float the picture over the thing itself when the child stands well away
+## from it (a page on the wall behind the bed).
+func mark_at(point_in_parent: Vector3) -> void:
+	_marker.position = point_in_parent - position
 
 
 ## What the prompt button says now ("Give the flowers" while carrying some).
@@ -272,6 +281,9 @@ func _set_glow(on: bool) -> void:
 	if on == _glowing:
 		return
 	_glowing = on
+	if is_instance_valid(own_glow):
+		own_glow.visible = on
+		return
 	if not on:
 		for v: Variant in _glow_meshes:
 			if not is_instance_valid(v):

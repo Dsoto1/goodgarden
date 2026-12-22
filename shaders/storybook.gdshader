@@ -90,4 +90,9 @@ void fragment() {
 		ALBEDO *= mix(vec3(0.62, 0.82, 0.99), vec3(0.88, 0.52, 0.22), lamplight);
 		EMISSION = c.rgb * vec3(1.0,0.65,0.28) * lamplight + glint * vec3(0.12,0.13,0.14);
 	}
+	float mist = north_mist(world_pos, CAMERA_POSITION_WORLD.y, TIME);
+	if (mist > 0.0) {
+		ALBEDO *= 1.0 - mist;
+		EMISSION = mix(EMISSION, mist_color(), mist);
+	}
 }

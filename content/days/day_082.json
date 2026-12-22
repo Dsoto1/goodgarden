@@ -8,5 +8,6 @@
 	"primary_activity": "harvest_thanks",
 	"free_work": ["home_set_table"],
 	"chapel": ["good_samaritan", "mustard_seed", "leaven", "lost_sheep", "fishers", "five_thousand", "good_shepherd"],
+	"event": {"name": "The Harvest Supper", "icon": "wheat"},
 	"season": "Autumn"
 }

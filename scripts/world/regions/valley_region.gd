@@ -12,6 +12,8 @@ const SOUTH_GROVES := 8.5
 ## Feeding troughs along the sheepfold's north fence.
 const TROUGHS := [Vector3(25.8, 0, -25.2), Vector3(27.6, 0, -25.2), Vector3(29.4, 0, -25.2)]
 
+## The whole landscape's material, for the roads painted on it.
+var land_material: ShaderMaterial
 var _fed: Node3D # hay in the troughs and lambs eating, on a day they are fed
 var _flour: Node3D # flour sacks by the mill, once flour has been made
 var _orchard: Node3D # the young apple trees, once planted
@@ -69,13 +71,13 @@ func build() -> void:
 	shape.position.y = -0.5
 	ground.add_child(shape)
 	add_child(ground)
-	var roads := Terrain.road_segments()
-	var material := Style.material("ground", {"wrap": 0.3, "roads": roads, "road_count": roads.size()})
+	# Roads paints the ways that are open (Roads.sync).
+	land_material = Style.material("ground", {"wrap": 0.3, "road_count": 0})
 	for patch in Terrain.build_patches():
 		var land := MeshInstance3D.new()
 		land.name = "Landscape"
 		land.mesh = patch
-		land.material_override = material
+		land.material_override = land_material
 		add_child(land)
 
 	# The river winds through the valley from the waterfall in the west, with

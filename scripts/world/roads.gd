@@ -3,10 +3,16 @@ extends Node3D
 ## The roads out of the valley, walkable. Each road in `Terrain.ROADS` gets
 ## ground built from the very triangles of the visible land (so the child
 ## walks on what they see), an invisible verge either side to keep to the
-## road, a gate that stays shut until the place it leads to has opened, and
-## walking ground for tap-to-walk, linked to the valley's and each place's.
-## The valley's edge and each place's edge leave a gap where a road comes
-## through (`edge`).
+## road, a gap that stays grown over until the place it leads to has opened,
+## and walking ground for tap-to-walk, linked to the valley's and each
+## place's. The valley's edge and each place's edge leave a gap where a road
+## comes through (`edge`).
+##
+## A road the child can't take yet doesn't call to them: no dirt is painted on
+## the grass, its signpost isn't there (Roadside), the way out is a flowering
+## thicket like the rest of the valley's edge, and Bellhaven stays a pale
+## shape in the mist. The calendar tells when a road is coming. The morning it
+## opens, or when a parade opens it early, the road is simply there.
 
 ## Where each road leads (by index in Terrain.ROADS).
 const PLACES := ["wilderness", "farmlands", "lake", "coast", "monastery", "mountains", "city"]
@@ -25,8 +31,19 @@ const GATES := [
 const GRID_SIZE := 640.0
 const GRID_STEP := 4.0
 
+## A road opened or closed (a new morning, a parade, another garden).
+signal ways_changed
+
+## The land's own material: its shader paints the open roads.
+var ground: ShaderMaterial
 var _gates: Array = [] # [node, blocker, place ids]
 var _areas: Array[Rect2] = [] # each place's walkable area, in world x/z
+## Seconds until the mist is close enough to hide things appearing in it (0
+## when no road is being revealed).
+var rolling_in := 0.0
+var _painted: Array[float] = [] # metres of each road painted now
+var _mist := -1.0
+var _reveal: Tween
 
 
 ## Builds the roads; `areas` are the places' walkable areas in world x/z.
@@ -90,20 +107,118 @@ func build(areas: Array[Rect2]) -> void:
 	sync()
 	Days.day_started.connect(func(_d: int) -> void: sync())
 	WorldState.fact_changed.connect(func(_k: String, _v: Variant) -> void: sync())
+	Discovery.discovered.connect(sync.unbind(1))
 
 
-## Opens each gate once a place it leads to has opened (or been visited).
+## Opens each gate once a place it leads to has opened (or been visited),
+## and shows as much of each road as the child can walk.
 func sync() -> void:
-	var entries := {}
-	for entry: Dictionary in Content.get_world("regions").get("regions", []):
-		entries[entry["id"]] = entry
+	var changed := false
 	for g: Array in _gates:
-		var open := false
-		for id: String in g[2]:
-			if Discovery.is_discovered(id) or (entries.has(id) and World.is_open(entries[id])):
-				open = true
+		var open := (g[2] as Array).any(place_open)
+		changed = changed or (g[0] as Node3D).visible == open
 		(g[0] as Node3D).visible = not open
 		(g[1] as StaticBody3D).collision_layer = 0 if open else MeshKit.LAYER_INVISIBLE
+	if changed or _painted.is_empty():
+		_show_ways()
+		ways_changed.emit()
+
+
+## Whether a place beyond the valley has opened (or been visited).
+static func place_open(id: String) -> bool:
+	if Discovery.is_discovered(id):
+		return true
+	for entry: Dictionary in Content.get_world("regions").get("regions", []):
+		if entry["id"] == id:
+			return World.is_open(entry)
+	return false
+
+
+## How many metres of road `i` (along Terrain.ROADS) can be walked now: none
+## while its first gate is grown over, then up to the next closed one.
+static func open_length(i: int) -> float:
+	var first := true
+	for g: Array in GATES:
+		if g[0] != i:
+			continue
+		if not (g[2] as Array).any(place_open):
+			return 0.0 if first else float(g[1])
+		first = false
+	return INF
+
+
+static func road_length(i: int) -> float:
+	var total := 0.0
+	for k in range(1, Terrain.ROADS[i].size()):
+		total += (Terrain.ROADS[i][k - 1] as Vector2).distance_to(Terrain.ROADS[i][k])
+	return total
+
+
+## Paints the open roads and lifts the mist from the way to Bellhaven. A road
+## that opens while the child plays draws itself out through the grass. The
+## mist first rolls close, so the buildings along the road (Waysides) can come
+## into view behind it, then lifts.
+func _show_ways() -> void:
+	var want: Array[float] = []
+	for i in Terrain.ROADS.size():
+		want.append(minf(open_length(i), road_length(i)))
+	var mist := 0.0 if place_open("city") else 1.0
+	if _reveal:
+		_reveal.kill()
+		_reveal = null
+	var from := _painted.duplicate()
+	var hazy := _mist
+	var live: bool = not from.is_empty() and GameState.is_exploring() and not Settings.get_value("reduced_motion")
+	rolling_in = 0.0
+	if not live:
+		_paint(want, mist)
+		return
+	_reveal = create_tween()
+	if hazy == 1.0 and mist == 0.0:
+		rolling_in = 1.4
+		_reveal.tween_method(func(m: float) -> void: _paint(from, m), 1.0, 2.0, rolling_in).set_trans(Tween.TRANS_SINE)
+		hazy = 2.0
+	_reveal.tween_method(func(t: float) -> void:
+		var now: Array[float] = []
+		for i in want.size():
+			now.append(lerpf(from[i], want[i], t) if want[i] > from[i] else want[i])
+		_paint(now, lerpf(hazy, mist, t)), 0.0, 1.0, 4.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _paint(lengths: Array[float], mist: float) -> void:
+	_painted = lengths.duplicate()
+	_mist = mist
+	RenderingServer.global_shader_parameter_set(&"gg_mist", mist)
+	if ground == null:
+		return
+	var lines := segments(lengths)
+	ground.set_shader_parameter("road_count", lines.size())
+	if not lines.is_empty():
+		ground.set_shader_parameter("roads", lines)
+
+
+## The painted stretches for `lengths` metres of each road, as the ground
+## shader wants them (a.xy, b.xy in world x/z).
+static func segments(lengths: Array[float]) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	for i in Terrain.ROADS.size():
+		var left := lengths[i]
+		for k in range(1, Terrain.ROADS[i].size()):
+			var a: Vector2 = Terrain.ROADS[i][k - 1]
+			var b: Vector2 = Terrain.ROADS[i][k]
+			var length := a.distance_to(b)
+			if left <= 0.05:
+				break
+			if left < length:
+				b = a.lerp(b, left / length)
+			out.append(Vector4(a.x, a.y, b.x, b.y))
+			left -= length
+	return out
+
+
+## How much of each road is painted, for tests.
+func painted() -> Array[float]:
+	return _painted
 
 
 ## A road's line as the child walks it: from just inside the valley (or
@@ -305,8 +420,9 @@ func _name_zone(i: int) -> void:
 		zone.player_exited.connect(func() -> void: Discovery.leave(id))
 
 
-## A gate across road `i`, `at` metres along its own line, shut until one of
-## `places` opens: a wooden fence and an invisible bar.
+## The gap where road `i` leaves, `at` metres along its own line, until one of
+## `places` opens: bushes, ferns and flowers grown across it, like the rest of
+## the valley's edge, and an invisible bar.
 func _gate(i: int, at: float, places: Array) -> void:
 	var road: Array = Terrain.ROADS[i]
 	var walked := 0.0
@@ -321,22 +437,38 @@ func _gate(i: int, at: float, places: Array) -> void:
 		walked += seg
 	var across := dir.orthogonal() * (VERGE + 0.2)
 	var node := Node3D.new()
-	node.name = "Gate_" + PLACES[i]
+	node.name = "Gate_%s_%d" % [PLACES[i], roundi(at)]
 	add_child(node)
 	var left := Vector3(p.x + across.x, 0, p.y + across.y)
 	var right := Vector3(p.x - across.x, 0, p.y - across.y)
 	left.y = Terrain.height(left.x, left.z)
 	right.y = Terrain.height(right.x, right.z)
-	for v: Vector3 in [left, right]:
-		MeshKit.box(node, Vector3(0.22, 1.3, 0.22), v + Vector3(0, 0.65, 0), "wood_dark")
-	for h: float in [0.45, 0.9]:
-		var rail := MeshKit.box(node, Vector3(0.12, 0.14, left.distance_to(right)), (left + right) / 2.0 + Vector3(0, h, 0), "wood")
-		rail.rotation.y = atan2(right.x - left.x, right.z - left.z)
-		rail.rotation.x = -atan2(right.y - left.y, Vector2(right.x - left.x, right.z - left.z).length())
+	_thicket(node, p, dir, hash(PLACES[i]) + int(at))
 	var blocker := MeshKit.solid(self, Vector3(0.4, 3.0, left.distance_to(right) + 0.4), (left + right) / 2.0 + Vector3(0, 1.5, 0), atan2(right.x - left.x, right.z - left.z), MeshKit.LAYER_INVISIBLE)
 	blocker.add_to_group("road_gates")
 	blocker.set_meta("outward", Vector3(dir.x, 0, dir.y))
 	_gates.append([node, blocker, places])
+
+
+## [prop, across (-1 to 1), metres out from the bar, scale]: low enough to see
+## the child over on the camera's side, with room for no path between, and in
+## the meadow's own greens, so nothing here catches the eye.
+const THICKET := [
+	["bush_flowers", -0.98, 0.7, 1.15], ["bush_flowers", -0.58, 1.05, 1.3], ["bush_flowers", -0.16, 0.75, 1.2], ["bush_flowers", 0.26, 1.1, 1.35], ["bush_flowers", 0.64, 0.75, 1.15], ["bush_flowers", 1.0, 1.0, 1.25],
+	["fern", -0.78, 0.2, 1.05], ["fern", -0.36, 0.3, 1.2], ["fern", 0.06, 0.2, 1.05], ["fern", 0.45, 0.3, 1.15], ["fern", 0.86, 0.2, 1.05],
+	["flowers_b", -0.55, 0.02, 0.9], ["flowers_a", 0.24, 0.0, 0.95],
+	["grass_wispy", -1.05, 0.0, 1.1], ["grass_tuft", -0.72, -0.28, 1.0], ["grass_tuft", -0.2, -0.22, 1.1], ["grass_wispy", 0.0, -0.1, 1.0], ["grass_tuft", 0.55, -0.3, 1.1], ["grass_wispy", 0.9, -0.12, 1.05],
+]
+
+
+func _thicket(node: Node3D, p: Vector2, dir: Vector2, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var side := dir.orthogonal() * (VERGE + 0.1)
+	for t: Array in THICKET:
+		var q := p + side * (float(t[1]) + rng.randf_range(-0.05, 0.05)) + dir * (float(t[2]) + rng.randf_range(-0.12, 0.12))
+		Props.place(node, t[0], Vector3(q.x, Terrain.height(q.x, q.y) - 0.03, q.y), rng.randf() * TAU, float(t[3]) * rng.randf_range(0.92, 1.08))
+	StaticBatch.merge(node, INF)
 
 
 ## A box's twelve triangles, centred on the origin.

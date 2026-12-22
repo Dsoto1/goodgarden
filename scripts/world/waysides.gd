@@ -11,25 +11,36 @@ extends Node3D
 ## concept's at a glance while the world itself is unchanged.
 
 const MAP_LAYER := 1 << 19
+## Bellhaven's far towers have a layer of their own, so the map can leave them
+## out until the city has opened.
+const VISTA_LAYER := 1 << 18
 
-## Each place's landmark on the map: world x/z, prop, yaw, scale, and
-## whether it floats on the sea or the lake.
+## Each place's landmark on the map: world x/z, prop, yaw, scale, whether it
+## floats on the sea or the lake, and the place, whose landmarks are painted
+## once it has opened.
 const LANDMARKS := [
-	[Vector2(26, -138), "cathedral", 0.0, 2.6, ""],
-	[Vector2(12, -128), "tower_red", 0.3, 3.0, ""],
-	[Vector2(40, -128), "tower_blue", -0.3, 3.0, ""],
-	[Vector2(108, -72), "church_yellow", 0.0, 3.2, ""],
-	[Vector2(212, 30), "ship_large", 1.7, 2.6, "sea"],
-	[Vector2(84, 44), "rowboat_small", 0.6, 3.5, "lake"],
-	[Vector2(-8, 74), "barn_big", PI, 2.4, ""],
-	[Vector2(2, 74), "silo", 0.0, 2.4, ""],
-	[Vector2(122, -156), "mine", -0.8, 2.6, ""],
-	[Vector2(-80, 30), "grove_a_large", 0.0, 4.0, ""],
-	[Vector2(-64, 26), "twisted_tree", 1.0, 3.5, ""],
+	[Vector2(26, -138), "cathedral", 0.0, 2.6, "", "city"],
+	[Vector2(12, -128), "tower_red", 0.3, 3.0, "", "city"],
+	[Vector2(40, -128), "tower_blue", -0.3, 3.0, "", "city"],
+	[Vector2(108, -72), "church_yellow", 0.0, 3.2, "", "monastery"],
+	[Vector2(212, 30), "ship_large", 1.7, 2.6, "sea", "coast"],
+	[Vector2(84, 44), "rowboat_small", 0.6, 3.5, "lake", "lake"],
+	[Vector2(-8, 74), "barn_big", PI, 2.4, "", "farmlands"],
+	[Vector2(2, 74), "silo", 0.0, 2.4, "", "farmlands"],
+	[Vector2(122, -156), "mine", -0.8, 2.6, "", "mountains"],
+	[Vector2(-80, 30), "grove_a_large", 0.0, 4.0, "", "wilderness"],
+	[Vector2(-64, 26), "twisted_tree", 1.0, 3.5, "", "wilderness"],
 ]
 
 
+## Buildings close enough to the valley to look like the next place to go:
+## the watchtower and cottages past the village wall. They come into view with
+## the road they stand on.
+const ON_THE_WAY := {Vector2(-2, -72): "city", Vector2(19, -64): "city", Vector2(15, -60): "city"}
+
+
 var _map_only: Node3D # the map's painted landmarks, kept apart from the merge
+var _waiting := {} # place id -> the buildings that wait for its road
 
 
 func build() -> void:
@@ -56,8 +67,11 @@ func build() -> void:
 				var b := StoneBridge.build(self, t.origin, yaw)
 				b.scale = Vector3.ONE * BRIDGE_SCALE
 			_:
-				Props.place(self, kind, pos, yaw, 1.25)
-				_landmark(kind, pos, yaw, 2.8)
+				var road := str(ON_THE_WAY.get(at, ""))
+				Props.place(self if road.is_empty() else _group_for(road), kind, pos, yaw, 1.25)
+				var mark := _landmark(kind, pos, yaw, 2.8)
+				if not road.is_empty():
+					mark.set_meta(&"place", road)
 	for l: Array in LANDMARKS:
 		var at: Vector2 = l[0]
 		var y := _ground(at, 4.0)
@@ -65,7 +79,34 @@ func build() -> void:
 			y = Terrain.SEA_LEVEL - 0.9 * float(l[3])
 		elif l[4] == "lake":
 			y = Terrain.LAKE_LEVEL - 0.2 * float(l[3])
-		_landmark(str(l[1]), Vector3(at.x, y, at.y), l[2], l[3])
+		_landmark(str(l[1]), Vector3(at.x, y, at.y), l[2], l[3]).set_meta(&"place", l[5])
+	for road: String in _waiting:
+		StaticBatch.merge(_waiting[road], 40.0)
+	sync_landmarks()
+
+
+func _group_for(road: String) -> Node3D:
+	if not _waiting.has(road):
+		var group := Node3D.new()
+		group.name = "Waiting_" + road
+		StaticBatch.mark_live(group)
+		add_child(group)
+		_waiting[road] = group
+	return _waiting[road]
+
+
+## Shows the buildings and paints the landmarks of the places that have
+## opened. `wait` seconds let the mist close in before a building appears.
+func sync_landmarks(wait := 0.0) -> void:
+	for road: String in _waiting:
+		var group: Node3D = _waiting[road]
+		if wait > 0.0 and Roads.place_open(road) and not group.visible:
+			get_tree().create_timer(wait, false).timeout.connect(group.show)
+		else:
+			group.visible = Roads.place_open(road)
+	for mark in _map_only.get_children():
+		if mark.has_meta(&"place"):
+			(mark as Node3D).visible = Roads.place_open(str(mark.get_meta(&"place")))
 
 
 ## Where a road bridge stands (a WAYSIDES entry): on the lower bank, scaled.
@@ -79,7 +120,7 @@ static func bridge_transform(w: Array) -> Transform3D:
 
 ## A map-only copy of a prop, enlarged: no collision, no shadow, drawn only
 ## by the map's camera.
-func _landmark(kind: String, pos: Vector3, yaw: float, scale_mul: float) -> void:
+func _landmark(kind: String, pos: Vector3, yaw: float, scale_mul: float) -> Node3D:
 	var root := Props.place(_map_only, kind, pos, yaw, scale_mul)
 	for body in root.find_children("*", "CollisionObject3D", true, false):
 		body.queue_free()
@@ -87,6 +128,7 @@ func _landmark(kind: String, pos: Vector3, yaw: float, scale_mul: float) -> void
 		(vi as VisualInstance3D).layers = MAP_LAYER
 		if vi is GeometryInstance3D:
 			(vi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return root
 
 
 ## The lowest ground under a building's footprint, so it never floats.

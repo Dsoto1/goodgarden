@@ -20,5 +20,6 @@
 		"five_thousand",
 		"good_shepherd"
 	],
+	"event": {"name": "A sail around the bay", "icon": "boat"},
 	"season": "Spring"
 }

@@ -1,0 +1,120 @@
+extends RefCounted
+## A way the child can't take yet looks like the rest of the valley's edge:
+## no road, no sign, no fence, nobody along it, and Bellhaven only a pale
+## shape in the mist. It all appears once the road opens (Roads, Roadside,
+## Waysides, MapPanel).
+
+
+static func run(suite: Node, main: Main) -> void:
+	var world := main.world
+	var roads: Roads = world.get_node("Roads")
+	var roadside: Node = world.get_node("Roadside")
+	var waysides: Waysides = world.get_node("Waysides")
+	var land: ShaderMaterial = world.regions["valley"].land_material
+	var known := Discovery.to_save()
+	var day_was := Days.current_day
+	var calm: bool = Settings.get_value("reduced_motion")
+	Settings.set_value("reduced_motion", true) # ways open at once, until the last check
+	Discovery.from_save({"home": 1})
+
+	_go(roads, 1)
+	suite.check(roads.painted().all(func(m: float) -> bool: return m == 0.0) and int(land.get_shader_parameter("road_count")) == 0, "on day one no road leads out of the valley")
+	suite.check(roads._gates.all(func(g: Array) -> bool: return g[0].visible and g[1].collision_layer != 0), "every way out is grown over, and still stops the child")
+	suite.check(roadside.find_children("Signpost_*", "", false, false).all(func(n: Node) -> bool: return not n.visible) and not roadside.get_node("FirstSign").visible, "no signpost names a place to go")
+	suite.check(roadside.find_children("Traveller_*", "", false, false).all(func(n: Node) -> bool: return not n.visible and not n.can_process()), "and nobody walks the closed roads")
+	var named: Array[String] = []
+	for l: Label3D in world.find_children("*", "Label3D", true, false):
+		if l.is_visible_in_tree() and l.layers != Waysides.MAP_LAYER and l.global_position.x < 900.0:
+			for name: String in ["Wilderness", "Farm", "Lake", "Sea", "Bellhaven", "Monastery", "Mountains"]:
+				if l.text.contains(name):
+					named.append(l.text)
+	suite.check(named.is_empty(), "nothing in the valley names a closed place (%s)" % [named])
+	suite.check(roads._mist == 1.0 and not world.regions["city"].visible and not waysides._waiting["city"].visible, "Bellhaven keeps to the mist")
+	suite.check(world.regions["bellhaven"].visible, "its far towers still show, faintly")
+	suite.check(not MapPanel.wider_world_open(), "and the map is only the valley")
+	var thicket: Node3D = roads._gates[1][0]
+	var tall := 0.0
+	for m: Node3D in thicket.find_children("*", "GeometryInstance3D", true, false):
+		if m is MultiMeshInstance3D or (m as MeshInstance3D).mesh != null:
+			var box: AABB = m.global_transform * (m as GeometryInstance3D).get_aabb()
+			tall = maxf(tall, box.end.y - (roads._gates[1][1].global_position.y - 1.5))
+	suite.check(tall > 0.4 and tall < 1.35, "the flowers in the gap are low enough to see over (%.2f m)" % tall)
+
+	_go(roads, 22)
+	suite.check(is_equal_approx(roads.painted()[Roadside.WILD], Roads.road_length(Roadside.WILD)) and roads.painted()[Roadside.FARM] == 0.0, "the wilderness road is there the morning it opens, and only that one")
+	var sign: Node3D = roadside.get_node("Signpost_wilderness")
+	suite.check(sign.visible and not roads._gates[0][0].visible and roads._gates[0][1].collision_layer == 0, "with its sign, and the way clear")
+	suite.check(sign.find_children("*", "Interactable", false, false)[0].is_in_group(HappeningHints.GROUP), "a new road is something happening today")
+	suite.check(world.regions["wilderness"].visible and not world.regions["farmlands"].visible, "only the open place is drawn")
+	var pins := await _wide_map(suite, main)
+	suite.eq(pins.map(func(b: Button) -> String: return b.text), ["The Valley", "The Wilderness"], "the wide map shows where the child can go, and no more")
+
+	_go(roads, 29)
+	suite.check(not sign.find_children("*", "Interactable", false, false)[0].is_in_group(HappeningHints.GROUP), "a week later the sign is just a sign")
+	pins = await _wide_map(suite, main)
+	suite.check(pins.size() == 3 and pins[2].text == "The Farmlands" and pins[2].disabled, "a place on the calendar waits faintly on the map")
+
+	_go(roads, 57)
+	suite.check(is_equal_approx(roads.painted()[Roadside.COAST], 66.0) and roads.painted()[Roadside.MOUNTAINS] == 0.0, "the coast road goes as far as the monastery's turning")
+	suite.check(roadside.get_node("FirstSign").visible and not roadside.get_node("Signpost_coast").visible, "and its sign says the monastery, not yet the sea")
+	suite.check(roads._gates[4][0].visible and roads._gates[4][1].collision_layer != 0, "past the turning it is grown over")
+	suite.check(roadside.get_node("Traveller_coast").visible and not roadside.get_node("Wonder_frog").visible and not roadside.get_node("Bench_coast").visible, "with nothing showing beyond")
+	suite.check(roads._mist == 0.0 and waysides._waiting["city"].visible and world.regions["city"].visible, "Bellhaven has come out of the mist")
+
+	_go(roads, 71)
+	var full := true
+	for i in Terrain.ROADS.size():
+		full = full and is_equal_approx(roads.painted()[i], Roads.road_length(i))
+	suite.check(full and Roads.segments(roads.painted()).size() == Terrain.road_segments().size(), "in the end every road is there")
+	suite.check(roadside.get_node("Signpost_coast").visible and not roadside.get_node("FirstSign").visible, "and every sign")
+
+	# A parade that opens Bellhaven early: the mist rolls close, then lifts.
+	_go(roads, 47)
+	suite.check(roads._mist == 1.0, "the mist is back for this check")
+	Settings.set_value("reduced_motion", false)
+	GameState.reset(GameState.Mode.EXPLORE)
+	WorldState.set_fact("parade.road.city", 47)
+	suite.check(roads._reveal != null and roads.rolling_in > 0.0 and not waysides._waiting["city"].visible, "the watchtower waits until the mist can hide it")
+	roads._reveal.custom_step(roads.rolling_in)
+	suite.check(roads._mist > 1.5, "the mist closes in first")
+	roads._reveal.custom_step(2.2)
+	suite.check(roads._mist < 1.6 and roads.painted()[Roadside.CITY] > 1.0 and roads.painted()[Roadside.CITY] < Roads.road_length(Roadside.CITY), "then lifts as the road draws itself out")
+	if roads._reveal and roads._reveal.is_valid():
+		roads._reveal.custom_step(10.0)
+	suite.check(roads._mist == 0.0 and is_equal_approx(roads.painted()[Roadside.CITY], Roads.road_length(Roadside.CITY)), "until the city stands clear")
+	WorldState.clear_fact("parade.road.city")
+
+	Settings.set_value("reduced_motion", true)
+	Discovery.from_save(known)
+	Days.current_day = day_was
+	roads.sync()
+	Settings.set_value("reduced_motion", calm)
+
+
+static func _go(roads: Roads, day: int) -> void:
+	Days.current_day = day
+	roads.sync()
+	roads.ways_changed.emit()
+
+
+## The buttons on the wide map: every place it names.
+static func _wide_map(suite: Node, main: Main) -> Array:
+	var map := MapPanel.new()
+	main._overlay_root.add_child(map)
+	map.show_map()
+	map.show_wide(true)
+	await suite.frames(2)
+	var out := map._pins.get_children().filter(func(n: Node) -> bool: return n is Button)
+	var copy := []
+	for b: Button in out:
+		var plain := Button.new()
+		plain.text = b.text
+		plain.disabled = b.disabled
+		copy.append(plain)
+	map.close()
+	await suite.frames(2)
+	(func() -> void:
+		for b: Button in copy:
+			if is_instance_valid(b):
+				b.free()).call_deferred()
+	return copy

@@ -46,6 +46,8 @@ func build() -> void:
 		get_tree().call_group("main", "request_rest"), 0.6, 1.4)
 	bed.reach = 1.6
 	BedroomMirror.build(self, Vector3(-1.16, 0.1, -1.76))
+	# The calendar hangs over the bed, the first thing to see on waking.
+	WallCalendar.make(self, Vector3(-2.66, 1.72, -2.895))
 
 	# Supper table (practical life) with two stools.
 	Props.place(self, "table", Vector3(1.6, 0.1, -1.2))

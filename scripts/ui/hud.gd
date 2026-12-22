@@ -1,8 +1,8 @@
 class_name Hud
 extends Control
 ## Exploration HUD, laid out like the mockup: the place name top-left, the
-## day and today's invitation top-right, and Backpack and Pause tiles
-## bottom-right. The invitation shows one step and its location. One contextual
+## day (a tap opens the calendar) and today's invitation top-right, and
+## Backpack and Pause tiles bottom-right. The invitation shows one step and its location. One contextual
 ## prompt sits at the bottom. The prompt is itself a button, so touch
 ## players can tap it instead of walking right up to things.
 
@@ -12,6 +12,8 @@ var _place_left := 4.0
 var _place: Label
 var _place_chip: PanelContainer
 var _day: Label
+var _day_button: Button
+var _day_chip: PanelContainer
 var _invite_text: Label
 var _invite_glyph: Icon.Glyph
 var _right: VBoxContainer
@@ -69,15 +71,25 @@ func _ready() -> void:
 	_right.add_theme_constant_override("separation", 8)
 	_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(_right)
-	var day_chip := _chip()
-	day_chip.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_day_button = Button.new()
+	_day_button.name = "Day"
+	_day_button.flat = true
+	_day_button.focus_mode = Control.FOCUS_NONE
+	_day_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_day_button.pressed.connect(func() -> void: get_tree().call_group("main", "open_calendar"))
+	_day_chip = _chip()
+	_day_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var day_row := HBoxContainer.new()
-	day_row.add_child(Icon.Glyph.new("sun", 28))
+	day_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	day_row.add_child(Icon.Glyph.new("calendar", 30))
 	_day = UiStyle.label("", "")
 	_day.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_day.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	day_row.add_child(_day)
-	day_chip.add_child(day_row)
-	_right.add_child(day_chip)
+	_day_chip.add_child(day_row)
+	_day_button.add_child(_day_chip)
+	_day_chip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_right.add_child(_day_button)
 	var invite := Button.new()
 	_invite = invite
 	invite.flat = true
@@ -133,6 +145,7 @@ func _ready() -> void:
 	tools.add_theme_constant_override("separation", 8)
 	_pocket.add_child(tools)
 	_pack_item(tools, "journal", tr("Journal"), "open_journal")
+	_pack_item(tools, "calendar", tr("Calendar"), "open_calendar")
 	_map_tile = _pack_item(tools, "map", tr("Map"), "open_map")
 	_pack_item(tools, "music", tr("Music"), "open_keyboard")
 	_pack_item(tools, "pets", tr("Pets"), "open_pets")
@@ -318,6 +331,8 @@ func refresh() -> void:
 	_place.text = _place_name()
 	_place_chip.visible = _right.visible and _place_left > 0.0 and not _place.text.is_empty()
 	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Days.season())]
+	_day_button.custom_minimum_size = _day_chip.get_combined_minimum_size()
+	_day_button.set_meta(&"spoken", tr("%s, in %s. Look at the calendar.") % [Days.weekday_name(), tr(Days.season())])
 	var jobs := TodaysWork.today()
 	_step = TodaysWork.next_in(jobs)
 	var done := not jobs.is_empty() and _step.is_empty()

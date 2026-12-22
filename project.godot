@@ -77,6 +77,10 @@ pointing/emulate_mouse_from_touch=true
 
 [shader_globals]
 
+gg_mist={
+"type": "float",
+"value": 0.0
+}
 gg_dusk={
 "type": "float",
 "value": 0.0

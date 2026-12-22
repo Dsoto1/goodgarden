@@ -6,6 +6,33 @@ global uniform float gg_autumn;
 global uniform float gg_detail;
 global uniform float gg_wind;
 global uniform vec3 gg_child;
+// Until the road to Bellhaven opens, a soft mist fills the low valley it
+// stands in (gg_mist 1), so the far city is a pale shape among the hills and
+// not a place that calls to be visited. As the road opens it rolls close for
+// a moment (toward 2), then lifts (0) from a city in full colour (Roads).
+global uniform float gg_mist;
+
+// How much of that mist lies between the child's valley and `p`: thick along
+// the ground, thinner round the towers, and gone on the hills either side.
+// The map looks down from high above it (camera_y) and sees clear land.
+float north_mist(vec3 p, float camera_y, float time) {
+	if (gg_mist <= 0.0 || p.z > -53.0 || p.x > 900.0 || camera_y > 60.0) {
+		return 0.0;
+	}
+	float north = -p.z - 53.0;
+	float middle = mix(6.0, 26.0, clamp((north + 7.0) / 130.0, 0.0, 1.0));
+	float wide = 34.0 + 0.34 * north;
+	float drift = 0.5 + 0.28 * sin(p.x * 0.05 + time * gg_wind * 0.06) + 0.22 * sin(p.z * 0.04 - p.x * 0.017 + time * gg_wind * 0.04);
+	float inside = 1.0 - smoothstep(wide * (0.42 + 0.12 * drift), wide * (0.92 + 0.16 * drift), abs(p.x - middle));
+	float high = smoothstep(4.0 + 6.0 * drift, 36.0 + 8.0 * drift, p.y);
+	float close = mix(42.0, 7.0, clamp(gg_mist - 1.0, 0.0, 1.0));
+	return min(gg_mist, 1.0) * inside * smoothstep(2.0, close, north) * mix(0.93, 0.70, high);
+}
+
+vec3 mist_color() {
+	vec3 day = mix(vec3(0.74, 0.86, 0.94), vec3(0.50, 0.40, 0.52), gg_dusk * 0.9);
+	return mix(day, vec3(0.50, 0.60, 0.66), gg_rain * 0.7);
+}
 
 // The camera can look ahead or turn towards a conversation. Keep the
 // small contact shadow at the child's shoes, even on the low shadow tier.
