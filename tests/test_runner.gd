@@ -1133,7 +1133,8 @@ func test_animal_moments() -> void:
 	await frames(2)
 	check(lamb._face_player > 0.0 and model.is_hopping(), "a petted lamb stands still and hops for joy")
 	eq(model.anim.current_animation, FarmAnimal.JUMP, "the hop is the model's own jump")
-	check(lamb.find_children("Heart*", "", true, false).size() > 0, "hearts float up from the lamb")
+	HeartPuffs._prune()
+	check(HeartPuffs._pool.any(func(h: MeshInstance3D) -> bool: return h.visible and Vector2(h.global_position.x - lamb.global_position.x, h.global_position.z - lamb.global_position.z).length() < 0.6), "hearts float up from the lamb")
 	# A cat (no hop) gives a happy wriggle instead, and every animal has a voice but the horse.
 	Settings.set_value("reduced_motion", false)
 	var cat := Wanderer.new().setup(AnimalModel.make("cat"), 2)

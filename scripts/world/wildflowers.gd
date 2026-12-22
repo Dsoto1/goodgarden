@@ -33,6 +33,7 @@ func build() -> void:
 			var n := Gifts.pick(get_tree())
 			WorldState.set_fact(key, Days.current_day)
 			AudioService.play("place")
+			HeartPuffs.burst(self, root.global_position + Vector3(0, 0.45, 0), "sparkle", 3)
 			root.visible = false
 			var said := tr("You picked a flower.") if n == 1 else tr("You have %d flowers now.") % n
 			get_tree().call_group("main", "show_caption", said + " " + tr("Who will you give them to?"), 3.5)
