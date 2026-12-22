@@ -50,7 +50,7 @@ sends the pet home, hides the button and keeps the choice). Answers used: 1.1
 six kinds, no cows or horse; 1.2 a neighbour's young one comes with a blessing
 in one caption; 1.4 yes, with the hold; 1.5 the eight names.
 
-**The pets page** (branch `claude/pets-page`; it replaces the two-page card).
+**The pets page** (since 2026-12-22, in place of the two-page card).
 The backpack's **Pets** opens **My pets**: six picture cards, three across. A
 pet at home shows in its own looks with its name, and the one that walks along
 has green footprints. A kind still to meet is a soft grey shape with a

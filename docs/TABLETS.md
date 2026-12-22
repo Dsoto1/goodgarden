@@ -112,6 +112,42 @@ The next step for item 2 of the queue is still to try one deferral that
 does not touch deferred calls, such as far-region ground cover, behind its
 own test.
 
+### The first minutes in a browser (2026-12-22)
+
+The owner still felt stops "when leaving the house or doing something after
+loading". Three causes, each measured in Chromium at 1180×820 with the drawing
+calls left out, so that counts are exact and times can be compared with one
+another (not with a tablet's):
+
+| | Live (`53c9992`) | Now |
+| --- | --- | --- |
+| Programs built on the first walk after loading | 26–27, all in one frame | 0 |
+| Longest frame there | 571–657 ms | 48 ms |
+| Sound copied in the first half minute | about 1,000 MB | 30 MB |
+| Sound held after loading | about 720 MB | 100 MB |
+| Long sounds started again in that time | 40–57 | 0 |
+| Longest frame at the first tap on a hen | 90 ms | 36 ms |
+| First step into the chapel | 448 ms | 44 ms |
+
+- **Drawing.** A browser builds a small program for a material when it is
+  first drawn. `DrawAhead` draws what a walk needs while the loading picture is
+  up, in both lights a tablet may use. `tests/draw_ahead.gd` says if something
+  new that starts hidden is missing.
+- **Sound.** Godot 4.3's browser code copied a whole sound for everyone who
+  played it, 30 MB for the river, and started a loop again (one more copy) from
+  wherever it had first begun. With seventeen pieces of water in the valley
+  that was a stop every second, for as long as the game ran.
+  `tools/web_sound.gd` mends the exported `index.js`; `tools/build_web.sh` runs
+  it. If a newer Godot is used one day, it says so and stops the build: look
+  whether the new version still needs it.
+- **Sounds worked out in code.** The chapel's pad (0.27 s) and the bells
+  (0.43 s) were made the moment they were first heard. They are small files now
+  (`AudioService.KEPT`). The three longest recordings of a first walk are
+  unpacked behind the loading picture (`AudioService.LONG`).
+
+Still long, each once: the map's first opening (337 ms, 15 programs), the
+mirror (185 ms) and switching Christmas on (704 ms).
+
 ### Device checklist
 
 - Record model, OS, browser, quality tier and build. Use a disposable profile with fictional gardens. Compare a cold start, a warm Continue at home and a Continue in a distant room. Time through the first successful movement. Never clear a family's browser storage.
@@ -159,6 +195,38 @@ The first load downloads about 40 MB (the game files are 67 MB before the
 host compresses them), so use Wi-Fi the first time; after that it loads from
 the browser's cache. The game saves in Safari's storage for
 that site; clearing Safari's website data clears the garden.
+
+### On an iPad, from toshiroplay.com
+
+This is how the owner's family plays. What Safari does there, and what the
+game and its page on the website do about it (2026-12-22; from Apple's forums
+and other games' notes, not yet tried on a real iPad):
+
+- **Safari's own full screen can't be kept.** A finger that rests on the page
+  and slides down leaves it, and a run of taps brings up a message that it
+  "looks like you are typing". A page can switch off neither
+  ([Apple forum](https://developer.apple.com/forums/thread/133248?page=2),
+  [itch.io thread](https://itch.io/t/4160298/ipad-touch-gesture-challenges-preventing-the-dreaded-fullscreen-swipe-down)).
+  So on an iPad **Full screen** on the website no longer asks for it. The game
+  fills the window instead.
+- **From the Home Screen** (Share → Add to Home Screen) the game opens without
+  any of Safari's bars. It has its own storage there, apart from Safari's
+  ([WebKit](https://bugs.webkit.org/show_bug.cgi?id=181849)), so the garden
+  comes along as a file: **Save a copy** in Safari, **Bring in a garden** in
+  the new one.
+- **Safari may clear a site's storage** when the site hasn't been opened for
+  seven days of using Safari
+  ([web.dev](https://web.dev/articles/storage-for-the-web)). The game asks the
+  browser to keep it, which it may or may not grant. A copy now and then is
+  the only safe way.
+- **Touch and hold** opens no menu, magnifier or selection over the game, and
+  the page doesn't bounce (`html/shell.html`).
+- **The keyboard** opens only for a real text box of the page, under the
+  finger that touched it. `scripts/web_typing.gd` lays one over every field.
+
+To try on a real iPad: hold a finger down and slide it, tap fast twenty times,
+swipe in from the left edge, type a name and a letter, lock the screen in the
+middle of a walk and come back, and carry a garden over to the Home Screen.
 
 ## iPad, as a real app (needs a Mac)
 

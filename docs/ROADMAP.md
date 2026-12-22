@@ -17,6 +17,13 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 
 ## Recently delivered
 
+- **The iPad in the browser, saving, and the pauses after loading** (built on 2026-12-22, not published yet). See [the handoff](../HANDOFF.md):
+  - *Everything a walk needs is drawn while the loading picture is still up*, so the game no longer stands still after leaving the house. *Sounds are no longer copied* again and again in the browser, which had cost a small stop about every second. [Numbers](TABLETS.md#the-first-minutes-in-a-browser-2026-12-22).
+  - *Saving* also happens on a walk and when the page is put away, and shows. *Save or bring in a garden* takes a copy along to another device.
+  - *Typing* works on a tablet in the browser: names, letters, the PIN.
+  - *Full screen* on an iPad fills the window instead of Safari's own full screen, and the game can live on the Home Screen. This part is in the website's repository and goes live on its own.
+- **My pets, a page with pictures** (same round): six cards, a page for each pet, bigger buttons, nothing that scrolls. [How it works](design/PLAYTEST_FUN.md).
+- **Art updates come next**: [the list](ART_LIST.md) starts with the music page.
 - **Christmas Mode and a calmer guide bird** (published on 2026-12-22 as `53c9992`). Each has its own section in the [handoff](../HANDOFF.md):
   - *Christmas Mode:* a switch for the grown-ups that puts the whole valley under snow with lights, carols, a tree to decorate, a present each day and the manger, while the days and jobs go on as they are.
   - *The guide bird* glides without jumps, and a soft ribbon of light replaces the arrows.
