@@ -272,9 +272,14 @@ static func _hides(sign: PenSign, spot: Vector3) -> bool:
 
 
 ## "Things I've Found": where each sign is, and a star for the last one. The
-## farm's two wait until its road is open.
+## farm's two wait until its road is open (in the suite the child has been
+## there long ago; run() puts everything back).
 static func _found(suite: Node, main: Main) -> void:
 	_clear()
+	var not_yet := Discovery.to_save()
+	not_yet.erase("farmlands")
+	Discovery.from_save(not_yet)
+	WorldState.clear_fact("parade.road.farmlands")
 	Days.start_day(10)
 	await suite.frames(2)
 	var page := func() -> Array:

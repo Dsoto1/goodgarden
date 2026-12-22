@@ -66,4 +66,6 @@ func _kinds() -> Array:
 				for one in name.search_all(hit.get_string(1)):
 					if one.get_string(1) not in found:
 						found.append(one.get_string(1))
+	for shape: String in SignShapes.KINDS:
+		found.append("sign_" + shape)
 	return found

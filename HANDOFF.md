@@ -40,6 +40,16 @@ The family plays on an iPad from toshiroplay.com, in the browser. The owner wrot
 
 **Try** on the iPad: leave the house right after loading, talk to Miss Miriam and open the bean row; lock the screen in the middle of a walk, come back and look where the child stands; save a copy to Files and bring it in again.
 
+## Broken signs, the pets' page and people in the way (same round, 2026-12-22)
+
+**A sign to mend at every pen.** Hen, pets, pig, horse, sheep and cow in the valley, eggs and milk on the farm. Each hangs in pieces from the first day: two planks askew on one nail, crooked letters with the last one in the grass, and a wooden cut-out of the animal slipping off the top. The child puts the word back sound by sound (sh-ee-p), the sign springs upright, the pen's animals come to the fence, and then she paints it a colour of her own. The letter of day 2 asks for new boards, and its job at the bench now mends the hens' and the pigs' own signs, so there are never two. **Things I've Found** lists the signs that are mended and says where the others stand; the valley's six earn a star, and the farm's two join when its road is open. An older garden finds every sign broken. `scripts/world/pen_sign.gd` has the list `PENS`; how to add one is in [the design notes](docs/design/PLAYTEST_FUN.md). The nicker of the horse is a new recording that nobody has listened to yet.
+
+**My pets is a page with pictures** (backpack → **Pets**): six cards, a page for each pet with one big button for each thing to do, and nothing that scrolls. The same notes say how it is laid out.
+
+**The child walks round people.** Whoever stood on the way ended a tapped walk: past somebody in the way, 89 of 306 random walks stopped dead, and steering straight at a post held the child in 71 of 240 tries. People aren't on the navigation map, because they move about, and the engine stops a body when it heads almost straight at something. Now a tapped walk passes them on the nearer free side, and whatever the child touches turns the movement along it (`Player._step_round`, `_feel`). None of 590 walks stops any more. This may have been part of what was hard on the MacBook in the first playtest. The checks are at the end of `tests/touch_routes.gd`.
+
+**Try:** mend the sheep's sign and watch the lambs; on the farm, tap the MILK sign while Mrs. Hannah stands on the path; steer along a fence and round a tree with the arrow keys. Pictures: `docs/screenshots/signs_*.jpg` and `pets_card_*.jpg`.
+
 ## Christmas Mode (owner's request, 2026-12-22)
 
 A switch for the grown-ups: **For grown-ups → Settings → Christmas → Christmas Mode** (`christmas_mode` in `Settings`, off by default, for every garden on the device). It dresses the whole valley while the normal game goes on. The day, its letter, the jobs and the garden don't change, and switching it off brings the valley's own season straight back, even in the middle of play. `scripts/christmas.gd` says who reads the switch.
