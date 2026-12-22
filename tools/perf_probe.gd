@@ -11,7 +11,7 @@ extends Node
 
 const VIEWS := [
 	["home", "home_spawn", Vector3(3.2, 0, -0.2)],
-	["pen", "home_door", Vector3(-9.4, 0, -2.0)],
+	["pen", "home_door", Vector3(-10.0, 0, -5.3)],
 	["garden", "garden_miriam", Vector3(-2.2, 0, 0.2)],
 	["village", "village_plaza", Vector3.ZERO],
 	["river", "riverbank", Vector3.ZERO],

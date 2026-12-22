@@ -9,16 +9,22 @@ extends Node3D
 ## coming home after being away, the pets and the hens trot to the fence and
 ## the cat comes to the door.
 
-const SIZE := Vector2(3.2, 3.0)
-const GATE := 1.1 # the open gap in the south side
-## Where each kind lives in the pen (local), and how far it potters.
+## Big enough that each animal shows clearly from the play camera while the
+## child stands at the gate (the camera follows from the south, so the
+## houses stand along the back and the sides, and the middle stays open).
+const SIZE := Vector2(5.0, 4.0)
+const GATE := 1.3 # the open gap in the south side
+## Where each kind lives in the pen (local): an arc along the back, the
+## corner houses turned in from the sides. Each potters in front of its door,
+## well clear of the house and its name board.
 const HOUSES := {
-	"bunny": Vector3(-0.95, 0, -0.85),
-	"puppy": Vector3(0.95, 0, -0.85),
-	"lamb": Vector3(1.05, 0, 0.55),
-	"piglet": Vector3(0.35, 0, 0.75),
-	"bird": Vector3(-1.2, 0, 0.6),
+	"piglet": Vector3(-1.95, 0, -1.0),
+	"bunny": Vector3(-1.05, 0, -1.5),
+	"bird": Vector3(0.0, 0, -1.65),
+	"puppy": Vector3(1.05, 0, -1.5),
+	"lamb": Vector3(1.95, 0, -1.0),
 }
+const TURNS := {"piglet": 0.35, "bunny": 0.1, "puppy": -0.1, "lamb": -0.35}
 const AWAY := 22.0
 ## Beyond these the pets, their names and houses are a few pixels: they
 ## aren't drawn (the houses are one cheap mesh, so they carry further).
@@ -28,8 +34,8 @@ const NEAR := 8.0
 
 var pets := {} # kind -> Wanderer
 var _houses := {} # kind -> Node3D (an empty marker; the meshes are in _built)
-var _signs := {} # kind -> Label3D
-var _built: Node3D # the houses at home and their boards, as one merged mesh
+var _signs := {} # kind -> Label3D: the words on the boards (drawn in _built)
+var _built: Node3D # the houses at home, their boards and names, as one merged mesh
 var _built_for := ""
 var _home: Region
 var _away := false
@@ -66,8 +72,8 @@ func _build_pen(fence: Node3D) -> void:
 	for side: Array in [[Vector3(-h.x, 0, -h.y), Vector3(h.x, 0, -h.y)], [Vector3(-h.x, 0, -h.y), Vector3(-h.x, 0, h.y)],
 			[Vector3(h.x, 0, -h.y), Vector3(h.x, 0, h.y)], [Vector3(-h.x, 0, h.y), Vector3(-g, 0, h.y)], [Vector3(g, 0, h.y), Vector3(h.x, 0, h.y)]]:
 		_low_fence(fence, side[0], side[1])
-	# A water trough along the north rail and wildflowers by the gate.
-	CraftedProps.water_trough(fence, Vector3(0, 0, -h.y + 0.4))
+	# A water trough along the east rail and wildflowers by the gate.
+	CraftedProps.water_trough(fence, Vector3(h.x - 0.4, 0, h.y - 1.0), PI / 2.0)
 	MeshKit.flowers(fence, Vector3(h.x - 0.4, 0, h.y + 0.35), 0.25, 5, 41)
 	MeshKit.flowers(fence, Vector3(-h.x + 0.3, 0, h.y + 0.35), 0.2, 3, 42)
 	# Straw on the floor of the pen.
@@ -76,11 +82,15 @@ func _build_pen(fence: Node3D) -> void:
 		var house := Node3D.new()
 		house.name = "House_" + kind
 		house.position = HOUSES[kind]
+		house.rotation.y = TURNS.get(kind, 0.0)
 		house.visible = false
 		add_child(house)
 		_houses[kind] = house
 		_signs[kind] = _name_label(house, kind)
-	PenSign.make(_home, "pets", "pets", position + Vector3(-g - 0.25, 0, h.y + 0.15), 0.0)
+	# The sign stands by the east front corner post, beside the gate rather
+	# than in front of the animals (and clear of the orchard row to the west),
+	# turned a little towards the path.
+	PenSign.make(_home, "pets", "pets", position + Vector3(h.x + 0.1, 0, h.y + 0.2), -0.25)
 	sync()
 
 
@@ -119,9 +129,9 @@ func _build_house(house: Node3D, kind: String) -> void:
 			var roof := MeshKit.box(house, Vector3(0.85, 0.06, 0.75), Vector3(0, 0.6, 0), "roof_thatch")
 			roof.rotation.x = 0.35
 			MeshKit.sphere(house, 0.28, Vector3(0, 0.04, -0.1), "roof_thatch", Vector3(1.2, 0.25, 1), 8, 3)
-		"bird": # a bird house on a tall post
+		"bird": # a bird house on a tall post (plaster, not cloth: one merged draw)
 			MeshKit.box(house, Vector3(0.07, 1.4, 0.07), Vector3(0, 0.7, 0), "wood_dark")
-			MeshKit.box(house, Vector3(0.28, 0.26, 0.26), Vector3(0, 1.5, 0), "cloth_cream")
+			MeshKit.box(house, Vector3(0.28, 0.26, 0.26), Vector3(0, 1.5, 0), "plaster")
 			MeshKit.roof(house, 0.34, 0.14, 0.32, Vector3(0, 1.63, 0), "roof_red", PI / 2.0)
 			var hole := MeshKit.cylinder(house, 0.04, 0.04, 0.02, Vector3(0, 1.52, 0.135), "dark", 8)
 			hole.rotation.x = PI / 2.0
@@ -130,11 +140,12 @@ func _build_house(house: Node3D, kind: String) -> void:
 
 ## Where a house's name board stands (house-local).
 static func _board_at(kind: String) -> Vector3:
-	return Vector3(0, 0, 0.42) if kind != "bird" else Vector3(0.25, 0, 0.1)
+	return Vector3(0, 0, 0.42) if kind != "bird" else Vector3(0, 0, 0.15)
 
 
-## A small board by each house: its post and plank are built with the
-## house; this is the name on it, the kind until named. A typed name is
+## A small board by each house: its post, plank and painted name are built
+## with the house into one merged mesh (_build_houses). This label keeps the
+## name on it, the kind until named; it is not drawn itself. A typed name is
 ## display only (no translation, never spoken).
 func _name_label(house: Node3D, kind: String) -> Label3D:
 	var l := Label3D.new()
@@ -146,14 +157,46 @@ func _name_label(house: Node3D, kind: String) -> Label3D:
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.position = _board_at(kind) + Vector3(0, 0.44, 0.02)
 	l.visibility_range_end = FAR
+	l.visible = false
 	house.add_child(l)
 	return l
+
+
+## The name painted on a board, as glyph geometry so the merge draws all the
+## names with the houses (five labels were five more draw calls).
+static func _name_mesh(parent: Node3D, kind: String, text: String) -> void:
+	if text.is_empty():
+		return
+	var tm := TextMesh.new()
+	tm.text = text
+	tm.font = UiStyle.font()
+	tm.font_size = 64
+	tm.curve_step = 2.0
+	tm.depth = 0.004
+	var width := tm.font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, tm.font_size).x
+	tm.pixel_size = minf(0.0028, 0.38 / maxf(width, 1.0))
+	var mi := MeshInstance3D.new()
+	mi.name = "Name"
+	mi.mesh = tm
+	mi.material_override = _ink()
+	mi.position = _board_at(kind) + Vector3(0, 0.435, 0.019)
+	parent.add_child(mi)
+
+
+static var _ink_mat: Material
+
+
+static func _ink() -> Material:
+	if _ink_mat == null:
+		_ink_mat = Style.flat(Color("8a2f26"))
+	return _ink_mat
 
 
 ## Rebuilds the houses at home as one merged mesh (a few draw calls for the
 ## whole pen, however many have come home).
 func _build_houses(kinds: Array) -> void:
-	var key := ",".join(kinds)
+	var names: Array = kinds.map(func(k: String) -> String: return Pets.display_name(k))
+	var key := ",".join(kinds) + "|" + "\t".join(names)
 	if key == _built_for:
 		return
 	_built_for = key
@@ -165,11 +208,13 @@ func _build_houses(kinds: Array) -> void:
 	for kind: String in kinds:
 		var house := Node3D.new()
 		house.position = HOUSES[kind]
+		house.rotation.y = TURNS.get(kind, 0.0)
 		_built.add_child(house)
 		_build_house(house, kind)
 		var at := _board_at(kind)
 		MeshKit.box(house, Vector3(0.05, 0.42, 0.05), at + Vector3(0, 0.21, 0), "wood_dark")
 		MeshKit.box(house, Vector3(0.44, 0.15, 0.03), at + Vector3(0, 0.44, 0), "wood_light")
+		_name_mesh(house, kind, Pets.display_name(kind))
 	StaticBatch.merge(_built, INF)
 	_fade_out(_built, HOUSES_FAR)
 
@@ -192,10 +237,7 @@ func sync() -> void:
 	for kind: String in HOUSES:
 		var home := Pets.is_home(kind)
 		(_houses[kind] as Node3D).visible = home
-		var l: Label3D = _signs[kind]
-		l.text = Pets.display_name(kind) if home else ""
-		var width := l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size).x
-		l.pixel_size = minf(0.0028, 0.4 / maxf(width, 1.0))
+		(_signs[kind] as Label3D).text = Pets.display_name(kind) if home else ""
 		var have: Wanderer = pets.get(kind)
 		if home and have == null:
 			_add_pet(kind)
@@ -204,6 +246,17 @@ func sync() -> void:
 			have.queue_free()
 		elif have and have.get_meta(&"look") != Pets.look(kind):
 			_add_pet(kind)
+		elif have and have.get_meta(&"at_gate", false) and Pets.has_met(kind):
+			# Named at the gate: it trots over to its own house.
+			have.set_meta(&"at_gate", false)
+			have.home = door(kind)
+
+
+## Where a pet potters (pen-local): just in front of its house, inside the fence.
+static func door(kind: String) -> Vector3:
+	var h := SIZE / 2.0
+	var at: Vector3 = HOUSES[kind] + Vector3(0, 0, 1.1).rotated(Vector3.UP, TURNS.get(kind, 0.0))
+	return Vector3(clampf(at.x, -h.x + 0.6, h.x - 0.6), 0, clampf(at.z, -h.y + 0.6, h.y - 0.6))
 
 
 func _add_pet(kind: String) -> void:
@@ -216,7 +269,8 @@ func _add_pet(kind: String) -> void:
 	w.set_meta(&"animal_kind", {"bunny": "rabbit", "bird": "bird", "lamb": "lamb", "puppy": "dog", "piglet": "pig"}[kind])
 	w.add_to_group("home_pets")
 	# A new pet waits at the gate to be named; then it lives by its house.
-	var spot: Vector3 = HOUSES[kind] + Vector3(0, 0, 0.5)
+	var spot := door(kind)
+	w.set_meta(&"at_gate", not Pets.has_met(kind))
 	if not Pets.has_met(kind):
 		spot = Vector3(0.0, 0, SIZE.y / 2.0 - 0.55)
 	if old and is_instance_valid(old):
@@ -224,13 +278,20 @@ func _add_pet(kind: String) -> void:
 		pets.erase(kind)
 		old.queue_free()
 	w.position = spot
-	w.radius = 0.6 if kind != "bird" else 0.3
+	w.radius = 0.4 if kind != "bird" else 0.3
 	w.speed = 0.3
 	w.pause_range = Vector2(4, 10)
 	w.gait = "hop" if kind in ["bunny", "bird"] else "walk"
 	add_child(w)
+	if Pets.has_met(kind):
+		w.home = door(kind) # a new coat keeps its place, but not a home at the gate
 	pets[kind] = w
 	_fade_out(w, FAR)
+	# Like the yard's other small things, the pets skip the shadow pass on the
+	# lighter tiers (a few draw calls each, standing right in front of them).
+	if not Quality.value("small_shadows"):
+		for g in w.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	PetMoments.pettable(w, kind)
 	var follower := get_tree().get_first_node_in_group("pet_follower") as PetFollower
 	if follower:

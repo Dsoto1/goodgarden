@@ -27,8 +27,27 @@ static func make(kind: String, look := {}) -> Node3D:
 			_farm_collar(animal, kind, str(look.get("extra", "")))
 			return animal
 	Style.no_snow(root)
+	_one_finish(root)
 	StaticBatch.merge(root, INF)
 	return root
+
+
+static var _soft := {} # material instance id -> the same colour with a soft finish
+
+
+## Fur, cloth, eyes and beak with one soft finish (the light wrap of cloth),
+## so the merge draws a pet in one call instead of one per finish.
+static func _one_finish(root: Node3D) -> void:
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi.material_override as ShaderMaterial
+		if m == null or m.get_shader_parameter("wrap") == 0.5:
+			continue
+		var id := m.get_instance_id()
+		if not _soft.has(id):
+			var soft := m.duplicate() as ShaderMaterial
+			soft.set_shader_parameter("wrap", 0.5)
+			_soft[id] = soft
+		mi.material_override = _soft[id]
 
 
 static func coat_color(kind: String, look: Dictionary) -> String:
@@ -125,4 +144,5 @@ static func _farm_collar(animal: FarmAnimal, kind: String, color: String) -> voi
 	var band := MeshKit.cylinder(holder, 0.11, 0.12, 0.05, at, color, 10)
 	band.rotation.x = -0.6
 	MeshKit.sphere(holder, 0.03, at + Vector3(0, -0.08, -0.06), "gold", Vector3.ONE, 6, 3)
+	_one_finish(holder)
 	StaticBatch.merge(holder, INF)

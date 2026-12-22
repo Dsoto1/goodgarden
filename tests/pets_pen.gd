@@ -127,12 +127,16 @@ static func _pen_pets(suite: Node, main: Main, pen: PetPen) -> void:
 	await suite.frames(2)
 	suite.eq((pen._signs["lamb"] as Label3D).text, "Woolly", "the typed name goes on its sign")
 	suite.eq((pen._signs["lamb"] as Label3D).auto_translate_mode, Node.AUTO_TRANSLATE_MODE_DISABLED, "never translated")
+	var labels := pen.find_children("*", "Label3D", true, false).filter(func(l: Label3D) -> bool: return l.is_visible_in_tree())
+	suite.check(labels.is_empty() and pen._built_for.contains("Woolly"), "the name is painted into the houses' one merged mesh, not a label of its own")
 	suite.check(card.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is ParentPanel.HoldButton), "it can go back to its first home, with a hold")
 	Pets.set_look("lamb", "extra", "cloth_blue")
 	await suite.frames(2)
 	suite.check((pen.pets["lamb"] as Wanderer).model.has_node("Collar"), "a collar shows on the lamb")
 	card.close()
 	await suite.frames(2)
+	var named: Wanderer = pen.pets.get("lamb")
+	suite.check(Pets.has_met("lamb") and named != null and named.home.distance_to(PetPen.door("lamb")) < 0.01, "once named, it leaves the gate for its own house")
 	# The bunny wears its coat.
 	Pets.set_look("bunny", "coat", "black")
 	await suite.frames(2)
@@ -150,6 +154,9 @@ static func _sign(suite: Node, main: Main) -> void:
 	suite.check(sign != null, "the pen has a sign on its gate post")
 	if sign == null:
 		return
+	var pen := home.get_tree().get_first_node_in_group("pet_pen") as PetPen
+	var by := pen.to_local(sign.global_position)
+	suite.check(absf(by.x) > PetPen.SIZE.x / 2.0 and by.z > PetPen.SIZE.y / 2.0, "it stands by a front corner post, beside the gate, not in front of the animals")
 	suite.check(not sign.is_mended() and sign._board.rotation.z != 0.0, "it has fallen apart: a crooked board")
 	suite.check(sign._letters.back().get_parent() == sign, "and a letter lying in the grass")
 	suite.eq(sign.shown_word(), "PETS", "its letters spell the pen's word when put right")
