@@ -19,6 +19,7 @@ const Preview := preload("res://scripts/ui/pet_preview.gd")
 const Pictures := preload("res://scripts/ui/pet_pictures.gd")
 const Tiles := preload("res://scripts/ui/pet_tiles.gd")
 const Paper := preload("res://scripts/ui/pet_paper.gd")
+const Story := preload("res://scripts/ui/storybook.gd")
 
 const WIDTH := 1000.0
 const TALL := 770.0
@@ -100,8 +101,7 @@ func back() -> bool:
 func _frame() -> void:
 	_keys = AudioService.navigated_recently()
 	get_viewport().gui_release_focus()
-	open(WIDTH)
-	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
+	painted_page(WIDTH, "meadow", Color("fff3db"))
 	content.add_theme_constant_override("separation", 12)
 	var middle := HBoxContainer.new()
 	middle.add_theme_constant_override("separation", 24)
@@ -208,7 +208,7 @@ func _sync() -> void:
 func _heading(text: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	var arrow := Tiles.WideButton.new("back", "")
+	var arrow := Tiles.BackArrow.new()
 	arrow.set_meta(&"spoken", tr("Back"))
 	arrow.pressed.connect(func() -> void: go(UP[page]))
 	row.add_child(arrow)
@@ -267,8 +267,6 @@ func _all_page() -> void:
 		var word := tr(str(Pets.WORDS[k]))
 		var shown := (Pets.display_name(k) if Pets.is_named(k) else tr("Your %s") % word) if home else tr("Meet a %s") % word
 		var t := Tiles.PetTile.new(k, shown, home, Pets.walking() == k)
-		if home and Days.snow() > 0.3:
-			t.mood = "snow"
 		t.set_meta(&"spoken", Pets.spoken_name(k) if home else shown)
 		t.pressed.connect(func() -> void:
 			if Pets.is_home(k):
@@ -363,6 +361,7 @@ func _pet_page(from: String) -> void:
 	box.add_child(row)
 	var pic := Pets.picture_name(kind)
 	var name_door := Tiles.Doorway.new("board_letters" if pic.is_empty() else "board_name_" + pic, tr("Name"))
+	name_door.picture = _name_picture(pic)
 	name_door.pressed.connect(func() -> void: go("name"))
 	row.add_child(name_door)
 	var looks_door := Tiles.Doorway.new("looks", tr("Looks"))
@@ -393,6 +392,7 @@ func _name_page(from: String) -> void:
 		var id: String = p[0]
 		var word := tr(str(p[1]))
 		var t := Tiles.Choice.new("name_" + id, word)
+		t.picture = _name_picture(id)
 		t.button_group = group
 		t.button_pressed = Pets.picture_name(kind) == id
 		t.pressed.connect(func() -> void:
@@ -414,6 +414,14 @@ func _name_page(from: String) -> void:
 		AudioService.narrate(tr("This is %s. Choose a name, if you like.") % Pets.spoken_name(kind))
 	else:
 		AudioService.narrate(tr("Choose a name."))
+
+
+## The painted picture of a name (null for a name in the child's own letters).
+static func _name_picture(id: String) -> Texture2D:
+	for i in Pets.PICTURE_NAMES.size():
+		if Pets.PICTURE_NAMES[i][0] == id:
+			return Story.cell("names", i, 4, 2)
+	return null
 
 
 ## The child's own letters: the field, A to Z and a rubber.

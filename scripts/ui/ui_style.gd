@@ -64,11 +64,13 @@ static func build_theme(factor: float) -> Theme:
 	t.set_color("font_disabled_color", "Button", Color(INK, 0.4))
 
 	t.set_type_variation("PrimaryButton", "Button")
-	# White lettering needs contrast even when a mouse rests on the button.
-	var edge := Color("284c35")
-	t.set_stylebox("normal", "PrimaryButton", _button_box(Color("386444"), edge))
-	t.set_stylebox("hover", "PrimaryButton", _button_box(Color("487747"), edge))
-	t.set_stylebox("pressed", "PrimaryButton", _button_box(edge, edge))
+	# The same small stitched patches can stretch to a long answer.
+	t.set_type_variation("StoryButton", "Button")
+	for kind in ["StoryButton", "PrimaryButton"]:
+		var canvas := preload("res://scripts/ui/storybook.gd").art("teal" if kind == "PrimaryButton" else "cream")
+		t.set_stylebox("normal", kind, _stitched(canvas, Color.WHITE))
+		t.set_stylebox("hover", kind, _stitched(canvas, Color(1.1, 1.08, 1.02)))
+		t.set_stylebox("pressed", kind, _stitched(canvas, Color(0.85, 0.82, 0.74)))
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(state, "PrimaryButton", Color.WHITE)
 
@@ -102,6 +104,19 @@ static func build_theme(factor: float) -> Theme:
 static func _variation(t: Theme, name: String, base: String, font_size: int) -> void:
 	t.set_type_variation(name, base)
 	t.set_font_size("font_size", name, font_size)
+
+
+static func _stitched(canvas: Texture2D, tint: Color) -> StyleBoxTexture:
+	var patch := StyleBoxTexture.new()
+	patch.texture = canvas
+	patch.modulate_color = tint
+	patch.set_texture_margin_all(12)
+	patch.texture_margin_left = 22
+	patch.texture_margin_right = 22
+	patch.set_content_margin_all(10)
+	patch.content_margin_left = 20
+	patch.content_margin_right = 20
+	return patch
 
 
 static func _button_box(fill: Color, border: Color) -> StyleBoxFlat:
@@ -143,10 +158,17 @@ static func button(text: String, primary := false, icon_kind := "") -> Button:
 	return b
 
 
+static func story_button(words: String, primary := false, icon_kind := "") -> Button:
+	var b := button(words, primary, icon_kind)
+	if not primary:
+		b.theme_type_variation = "StoryButton"
+	return b
+
+
 ## Keep listen-only controls out of the way during silent play. Dialogue
 ## boxes can outlive a change to the reading preference in the pause menu.
 static func read_button(text: String) -> Button:
-	var b := button(text, false, "speaker")
+	var b := story_button(text, false, "speaker")
 	b.visible = AudioService.reading_enabled()
 	AudioService.reading_changed.connect(b.set_visible)
 	return b

@@ -10,16 +10,35 @@ var _mode_pushed := false
 var _button_rows: Array[Control] = []
 
 
-func open(width := 680.0, fill := UiStyle.PAPER) -> VBoxContainer:
+func open_surface() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	content = UiStyle.modal(self, width, fill)
 	GameState.push_mode(GameState.Mode.MENU)
 	_mode_pushed = true
 	AudioService.play("page")
+
+
+func open(width := 680.0, fill := UiStyle.PAPER) -> VBoxContainer:
+	open_surface()
+	content = UiStyle.modal(self, width, fill)
 	_fit_to_screen.call_deferred()
 	return content
+
+
+## Replace the dim layer with a painted backdrop. The live controls,
+## scroll area and focus order stay the same as on any other card.
+func painted_page(width: float, piece: String, fill := UiStyle.PAPER) -> void:
+	open(width, fill)
+	var story := preload("res://scripts/ui/storybook.gd")
+	var backdrop := story.Board.new()
+	backdrop.texture = story.art(piece)
+	story.place(self, backdrop, 0, 0, 1, 1)
+	move_child(backdrop, 1)
+	if piece == "letter":
+		var border := StyleBoxEmpty.new()
+		border.set_content_margin_all(12)
+		content.get_parent().add_theme_stylebox_override("panel", border)
 
 
 ## Call after replacing a card's contents (the grown-ups' page after its gate),

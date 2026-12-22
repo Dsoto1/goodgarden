@@ -12,7 +12,7 @@ func show_family() -> void:
 	page = VBoxContainer.new()
 	page.add_theme_constant_override("separation", 10)
 	content.add_child(page)
-	var done := UiStyle.button("All done", true, "yes")
+	var done := UiStyle.story_button("All done", true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done])
 	_home()
@@ -32,7 +32,7 @@ func _clear(title: String) -> void:
 
 
 func _button(title: String, icon: String, action: Callable, primary := false) -> void:
-	var b := UiStyle.button(title, primary, icon)
+	var b := UiStyle.story_button(title, primary, icon)
 	b.pressed.connect(action, CONNECT_DEFERRED)
 	page.add_child(b)
 

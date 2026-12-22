@@ -32,8 +32,10 @@ var _scale := 1.0
 var _layout := {}
 var _medallions := {} # id -> Medallion
 var _portrait: Control
-var _time := 0.0
-var _still := true
+const Story := preload("res://scripts/ui/storybook.gd")
+var _meadow := Story.art("meadow")
+var _wreath := Story.cell("leaves", 0, 2, 1)
+var _blossom := Story.cell("leaves", 1, 2, 1)
 var _last_width := -1.0
 
 
@@ -228,8 +230,6 @@ func _init(rows: Array = []) -> void:
 
 func _ready() -> void:
 	_scale = UiStyle.text_scale()
-	_still = Settings.get_value("reduced_motion")
-	set_process(not _still)
 	_build_medallions()
 	_arrange()
 	resized.connect(_arrange)
@@ -260,6 +260,7 @@ func _build_medallions() -> void:
 	for p in people:
 		var b := Medallion.new()
 		b.person = p
+		b.wreath = _blossom if p.get("remembered", false) else _wreath
 		b.font_px = m.font
 		b.disc = m.disc
 		b.size = m.button
@@ -347,13 +348,6 @@ func _place_portrait() -> void:
 		_portrait.position = c - Vector2(46, 92)
 
 
-func _process(delta: float) -> void:
-	var before := int(_time * 8.0)
-	_time += delta
-	if int(_time * 8.0) != before:
-		queue_redraw()
-
-
 func _draw() -> void:
 	if _layout.is_empty():
 		return
@@ -362,39 +356,13 @@ func _draw() -> void:
 	var m := metrics(_scale)
 	var at: Dictionary = _layout.at
 	var me: Vector2 = at[ME]
-	var sky := UiStyle.card(Color("cfeae0"), 22)
-	sky.border_color = Color("b4d9ce")
-	sky.shadow_size = 0
-	draw_style_box(sky, Rect2(Vector2.ZERO, Vector2(w, h)))
-	draw_circle(Vector2(w * 0.1, 46), 26, Color("ffefab"))
-	# The hill the tree grows on.
-	var hill := PackedVector2Array()
-	for i in 41:
-		hill.append(Vector2(w * i / 40.0, h - GROUND - 22 - 16 * sin(i * PI / 40)))
-	hill.append(Vector2(w, h))
-	hill.append(Vector2(0, h))
-	draw_colored_polygon(hill, Color("9ac36a"))
+	# Keep a tall family readable: let the sky extend above the meadow.
+	var painted_height := minf(h, w * 1.1)
+	draw_rect(Rect2(0, 0, w, h), Color("cfe9f9"))
+	draw_texture_rect(_meadow, Rect2(0, h - painted_height, w, painted_height), false)
 	var by_id := {}
 	for p in people:
 		by_id[p.id] = p
-	var sway := 0.0 if _still else _time
-	# Leaves behind every medallion, so the people make the crown.
-	for id: String in at:
-		if id == ME:
-			continue
-		var c: Vector2 = at[id]
-		for k in 5:
-			var a := TAU * k / 5.0 + id.hash() % 7
-			var wob := Vector2(sin(sway * 1.3 + k), cos(sway * 1.1 + k)) * 1.5
-			draw_circle(c + Vector2.from_angle(a) * m.disc * 0.62 + wob, m.disc * 0.42, Color("6fa257"))
-	for id: String in at:
-		if id == ME:
-			continue
-		var c: Vector2 = at[id]
-		for k in 5:
-			var a := TAU * k / 5.0 + 0.6 + id.hash() % 5
-			var wob := Vector2(cos(sway * 1.7 + k), sin(sway * 1.2 + k)) * 1.5
-			draw_circle(c + Vector2.from_angle(a) * m.disc * 0.5 + wob, m.disc * 0.3, Color("8fbf60"))
 	# The trunk, from the child up to the lowest people who hang from it.
 	var top: float = _layout.trunk_top
 	var base := me.y - 24.0
@@ -407,8 +375,7 @@ func _draw() -> void:
 		draw_line(Vector2(me.x, base), Vector2(me.x, base - 70), WOOD, 9.0, true)
 		for side in [-1, 1]:
 			draw_line(Vector2(me.x, base - 44), Vector2(me.x + side * 34, base - 74), WOOD, 5.0, true)
-			draw_circle(Vector2(me.x + side * 38, base - 84), 26, Color("7bb25f"))
-		draw_circle(Vector2(me.x, base - 98), 32, Color("8fbf60"))
+			draw_texture_rect(_wreath, Rect2(me.x + side * 38 - 34, base - 118, 68, 68), false)
 	# Branches: each person to the one they were added beside.
 	for p in people:
 		var c: Vector2 = at[p.id]
@@ -425,11 +392,13 @@ func _draw() -> void:
 			var o: Vector2 = at[a]
 			_branch(o, c, o.y - m.disc / 2.0 - 12.0, 7.0)
 	# The child's spot at the foot of the tree.
-	draw_circle(me + Vector2(0, 8), 40, Color("e9d9a8"))
+	draw_texture_rect(_wreath, Rect2(me.x - 62, me.y - 54, 124, 124), false)
+	draw_circle(me + Vector2(0, 8), 40, Color("fff4d7"))
 	draw_arc(me + Vector2(0, 8), 40, 0, TAU, 40, Color("c9a675"), 3.0, true)
 	if _portrait == null:
 		Icon.draw(self, "seedling", Rect2(me - Vector2(30, 26), Vector2(60, 60)))
 	var font := UiStyle.font()
+	draw_circle(me + Vector2(0, 61), 25, Color("fff4d7"))
 	draw_string(font, me + Vector2(-60, 70), "me", HORIZONTAL_ALIGNMENT_CENTER, 120, m.font, UiStyle.INK)
 
 
@@ -460,6 +429,7 @@ func _branch_curve(pts: Array, thick: float) -> void:
 ## remembered, with their name beneath. The whole thing is the tap target.
 class Medallion:
 	extends Button
+	var wreath: Texture2D
 	var person: Dictionary
 	var font_px := 26
 	var disc := 66.0
@@ -481,20 +451,10 @@ class Medallion:
 		var c := Vector2(size.x / 2.0, disc / 2.0)
 		var r := disc / 2.0
 		var lifted := is_hovered() or has_focus()
-		if person.get("remembered", false):
-			# A blossom: soft petals round a cream heart, gently paler.
-			for k in 6:
-				var a := TAU * k / 6.0 - PI / 2.0
-				draw_circle(c + Vector2.from_angle(a) * r * 0.62, r * 0.5, Color("f6d9e1"))
-			draw_circle(c, r * 0.7, Color("fff8ee"))
-			draw_arc(c, r * 0.7, 0, TAU, 40, Color("d9a3b4"), 3.0, true)
-		else:
-			# A leaf shape behind a round face.
-			for side in [-1, 1]:
-				var tip := c + Vector2(side * r * 1.05, -r * 0.55)
-				draw_colored_polygon(PackedVector2Array([c + Vector2(side * r * 0.4, -r * 0.2), tip + Vector2(0, -r * 0.18), tip, c + Vector2(side * r * 0.5, r * 0.15)]), Color("4f7a3a"))
-			draw_circle(c, r, Color("fffaf0"))
-			draw_arc(c, r, 0, TAU, 44, Color("4f7a3a"), 4.0, true)
+		var edge := disc * 1.67
+		draw_texture_rect(wreath, Rect2(c - Vector2.ONE * edge * 0.5, Vector2.ONE * edge), false)
+		draw_circle(c, r * 0.79, Color("fffaf0"))
+		draw_arc(c, r * 0.79, 0, TAU, 44, Color("bb8d40"), 2.0, true)
 		var font := UiStyle.font()
 		var initial := str(person.get("name", "?")).left(1).to_upper()
 		var big := int(disc * 0.5)

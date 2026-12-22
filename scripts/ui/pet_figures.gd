@@ -4,6 +4,7 @@ extends RefCounted
 ## code like the rest of Icon, so they stay crisp at any size. Looks use the
 ## ids of Pets.LOOKS and colours come from the Palette, as on the models.
 
+const Story := preload("res://scripts/ui/storybook.gd")
 const EYES := Color("2f241d")
 const PINK := Color("e59a9a")
 
@@ -19,8 +20,10 @@ static func pet(ci: CanvasItem, kind: String, c: Vector2, s: float, look := {}) 
 			_bunny(ci, c, s, look)
 		"bird":
 			_bird(ci, c, s, look)
+		"lamb":
+			_lamb(ci, c, s)
 		_:
-			Icon.draw(ci, {"lamb": "sheep", "puppy": "dog", "piglet": "pig"}.get(kind, "heart"), Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)))
+			Icon.draw(ci, {"puppy": "dog", "piglet": "pig"}.get(kind, "heart"), Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)))
 
 
 static func _cat(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> void:
@@ -93,6 +96,29 @@ static func _bird(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> voi
 		for k in 2:
 			ci.draw_line(c + Vector2(-0.16 + k * 0.1, 0.0 + k * 0.03) * s, c + Vector2(-0.19 + k * 0.1, 0.13 + k * 0.03) * s, Color.WHITE, 0.042 * s, true)
 	_eye(ci, c + Vector2(0.19, -0.2) * s, s, feathers)
+
+
+## A black face, black feet and white wool, like the one in the pen.
+static func _lamb(ci: CanvasItem, c: Vector2, s: float) -> void:
+	var wool := Color("f8f2e4")
+	var dark := Color("4a403b")
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, oval(c + Vector2(side * 0.11, 0.415) * s, Vector2(0.075, 0.055) * s), dark, s)
+	_shape(ci, _fleece(c + Vector2(0, 0.2) * s, Vector2(0.27, 0.22) * s, 11), wool, s)
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, oval(c + Vector2(side * 0.225, -0.14) * s, Vector2(0.11, 0.05) * s, side * 0.4), dark, s)
+	_shape(ci, oval(c + Vector2(0, -0.1) * s, Vector2(0.165, 0.185) * s), dark, s)
+	_shape(ci, _fleece(c + Vector2(0, -0.28) * s, Vector2(0.17, 0.105) * s, 7), wool, s)
+	_face(ci, c + Vector2(0, -0.1) * s, s * 0.9, EYES)
+
+
+## An oval of woolly curls.
+static func _fleece(middle: Vector2, half: Vector2, curls: int) -> PackedVector2Array:
+	var line := PackedVector2Array()
+	for i in curls * 6:
+		var a := TAU * i / (curls * 6.0)
+		line.append(middle + Vector2.from_angle(a) * half * (0.88 + 0.16 * absf(sin(a * curls / 2.0))))
+	return line
 
 
 ## Eyes, a pink nose and a small smile.
@@ -184,52 +210,49 @@ static func _child(ci: CanvasItem, c: Vector2, h: float, child: Dictionary) -> v
 	ci.draw_arc(c + Vector2(0.03, -0.165) * h, 0.045 * h, 0.35, PI - 0.35, 8, Color("a5533f"), maxf(1.0, 0.016 * h), true)
 
 
-## The soft ground a pet stands on in its picture: a green meadow, snow in
-## winter, or plain paper for a kind the child has not met yet.
-static func meadow(ci: CanvasItem, r: Rect2, mood: String, radius := 12) -> void:
+## The painting a pet's picture is set in: the meadow, or the wintry valley
+## (the last of the four seasons) while there is snow. The picture keeps it.
+static func painting() -> Texture2D:
+	return Story.art("seasons" if Days.snow() > 0.3 else "meadow")
+
+
+## The ground a pet stands on in its picture: the open middle of `scene`, or
+## soft paper hills for a kind the child has not met yet.
+static func ground(ci: CanvasItem, r: Rect2, scene: Texture2D, radius := 12.0) -> void:
 	if r.size.x < 8.0 or r.size.y < 8.0:
 		return
-	var tones: Array = {
-		"green": ["e2f0ee", "c9dfaa", "b3d18b"],
-		"snow": ["d3e2ec", "eef4f6", "fbfdfd"],
-		"paper": ["efe5cd", "e6dabd", "ddcfae"],
-	}.get(mood, ["e2f0ee", "c9dfaa", "b3d18b"])
-	var sky := StyleBoxFlat.new()
-	sky.bg_color = Color(tones[0])
-	sky.set_corner_radius_all(radius)
-	ci.draw_style_box(sky, r)
-	if r.size.y > 300.0 and mood != "paper":
-		# A big picture has room for two clouds, or for a little snow.
-		if mood == "green":
-			for c: Array in [[0.27, 0.13, 0.075], [0.76, 0.22, 0.055]]:
-				var at := r.position + r.size * Vector2(c[0], c[1])
-				var big: float = r.size.x * c[2]
-				for puff: Array in [[-1.15, 0.22, 0.62], [0.0, -0.12, 0.92], [1.1, 0.2, 0.66]]:
-					ci.draw_circle(at + Vector2(puff[0], puff[1]) * big, big * puff[2], Color("f6fbfa"), true, -1.0, true)
-				ci.draw_rect(Rect2(at + Vector2(-1.15, 0.1) * big, Vector2(2.25, 0.74) * big), Color("f6fbfa"))
-		else:
-			for i in 26:
-				ci.draw_circle(r.position + r.size * Vector2(fposmod(0.09 + i * 0.381966, 0.94) + 0.03, 0.03 + i * 0.021), 2.2 + i % 3, Color(1, 1, 1, 0.9))
+	var shape := PackedVector2Array()
+	for k in 4: # its rounded corners, clockwise from the top left
+		var middle := Vector2(r.end.x - radius if k in [1, 2] else r.position.x + radius, r.end.y - radius if k > 1 else r.position.y + radius)
+		for i in 7:
+			shape.append(middle + Vector2.from_angle(PI + PI / 2.0 * (k + i / 6.0)) * radius)
+	if scene == null:
+		_paper_hills(ci, r, shape, radius)
+		return
+	var whole := Rect2(Vector2.ZERO, scene.get_size())
+	if scene.resource_path.ends_with("seasons.webp"):
+		whole = Rect2(whole.size / 2.0, whole.size / 2.0).grow(-1.0)
+	# A tall picture shows its full height, a wide one the ground and the hills.
+	var tall := minf(whole.size.y, whole.size.x * 0.5 * r.size.y / r.size.x)
+	var part := Vector2(tall * r.size.x / r.size.y, tall)
+	var from := whole.position + (whole.size - part) * Vector2(0.45, 1.0)
+	var places := PackedVector2Array()
+	for p in shape:
+		places.append((from + (p - r.position) / r.size * part) / scene.get_size())
+	ci.draw_colored_polygon(shape, Color.WHITE, places, scene)
+
+
+static func _paper_hills(ci: CanvasItem, r: Rect2, shape: PackedVector2Array, radius: float) -> void:
+	ci.draw_colored_polygon(shape, Color("efe5cd"))
 	for k in 2:
 		var top := r.position.y + r.size.y * (0.5 + k * 0.13)
 		var rise := r.size.y * (0.13 if k == 0 else 0.07)
 		var hill := PackedVector2Array()
 		for i in 21:
 			var t := i / 20.0
-			var wave := sin(t * PI * 1.3 + 0.5) if k == 0 else sin(t * PI * 0.9 + 1.7)
-			hill.append(Vector2(r.position.x + r.size.x * t, top - rise * wave))
-		# Down to where the rounded foot of the picture begins.
-		hill.append(Vector2(r.end.x, r.end.y - radius))
-		hill.append(Vector2(r.position.x, r.end.y - radius))
-		ci.draw_colored_polygon(hill, Color(tones[1 + k]))
-	var foot := StyleBoxFlat.new()
-	foot.bg_color = Color(tones[2])
-	foot.corner_radius_bottom_left = radius
-	foot.corner_radius_bottom_right = radius
-	ci.draw_style_box(foot, Rect2(r.position.x, r.end.y - radius - 1.0, r.size.x, radius + 1.0))
-	if mood == "green":
-		for f: Array in [[0.08, 0.83, "f7f2e8"], [0.16, 0.93, "f1cf55"], [0.9, 0.8, "f7f2e8"], [0.83, 0.93, "e88fa6"], [0.95, 0.91, "f1cf55"]]:
-			ci.draw_circle(r.position + r.size * Vector2(f[0], f[1]), clampf(r.size.y * 0.014, 1.8, 4.0), Color(str(f[2])))
+			hill.append(Vector2(r.position.x + r.size.x * t, top - rise * (sin(t * PI * 1.3 + 0.5) if k == 0 else sin(t * PI * 0.9 + 1.7))))
+		hill.append_array(shape.slice(14)) # round the foot of the picture
+		ci.draw_colored_polygon(hill, Color("e6dabd") if k == 0 else Color("ddcfae"))
 
 
 static func _stripe(fur: Color) -> Color:

@@ -1,5 +1,5 @@
 extends Control
-## The big picture of a pet on its page: the pet itself in a little meadow,
+## The big picture of a pet on its page: the pet itself in the painted meadow,
 ## turning slowly (still with Less motion), so every choice shows at once
 ## wherever the pet is. It draws only while it is on the screen.
 
@@ -11,6 +11,7 @@ const FIT := {"cat": 1.6, "bunny": 1.55, "bird": 3.2, "lamb": 1.15, "puppy": 1.8
 ## above the ground, so that they sit on their shadow.
 const LOW := {"cat": 0.048, "bunny": 0.008, "bird": 0.017}
 const TURN := 2.4 # looking past the child's shoulder
+const FEET := 0.86 # how far down the picture it stands, on the painted grass
 
 ## Shows the footprints on the picture's corner: this one walks along.
 var walking := false:
@@ -22,6 +23,7 @@ var walking := false:
 var _viewport := SubViewport.new()
 var _camera := Camera3D.new()
 var _stage := Node3D.new()
+var _scene := Figures.painting()
 var _picture := TextureRect.new()
 var _corner: Control
 var _model: Node3D
@@ -106,6 +108,8 @@ func _fit() -> void:
 	if not is_inside_tree() or size.x < 8.0 or size.y < 8.0:
 		return
 	_viewport.size = Vector2i(size * sharpness(self))
+	var feet := _camera.to_local(Vector3.ZERO)
+	_camera.v_offset = feet.y - feet.z * 2.0 * tan(deg_to_rad(_camera.fov) / 2.0) * (FEET - 0.5) * size.y / size.x
 	_corner.position = Vector2(size.x, 0)
 	queue_redraw()
 
@@ -116,7 +120,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	Figures.meadow(self, Rect2(Vector2.ZERO, size), "snow" if Days.snow() > 0.3 else "green", 16)
+	Figures.ground(self, Rect2(Vector2.ZERO, size), _scene, 16.0)
 	if _camera.is_inside_tree() and _viewport.size.x > 0:
 		var feet := _camera.unproject_position(Vector3.ZERO) * size.x / _viewport.size.x
 		draw_colored_polygon(Figures.oval(feet, Vector2(size.x * 0.26, size.x * 0.075)), Color(0.16, 0.2, 0.08, 0.17))

@@ -759,6 +759,7 @@ class Tile:
 	extends Button
 	var kind := ""
 	var caption := ""
+	var picture: Texture2D
 
 	func _init(icon_kind: String, label: String) -> void:
 		kind = icon_kind
@@ -772,7 +773,12 @@ class Tile:
 		# Large text still fits the tile: the caption shrinks to its width.
 		while fsize > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > size.x - 6:
 			fsize -= 1
-		Icon.draw(self, kind, Rect2(Vector2(10, 6), Vector2(size.x - 20, size.y - 30)))
+		if picture:
+			var edge := minf(size.x - 12, size.y - fsize - 13)
+			var width := minf(size.x - 8, edge * picture.get_width() / picture.get_height())
+			draw_texture_rect(picture, Rect2((size.x - width) / 2.0, 4, width, edge), false)
+		else:
+			Icon.draw(self, kind, Rect2(Vector2(10, 6), Vector2(size.x - 20, size.y - 30)))
 		draw_string(font, Vector2(0, size.y - 9), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, Icon.INK)
 
 

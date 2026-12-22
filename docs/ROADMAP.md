@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Painted village** — [In-game captures and tablet checks](review/STORYBOOK.md). This integrates the artwork with the six pockets in the Christmas build `53c9992`. Preserve Calendar, Pets, Map discovery and parent opt-in. Use the latest main for new work. Check the live revision separately. Physical tablet testing remains open.
+
 Baseline on 2026-12-19 is [90153ea](https://github.com/Dsoto1/goodgarden/commit/90153eae3031639f1377af501dee865c1e3b2721). Start with [the handoff](../HANDOFF.md) and [tablet checks](TABLETS.md). The owner’s most recent playtest priorities are movement, loading, piano response and choosing activities by touch.
 
 | Order | Work still open | Evidence to record |

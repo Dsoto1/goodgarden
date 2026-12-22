@@ -5,6 +5,7 @@ extends RefCounted
 
 const Figures := preload("res://scripts/ui/pet_figures.gd")
 const Paper := preload("res://scripts/ui/pet_paper.gd")
+const Story := preload("res://scripts/ui/storybook.gd")
 
 
 ## One pet on "My pets": its picture and its name, or a soft grey shape for a
@@ -15,7 +16,7 @@ class PetTile:
 	var at_home := true
 	var walking := false
 	var caption := ""
-	var mood := "green"
+	var scene: Texture2D # the painting it stands in
 	var picture: Texture2D
 	var region := Rect2()
 	## How much of the picture shows, while it fades in.
@@ -33,12 +34,12 @@ class PetTile:
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		size_flags_vertical = Control.SIZE_EXPAND_FILL
 		if at_home:
+			scene = Figures.painting()
 			Paper.plain(self)
 			if walking:
 				Paper.green(self)
 		else:
 			Paper.plain(self, Color("f3ead3"), Color("dccca6"))
-			mood = "paper"
 
 	## Where the pet's picture goes.
 	func picture_rect() -> Rect2:
@@ -57,7 +58,7 @@ class PetTile:
 
 	func _draw() -> void:
 		var r := picture_rect()
-		Figures.meadow(self, r, mood)
+		Figures.ground(self, r, scene)
 		if picture and region.size.y > 0.0:
 			# The same shape as it was drawn, whatever the tile's shape is now.
 			var fit := minf(r.size.x / region.size.x, r.size.y / region.size.y)
@@ -104,7 +105,11 @@ class Choice:
 		var foot := line * (2.0 if two else 1.0) + 8.0
 		var room := Vector2(size.x - 14.0, size.y - foot - 12.0)
 		var edge := minf(minf(room.x, room.y), 150.0)
-		Icon.draw(self, kind, Rect2(Vector2((size.x - edge) / 2.0, 9.0 + (room.y - edge) / 2.0), Vector2(edge, edge)))
+		var at := Rect2(Vector2((size.x - edge) / 2.0, 9.0 + (room.y - edge) / 2.0), Vector2(edge, edge))
+		if picture:
+			draw_texture_rect(picture, at, false)
+		else:
+			Icon.draw(self, kind, at)
 		Paper.write(self, caption, Rect2(5, size.y - foot - 3.0, size.x - 10.0, foot), px, UiStyle.INK, two)
 		if button_pressed or chosen:
 			var b := clampf(size.x * 0.11, 13.0, 19.0)
@@ -143,6 +148,22 @@ class WideButton:
 		Paper.write(self, caption, Rect2(62, 0, size.x - 76.0, size.y), Paper.letters(self))
 
 
+## The wooden arrow of the conversations, turned to point back.
+class BackArrow:
+	extends Button
+	var arrow := Story.art("arrow")
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(70, 70)
+		for state: String in ["normal", "hover", "pressed"]:
+			add_theme_stylebox_override(state, StyleBoxEmpty.new())
+
+	func _draw() -> void:
+		var edge := minf(size.x, size.y) * (0.94 if button_pressed or is_hovered() else 1.0)
+		draw_set_transform(size / 2.0, 0.0, Vector2(-1, 1))
+		draw_texture_rect(arrow, Rect2(Vector2(edge, edge) / -2.0, Vector2(edge, edge)), false)
+
+
 ## One big letter of the alphabet: vowels blue, the others red, and spoken by
 ## its sound, as on the letter tiles in the word work.
 class Key:
@@ -171,6 +192,7 @@ class Doorway:
 	extends Button
 	var kind := ""
 	var caption := ""
+	var picture: Texture2D # painted onto the little name board
 
 	func _init(icon_kind: String, words: String) -> void:
 		kind = icon_kind
@@ -186,7 +208,12 @@ class Doorway:
 		var foot := get_theme_font("font", "Label").get_height(px) + 10.0
 		var edge := minf(minf(size.x - 40.0, size.y - foot - 26.0), 210.0)
 		var top := maxf(12.0, (size.y - foot - edge) / 2.0)
-		Icon.draw(self, kind, Rect2(Vector2((size.x - edge) / 2.0, top), Vector2(edge, edge)))
+		var at := Rect2(Vector2((size.x - edge) / 2.0, top), Vector2(edge, edge))
+		if picture:
+			Icon.draw(self, "board_plain", at)
+			draw_texture_rect(picture, Rect2(at.position + Vector2(0.285, 0.395) * edge, Vector2(0.43, 0.43) * edge), false)
+		else:
+			Icon.draw(self, kind, at)
 		Paper.write(self, caption, Rect2(12, size.y - foot - maxf(6.0, top * 0.5), size.x - 24.0, foot), px)
 
 

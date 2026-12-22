@@ -1399,6 +1399,9 @@ func test_vertical_slice_end_to_end() -> void:
 	check(main.hud._prompt_panel.visible and not main.hud._invite.visible, "one invitation to read, never two")
 	main.hud._pack.pressed.emit()
 	check(not main.hud._map_tile.is_visible_in_tree() and not main.hud._prompt_panel.visible, "a new gardener can open the bag without revealing the locked map")
+	for flap_name in ["map_flap", "tree_flap"]:
+		var closed := main.hud._pocket.get_node(flap_name) as TextureRect
+		check(closed.visible and closed.texture != null, "the painted cover hides the locked pocket: " + flap_name)
 	main.hud._pack.pressed.emit()
 	check(main.hud.caption_text().contains("Good morning"), "the welcome survives a missing system voice")
 	check(not main.hud._caption.get_rect().intersects(main.hud._prompt_panel.get_rect()), "the greeting leaves the letter button clear")
@@ -2096,23 +2099,31 @@ func test_vertical_slice_end_to_end() -> void:
 	check(not pocket.visible and bag.visible and main.hud._tiles.get_child_count() == 2, "only Backpack and Pause take room on the walk")
 	bag.pressed.emit()
 	await frames(2)
+	check(GameState.mode() == GameState.Mode.MENU and get_viewport().disable_3d, "the opaque bag stops walking and skips the hidden world draw")
 	check(pocket.visible and main.hud._map_tile.is_visible_in_tree() and not main.hud._prompt_panel.visible, "opening the backpack reveals the unlocked map")
+	check(pocket.get_child(0).get_child_count() == 6, "all six backpack actions have a pocket")
+	var last_right := 0.0
+	for tile: Button in pocket.get_child(0).get_children():
+		if tile.visible:
+			check(tile.position.x >= last_right and tile.size.x >= 100, "large separate pocket for " + tile.name)
+			last_right = tile.position.x + tile.size.x
 	var tap_pack := InputEventMouseButton.new()
 	tap_pack.button_index = MOUSE_BUTTON_LEFT
 	tap_pack.pressed = true
 	tap_pack.position = main.hud._map_tile.get_global_rect().get_center()
 	main.hud._input(tap_pack)
 	check(pocket.visible, "tapping inside the pocket still lets the button receive the tap")
-	tap_pack.position = Vector2(150, 220)
+	tap_pack.position = Vector2(53, 220)
 	main.hud._input(tap_pack)
-	check(not pocket.visible and GameState.is_exploring(), "a tap on scenery closes the pocket")
+	check(not pocket.visible and GameState.is_exploring(), "a tap on the leather closes the pocket")
+	check(not get_viewport().disable_3d and pocket.texture == null, "closing the bag restores the village and releases the painting")
 	bag.pressed.emit()
 	var close_pack := InputEventAction.new()
 	close_pack.action = &"pause"
 	close_pack.pressed = true
 	main.hud._input(close_pack)
 	check(not pocket.visible and GameState.is_exploring(), "back closes the backpack without pausing")
-	for button: Icon.Tile in pocket.get_child(0).get_children():
+	for button: Button in pocket.get_child(0).get_children():
 		if button == main.hud._map_tile:
 			continue
 		if button == main.hud._family:
@@ -2127,13 +2138,13 @@ func test_vertical_slice_end_to_end() -> void:
 			preload("res://scripts/family.gd").share_tree(false)
 		else:
 			var opened := page is ToyKeyboardPanel
-			if button.kind == "journal":
+			if button.name == "journal":
 				opened = page is JournalPanel
-			elif button.kind == "pets":
+			elif button.name == "pets":
 				opened = page is PetCard
-			elif button.kind == "calendar":
+			elif button.name == "calendar":
 				opened = page is CalendarPanel
-			check(not pocket.visible and opened, "the backpack opens " + button.kind)
+			check(not pocket.visible and opened, "the backpack opens " + button.name)
 		if page:
 			page.close()
 		await frames(2)

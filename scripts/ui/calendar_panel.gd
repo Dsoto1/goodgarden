@@ -27,8 +27,7 @@ var _tall := 0.0 # spare height on a squarer screen, shared out to the squares
 
 func show_calendar() -> void:
 	var width := minf(1000.0, get_viewport_rect().size.x - 40.0)
-	open(width, PAPER)
-	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
+	painted_page(width, "meadow", PAPER)
 	content.add_theme_constant_override("separation", 9)
 	if UiStyle.text_scale() < 1.3: # large words need the height themselves
 		_tall = clampf((get_viewport_rect().size.y - 740.0) / 4.0, 0.0, 40.0)
