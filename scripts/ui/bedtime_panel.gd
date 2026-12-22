@@ -159,7 +159,7 @@ static func thanks_for_today() -> Array[String]:
 		if out.size() == 3:
 			break
 	if out.is_empty():
-		out.append(TranslationServer.translate("my home" if Days.raining() else "the sunshine"))
+		out.append(TranslationServer.translate("Christmas" if Christmas.on() else "my home" if Days.raining() else "the sunshine"))
 	return out
 
 

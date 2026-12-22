@@ -409,6 +409,8 @@ func _settings_tab() -> void:
 		close()
 		get_tree().call_group("main", "show_safety"))
 	_body.add_child(safety)
+	var christmas := _group(tr("Christmas"), tr("Snow, lights and carols all over the valley, in every garden on this device. The days, letters and jobs stay the same, and nothing is lost when you turn it off."))
+	_check(christmas, tr("Christmas Mode"), Christmas.KEY)
 	var play := _group(tr("Play"), tr("These choices apply to this garden. Sound and comfort are shared on this device."))
 	var level_row := HBoxContainer.new()
 	play.add_child(level_row)

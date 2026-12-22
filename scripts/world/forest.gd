@@ -92,7 +92,7 @@ static func _pine_mesh() -> ArrayMesh:
 	_cone(st, 1.1, 2.2, 2.2, Color.WHITE, 7)
 	st.generate_normals()
 	var mesh := st.commit()
-	mesh.surface_set_material(0, Style.material("solid", {"use_vertex_color": true, "wrap": 0.4, "saturation": 1.0}))
+	mesh.surface_set_material(0, Style.material("solid", {"use_vertex_color": true, "wrap": 0.4, "saturation": 1.0, "far_tree": true}))
 	return mesh
 
 
@@ -105,7 +105,7 @@ static func _round_mesh() -> ArrayMesh:
 		_blob(st, blob[0], blob[1])
 	st.generate_normals()
 	var mesh := st.commit()
-	mesh.surface_set_material(0, Style.material("solid", {"use_vertex_color": true, "wrap": 0.5, "deciduous": true}))
+	mesh.surface_set_material(0, Style.material("solid", {"use_vertex_color": true, "wrap": 0.5, "deciduous": true, "far_tree": true}))
 	return mesh
 
 

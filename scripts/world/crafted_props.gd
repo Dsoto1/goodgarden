@@ -604,6 +604,8 @@ static func cottage(parent: Node3D, pos: Vector3, rot_y: float, seed: int, size 
 		MeshKit.box(r, Vector3(0.8, 0.18, 0.22), at + face * Vector3(0, -0.5, 0.12), "wood", false, yaw)
 		for k in 4:
 			MeshKit.sphere(r, 0.09, at + face * Vector3(-0.27 + k * 0.18, -0.36, 0.14), ["flower_pink", "flower_yellow", "flower_white", "flower_pink"][(k + seed) % 4], Vector3.ONE, 6, 3)
+	Christmas.house(r, {"half": w * 0.5 + 0.4, "low": 0.3 + h, "ridge": 0.3 + h + rh, "edge": d * 0.5 + 0.35, "front": d * 0.5 + 0.04,
+			"door": Vector2(-w * 0.18, 1.52), "windows": [Vector2(w * 0.24, 1.6)] as Array[Vector2], "straight": false})
 	return r
 
 

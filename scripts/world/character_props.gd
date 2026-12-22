@@ -109,8 +109,53 @@ static func hat(head: Node3D, look: Dictionary) -> void:
 				var at := Vector3(-sin(a)*0.204, 0.248 + 0.012*cos(a), -cos(a)*0.196)
 				MeshKit.sphere(head, 0.084, at, "pine", Vector3(1, 0.31, 0.23), 7, 4).rotation = Vector3(0, a, 0.24)
 				_blossom(head, at * Vector3(1.08,1,1.08), FLOWERS[2 if k % 2 == 0 else 0], 0.054 if k % 2 == 0 else 0.043, a)
+		"bobble":
+			# A knitted winter hat, pulled down over the ears.
+			var wool := Node3D.new()
+			head.add_child(wool)
+			wool.position = Vector3(0, 0.236, 0.012)
+			wool.rotation.z = 0.06
+			var edge := "cloth_cream" if fabric != "cloth_cream" else "cloth_red"
+			# Half a ball, so no wool shows on the forehead below the brim.
+			var dome := MeshKit.sphere(wool, 0.212, Vector3(0, 0.03, 0), fabric, Vector3(1.03, 0.86, 1.04), 20, 10)
+			var half := SphereMesh.new()
+			half.is_hemisphere = true
+			half.radius = 0.212
+			half.height = 0.212
+			half.radial_segments = 20
+			half.rings = 5
+			dome.mesh = half
+			MeshKit.cylinder(wool, 0.2, 0.213, 0.026, Vector3(0, 0.1, 0), edge, 22)
+			MeshKit.cylinder(wool, 0.219, 0.222, 0.066, Vector3(0, 0.012, 0), edge, 22)
+			for k in 22:
+				var a := k * TAU / 22.0
+				MeshKit.capsule(wool, 0.015, 0.075, Vector3(sin(a) * 0.219, 0.012, cos(a) * 0.219), edge)
+			for puff: Vector3 in [Vector3(0, 0.23, 0), Vector3(0.03, 0.236, 0.018), Vector3(-0.028, 0.24, 0.012), Vector3(0.004, 0.243, -0.026)]:
+				MeshKit.sphere(wool, 0.046, puff, edge, Vector3.ONE, 9, 5)
 		"hood":
 			MeshKit.sphere(head, 0.231, Vector3(0, 0.161, 0.068), look.get("hat_color", "monk_brown"), Vector3(1, 1.05, 1.04), 16, 8)
+
+
+## A warm scarf wound round the neck, one end hanging down in front.
+## `width` is how broad the wearer is.
+static func scarf(chest: Node3D, colour: String, width := 1.0) -> void:
+	var edge := "cloth_cream" if colour != "cloth_cream" else "cloth_red"
+	for turn: Array in [[0.205, 0.097, 0.05, 0.06], [0.232, 0.09, 0.042, -0.08]]:
+		for k in 14:
+			var a := k * TAU / 14.0
+			var at := Vector3(sin(a) * float(turn[1]) * width, float(turn[0]) + sin(a) * 0.012, -cos(a) * (float(turn[1]) + 0.004) + float(turn[3]) * 0.1)
+			var roll := MeshKit.sphere(chest, float(turn[2]), at, colour, Vector3(0.95, 0.72, 0.8), 8, 5)
+			roll.rotation.y = -a
+	var tail := Node3D.new()
+	chest.add_child(tail)
+	tail.position = Vector3(0.056 * width, 0.188, -0.142)
+	tail.rotation = Vector3(0.2, 0, 0.1)
+	MeshKit.sphere(tail, 0.046, Vector3(0, 0.0, 0.004), colour, Vector3(1, 0.8, 0.75), 9, 5)
+	MeshKit.box(tail, Vector3(0.078, 0.2, 0.026), Vector3(0, -0.115, 0), colour)
+	for y: float in [-0.15, -0.185]:
+		MeshKit.box(tail, Vector3(0.08, 0.014, 0.029), Vector3(0, y, 0), edge)
+	for k in 4:
+		MeshKit.box(tail, Vector3(0.012, 0.034, 0.016), Vector3(-0.029 + k * 0.0193, -0.228, 0), colour)
 
 
 static func _toque(head: Node3D) -> void:

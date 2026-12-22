@@ -80,6 +80,8 @@ func _background(where: String, night: bool) -> String:
 		return "rain"
 	if where in ["lake", "coast", "road_coast", "road_lake"]:
 		return "shore"
+	if Christmas.on() and not night and where in ["village", "city", "bellhaven"]:
+		return "square" # as busy as ever, for all the snow
 	if night or Days.snow() > 0.0 or Days.season() == "Winter" or where == "mountains":
 		return "wind"
 	match where:

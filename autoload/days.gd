@@ -62,8 +62,16 @@ func season() -> String:
 	return str(definition().get("season", "Spring"))
 
 
-## How much snow lies today, 0 to 1 (a day's "snow"; the winter weeks).
+## How much snow lies today, 0 to 1: deep all over in Christmas Mode, else as
+## the day brings it.
 func snow() -> float:
+	return 1.0 if Christmas.on() else winter_snow()
+
+
+## The day's own snow (its "snow"; the winter weeks). What the neighbours, the
+## children and the animals go by: in Christmas Mode they are out and about as
+## on any other day, so there is as much to do.
+func winter_snow() -> float:
 	return float(definition().get("snow", 0.0))
 
 
@@ -72,6 +80,8 @@ func snow() -> float:
 func raining(day := -1) -> bool:
 	if day < 0:
 		day = current_day
+	if Christmas.on():
+		return false # it snows instead
 	var d := Content.get_day(day) if day != current_day else definition()
 	if d.has("weather"):
 		return str(d["weather"]) == "rain"
@@ -85,8 +95,13 @@ func after_rain() -> bool:
 	return not raining() and raining(current_day - 1)
 
 
-## True on a day when snow is falling (a day's "snowfall").
+## True on a day when snow is falling, as it always is in Christmas Mode.
 func snowing() -> bool:
+	return Christmas.on() or winter_snowfall()
+
+
+## Whether the day itself brings snow from the sky (its "snowfall").
+func winter_snowfall() -> bool:
 	return bool(definition().get("snowfall", false))
 
 

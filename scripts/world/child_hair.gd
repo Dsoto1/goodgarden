@@ -28,9 +28,9 @@ func style(head: Node3D, look: Dictionary) -> void:
 	_cloth = look.get("hat_color", "cloth_red")
 	var kind: String = look.get("hair_style", "tousled")
 	var hat: String = look.get("hat", "")
-	_cap = hat == "cap"
+	_cap = hat in ["cap", "bobble"]
 	_wrapped = hat == "scarf"
-	_covered = hat in ["straw", "scarf", "cap", "hood"]
+	_covered = hat in ["straw", "scarf", "cap", "hood", "bobble"]
 	_locks.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if kind == "bald":
 		_round(Vector3(0,100,60), Vector3(178,96,148), _base)

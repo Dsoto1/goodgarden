@@ -31,6 +31,7 @@ const DEFAULTS := {
 	"work_level": "younger", # younger (about 5-7) | older (about 8-10): how much each activity asks
 	"session_minutes": 0, # 0 = no gentle rest reminder
 	"pets_follow": true, # a pet the child chooses may walk along
+	"christmas_mode": false, # the whole valley dressed for Christmas, whatever the day (see Christmas)
 }
 
 ## Tests turn this off so they never touch the developer's real settings file.

@@ -5,13 +5,14 @@ global uniform float gg_dusk;
 global uniform float gg_rain;
 global uniform float gg_wind;
 global uniform float gg_detail;
+global uniform float gg_christmas;
 varying float light;
 varying float kind;
 
 void vertex() {
 	kind = INSTANCE_CUSTOM.r;
 	vec4 center = MODELVIEW_MATRIX[3];
-	light = max(0.23 * gg_rain, smoothstep(0.24, 0.97, gg_dusk));
+	light = max(max(0.23 * gg_rain, 0.34 * gg_christmas), smoothstep(0.24, 0.97, gg_dusk));
 	float distance_to_eye = length(center.xyz);
 	light *= smoothstep(0.75, 3.3, distance_to_eye) * (1.0 - smoothstep(22.0, 39.0, distance_to_eye));
 	if (kind > 0.75) {

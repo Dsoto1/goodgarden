@@ -44,6 +44,11 @@ const LONG_TABLE := Vector3(0, 0, -4.6)
 const WORKSHOP_JOBS := [[29, "workshop_shapes"], [30, "workshop_window"], [31, "workshop_order"], [32, "workshop_planks"], [33, "workshop_birdhouse"]]
 ## Mr. Tobias's market-week jobs at the bread stall.
 const BREAD_STALL_JOBS := [[37, "market_scales"], [39, "market_count_coins"], [40, "market_stall_day"]]
+## What ChristmasTown dresses: the market stalls, the lanterns' posts, and the
+## flour cart that makes room for the big tree.
+var stalls: Array[Node3D] = []
+var lantern_posts: Array[Vector3] = []
+var flour_cart: Node3D
 var _stall_labels: Node3D # the labels the child made for Tobias's stall
 var _baking: Node3D # the fire and fresh loaves, on baking day
 ## Villagers by id: [wanderer, home position, home radius, current anchor id].
@@ -283,7 +288,9 @@ func _village_life() -> void:
 		Props.place(self, b[1], b[0], b[0].x)
 	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-10.2, 0, -1.6), "flower_white"]]:
 		CraftedProps.flower_pot(self, f[0], f[1])
-	CraftedProps.hand_cart(self, Vector3(4.0, 0, -10.6), -0.2)
+	# In Christmas Mode the big tree stands here instead of the flour cart.
+	flour_cart = group_node("FlourCart")
+	StaticBatch.merge(CraftedProps.hand_cart(flour_cart, Vector3(4.0, 0, -10.6), -0.2), INF)
 	# Low dry-stone walls either side of the road up from the bridge.
 	CraftedProps.stone_wall(self, Vector3(-2.6, 0, 8.0), Vector3(-2.9, 0, 10.6), 1)
 	CraftedProps.stone_wall(self, Vector3(2.0, 0, 8.2), Vector3(2.4, 0, 10.8), 2)
@@ -351,6 +358,7 @@ func _stall(at: Vector3, rot: float, awning: String, goods: Array) -> void:
 	root.rotation.y = rot
 	add_child(root)
 	VillageArt.stall(root, awning)
+	stalls.append(root)
 	if goods == ["bread"]:
 		CraftedProps.bread_stall_goods(root, Vector3(0, 0.8, 0.05)) # Tobias's bread
 		_stall_labels = Node3D.new()
@@ -413,6 +421,7 @@ func _sync_stall_labels() -> void:
 
 
 func _lantern(at: Vector3) -> void:
+	lantern_posts.append(at)
 	MeshKit.box(self, Vector3(0.1, 2.4, 0.1), at + Vector3(0, 1.2, 0), "wood_dark")
 	MeshKit.box(self, Vector3(0.4, 0.06, 0.06), at + Vector3(0.15, 2.35, 0), "wood_dark")
 	VillageArt.lantern(self, at + Vector3(0.30, 2.09, 0), 0.065)

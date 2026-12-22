@@ -24,8 +24,11 @@ static func make(kind: String, look := {}) -> Node3D:
 			var animal := FarmAnimal.make(str(young[0]))
 			animal.scale = Vector3.ONE * float(young[1])
 			Style.no_snow(animal, true)
-			_farm_collar(animal, kind, str(look.get("extra", "")))
+			_farm_collar(animal, kind, str(look.get("extra", "")), str(look.get("ribbon", "")))
 			return animal
+	if look.has("ribbon"):
+		var at: Array = {"cat": [Vector3(0, 0.285, -0.115), 1.0], "bunny": [Vector3(0, 0.3, -0.05), 1.0], "bird": [Vector3(0, 0.142, -0.004), 0.5]}[kind]
+		_ribbon(root, at[0], at[1], look.ribbon)
 	Style.no_snow(root, true)
 	_one_finish(root)
 	StaticBatch.merge(root, INF)
@@ -112,6 +115,22 @@ static func _bunny(look: Dictionary) -> Node3D:
 	return root
 
 
+## At Christmas: a red bow with a little bell, tied behind the neck, where the
+## child sees it when the pet trots ahead or lies curled up.
+static func _ribbon(root: Node3D, at: Vector3, size: float, cloth: String) -> void:
+	var bow := Node3D.new()
+	root.add_child(bow)
+	bow.position = at
+	bow.rotation.x = 0.7
+	bow.scale = Vector3.ONE * size
+	for side: float in [-1.0, 1.0]:
+		var loop := MeshKit.sphere(bow, 0.05, Vector3(side * 0.05, 0.012, 0), cloth, Vector3(1.05, 0.72, 0.5), 9, 5)
+		loop.rotation.z = side * 0.34
+		var tail := MeshKit.box(bow, Vector3(0.026, 0.085, 0.012), Vector3(side * 0.032, -0.045, 0.012), cloth)
+		tail.rotation.z = side * 0.5
+	MeshKit.sphere(bow, 0.022, Vector3(0, 0.004, 0.022), "gold", Vector3.ONE, 8, 5)
+
+
 static func _bird(look: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	var coat := str(look.get("coat", "bluebird"))
@@ -132,18 +151,30 @@ static func _bird(look: Dictionary) -> Node3D:
 	return root
 
 
-## A small ring at the neck, on the animal's own scale. The farm models are
-## not recoloured, so a collar is all that changes.
-static func _farm_collar(animal: FarmAnimal, kind: String, color: String) -> void:
-	if color.is_empty():
+## The farm models' necks, on the animal's own scale: the middle, how wide, how
+## far the ring leans (a pig carries its head low) and how big a bow suits it.
+const NECKS := {
+	"lamb": [Vector3(0, 0.42, -0.2), 0.12, -0.6, 1.25],
+	"puppy": [Vector3(0, 0.42, -0.2), 0.12, -0.6, 1.25],
+	"piglet": [Vector3(0, 0.45, -0.44), 0.215, -1.25, 1.9]}
+
+
+## A small ring at the neck. The farm models are not recoloured, so a collar
+## is all that changes.
+static func _farm_collar(animal: FarmAnimal, kind: String, color: String, ribbon := "") -> void:
+	if color.is_empty() and ribbon.is_empty():
 		return
-	var at: Vector3 = {"lamb": Vector3(0, 0.42, -0.2), "puppy": Vector3(0, 0.42, -0.2), "piglet": Vector3(0, 0.4, -0.3)}.get(kind, Vector3(0, 0.4, -0.2))
+	var neck: Array = NECKS.get(kind, NECKS.lamb)
+	var at: Vector3 = neck[0]
+	var wide: float = neck[1]
 	var holder := Node3D.new()
 	holder.name = "Collar"
 	animal.add_child(holder)
-	var band := MeshKit.cylinder(holder, 0.11, 0.12, 0.05, at, color, 10)
-	band.rotation.x = -0.6
-	MeshKit.sphere(holder, 0.03, at + Vector3(0, -0.08, -0.06), "gold", Vector3.ONE, 6, 3)
+	var band := MeshKit.cylinder(holder, wide - 0.01, wide, 0.05, at, color if not color.is_empty() else ribbon, 10 if wide < 0.2 else 14)
+	band.rotation.x = neck[2]
+	MeshKit.sphere(holder, 0.03, at + Vector3(0, -0.08 if wide < 0.2 else -wide - 0.01, -0.06), "gold", Vector3.ONE, 6, 3)
+	if not ribbon.is_empty():
+		_ribbon(holder, at + Vector3(0, wide - 0.005, 0.05), neck[3], ribbon)
 	Style.no_snow(holder, true)
 	_one_finish(holder)
 	StaticBatch.merge(holder, INF)

@@ -101,7 +101,7 @@ static func _last_written() -> int:
 
 ## "rain", "snowflake" or "" (the pictures the weather uses).
 static func weather(day: int) -> String:
-	if bool(Content.get_day(day).get("snowfall", false)):
+	if Christmas.on() or bool(Content.get_day(day).get("snowfall", false)):
 		return "snowflake"
 	return "rain" if Days.raining(day) else ""
 

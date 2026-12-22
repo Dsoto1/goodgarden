@@ -77,6 +77,19 @@ func _ready() -> void:
 		_greeted.clear()
 		_rest = 0.0
 		hide_now())
+	Settings.changed.connect(_on_setting)
+
+
+## Christmas Mode was switched on or off: a scarf, or none.
+func _on_setting(key: String) -> void:
+	if key != Christmas.KEY:
+		return
+	var old := _model
+	_wings.clear()
+	_build_bird()
+	_model.transform = old.transform
+	_model.visible = old.visible
+	old.queue_free()
 
 
 ## Rounder and finer than the little birds that hop about: this one is seen
@@ -104,6 +117,22 @@ func _build_bird() -> void:
 	for k: float in [-1.0, 0.0, 1.0]:
 		var feather := MeshKit.sphere(body, 0.026, Vector3(k * 0.018, 0.088 - absf(k) * 0.002, 0.104), "bird_wing" if k != 0.0 else "bird_blue", Vector3(0.62, 0.2, 1.75), 10, 5)
 		feather.rotation = Vector3(-0.3, k * 0.34, 0)
+	if Christmas.on():
+		# A little scarf against the cold, one end flying out behind.
+		var roll := TorusMesh.new()
+		roll.inner_radius = 0.037
+		roll.outer_radius = 0.067
+		roll.rings = 20
+		roll.ring_segments = 8
+		var wound := MeshInstance3D.new()
+		wound.mesh = roll
+		wound.material_override = Palette.mat("cloth_red")
+		wound.position = Vector3(0, 0.121, -0.0445)
+		wound.rotation.x = -0.416 # low at the throat, high at the nape
+		body.add_child(wound)
+		for k in 4:
+			var end := MeshKit.box(body, Vector3(0.026, 0.007, 0.031), Vector3(0.012 + k * 0.007, 0.152 + k * 0.0045 - k * k * 0.0012, 0.022 + k * 0.027), "cloth_cream" if k == 2 else "cloth_red")
+			end.rotation = Vector3(-0.16 + k * 0.1, 0.24, 0.12)
 	PetModel._one_finish(body)
 	StaticBatch.merge(body, INF)
 	for side: float in [-1.0, 1.0]:

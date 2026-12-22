@@ -3,6 +3,7 @@ extends ModalPanel
 ## The peg by the door at home: try on a hat and a shirt. Each choice is put
 ## on at once (the child can see it behind the card) and kept from day to day.
 
+const Profile := preload("res://scripts/child_profile.gd")
 const HATS := [["", "No hat"], ["straw", "Straw hat"], ["cap", "Blue cap"], ["scarf", "Red scarf"], ["crown", "Daisy crown"], ["bow", "Bow"]]
 const SHIRTS := [["cloth_cream", "Cream"], ["cloth_red", "Red"], ["cloth_blue", "Blue"], ["cloth_green", "Green"], ["cloth_gold", "Yellow"], ["cloth_purple", "Purple"]]
 
@@ -11,7 +12,10 @@ func show_peg() -> void:
 	open(640)
 	content.add_child(UiStyle.label(tr("What will you wear today?"), "PromptLabel"))
 	content.add_child(UiStyle.label(tr("A hat"), "SmallLabel"))
-	content.add_child(_row(HATS, "player.hat", ""))
+	var hats := HATS.duplicate()
+	if "bobble" in Profile.offered("hat"):
+		hats.append(["bobble", "Warm red hat"]) # the first Christmas present
+	content.add_child(_row(hats, "player.hat", ""))
 	content.add_child(UiStyle.label(tr("A shirt"), "SmallLabel"))
 	content.add_child(_row(SHIRTS, "player.shirt", "cloth_cream", true))
 	var done := UiStyle.button(tr("All done"), true, "yes")

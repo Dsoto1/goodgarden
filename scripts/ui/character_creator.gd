@@ -23,6 +23,7 @@ const STYLE_NAMES := {
 	"curly": "Curls", "puffs": "Puffs", "tousled": "Tousled", "cropped": "Short",
 	"play": "Play shirt", "dress": "Dress", "explorer": "Explorer", "overalls": "Overalls",
 	"": "None", "bow": "Bow", "crown": "Daisy crown", "straw": "Straw hat", "cap": "Blue cap", "scarf": "Red scarf",
+	"bobble": "Warm red hat",
 }
 const GREEN := Color("265747")
 const HONEY := Color("d7ac6a")
@@ -30,6 +31,7 @@ const CREAM := Color("fff8e6")
 const SELECTED := Color("d8ebce")
 ## The order in tools/gardener_choices.gd, within each row use CHOICES.
 const PICTURES := {"gender": 0, "hair_style": 2, "hat": 11, "outfit": 17}
+const BOBBLE_PICTURE := 21 # came later than the rest
 var draft: Dictionary
 var preview := Portrait.new()
 var _new := false
@@ -238,7 +240,7 @@ func _add_grid(page: VBoxContainer, title: String, key: String, columns: int) ->
 	grid.add_theme_constant_override("h_separation", 9)
 	grid.add_theme_constant_override("v_separation", 9)
 	page.add_child(grid)
-	for value: Variant in Profile.CHOICES[key]:
+	for value: Variant in Profile.offered(key, _new):
 		var caption := tr("Yes") if value is bool and value else tr("No")
 		if value is String:
 			caption = tr(STYLE_NAMES[value])
@@ -277,7 +279,7 @@ func _add_swatches(page: VBoxContainer, title: String, key: String, show_label :
 func _option(key: String, value: Variant, caption: String) -> Button:
 	var b := _button(caption)
 	if PICTURES.has(key):
-		var i: int = PICTURES[key] + Profile.CHOICES[key].find(value)
+		var i: int = PICTURES[key] + Profile.CHOICES[key].find(value) if str(value) != "bobble" else BOBBLE_PICTURE
 		var piece := AtlasTexture.new()
 		piece.atlas = _pictures
 		piece.region = Rect2(i % 7 * 144, floori(i / 7.0) * 144, 144, 144)
@@ -340,7 +342,7 @@ func _select(key: String, value: Variant) -> void:
 func _mix() -> void:
 	for key: String in Profile.CHOICES:
 		if key != "gender":
-			draft[key] = Profile.CHOICES[key].pick_random()
+			draft[key] = Profile.offered(key, _new).pick_random()
 			_changed[key] = true
 	preview.face_front()
 	preview.show_child(draft, true)

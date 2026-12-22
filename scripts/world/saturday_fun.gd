@@ -49,8 +49,15 @@ var _picnic_day := -1
 func build() -> void:
 	StaticBatch.mark_live(self)
 	Days.day_started.connect(_on_day)
+	Settings.changed.connect(_on_setting_changed)
 	# After every region is built, so the village friends can be found.
 	_on_day.call_deferred(Days.current_day)
+
+
+## Snow for Christmas on a Saturday: the friends build a snowman instead.
+func _on_setting_changed(key: String) -> void:
+	if key == Christmas.KEY and event != event_for(Days.current_day):
+		_on_day(Days.current_day)
 
 
 ## What happens this Saturday ("" on other days): picnic or kites by week,
@@ -58,7 +65,7 @@ func build() -> void:
 static func event_for(day: int) -> String:
 	if Days.weekday(day) != "saturday" or day in preload("res://scripts/world/parade_company.gd").FEASTS:
 		return ""
-	if float(Content.get_day(day).get("snow", 0.0)) > 0.3:
+	if Christmas.on() or float(Content.get_day(day).get("snow", 0.0)) > 0.3:
 		return "snowman"
 	if Days.raining(day):
 		return "" # a rainy Saturday, everyone stays in
@@ -110,7 +117,7 @@ func _friend(i: int, at: Vector3, facing: float) -> CharacterModel:
 	MeshKit.solid(m, Vector3(0.4, 1.1, 0.4), Vector3(0, 0.55, 0), 0.0, MeshKit.LAYER_CHARACTER)
 	var hello := Interactable.create(m, Vector3.ZERO, "Say hello to %s" % f[0], func() -> void:
 		m.greet()
-		_say(str(f[0]) + ": " + tr(str((HideAndSeek.HELLOS.get(f[0], ["Hello! Isn't Saturday lovely?"]) as Array).pick_random())), 4.0), 0.6, 1.4)
+		_say(str(f[0]) + ": " + HideAndSeek.hello_words(str(f[0])), 4.0), 0.6, 1.4)
 	hello.reach = 2.0
 	hello.gift_name = str(f[0])
 	hello.once_a_day = "play.hello.%s" % str(f[0]).to_lower()

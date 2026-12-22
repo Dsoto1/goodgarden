@@ -245,6 +245,9 @@ func _cat_basket(at: Vector3) -> void:
 	_cat_tag.visibility_range_end = 18.0
 	basket.add_child(_cat_tag)
 	_sync_cat()
+	Settings.changed.connect(func(key: String) -> void:
+		if key == Christmas.KEY:
+			_sync_cat()) # a red ribbon
 
 
 func _sync_cat() -> void:

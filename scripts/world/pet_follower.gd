@@ -43,7 +43,7 @@ func _ready() -> void:
 	Pets.repair()
 	WorldState.fact_changed.connect(_on_fact_changed)
 	Settings.changed.connect(func(key: String) -> void:
-		if key == "pets_follow":
+		if key in ["pets_follow", Christmas.KEY]:
 			sync())
 	Days.day_started.connect(func(_d: int) -> void: _morning_pending = 12.0)
 	sync.call_deferred()

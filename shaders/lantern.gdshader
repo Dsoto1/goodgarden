@@ -4,6 +4,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 global uniform float gg_dusk;
 global uniform float gg_rain;
 global uniform float gg_wind;
+global uniform float gg_christmas;
 uniform bool ground = false;
 varying float flame;
 
@@ -18,7 +19,7 @@ void vertex() {
 
 void fragment() {
 	float r = min(1., length(UV - 0.5) * 2.);
-	float light = 0.085 + gg_dusk * 0.89 + gg_rain * 0.23;
+	float light = max(0.085 + gg_dusk * 0.89 + gg_rain * 0.23, 0.42 * gg_christmas);
 	float intensity = ground ? 0.48 * pow(1.0-r*r, 3.) : exp(-4.9*r) * (1.0-r*r);
 	ALBEDO = mix(vec3(1.0,0.43,0.1), vec3(1.0,0.86,0.38), smoothstep(0.72,1.,1.-r));
 	ALPHA = intensity * light * flame;

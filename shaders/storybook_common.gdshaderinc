@@ -29,6 +29,8 @@ global uniform float gg_light_scale;
 // their ceilings.
 uniform float snow_cover = 1.0;
 global uniform float gg_snow;
+// 1 in Christmas Mode: the snow lies thicker and whiter, on far trees too.
+global uniform float gg_christmas;
 global uniform vec4 gg_snow_hole_0;
 global uniform vec4 gg_snow_hole_1;
 global uniform vec4 gg_snow_hole_2;
@@ -41,7 +43,7 @@ bool snow_free(vec3 p) {
 }
 
 bool in_snow_hole(vec3 p, vec4 r) {
-	return p.x > r.x && p.x < r.z && p.z > r.y && p.z < r.w && p.y < 3.2;
+	return p.x > r.x && p.x < r.z && p.z > r.y && p.z < r.w && p.y < 3.05;
 }
 
 float snow_amount(vec3 p, vec3 world_normal) {
@@ -54,7 +56,7 @@ float snow_amount(vec3 p, vec3 world_normal) {
 	// A frost (low gg_snow) only whitens the flattest tops; deep snow covers more.
 	float lie = smoothstep(mix(0.92, 0.45, gg_snow), mix(0.98, 0.75, gg_snow), world_normal.y);
 	// Keep some of the tile colour visible through snow on sloping roofs.
-	return lie * min(1.0, gg_snow * 1.15) * snow_cover * mix(0.65, 1.0, smoothstep(0.75, 1.0, world_normal.y));
+	return lie * min(1.0, gg_snow * 1.15) * snow_cover * mix(mix(0.65, 0.88, gg_christmas), 1.0, smoothstep(0.75, 1.0, world_normal.y));
 }
 
 vec3 grade(vec3 c) {

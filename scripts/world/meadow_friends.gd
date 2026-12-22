@@ -34,7 +34,7 @@ func _ready() -> void:
 
 
 func _morning(_day: int) -> void:
-	_fair_weather = not Days.raining() and not Days.snowing()
+	_fair_weather = not Days.raining() and not Days.winter_snowfall()
 	_familiar = Journal.has_entry("found", MEMORY)
 	_reset()
 

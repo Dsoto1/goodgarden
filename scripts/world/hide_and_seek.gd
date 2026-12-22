@@ -54,6 +54,12 @@ const HELLOS := {
 	"Pip": ["Hello! Have you tried skipping stones by the river? I can do five!", "Hi! Rosie's the best at hiding. Ask her for a game!"],
 	"Tom": ["Hello! I like fishing by the big river. You have to be very quiet!", "Hi! Did you know the hens have names? Hetty, Dot and Pearl!"],
 }
+## And in Christmas Mode.
+const HELLOS_CHRISTMAS := {
+	"Pip": ["Merry Christmas! Have you seen the big tree on the square? It's taller than a house!", "Hello! I made a snow angel. It has two left wings!"],
+	"Tom": ["Merry Christmas! The snowmen by the square like it when you wave.", "Hello! I can smell gingerbread all the way from the bakery!"],
+	"Rosie": ["Merry Christmas! Do you know any carols? I know nearly one and a half!"],
+}
 var _hint := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -110,7 +116,15 @@ func _hello(i: int) -> void:
 	var who := str(FRIENDS[i][0])
 	friends[i].pause_for(4.0)
 	friends[i].model.greet()
-	_say(who + ": " + tr(str((HELLOS[who] as Array).pick_random())), 4.5)
+	_say(who + ": " + hello_words(who), 4.5)
+
+
+## What one of the three says today when the child says hello.
+static func hello_words(who: String) -> String:
+	var words: Array = HELLOS.get(who, ["Hello! Isn't Saturday lovely?"])
+	if Christmas.on():
+		words = HELLOS_CHRISTMAS[who]
+	return TranslationServer.translate(str(words.pick_random()))
 
 
 ## Rosie's game begins: eyes shut and count to ten.

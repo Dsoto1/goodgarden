@@ -55,7 +55,7 @@ func _morning(day: int) -> void:
 		_bread = Bread.new(baker.model, miriam.model)
 		_bread.finish()
 		phase = Phase.DONE
-	elif not baker.can_watch() or not miriam.can_watch() or Days.snowing() or world.regions.village._guests.visible:
+	elif not baker.can_watch() or not miriam.can_watch() or Days.winter_snowfall() or world.regions.village._guests.visible:
 		phase = Phase.DONE
 	set_process(phase != Phase.DONE)
 

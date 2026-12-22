@@ -72,7 +72,7 @@ void fragment() {
 	// white all over as the snow deepens (deep snow hides the grass anyway).
 	float frost = snow_free(world_pos) ? 0.0 : clamp(gg_snow * 2.2, 0.0, 0.9) * mix(0.5, 1.0, height_frac) * snow_cover;
 	// Tree crowns: snow on their tops, and a light hoarfrost all over.
-	float crown = max(snow_amount(world_pos, world_normal) * 0.85, clamp(gg_snow * 0.8, 0.0, 0.4) * smoothstep(-0.2, 0.6, world_normal.y) * snow_cover);
+	float crown = max(snow_amount(world_pos, world_normal) * 0.85, clamp(gg_snow * 0.8, 0.0, mix(0.4, 0.62, gg_christmas)) * smoothstep(-0.2, 0.6, world_normal.y) * snow_cover);
 	ALBEDO = mix(ALBEDO, up_normals ? vec3(0.86, 0.91, 0.98) : SNOW, up_normals ? frost : crown);
 	float mist = north_mist(world_pos, CAMERA_POSITION_WORLD.y, TIME);
 	if (mist > 0.0) {

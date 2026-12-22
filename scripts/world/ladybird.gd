@@ -69,7 +69,7 @@ func _frame() -> void:
 
 
 func _morning(_day: int) -> void:
-	visible = Days.season() != "Winter" and Days.snow() <= 0
+	visible = Days.season() != "Winter" and Days.winter_snow() <= 0
 	spot.enabled = visible
 
 

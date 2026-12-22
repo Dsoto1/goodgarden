@@ -129,6 +129,10 @@ gg_snow={
 "type": "float",
 "value": 0.0
 }
+gg_christmas={
+"type": "float",
+"value": 0.0
+}
 gg_snow_hole_0={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

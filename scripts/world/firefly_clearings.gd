@@ -73,7 +73,7 @@ static func _point(site: int, i: int) -> Vector2:
 
 
 func refresh(outdoors: bool, evening: float) -> void:
-	var awake := outdoors and evening >= DUSK and not Days.raining() and Days.snow() == 0.0 and Days.season() != "Winter"
+	var awake := outdoors and evening >= DUSK and not Days.raining() and Days.winter_snow() == 0.0 and Days.season() != "Winter"
 	set_process(awake)
 	_still = Settings.get_value("reduced_motion")
 	_ink.set_shader_parameter("still", _still)

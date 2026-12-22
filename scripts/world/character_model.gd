@@ -9,8 +9,8 @@ extends Node3D
 ## A "look" is plain data (see content/world/characters.json):
 ##   skin, hair, hair_style (short|tousled|curly|bun|braid|long|bald|cropped),
 ##   beard (color), eyes (iris colour), shirt, sleeves (long|short), pants,
-##   skirt, apron, vest, belt, collar, shoes, hat (straw|cap|scarf|hood),
-##   hat_color, hat_band, backpack, carry (basket), height (1.0 = adult),
+##   skirt, apron, vest, belt, collar, shoes, hat (straw|cap|scarf|hood|bobble),
+##   hat_color, hat_band, scarf, backpack, carry (basket), height (1.0 = adult),
 ##   head_scale, build (width), age (child|adult|elder), freckles, glasses
 ##
 ## Expressions are named moods (see MOODS); dialogue lines may set one.
@@ -39,6 +39,10 @@ var _echo: Manner
 var _skeleton: Skeleton3D
 var _head: Node3D
 var _chest: Node3D
+var _look := {}
+var _warm := false # dressed for Christmas Mode
+var _crown: Node3D # ears, hair and hat, in one mesh
+var _wear: Node3D # collar, buttons, bag and scarf, in one mesh
 var _build := 1.0
 var _face_ink: ShaderMaterial
 var _hem: ShaderMaterial
@@ -72,7 +76,8 @@ var _out_of_range_squared := INF
 func build(look: Dictionary) -> CharacterModel:
 	var h: float = look.get("height", 1.0)
 	var w: float = look.get("build", 1.0)
-	var child := h < 0.92 or look.has("gender")
+	_look = look
+	var child := _is_child()
 	if look.has("person"):
 		personality = Manner.new(look.person)
 		set_expression("smile")
@@ -98,15 +103,8 @@ func build(look: Dictionary) -> CharacterModel:
 
 	_chest = _attach("chest")
 	_build = w
-	var clothes := _chest
-	if child:
-		# Fit the straps, buttons and bag to the same cut as the shirt.
-		clothes = Node3D.new()
-		clothes.scale.y = BodyMesh.CHILD_LENGTH
-		_chest.add_child(clothes)
-	preload("res://scripts/world/character_clothes.gd").dress(look, clothes)
-	if look.has("backpack"):
-		Props.backpack(clothes, look["backpack"])
+	_wear = Node3D.new()
+	_chest.add_child(_wear)
 	_r_hand = _attach("r_hand")
 	if look.get("carry", "") == "basket":
 		_carrying = true
@@ -117,13 +115,52 @@ func build(look: Dictionary) -> CharacterModel:
 	_head.position.y = -0.02
 	_head.scale = Vector3.ONE * float(look.get("head_scale", 1.22 if child else 1.05))
 	_attach("head").add_child(_head)
+	_crown = Node3D.new()
+	_head.add_child(_crown)
+	_blink = randf_range(1.0, 4.0)
+	StaticBatch.bake_accessories(_r_hand)
+	# The skull has its own animated shader. Keep it out of the static
+	# batches and shared material cache so everyone can smile independently.
+	_face(look, skin, child, preload("res://scripts/world/villager_faces.gd").FACES.get(look.get("person", ""), {}))
+	dress()
+	add_to_group(&"wardrobe")
+	return self
+
+
+## Christmas Mode was switched on or off (ChristmasTown goes round): a warm hat
+## and a scarf, or back to what they always wear.
+func change_clothes() -> void:
+	if _warm != Christmas.on() and not _look.get("own_clothes", false):
+		dress()
+
+
+## Puts on the clothes that ride on the bones: ears, hair and hat on the head,
+## and collar, bag and scarf on the chest.
+func dress() -> void:
+	_warm = Christmas.on()
+	var look := Christmas.dressed(_look)
+	for holder: Node3D in [_crown, _wear]:
+		for old in holder.get_children():
+			old.free()
+	var skin: String = look.get("skin", "skin_1")
+	var clothes := Node3D.new()
+	if _is_child():
+		# Fit the straps, buttons and bag to the same cut as the shirt.
+		clothes.scale.y = BodyMesh.CHILD_LENGTH
+	_wear.add_child(clothes)
+	preload("res://scripts/world/character_clothes.gd").dress(look, clothes)
+	if look.has("backpack"):
+		Props.backpack(clothes, look["backpack"])
+	if look.has("scarf"):
+		Props.scarf(clothes, look["scarf"], _build)
+
 	for side: float in [-1.0, 1.0]:
-		MeshKit.sphere(_head, 0.041, Vector3(side * 0.163, 0.104, 0.0), skin, Vector3(0.68, 1.0, 0.88))
-		MeshKit.sphere(_head, 0.023, Vector3(side * 0.175, 0.104, -0.021), skin, Vector3(0.45, 1.0, 0.51)).material_override = Style.flat(Palette.color(skin).darkened(0.16))
+		MeshKit.sphere(_crown, 0.041, Vector3(side * 0.163, 0.104, 0.0), skin, Vector3(0.68, 1.0, 0.88))
+		MeshKit.sphere(_crown, 0.023, Vector3(side * 0.175, 0.104, -0.021), skin, Vector3(0.45, 1.0, 0.51)).material_override = Style.flat(Palette.color(skin).darkened(0.16))
 	var person: String = look.get("person", "")
 	var portrait: Dictionary = preload("res://scripts/world/villager_faces.gd").FACES.get(person, {})
 	var nose_scale: Vector3 = portrait.get("nose", Vector3(1.10, 0.81, 1.0))
-	var nose := MeshKit.sphere(_head, 0.021, Vector3(0, 0.084, -0.162), skin, nose_scale, 14, 8)
+	var nose := MeshKit.sphere(_crown, 0.021, Vector3(0, 0.084, -0.162), skin, nose_scale, 14, 8)
 	nose.material_override = Style.flat(Palette.color(skin).lerp(Color("ce714c"), 0.25), {"wrap": 0.4, "rim_strength": 0.08})
 	if person == "tobias":
 		# A little flour on the baker's nose.
@@ -131,14 +168,11 @@ func build(look: Dictionary) -> CharacterModel:
 		MeshKit.sphere(nose, 0.003, Vector3(-0.006, 0.005, -0.019), "flour")
 	if look.get("glasses", false):
 		_glasses(person)
-	preload("res://scripts/world/character_hair.gd").style(_head, look)
-	Props.hat(_head, look)
-	_blink = randf_range(1.0, 4.0)
-	for part: Node3D in [_head, _chest, _r_hand]:
-		StaticBatch.bake_accessories(part)
-	# The skull has its own animated shader. Keep it out of the static
-	# batches and shared material cache so everyone can smile independently.
-	_face(look, skin, child, portrait)
+	preload("res://scripts/world/character_hair.gd").style(_crown, look)
+	Props.hat(_crown, look)
+	_perch = -1.0
+	for holder: Node3D in [_crown, _wear]:
+		StaticBatch.bake_accessories(holder)
 	# Far off, a whole person is a few pixels: on tablets, skip drawing them there.
 	var far: float = Quality.value("character_range")
 	if far > 0.0:
@@ -149,7 +183,10 @@ func build(look: Dictionary) -> CharacterModel:
 			if gi.visibility_range_end == 0.0:
 				gi.visibility_range_end = far
 				gi.visibility_range_end_margin = 2.0
-	return self
+
+
+func _is_child() -> bool:
+	return float(_look.get("height", 1.0)) < 0.92 or _look.has("gender")
 
 
 ## A node that follows one bone of the skeleton.
@@ -174,7 +211,7 @@ func _glasses(person: String) -> void:
 	frame.rings = 36
 	frame.ring_segments = 8
 	var height := 0.131 if brass else 0.134
-	MeshKit.capsule(_head, 0.0048, 0.031, Vector3(0, height + 0.004, -0.181), "gold", Vector3(0, 0, PI / 2.0))
+	MeshKit.capsule(_crown, 0.0048, 0.031, Vector3(0, height + 0.004, -0.181), "gold", Vector3(0, 0, PI / 2.0))
 	for s: float in [-1.0, 1.0]:
 		var ring := MeshInstance3D.new()
 		ring.mesh = frame
@@ -184,16 +221,16 @@ func _glasses(person: String) -> void:
 		ring.scale.z = 0.76 if oval else 0.92
 		if oval:
 			ring.rotate_z(s * 0.09)
-		_head.add_child(ring)
+		_crown.add_child(ring)
 		# A tiny glint on the sunward edge of both rims.
 		MeshKit.sphere(ring, 0.003, Vector3(0.028, -0.0045, -0.0485), "glass_gold" if brass or oval else "glass_blue", Vector3(2.6, 0.49, 0.77)).rotation.y = -PI / 6.0
 		var hinge := Vector3(s * 0.124, height + (0.015 if oval else 0.01), -0.154)
 		var ear := Vector3(s * 0.177, 0.136, 0.006)
-		var arm := MeshKit.capsule(_head, 0.0055, hinge.distance_to(ear) + 0.01, hinge.lerp(ear, 0.5), "enamel_dark")
+		var arm := MeshKit.capsule(_crown, 0.0055, hinge.distance_to(ear) + 0.01, hinge.lerp(ear, 0.5), "enamel_dark")
 		arm.quaternion = Quaternion(Vector3.UP, (ear - hinge).normalized())
 		arm.material_override = enamel
-		MeshKit.sphere(_head, 0.009, hinge, "enamel_dark", Vector3(1.17, 1.0, 1.0)).material_override = enamel
-		MeshKit.sphere(_head, 0.0053, hinge + Vector3.FORWARD * 0.007, "glass_gold")
+		MeshKit.sphere(_crown, 0.009, hinge, "enamel_dark", Vector3(1.17, 1.0, 1.0)).material_override = enamel
+		MeshKit.sphere(_crown, 0.0053, hinge + Vector3.FORWARD * 0.007, "glass_gold")
 
 
 func _face(look: Dictionary, skin: String, child: bool, portrait: Dictionary) -> void:

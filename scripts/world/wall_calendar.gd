@@ -15,6 +15,7 @@ const STAND := Vector3(0.5, 0, 1.2)
 var look: Interactable
 var _page: Node3D
 var _shown := -1
+var _merry := false # drawn with its Christmas picture
 
 
 ## `at` is the middle of the page, on the wall's face, facing the room (+z).
@@ -39,20 +40,24 @@ static func make(parent: Node3D, at: Vector3) -> WallCalendar:
 func _ready() -> void:
 	refresh()
 	Days.day_started.connect(refresh.unbind(1))
+	Settings.changed.connect(refresh.unbind(1))
 
 
-## Draws the page for today (once a day).
+## Draws the page for today (once a day, and again for Christmas Mode).
 func refresh() -> void:
-	if _shown == Days.current_day and is_instance_valid(_page):
+	if _shown == Days.current_day and _merry == Christmas.on() and is_instance_valid(_page):
 		return
 	_shown = Days.current_day
+	_merry = Christmas.on()
 	if is_instance_valid(_page):
 		_page.free()
 	_page = Node3D.new()
 	_page.name = "Page"
 	add_child(_page)
 	_hang()
-	_season(str(Days.season()))
+	_season("Winter" if _merry else str(Days.season()))
+	if _merry:
+		_tree()
 	_week(Almanac.this_week(), -0.11, 0.195)
 	_week(Almanac.next_week(), -0.37, 0.155)
 	StaticBatch.bake_accessories(_page)
@@ -113,6 +118,17 @@ func _season(season: String) -> void:
 		_:
 			for k in 5:
 				MeshKit.sphere(_page, 0.02, Vector3(-0.1 + k * 0.15, top - 0.36 + (k % 2) * 0.025, z + 0.026), art[2][k % 3], Vector3(1, 1, 0.4), 6, 3)
+
+
+## Christmas Mode: a tree with a star stands in the snow of the picture.
+func _tree() -> void:
+	var foot := Vector3(0.3, SIZE.y / 2.0 - 0.38, 0.06)
+	for k in 3:
+		var bough := MeshKit.cone(_page, 0.115 - k * 0.028, 0.11, foot + Vector3(0, 0.05 + k * 0.062, 0), "pine", 10)
+		bough.scale.z = 0.12
+	for ball: Array in [[-0.045, 0.045, "awning_red"], [0.05, 0.05, "gold"], [0.0, 0.105, "awning_red"], [-0.022, 0.165, "gold"]]:
+		MeshKit.sphere(_page, 0.014, foot + Vector3(ball[0], ball[1], 0.018), ball[2], Vector3(1, 1, 0.4), 6, 3)
+	MeshKit.sphere(_page, 0.026, foot + Vector3(0, 0.24, 0.012), "gold", Vector3(1, 1, 0.4), 8, 4)
 
 
 func _week(days: Array[int], y: float, edge: float) -> void:

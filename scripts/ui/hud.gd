@@ -330,9 +330,9 @@ func refresh() -> void:
 	_badge.visible = _hints.visible
 	_place.text = _place_name()
 	_place_chip.visible = _right.visible and _place_left > 0.0 and not _place.text.is_empty()
-	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Days.season())]
+	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Christmas.season())]
 	_day_button.custom_minimum_size = _day_chip.get_combined_minimum_size()
-	_day_button.set_meta(&"spoken", tr("%s, in %s. Look at the calendar.") % [Days.weekday_name(), tr(Days.season())])
+	_day_button.set_meta(&"spoken", tr("%s, at Christmas. Look at the calendar.") % Days.weekday_name() if Christmas.on() else tr("%s, in %s. Look at the calendar.") % [Days.weekday_name(), tr(Days.season())])
 	var jobs := TodaysWork.today()
 	_step = TodaysWork.next_in(jobs)
 	var done := not jobs.is_empty() and _step.is_empty()

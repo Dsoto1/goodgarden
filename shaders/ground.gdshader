@@ -34,6 +34,23 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
 }
 
+// Tiny points of light lying on the snow near the child, each one winking in
+// its own time (still, with Less motion).
+float glints(vec2 p, float away) {
+	if (away > 26.0) {
+		return 0.0;
+	}
+	vec2 cell = floor(p * 4.0);
+	float pick = hash(cell + 7.0);
+	if (pick < 0.86) {
+		return 0.0;
+	}
+	vec2 at = (cell + 0.25 + 0.5 * vec2(hash(cell + 3.0), hash(cell + 11.0))) / 4.0;
+	float wink = pow(0.5 + 0.5 * sin(TIME * gg_wind * (0.9 + pick) + pick * 900.0), 6.0);
+	float size = 0.012 + 0.0022 * away;
+	return wink * (1.0 - smoothstep(size * 0.3, size, distance(p, at))) * (1.0 - smoothstep(15.0, 26.0, away));
+}
+
 // Terrain uses metre-wide cells along the roads. Here the distance to
 // either side of a straight road varies linearly right up to its bends.
 // Measuring the network once per vertex keeps its cost independent of screen resolution.
@@ -56,6 +73,7 @@ void vertex() {
 }
 
 void fragment() {
+	float glitter = 0.0;
 	vec2 p = world_pos.xz;
 	float n = noise(p * 0.07) * 0.65 + noise(p * 0.21) * 0.35;
 	vec3 c = mix(grass_light, grass_deep, smoothstep(0.38, 0.72, n));
@@ -94,15 +112,22 @@ void fragment() {
 		lie *= mix(0.55, 1.0, smoothstep(1.2, 2.4, road));
 		vec3 powder = SNOW * (0.83 + 0.075 * noise(p * 1.3) + 0.14 * noise(p * 0.31));
 		c = mix(c, powder, clamp(lie * 1.65, 0.0, 1.0));
+		c = mix(c, c * vec3(1.13, 1.09, 1.05), gg_christmas * clamp(lie, 0.0, 1.0));
+		glitter = gg_christmas * clamp(lie, 0.0, 1.0);
 	}
 	if (h > 78.0 && steep < 0.75) {
 		float snowline = 78.0 + 18.0 * noise(p * 0.02);
 		c = mix(c, snow, smoothstep(snowline, snowline + 10.0, h) * (1.0 - smoothstep(0.35, 0.75, steep)));
 	}
-	ALBEDO = grade(c) * outdoor_light(world_pos, TIME) * underfoot(world_pos);
+	// At Christmas the shade of a passing cloud stays light on the snow,
+	// and here and there a flake catches the sun.
+	ALBEDO = grade(c) * mix(outdoor_light(world_pos, TIME), vec3(1.0), 0.45 * glitter) * underfoot(world_pos);
+	if (glitter > 0.5) {
+		EMISSION = vec3(0.92, 0.96, 1.0) * glints(p, distance(world_pos, CAMERA_POSITION_WORLD));
+	}
 	float mist = north_mist(world_pos, CAMERA_POSITION_WORLD.y, TIME);
 	if (mist > 0.0) {
 		ALBEDO *= 1.0 - mist;
-		EMISSION = mist_color() * mist;
+		EMISSION = mix(EMISSION, mist_color(), mist);
 	}
 }

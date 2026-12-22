@@ -64,6 +64,9 @@ func _ready() -> void:
 	WorldState.fact_changed.connect(func(key: String, _v: Variant) -> void:
 		if key.begins_with("pets."):
 			sync())
+	Settings.changed.connect(func(key: String) -> void:
+		if key == Christmas.KEY:
+			sync()) # red ribbons
 
 
 func _build_pen(fence: Node3D) -> void:

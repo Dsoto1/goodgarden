@@ -59,7 +59,7 @@ func _morning(day: int) -> void:
 	var seen := Journal.find_entry("found", EGGS)
 	chicks.visible = laid and not seen.is_empty() and int(seen.day) < day
 	eggs.visible = laid and not chicks.visible
-	_shelter = Days.raining() or Days.snowing()
+	_shelter = Days.raining() or Days.winter_snowfall()
 	_rest()
 
 

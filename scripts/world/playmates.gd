@@ -111,7 +111,7 @@ func _morning(day: int) -> void:
 	for job in TodaysWork.jobs(letter):
 		if job.get("fact") == "play.hide_seek_day":
 			_seek_first = true
-	visible = festival or (Days.weekday(day) not in ["saturday", "sunday"] and not Days.raining(day) and Days.snow() == 0.0)
+	visible = festival or (Days.weekday(day) not in ["saturday", "sunday"] and not Days.raining(day) and Days.winter_snow() == 0.0)
 	set_physics_process(visible)
 	# Passers-by leave the pictures free for the child to hop onto.
 	Wanderer.keep_clear.clear()

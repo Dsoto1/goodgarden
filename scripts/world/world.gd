@@ -29,6 +29,7 @@ var fireflies := preload("res://scripts/world/firefly_clearings.gd").new()
 var air := preload("res://scripts/world/valley_air.gd").new()
 var window_light := preload("res://scripts/world/window_light.gd").new()
 var friendships := preload("res://scripts/world/friendships.gd").new()
+var christmas := ChristmasTown.new()
 
 
 func _ready() -> void:
@@ -126,6 +127,9 @@ func _ready() -> void:
 	add_child(PetFollower.new())
 	_limit_detail_range()
 	add_child(sounds)
+	christmas.name = "ChristmasTown"
+	add_child(christmas)
+	christmas.build(self)
 
 
 func _neighbourhood() -> void:
@@ -188,6 +192,10 @@ func _on_setting_changed(key: String) -> void:
 		set_process(Quality.adaptive() or _free_play_left > 0.0)
 		_apply_budget()
 		air.refresh(mood == "outdoor")
+	elif key == Christmas.KEY:
+		christmas.refresh()
+		_apply_snow(true)
+		sounds.refresh()
 
 
 func _resize_world() -> void:
@@ -582,7 +590,8 @@ func set_mood(new_mood: String) -> void:
 func _apply_snow(blend := false) -> void:
 	var snow := Days.snow()
 	RenderingServer.global_shader_parameter_set(&"gg_snow", snow)
-	RenderingServer.global_shader_parameter_set(&"gg_autumn", 1.0 if Days.season() == "Autumn" else 0.0)
+	RenderingServer.global_shader_parameter_set(&"gg_christmas", 1.0 if Christmas.on() else 0.0)
+	RenderingServer.global_shader_parameter_set(&"gg_autumn", 1.0 if Days.season() == "Autumn" and not Christmas.on() else 0.0)
 	RenderingServer.global_shader_parameter_set(&"gg_rain", 1.0 if Days.raining() else 0.0)
 	# The land below the horizon, beyond the edge of the world, is snowy too.
 	var sky_mat := environment.sky.sky_material as ShaderMaterial
@@ -715,10 +724,21 @@ func _build_snowfall() -> void:
 	_snowfall.scale_amount_min = 0.6
 	_snowfall.scale_amount_max = 1.2
 	var flake := QuadMesh.new()
-	flake.size = Vector2(0.07, 0.07)
+	flake.size = Vector2(0.09, 0.09)
+	# Round and soft at the edge, like down.
+	var down := GradientTexture2D.new()
+	down.width = 32
+	down.height = 32
+	down.fill = GradientTexture2D.FILL_RADIAL
+	down.fill_from = Vector2(0.5, 0.5)
+	down.fill_to = Vector2(1.0, 0.5)
+	down.gradient = Gradient.new()
+	down.gradient.offsets = PackedFloat32Array([0.0, 0.45, 0.95])
+	down.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.85), Color(1, 1, 1, 0)])
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1, 1, 1, 0.9)
+	m.albedo_color = Color(1, 1, 1, 0.95)
+	m.albedo_texture = down
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	flake.material = m

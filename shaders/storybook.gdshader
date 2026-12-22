@@ -21,6 +21,12 @@ uniform bool vertex_pattern = false;
 // Grass and low plants (set by their grade): frosted all over on a frosty
 // morning, rather than only on their flat tops.
 uniform bool up_normals = false;
+// Decorations (Trimmings) say for themselves where snow may lie: on the tips
+// of a garland, never over a red bow. Their vertices' alpha is the share.
+uniform bool snow_in_alpha = false;
+// The far trees on the hills: too many sides, too steep for snow to lie on,
+// so at Christmas it dusts them all over, thickest on top (Forest).
+uniform bool far_tree = false;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -80,7 +86,10 @@ void fragment() {
 	if (up_normals && !snow_free(world_pos)) {
 		ALBEDO = mix(ALBEDO, vec3(0.86, 0.91, 0.98), clamp(gg_snow * 2.2, 0.0, 0.9) * 0.8 * snow_cover);
 	} else if (pat != 6 && pat != 7 && pat != 9) {
-		ALBEDO = mix(ALBEDO, SNOW, snow_amount(world_pos, world_normal));
+		ALBEDO = mix(ALBEDO, SNOW, snow_amount(world_pos, world_normal) * (snow_in_alpha ? c.a : 1.0));
+		if (far_tree) {
+			ALBEDO = mix(ALBEDO, SNOW, gg_christmas * smoothstep(-0.35, 0.75, world_normal.y) * 0.72);
+		}
 	}
 	ALBEDO *= outdoor_light(world_pos, TIME);
 	if (snow_cover > 0.0 && world_normal.y > 0.62) {
@@ -88,7 +97,7 @@ void fragment() {
 	}
 	EMISSION = emission_color;
 	if (window_pane) {
-		float lamplight = clamp(0.10 + 0.86 * gg_dusk + 0.27 * gg_rain, 0.0, 1.0);
+		float lamplight = clamp(0.10 + 0.86 * gg_dusk + 0.27 * gg_rain + 0.5 * gg_christmas, 0.0, 1.0);
 		float glint = smoothstep(0.82, 0.97, fract((world_pos.x + world_pos.z - world_pos.y * 0.66) * 1.46));
 		ALBEDO *= mix(vec3(0.62, 0.82, 0.99), vec3(0.88, 0.52, 0.22), lamplight);
 		EMISSION = c.rgb * vec3(1.0,0.65,0.28) * lamplight + glint * vec3(0.12,0.13,0.14);

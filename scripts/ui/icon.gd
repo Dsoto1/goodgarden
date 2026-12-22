@@ -51,6 +51,25 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 			ci.draw_colored_polygon(_oval(c, Vector2(0.25,0.31)*s), Color("efaa31"))
 			_pack_patch(ci,c,s,Rect2(-0.35,0.14,0.7,0.13),Color("ffd562"),0.06)
 			ci.draw_arc(c,0.18*s,PI,PI*1.45,10,Color("fff3b4"),0.06*s,true)
+		"bauble":
+			# Something to hang on the Christmas tree.
+			ci.draw_arc(c + Vector2.UP * 0.35 * s, 0.07 * s, 0.0, TAU, 12, color, 0.045 * s, true)
+			_pack_patch(ci, c, s, Rect2(-0.09, -0.29, 0.18, 0.1), Color("efb53a"), 0.03)
+			ci.draw_circle(c + Vector2.DOWN * 0.1 * s, 0.3 * s, Color("cf3a44"))
+			ci.draw_line(c + Vector2(-0.27, 0.13) * s, c + Vector2(0.27, 0.13) * s, Color("ffdc7a"), 0.075 * s, true)
+			ci.draw_arc(c + Vector2.DOWN * 0.1 * s, 0.21 * s, PI * 1.05, PI * 1.4, 8, Color("ffffffcc"), 0.05 * s, true)
+		"star":
+			var points := PackedVector2Array()
+			for i in 10:
+				points.append(c + Vector2.UP.rotated(PI / 5.0 * i) * s * (0.42 if i % 2 == 0 else 0.19))
+			ci.draw_colored_polygon(points, Color("f3bb3c"))
+			ci.draw_circle(c, 0.1 * s, Color("ffe39a"))
+		"present":
+			_pack_patch(ci, c, s, Rect2(-0.32, -0.1, 0.64, 0.46), Color("cf3a44"), 0.04)
+			ci.draw_rect(Rect2(c + Vector2(-0.06, -0.1) * s, Vector2(0.12, 0.46) * s), Color("ffdc7a"))
+			for side: float in [-1.0, 1.0]:
+				ci.draw_colored_polygon(_oval(c + Vector2(side * 0.14, -0.22) * s, Vector2(0.15, 0.09) * s), Color("efb53a"))
+			ci.draw_circle(c + Vector2.UP * 0.18 * s, 0.07 * s, Color("ffdc7a"))
 		"drum":
 			_pack_patch(ci,c,s,Rect2(-0.35,-0.12,0.70,0.45),Color("b84b44"),0.07)
 			for i in 4:
@@ -72,6 +91,18 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 			ci.draw_circle(c+Vector2(-0.15,0.04)*s,0.215*s,Color("4db6ad"))
 			ci.draw_circle(c+Vector2(-0.15,0.04)*s,0.10*s,Color("fff4ce"))
 			ci.draw_line(c+Vector2(0,-0.24)*s,c+Vector2(0.08,-0.42)*s,color,0.048*s)
+		"bobble":
+			# A knitted red hat over a small face.
+			ci.draw_circle(c+Vector2.DOWN*0.12*s,0.27*s,Color("f3c692"))
+			for side in [-1,1]:
+				ci.draw_circle(c+Vector2(side*0.1,0.14)*s,0.036*s,color)
+			var wool := PackedVector2Array()
+			for i in 13:
+				var a := PI + PI * i / 12.0
+				wool.append(c+Vector2(cos(a)*0.3,0.0+sin(a)*0.32)*s)
+			ci.draw_colored_polygon(wool,Color("d8453c"))
+			ci.draw_line(c+Vector2(-0.33,0.0)*s,c+Vector2(0.33,0.0)*s,Color("fff6e4"),0.13*s,true)
+			ci.draw_circle(c+Vector2(0,-0.36)*s,0.1*s,Color("fff6e4"))
 		"straw", "cap", "scarf", "crown", "bow", "bare":
 			var fill: Color = {"straw": Color("edb944"), "cap": Color("5989c5"), "scarf": Color("ce5244"), "crown": Color("66884a"), "bow": Color("ee6484"), "bare": Color("804d31")}[kind]
 			ci.draw_circle(c+Vector2.DOWN*0.08*s,0.29*s,Color("f3c692"))

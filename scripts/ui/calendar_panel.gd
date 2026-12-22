@@ -51,7 +51,7 @@ func show_calendar() -> void:
 
 ## What the calendar says as it opens: the season, today, and the next treat.
 func greeting() -> String:
-	var said := tr("It is %s.") % tr(Days.season()) + " " + Almanac.spoken(Days.current_day)
+	var said := (tr("It is Christmas time!") if Christmas.on() else tr("It is %s.") % tr(Days.season())) + " " + Almanac.spoken(Days.current_day)
 	var treat := Almanac.next_treat()
 	return said if treat == 0 else said + " " + Almanac.heading(treat) + ": " + str(Almanac.happenings(treat)[0]["text"]) + "."
 

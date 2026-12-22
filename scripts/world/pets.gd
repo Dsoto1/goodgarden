@@ -196,6 +196,8 @@ static func look(kind: String) -> Dictionary:
 		for o: Array in options:
 			if value is String and o[0] == value:
 				out[part] = value
+	if Christmas.on():
+		out["ribbon"] = "cloth_red" # everyone dresses up a little
 	return out
 
 
