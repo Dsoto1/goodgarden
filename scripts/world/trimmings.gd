@@ -79,15 +79,18 @@ func put(shape: Array, at: Transform3D) -> void:
 	_colours.append_array(shape[2])
 
 
-func ball(at: Vector3, r: float, colour: Color, squash := Vector3.ONE, snow := 0.0, turn := Basis.IDENTITY) -> void:
-	var fine := r > 0.13
-	var key := "ball%s%s%s" % [fine, colour.to_html(false), snow]
+## A ball with as many `sides` as its size asks for, or as many as you say: a
+## part of something small needs few, however big it is within that thing.
+func ball(at: Vector3, r: float, colour: Color, squash := Vector3.ONE, snow := 0.0, turn := Basis.IDENTITY, sides := 0) -> void:
+	if sides == 0:
+		sides = 14 if r > 0.13 else 8
+	var key := "ball%d%s%s" % [sides, colour.to_html(false), snow]
 	if not _shapes.has(key):
 		var m := SphereMesh.new()
 		m.radius = 1.0
 		m.height = 2.0
-		m.radial_segments = 14 if fine else 8
-		m.rings = 7 if fine else 4
+		m.radial_segments = sides
+		m.rings = sides / 2
 		_shapes[key] = _tinted(m, colour, snow)
 	put(_shapes[key], Transform3D(_sized(turn, squash * r), at))
 
@@ -279,8 +282,8 @@ static func _bow(t: Trimmings, colour: Color) -> void:
 	var dark := colour.darkened(0.3)
 	for s: float in [-1.0, 1.0]:
 		var lean := Basis(Vector3.BACK, s * 0.32)
-		t.ball(Vector3(s * 0.27, 0.075, 0), 0.25, colour, Vector3(1.0, 0.64, 0.42), 0.0, lean)
-		t.ball(Vector3(s * 0.31, 0.085, 0.065), 0.15, dark, Vector3(1.0, 0.52, 0.36), 0.0, lean)
+		t.ball(Vector3(s * 0.27, 0.075, 0), 0.25, colour, Vector3(1.0, 0.64, 0.42), 0.0, lean, 10)
+		t.ball(Vector3(s * 0.31, 0.085, 0.065), 0.15, dark, Vector3(1.0, 0.52, 0.36), 0.0, lean, 8)
 		t.box(Vector3(s * 0.13, -0.24, -0.01), Vector3(0.15, 0.44, 0.05), colour, Basis(Vector3.BACK, s * 0.4))
 	t.ball(Vector3(0, 0.03, 0.05), 0.1, colour.lightened(0.12), Vector3(1, 1.1, 0.8))
 
@@ -292,7 +295,7 @@ static func _wreath(t: Trimmings) -> void:
 	t.garland(ring, 0.33)
 	for i in 7:
 		var a := TAU * (i + 0.5) / 7.0
-		t.ball(Vector3(sin(a) * 0.86, cos(a) * 0.86, 0.29), 0.1, RED if i % 2 == 0 else GOLD)
+		t.ball(Vector3(sin(a) * 0.86, cos(a) * 0.86, 0.29), 0.1, RED if i % 2 == 0 else GOLD, Vector3.ONE, 0.0, Basis.IDENTITY, 6)
 	t.bow(Vector3(0, -0.84, 0.36), 1.05)
 
 

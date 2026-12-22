@@ -29,7 +29,8 @@ static func mark_live(node: Node) -> void:
 ## A character's accessories are all solid, single-surface pieces. Bake
 ## them with one common soft light per bone. Unlike scenery, these temporary
 ## modelling nodes are never addressed by the game and can be discarded.
-static func bake_accessories(root: Node3D) -> void:
+## Snow settles on what stands `outdoors` (a bush), not on what is worn.
+static func bake_accessories(root: Node3D, outdoors := false) -> void:
 	var items := []
 	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var xform := part.transform
@@ -48,7 +49,7 @@ static func bake_accessories(root: Node3D) -> void:
 	batch.name = "Batched"
 	batch.mesh = _build(items, true)
 	batch.material_override = Style.material("solid", {
-		"use_vertex_color": true, "vertex_pattern": true, "snow_cover": 0.0,
+		"use_vertex_color": true, "vertex_pattern": true, "snow_cover": 1.0 if outdoors else 0.0,
 		"wrap": 0.36, "rim_strength": 0.09,
 	})
 	root.add_child(batch)

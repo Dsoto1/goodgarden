@@ -75,7 +75,7 @@ func _build() -> void:
 		_leaf(plant, crown, Vector3(0.24 * side, 0.085, 0.17), true)
 		_leaf(plant, crown, Vector3(-0.27 * side, 0.082, 0.14), false)
 		_spray(plant, crown, -side)
-	StaticBatch.bake_accessories(plant)
+	StaticBatch.bake_accessories(plant, true)
 	for i in 3:
 		_notes.append(_note())
 

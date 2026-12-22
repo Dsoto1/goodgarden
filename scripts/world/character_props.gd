@@ -129,9 +129,10 @@ static func hat(head: Node3D, look: Dictionary) -> void:
 			MeshKit.cylinder(wool, 0.219, 0.222, 0.066, Vector3(0, 0.012, 0), edge, 22)
 			for k in 22:
 				var a := k * TAU / 22.0
-				MeshKit.capsule(wool, 0.015, 0.075, Vector3(sin(a) * 0.219, 0.012, cos(a) * 0.219), edge)
+				# (Few-sided: a whole village wears them, and half of each is hidden.)
+				MeshKit.sphere(wool, 0.0165, Vector3(sin(a) * 0.219, 0.012, cos(a) * 0.219), edge, Vector3(1, 2.4, 1), 6, 3)
 			for puff: Vector3 in [Vector3(0, 0.23, 0), Vector3(0.03, 0.236, 0.018), Vector3(-0.028, 0.24, 0.012), Vector3(0.004, 0.243, -0.026)]:
-				MeshKit.sphere(wool, 0.046, puff, edge, Vector3.ONE, 9, 5)
+				MeshKit.sphere(wool, 0.046, puff, edge, Vector3.ONE, 8, 4)
 		"hood":
 			MeshKit.sphere(head, 0.231, Vector3(0, 0.161, 0.068), look.get("hat_color", "monk_brown"), Vector3(1, 1.05, 1.04), 16, 8)
 
@@ -144,7 +145,7 @@ static func scarf(chest: Node3D, colour: String, width := 1.0) -> void:
 		for k in 14:
 			var a := k * TAU / 14.0
 			var at := Vector3(sin(a) * float(turn[1]) * width, float(turn[0]) + sin(a) * 0.012, -cos(a) * (float(turn[1]) + 0.004) + float(turn[3]) * 0.1)
-			var roll := MeshKit.sphere(chest, float(turn[2]), at, colour, Vector3(0.95, 0.72, 0.8), 8, 5)
+			var roll := MeshKit.sphere(chest, float(turn[2]), at, colour, Vector3(0.95, 0.72, 0.8), 7, 3)
 			roll.rotation.y = -a
 	var tail := Node3D.new()
 	chest.add_child(tail)

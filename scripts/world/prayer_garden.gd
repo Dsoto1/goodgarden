@@ -33,7 +33,7 @@ func _ready() -> void:
 			var rim := centre + Vector3(0.62 * cos(a), 0.04, 0.51 * sin(a))
 			MeshKit.sphere(beds, 0.112, rim, "stone" if i % 3 else "stone_dark", Vector3(1.2, 0.9, 1))
 		CraftedProps.flower_pot(beds, Vector3(1.26 * side, 0, 0.08), "flower_white", 1.18)
-	StaticBatch.bake_accessories(beds)
+	StaticBatch.bake_accessories(beds, true)
 	var saved: Variant = WorldState.get_fact(FACT)
 	for i in SITES.size():
 		_flowers.append(null)

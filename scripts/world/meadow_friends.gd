@@ -165,4 +165,4 @@ func _thicket() -> void:
 			MeshKit.sphere(bush, 1, sprig + leaf, "sprout", Vector3(0.051, 0.036, 0.051))
 		MeshKit.cylinder(bush, 0.009, 0.012, 0.16, sprig, "leaf")
 		MeshKit.sphere(bush, 1, sprig + Vector3(0, 0.098, 0), "flower_white" if i % 2 == 0 else "flower_pink", Vector3(0.041, 0.046, 0.041))
-	StaticBatch.bake_accessories(bush)
+	StaticBatch.bake_accessories(bush, true)

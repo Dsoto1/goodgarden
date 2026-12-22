@@ -256,7 +256,7 @@ func _build() -> void:
 	add_child(branch)
 	_branch(branch)
 	_weave(branch)
-	StaticBatch.bake_accessories(branch)
+	StaticBatch.bake_accessories(branch, true)
 	_bird(robin, true)
 	_bird(mate, false)
 	mate.position = Vector3(0.697, 1.213, -0.132)

@@ -58,8 +58,8 @@ func _build() -> void:
 		MeshKit.cylinder(ladder, 0.027, 0.036, 1.19, Vector3(side * 0.17, 0.59, 0), "wood_light")
 	for i in 5:
 		MeshKit.box(ladder, Vector3(0.39, 0.044, 0.052), Vector3.UP * (0.16 + i * 0.22), "wood")
-	StaticBatch.bake_accessories(roots)
-	StaticBatch.bake_accessories(_crown)
+	StaticBatch.bake_accessories(roots, true)
+	StaticBatch.bake_accessories(_crown, true)
 
 	# The same actual fruits move from their stems into the basket.
 	for i in STEMS.size():
