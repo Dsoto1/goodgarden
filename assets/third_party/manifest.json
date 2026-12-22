@@ -497,11 +497,11 @@
 		},
 		{
 			"path": "res://assets/third_party/audio/freesound/",
-			"pack": "Freesound field recordings (19 sounds)",
-			"creator": "Freesound users Tonmeister88, HullMusic, pepasystem, Nox_Sound, CheatinSloth, satoristudios3, michaelperfect, D4XX, craigsmith, SpaceJoe, manofham, qubodup, KFerentchak, steffcaffrey (see CREDITS.txt)",
+			"pack": "Freesound field recordings (20 sounds)",
+			"creator": "Freesound users Tonmeister88, HullMusic, pepasystem, Nox_Sound, CheatinSloth, satoristudios3, michaelperfect, D4XX, craigsmith, SpaceJoe, manofham, qubodup, KFerentchak, steffcaffrey, TheKingOfGeeks360 (see CREDITS.txt)",
 			"source": "https://freesound.org (sound ids in CREDITS.txt). Most via the Freesound API; the cow, pig, dog and cat sounds are the CC0 Freesound originals as redistributed (trimmed) by the open-source games Paradise SS13, Space Station 14 and Tuxemon, whose attribution files name each sound and its licence",
 			"license": "CC0 1.0 Universal, every sound (listed per file in CREDITS.txt)",
-			"acquired": "2026-10-22",
+			"acquired": "2026-10-22; horse_1.ogg 2026-12-22",
 			"modified": "HQ Ogg previews; loudness-matched, trimmed, mono except the ambience beds, loops crossfaded to repeat seamlessly.",
 			"files": [
 				"CREDITS.txt",
@@ -514,6 +514,7 @@
 				"dog_2.ogg",
 				"hen_1.ogg",
 				"hen_2.ogg",
+				"horse_1.ogg",
 				"loop_fountain.ogg",
 				"loop_river.ogg",
 				"loop_waterfall.ogg",

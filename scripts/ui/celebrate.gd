@@ -62,11 +62,12 @@ static func _square() -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-## Gives `control` a quick happy pop (grows a little and settles).
-static func pop(control: Control) -> void:
+## Gives `control` a quick happy pop (grows a little and settles). Something
+## large needs less: `grow` 1.1 is plenty for a sign.
+static func pop(control: Control, grow := 1.35) -> void:
 	if Settings.get_value("reduced_motion") or not control.is_inside_tree():
 		return
 	control.pivot_offset = control.size / 2.0
 	var tw := control.create_tween()
-	tw.tween_property(control, "scale", Vector2.ONE * 1.35, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(control, "scale", Vector2.ONE * grow, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(control, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

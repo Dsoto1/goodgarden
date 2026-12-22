@@ -38,6 +38,7 @@ const FILES := {
 	"hens": ["freesound/hen_1", "freesound/hen_2"],
 	"cow": ["freesound/cow_1"],
 	"pig": ["freesound/pig_1"],
+	"horse": ["freesound/horse_1"],
 	"dog": ["freesound/dog_1", "freesound/dog_2"],
 	"purr": ["freesound/cat_purr_1"],
 	"meow": ["freesound/cat_meow_1"],

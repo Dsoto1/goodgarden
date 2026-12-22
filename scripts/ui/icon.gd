@@ -12,6 +12,9 @@ const _CalendarIcons := preload("res://scripts/ui/calendar_icons.gd")
 static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 	if _PetIcons.draw(ci, kind, r, color) or _CalendarIcons.draw(ci, kind, r, color):
 		return
+	if kind.begins_with("sign_"): # the cut-out on a pen's sign
+		SignShapes.draw(ci, kind.substr(5), r)
+		return
 	var c := r.get_center()
 	var s := minf(r.size.x, r.size.y)
 	match kind:

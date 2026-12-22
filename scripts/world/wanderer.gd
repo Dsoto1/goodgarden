@@ -69,7 +69,8 @@ func pause_for(seconds: float) -> void:
 
 ## Comes to potter about near `world_pos` for `seconds`, then wanders home.
 ## `hurry` is how many times its usual pace it comes at (hens run for grain).
-func visit(world_pos: Vector3, seconds: float, r := 0.6, hurry := 1.0) -> void:
+## Returns about how many seconds it takes to get there.
+func visit(world_pos: Vector3, seconds: float, r := 0.6, hurry := 1.0) -> float:
 	if _visit_until < 0.0:
 		_usual_home = home
 		_usual_radius = radius
@@ -79,6 +80,7 @@ func visit(world_pos: Vector3, seconds: float, r := 0.6, hurry := 1.0) -> void:
 	_target = home + Vector3(_rng.randf_range(-r, r), 0, _rng.randf_range(-r, r))
 	_wait = _rng.randf_range(0.0, 0.6)
 	_hurry = 1.0 if Settings.get_value("reduced_motion") else hurry
+	return _wait + position.distance_to(_target) / (speed * _hurry)
 
 
 ## Trots along after `target` for `seconds` (a dog that comes for a walk).

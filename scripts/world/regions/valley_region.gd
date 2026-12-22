@@ -23,7 +23,6 @@ var _saplings: Node3D # the bundle of saplings waiting to be planted
 const ORCHARD := [Vector3(-18.5, 0, 2.0), Vector3(-15.5, 0, 2.0), Vector3(-12.5, 0, 2.0)]
 const POND := Vector3(-25.0, 0, 7.0)
 
-var _name_signs: Node3D # the pig and cow signs the child made
 
 ## The Grove: a quiet clearing among big trees behind the chapel, opened in
 ## the fourth week. Its work leaves marks that stay: trail signs, a row of
@@ -157,6 +156,7 @@ func build() -> void:
 		sheep.pause_range = Vector2(4, 10)
 		add_child(sheep)
 		AnimalMoments.pettable(sheep, "Pet the sheep", ["The sheep stands still and lets you pet its thick wool."], "sheep")
+	PenSign.make(self, "sheep", Vector3(23.3, 0, -19.6), -0.2, Vector3(25.0, 0, -20.4))
 	_farm_animals()
 	_grove()
 	_community_marks()
@@ -266,8 +266,6 @@ func _sync_orchard() -> void:
 
 
 func sync_with_world() -> void:
-	if _name_signs:
-		CraftedProps.sync_name_signs(_name_signs, {"pig": [Vector3(-29.2, 0, 2.8), 0.0], "cow": [Vector3(31.9, 0, -33.2), 0.0]})
 	if _orchard:
 		_sync_orchard()
 	if _fed:
@@ -322,7 +320,7 @@ func _farm_animals() -> void:
 	horse.speed = 0.5
 	horse.pause_range = Vector2(5, 12)
 	add_child(horse)
-	AnimalMoments.pettable(horse, "Pet the horse", ["The horse lowers its head so you can pet its soft nose."])
+	AnimalMoments.pettable(horse, "Pet the horse", ["The horse lowers its head so you can pet its soft nose."], "horse")
 	CraftedProps.hay_bale(self, Vector3(-31.0, 0, -7.6), 0.2)
 
 	_paddock(Rect2(-32.0, -1.4, 4.4, 3.6), "e")
@@ -337,7 +335,11 @@ func _farm_animals() -> void:
 		add_child(pig)
 		AnimalMoments.pettable(pig, "Pet the pig", ["The pig gives a happy grunt and leans on you."], "pig")
 	SoundSpot.calling(self, "pig", Vector3(-30.0, 0.6, 0.4), 22.0, Vector2(12, 28), -8.0)
-	_name_signs = group_node("NameSigns")
+	# Each pen's sign, where nothing worth seeing is just north of it: from the
+	# play camera it would hide whoever stood there.
+	PenSign.make(self, "cow", Vector3(32.75, 0, -33.25), 0.0, Vector3(31.8, 0, -34.7))
+	PenSign.make(self, "horse", Vector3(-25.3, 0, -8.25), 0.2, Vector3(-28.1, 0, -6.5))
+	PenSign.make(self, "pig", Vector3(-26.95, 0, -1.2), 0.2, Vector3(-28.6, 0, 0.4))
 
 
 func _patches() -> void:
@@ -368,11 +370,11 @@ func _trees() -> void:
 	# path moved to where nobody walks past them on the north side. A tree
 	# someone does walk behind steps out of the picture (Region.steps_aside).
 	var spots := [
-		[-18.3, 16.0, 1.0, "tree_a"], [-34.6, -5.0, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-25.2, -2.4, 1.0, "grove_a_small"],
+		[-18.3, 16.0, 1.0, "tree_a"], [-34.6, -5.0, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-23.2, -0.8, 1.0, "grove_a_small"],
 		[12, 21.5, 1.0, "tree_a"], [20, 22.0, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
 		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [21.0, -7.2, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
 		[-33, -31, 1.0, "grove_b_medium"], [-12, -45, 1.0, "grove_a_small"],
-		[26, -43, 1.0, "tree_a"], [-22, 2.5, 1.0, "grove_a_medium"], [32.5, -25.5, 1.0, "tree_b"],
+		[26, -43, 1.0, "tree_a"], [-22, 2.5, 1.0, "grove_a_medium"], [34.9, -20.3, 1.0, "tree_b"],
 		[-12.5, -8.6, 1.0, "tree_a"], [-33.5, -8.8, 1.0, "tree_b"], # behind the pets' pen; by the river
 	]
 	var rng := RandomNumberGenerator.new()

@@ -21,7 +21,7 @@
 			"prompt": "Listen to the word. Which sounds do you hear? Put each letter in its place.",
 			"hint": "Show me the next sound.",
 			"words": ["pets"],
-			"pictures": {"pets": "pets"},
+			"pictures": {"pets": "sign_pets"},
 			"show_letters": true,
 			"extra_letters": 0,
 			"feedback": {

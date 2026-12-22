@@ -207,7 +207,7 @@ static func _sign(suite: Node, main: Main) -> void:
 		(blue[0] as Button).pressed.emit()
 		await suite.frames(2)
 		suite.eq(sign.paint(), "cloth_blue", "one tap paints the sign")
-		suite.eq(sign._paint_board.material_override, Palette.mat("cloth_blue"), "and the board is blue at once")
+		suite.check(sign._shown == "true:cloth_blue" and sign._whole.modulate == PenSign.ink_on("cloth_blue"), "and the board is blue at once, its letters pale")
 		var shown := card._board.get_theme_stylebox("panel") as StyleBoxFlat
 		suite.check(shown != null and shown.bg_color == Palette.color("cloth_blue"), "and so is the little sign on the card")
 		suite.eq(card._word.text, "PETS", "which says the pen's word")

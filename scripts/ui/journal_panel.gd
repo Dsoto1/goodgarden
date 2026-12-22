@@ -99,10 +99,15 @@ func _spoken_page() -> String:
 		var said: Array[String] = [tr("Things I've Found.")]
 		for section: Array in found_sections(true):
 			var names: Array[String] = []
+			var wait: Array[String] = []
 			for item: Array in section[1]:
 				if item[2]:
 					names.append(str(item[0]))
+				elif item.size() > 3:
+					wait.append(str(item[3]))
 			said.append(str(section[0]) + ": " + (", ".join(names) if not names.is_empty() else tr("nothing yet")) + ".")
+			if not wait.is_empty():
+				said.append(tr("Still to mend: %s.") % ", ".join(wait))
 		return " ".join(said)
 	var parts: Array[String] = [_date() + "."]
 	var entries := Journal.entries_for_day(_day)
@@ -308,6 +313,7 @@ func _add_real_world(e: Dictionary) -> void:
 ## Each section of "Things I've Found": [title, [[name, icon, found], ...], key].
 ## `on_page` leaves out the places whose road hasn't opened, so the page never
 ## hints at somewhere the child can't go yet (the star still waits for all).
+## A sign still to mend says where it stands: [..., found, where].
 static func found_sections(on_page := false) -> Array:
 	var places := []
 	var regions := {}
@@ -338,6 +344,12 @@ static func found_sections(on_page := false) -> Array:
 	var fish := []
 	for kind: String in Fishing.FISH:
 		fish.append([TranslationServer.translate(str(Fishing.NAMES[kind])), "fish", Fishing.caught(kind)])
+	# The farm's two signs count once its road is open.
+	var signs := []
+	for pen: String in PenSign.PENS:
+		var about: Dictionary = PenSign.PENS[pen]
+		if not about.get("farm", false) or Roads.place_open("farmlands"):
+			signs.append([TranslationServer.translate(str(about["word"])).capitalize(), "sign_" + str(about["shape"]), PenSign.mended(pen), TranslationServer.translate(str(about["where"]))])
 	return [
 		[TranslationServer.translate("Places I've been"), places, "places"],
 		[TranslationServer.translate("Animals I've petted"), animals, "animals"],
@@ -345,6 +357,7 @@ static func found_sections(on_page := false) -> Array:
 		[TranslationServer.translate("Seeds I've found"), seeds, "seeds"],
 		[TranslationServer.translate("Eggs the hens hid"), eggs, "eggs"],
 		[TranslationServer.translate("Fish I've caught (and let go)"), fish, "fish"],
+		[TranslationServer.translate("Signs I've mended"), signs, "signs"],
 	]
 
 
@@ -385,9 +398,13 @@ func _found_chip(item: Array) -> Control:
 		l.add_theme_color_override("font_color", Color("4f6b3a"))
 		row.add_child(l)
 	else:
+		if item.size() > 3: # no secret: this is where it waits
+			var pale := Icon.Glyph.new(str(item[1]), 26)
+			pale.modulate = Color(1, 1, 1, 0.4)
+			row.add_child(pale)
 		# Still out there: a "?" keeps the secret.
-		var q := UiStyle.label("  ?  ", "SmallLabel")
+		var q := UiStyle.label("  ?  " if item.size() < 4 else str(item[3]), "SmallLabel")
 		q.autowrap_mode = TextServer.AUTOWRAP_OFF
-		q.add_theme_color_override("font_color", Color("a39478"))
+		q.add_theme_color_override("font_color", Color("a39478") if item.size() < 4 else Color("7a6848"))
 		row.add_child(q)
 	return chip

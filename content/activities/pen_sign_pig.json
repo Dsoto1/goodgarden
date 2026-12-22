@@ -1,0 +1,44 @@
+{
+	"id": "pen_sign_pig",
+	"title": "Mend the Pigs' Sign",
+	"mode": "task",
+	"location": "valley",
+	"surface": "wood_table",
+	"readiness": {"ages": [5, 8], "math": "none", "reading": "hearing the sounds in a short word; matching sounds to letters (moveable alphabet)"},
+	"concepts": ["letter sounds", "hearing each sound in a word", "building words from sounds"],
+	"formation_themes": ["care for creatures", "mending what is broken"],
+	"prerequisites": [
+		{"fact": "pens.pig.sign", "exists": false}
+	],
+	"intro": [
+		{"speaker": "narrator", "text": "The pigs' sign has fallen apart. Its letters are loose and crooked! Can you put them back?"}
+	],
+	"steps": [
+		{
+			"id": "sign",
+			"primitive": "build_word",
+			"older": {"show_letters": false, "extra_letters": 2, "prompt": "Listen to the word. Which sounds do you hear, first to last? Find each letter in the box."},
+			"prompt": "Listen to the word. Which sounds do you hear? Put each letter in its place.",
+			"hint": "Show me the next sound.",
+			"words": ["pig"],
+			"pictures": {"pig": "sign_pig"},
+			"show_letters": true,
+			"extra_letters": 0,
+			"feedback": {
+				"wrong": "Listen again: {word}. That sound goes somewhere else.",
+				"word_done": "{word}! The sign is mended.",
+				"all_good": "The sign says pig again."
+			}
+		}
+	],
+	"outro": [
+		{"speaker": "narrator", "text": "The sign is whole again, and the pigs trot over to look. Now it can have a fresh coat of paint!", "button": "Done"}
+	],
+	"world_effects": [
+		{"op": "set", "fact": "pens.pig.sign", "value": "$day"}
+	],
+	"replay": "once",
+	"achievement": "You mended the pigs' sign, letter by letter.",
+	"journal_line": "I mended the pigs' sign, listening for each sound and finding its letter.",
+	"unavailable_text": "The pigs' sign is already mended."
+}

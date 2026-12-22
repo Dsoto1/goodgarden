@@ -285,6 +285,8 @@ func _build_coop(at: Vector3) -> void:
 	# The grain falls on the grass beside the bin: a child who comes along the
 	# path stands north of it, and grain in front of the coop was out of the picture.
 	AnimalMoments.grain_bin(self, at + Vector3(1.4, 0, -0.7), at + Vector3(2.5, 0, -0.45), hens)
+	# Against the front wall, so it hides nothing but the wall.
+	PenSign.make(self, "hen", at + Vector3(0.4, 0, 0.92), 0.0, at + Vector3(0.9, 0, 2.0))
 	# A nest box on the coop's west side. From the third week the child
 	# collects the eggs and counts them into baskets to share.
 	var nest := at + Vector3(-1.05, 0, 0.1)
@@ -335,7 +337,7 @@ func sync_with_world() -> void:
 	var eggs_today := WorldState.matches([{"fact": "home.eggs_day", "is_today": true}])
 	_nest_eggs.visible = Days.current_day >= 15 and not eggs_today
 	_egg_baskets.visible = eggs_today
-	CraftedProps.sync_name_signs(_name_signs, {"hen": [Vector3(-5.3, 0, 9.5), 0.3], "cat": [Vector3(2.6, 0, 4.7), -0.2]})
+	CraftedProps.sync_name_signs(_name_signs, {"cat": [Vector3(2.6, 0, 4.7), -0.2]}) # the hens have their pen's sign (PenSign)
 	_letter.visible = Invitations.has_unread()
 	_letter_use.enabled = Invitations.has_unread()
 	var set_today := WorldState.matches([{"fact": "home.table_set_day", "is_today": true}])
