@@ -23,10 +23,10 @@ static func make(kind: String, look := {}) -> Node3D:
 			var young: Array = YOUNG.get(kind, ["lamb", 1.0])
 			var animal := FarmAnimal.make(str(young[0]))
 			animal.scale = Vector3.ONE * float(young[1])
-			Style.no_snow(animal)
+			Style.no_snow(animal, true)
 			_farm_collar(animal, kind, str(look.get("extra", "")))
 			return animal
-	Style.no_snow(root)
+	Style.no_snow(root, true)
 	_one_finish(root)
 	StaticBatch.merge(root, INF)
 	return root
@@ -144,5 +144,6 @@ static func _farm_collar(animal: FarmAnimal, kind: String, color: String) -> voi
 	var band := MeshKit.cylinder(holder, 0.11, 0.12, 0.05, at, color, 10)
 	band.rotation.x = -0.6
 	MeshKit.sphere(holder, 0.03, at + Vector3(0, -0.08, -0.06), "gold", Vector3.ONE, 6, 3)
+	Style.no_snow(holder, true)
 	_one_finish(holder)
 	StaticBatch.merge(holder, INF)

@@ -38,6 +38,7 @@ func _ready() -> void:
 	StaticBatch.bake_accessories(_paws)
 	_chest.add_child(_head)
 	_face()
+	Style.no_snow(_lift, true)
 	pose(0, 0, 0, 0, true)
 
 

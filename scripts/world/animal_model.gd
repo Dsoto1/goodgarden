@@ -4,11 +4,15 @@ extends RefCounted
 ## horse, pig, dog) are animated models (FarmAnimal); hens, the cats, birds
 ## and butterflies are built from primitives.
 
+## Too big to look over: the camera cuts a hole through these when they stand
+## between it and the child, as it does through a wall. The rest stay whole.
+const BIG := ["cow", "horse", "deer"]
+
 
 static func make(kind: String) -> Node3D:
 	if FarmAnimal.is_kind(kind):
 		var animal := FarmAnimal.make(kind)
-		Style.no_snow(animal)
+		Style.no_snow(animal, not kind in BIG)
 		return animal
 	var root := Node3D.new()
 	match kind:
@@ -68,7 +72,7 @@ static func make(kind: String) -> Node3D:
 					MeshKit.sphere(wing, 0.028, p * 0.86, "flower_yellow" if fore else "cloth_gold", shape * Vector3(1, 1.45, 1), 10, 5).rotation.y = angle
 					MeshKit.sphere(wing, 0.006, p * 1.53, "cloth_cream", Vector3(1, 0.7, 1), 8, 4)
 				StaticBatch.bake_accessories(wing)
-	Style.no_snow(root)
+	Style.no_snow(root, not kind in BIG)
 	# A hopping bird moves as one piece, as do cats and hens. Keep wing
 	# pivots and all skinned animals independent for their animation.
 	if kind in ["bird", "cat", "chicken"]:

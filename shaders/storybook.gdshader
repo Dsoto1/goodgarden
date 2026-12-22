@@ -6,6 +6,9 @@ render_mode specular_disabled, cull_back;
 #include "res://shaders/storybook_common.gdshaderinc"
 #include "res://shaders/patterns.gdshaderinc"
 #include "res://shaders/daylight.gdshaderinc"
+// Small animals: too low to hide the child, so the camera never cuts them
+// away (see_through.gdshaderinc). The hen being petted keeps her head.
+uniform bool stays_whole = false;
 uniform bool window_pane = false;
 uniform bool deciduous = false;
 
@@ -32,7 +35,7 @@ void fragment() {
 	// can span several centimetres along a receding wall, even up close.
 	vec3 span = fwidth(world_pos);
 	float footprint = max(max(span.x, span.y), span.z);
-	if (see_through_cut(world_pos, FRAGCOORD.xy)) {
+	if (!stays_whole && see_through_cut(world_pos, FRAGCOORD.xy)) {
 		discard;
 	}
 	vec4 c = albedo_color;

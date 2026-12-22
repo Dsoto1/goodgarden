@@ -94,33 +94,44 @@ static func apply(root: Node, grade: Dictionary, sway: float, cache_key: String)
 
 ## Keeps snow off a model in the winter weeks (people and animals): its
 ## storybook materials are swapped for copies with snow_cover 0, shared
-## between models.
-static func no_snow(root: Node) -> void:
+## between models. A `small` animal can't hide the child from the camera, so
+## it is never cut away either, even standing right in front of them.
+static func no_snow(root: Node, small := false) -> void:
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.material_override:
-			mi.material_override = _snow_free(mi.material_override)
+			mi.material_override = _snow_free(mi.material_override, small)
 		if mi.mesh == null:
 			continue
 		for i in mi.mesh.get_surface_count():
 			var m := mi.get_active_material(i)
 			if m and not mi.material_override:
-				mi.set_surface_override_material(i, _snow_free(m))
+				mi.set_surface_override_material(i, _snow_free(m, small))
 
 
 static var _snow_free_cache := {}
 
 
-static func _snow_free(m: Material) -> Material:
+static func _snow_free(m: Material, small: bool) -> Material:
 	var sm := m as ShaderMaterial
 	if sm == null:
 		return m
-	var key := sm.get_instance_id()
+	var key := [sm.get_instance_id(), small]
 	if not _snow_free_cache.has(key):
 		var copy := sm.duplicate() as ShaderMaterial
 		copy.set_shader_parameter("snow_cover", 0.0)
+		if small:
+			copy.set_shader_parameter("stays_whole", true)
 		_snow_free_cache[key] = copy
 	return _snow_free_cache[key]
+
+
+## Whether the camera leaves this mesh whole (see no_snow).
+static func stays_whole(mi: MeshInstance3D) -> bool:
+	var m := mi.material_override as ShaderMaterial
+	if m == null and mi.mesh and mi.mesh.get_surface_count() > 0:
+		m = mi.get_active_material(0) as ShaderMaterial
+	return m != null and m.get_shader_parameter("stays_whole") == true
 
 
 ## Wind follows the "Less motion" setting.

@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4574 # Excludes the final count check itself.
+const MIN_CHECKS := 4580 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -34,8 +34,10 @@ func _ready() -> void:
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
+		var before := _checks
 		SaveService.new_game()
 		await t.call()
+		print("%s: %d checks" % [_current, _checks - before])
 	SaveService.delete_save()
 	# A script that fails to compile makes its checks vanish rather than fail.
 	check(_checks >= MIN_CHECKS, "at least %d checks ran (did a script fail to compile?)" % MIN_CHECKS)

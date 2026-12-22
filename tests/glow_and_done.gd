@@ -155,6 +155,21 @@ static func run(suite: Node) -> void:
 	WorldState.set_fact("activity.garden_bean_row.last_day", today)
 	suite.check(bed.done_today(), "finishing it today does")
 
+	# --- The camera's see-through leaves small animals whole ----------------
+	# (It took the head off the hen being petted, right in front of the child.)
+	var whole := func(model: Node3D) -> bool:
+		var drawn := model.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool: return m.mesh != null)
+		var ok := not drawn.is_empty() and drawn.all(func(m: MeshInstance3D) -> bool: return Style.stays_whole(m))
+		model.free()
+		return ok
+	for kind: String in ["chicken", "cat", "bird", "sheep", "lamb", "pig", "dog"]:
+		suite.check(whole.call(AnimalModel.make(kind)), "the camera never cuts into a small animal (%s)" % kind)
+	for kind: String in AnimalModel.BIG:
+		suite.check(not whole.call(AnimalModel.make(kind)), "but looks through a big one to find the child (%s)" % kind)
+	for kind: String in Pets.KINDS:
+		suite.check(whole.call(PetModel.make(kind, {"extra": "cloth_red"})), "nor into a pet or its collar (%s)" % kind)
+	suite.check(pet_kitten._glow_meshes.is_empty() or (pet_kitten._glow_meshes[0] as MeshInstance3D).material_overlay.get_shader_parameter("stays_whole") == true, "and its glow stays with it")
+
 	# --- A hen is not a cat -------------------------------------------------
 	var hen := Wanderer.new().setup(AnimalModel.make("chicken"), 6)
 	hen.set_meta(&"animal_kind", "hen")

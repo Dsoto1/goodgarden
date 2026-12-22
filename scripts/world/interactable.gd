@@ -64,7 +64,7 @@ var done_from_jobs := true
 const GLOW_MESHES_MAX := 6
 const _GLOW_SHADER := preload("res://shaders/offer_glow.gdshader")
 const _HALO_SHADER := preload("res://shaders/offer_halo.gdshader")
-static var _glow_mats := {} # pulse (bool) -> ShaderMaterial
+static var _glow_mats := {} # [pulse, whole] -> ShaderMaterial
 static var _halo_mats := {}
 static var _halo_quad: QuadMesh
 
@@ -331,7 +331,7 @@ func _set_glow(on: bool) -> void:
 		for pair: Array in found.slice(0, GLOW_MESHES_MAX):
 			var mi: GeometryInstance3D = pair[1]
 			mi.set_meta(&"glow_refs", int(mi.get_meta(&"glow_refs", 0)) + 1)
-			mi.material_overlay = _glow_material(pulse)
+			mi.material_overlay = _glow_material(pulse, Style.stays_whole(mi))
 			_glow_meshes.append(mi)
 		if not _glow_meshes.is_empty():
 			return
@@ -362,13 +362,15 @@ func _animal() -> Node3D:
 	return null
 
 
-static func _glow_material(pulse: bool) -> ShaderMaterial:
-	if not _glow_mats.has(pulse):
+static func _glow_material(pulse: bool, whole: bool) -> ShaderMaterial:
+	var key := [pulse, whole]
+	if not _glow_mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = _GLOW_SHADER
 		m.set_shader_parameter("pulse", 1.0 if pulse else 0.0)
-		_glow_mats[pulse] = m
-	return _glow_mats[pulse]
+		m.set_shader_parameter("stays_whole", whole)
+		_glow_mats[key] = m
+	return _glow_mats[key]
 
 
 static func _halo_material(pulse: bool) -> ShaderMaterial:
