@@ -7,6 +7,7 @@ signal closed
 
 var content: VBoxContainer
 var _mode_pushed := false
+var _desk := false
 var _button_rows: Array[Control] = []
 
 
@@ -35,10 +36,26 @@ func painted_page(width: float, piece: String, fill := UiStyle.PAPER) -> void:
 	backdrop.texture = story.art(piece)
 	story.place(self, backdrop, 0, 0, 1, 1)
 	move_child(backdrop, 1)
-	if piece == "letter":
+	_desk = piece == "desk"
+	if _desk or piece == "letter":
 		var border := StyleBoxEmpty.new()
 		border.set_content_margin_all(12)
 		content.get_parent().add_theme_stylebox_override("panel", border)
+
+
+## Combine a heading and its painted stamp in a single centered line.
+func heading(words: String, kind: String) -> Label:
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_theme_constant_override("separation", 12)
+	line.add_child(Icon.Glyph.new(kind, 48))
+	var title := UiStyle.label(words, "HeadingLabel")
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color("134e46"))
+	line.add_child(title)
+	content.add_child(line)
+	return title
 
 
 ## Call after replacing a card's contents (the grown-ups' page after its gate),
@@ -59,7 +76,7 @@ func _fit_to_screen() -> void:
 		return
 	_button_rows = _button_rows.filter(func(r: Control) -> bool: return is_instance_valid(r) and not r.is_queued_for_deletion())
 	var card := content.get_parent() as Control
-	var room := get_viewport_rect().size.y - 24.0
+	var room := get_viewport_rect().size.y * 0.85 if _desk else get_viewport_rect().size.y - 24.0
 	if card.get_combined_minimum_size().y <= room or content.has_node("FitScroll"):
 		return
 	var scroll := ScrollContainer.new()

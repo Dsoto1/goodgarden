@@ -1,10 +1,7 @@
 extends Control
 ## The title screen in Christmas Mode: the same valley at dusk under snow, a
 ## string of lights across the top, and snow falling (not with "Less motion").
-## The picture is drawn here from its few kilobytes of vector text, so it adds
-## next to nothing to the download.
 
-const PICTURE := "res://content/pictures/title_christmas.svg.txt"
 const COLOURS: Array[Color] = [Color("ff6a5c"), Color("ffd257"), Color("6fb2ff"), Color("7ed88f")]
 const FLAKES := 90
 
@@ -15,10 +12,7 @@ var _time := 0.0
 
 
 static func picture() -> Texture2D:
-	var image := Image.new()
-	if image.load_svg_from_string(FileAccess.get_file_as_string(PICTURE)) != OK or image.is_empty():
-		return null
-	return ImageTexture.create_from_image(image)
+	return preload("res://scripts/ui/storybook.gd").art("noel")
 
 
 func _ready() -> void:
@@ -75,13 +69,13 @@ func _fit() -> void:
 ## Loops of about 260 pixels from corner to corner, a bulb every 44 or so.
 func _loops() -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
-	var count := maxi(2, roundi(size.x / 260.0))
-	var wide := size.x / count
+	var count := maxi(2, roundi(size.x * 0.52 / 260.0))
+	var wide := size.x * 0.52 / count
 	for i in count:
 		var loop := PackedVector2Array()
 		for k in 19:
 			var t := k / 18.0
-			loop.append(Vector2((i + t) * wide, 7.0 + 46.0 * 4.0 * t * (1.0 - t)))
+			loop.append(Vector2(size.x * 0.48 + (i + t) * wide, 7.0 + 46.0 * 4.0 * t * (1.0 - t)))
 		out.append(loop)
 	return out
 

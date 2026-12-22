@@ -457,4 +457,4 @@ static func _words(suite: Node) -> void:
 		merry = merry and says in Hellos.HELLOS_CHRISTMAS[who]
 	suite.check(merry, "the children on the square have something to say about Christmas")
 	var picture := Title.picture()
-	suite.check(picture != null and picture.get_width() == 1920 and picture.get_height() == 1080, "the title screen has its snowy picture")
+	suite.check(picture != null and picture.get_width() >= 1280 and picture.get_width() * 9 == picture.get_height() * 16 and picture.resource_path.ends_with("/noel.webp"), "the title screen has its snowy picture")

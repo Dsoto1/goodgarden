@@ -10,14 +10,14 @@ var _notice: Label
 var _pending: Array = []
 
 
-func _page(heading: String) -> void:
+func _page(page_title: String) -> void:
 	if not content:
-		open(900)
+		painted_page(900, "desk")
 	for child in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
 	_button_rows.clear()
-	content.add_child(UiStyle.label(heading, "HeadingLabel"))
+	heading(page_title, "lock")
 	_notice = UiStyle.label("", "SmallLabel")
 	_notice.visible = false
 	content.add_child(_notice)
@@ -31,13 +31,13 @@ func _say(words: String) -> void:
 
 
 func _button(words: String, action: Callable, icon := "") -> void:
-	var b := UiStyle.button(words, false, icon)
+	var b := UiStyle.story_button(words, false, icon)
 	b.pressed.connect(action)
 	content.add_child(b)
 
 
 func _footer(home := false) -> void:
-	var b := UiStyle.button("Done" if home else "Back", true)
+	var b := UiStyle.story_button("Done" if home else "Back", true)
 	b.pressed.connect(close if home else show_home)
 	add_buttons([b])
 

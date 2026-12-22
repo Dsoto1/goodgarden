@@ -140,6 +140,12 @@ func _draw() -> void:
 		var portrait := Transform2D(angle, Vector2.ONE * 1.34 * scale_factor, 0, center)
 		var frame := portrait.translated_local(Vector2(-28, -47))
 		_crew[id] = frame
+		if id == "jesus" and p.lying:
+			# The ship still owns the rocking motion and the original hit box.
+			const Paint := preload("res://scripts/activity/story_paint.gd")
+			draw_set_transform_matrix(Transform2D(roll, Vector2.ONE * 1.34 * scale_factor, 0, center))
+			Paint.tile(self, &"poses", Paint.Pose.SLEEP, 3, 2, Rect2(-43, -43, 86, 86))
+			continue
 		draw_set_transform_matrix(frame)
 		var data := p.data.duplicate()
 		data.erase("label")

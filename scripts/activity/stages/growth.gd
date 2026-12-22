@@ -52,18 +52,6 @@ func _person(id: String, factor: float, lean := 0.0) -> void:
 		peg(id, at(id), factor, lean)
 
 
-func _sleeve(start: Vector2, hand: Vector2, cloth: Color, radius: float, open := false) -> void:
-	var dir := (hand - start).normalized()
-	var cuff := hand - dir * radius * 1.45
-	var across := dir.orthogonal() * radius
-	draw_line(start, hand, cloth.darkened(0.48), radius * 2.3, true)
-	draw_line(start, hand, cloth, radius * 1.95, true)
-	draw_line(cuff - across, cuff + across, CREAM, radius * 0.53, true)
-	var size := Vector2(1.75, 0.72) if open else Vector2(1.1, 1.0)
-	_cut(BoardArt._ellipse(hand, size * radius), Color("edb074"), UMBER)
-	oval(hand - Vector2(0.1, 0.3) * radius, size * radius * 0.39, Color("ffd296"))
-
-
 # The leaven. Copper pans and the blue window flank the little clay oven.
 func _kitchen() -> void:
 	var fire := Vector2(500, 119)
@@ -171,8 +159,6 @@ func _mixing_bowl(p: Vector2, fold: float, rise: float) -> void:
 			_dot(handle, 10, UMBER)
 			_dot(handle, 7, Color("edab63"))
 			_dot(handle, 3, UMBER)
-			if staged("woman"):
-				_sleeve(at("woman") + Vector2(24, -1), handle.lerp(dough, 0.19), Color("866494"), 15)
 			oval(dough + Vector2(-3, -5), Vector2(18, 8), UMBER)
 			oval(dough + Vector2(-4, -5), Vector2(15, 6), Color("edab63"))
 			oval(dough + Vector2(1, 2), Vector2(29, 7), Color("f9dfb2"))
@@ -225,17 +211,8 @@ func _sowing() -> void:
 	if sun > 0:
 		_sun(Vector2(152, 99 - sun * 32), sun)
 	_person("sower", 1.37, sin(scatter * PI) * 0.12)
-	if staged("sower"):
-		var bag := farmer + Vector2(24, 23)
-		oval(bag, Vector2(21, 17), UMBER)
-		oval(bag - Vector2(0, 1), Vector2(18, 15), Color("af5b37"))
-		oval(bag - Vector2(0, 8), Vector2(19, 9), HONEY)
-		for i in 7:
-			_dot(bag + Vector2(13 * cos(i * 73), -10 + i % 3 * 2), 3.1, CREAM)
-	var hand := Vector2(206, 114)
-	if page == 2 and staged("sower") and staged("seed"):
-		var sweep := sin(PI * scatter)
-		_sleeve(farmer + Vector2(11, 1), hand + Vector2(28 * sweep, -42 * sweep), Color("c79e6f"), 9)
+	# The painted figure already carries his seed bag. Grains leave his palm.
+	var hand := farmer + Vector2(32, 4) if staged("sower") else Vector2(206, 114)
 	var seeds := hand.lerp(Vector2(282, 113), scatter) - Vector2(0, 49 * sin(scatter * PI))
 	if claim("seed", seeds, Vector2(85, 54)) or (page == 3 and peck < 1):
 		for i in 13:
@@ -371,8 +348,6 @@ func _mustard() -> void:
 	_person("sower", 1.74)
 	if claim("seed", at("seed"), Vector2(77, 65)):
 		var center := at("seed")
-		if page == 1 and staged("sower"):
-			_sleeve(at("sower") + Vector2(24, 10), center + Vector2(0, 15), Color("c79e6f"), 13, true)
 		glow(center, 49, Color("ffe486bf"))
 		oval(center + Vector2(0, 7), Vector2(18, 5), SHADE)
 		_dot(center, 8, UMBER)

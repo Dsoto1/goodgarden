@@ -406,25 +406,7 @@ func _bethlehem() -> void:
 
 func _manger(p: Vector2, shine: float) -> void:
 	draw_set_transform(p, 0.036 * sin(PI * shine))
-	for side: int in [-1, 1]:
-		var foot := Vector2(45 * side, 41)
-		draw_line(foot, -foot * 0.76, WALNUT, 13, true)
-		draw_line(foot, -foot * 0.76, Color("d09b54"), 8, true)
-	oval(Vector2(0, -9), Vector2(62, 22), Color("c59044"))
-	for i in 16:
-		var stem := Vector2(i * 8 - 61, -3)
-		draw_line(stem, stem + Vector2(-11 + i, -21 + 4 * sin(i * 12.8)), SUNLIGHT, 3, true)
-	_cut(PackedVector2Array([Vector2(-67, -7), Vector2(67, -7), Vector2(44, 21), Vector2(-44, 21)]), Color("9c5428"), WALNUT, 3)
-	draw_line(Vector2(-65, -5), Vector2(65, -5), Color("edb363"), 6, true)
-	oval(Vector2(7, -19), Vector2(39, 17), PAPER)
-	for i in 3:
-		var x := 2 + i * 11
-		draw_line(Vector2(x, -33), Vector2(x - 12, -5), Color("bebfae"), 3, true)
-	var head := Vector2(-28, -26)
-	draw_circle(head, 20, LINEN, true, -1, true)
-	draw_circle(head, 16, Color("d69861"), true, -1, true)
-	for x: int in [-6, 6]:
-		draw_arc(head + Vector2(x, -1), 3, 0.24, 2.87, 10, WALNUT, 1.6, true)
+	Paint.tile(self, &"figures", 34, 6, 6, Rect2(-62, -119, 124, 166))
 	draw_set_transform(Vector2.ZERO)
 
 

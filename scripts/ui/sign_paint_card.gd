@@ -11,7 +11,7 @@ var _word: Label
 
 func show_sign(target: PenSign) -> void:
 	sign = target
-	open(600)
+	painted_page(740, "desk")
 	content.add_child(UiStyle.label(tr("What colour will your sign be?"), "PromptLabel"))
 	# The sign itself, painted as she taps (the world sign can be behind the card).
 	_board = PanelContainer.new()
@@ -32,7 +32,7 @@ func show_sign(target: PenSign) -> void:
 	row.add_theme_constant_override("v_separation", 12)
 	var group := ButtonGroup.new()
 	for c: Array in PenSign.COLORS:
-		var b := UiStyle.button(tr(c[1]), false, "swatch_" + str(c[0]))
+		var b := UiStyle.story_button(tr(c[1]), false, "swatch_" + str(c[0]))
 		b.toggle_mode = true
 		b.button_group = group
 		b.custom_minimum_size = Vector2(150, 72)
@@ -43,7 +43,7 @@ func show_sign(target: PenSign) -> void:
 			AudioService.narrate(tr(c[1])))
 		row.add_child(b)
 	content.add_child(row)
-	var done := UiStyle.button(tr("All done"), true, "yes")
+	var done := UiStyle.story_button(tr("All done"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done], 0)
 	AudioService.narrate(tr("What colour will your sign be? Tap a colour."))

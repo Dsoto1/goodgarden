@@ -63,7 +63,7 @@ static func _learning(root: VBoxContainer) -> void:
 	var chosen := Paths.chosen()
 	for k: Array in Paths.KINDS:
 		var id := str(k[0])
-		var chip := UiStyle.button(TranslationServer.translate(str(k[1])), false, str(k[2]))
+		var chip := UiStyle.story_button(TranslationServer.translate(str(k[1])), false, str(k[2]))
 		chip.name = id
 		chip.toggle_mode = true
 		chip.button_pressed = chosen.has(id)
@@ -152,7 +152,7 @@ static func _playtime(root: VBoxContainer) -> void:
 	extra.add_theme_constant_override("h_separation", 8)
 	col.add_child(extra)
 	for m: int in Limit.EXTENSIONS:
-		var more := UiStyle.button(TranslationServer.translate("Add %d minutes today") % m, false, "sun")
+		var more := UiStyle.story_button(TranslationServer.translate("Add %d minutes today") % m, false, "sun")
 		more.name = "Add%d" % m
 		more.pressed.connect(func() -> void:
 			Limit.grant_extra(m)

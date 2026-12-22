@@ -37,10 +37,12 @@ const ANCHOR := {
 
 static var _glow: GradientTexture2D
 var _story: ActivityDefinition
+var _painting: Texture2D
 
 
 func setup(definition: ActivityDefinition) -> void:
 	_story = definition
+	_painting = preload("res://scripts/activity/story_paint.gd").illustration(definition.id)
 	size = ActivityStep.BOARD_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_redraw()
@@ -52,7 +54,12 @@ func _draw() -> void:
 	var cover: Array = COVERS.get(_story.id, ["244662"])
 	_binding(Color(cover[0]))
 	_illumination()
-	if not _story.steps.is_empty():
+	if _painting:
+		var frame := Rect2(305, 60, 418, 232)
+		draw_rect(frame.grow(6), GOLD)
+		draw_rect(frame.grow(3), Color("4a311e"))
+		draw_texture_rect(_painting, frame, false)
+	elif not _story.steps.is_empty():
 		_miniature(cover, _story.steps[0].get("figures", []))
 	_lettering(tr(_story.title), 369, 64, 76, 756, LIGHT)
 	var passage := str(_story.source.get("reference", "")).replace("-", "–")

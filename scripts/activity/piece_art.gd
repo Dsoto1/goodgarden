@@ -543,7 +543,9 @@ static func _figure(ci: CanvasItem, size: Vector2, outline: bool, data: Dictiona
 		lines.append(line)
 	var h := size.y - (18 if not lines.is_empty() else 0)
 	var cx := size.x / 2.0
-	if shape == "donkey":
+	if preload("res://scripts/activity/story_paint.gd").figure(ci, role, str(data.get("color", "")), shape, Vector2(size.x, h), outline):
+		pass
+	elif shape == "donkey":
 		_donkey(ci, cx, h, outline)
 	elif shape == "building":
 		_shape(ci, _rect(Rect2(size.x * 0.12, h * 0.4, size.x * 0.76, h * 0.58)), cloth, outline)

@@ -13,16 +13,13 @@ var _page := 0
 
 func show_shelf() -> void:
 	_books = Content.get_world("library").get("books", [])
-	open(880 + 360 * (UiStyle.text_scale() - 1.0))
-	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
+	painted_page(912, "desk")
 	_render_shelf()
 
 
 func _render_shelf() -> void:
 	_clear()
-	var heading := UiStyle.label(tr("Choose a book"), "HeadingLabel")
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(heading)
+	heading(tr("Choose a book"), "book")
 	AudioService.narrate(tr("Choose a book."))
 	var shelf := HBoxContainer.new()
 	shelf.add_theme_constant_override("separation", 18)
@@ -30,12 +27,12 @@ func _render_shelf() -> void:
 	for b: Dictionary in _books:
 		# The whole cover is one target, including the picture and title.
 		var title := tr(str(b.get("title", "")))
-		var pick := UiStyle.button("")
+		var pick := UiStyle.story_button("")
 		pick.set_meta(&"spoken", title)
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.pressed.connect(open_book.bind(b), CONNECT_DEFERRED)
 		shelf.add_child(pick)
-		var cover := Cover.new(b)
+		var cover := Cover.new(b, 1.28)
 		pick.add_child(cover)
 		cover.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		cover.offset_left = -cover.custom_minimum_size.x * 0.5
@@ -50,7 +47,7 @@ func _render_shelf() -> void:
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
 		caption.offset_top = cover.offset_bottom + 6
 		pick.custom_minimum_size.y = caption.offset_top + 14 + 2 * caption.get_line_height()
-	var done := UiStyle.button(tr("Put the books back"), true, "yes")
+	var done := UiStyle.story_button(tr("Put the books back"), true, "yes")
 	done.pressed.connect(close)
 	var row := add_buttons([])
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -91,7 +88,7 @@ func _render_page() -> void:
 	header.add_child(title)
 	if not excerpt.is_empty():
 		var reference := str(excerpt["reference"])
-		var verse := UiStyle.button(reference, false, "bible")
+		var verse := UiStyle.story_button(reference, false, "bible")
 		verse.set_meta(&"spoken", tr("Open the Bible at %s") % reference)
 		verse.pressed.connect(ScriptureLeaf.show_verse.bind(self, excerpt, verse))
 		header.add_child(verse)
@@ -119,17 +116,17 @@ func _render_page() -> void:
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(count)
 	AudioService.narrate(text)
-	var shelf := UiStyle.button(tr("Shelf"), false, "book")
+	var shelf := UiStyle.story_button(tr("Shelf"), false, "book")
 	shelf.pressed.connect(func() -> void:
 		AudioService.stop_narration()
 		_render_shelf(), CONNECT_DEFERRED)
 	var read := UiStyle.read_button(tr("Read to me"))
 	read.pressed.connect(func() -> void: AudioService.narrate(text, true))
-	var back := UiStyle.button(tr("Back"), false, "back")
+	var back := UiStyle.story_button(tr("Back"), false, "back")
 	back.disabled = _page == 0
 	back.pressed.connect(turn.bind(-1), CONNECT_DEFERRED)
 	var last := _page == page_count() - 1
-	var next := UiStyle.button(tr("The end") if last else tr("Turn the page"), true, "yes" if last else "next")
+	var next := UiStyle.story_button(tr("The end") if last else tr("Turn the page"), true, "yes" if last else "next")
 	next.pressed.connect(func() -> void:
 		if last:
 			_render_shelf()
@@ -151,31 +148,17 @@ func _clear() -> void:
 ## The same cloth binding and picture follow a book from shelf to page.
 class Cover:
 	extends Control
-	var cloth: Color
-	var picture: String
+	var painting: Texture2D
 
 	func _init(book: Dictionary, factor := 1.0) -> void:
-		cloth = Palette.color(str(book.get("cover", "cloth_cream")))
-		picture = str(book.get("picture", "book"))
-		custom_minimum_size = Vector2(140, 180) * factor
+		var index := ["sheep", "sun", "seedling"].find(book.get("picture", ""))
+		if index >= 0:
+			painting = preload("res://scripts/ui/storybook.gd").cell("library", index, 3, 1)
+		else:
+			painting = Icon.stamp("book")
+		custom_minimum_size = Vector2(148, 218) * factor
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * size.x / 140.0)
-		var gilt := Color("ffe4a4")
-		draw_rect(Rect2(0, 0, 140, 180), cloth.darkened(0.4))
-		draw_rect(Rect2(7, 5, 130, 172), UiStyle.PAPER)
-		draw_rect(Rect2(0, 0, 140, 171), cloth)
-		draw_rect(Rect2(0, 0, 15, 171), cloth.darkened(0.27))
-		draw_rect(Rect2(23, 9, 108, 153), gilt, false, 2.0)
-		for y in [13, 20, 151, 158]:
-			draw_line(Vector2(0, y), Vector2(15, y), gilt, 2.0)
-		var ground := cloth.lightened(0.2) if picture == "sheep" else UiStyle.PAPER
-		draw_circle(Vector2(77, 85), 45, ground, true, -1, true)
-		draw_circle(Vector2(77, 85), 45, gilt, false, 4, true)
-		for y in [24, 146]:
-			draw_circle(Vector2(77, y), 4, gilt, true, -1, true)
-			for x in [64, 90]:
-				draw_circle(Vector2(x, y), 2, gilt, true, -1, true)
-		Icon.draw(self, picture, Rect2(37, 45, 80, 80))
+		draw_texture_rect(painting, Rect2(Vector2.ZERO, size), false)

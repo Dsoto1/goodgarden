@@ -74,6 +74,16 @@ static func build_theme(factor: float) -> Theme:
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(state, "PrimaryButton", Color.WHITE)
 
+	# Shared stationery for names, private PIN fields and family letters.
+	var field := _button_box(Color("fffcf2"), Color("b78858"))
+	field.shadow_size = 0
+	t.set_stylebox("normal", "LineEdit", field)
+	t.set_stylebox("focus", "LineEdit", focus)
+	t.set_color("font_color", "LineEdit", INK)
+	t.set_color("font_placeholder_color", "LineEdit", Color("765f4d"))
+	t.set_color("caret_color", "LineEdit", Color("134e46"))
+	t.set_color("selection_color", "LineEdit", Color("abd9ce"))
+	t.set_color("font_selected_color", "LineEdit", INK)
 	t.set_stylebox("panel", "PanelContainer", card(PAPER, 18))
 	t.set_stylebox("panel", "Panel", card(PAPER, 18))
 	t.set_color("font_color", "CheckBox", INK)

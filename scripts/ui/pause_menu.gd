@@ -5,9 +5,9 @@ extends ModalPanel
 
 func show_menu() -> void:
 	var walking := GameState.is_exploring()
-	open(500)
+	painted_page(674, "meadow", Color("fff5df"))
 	get_tree().paused = true
-	content.add_child(UiStyle.label(tr("Resting for a moment"), "HeadingLabel"))
+	heading(tr("Resting for a moment"), "bird")
 	AudioService.narrate(tr("Resting for a moment."))
 	for item: Array in [
 		[tr("Keep playing"), close, true, "next"],
@@ -16,7 +16,7 @@ func show_menu() -> void:
 		[tr("For grown-ups"), func() -> void: _sub("open_parents"), false, "lock"],
 		[tr("Save and go to the main menu"), _ask_to_stop, false, "journal"],
 	] + ([[tr("Save and close the game"), _ask_to_close, false, "door"]] if Main.can_close_itself() else []):
-		var b := UiStyle.button(item[0], item[2], item[3])
+		var b := UiStyle.story_button(item[0], item[2], item[3])
 		b.pressed.connect(item[1])
 		content.add_child(b)
 		if item[2]:

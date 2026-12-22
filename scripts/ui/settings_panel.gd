@@ -4,8 +4,8 @@ extends ModalPanel
 
 
 func show_settings() -> void:
-	open(620)
-	content.add_child(UiStyle.label(tr("Settings"), "HeadingLabel"))
+	painted_page(850, "desk")
+	heading(tr("Settings"), "settings")
 	_slider(tr("Text size"), "text_scale", 1.0, 1.6, 0.1)
 	var read := _toggle(tr("Read words aloud"), "read_aloud")
 	var note := UiStyle.label(_voice_note(read.button_pressed), "SmallLabel")
@@ -20,7 +20,7 @@ func show_settings() -> void:
 	_slider(tr("Music"), "volume_music", 0.0, 1.0, 0.05)
 	_slider(tr("Little sounds"), "volume_effects", 0.0, 1.0, 0.05)
 	_slider(tr("Reading voice"), "volume_voice", 0.0, 1.0, 0.05)
-	var done := UiStyle.button(tr("Done"), true)
+	var done := UiStyle.story_button(tr("Done"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done])
 

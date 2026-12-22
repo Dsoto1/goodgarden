@@ -48,8 +48,7 @@ class Petal extends BaseButton:
 func show_workshop() -> void:
 	name = "RoseWindowPanel"
 	_draft = Rose.design()
-	open(838)
-	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
+	painted_page(838, "desk")
 	var title := UiStyle.label(tr("The chapel window"), "HeadingLabel")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(title)
@@ -58,11 +57,11 @@ func show_workshop() -> void:
 	content.add_child(work)
 	_make_window(work)
 	_make_palette(work)
-	var back := UiStyle.button(tr("Back"), false, "back")
+	var back := UiStyle.story_button(tr("Back"), false, "back")
 	back.pressed.connect(close)
-	_undo = UiStyle.button(tr("Undo"), false, "restart")
+	_undo = UiStyle.story_button(tr("Undo"), false, "restart")
 	_undo.pressed.connect(_undo_last)
-	var keep := UiStyle.button(tr("Keep it"), true, "yes")
+	var keep := UiStyle.story_button(tr("Keep it"), true, "yes")
 	keep.pressed.connect(_keep)
 	add_buttons([back, _undo, keep])
 	_refresh()
@@ -129,7 +128,7 @@ func _make_palette(work: HBoxContainer) -> void:
 	var group := ButtonGroup.new()
 	for key: String in Rose.COLORS:
 		var colour: Color = Rose.COLORS[key]
-		var b := UiStyle.button(tr(NAMES[key]))
+		var b := UiStyle.story_button(tr(NAMES[key]))
 		b.icon = _swatch(colour)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.button_group = group

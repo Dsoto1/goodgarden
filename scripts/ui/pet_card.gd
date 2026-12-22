@@ -27,7 +27,7 @@ func show_pet(pet_kind := "", start_page := "name") -> void:
 	if kind.is_empty():
 		kind = Pets.walking() if not Pets.walking().is_empty() else "cat"
 	page = start_page
-	painted_page(720, "meadow", Color("fff3db"))
+	painted_page(886, "meadow", Color("fff3db"))
 	Pets.mark_met(kind)
 	_build()
 	AudioService.narrate(tr("This is %s. Choose a name, if you like.") % Pets.spoken_name(kind))
@@ -61,12 +61,13 @@ func _build() -> void:
 	top.add_theme_constant_override("separation", 16)
 	content.add_child(top)
 	_preview = Preview.new()
-	_preview.custom_minimum_size = Vector2(230, 160)
+	_preview.custom_minimum_size = Vector2(270, 175)
 	top.add_child(_preview)
 	_preview.show_pet(kind)
 	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.add_child(right)
 	_title = UiStyle.label("", "HeadingLabel")
 	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
