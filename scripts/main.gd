@@ -676,6 +676,12 @@ func open_journal() -> void:
 	p.show_journal()
 
 
+func open_calendar() -> void:
+	var p := CalendarPanel.new()
+	_overlay_root.add_child(p)
+	p.show_calendar()
+
+
 func open_map() -> void:
 	if Discovery.map_unlocked():
 		var p := MapPanel.new()

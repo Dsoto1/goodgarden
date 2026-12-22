@@ -64,6 +64,7 @@ func _ready() -> void:
 	roadside.name = "Roadside"
 	add_child(roadside)
 	roadside.build()
+	roadside.follow(get_node("Roads"))
 	build_progress.emit((steps - 1.0) / steps)
 	var wildflowers := Wildflowers.new()
 	wildflowers.name = "Wildflowers"
@@ -380,8 +381,21 @@ func _build_roads() -> void:
 			areas.append(Rect2(Vector2(far.position.x, far.position.z) + a.position, a.size))
 	var roads := Roads.new()
 	roads.name = "Roads"
+	roads.ground = regions.valley.land_material
 	add_child(roads)
+	roads.ways_changed.connect(_show_open_places)
 	roads.build(areas)
+
+
+## A place the child can't visit yet isn't drawn at all, neither past the
+## hills nor on the map (Bellhaven's far towers are their own vista).
+func _show_open_places() -> void:
+	for far: Region in regions.values():
+		if far is FarRegion and not far is RoomRegion:
+			far.visible = Roads.place_open(far.region_id)
+	var waysides := get_node_or_null("Waysides") as Waysides
+	if waysides:
+		waysides.sync_landmarks((get_node("Roads") as Roads).rolling_in)
 
 
 ## Bakes walkable ground from the static colliders of every region, so tap-to-walk
@@ -436,6 +450,9 @@ func _load_region(entry: Dictionary) -> void:
 	add_child(region)
 	regions[region.region_id] = region
 	StaticBatch.merge(region, 40.0)
+	if region.region_id == "bellhaven":
+		for vi: VisualInstance3D in region.find_children("*", "VisualInstance3D", true, false):
+			vi.layers = Waysides.VISTA_LAYER
 
 
 func anchor(anchor_id: String) -> Marker3D:

@@ -20,5 +20,6 @@
 		"five_thousand",
 		"good_shepherd"
 	],
+	"event": {"name": "The climb to the top", "icon": "mountain"},
 	"season": "Spring"
 }

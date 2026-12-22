@@ -17,6 +17,7 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 
 ## Recently delivered
 
+- **The calendar and quieter edges** (branch `claude/calendar`, not yet published): a page that shows the year, this week and a faint next week, and closed roads, signs and far places that stay out of sight until they open. See the [handoff](../HANDOFF.md#the-calendar-and-ways-that-arent-open-yet-playtest-follow-up).
 - **90153ea** prepared terrain heights and keyboard notes, faster steering response, automatic approach within reach, larger book and tray targets, four illustrated story covers per page, and optional tap-to-place on eight board types.
 - **16c5dc3 and fb1c4f1** added regional celebrations and music, walking through open regions with fades between them, and seven optional Friday road openings. The new stop joins the next parade. Monday access remains automatic.
 - **8804e02** integrated learning suggestions and optional daily limits, sibling connections, picture post and the family tree with remembrance flowers. **0fed20b** added drag steering, the growing parade and the picture songbook.

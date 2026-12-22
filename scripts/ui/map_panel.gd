@@ -66,6 +66,8 @@ func show_map() -> void:
 	_camera.look_at(Vector3(0, 0, -19))
 	_camera.far = 600.0
 	_camera.current = true
+	if not Roads.place_open("city"):
+		_camera.cull_mask &= ~Waysides.VISTA_LAYER
 	var main := get_tree().get_first_node_in_group("main")
 	var world: World = main.world if main else null
 	_world = world
@@ -185,9 +187,10 @@ func _place_pins(world: World) -> void:
 		_pins.add_child(you)
 
 
-## The wider world: a card for the valley and for every place beyond it. A
-## place that has opened (or been visited) is a button that travels there;
-## the others wait, greyed, until their day comes.
+## The wider world: a card for the valley and for each place beyond it that
+## has opened (or been visited): a button that travels there. A place whose
+## road is about to open (it is on the calendar) waits there faintly; the
+## rest of the land simply looks like hills until its own time comes.
 func _place_world_pins(world: World) -> void:
 	var home := _tag("home", tr("The Valley"))
 	home.pressed.connect(func() -> void:
@@ -207,6 +210,8 @@ func _place_world_pins(world: World) -> void:
 				close()
 				get_tree().call_group("main", "travel_to", id))
 			pin = b
+		elif not Almanac.opens_soon(entry):
+			continue
 		else:
 			var later := _tag(icon, tr(str(entry["name"])))
 			later.disabled = true

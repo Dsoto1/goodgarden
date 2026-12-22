@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4427 # Excludes the final count check itself.
+const MIN_CHECKS := 4513 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -30,7 +30,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_calendar, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -1310,6 +1310,10 @@ func test_loading_screen() -> void:
 	preload("res://tests/loading_screen.gd").run(self)
 
 
+func test_calendar() -> void:
+	await preload("res://tests/calendar.gd").run(self)
+
+
 func test_family_controls() -> void:
 	await preload("res://tests/family_controls.gd").run(self)
 
@@ -2105,6 +2109,8 @@ func test_vertical_slice_end_to_end() -> void:
 				opened = page is JournalPanel
 			elif button.kind == "pets":
 				opened = page is PetCard
+			elif button.kind == "calendar":
+				opened = page is CalendarPanel
 			check(not pocket.visible and opened, "the backpack opens " + button.kind)
 		if page:
 			page.close()
@@ -2589,6 +2595,8 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/child_profile.gd").run(self, main)
 		await preload("res://tests/pets.gd").run(self, main)
 		await preload("res://tests/pets_pen.gd").run(self, main)
+		await preload("res://tests/calendar.gd").run_world(self, main)
+		await preload("res://tests/quiet_edges.gd").run(self, main)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()

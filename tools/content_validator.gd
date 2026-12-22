@@ -310,6 +310,14 @@ func _check_day(day: Dictionary) -> void:
 	for npc: String in day.get("npcs", {}):
 		if not _is_character(npc):
 			errors.append("%s: unknown npc '%s'" % [where, npc])
+	# A big day's name and picture on the child's calendar.
+	if day.has("event"):
+		var event: Dictionary = day["event"]
+		_require_text(event, "name", where + " event")
+		if str(event.get("name", "")).length() > 26:
+			errors.append("%s: keep the event's name short for the calendar" % where)
+		if not str(event.get("icon", "")) in TodaysWork.ICONS + Almanac.EVENT_ICONS:
+			errors.append("%s: the event needs an icon, one of %s" % [where, TodaysWork.ICONS + Almanac.EVENT_ICONS])
 
 
 func _check_dialogue(d: Dictionary) -> void:

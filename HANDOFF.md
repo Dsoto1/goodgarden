@@ -17,6 +17,14 @@ Claude is taking the lead for the next few days. Use the [active queue](docs/ROA
 
 The last gameplay release passed **3,961 checks**, with 217 activities, 253 day definitions and 10 dialogues validated. Both GitHub branches passed. [Publication run](https://github.com/Dsoto1/toshiroplay/actions/runs/50504306369) succeeded. All nine published files and a simulated-touch browser session were checked. Physical tablet performance is still unverified.
 
+## The calendar, and ways that aren't open yet (playtest follow-up)
+
+A five-year-old kept asking about places she couldn't go to. Two changes answer that.
+
+**The calendar** (`scripts/ui/calendar_panel.gd`, words and rules in `scripts/almanac.gd`) opens from the page over the bed (`scripts/world/wall_calendar.gd`), the backpack, and the day in the corner of the screen. Across the top a little road runs through four seasons with the child standing where the garden is now. This week is seven squares: days gone by keep their journal stamps, today is golden, days ahead are fainter with a moon for each sleep. Next week is fainter still. Nothing past next week shows, and a day is never called missed. Festivals, Saturday fun, parades and new roads get bunting, and **Coming up** shows the next one. A tap on a day tells about it, and reading aloud says the same words. A new road is "A new road opens!" the week before, and has its name only in the week it opens. Try days 1, 19, 22, 47, 82 and 89, a Sunday, text size 1.6 and **Less motion**. Name a new big day with `"event"` in its day file (see the content guide). Checks are in `tests/calendar.gd`.
+
+**Closed ways look like the rest of the valley's edge.** Before its day a road isn't painted, its signpost isn't up, nobody walks along it, and flowering bushes grow across the gap where a fence used to stand (`Roads`, `Roadside`). Bellhaven is a pale shape in a mist (`gg_mist`), and the watchtower and cottages on its road wait too. The wide map names only open places, plus one faintly when its road is on the calendar. On the morning a road opens it is simply there, and once the day's work is done a small picture points to the new sign. When Friday's parade opens the road to Bellhaven, stay in the square: the mist rolls close, then lifts from the city as the road draws itself out. Days 57–63 matter: the coast road is open only as far as the monastery's turning, and its first sign says so. See `tests/quiet_edges.gd`. Pictures are `docs/screenshots/calendar_*.jpg` and `edges_*.jpg`. Not yet seen on a real tablet: whether the faint squares are easy enough to read in bright light, and the mist's cost on a slow one.
+
 ## Clear views and a parade round the fountain (playtest follow-up)
 
 The play camera follows from about 8 m south of the child (or from the side a far place turns it to). Trees there hid the work: a red twisted tree filled the view of the hens, groves on the valley's south edge stood behind the coop and the garden, and ring trees covered the mountain sheep pen and the monastery orchard. Those trees moved to the back or the sides: the valley's south-edge groves stand out beyond the lens (`SOUTH_GROVES`), and far places slide any tree that would hide a job, an animal or the arrival patch along its edge (`FarRegion._open_views`, `Region.hides_view`). `tests/view_clearance.gd` checks every outdoor spot from the camera's real angle and names any tree whose crown or trunk gets in the way. Props now carry their catalog id as `prop` meta for that check. Before and after pictures are `docs/screenshots/views_*_before.jpg` and `_after.jpg`.
@@ -49,7 +57,7 @@ On separate dry weekdays finish the chalk parade and watch the square gain pictu
 
 ## Bellhaven gate and signposts
 
-Before day 50 walk north from the fountain until the closed wooden gate stops you. Tap just below the child to come back. Test the middle and both sides without using keys. Check the view of the village road by the low stone wall and the signs at the cottage fork, stone bridge and chapel. The gate must still stop forward travel. See `tests/bellhaven_return.gd`.
+Before day 50 walk north from the fountain until the flowering bushes stop you. Tap just below the child to come back. Test the middle and both sides without using keys. Check the view of the village road by the low stone wall and the signs at the cottage fork, stone bridge and chapel. The sign to Bellhaven goes up when the road opens. The way must still stop forward travel. See `tests/bellhaven_return.gd`.
 
 ## Parent Garden
 

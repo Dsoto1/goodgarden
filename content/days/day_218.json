@@ -20,5 +20,6 @@
 		"five_thousand",
 		"good_shepherd"
 	],
+	"event": {"name": "The little boat race", "icon": "boat"},
 	"season": "Summer"
 }

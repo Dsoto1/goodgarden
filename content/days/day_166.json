@@ -23,5 +23,6 @@
 		"five_thousand",
 		"good_shepherd"
 	],
+	"event": {"name": "The Spring Festival", "icon": "flag"},
 	"season": "Spring"
 }

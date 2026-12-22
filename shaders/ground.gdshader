@@ -100,4 +100,9 @@ void fragment() {
 		c = mix(c, snow, smoothstep(snowline, snowline + 10.0, h) * (1.0 - smoothstep(0.35, 0.75, steep)));
 	}
 	ALBEDO = grade(c) * outdoor_light(world_pos, TIME) * underfoot(world_pos);
+	float mist = north_mist(world_pos, CAMERA_POSITION_WORLD.y, TIME);
+	if (mist > 0.0) {
+		ALBEDO *= 1.0 - mist;
+		EMISSION = mist_color() * mist;
+	}
 }

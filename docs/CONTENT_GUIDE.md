@@ -21,6 +21,8 @@ Every file has an `"id"`. All text is plain English for now and passes through `
 }
 ```
 
+A big day (a festival, Lantern Night, a trip on the boat) can carry `"event": {"name": "The Harvest Supper", "icon": "wheat"}`. The child's calendar then calls the day by that name and hangs bunting over it. Keep the name to 26 characters. `icon` is one a letter's job may use (`TodaysWork.ICONS`), or `lantern`, `picnic`, `kite`, `snowman` or `chapel` (`Almanac.EVENT_ICONS`). The calendar works out everything else for itself: the letter's first job, Saturday's fun, Sunday, rain and snow, and the roads that open.
+
 A day may also set `"snow"` (0 to 1: how deep the snow lies over the world; a hard frost is about 0.45) and `"snowfall": true` (flakes falling around the child, out of doors).
 
 `npcs` maps a character to an **anchor** placed by a region (e.g. `garden_miriam`, `home_spawn`, `village_plaza`, `chapel_door`, `village_overlook`). Leave a character out and they stay away that day. Day `0` is the template for days past the written content.
@@ -151,6 +153,8 @@ Hands-on activities serve ages 5 to 10 through a grown-up's **Work level** setti
 ### Places in the wider world
 
 A place beyond the valley is a `regions.json` entry with `"site"` (a key of `Terrain.SITES`: centre, flat radius, optional fixed level), `"world_map": true`, an `"icon"`, an `"arrive"` anchor, and `"open_when"` (conditions, usually `{"day_at_least": n}`). Its scene's script extends `FarRegion`: set `area`, call `lay_ground(arrive_at, facing)`, then build with props, `neighbour(id, at)` for someone to talk to (with a character in `characters.json` and a dialogue file of the same id), and `passerby(look, at, seed)` for background people. Its work starts at job spots with `"until_day": 9999`.
+
+Until it opens, a place keeps to itself. Its road isn't painted, its signpost isn't up, the way out of the valley is a flowering thicket, and the place isn't drawn or named on the map. Nothing in the valley should name it either (a sign, a caption by the edge): `tests/quiet_edges.gd` looks for signs that do. The calendar is where a child first hears of a new road: a week ahead without its name, then by name in the week it opens. A building beside a road but close enough to be seen from the valley goes in `Waysides.ON_THE_WAY`, so it appears with its road.
 
 ### Where work starts: job spots
 

@@ -5,6 +5,8 @@ extends Node3D
 ## wayside wonders to notice (each one noted in the journal), benches with a
 ## view, and signposts that say where each road goes. Nothing is required or
 ## scored; it is there for whoever stops to look. Built from Roads.walk_line.
+## Along a road that hasn't opened there is nobody and nothing to see from
+## the valley, and no sign naming a place the child can't go to yet.
 
 ## Road indices (Terrain.ROADS / Roads.PLACES).
 const WILD := 0
@@ -82,6 +84,9 @@ const BESIDE := 3.0
 const ON_EDGE := 1.5
 
 var _warm: Array[Node3D] = []
+var _along: Array = [] # [node, road, metres along]: what waits for its road
+var _signs := {} # place -> its signpost, up once that place has opened
+var _first_sign: Node3D # "The Monastery" where the coast road leaves the valley
 var _talk := {} # road -> the traveller's "Say hello"
 
 
@@ -94,10 +99,10 @@ func build() -> void:
 		_wonder(w)
 	for b: Array in BENCHES:
 		_bench(b)
-	_sync_season()
+	sync_ways()
 	_sync_errands()
 	Days.day_started.connect(func(_d: int) -> void:
-		_sync_season()
+		sync_ways()
 		_sync_errands())
 
 
@@ -139,14 +144,59 @@ func _signpost(i: int) -> void:
 	# trails. The arrow follows the actual tangent of this stretch of road.
 	var side := 1.0 if i in [FARM, MONASTERY, LAKE] else -1.0
 	var s := spot(i, at, side * BESIDE)
-	var root := preload("res://scripts/world/wayfinding.gd").make(self, s.pos, [[SIGN_NAMES[i], s.yaw]], -side * 0.21, false)
-	root.name = "Signpost_" + Roads.PLACES[i]
+	var post := _sign("Signpost_" + Roads.PLACES[i], s, side, SIGN_NAMES[i], SIGN_SPOKEN[i])
+	_signs[Roads.PLACES[i]] = post
+	# The coast road leads to the monastery first, a week before the sea.
+	if i == COAST:
+		_first_sign = _sign("FirstSign", s, side, SIGN_NAMES[MONASTERY], SIGN_SPOKEN[MONASTERY])
+
+
+func _sign(id: String, s: Dictionary, side: float, words: String, spoken: String) -> Node3D:
+	var root: Node3D = preload("res://scripts/world/wayfinding.gd").make(self, s.pos, [[words, s.yaw]], -side * 0.21, false)
+	root.name = id
 	var it := Interactable.create(root, Vector3.ZERO, tr("Read the sign"), Callable(), 0.6, 2.0)
 	it.reach = 2.2
-	var spoken: String = SIGN_SPOKEN[i]
 	it.action = func() -> void:
 		AudioService.narrate(tr(spoken), true)
 		_say(spoken)
+	return root
+
+
+## Shows what stands along each road only as far as the road is open. The
+## warm-weather wonders (strawberries, ladybirds, butterflies, frogs) also
+## wait for spring or summer.
+func follow(roads: Roads) -> void:
+	roads.ways_changed.connect(sync_ways)
+
+
+func sync_ways() -> void:
+	var warm := Days.season() in ["Spring", "Summer"]
+	var reach: Array[float] = []
+	for i in Terrain.ROADS.size():
+		reach.append(Roads.open_length(i))
+	for place: String in _signs:
+		var post: Node3D = _signs[place]
+		post.visible = Roads.place_open(place)
+		# A new way out is worth a look on its first day (HappeningHints).
+		var sign: Interactable = post.find_children("*", "Interactable", false, false)[0]
+		if _opened_today(place):
+			HappeningHints.register(sign, "road")
+		else:
+			sign.remove_from_group(HappeningHints.GROUP)
+	_first_sign.visible = Roads.place_open("monastery") and not Roads.place_open("coast")
+	for item: Array in _along:
+		var node: Node3D = item[0]
+		var open: bool = float(item[2]) < reach[item[1]]
+		node.visible = open and (warm or not node in _warm)
+		if node is Wanderer:
+			node.process_mode = Node.PROCESS_MODE_INHERIT if open else Node.PROCESS_MODE_DISABLED
+
+
+## True on the day the calendar, or a parade, opens the road to `place`.
+static func _opened_today(place: String) -> bool:
+	if int(WorldState.get_fact("parade.road." + place, 0)) == Days.current_day:
+		return true
+	return str(Almanac.opening(Days.current_day).get("id", "")) == place
 
 
 static func _point_on(line: PackedVector2Array, along: float) -> Vector2:
@@ -170,6 +220,7 @@ func _traveller(t: Array) -> void:
 	w.speed = 0.3
 	w.pause_range = Vector2(4, 9)
 	add_child(w)
+	_along.append([w, t[0], t[1]])
 	MeshKit.solid(w, Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0), 0.0, MeshKit.LAYER_CHARACTER)
 	var lines: Array = t[4]
 	var road: int = t[0]
@@ -202,6 +253,7 @@ func _traveller(t: Array) -> void:
 	pet.speed = 0.3
 	pet.pause_range = Vector2(4, 10)
 	add_child(pet)
+	_along.append([pet, t[0], t[1]])
 	if kind == "sheep":
 		AnimalMoments.pettable(pet, "Pet the sheep", ["The old ewe leans into your hand. Baa!", "Her wool is thick and soft and warm."], "sheep")
 	else:
@@ -218,6 +270,7 @@ func _wonder(w: Array) -> void:
 	root.position = s["pos"]
 	root.rotation.y = s["yaw"]
 	add_child(root)
+	_along.append([root, w[1], w[2]])
 	_wonder_look(root, str(w[4]))
 	if id in WARM_ONLY:
 		_warm.append(root)
@@ -312,6 +365,7 @@ func _bench(b: Array) -> void:
 	root.position = s["pos"]
 	root.rotation.y = atan2(look.x, look.y) + PI # the seat faces the view
 	add_child(root)
+	_along.append([root, b[0], b[1]])
 	Props.place(root, "garden_bench", Vector3.ZERO, 0.0, 1.0)
 	var text: String = b[4]
 	var it := Interactable.create(root, Vector3.ZERO, tr("Sit and look"), Callable(), 0.8, 1.4)
@@ -343,10 +397,3 @@ func _sync_errands() -> void:
 		var it: Interactable = _talk[road]
 		it.prompt = tr(ERRANDS[Days.current_day][1]) if _errand_due(road) else tr("Say hello")
 
-
-## The warm-weather wonders (strawberries, ladybirds, butterflies, frogs)
-## only show in spring and summer.
-func _sync_season() -> void:
-	var warm := Days.season() in ["Spring", "Summer"]
-	for n in _warm:
-		n.visible = warm

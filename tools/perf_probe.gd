@@ -7,7 +7,8 @@ extends Node
 ## --pets brings every pen animal home, mends the pen sign and has the puppy
 ## walk along, for the "home, full pen" and "garden with follower" budgets
 ## (--walk=<kind> picks another walker, --walk= none). --views=a,b measures
-## only those views.
+## only those views. --day=<n> starts on that day (closed roads and far places
+## aren't drawn before they open, so day 1 is lighter than day 71).
 
 const VIEWS := [
 	["home", "home_spawn", Vector3(3.2, 0, -0.2)],
@@ -31,7 +32,10 @@ func _ready() -> void:
 	var pets := false
 	var walker := "puppy"
 	var only: PackedStringArray = []
+	var day := 1
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--day="):
+			day = maxi(1, int(arg.substr(6)))
 		if arg.begins_with("--tiers="):
 			tiers = arg.substr(8).split(",")
 		pets = pets or arg == "--pets"
@@ -45,6 +49,8 @@ func _ready() -> void:
 		add_child(main)
 		await _frames(5)
 		main.start_new_game()
+		if day > 1:
+			Days.start_day(day)
 		await _frames(20)
 		if pets:
 			for kind: String in Pets.PEN_KINDS:

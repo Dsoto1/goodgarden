@@ -24,6 +24,7 @@ var _ruth_window: Node3D # Mrs. Ruth's mended window, once mended
 var _broken_window: Node3D # the empty window frame waiting at the workshop
 var _shape_boxes: Node3D # the sorted shape boxes on the workbench
 var _egg_trays: Node3D # Mrs. Ruth's eggs for sale, from the market week
+var _bellhaven_sign: Node3D
 var _cart: Node3D # the cart packed for Bellhaven, until it goes
 var _tables: Node3D # the long table and benches for the Harvest Supper
 var _table_pattern: Node3D # the pattern painted along the table's edge
@@ -165,8 +166,10 @@ func build() -> void:
 	overlook = Interactable.create(self, LOOKOUT, "Sit and look at the sky", _watch_sky, 0.66, 1.35)
 	overlook.icon = "lens"
 	overlook.reach = 1.65
-	# Nest the sign beside the parapet, clear of the view through the gap.
-	CraftedProps.signpost(self, Vector3(3.36, 0, -16.02), [["Bellhaven", 0.0]], -0.24)
+	# Nest the sign beside the parapet, clear of the view through the gap. It
+	# goes up when the road opens (Roads).
+	_bellhaven_sign = group_node("BellhavenSign")
+	CraftedProps.signpost(_bellhaven_sign, Vector3(3.36, 0, -16.02), [["Bellhaven", 0.0]], -0.24)
 	add_camera_zone(Vector3(0, 1, -14.5), Vector3(11, 3, 4.5), {"pitch": 11.0, "distance": 8.8, "height": 1.25, "fov": 54.0})
 	add_anchor("village_overlook", Vector3(0, 0, -14.5), 0.0)
 
@@ -455,6 +458,8 @@ func _villager(id: String, look: Dictionary, at: Vector3, wander_radius: float) 
 
 
 func sync_with_world() -> void:
+	if _bellhaven_sign:
+		_bellhaven_sign.visible = Roads.place_open("city")
 	_sync_stall_labels()
 	if _pantry_labels:
 		_pantry_labels.visible = WorldState.has_fact("village.pantry_labels")
