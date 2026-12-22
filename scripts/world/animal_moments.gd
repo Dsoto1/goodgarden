@@ -72,7 +72,7 @@ static func grain_bin(parent: Node3D, pos: Vector3, scatter_at: Vector3, hens: A
 		grain.visible = true
 		for h in hens:
 			if is_instance_valid(h):
-				h.visit(grain.global_position, 12.0, 0.6)
+				h.visit(grain.global_position, 12.0, 0.6, 2.6)
 		meal.start(12.0)
 		WorldState.set_fact("home.hens_fed_day", Days.current_day)
 		SoundSpot.once(parent, "hens", scatter_at + Vector3(0, 0.4, 0), 16.0)

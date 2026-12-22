@@ -141,6 +141,8 @@ func _update(delta: float, instant: bool) -> void:
 	for z in _zones:
 		goal.merge(z, true)
 	var look_goal := target.global_position + Vector3(0, goal["height"], 0) if target else Vector3.ZERO
+	# A framing may look past the child, at what they set going (a skipping stone).
+	look_goal += goal.get("beyond", Vector3.ZERO)
 	# Walking somewhere: lean the view a little toward the destination, so the
 	# child sees where they're going, not just themselves.
 	if target is Player and target.on_parade:

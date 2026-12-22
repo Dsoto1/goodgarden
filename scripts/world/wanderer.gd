@@ -28,6 +28,7 @@ var _noticed := false
 var _next_look := 0.0
 var _distant_elapsed := 0.0
 var _visit_until := -1.0 # while visiting (hens at scattered grain), when to go home
+var _hurry := 1.0 # times its usual pace, until it gets there
 var _usual_home: Vector3
 var _usual_radius := 0.0
 ## While set, trots along after this (the child), until `_follow_left` runs
@@ -67,7 +68,8 @@ func pause_for(seconds: float) -> void:
 
 
 ## Comes to potter about near `world_pos` for `seconds`, then wanders home.
-func visit(world_pos: Vector3, seconds: float, r := 0.6) -> void:
+## `hurry` is how many times its usual pace it comes at (hens run for grain).
+func visit(world_pos: Vector3, seconds: float, r := 0.6, hurry := 1.0) -> void:
 	if _visit_until < 0.0:
 		_usual_home = home
 		_usual_radius = radius
@@ -76,6 +78,7 @@ func visit(world_pos: Vector3, seconds: float, r := 0.6) -> void:
 	radius = r
 	_target = home + Vector3(_rng.randf_range(-r, r), 0, _rng.randf_range(-r, r))
 	_wait = _rng.randf_range(0.0, 0.6)
+	_hurry = 1.0 if Settings.get_value("reduced_motion") else hurry
 
 
 ## Trots along after `target` for `seconds` (a dog that comes for a walk).
@@ -155,22 +158,23 @@ func _process(delta: float) -> void:
 	var to := _target - position
 	to.y = 0.0
 	if to.length() < 0.1:
+		_hurry = 1.0
 		_wait = _rng.randf_range(pause_range.x, pause_range.y)
 		_target = _somewhere()
 		return
-	var step := to.normalized() * speed * delta
-	position += step
+	var pace := speed * _hurry
+	position += to.limit_length(pace * delta)
 	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(delta * 5.0, 1.0))
 	if model is CharacterModel:
-		model.animate(delta, speed, Settings.get_value("reduced_motion"))
+		model.animate(delta, pace, Settings.get_value("reduced_motion"))
 	elif model is FarmAnimal:
-		(model as FarmAnimal).set_moving(true, speed)
+		(model as FarmAnimal).set_moving(true, pace)
 	elif gait == "hop":
 		model.rotation.x = 0.0
 		model.position.y = absf(sin(_t * 10.0)) * 0.06
 	else:
 		model.rotation.x = 0.0
-		model.position.y = absf(sin(_t * 8.0)) * 0.02
+		model.position.y = absf(sin(_t * 8.0 * _hurry)) * 0.02 * _hurry
 
 
 ## The next spot to stroll to, never on a place that is kept clear.

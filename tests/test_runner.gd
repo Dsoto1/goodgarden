@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4614 # Excludes the final count check itself.
+const MIN_CHECKS := 4620 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -1185,6 +1185,10 @@ func test_animal_moments() -> void:
 	var grain := parent.get_node("Grain") as Node3D
 	check(grain.visible and grain.get_child_count() > 10, "grain lies on the ground")
 	check(hens.all(func(h: Wanderer) -> bool: return h.is_visiting() and h.home.distance_to(grain.position) < 0.01), "the hens come to the grain")
+	var gap: float = hens[0].position.distance_to(grain.position)
+	for i in 30:
+		hens[0]._process(0.1)
+	check(gap - hens[0].position.distance_to(grain.position) > 2.5, "and they come running")
 	check(AudioService.world_stream("purr") != null, "the cat can purr")
 	parent.queue_free()
 

@@ -12,15 +12,22 @@ const SPOT := Vector3(8.0, 0, 9.4)
 ## How likely each number of skips is (1 to 7): mostly three or four.
 const SKIP_WEIGHTS := [1, 2, 4, 4, 3, 2, 1]
 const COUNT_WORDS := ["", "One skip", "Two skips", "Three skips", "Four skips", "Five skips", "Six skips", "Seven skips"]
+## The stone flies toward the camera, and all but its first skip would be off
+## the bottom of the picture. While it goes, the view rises over the water.
+const WATCH := {"pitch": 38.0, "distance": 11.0, "height": 0.6, "beyond": Vector3(0, 0, 3.4)}
+const LINGER := 1.2 # seconds the view stays after the last skip
 
 var friends: HideAndSeek
 var _rng := RandomNumberGenerator.new()
 var _busy := false
+var _watch_left := 0.0 # seconds more to look at the water
+var _watch_from := Vector3.ZERO # where the child stands meanwhile
 
 
 func build(with_friends: HideAndSeek) -> void:
 	friends = with_friends
 	_rng.randomize()
+	set_process(false) # only while watching a stone
 	for k in 5:
 		var s := MeshKit.sphere(self, 0.09, SPOT + Vector3(-0.15 + (k % 3) * 0.14, 0.03 + (k / 3) * 0.04, -0.05 + (k / 3) * 0.08), "stone", Vector3(1, 0.32, 0.8), 8, 3)
 		s.rotation.y = k * 0.7
@@ -49,6 +56,9 @@ func throw_stone() -> int:
 		return 0
 	_busy = true
 	var player := get_tree().get_first_node_in_group("player") as Player
+	if _watch(player):
+		var over := Terrain.river_z(player.global_position.x) - player.global_position.z
+		player.rotation.y = atan2(0.0, -over) # face the water
 	var from := player.model.hand_position() if player else to_global(SPOT + Vector3(0, 0.9, 0))
 	var n := roll_skips()
 	var best := int(WorldState.get_fact("play.best_skips", 0))
@@ -61,8 +71,32 @@ func throw_stone() -> int:
 		if n > best and best > 0:
 			line += " " + tr("That's your best ever!")
 		_say(line, 3.5)
-		_pip_joins())
+		_watch_left = minf(_watch_left, LINGER)
+		# Let the count be read first: Pip's words take its place.
+		get_tree().create_timer(3.0).timeout.connect(_pip_joins))
 	return n
+
+
+## Raises the view over the water, if the child is standing here to see it.
+func _watch(player: Player) -> bool:
+	if player == null or player.walk_goal() != null or player.global_position.distance_to(to_global(SPOT)) > 3.0:
+		return false
+	if _watch_left <= 0.0:
+		get_tree().call_group("camera_rig", "push_zone", WATCH)
+	_watch_left = 8.0 # until the stone has sunk
+	_watch_from = player.global_position
+	set_process(true)
+	return true
+
+
+## The view goes back to following the child, at once if they walk off.
+func _process(delta: float) -> void:
+	_watch_left -= delta
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if _watch_left <= 0.0 or player == null or player.global_position.distance_to(_watch_from) > 0.4:
+		_watch_left = 0.0
+		set_process(false)
+		get_tree().call_group("camera_rig", "pop_zone", WATCH)
 
 
 ## The first throw of the day, Pip runs over to try too.
@@ -86,7 +120,9 @@ func _pip_throw_when_here(pip: Wanderer, tries: int) -> void:
 		return
 	pip.pause_for(4.0)
 	var his := roll_skips()
+	_watch(get_tree().get_first_node_in_group("player") as Player)
 	_skip((pip.model as CharacterModel).hand_position(), his, func() -> void:
+		_watch_left = minf(_watch_left, LINGER)
 		_say(tr("Pip: %s! Can you do more? Let's both try again!") % tr(str(COUNT_WORDS[his])), 4.0))
 
 

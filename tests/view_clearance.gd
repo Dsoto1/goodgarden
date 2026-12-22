@@ -77,6 +77,8 @@ static func run(suite: Node, world: World) -> void:
 	_paths(suite, world, near)
 	_sky_bench(suite, world)
 	_behind_houses(suite, world)
+	_feeding(suite, world)
+	_skipping(suite, world)
 	# The rule the regions use to move trees agrees with the camera.
 	suite.check(Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO) and not Region.hides_view(Vector3(0, 0, -3), Vector3.ZERO), "a tree south of a spot hides it, one north of it does not")
 	suite.check(Region.hides_view(Vector3(6, 0, 0), Vector3.ZERO, PI / 2.0) and not Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO, PI / 2.0), "a turned camera turns the rule with it")
@@ -97,6 +99,56 @@ static func _sky_bench(suite: Node, world: World) -> void:
 	suite.check(stopped == 0, "nothing pulls the camera in at the sky bench (%d)" % stopped)
 	var behind := bench + Vector3(-4.5, 1.25, 0.6)
 	suite.check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(behind, behind + arm, MeshKit.LAYER_OBSTACLE)).is_empty(), "while the bakery's wall still does")
+
+
+## Whichever side the child comes to the grain bin from, the hens gather in
+## the picture. (From the path they used to peck off the bottom of the screen.)
+static func _feeding(suite: Node, world: World) -> void:
+	var home: Region = world.regions["home"]
+	var grain: Vector3 = (home.get_node("Grain") as Node3D).global_position
+	var bins := home.find_children("*", "Interactable", true, false).filter(func(it: Interactable) -> bool: return it.prompt == "Scatter grain for the hens")
+	suite.check(bins.size() == 1, "the grain bin is by the coop")
+	var lowest := 0.0
+	for k in 8:
+		var bin: Interactable = bins[0]
+		var child := bin.global_position + Vector3.BACK.rotated(Vector3.UP, TAU * k / 8.0) * bin.reach
+		var pitch := deg_to_rad(PITCH)
+		var ahead := cos(pitch) * DISTANCE - (grain.z - child.z)
+		var below := atan2(HEIGHT + sin(pitch) * DISTANCE, ahead) - pitch
+		lowest = maxf(lowest, 0.5 + 0.5 * tan(below) / tan(deg_to_rad(FOV / 2.0)))
+	suite.check(lowest < 0.86, "the hens come to their grain above the bottom buttons (%.2f of the way down)" % lowest)
+
+
+## A skipping stone flies toward the camera. The view rises over the water, so
+## all seven skips and the child are in the picture, and comes back with them.
+static func _skipping(suite: Node, world: World) -> void:
+	var spot := world.find_children("StoneSkipping", "", true, false)[0] as StoneSkipping
+	var child := world.player
+	var was := child.global_transform
+	var zones := world.rig._zones
+	world.rig._zones = []
+	child.global_position = spot.to_global(StoneSkipping.SPOT + Vector3(-0.5, 0, -1.8))
+	suite.check(spot._watch(child) and world.rig._zones.has(StoneSkipping.WATCH), "the view turns to the water as the stone flies")
+	world.rig.snap()
+	var camera := world.rig.camera
+	var lost: Array[String] = []
+	var hop := 2.4
+	var z := child.global_position.z
+	for skip in 8:
+		var at := Vector3(child.global_position.x, 0.6, z) if skip == 0 else Vector3(child.global_position.x, Terrain.RIVER_LEVEL, z)
+		var seen := camera.global_transform.affine_inverse() * at
+		var up := seen.y / -seen.z / tan(deg_to_rad(camera.fov / 2.0))
+		if seen.z >= 0.0 or absf(up) > 0.8:
+			lost.append("%d at %.2f" % [skip, up])
+		z += hop
+		hop *= 0.68
+	suite.check(lost.is_empty(), "the child and every skip are in the picture %s" % [lost])
+	child.global_position += Vector3(-1.0, 0, 0)
+	spot._process(0.01)
+	suite.check(not world.rig._zones.has(StoneSkipping.WATCH) and not spot.is_processing(), "and the view follows the child again as soon as they walk off")
+	child.global_transform = was
+	world.rig._zones = zones
+	world.rig.snap()
 
 
 ## From the path behind the cottage and the grove behind the chapel, the

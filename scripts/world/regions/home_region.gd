@@ -279,7 +279,9 @@ func _build_coop(at: Vector3) -> void:
 		hen.name = hen_name
 		hen.set_meta(&"animal_kind", "hen") # petting her isn't petting the cat
 		AnimalMoments.pettable(hen, "Pet %s" % hen_name, ["%s clucks softly and fluffs up her feathers." % hen_name, "%s tilts her head at you. Cluck, cluck!" % hen_name], "hens", -8.0)
-	AnimalMoments.grain_bin(self, at + Vector3(1.4, 0, -0.7), at + Vector3(0.4, 0, 2.2), hens)
+	# The grain falls on the grass beside the bin: a child who comes along the
+	# path stands north of it, and grain in front of the coop was out of the picture.
+	AnimalMoments.grain_bin(self, at + Vector3(1.4, 0, -0.7), at + Vector3(2.5, 0, -0.45), hens)
 	# A nest box on the coop's west side. From the third week the child
 	# collects the eggs and counts them into baskets to share.
 	var nest := at + Vector3(-1.05, 0, 0.1)
