@@ -69,9 +69,27 @@ static func run(suite: Node, world: World) -> void:
 	suite.check(hidden.is_empty(), "no tree crown hides a job, animal or thing to tap from the play camera %s" % str(hidden))
 	suite.check(blocked.is_empty(), "no tree trunk stands on the walk in from the camera's side %s" % str(blocked))
 	_paths(suite, world, trees, crowns)
+	_sky_bench(suite, world)
 	# The rule the regions use to move trees agrees with the camera.
 	suite.check(Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO) and not Region.hides_view(Vector3(0, 0, -3), Vector3.ZERO), "a tree south of a spot hides it, one north of it does not")
 	suite.check(Region.hides_view(Vector3(6, 0, 0), Vector3.ZERO, PI / 2.0) and not Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO, PI / 2.0), "a turned camera turns the rule with it")
+
+
+## From in front of the bench at the end of the village the camera keeps its
+## distance. (The bread oven's chimney used to pull it in to two metres.)
+static func _sky_bench(suite: Node, world: World) -> void:
+	var bench: Vector3 = (world.regions["village"].get("overlook") as Interactable).global_position
+	var pitch := deg_to_rad(11.0)
+	var arm := Vector3(0, sin(pitch), cos(pitch)) * 8.8
+	var space := world.get_world_3d().direct_space_state
+	var stopped := 0
+	for x: float in [-0.6, 0.0, 0.6, 1.2]:
+		var look := bench + Vector3(x, 1.25, 1.1)
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(look, look + arm, MeshKit.LAYER_OBSTACLE)).is_empty():
+			stopped += 1
+	suite.check(stopped == 0, "nothing pulls the camera in at the sky bench (%d)" % stopped)
+	var behind := bench + Vector3(-4.5, 1.25, 0.6)
+	suite.check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(behind, behind + arm, MeshKit.LAYER_OBSTACLE)).is_empty(), "while the bakery's wall still does")
 
 
 ## Walk every path in the valley a metre at a time and look for a tree in the

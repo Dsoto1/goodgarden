@@ -5,12 +5,12 @@
 // sits at the thing's foot and its scale is the glow's width and height.
 // Near the ground the light fades out, so it never ends in a hard line.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 #include "res://shaders/see_through.gdshaderinc"
 
-uniform vec4 glow_color : source_color = vec4(1.0, 0.8, 0.42, 1.0);
-uniform float strength = 0.5;
+uniform vec4 glow_color : source_color = vec4(1.0, 0.89, 0.6, 1.0);
+uniform float strength = 0.72;
 // How far behind the thing the glow stands, in metres.
 uniform float push = 0.12;
 // 1.0 breathes slowly; 0.0 holds still (Less motion).
@@ -40,5 +40,7 @@ void fragment() {
 	// Fade out towards the ground the thing stands on.
 	a *= smoothstep(0.0, 0.3, world.y - MODEL_MATRIX[3].y);
 	float beat = 1.0 - pulse * 0.3 * (0.5 + 0.5 * sin(TIME * 2.4));
-	ALBEDO = glow_color.rgb * a * strength * beat;
+	// Blended, not added: gold light added to grass comes out lime green.
+	ALBEDO = glow_color.rgb;
+	ALPHA = a * strength * beat;
 }

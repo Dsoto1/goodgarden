@@ -1,15 +1,16 @@
 // "You can do something here": a soft warm light along the edge of an
-// animal, drawn as an overlay on its own meshes (see Interactable._set_glow). The shell is pushed out a hair along the normals,
-// so the light just spills past the outline. Unshaded and added on top, so
-// it costs one extra pass per glowing mesh and nothing else.
+// animal, drawn as an overlay on its own meshes (see Interactable._set_glow).
+// The shell is pushed out a hair along the normals, so the light just spills
+// past the outline. Unshaded, one extra pass per glowing mesh.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
 
 #include "res://shaders/see_through.gdshaderinc"
 
-uniform vec4 glow_color : source_color = vec4(1.0, 0.8, 0.42, 1.0);
-uniform float strength = 0.85;
-uniform float grow = 0.012; // metres
+uniform vec4 glow_color : source_color = vec4(1.0, 0.84, 0.5, 1.0);
+uniform float strength = 0.95;
+uniform float grow = 0.02; // metres
+uniform float edge = 1.6; // higher keeps the light closer to the outline
 // 1.0 breathes slowly; 0.0 holds still (Less motion).
 uniform float pulse = 1.0;
 // As on the animal itself (storybook.gdshader): small ones are never cut away.
@@ -30,7 +31,10 @@ void fragment() {
 		discard;
 	}
 	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float rim = pow(1.0 - facing, 2.0);
+	float rim = pow(1.0 - facing, edge);
 	float beat = 1.0 - pulse * 0.3 * (0.5 + 0.5 * sin(TIME * 2.4));
-	ALBEDO = glow_color.rgb * rim * strength * beat;
+	// Blended, not added: gold light added to grass comes out lime green,
+	// and on a white hen it doesn't show at all.
+	ALBEDO = glow_color.rgb;
+	ALPHA = rim * strength * beat;
 }

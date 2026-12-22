@@ -114,7 +114,7 @@
 		"barrel": {"pack": "hex", "model": "barrel", "scale": 4.0, "collide": true},
 		"bucket": {"pack": "hex", "model": "bucket_water", "scale": 3.5},
 		"crate": {"pack": "hex", "model": "crate_A_small", "scale": 4.0, "collide": true},
-		"bread_oven": {"pack": "artlist", "model": "bread_oven", "ext": ".glb", "scale": 0.9, "offset": [0.0, 0.954, 0.0], "collide": true, "footprint": 0.85},
+		"bread_oven": {"pack": "artlist", "model": "bread_oven", "ext": ".glb", "scale": 0.9, "offset": [0.0, 0.954, 0.0], "collide": true, "footprint": 0.85, "solid_height": 1.1},
 		"crate_open": {"pack": "hex", "model": "crate_open", "scale": 3.5, "offset": [-0.06, 0.0, 0.0], "collide": true},
 		"sack": {"pack": "hex", "model": "sack", "scale": 5.0},
 		"wheelbarrow": {"pack": "hex", "model": "wheelbarrow", "scale": 3.0, "collide": true},
