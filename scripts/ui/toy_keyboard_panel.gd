@@ -9,6 +9,8 @@ const WHITE := [60, 62, 64, 65, 67, 69, 71, 72]
 const BLACK := {61: 0, 63: 1, 66: 3, 68: 4, 70: 5} # note -> white key it sits after
 const KEY_W := 104.0
 const KEY_H := 194.0
+const LINE_GAP := 10.0 # between the lines of the stave
+const STEM := 32.0
 const FUN := [["drum", "Drum"], ["clap", "Clap"], ["whistle", "Whistle"], ["dog", "Dog"], ["meow", "Cat"], ["sheep", "Sheep"], ["cow", "Cow"], ["hens", "Hen"]]
 
 var _voice := "piano"
@@ -65,15 +67,15 @@ func show_keyboard() -> void:
 	add_child(_preview)
 	var header := HBoxContainer.new()
 	header.alignment = BoxContainer.ALIGNMENT_CENTER
+	header.add_theme_constant_override("separation", 14)
 	_page.add_child(header)
 	_badge = Icon.Glyph.new("bird", 50)
 	header.add_child(_badge)
 	_hint = UiStyle.label("Play a tune or open the songbook!", "PromptLabel")
-	_hint.size_flags_horizontal = SIZE_EXPAND_FILL
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF # beside the picture, on one line
 	header.add_child(_hint)
 	_staff = Control.new()
-	_staff.custom_minimum_size.y = 44
+	_staff.custom_minimum_size.y = 72
 	_staff.draw.connect(_draw_staff)
 	_page.add_child(_staff)
 	_page.add_child(_keyboard())
@@ -97,22 +99,31 @@ func show_keyboard() -> void:
 	AudioService.narrate(tr("Play a tune! Tap the keys, or choose a song and follow the glowing key."))
 
 
+## The song on a stave of five lines, each note where music puts it: middle C
+## hangs on a short line of its own, and stems are whole. They turn down from
+## the middle line up, so the row stays low.
 func _draw_staff() -> void:
 	var width := _staff.size.x
-	for y in [12,22,32]:
-		_staff.draw_line(Vector2(12,y), Vector2(width-12,y), Color("d9bb88"), 1.5)
+	var low := _staff.size.y - 22.0 # the bottom line, where E sits
+	var line := Color("d9bb88")
+	for k in 5:
+		_staff.draw_line(Vector2(12, low - k * LINE_GAP), Vector2(width - 12, low - k * LINE_GAP), line, 1.5)
 	var notes: Array = WHITE if _song.is_empty() else _song
-	var gap := minf(63.0, (width-32)/notes.size())
+	var gap := minf(63.0, (width - 40.0) / notes.size())
 	for i in notes.size():
 		var note: int = notes[i]
-		var pos := Vector2(width/2 + (i - (notes.size()-1)*0.5)*gap, 31-WHITE.find(note)*2.3)
+		var place := WHITE.find(note)
+		var pos := Vector2(width / 2 + (i - (notes.size() - 1) * 0.5) * gap, low + (2 - place) * LINE_GAP * 0.5)
 		var active := not _song.is_empty() and i == (_step if _preview.is_stopped() else _index - 1)
 		if active:
 			_staff.draw_circle(pos, 15, Color("f6b83b"))
+		if place == 0:
+			_staff.draw_line(pos - Vector2(14, 0), pos + Vector2(14, 0), line.darkened(0.2), 2.0)
 		var ink := Color("397357") if i < _step else Color("67412e")
-		_staff.draw_line(pos+Vector2(7,0),pos+Vector2(7,-15),ink,3,true)
-		_staff.draw_circle(pos,9,ink)
-		_staff.draw_circle(pos,6,ToyPiano.KEY_COLORS[note] if i >= _step else Color("397357"))
+		var up := 1.0 if place < 6 else -1.0
+		_staff.draw_line(pos + Vector2(7.5 * up, 0), pos + Vector2(7.5 * up, -STEM * up), ink, 3, true)
+		_staff.draw_circle(pos, 9, ink)
+		_staff.draw_circle(pos, 6, ToyPiano.KEY_COLORS[note] if i >= _step else Color("397357"))
 
 
 func _show_book() -> void:
