@@ -114,9 +114,11 @@ static func _cone(st: SurfaceTool, radius: float, height: float, base: float, co
 		var a0 := TAU * i / sides
 		var a1 := TAU * (i + 1) / sides
 		st.set_color(color)
-		st.add_vertex(Vector3(cos(a0) * radius, base, sin(a0) * radius))
-		st.add_vertex(Vector3(0, base + height, 0))
+		# This way round, or the tree is drawn inside out: lit from below, and
+		# no snow ever lies on it.
 		st.add_vertex(Vector3(cos(a1) * radius, base, sin(a1) * radius))
+		st.add_vertex(Vector3(0, base + height, 0))
+		st.add_vertex(Vector3(cos(a0) * radius, base, sin(a0) * radius))
 
 
 static func _blob(st: SurfaceTool, center: Vector3, r: float) -> void:
@@ -130,9 +132,9 @@ static func _blob(st: SurfaceTool, center: Vector3, r: float) -> void:
 				var lon := TAU * k.x / sides
 				pts.append(center + Vector3(cos(lat) * cos(lon), sin(lat) * 0.85, cos(lat) * sin(lon)) * r)
 			st.set_color(Color.WHITE)
+			st.add_vertex(pts[1])
+			st.add_vertex(pts[2])
 			st.add_vertex(pts[0])
-			st.add_vertex(pts[2])
-			st.add_vertex(pts[1])
-			st.add_vertex(pts[1])
-			st.add_vertex(pts[2])
 			st.add_vertex(pts[3])
+			st.add_vertex(pts[2])
+			st.add_vertex(pts[1])
