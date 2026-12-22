@@ -6,9 +6,9 @@ extends ModalPanel
 
 func show_menu(saved := true) -> void:
 	var walking := GameState.is_exploring()
-	open(500)
+	painted_page(674, "meadow", Color("fff5df"))
 	get_tree().paused = true
-	content.add_child(UiStyle.label(tr("Resting for a moment"), "HeadingLabel"))
+	heading(tr("Resting for a moment"), "bird")
 	AudioService.narrate(tr("Resting for a moment."))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -19,7 +19,7 @@ func show_menu(saved := true) -> void:
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(words)
 	# For a grown-up: the page behind it has its own gate.
-	var copy := UiStyle.button(tr("Save a copy…"), false, "keep")
+	var copy := UiStyle.story_button(tr("Save a copy…"), false, "keep")
 	copy.name = "Copy"
 	copy.pressed.connect(func() -> void: _sub("open_safety"))
 	row.add_child(copy)
@@ -30,7 +30,7 @@ func show_menu(saved := true) -> void:
 		[tr("For grown-ups"), func() -> void: _sub("open_parents"), false, "lock"],
 		[tr("Save and go to the main menu"), _ask_to_stop, false, "journal"],
 	] + ([[tr("Save and close the game"), _ask_to_close, false, "door"]] if Main.can_close_itself() else []):
-		var b := UiStyle.button(item[0], item[2], item[3])
+		var b := UiStyle.story_button(item[0], item[2], item[3])
 		b.pressed.connect(item[1])
 		content.add_child(b)
 		if item[2]:

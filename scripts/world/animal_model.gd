@@ -14,28 +14,26 @@ static func make(kind: String) -> Node3D:
 		var animal := FarmAnimal.make(kind)
 		Style.no_snow(animal, not kind in BIG)
 		return animal
+	if kind == "cat":
+		return PetModel.make("cat", {"marks": "tabby"})
+	if kind == "bird":
+		return PetModel.make("bird")
 	var root := Node3D.new()
 	match kind:
 		"chicken":
 			MeshKit.sphere(root, 0.18, Vector3(0, 0.25, 0), "white", Vector3(0.9, 0.9, 1.2), 8, 4)
 			MeshKit.sphere(root, 0.1, Vector3(0, 0.42, -0.14), "white", Vector3.ONE, 7, 4)
-			MeshKit.box(root, Vector3(0.03, 0.07, 0.08), Vector3(0, 0.52, -0.14), "cloth_red")
+			for k in 3:
+				MeshKit.sphere(root, 0.03, Vector3(0, 0.513 - abs(k - 1) * 0.011, -0.18 + k * 0.038), "cloth_red", Vector3(0.65, 1.27, 1), 7, 4)
+			for side: float in [-1.0, 1.0]:
+				MeshKit.sphere(root, 0.017, Vector3(side * 0.065, 0.437, -0.21), "hair_black", Vector3.ONE, 7, 4)
+				MeshKit.sphere(root, 0.006, Vector3(side * 0.072, 0.443, -0.222), "white", Vector3.ONE, 6, 3)
+				MeshKit.sphere(root, 0.10, Vector3(side * 0.131, 0.261, 0.026), "cloth_cream", Vector3(0.51, 0.85, 1.49), 8, 5).rotation.x = 0.22
+				MeshKit.sphere(root, 0.064, Vector3(side * 0.042, 0.327, 0.183), "white", Vector3(0.62, 0.84, 1.7), 8, 4).rotation.x = -0.77
 			var beak := MeshKit.cone(root, 0.03, 0.08, Vector3(0, 0.42, -0.25), "gold", 5)
 			beak.rotation.x = -PI / 2
 			for side: float in [-0.06, 0.06]:
 				MeshKit.cylinder(root, 0.012, 0.012, 0.14, Vector3(side, 0.07, 0), "gold", 4)
-		"cat":
-			MeshKit.sphere(root, 0.16, Vector3(0, 0.16, 0), "cloth_gold", Vector3(0.9, 0.7, 1.6), 8, 4)
-			MeshKit.sphere(root, 0.11, Vector3(0, 0.25, -0.22), "cloth_gold", Vector3.ONE, 8, 4)
-			for side: float in [-0.06, 0.06]:
-				MeshKit.cone(root, 0.04, 0.08, Vector3(side, 0.36, -0.22), "cloth_gold", 4)
-			var tail := MeshKit.cylinder(root, 0.025, 0.03, 0.3, Vector3(0, 0.22, 0.3), "cloth_gold", 5)
-			tail.rotation.x = 0.9
-		"bird":
-			MeshKit.sphere(root, 0.07, Vector3(0, 0.08, 0), "cloth_blue", Vector3(0.9, 0.9, 1.3), 6, 3)
-			MeshKit.sphere(root, 0.045, Vector3(0, 0.14, -0.06), "cloth_blue", Vector3.ONE, 6, 3)
-			var b := MeshKit.cone(root, 0.015, 0.04, Vector3(0, 0.14, -0.11), "gold", 4)
-			b.rotation.x = -PI / 2
 		"deer":
 			# A slender red deer: body, neck, head, white tail, thin legs, antlers.
 			MeshKit.sphere(root, 0.32, Vector3(0, 0.78, 0), "trunk", Vector3(0.8, 0.85, 1.6), 9, 5)
@@ -73,8 +71,8 @@ static func make(kind: String) -> Node3D:
 					MeshKit.sphere(wing, 0.006, p * 1.53, "cloth_cream", Vector3(1, 0.7, 1), 8, 4)
 				StaticBatch.bake_accessories(wing)
 	Style.no_snow(root, not kind in BIG)
-	# A hopping bird moves as one piece, as do cats and hens. Keep wing
-	# pivots and all skinned animals independent for their animation.
-	if kind in ["bird", "cat", "chicken"]:
-		StaticBatch.merge(root, INF)
+	# Keep the butterfly wing pivots independent for animation.
+	if kind == "chicken":
+		StaticBatch.bake_accessories(root)
+		(root.get_child(0).material_override as ShaderMaterial).set_shader_parameter("stays_whole", true)
 	return root

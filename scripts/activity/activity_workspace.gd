@@ -108,7 +108,7 @@ func _build_layout() -> void:
 		_speaker.hide()
 		card_row.add_child(_speaker)
 		controls.add_child(hear)
-		_verse = UiStyle.button("", false, "bible")
+		_verse = UiStyle.story_button("", false, "bible")
 		_verse.hide()
 		_verse.pressed.connect(_open_verse)
 		controls.add_child(_verse)
@@ -181,20 +181,20 @@ func _build_layout() -> void:
 		left.add_theme_constant_override("separation", 12)
 		column.add_child(left)
 		right = left
-	var pause := UiStyle.button(tr("Pause"), false, "pause")
+	var pause := UiStyle.story_button(tr("Pause"), false, "pause")
 	pause.pressed.connect(func() -> void: get_tree().call_group("main", "open_pause"))
 	left.add_child(pause)
-	_restart_button = UiStyle.button(tr("Start over"), false, "restart")
+	_restart_button = UiStyle.story_button(tr("Start over"), false, "restart")
 	_restart_button.pressed.connect(_on_restart_pressed)
 	left.add_child(_restart_button)
 	if not reflective:
 		var spacer := Control.new()
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		left.add_child(spacer)
-	_hint_button = UiStyle.button(tr("Show me"), false, "hint")
+	_hint_button = UiStyle.story_button(tr("Show me"), false, "hint")
 	_hint_button.pressed.connect(_on_hint_pressed)
 	right.add_child(_hint_button)
-	_leave_button = UiStyle.button(tr("Shelf") if reflective else tr("Finish later"), false, "box" if reflective else "door")
+	_leave_button = UiStyle.story_button(tr("Shelf") if reflective else tr("Finish later"), false, "box" if reflective else "door")
 	_leave_button.pressed.connect(_on_leave_pressed)
 	if reflective:
 		_leave_button.set_meta(&"spoken", tr("Return to the shelf"))
@@ -390,7 +390,7 @@ func _set_prompt_buttons(actions: Array) -> void:
 		c.queue_free()
 	for a: Dictionary in actions:
 		var primary: bool = a.get("primary", false)
-		var b := UiStyle.button(str(a.get("label", "")), primary, str(a.get("icon", "next" if primary else "")))
+		var b := UiStyle.story_button(str(a.get("label", "")), primary, str(a.get("icon", "next" if primary else "")))
 		b.pressed.connect(a["callback"])
 		_prompt_buttons.add_child(b)
 	# The main button starts selected. A row of answers (numbers to choose

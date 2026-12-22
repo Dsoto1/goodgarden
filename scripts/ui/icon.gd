@@ -1,7 +1,7 @@
 class_name Icon
 extends RefCounted
-## Small hand-drawn interface icons, drawn in code so they scale crisply at
-## any text size. Buttons carry one beside their words (see IconButton), so a
+## Illustrated stamps with vector fallbacks for the remaining symbols.
+## Buttons carry one beside their words (see IconButton), so a
 ## child who can't read yet can still tell "yes" from "not yet".
 
 const INK := Color("5a3d28")
@@ -9,9 +9,56 @@ const _PetIcons := preload("res://scripts/ui/pet_icons.gd")
 const _CalendarIcons := preload("res://scripts/ui/calendar_icons.gd")
 
 
+## Three 400 px sheets. Keep a single cropped region per picture, including
+## repeated stamps on a calendar or journal page. Load each sheet on demand.
+const STAMPS := {
+	"keepsakes": [
+		"seedling", "lock", "settings", "next", "door",
+		"journal", "letter", "tree", "talk", "book",
+		"sun", "sheep", "bird", "cat", "heart",
+		"sunflower", "pumpkin", "bean", "poppy", "strawberry",
+		"lavender", "sweetpea", "thrift", "yes", "lens",
+	],
+	"village": [
+		"home", "chapel", "village", "map", "bible",
+		"dog", "pig", "bunny", "hen", "fish",
+		"piano", "music", "bells", "drum", "speaker",
+		"star", "apple", "bread", "water", "flower",
+		"present", "paint", "lantern", "moon", "pets",
+	],
+	"play": [
+		"wonder", "bun", "boat", "bridge", "flag",
+		"cow", "clap", "whistle", "cross", "sit",
+		"egg", "kite", "letters", "snowman", "hammer",
+		"coin", "leaf", "mill", "box", "picnic",
+		"teddy", "butterfly", "walk", "calendar", "bouquet",
+	],
+}
+static var _stamps := {}
+
+
+static func stamp(kind: String) -> Texture2D:
+	if not _stamps.has(kind):
+		_stamps[kind] = null
+		for sheet: String in STAMPS:
+			var index: int = STAMPS[sheet].find(kind)
+			if index >= 0:
+				_stamps[kind] = preload("res://scripts/ui/storybook.gd").cell(sheet, index, 5, 5)
+				break
+	return _stamps[kind]
+
+
 static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 	if r.size.x <= 0.0 or r.size.y <= 0.0:
 		return # not laid out yet
+	var picture := stamp("next" if kind == "back" else "bird" if kind == "bluebird" else kind)
+	if picture:
+		var edge := minf(r.size.x, r.size.y)
+		var dest := Rect2(r.get_center() - Vector2.ONE * edge * 0.5, Vector2.ONE * edge)
+		if kind == "back":
+			dest.size.x = -edge
+		ci.draw_texture_rect(picture, dest, false, Color(1, 1, 1, color.a))
+		return
 	if _PetIcons.draw(ci, kind, r, color) or _CalendarIcons.draw(ci, kind, r, color):
 		return
 	if kind.begins_with("sign_"): # the cut-out on a pen's sign
@@ -751,7 +798,10 @@ class IconButton:
 	func _draw() -> void:
 		var box := get_theme_stylebox("normal")
 		var left := box.get_margin(SIDE_LEFT) if box else 12.0
-		Icon.draw(self, kind, Rect2(Vector2(left, (size.y - EDGE) / 2.0), Vector2(EDGE, EDGE)))
+		# Large menu buttons have room for a bigger picture without
+		# increasing the width of their label or any compact toolbar.
+		var edge := 42.0 if size.x >= 330 and size.y >= 58 else float(EDGE)
+		Icon.draw(self, kind, Rect2(Vector2(left, (size.y - EDGE) / 2.0), Vector2(EDGE, EDGE)).grow((edge - EDGE) * 0.5))
 
 
 ## A square, labelled icon button like the mockup's Journal / Map / Settings tiles.
@@ -764,6 +814,7 @@ class Tile:
 	func _init(icon_kind: String, label: String) -> void:
 		kind = icon_kind
 		caption = label
+		theme_type_variation = "StoryButton"
 		custom_minimum_size = Vector2(88, 90)
 		tooltip_text = label
 
@@ -774,12 +825,12 @@ class Tile:
 		while fsize > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > size.x - 6:
 			fsize -= 1
 		if picture:
-			var edge := minf(size.x - 12, size.y - fsize - 13)
+			var edge := minf(size.x - 12, size.y - fsize - 21)
 			var width := minf(size.x - 8, edge * picture.get_width() / picture.get_height())
 			draw_texture_rect(picture, Rect2((size.x - width) / 2.0, 4, width, edge), false)
 		else:
-			Icon.draw(self, kind, Rect2(Vector2(10, 6), Vector2(size.x - 20, size.y - 30)))
-		draw_string(font, Vector2(0, size.y - 9), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, Icon.INK)
+			Icon.draw(self, kind, Rect2(Vector2(10, 6), Vector2(size.x - 20, size.y - fsize - 23)))
+		draw_string(font, Vector2(0, size.y - 16), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, Icon.INK)
 
 
 ## Draws one icon inside a fixed-size control.

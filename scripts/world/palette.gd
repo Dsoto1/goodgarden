@@ -67,6 +67,7 @@ const COLORS := {
 	"iris_hazel": Color("97732f"),
 	"iris_grey": Color("627781"),
 	"hair_red": Color("b5582e"),
+	"ginger_fur": Color("ef963e"),
 	"hair_black": Color("2a201c"),
 	"monk_brown": Color("6e4b33"),
 	"shoe": Color("4a3326"),

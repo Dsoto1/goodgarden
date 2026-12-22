@@ -22,8 +22,10 @@ static func pet(ci: CanvasItem, kind: String, c: Vector2, s: float, look := {}) 
 			_bird(ci, c, s, look)
 		"lamb":
 			_lamb(ci, c, s)
-		_:
-			Icon.draw(ci, {"puppy": "dog", "piglet": "pig"}.get(kind, "heart"), Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)))
+		"puppy":
+			_puppy(ci, c, s)
+		"piglet":
+			_piglet(ci, c, s)
 
 
 static func _cat(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> void:
@@ -110,6 +112,40 @@ static func _lamb(ci: CanvasItem, c: Vector2, s: float) -> void:
 	_shape(ci, oval(c + Vector2(0, -0.1) * s, Vector2(0.165, 0.185) * s), dark, s)
 	_shape(ci, _fleece(c + Vector2(0, -0.28) * s, Vector2(0.17, 0.105) * s, 7), wool, s)
 	_face(ci, c + Vector2(0, -0.1) * s, s * 0.9, EYES)
+
+
+## A fawn pug: a dark mask, soft ears and a curl of a tail.
+static func _puppy(ci: CanvasItem, c: Vector2, s: float) -> void:
+	var fur := Color("dcbd94")
+	var dark := Color("4f3f38")
+	ci.draw_arc(c + Vector2(0.23, 0.09) * s, 0.07 * s, -PI, PI * 0.7, 14, fur.darkened(0.16), 0.055 * s, true)
+	_shape(ci, oval(c + Vector2(0, 0.2) * s, Vector2(0.2, 0.235) * s), fur, s)
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, oval(c + Vector2(side * 0.1, 0.42) * s, Vector2(0.09, 0.05) * s), fur.lightened(0.1), s)
+	_shape(ci, oval(c + Vector2(0, -0.12) * s, Vector2(0.235, 0.205) * s), fur, s)
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, oval(c + Vector2(side * 0.205, -0.215) * s, Vector2(0.06, 0.105) * s, side * -0.45), dark, s)
+	_shape(ci, oval(c + Vector2(0, -0.05) * s, Vector2(0.125, 0.09) * s), dark, s)
+	for side: float in [-1.0, 1.0]:
+		_eye(ci, c + Vector2(side * 0.11, -0.15) * s, s * 1.1, fur)
+		ci.draw_arc(c + Vector2(side * 0.028, -0.028) * s, 0.03 * s, 0.1, PI - 0.1, 8, fur, maxf(1.0, 0.016 * s), true)
+	ci.draw_colored_polygon(oval(c + Vector2(0, -0.085) * s, Vector2(0.042, 0.028) * s), Color("241a16"))
+
+
+## A pink piglet with a round snout.
+static func _piglet(ci: CanvasItem, c: Vector2, s: float) -> void:
+	var skin := Color("f0b7ae")
+	ci.draw_arc(c + Vector2(0.255, 0.17) * s, 0.045 * s, -PI, PI * 0.8, 12, skin.darkened(0.2), 0.03 * s, true)
+	_shape(ci, oval(c + Vector2(0, 0.2) * s, Vector2(0.23, 0.225) * s), skin, s)
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, oval(c + Vector2(side * 0.11, 0.42) * s, Vector2(0.07, 0.05) * s), skin.darkened(0.25), s)
+		_shape(ci, PackedVector2Array([c + Vector2(side * 0.06, -0.27) * s, c + Vector2(side * 0.2, -0.4) * s, c + Vector2(side * 0.225, -0.19) * s]), skin.darkened(0.1), s)
+	_shape(ci, oval(c + Vector2(0, -0.11) * s, Vector2(0.23, 0.2) * s), skin, s)
+	_shape(ci, oval(c + Vector2(0, -0.065) * s, Vector2(0.1, 0.07) * s), skin.darkened(0.12), s)
+	for side: float in [-1.0, 1.0]:
+		_eye(ci, c + Vector2(side * 0.115, -0.155) * s, s, skin)
+		ci.draw_colored_polygon(oval(c + Vector2(side * 0.035, -0.065) * s, Vector2(0.015, 0.024) * s), Color("9c5a55"))
+	ci.draw_arc(c + Vector2(0, 0.012) * s, 0.05 * s, 0.35, PI - 0.35, 8, _line(skin), maxf(1.0, 0.016 * s), true)
 
 
 ## An oval of woolly curls.

@@ -32,8 +32,8 @@ var _hold: HoldButton
 ## of something else only a grown-up should decide (starting a new garden
 ## erases the old one): `why` says what, and passing it calls `then`.
 func show_gate(why := "", then := Callable()) -> void:
-	open(940)
-	content.add_child(UiStyle.label(tr("For grown-ups"), "HeadingLabel"))
+	painted_page(922, "desk")
+	heading(tr("For grown-ups"), "lock")
 	if not why.is_empty():
 		content.add_child(UiStyle.label(why))
 	var saved := Pin.read()
@@ -48,7 +48,9 @@ func show_gate(why := "", then := Callable()) -> void:
 	if saved == "!":
 		content.add_child(UiStyle.label("Parent access needs local storage. Check your browser or device settings."))
 	elif saved.is_empty():
-		content.add_child(UiStyle.label(tr("Press and hold the button for three seconds to continue.")))
+		var instruction := UiStyle.label(tr("Press and hold the button for three seconds to continue."))
+		instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(instruction)
 		_hold = HoldButton.new(tr("Hold here"), HOLD_SECONDS)
 		_hold.set_meta(&"spoken", "")
 		_hold.held.connect(unlock)
@@ -64,7 +66,7 @@ func show_gate(why := "", then := Callable()) -> void:
 		content.add_child(field)
 		var message := UiStyle.label("Forgot your PIN? Use your saved recovery code here, then change your PIN.", "SmallLabel")
 		content.add_child(message)
-		var submit := UiStyle.button("Unlock", true, "lock")
+		var submit := UiStyle.story_button("Unlock", true, "lock")
 		var attempt := func() -> void:
 			var ok := Pin.check(saved, field.text)
 			field.clear()
@@ -75,7 +77,7 @@ func show_gate(why := "", then := Callable()) -> void:
 		submit.pressed.connect(attempt)
 		field.text_submitted.connect(attempt.unbind(1))
 		content.add_child(submit)
-	var back := UiStyle.button(tr("Back"))
+	var back := UiStyle.story_button(tr("Back"), false, "back")
 	back.pressed.connect(close)
 	add_buttons([back])
 
@@ -256,25 +258,38 @@ func _show_page() -> void:
 		content.remove_child(c)
 		c.queue_free()
 	_button_rows.clear()
-	var bar := HFlowContainer.new()
-	bar.alignment = FlowContainer.ALIGNMENT_CENTER
-	bar.add_theme_constant_override("h_separation", 8)
+	var child := preload("res://scripts/child_profile.gd").nickname()
+	heading("Parent Garden" if child.is_empty() else "Parent Garden   ·   " + child, "bouquet")
+	var bar := GridContainer.new()
+	bar.columns = 3 if UiStyle.text_scale() > 1.15 else 6
+	bar.add_theme_constant_override("h_separation", 5)
+	bar.add_theme_constant_override("v_separation", 5)
 	content.add_child(bar)
 	for t: Array in TABS:
-		var b := UiStyle.button(tr(str(t[1])), false, str(t[2]))
+		var b := UiStyle.story_button(tr(str(t[1])), false, str(t[2]))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", roundi(22 * UiStyle.text_scale()))
 		b.toggle_mode = true
 		var id := str(t[0])
 		b.pressed.connect(func() -> void: show_tab(id))
 		bar.add_child(b)
 		_tab_buttons[id] = b
-	var child := preload("res://scripts/child_profile.gd").nickname()
-	content.add_child(UiStyle.label("Parent Garden" if child.is_empty() else "Parent Garden   ·   " + child, "HeadingLabel"))
+	# Keep all six tabs and Done reachable, even on long settings pages.
+	var scroll := ScrollContainer.new()
+	scroll.name = "FitScroll"
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(scroll)
 	_body = VBoxContainer.new()
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 10)
-	content.add_child(_body)
-	var done := UiStyle.button(tr("Done"), true)
+	scroll.add_child(_body)
+	var done := UiStyle.story_button(tr("Done"), true, "yes")
 	done.pressed.connect(close)
-	add_buttons([done])
+	add_buttons([done]).alignment = BoxContainer.ALIGNMENT_CENTER
+	resized.connect(_fit_paper)
+	_fit_paper()
 	# The first time, say what the game is.
 	if not Settings.get_value("parents_intro_seen"):
 		Settings.set_value("parents_intro_seen", true)
@@ -283,10 +298,19 @@ func _show_page() -> void:
 		show_tab("week")
 
 
+func _fit_paper() -> void:
+	content.custom_minimum_size.y = get_viewport_rect().size.y * 0.835 - 24
+
+
 func show_tab(id: String) -> void:
 	tab = id
+	var scroll := content.get_node_or_null("FitScroll") as ScrollContainer
+	if scroll:
+		scroll.scroll_vertical = 0
 	for k: String in _tab_buttons:
-		(_tab_buttons[k] as Button).button_pressed = k == id
+		var button := _tab_buttons[k] as Button
+		button.button_pressed = k == id
+		button.theme_type_variation = "PrimaryButton" if k == id else "StoryButton"
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
@@ -337,7 +361,7 @@ func _week_tab() -> void:
 		for e in cards:
 			grid_cards.add_child(JournalPanel.postcard(e))
 	if WeekSummary.can_save():
-		var save := UiStyle.button(tr("Save this week as a picture"), false, "card")
+		var save := UiStyle.story_button(tr("Save this week as a picture"), false, "card")
 		save.pressed.connect(func() -> void:
 			save.disabled = true
 			var where: String = await WeekSummary.save(get_tree())
@@ -370,7 +394,7 @@ func _talk_tab() -> void:
 	_body.add_child(UiStyle.label(tr("A few questions from what your child did in the last few days. Let them tell it their way."), "SmallLabel"))
 	for q in talk_questions():
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", UiStyle.card(Color("fffdf6"), 12))
+		card.add_theme_stylebox_override("panel", UiStyle.card(Color("fffaf0e6"), 14))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		card.add_child(row)
@@ -383,7 +407,7 @@ func _talk_tab() -> void:
 
 func _group(title: String, about: String) -> VBoxContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiStyle.card(Color("fffdf6"), 12))
+	card.add_theme_stylebox_override("panel", UiStyle.card(Color("fffaf0e6"), 14))
 	_body.add_child(card)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
@@ -404,7 +428,7 @@ func _check(col: VBoxContainer, text: String, key: String) -> void:
 
 
 func _settings_tab() -> void:
-	var safety := UiStyle.button(tr("Save a copy of the garden, or set a PIN"), false, "keep")
+	var safety := UiStyle.story_button(tr("Save a copy of the garden, or set a PIN"), false, "keep")
 	safety.pressed.connect(func() -> void:
 		close()
 		get_tree().call_group("main", "show_safety"))
@@ -444,7 +468,7 @@ func _settings_tab() -> void:
 	preload("res://scripts/ui/family_controls.gd").build(_body)
 	preload("res://scripts/ui/voice_picker.gd").build(_body)
 	var comfort := _group(tr("Sound and comfort"), tr("The reading voice starts off. Children can turn it on or off, and change text size, sounds and motion, from the pause menu."))
-	var open_settings := UiStyle.button(tr("Open those settings"), false, "settings")
+	var open_settings := UiStyle.story_button(tr("Open those settings"), false, "settings")
 	open_settings.pressed.connect(func() -> void: get_tree().call_group("main", "open_settings"))
 	comfort.add_child(open_settings)
 	_body.add_child(UiStyle.label(tr("All progress and observations are kept only on this device (in a web browser: in this browser)."), "SmallLabel"))
@@ -473,16 +497,22 @@ func _about_tab() -> void:
 
 static func stat_card(icon: String, number: String, what: String) -> Control:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiStyle.card(Color("fffdf6"), 12))
+	var paper := UiStyle.card(Color("fffaf0d9"), 12)
+	paper.set_content_margin_all(10)
+	paper.set_border_width_all(2)
+	paper.shadow_size = 2
+	paper.shadow_offset.y = 1
+	card.add_theme_stylebox_override("panel", paper)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.add_child(col)
-	var pic := Icon.Glyph.new(icon, 36)
+	var pic := Icon.Glyph.new(icon, 54)
 	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(pic)
 	var n := UiStyle.label(number, "HeadingLabel")
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	n.add_theme_color_override("font_color", Color("134e46"))
 	col.add_child(n)
 	var w := UiStyle.label(what, "SmallLabel")
 	w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -497,20 +527,32 @@ class HoldButton:
 	signal held
 	var seconds := 3.0
 	var progress := 0.0
-	var _down := false
+	var _started_ms := -1
 	var _done := false
 
 	func _init(text_: String, seconds_: float) -> void:
 		text = text_
 		seconds = seconds_
-		custom_minimum_size = Vector2(170, 170)
-		button_down.connect(func() -> void: _down = true)
-		button_up.connect(func() -> void: _down = false)
+		custom_minimum_size = Vector2(182, 182)
+		theme_type_variation = "StoryButton"
+		button_down.connect(func() -> void: _started_ms = Time.get_ticks_msec())
+		button_up.connect(_cancel_hold)
 
-	func _process(delta: float) -> void:
-		if _done:
+	func _cancel_hold() -> void:
+		_started_ms = -1
+		progress = 0.0
+		queue_redraw()
+
+	func _notification(what: int) -> void:
+		if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+			_cancel_hold()
+
+	func _process(_delta: float) -> void:
+		if _done or _started_ms < 0:
 			return
-		progress = clampf(progress + (delta if _down else -delta * 2.0) / seconds, 0.0, 1.0)
+		# Frame time is capped on a struggling tablet. Count one continuous
+		# press in real time, discarding any credit when focus or touch is lost.
+		progress = minf((Time.get_ticks_msec() - _started_ms) / (seconds * 1000.0), 1.0)
 		queue_redraw()
 		if progress >= 1.0:
 			_done = true
@@ -518,7 +560,9 @@ class HoldButton:
 
 	func _draw() -> void:
 		var c := Vector2(size.x / 2.0, size.y / 2.0)
-		var r := minf(size.x, size.y) / 2.0 - 6.0
+		var r := minf(size.x, size.y) / 2.0 - 15.0
+		if size.y > 150 and size.x > 155:
+			Icon.draw(self, "leaf", Rect2(c + Vector2(-18, -62), Vector2(36, 36)))
 		draw_arc(c, r, -PI / 2.0, -PI / 2.0 + TAU, 48, Color(0.6, 0.5, 0.35, 0.25), 6.0, true)
 		if progress > 0.0:
 			draw_arc(c, r, -PI / 2.0, -PI / 2.0 + TAU * progress, 48, Color("6f9a52"), 6.0, true)

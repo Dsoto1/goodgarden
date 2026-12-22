@@ -6,11 +6,10 @@ extends Control
 const Figures := preload("res://scripts/ui/pet_figures.gd")
 const Paper := preload("res://scripts/ui/pet_paper.gd")
 ## How much larger than life each kind stands, so all six fill their picture.
-const FIT := {"cat": 1.6, "bunny": 1.55, "bird": 3.2, "lamb": 1.15, "puppy": 1.85, "piglet": 1.1}
-## The three small ones have no legs to stand on: how far their bodies hang
-## above the ground, so that they sit on their shadow.
-const LOW := {"cat": 0.048, "bunny": 0.008, "bird": 0.017}
-const TURN := 2.4 # looking past the child's shoulder
+const FIT := {"cat": 1.32, "bunny": 1.55, "bird": 3.2, "lamb": 1.15, "puppy": 1.85, "piglet": 1.1}
+## The way each one faces at first: the child sees its face and its side.
+const TURN := {"cat": 2.66, "bunny": 2.66, "bird": 2.66, "lamb": 2.5, "puppy": 2.66, "piglet": 2.4}
+const LOW := {"bird": 0.017} # no feet to stand on: how far it hangs above the ground
 const FEET := 0.86 # how far down the picture it stands, on the painted grass
 
 ## Shows the footprints on the picture's corner: this one walks along.
@@ -63,13 +62,13 @@ static func set_up(view: SubViewport) -> void:
 		view.msaa_3d = Viewport.MSAA_2X
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.9, 0.5, 0)
-	sun.light_energy = 0.55
+	sun.light_energy = 0.82
 	view.add_child(sun)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.85, 0.82, 0.75)
-	env.environment.ambient_light_energy = 0.3
+	env.environment.ambient_light_energy = 0.47
 	view.add_child(env)
 
 
@@ -78,9 +77,8 @@ static func pose(kind: String, look: Dictionary) -> Node3D:
 	var model := PetModel.make(kind, look)
 	var fit := float(FIT[kind])
 	model.scale *= fit
-	model.rotation.y = TURN
-	if str(look.get("marks", "")) != "socks": # paws of its own
-		model.position.y = -float(LOW.get(kind, 0.0)) * fit
+	model.rotation.y = TURN[kind]
+	model.position.y = -float(LOW.get(kind, 0.0)) * fit
 	return model
 
 
@@ -94,7 +92,7 @@ func show_pet(kind: String) -> void:
 	var look := Pets.look(kind)
 	if kind == _kind and look == _look and is_instance_valid(_model):
 		return
-	var turn := _model.rotation.y if kind == _kind and is_instance_valid(_model) else TURN
+	var turn := _model.rotation.y if kind == _kind and is_instance_valid(_model) else float(TURN[kind])
 	_kind = kind
 	_look = look
 	if is_instance_valid(_model):
@@ -116,7 +114,8 @@ func _fit() -> void:
 
 func _process(delta: float) -> void:
 	if is_visible_in_tree() and is_instance_valid(_model) and not Settings.get_value("reduced_motion"):
-		_model.rotation.y += delta * 0.6
+		# A slow turn and a pause facing the child.
+		_model.rotation.y += delta * (0.65 + 0.44 * cos(_model.rotation.y))
 
 
 func _draw() -> void:

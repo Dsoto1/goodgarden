@@ -30,7 +30,7 @@ const WORDS := {"cat": "cat", "bunny": "bunny", "bird": "bird", "lamb": "lamb", 
 const COLLARS := [["", "No collar", ""], ["cloth_red", "Red", "cloth_red"], ["cloth_blue", "Blue", "cloth_blue"], ["cloth_green", "Green", "cloth_green"], ["cloth_purple", "Purple", "cloth_purple"], ["flower_pink", "Pink", "flower_pink"]]
 const LOOKS := {
 	"cat": {
-		"coat": [["ginger", "Ginger", "cloth_gold"], ["grey", "Grey", "fur_grey"], ["black", "Black", "hair_black"], ["cream", "Cream", "cloth_cream"]],
+		"coat": [["ginger", "Ginger", "ginger_fur"], ["grey", "Grey", "fur_grey"], ["black", "Black", "hair_black"], ["cream", "Cream", "cloth_cream"]],
 		"marks": [["none", "Plain", ""], ["socks", "White socks", "white"], ["bib", "White bib", "white"], ["tabby", "Stripes", "hair_brown"]],
 		"extra": COLLARS,
 	},
@@ -49,7 +49,7 @@ const LOOKS := {
 }
 ## Palette colours for each coat id.
 const COATS := {
-	"ginger": "cloth_gold", "grey": "fur_grey", "black": "hair_black", "cream": "cloth_cream",
+	"ginger": "ginger_fur", "grey": "fur_grey", "black": "hair_black", "cream": "cloth_cream",
 	"brown": "cloth_brown", "white": "white",
 	"bluebird": "cloth_blue", "robin": "cloth_brown", "canary": "flower_yellow", "dove": "white",
 }

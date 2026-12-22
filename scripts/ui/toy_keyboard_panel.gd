@@ -8,7 +8,7 @@ extends ModalPanel
 const WHITE := [60, 62, 64, 65, 67, 69, 71, 72]
 const BLACK := {61: 0, 63: 1, 66: 3, 68: 4, 70: 5} # note -> white key it sits after
 const KEY_W := 104.0
-const KEY_H := 194.0
+const KEY_H := 168.0
 const LINE_GAP := 10.0 # between the lines of the stave
 const STEM := 32.0
 const FUN := [["drum", "Drum"], ["clap", "Clap"], ["whistle", "Whistle"], ["dog", "Dog"], ["meow", "Cat"], ["sheep", "Sheep"], ["cow", "Cow"], ["hens", "Hen"]]
@@ -32,10 +32,10 @@ var _badge: Icon.Glyph
 
 
 func show_keyboard() -> void:
-	open(930, Color("fff5dc"))
-	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
+	painted_page(930, "desk")
+	content.add_theme_constant_override("separation", 5)
 	_page = VBoxContainer.new()
-	_page.add_theme_constant_override("separation", 10)
+	_page.add_theme_constant_override("separation", 4)
 	content.add_child(_page)
 	var tools := HFlowContainer.new()
 	tools.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -43,21 +43,21 @@ func show_keyboard() -> void:
 	_page.add_child(tools)
 	var group := ButtonGroup.new()
 	for v: Array in [["piano", "Piano"], ["bells", "Bells"]]:
-		var b := UiStyle.button(tr(v[1]), false, v[0])
+		var b := UiStyle.story_button(tr(v[1]), false, v[0])
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = v[0] == _voice
 		var voice: String = v[0]
 		b.pressed.connect(func() -> void: _voice = voice)
 		tools.add_child(b)
-	var songs := UiStyle.button("Songs", false, "book")
+	var songs := UiStyle.story_button("Songs", false, "book")
 	songs.pressed.connect(_show_book)
 	tools.add_child(songs)
-	_listen = UiStyle.button("Listen", false, "speaker")
+	_listen = UiStyle.story_button("Listen", false, "speaker")
 	_listen.pressed.connect(_demo)
 	_listen.hide()
 	tools.add_child(_listen)
-	_free = UiStyle.button("Free play", false, "music")
+	_free = UiStyle.story_button("Free play", false, "music")
 	_free.pressed.connect(_free_play)
 	_free.hide()
 	tools.add_child(_free)
@@ -81,11 +81,11 @@ func show_keyboard() -> void:
 	_page.add_child(_keyboard())
 	var fun := HBoxContainer.new()
 	fun.alignment = BoxContainer.ALIGNMENT_CENTER
-	fun.add_theme_constant_override("separation", 9)
+	fun.add_theme_constant_override("separation", 5)
 	for f: Array in FUN:
 		var sound: String = f[0]
 		var b := Icon.Tile.new({"meow":"cat", "hens":"hen"}.get(sound, sound), tr(f[1]))
-		b.custom_minimum_size = Vector2(96, 94)
+		b.custom_minimum_size = Vector2(102, 94)
 		b.set_meta(&"spoken", tr(f[1]))
 		b.pressed.connect(func() -> void: ToyPiano.play_fun(get_tree(), sound))
 		fun.add_child(b)
@@ -93,7 +93,7 @@ func show_keyboard() -> void:
 	_book = VBoxContainer.new()
 	_book.hide()
 	content.add_child(_book)
-	var done := UiStyle.button(tr("All done"), true, "yes")
+	var done := UiStyle.story_button(tr("All done"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done], 0)
 	AudioService.narrate(tr("Play a tune! Tap the keys, or choose a song and follow the glowing key."))
@@ -133,7 +133,10 @@ func _show_book() -> void:
 		_book.remove_child(old)
 		old.queue_free()
 	_book.show()
-	_book.add_child(UiStyle.label("My songbook", "HeadingLabel"))
+	var title := UiStyle.label("My songbook", "HeadingLabel")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color("134e46"))
+	_book.add_child(title)
 	var available := ToyPiano.available()
 	var help := "Play a new tune all the way through to find another." if available < ToyPiano.SONGS.size() else "All the songs are here. Which shall we play?"
 	_book.add_child(UiStyle.label(help, "SmallLabel"))
@@ -153,7 +156,7 @@ func _show_book() -> void:
 			b.add_child(badge)
 		b.pressed.connect(_start_song.bind(song))
 		grid.add_child(b)
-	var back := UiStyle.button("Back to the keys", false, "piano")
+	var back := UiStyle.story_button("Back to the keys", false, "piano")
 	back.pressed.connect(_show_keys)
 	_book.add_child(back)
 	refit()

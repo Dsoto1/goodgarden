@@ -40,7 +40,7 @@ func _build() -> void:
 		add_child(editor)
 		var ideas := HFlowContainer.new()
 		for i in EXAMPLES.size():
-			var idea := UiStyle.button(["Garden", "Supper", "Kindness"][i], false, ["seedling", "bread", "heart"][i])
+			var idea := UiStyle.story_button(["Garden", "Supper", "Kindness"][i], false, ["seedling", "bread", "heart"][i])
 			idea.pressed.connect(func() -> void:
 				editor.text = EXAMPLES[i]
 				_preview_text(editor.text))
@@ -50,11 +50,11 @@ func _build() -> void:
 		_preview.auto_translate = false
 		add_child(_preview)
 		var action := HFlowContainer.new()
-		_submit = UiStyle.button("Save changes" if _editing >= 0 else "Add to letter", true, "letter")
+		_submit = UiStyle.story_button("Save changes" if _editing >= 0 else "Add to letter", true, "letter")
 		_submit.pressed.connect(_save)
 		action.add_child(_submit)
 		if _editing >= 0:
-			var cancel := UiStyle.button("Cancel")
+			var cancel := UiStyle.story_button("Cancel")
 			cancel.pressed.connect(_edit.bind(-1))
 			action.add_child(cancel)
 		var when := UiStyle.label("Next weekday letter" if place == 0 else "Letter %d in line" % (place + 1), "SmallLabel")
@@ -71,10 +71,10 @@ func _build() -> void:
 		var label := UiStyle.label("%d. %s" % [i + 1, lines[i]], "SmallLabel")
 		label.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(label)
-		var edit := UiStyle.button("Edit")
+		var edit := UiStyle.story_button("Edit")
 		edit.pressed.connect(_edit.bind(i))
 		row.add_child(edit)
-		var remove := UiStyle.button("Remove")
+		var remove := UiStyle.story_button("Remove")
 		remove.pressed.connect(func() -> void:
 			Mail.remove(i)
 			_edit(-1))

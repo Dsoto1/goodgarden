@@ -26,7 +26,7 @@ func _ready() -> void:
 	var tests := [
 		test_content_is_valid, test_validator_catches_errors, test_conditions_and_tokens,
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
-		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
+		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_storybook_paint, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
@@ -947,6 +947,38 @@ func test_scripture_review() -> void:
 
 ## The chapel library: every book has pages, and the reader turns them
 ## without running past either end.
+func test_storybook_paint() -> void:
+	const Paint := preload("res://scripts/activity/story_paint.gd")
+	const Story := preload("res://scripts/ui/storybook.gd")
+	var art := {}
+	for item: Dictionary in Content.get_world("atrium_shelf").items:
+		var id: String = item.activity
+		var crop := Paint.illustration(id)
+		check(crop != null and not art.has(crop.region), "unique picture for " + id)
+		if crop:
+			art[crop.region] = id
+		for piece: Dictionary in Content.get_activity(id).steps[0].figures:
+			if piece.get("shape", "") in ["", "child", "short", "angel", "donkey", "sheep", "manger", "dove"]:
+				var cell := Paint.actor(piece.get("kind", piece.id), piece.color)
+				check(cell >= 0 and cell < 36, "a painted figure for %s in %s" % [piece.id, id])
+	for sheet: String in Icon.STAMPS:
+		var cells := {}
+		for kind: String in Icon.STAMPS[sheet]:
+			var stamp := Icon.stamp(kind) as AtlasTexture
+			check(stamp and stamp.atlas == Story.art(sheet) and not cells.has(stamp.region), "distinct stamp for " + kind)
+			if stamp:
+				cells[stamp.region] = true
+	for seed: String in SeedGarden.KINDS:
+		check(Icon.stamp(seed) != null, "a child can choose " + seed + " by picture")
+	for piece: String in ["desk", "library", "welcome", "figures", "poses", "flock"]:
+		check(Story.art(piece) != null, "page art for " + piece)
+	for kind: String in ["cat", "bird", "bunny"]:
+		var pet := PetModel.make(kind, {"marks": "tabby", "ribbon": "cloth_red", "extra": "cloth_blue"})
+		var drawn := pet.find_children("*", "MeshInstance3D", true, false)
+		check(drawn.size() == 1 and drawn[0].mesh.get_surface_count() == 1, "one surface for the dressed " + kind)
+		pet.free()
+
+
 func test_chapel_library_books() -> void:
 	var books: Array = Content.get_world("library").get("books", [])
 	check(books.size() >= 3, "the library has books")
@@ -2425,13 +2457,19 @@ func test_vertical_slice_end_to_end() -> void:
 	main.open_parents()
 	await frames(2)
 	var parents: ParentPanel = main.find_children("*", "ParentPanel", true, false)[0]
-	parents._hold._down = true
+	parents._hold.button_down.emit()
 	await frames(3)
-	parents._hold._down = false
+	parents._hold.button_up.emit()
 	await frames(2)
 	check(parents._body == null, "a quick tap doesn't open the grown-ups' page")
-	parents._hold._down = true
-	parents._hold.progress = 0.999
+	eq(parents._hold.progress, 0.0, "a second press cannot inherit time from a first")
+	parents._hold.button_down.emit()
+	parents._hold._started_ms -= 3000
+	parents._hold.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await frames(2)
+	check(parents._body == null and parents._hold.progress == 0.0, "leaving the game cancels the hold")
+	parents._hold.button_down.emit()
+	parents._hold._started_ms -= 3000
 	await frames(3)
 	check(parents._body != null and parents.tab == "about", "holding the button opens the page, on what the game is the first time")
 	for parent_tab: String in ["week", "letters", "family", "talk", "settings", "about"]:

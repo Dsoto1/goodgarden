@@ -3,6 +3,8 @@ extends Node2D
 ## telling a piece on its mark can take part in a larger illustration.
 ## The same DragPiece keeps its touch, keyboard cursor and drag behaviour.
 
+const Paint := preload("res://scripts/activity/story_paint.gd")
+
 var story: String
 var page := -1
 var elapsed := 0.0
@@ -136,6 +138,15 @@ func claim(id: String, center: Vector2, extent: Vector2) -> bool:
 	return true
 
 
+## A pose owns the same live piece, even when its arms reach farther.
+func pose(id: String, index: int, center: Vector2, height: float, lean := 0.0) -> void:
+	if not claim(id, center, Vector2(height * 0.89, height)):
+		return
+	draw_set_transform(center, lean)
+	Paint.tile(self, &"poses", index, 3, 2, Rect2(-Vector2.ONE * height * 0.5, Vector2.ONE * height))
+	draw_set_transform(Vector2.ZERO)
+
+
 func peg(id: String, center: Vector2, factor := 1.0, angle := 0.0) -> void:
 	var size := Vector2(56, 78) * factor
 	var bounds := (Transform2D(angle, Vector2.ZERO) * Rect2(-size * 0.5, size)).size
@@ -154,11 +165,26 @@ func oval(center: Vector2, radii: Vector2, color: Color) -> void:
 		draw_colored_polygon(BoardArt._ellipse(center, radii), color)
 
 
+## One small, shared falloff instead of twelve layered circles per light.
+static var _halo: GradientTexture2D
+
+
 func glow(center: Vector2, radius: float, color: Color) -> void:
 	if radius <= 0.1 or color.a <= 0.001:
 		return
-	for i in range(12, 0, -1):
-		draw_circle(center, radius * i / 12.0, Color(color, color.a * 0.11), true, -1, true)
+	if not _halo:
+		_halo = GradientTexture2D.new()
+		_halo.width = 96
+		_halo.height = 96
+		_halo.fill = GradientTexture2D.FILL_RADIAL
+		_halo.fill_from = Vector2(0.5, 0.5)
+		_halo.fill_to = Vector2(1.0, 0.5)
+		_halo.gradient = Gradient.new()
+		_halo.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+		_halo.gradient.add_point(0.55, Color(1, 1, 1, 0.55))
+	var edge := Vector2.ONE * radius
+	var strength := 1.0 - pow(1.0 - color.a * 0.11, 12)
+	draw_texture_rect(_halo, Rect2(center - edge, edge * 2), false, Color(color, strength))
 
 
 func _draw() -> void:

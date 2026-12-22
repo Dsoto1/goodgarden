@@ -322,23 +322,16 @@ func _children() -> void:
 			oval(petal, Vector2(5, 2.9), Color("ffd3ac") if j % 2 else PALE)
 	for id: String in ["disciple_a", "disciple_b", "mother"]:
 		_person(id, 1.39)
-	var hands := PackedVector2Array()
 	if staged("jesus"):
 		glow(center - Vector2(0, 38), 120, Color(GOLD, welcome * 0.45))
-		for side: int in [-1, 1]:
-			var shoulder := center + Vector2(side * 26, 0)
-			var elbow := center + Vector2(side * lerpf(59, 82, welcome), 54 - 25 * welcome)
-			var hand := center + Vector2(side * lerpf(38, 119, welcome), 47 - 42 * welcome)
-			hand = hand.lerp(center + Vector2(side * 65, 26), bless)
-			_sleeve(shoulder, elbow, hand)
-			hands.append(hand)
-		_person("jesus", 2.12)
+		if welcome < 0.2:
+			_person("jesus", 2.12)
+		else:
+			var stance := Paint.Pose.BLESS if bless > 0.2 else Paint.Pose.WELCOME
+			var height := 168.0 + 6 * sin(PI * welcome) - 9 * bless
+			pose("jesus", stance, center + Vector2.DOWN * (5 * bless), height)
 	for id: String in ["child_a", "child_b", "child_c"]:
 		_person(id, 1.42)
-	for hand in hands:
-		_dot(hand, 11.5, INK)
-		_dot(hand, 9.6, Color("e7b57d"))
-		draw_arc(hand, 6.5, PI, PI * 1.5, 9, PALE, 2, true)
 
 
 func _curve(a: Vector2, b: Vector2, c: Vector2) -> PackedVector2Array:
@@ -347,17 +340,6 @@ func _curve(a: Vector2, b: Vector2, c: Vector2) -> PackedVector2Array:
 		var u := i / 20.0
 		path.append(a.lerp(b, u).lerp(b.lerp(c, u), u))
 	return path
-
-
-func _sleeve(start: Vector2, elbow: Vector2, hand: Vector2) -> void:
-	var arm := _curve(start, elbow, hand)
-	draw_polyline(arm, Color("76523e"), 30, true)
-	draw_polyline(arm, Color("e2c691"), 26, true)
-	draw_polyline(arm, Color("f6e6c3"), 19, true)
-	var cross := (hand - elbow).normalized().orthogonal() * 13
-	var cuff := arm[17]
-	_stroke(cuff - cross, cuff + cross, Color("a34c3b"), 8)
-	_stroke(cuff - cross, cuff + cross, GOLD, 2)
 
 
 func _leaf(p: Vector2, axis: Vector2, tint: Color) -> void:

@@ -22,7 +22,7 @@ func _clear() -> void:
 
 
 func _button(row: Control, title: String, icon: String, action: Callable, primary := false) -> Button:
-	var b := UiStyle.button(title, primary, icon)
+	var b := UiStyle.story_button(title, primary, icon)
 	b.pressed.connect(action, CONNECT_DEFERRED)
 	row.add_child(b)
 	return b

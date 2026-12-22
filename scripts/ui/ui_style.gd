@@ -74,20 +74,20 @@ static func build_theme(factor: float) -> Theme:
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(state, "PrimaryButton", Color.WHITE)
 
-	# A place to write is lighter than the card, with a button's gold ring
-	# around it while somebody writes there.
-	var field := _button_box(Color("fffdf7"), Color("c9a86e"))
+	# Shared stationery for names, private PIN fields and family letters:
+	# lighter than the card, with a button's gold ring while somebody writes.
+	var field := _button_box(Color("fffcf2"), Color("b78858"))
 	field.shadow_size = 0
 	field.content_margin_left = 16
 	t.set_stylebox("normal", "LineEdit", field)
 	t.set_stylebox("read_only", "LineEdit", t.get_stylebox("disabled", "Button"))
 	t.set_stylebox("focus", "LineEdit", focus)
-	for state: String in ["font_color", "font_selected_color", "caret_color"]:
-		t.set_color(state, "LineEdit", INK)
-	t.set_color("font_placeholder_color", "LineEdit", Color(INK, 0.65))
-	t.set_color("selection_color", "LineEdit", Color(focus.border_color, 0.6))
+	t.set_color("font_color", "LineEdit", INK)
+	t.set_color("font_placeholder_color", "LineEdit", Color("765f4d"))
+	t.set_color("caret_color", "LineEdit", Color("134e46"))
 	t.set_constant("caret_width", "LineEdit", 2)
-
+	t.set_color("selection_color", "LineEdit", Color("abd9ce"))
+	t.set_color("font_selected_color", "LineEdit", INK)
 	t.set_stylebox("panel", "PanelContainer", card(PAPER, 18))
 	t.set_stylebox("panel", "Panel", card(PAPER, 18))
 	t.set_color("font_color", "CheckBox", INK)

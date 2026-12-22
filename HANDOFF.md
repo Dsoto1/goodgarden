@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Opening the garden** — [Screenshots and tablet checks](docs/review/OPENING_THE_GARDEN.md). This pass builds on `5b4b0de`. It adds illustrated menus, Parent Garden stationery, chapel figures, icon sheets and the 3D kitten. Keep the shared piece IDs, whole-card touch targets and parent gate intact. Confirm the live revision in current.json. Real tablet timing and feel are still open.
+
 **Painted village** — [In-game captures and tablet checks](docs/review/STORYBOOK.md). This integrates the artwork with the six pockets in the Christmas build `53c9992`. Preserve Calendar, Pets, Map discovery and parent opt-in. Use the latest main for new work. Check the live revision separately. Physical tablet testing remains open.
 
 Claude is taking the lead for the next few days. Use the [active queue](docs/ROADMAP.md#active-queue-for-claude) as the master list. Start with a measured walk to the garden. The old Parent Garden assignment is complete.

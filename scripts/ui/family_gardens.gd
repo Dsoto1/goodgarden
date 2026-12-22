@@ -8,8 +8,8 @@ const MARKS := ["seedling", "flower", "bird", "sun", "sheep", "fish"]
 
 
 func show_gardens() -> void:
-	open(740, Color("fff9ea"))
-	content.add_child(UiStyle.label(tr("Whose garden is it?"), "HeadingLabel"))
+	painted_page(804, "desk")
+	heading(tr("Whose garden is it?"), "tree")
 	var vacant := 0
 	var active := ""
 	for slot in range(1, SaveService.GARDENS + 1):
@@ -25,14 +25,14 @@ func show_gardens() -> void:
 		if here and not info.has("unavailable"):
 			active = label
 		var day := tr("Day %d") % info.day if info.has("day") else tr("Unable to open")
-		var button := UiStyle.button("%s   ·   %s" % [label, day], here, MARKS[slot - 1])
+		var button := UiStyle.story_button("%s   ·   %s" % [label, day], here, MARKS[slot - 1])
 		button.disabled = info.has("unavailable")
 		button.pressed.connect(func() -> void:
 			close()
 			choose.emit(slot))
 		content.add_child(button)
 	if vacant:
-		var add := UiStyle.button(tr("Add a gardener"), false, "heart")
+		var add := UiStyle.story_button(tr("Add a gardener"), false, "heart")
 		add.pressed.connect(func() -> void:
 			close()
 			add_gardener.emit(vacant))
@@ -40,11 +40,11 @@ func show_gardens() -> void:
 	else:
 		content.add_child(UiStyle.label(tr("All six gardens are in use.")))
 	if not active.is_empty():
-		var reset := UiStyle.button(tr("Restart %s’s garden…") % active, false, "lock")
+		var reset := UiStyle.story_button(tr("Restart %s’s garden…") % active, false, "lock")
 		reset.pressed.connect(func() -> void:
 			close()
 			restart.emit())
 		content.add_child(reset)
-	var back := UiStyle.button(tr("Back"), false, "back")
+	var back := UiStyle.story_button(tr("Back"), false, "back")
 	back.pressed.connect(close)
 	add_buttons([back])

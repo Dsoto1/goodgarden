@@ -109,20 +109,6 @@ func _person(id: String, p: Vector2, scale_by: float, lean := 0.0) -> void:
 		peg(id, p, scale_by, lean)
 
 
-# A sleeve follows its elbow, so the father can both hold one son close
-# and leave the other room to choose.
-func _sleeve(start: Vector2, elbow: Vector2, hand: Vector2, hue: Color) -> void:
-	var points := PackedVector2Array([start, elbow, hand])
-	for width: int in [20, 16]:
-		var tint := WOOD if width == 20 else hue
-		draw_polyline(points, tint, width, true)
-		draw_circle(elbow, width * 0.5, tint, true, -1, true)
-	var cuff := (hand - elbow).normalized()
-	draw_line(hand - cuff * 10, hand - cuff * 6, GOLD, 17, true)
-	draw_circle(hand, 9, WOOD, true, -1, true)
-	draw_circle(hand, 7, Color("f0ba82"), true, -1, true)
-
-
 func _fold(p: Vector2, size_by: float, opening: float) -> void:
 	draw_set_transform(p, 0.0, Vector2.ONE * size_by)
 	oval(Vector2.DOWN * 5, Vector2(161, 85), SHADOW)
@@ -155,33 +141,20 @@ func _fold(p: Vector2, size_by: float, opening: float) -> void:
 
 # Tufts, ears, a little bell. Heads turn independently of the woolly body.
 func _lamb(p: Vector2, size_by: float, face: float, sleepy := false, graze := 0.0, carried := false) -> void:
-	draw_set_transform(p, 0, Vector2.ONE * size_by)
+	var frame := 1 if absf(face) < 0.75 else 0
+	if sleepy:
+		frame = 3
+	elif carried:
+		frame = 5
+	elif graze > 0.55:
+		frame = 2
+	elif page == 4 and story == "good_shepherd" and enter < 1.0:
+		frame = 4
+	var sign_x := -1.0 if face < 0 else 1.0
+	draw_set_transform(p, 0, Vector2(sign_x, 1.0) * size_by)
 	if not carried:
-		oval(Vector2(1, 23), Vector2(27, 5), SHADOW)
-	for x: int in [-15, 13]:
-		draw_line(Vector2(x, 6), Vector2(x, 23), DARK, 6, true)
-	for i in 9:
-		var point := Vector2.from_angle(i * TAU / 9) * Vector2(18, 10)
-		draw_circle(point, 10, Color("c3a786"), true, -1, true)
-		draw_circle(point - Vector2(0, 2), 9.4, Color("fff4d9"), true, -1, true)
-	oval(Vector2.ZERO, Vector2(21, 14), Color("fff4d9"))
-	for i in 3:
-		draw_arc(Vector2(8 * i - 8, 4 * sin(i * 4.0)), 4, 0, PI, 9, Color("e4cba7"), 1.7, true)
-	var head := Vector2(21 * face, -4 + graze * 17)
-	oval(head + Vector2(0, 12), Vector2(5, 6), GOLD)
-	for d: int in [-1, 1]:
-		oval(head + Vector2(11 * d, -6), Vector2(7, 4), DARK)
-	oval(head, Vector2(12, 14), Color("604336"))
-	for i in 3:
-		draw_circle(head + Vector2(i * 6 - 6, -12), 5, CREAM, true, -1, true)
-	for side: int in [-1, 1]:
-		var eye := head + Vector2(5 * side, -2)
-		if sleepy:
-			draw_arc(eye, 2.6, 0, PI, 7, DARK, 1.6, true)
-		else:
-			draw_circle(eye, 2.5, DARK, true, -1, true)
-			draw_circle(eye - Vector2(0.7, 0.9), 1, Color.WHITE)
-	oval(head + Vector2(0, 6), Vector2(4, 2.7), Color("e69d82"))
+		oval(Vector2(1, 23), Vector2(24, 4), SHADOW)
+	Paint.tile(self, &"flock", frame, 3, 2, Rect2(-34, -41 + 4 * graze, 68, 68))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -273,10 +246,7 @@ func _search() -> void:
 			_lamb(p, 0.57, face)
 	for friend: String in ["friend_a", "friend_b"]:
 		var f := at(friend)
-		_person(friend, f, 1.42, -0.1 * rejoice)
-		if rejoice > 0.0 and staged(friend):
-			var sleeve := Color("659252") if friend == "friend_a" else Color("6689be")
-			_sleeve(f + Vector2(-13, -5), f + Vector2(-25, 10 - 10 * rejoice), f + Vector2(-36, 22 - 49 * rejoice), sleeve)
+		_person(friend, f + Vector2.UP * 8 * sin(PI * rejoice), 1.42, -0.1 * rejoice)
 	var together := staged("shepherd") and staged("lost")
 	var lifted := smoothstep(0.0, 0.48, carry) if together else 0.0
 	var walk := smoothstep(0.43, 1.0, carry)
@@ -286,9 +256,6 @@ func _search() -> void:
 	lamb.y -= sin(lifted * PI) * 59
 	if claim("lost", lamb, Vector2(83, 63)):
 		_lamb(lamb, 1.24, -0.55 + lifted * 1.44, false, 0, lifted > 0.1)
-		if lifted > 0.1:
-			var hold := shepherd + Vector2(26, -8)
-			_sleeve(hold, hold + Vector2(15, 22 - 10 * lifted), hold + Vector2(28, 23 - 30 * lifted), WOOD)
 	# The warm colour travels back across the hills, from friend to friend.
 	for i in 18:
 		var spark := Vector2(137 + i * 37, 105 + 25 * cos(i * 8.1 + elapsed * 0.6))
@@ -417,17 +384,12 @@ func _roadside() -> void:
 			for i in 3:
 				draw_line(traveler + Vector2(-12 + 9 * i, -21), traveler + Vector2(-12 + 9 * i, 25), CREAM, 3)
 	_person("samaritan", man, 1.63 - kneel * 0.34, -0.56 * kneel)
-	if kneel > 0.01:
-		var reach := man.lerp(traveler + Vector2(38, -21), kneel)
-		_sleeve(man - Vector2(12, 7), man + Vector2(-37, 17), reach, Color("c55c43"))
 	# The two silver pieces pass from one hand to the other, one at a time.
 	if page >= 7 and staged("samaritan") and staged("innkeeper"):
 		var payment := progress("two_denarii")
 		var keeper := at("innkeeper")
-		var offer := man + Vector2(56, -8)
-		var take := keeper - Vector2(55, 8)
-		_sleeve(man + Vector2(16, -4), man + Vector2(33, 9), offer, Color("c55c43"))
-		_sleeve(keeper - Vector2(16, 4), keeper + Vector2(-33, 9), take, Color("7e9854"))
+		var offer := man + Vector2(22, 4)
+		var take := keeper - Vector2(21, -6)
 		for i in 2:
 			var t := smoothstep(i * 0.24, 0.76 + i * 0.24, payment)
 			var coin := offer.lerp(take, t) + Vector2(-11 + 22 * i, -17 - 31 * sin(PI * t))
@@ -550,18 +512,13 @@ func _homecoming() -> void:
 	_person("older", at("older"), 1.6)
 	var father := at("father") + Vector2(27 * hug + invitation * 26, -6 * sin(hug * PI))
 	var son := at("younger") - Vector2(11 * hug, 0)
-	_person("father", father, 1.89, hug * 0.12 + invitation * 0.09)
+	if hug > 0 or invitation > 0:
+		pose("father", Paint.Pose.EMBRACE, father, 148, hug * 0.12 + invitation * 0.09)
+	else:
+		_person("father", father, 1.89)
 	_person("younger", son, 1.68, -hug * 0.17)
 	if page >= 8 and staged("younger"):
 		_best_robe(son, -hug * 0.17)
-	if hug > 0.0:
-		# The two faces come close. His arm settles round his son's shoulders.
-		var hand := father + Vector2(27 + hug * 47, 17 - 26 * hug)
-		_sleeve(father + Vector2(0, -9), father + Vector2(36, 12 - hug * 17), hand, CREAM)
-	if invitation > 0.0 and staged("father"):
-		# The older brother remains outside. The father's hand stays open.
-		var wrist := father + Vector2(27 + invitation * 40, 28 - 35 * invitation)
-		_sleeve(father + Vector2(18, -5), father + Vector2(39, 16), wrist, CREAM)
 	_festive_table(at("feast"))
 	_flowers(85, 287, Color("f09780"))
 	_flowers(475, 306)

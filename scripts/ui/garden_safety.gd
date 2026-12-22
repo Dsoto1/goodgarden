@@ -16,14 +16,14 @@ var _notice: Label
 var _pending: Array = []
 
 
-func _page(heading: String) -> void:
+func _page(page_title: String) -> void:
 	if not content:
-		open(900)
+		painted_page(900, "desk")
 	for child in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
 	_button_rows.clear()
-	content.add_child(UiStyle.label(heading, "HeadingLabel"))
+	heading(page_title, "lock")
 	_notice = UiStyle.label("")
 	_notice.add_theme_color_override("font_color", UiStyle.LEAF_DARK)
 	_notice.visible = false
@@ -38,14 +38,14 @@ func _say(words: String) -> void:
 
 
 func _button(words: String, action: Callable, icon := "", primary := false, into: Control = null) -> Button:
-	var b := UiStyle.button(words, primary, icon)
+	var b := UiStyle.story_button(words, primary, icon)
 	b.pressed.connect(action)
 	(into if into else content).add_child(b)
 	return b
 
 
 func _footer(home := false) -> void:
-	var b := UiStyle.button(tr("Done") if home else tr("Back"), home, "yes" if home else "back")
+	var b := UiStyle.story_button(tr("Done") if home else tr("Back"), home, "yes" if home else "back")
 	b.pressed.connect(close if home else show_home)
 	add_buttons([b])
 
@@ -58,7 +58,7 @@ func show_home() -> void:
 	var both := HBoxContainer.new()
 	both.add_theme_constant_override("separation", 14)
 	content.add_child(both)
-	_tile(both, "keep", tr("Save a copy"), tr("One file with everything in it: letters, pets, names. Keep it somewhere private, for another device or in case this one is ever cleared."), _choose_copy)
+	_tile(both, "keep", tr("Save a copy"), tr("One file with everything in it: letters, pets, names. Keep it somewhere private, for another device or just in case."), _choose_copy)
 	if Settings.garden_active:
 		_tile(both, "bring", tr("Bring in a garden"), tr("Open a copy you saved, here or on another device. You do that from the main menu. This garden is saved first."), _to_menu, tr("Go to the main menu"))
 	else:
@@ -88,9 +88,9 @@ func _tile(row: Control, icon: String, title: String, about: String, action: Cal
 	tile.custom_minimum_size.x = 420
 	row.add_child(tile)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 8)
 	tile.add_child(col)
-	var picture := Icon.Glyph.new(icon, 84)
+	var picture := Icon.Glyph.new(icon, 60)
 	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(picture)
 	var text := UiStyle.label(about, "SmallLabel")
