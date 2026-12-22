@@ -34,7 +34,7 @@ const SPOTS := [
 	[Vector3(15.2, 0, 6.6), "the washing line"],
 	[Vector3(-3.5, 0, 9.4), "the stone wall"],
 	[Vector3(12.8, 0, -4.8), "the wood pile"],
-	[Vector3(17.0, 0, 10.0), "the tree by the hens"],
+	[Vector3(14.0, 0, 10.0), "the tree by the hens"],
 ]
 const HINT_SECONDS := 22.0
 ## Seconds between Rosie's "you count" and the counting.

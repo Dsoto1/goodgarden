@@ -5,12 +5,16 @@ extends Node3D
 const Route := preload("res://scripts/world/parade_route.gd")
 const Chalk := preload("res://scripts/world/parade_chalk.gd")
 const Company := preload("res://scripts/world/parade_company.gd")
-const PICTURES := [Vector3(0, 0, 4.9), Vector3(-2.1, 0, 2.95), Vector3(2.25, 0, 2.95), Vector3(-2.1, 0, 4.85), Vector3(2.25, 0, 4.85), Vector3(0, 0, 2.95)]
-const STEPS := ["Step on the sun", "Step on the heart", "Step on the star", "Step on the flower", "Step on the paw", "Step on the butterfly"]
-const DEMO := [PICTURES[0], PICTURES[2], PICTURES[1]]
+## One chalk picture more after each finished parade, all of them at a
+## festival. Where they stand comes from the loop round the fountain
+## (Route.pictures), spaced for however many there are today.
+const STEPS := ["Step on the sun", "Step on the heart", "Step on the star", "Step on the flower", "Step on the paw", "Step on the butterfly", "Step on the moon", "Step on the fish"]
+const ICONS := ["sun", "heart", "wonder", "flower", "dog", "bug", "moon", "fish"]
+const SUN := Route.SUN
 const GAP := 0.87
-const FEAST_VIEW := {"pitch": 35.0, "distance": 11.0, "height": 1.25}
-const VIEW := {"pitch": 35.0, "distance": 8.1, "height": 1.75}
+## Looking down over the loop, so the pictures beyond the fountain show.
+const FEAST_VIEW := {"pitch": 42.0, "distance": 12.5, "height": 1.25}
+const VIEW := {"pitch": 40.0, "distance": 9.4, "height": 1.6}
 
 @onready var world := get_parent() as World
 @onready var square: HideAndSeek = world.regions.village.get_node("HideAndSeek")
@@ -37,6 +41,9 @@ var _bystanders: Array[Wanderer] = []
 var _bodies: Array[StaticBody3D] = []
 var _pictures: Array[MeshInstance3D] = []
 var steps: Array[Interactable] = []
+## Where today's pictures are (village-local), the sun first.
+var spots: Array[Vector3] = []
+var _demo_path: Array[Vector3] = []
 var _shortcut := Interactable.new()
 var _seek_first := false
 var _demo := -1
@@ -63,14 +70,13 @@ func _ready() -> void:
 	for child in square.get_parent().get_children():
 		if child is Wanderer and child.gait == "walk":
 			_bystanders.append(child)
-	for i in PICTURES.size():
+	for i in STEPS.size():
 		var pic := Chalk.new().draw(i)
 		add_child(pic)
-		pic.position = PICTURES[i] + Vector3.UP * 0.069
 		_pictures.append(pic)
-		var step := Interactable.create(self, PICTURES[i], STEPS[i], _step.bind(i), 0.68, 0.44)
+		var step := Interactable.create(self, SUN, STEPS[i], _step.bind(i), 0.68, 0.44)
 		step.reach = 1.65
-		step.icon = ["sun", "heart", "wonder", "flower", "dog", "bug"][i]
+		step.icon = ICONS[i]
 		steps.append(step)
 	# A keyboard/gamepad suggestion with no tap area. The chalk pictures
 	# and friends themselves stay tappable in any order.
@@ -86,8 +92,14 @@ func _morning(day: int) -> void:
 	_stop()
 	_prize = Route.prize(day)
 	festival = day in Company.FEASTS or not _prize.is_empty()
-	count = PICTURES.size() if festival else mini(PICTURES.size(), 3 + Company.completed_before(day))
+	count = STEPS.size() if festival else mini(STEPS.size(), 3 + Company.completed_before(day))
+	spots = Route.pictures(count, festival)
+	# Tom shows the way round: from the sun a little way along the loop.
+	_demo_path.assign(Route.pictures(10, festival).slice(0, 3))
 	for i in steps.size():
+		var at: Vector3 = spots[i] if i < count else SUN
+		steps[i].position = at
+		_pictures[i].position = at + Vector3.UP * 0.069
 		steps[i].visible = i < count
 		_pictures[i].visible = i < count
 	_catch_rest = 0.0
@@ -112,7 +124,7 @@ func _free() -> bool:
 	if _seek_first and int(WorldState.get_fact("play.hide_seek_day", -1)) != Days.current_day:
 		return false
 	for w in _friends:
-		if w.is_visiting() or w.position.distance_to(PICTURES[0]) > 5.6:
+		if w.is_visiting() or w.position.distance_to(SUN) > 5.6:
 			return false
 	return true
 
@@ -169,7 +181,7 @@ func _step(i: int) -> void:
 			_say(tr("Tom: Can you find the new pictures? We’ll follow you!"))
 		else:
 			_say(tr("Tom: Walk on the pictures! We’ll follow!"))
-	world.player.walk_to(to_global(PICTURES[i]))
+	world.player.walk_to(to_global(spots[i]))
 
 
 func _suggest() -> void:
@@ -191,7 +203,7 @@ func _child() -> Vector3:
 func _physics_process(delta: float) -> void:
 	_rest = maxf(0.0, _rest - delta)
 	var p := _child()
-	var distance := p.distance_squared_to(PICTURES[0])
+	var distance := p.distance_squared_to(SUN)
 	if distance > 16.0 * 16.0 and not leading and _demo < 0 and not ball.visible:
 		return
 	visible = _free()
@@ -208,17 +220,15 @@ func _physics_process(delta: float) -> void:
 		_shortcut.position = p
 		# The child can leave in any direction. Never follow into a stall,
 		# chase someone across the bridge, or recall them for a missed step.
-		if absf(p.x) > 4.1 or p.z < 1.65 or p.z > 7.0:
+		if not Route.in_parade_area(p, festival):
 			_stop()
 			return
-		if _homeward and _visited == _goal():
-			company.march(delta, p, _behind)
-		else:
-			company.march(delta, p)
+		# The animals follow in the friends' footsteps round the loop.
+		company.march(delta, p, _behind)
 		_record(p)
 		_beat += delta
 		for i in steps.size():
-			if steps[i].enabled and p.distance_squared_to(PICTURES[i]) < 0.7 * 0.7:
+			if steps[i].enabled and i < count and p.distance_squared_to(spots[i]) < 0.7 * 0.7:
 				_land(i)
 		if _visited == _goal() and _beat > (4.0 if festival else 1.8):
 			_stop()
@@ -256,9 +266,9 @@ func _physics_process(delta: float) -> void:
 		if Gifts.count() > 0 or Interaction.focused or _demo_left <= 0 or distance > 12.0 * 12.0:
 			_stop()
 			return
-		if _friends[0].position.distance_to(DEMO[_demo]) < 0.32:
+		if _friends[0].position.distance_to(_demo_path[_demo]) < 0.32:
 			_demo += 1
-			if _demo >= DEMO.size():
+			if _demo >= _demo_path.size():
 				_stop()
 				return
 	_march(delta, p)
@@ -272,7 +282,7 @@ func _can_play_catch(p: Vector3) -> bool:
 	var target := world.player._pending_use
 	if is_instance_valid(target) and square.is_ancestor_of(target):
 		return false
-	if p.distance_squared_to(PICTURES[1]) > 12.0 * 12.0:
+	if p.distance_squared_to(SUN) > 12.0 * 12.0:
 		return false
 	for i in _friends.size():
 		var w := _friends[i]
@@ -340,7 +350,7 @@ func _stop() -> void:
 func _record(p: Vector3) -> void:
 	if _trail[0].distance_to(p) > 0.1:
 		_trail.push_front(p)
-		if _trail.size() > (136 if touring else 30):
+		if _trail.size() > 136:
 			_trail.pop_back()
 
 
@@ -365,7 +375,7 @@ func _march(delta: float, child: Vector3) -> void:
 		if leading:
 			goal = _behind(child, GAP * (i + 1))
 		elif i == 0:
-			goal = DEMO[_demo]
+			goal = _demo_path[_demo]
 		else:
 			var ahead := _friends[i - 1].position
 			goal = ahead.move_toward(w.position, GAP)
@@ -381,8 +391,10 @@ func _march(delta: float, child: Vector3) -> void:
 				p = _apart(p, other.position, 0.7)
 		p = _apart(p, child, 0.83)
 		if not touring:
-			p.x = clampf(p.x, -3.45, 3.15)
-			p.z = clampf(p.z, 2.22, 5.46)
+			# Round the fountain, never through it, and within the loop's lane.
+			p = _apart(p, Vector3.ZERO, 2.25)
+			if not Route.in_parade_area(p, festival):
+				p = w.position
 		var move := (p - w.position).limit_length(4.2 * delta)
 		w.position += move
 		var speed := move.length() / delta
@@ -414,7 +426,7 @@ func _land(i: int) -> void:
 	_shortcut.enabled = _visited < _goal() and Gifts.count() == 0
 	_action = i
 	_beat = 0.0
-	ToyPiano.play_note(get_tree(), 72 if _homeward else [60, 64, 67, 65, 69, 71][i], "bells")
+	ToyPiano.play_note(get_tree(), 72 if _homeward else [60, 64, 67, 65, 69, 71, 72, 74][i], "bells")
 	if count > 3 and _visited == count:
 		_homeward = true
 		steps[0].enabled = true
@@ -489,7 +501,7 @@ func _tour(delta: float, child: Vector3) -> void:
 	if not world.player.on_parade:
 		if world.player.finished_parade and not _roads.is_empty() and _leg < _roads.size():
 			_next_walk()
-		elif world.player.finished_parade and child.distance_to(PICTURES[0]) < 0.55:
+		elif world.player.finished_parade and child.distance_to(SUN) < 0.55:
 			_end_tour(false)
 			_finish()
 		else:

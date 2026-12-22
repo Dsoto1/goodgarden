@@ -9,6 +9,9 @@ extends Region
 
 ## The walkable ground, in local x/z (the site's centre is the origin).
 var area := Rect2(-12, -12, 24, 24)
+## Which way the play camera looks here (radians, 0 = north).
+var view_yaw := 0.0
+var _arrive := Transform3D.IDENTITY
 
 
 ## Ground under the whole area, invisible walls round it, the place's name
@@ -34,6 +37,8 @@ func lay_ground(arrive_at: Vector3, arrive_facing := 0.0) -> void:
 	for k in 4:
 		Roads.edge(self, corners[k], corners[(k + 1) % 4])
 	add_discovery_zone(Vector3(c.x, 1, c.y), Vector3(area.size.x, 4, area.size.y))
+	view_yaw = arrive_facing
+	_arrive = Transform3D(Basis(Vector3.UP, arrive_facing), arrive_at)
 	if arrive_facing != 0.0:
 		add_camera_zone(Vector3(c.x, 1, c.y), Vector3(area.size.x, 4, area.size.y), {"yaw": rad_to_deg(arrive_facing)})
 	add_anchor(region_id + "_arrive", arrive_at, arrive_facing)
@@ -81,6 +86,45 @@ func ring_of_trees(kinds: Array, count: int, inset := 1.5, seed_value := 1) -> v
 		if Roads.distance(Vector2(position.x + p.x, position.z + p.z)) < 4.5:
 			continue # the road comes in here
 		Props.place(self, str(kinds[i % kinds.size()]), p, yaw, s)
+
+
+## The camera looks over the child's shoulder, so a tree on the near edge
+## can stand right between the lens and a pen or a job. Once every spot is
+## built (job spots come after build()), slide such trees along their edge,
+## or leave them out where no room is clear.
+func _open_views() -> void:
+	var spots: Array[Vector3] = []
+	for it: Interactable in find_children("*", "Interactable", true, false):
+		var holder: Node3D = it.get_parent() if it.get_parent() is Wanderer else it
+		spots.append(Props.relative_transform(holder, self).origin)
+	# Around the arrival spot, where the travelling seed patches appear.
+	for x: float in [-3.5, 0.0, 3.5]:
+		for z: float in [-1.5, 1.5]:
+			spots.append(_arrive * Vector3(x, 0, z))
+	for tree: Node3D in get_children():
+		if not str(tree.get_meta(&"prop", "")) in Region.TREES:
+			continue
+		var at := tree.position
+		var placed := false
+		# Along the edge the tree stands on.
+		var r := area.grow(-0.5)
+		var along := Vector3.RIGHT if minf(absf(at.z - r.position.y), absf(at.z - r.end.y)) < minf(absf(at.x - r.position.x), absf(at.x - r.end.x)) else Vector3.BACK
+		for step: float in [0.0, 3.0, -3.0, 6.0, -6.0, 9.0, -9.0]:
+			var p := at + along * step
+			var road := step != 0.0 and Roads.distance(Vector2(position.x + p.x, position.z + p.z)) < 4.5
+			if area.grow(0.5).has_point(Vector2(p.x, p.z)) and not road and not _hides_any(p, spots):
+				tree.position = p
+				placed = true
+				break
+		if not placed:
+			tree.free()
+
+
+func _hides_any(p: Vector3, spots: Array[Vector3]) -> bool:
+	for spot in spots:
+		if Region.hides_view(p, spot, view_yaw):
+			return true
+	return false
 
 
 ## A point `inset` metres inside the area's edge, `t` (0..1) of the way round.

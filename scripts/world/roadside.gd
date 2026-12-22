@@ -294,7 +294,8 @@ func _wonder_look(root: Node3D, kind: String) -> void:
 			bird.position = Vector3(0, 1.0, 0)
 			root.add_child(bird)
 		"acorns":
-			Props.place(root, "tree_a", Vector3(0, 0, 1.8), 0.4, 1.2)
+			# The oak stands beyond the acorns, not between them and the camera.
+			Props.place(root, "tree_a", Vector3(0, 0, -1.8), 0.4, 1.2)
 			for k in 6:
 				MeshKit.sphere(root, 0.04, Vector3(-0.3 + k * 0.12, 0.04, (k % 2) * 0.15), "wood", Vector3(0.9, 1.2, 0.9), 6, 3)
 

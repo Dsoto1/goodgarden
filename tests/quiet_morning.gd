@@ -18,6 +18,9 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(world.player.global_position.is_equal_approx(Vector3(-2.4, 0.1, -0.6)), "an existing child stays where they walked")
 	SaveService.loaded_player = saved
 
+	# Crossing the bridge on the way here passes the chalk sun. Let any
+	# invitation from Tom finish before listening at the table.
+	main.hud._bubbles._process(15.0)
 	var table: Interactable = suite._interactable("Set the table")
 	var discovery := Interactable.create(world, table.global_position + Vector3.RIGHT * 8, "Find a leaf", func() -> void: pass)
 	HappeningHints.register(discovery, "leaf")
