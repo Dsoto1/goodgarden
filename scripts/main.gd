@@ -674,12 +674,15 @@ func open_dress_up() -> void:
 	p.show_peg()
 
 
-## A pet's card: its name, its looks and "Walk with me" (from the backpack,
-## or the first pat of a new pet).
+## "My pets", all of them (from the backpack), or the naming page of one (the
+## first pat of a new pet).
 func open_pets(kind := "") -> void:
 	var p := PetCard.new()
 	_overlay_root.add_child(p)
-	p.show_pet(kind)
+	if kind.is_empty():
+		p.show_all()
+	else:
+		p.show_pet(kind)
 
 
 ## Paint a mended pen sign (see PenSign).

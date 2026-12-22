@@ -1,0 +1,257 @@
+extends RefCounted
+## The child's pets as little drawings, in any coat, marking and collar (the
+## choices on the pets page), and the child out for a walk with one. Drawn in
+## code like the rest of Icon, so they stay crisp at any size. Looks use the
+## ids of Pets.LOOKS and colours come from the Palette, as on the models.
+
+const EYES := Color("2f241d")
+const PINK := Color("e59a9a")
+
+
+## A pet facing the child, filling a square with edge `s` around `c`.
+static func pet(ci: CanvasItem, kind: String, c: Vector2, s: float, look := {}) -> void:
+	if s < 6.0:
+		return # not laid out yet
+	match kind:
+		"cat":
+			_cat(ci, c, s, look)
+		"bunny":
+			_bunny(ci, c, s, look)
+		"bird":
+			_bird(ci, c, s, look)
+		_:
+			Icon.draw(ci, {"lamb": "sheep", "puppy": "dog", "piglet": "pig"}.get(kind, "heart"), Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)))
+
+
+static func _cat(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> void:
+	var fur := Palette.color(PetModel.coat_color("cat", look))
+	var marks := str(look.get("marks", "none"))
+	ci.draw_arc(c + Vector2(0.21, 0.2) * s, 0.16 * s, PI * 0.45, -PI * 0.32, 14, fur.darkened(0.14), 0.075 * s, true)
+	_shape(ci, oval(c + Vector2(0, 0.2) * s, Vector2(0.21, 0.24) * s), fur, s)
+	if marks == "bib":
+		_shape(ci, oval(c + Vector2(0, 0.17) * s, Vector2(0.115, 0.15) * s), Color.WHITE, s)
+	if marks == "tabby":
+		for k in 3:
+			for side: float in [-1.0, 1.0]:
+				ci.draw_line(c + Vector2(side * 0.19, 0.12 + k * 0.085) * s, c + Vector2(side * 0.075, 0.15 + k * 0.085) * s, _stripe(fur), 0.034 * s, true)
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, oval(c + Vector2(side * 0.1, 0.415) * s, Vector2(0.09, 0.052) * s), Color.WHITE if marks == "socks" else fur.lightened(0.07), s)
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, PackedVector2Array([c + Vector2(side * 0.215, -0.17) * s, c + Vector2(side * 0.2, -0.43) * s, c + Vector2(side * 0.045, -0.29) * s]), fur, s)
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(side * 0.18, -0.24) * s, c + Vector2(side * 0.175, -0.365) * s, c + Vector2(side * 0.095, -0.29) * s]), PINK)
+	_shape(ci, oval(c + Vector2(0, -0.13) * s, Vector2(0.24, 0.2) * s), fur, s)
+	if marks == "tabby":
+		for x: float in [-0.06, 0.0, 0.06]:
+			ci.draw_line(c + Vector2(x, -0.31) * s, c + Vector2(x * 0.8, -0.225) * s, _stripe(fur), 0.03 * s, true)
+	_face(ci, c + Vector2(0, -0.13) * s, s, fur)
+
+
+static func _bunny(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> void:
+	var fur := Palette.color(PetModel.coat_color("bunny", look))
+	var marks := str(look.get("marks", "blaze"))
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, oval(c + Vector2(side * 0.1, -0.31) * s, Vector2(0.065, 0.17) * s, side * 0.16), fur, s)
+		ci.draw_colored_polygon(oval(c + Vector2(side * 0.1, -0.3) * s, Vector2(0.032, 0.12) * s, side * 0.16), PINK)
+	_shape(ci, oval(c + Vector2(0.21, 0.3) * s, Vector2(0.075, 0.07) * s), Color.WHITE, s)
+	var middle := c + Vector2(0, 0.21) * s
+	var round_body := Vector2(0.21, 0.235) * s
+	_shape(ci, oval(middle, round_body), fur, s)
+	if marks == "band":
+		var belt := PackedVector2Array()
+		for y: float in [-0.42, -0.2, 0.02, 0.24]:
+			belt.append(middle + Vector2(-sqrt(1.0 - y * y) * round_body.x, y * round_body.y))
+		for y: float in [0.24, 0.02, -0.2, -0.42]:
+			belt.append(middle + Vector2(sqrt(1.0 - y * y) * round_body.x, y * round_body.y))
+		_shape(ci, belt, Color.WHITE, s)
+	if marks == "spots":
+		for p: Vector3 in [Vector3(-0.1, 0.17, 0.045), Vector3(0.085, 0.22, 0.055), Vector3(-0.05, 0.3, 0.04)]:
+			ci.draw_circle(c + Vector2(p.x, p.y) * s, p.z * s, Color.WHITE)
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, oval(c + Vector2(side * 0.1, 0.42) * s, Vector2(0.095, 0.045) * s), fur.lightened(0.07), s)
+	_shape(ci, oval(c + Vector2(0, -0.06) * s, Vector2(0.2, 0.175) * s), fur, s)
+	if marks == "blaze":
+		_shape(ci, oval(c + Vector2(0, -0.125) * s, Vector2(0.038, 0.085) * s), Color.WHITE, s)
+	_face(ci, c + Vector2(0, -0.06) * s, s * 0.92, fur)
+
+
+static func _bird(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> void:
+	var coat := str(look.get("coat", "bluebird"))
+	var marks := str(look.get("marks", "none"))
+	var feathers := Palette.color(PetModel.coat_color("bird", look))
+	var breast: Color = {"bluebird": Palette.color("hair_red"), "robin": Color("cf5a3c"), "canary": feathers.lightened(0.3), "dove": Color.WHITE}.get(coat, feathers)
+	for x: float in [-0.04, 0.07]:
+		ci.draw_line(c + Vector2(x, 0.28) * s, c + Vector2(x + 0.01, 0.44) * s, Color("c98a3a"), 0.03 * s, true)
+	_shape(ci, PackedVector2Array([c + Vector2(-0.2, 0.02) * s, c + Vector2(-0.46, -0.1) * s, c + Vector2(-0.43, 0.08) * s, c + Vector2(-0.2, 0.2) * s]), feathers.darkened(0.12), s)
+	if marks == "crest":
+		_shape(ci, PackedVector2Array([c + Vector2(0.06, -0.31) * s, c + Vector2(0.03, -0.5) * s, c + Vector2(0.13, -0.41) * s, c + Vector2(0.17, -0.48) * s, c + Vector2(0.2, -0.33) * s]), feathers.darkened(0.12), s)
+	_shape(ci, oval(c + Vector2(-0.01, 0.1) * s, Vector2(0.265, 0.22) * s), feathers, s)
+	_shape(ci, oval(c + Vector2(0.12, 0.12) * s, Vector2(0.135, 0.165) * s), breast, s)
+	_shape(ci, PackedVector2Array([c + Vector2(0.27, -0.24) * s, c + Vector2(0.43, -0.17) * s, c + Vector2(0.27, -0.12) * s]), Color("e0a73a"), s)
+	_shape(ci, oval(c + Vector2(0.14, -0.18) * s, Vector2(0.165, 0.155) * s), feathers, s)
+	_shape(ci, oval(c + Vector2(-0.09, 0.08) * s, Vector2(0.17, 0.11) * s, 0.3), feathers.darkened(0.12), s)
+	if marks == "bars":
+		for k in 2:
+			ci.draw_line(c + Vector2(-0.16 + k * 0.1, 0.0 + k * 0.03) * s, c + Vector2(-0.19 + k * 0.1, 0.13 + k * 0.03) * s, Color.WHITE, 0.042 * s, true)
+	_eye(ci, c + Vector2(0.19, -0.2) * s, s, feathers)
+
+
+## Eyes, a pink nose and a small smile.
+static func _face(ci: CanvasItem, c: Vector2, s: float, fur: Color) -> void:
+	for side: float in [-1.0, 1.0]:
+		_eye(ci, c + Vector2(side * 0.095, -0.01) * s, s, fur)
+		ci.draw_arc(c + Vector2(side * 0.028, 0.085) * s, 0.03 * s, 0.1, PI - 0.1, 8, _line(fur), maxf(1.0, 0.016 * s), true)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.032, 0.05) * s, c + Vector2(0.032, 0.05) * s, c + Vector2(0, 0.088) * s]), PINK)
+
+
+## Dark eyes; a dark coat gives them a pale rim, or they would not show.
+static func _eye(ci: CanvasItem, at: Vector2, s: float, fur: Color) -> void:
+	if fur.get_luminance() < 0.2:
+		ci.draw_circle(at, 0.045 * s, Color("f3dc8a"))
+	ci.draw_circle(at, 0.03 * s, EYES)
+	ci.draw_circle(at + Vector2(0.01, -0.011) * s, 0.01 * s, Color.WHITE)
+
+
+## A collar with its gold bell, or an empty one ("").
+static func collar(ci: CanvasItem, c: Vector2, s: float, cloth: String) -> void:
+	var tint := Palette.color(cloth) if not cloth.is_empty() else Color("d8c7a2")
+	var ring := oval(c + Vector2(0, -0.04) * s, Vector2(0.34, 0.22) * s)
+	ring.append(ring[0])
+	ci.draw_polyline(ring, tint.darkened(0.28), 0.15 * s, true)
+	ci.draw_polyline(ring, tint, 0.115 * s, true)
+	if cloth.is_empty():
+		_no(ci, c, s)
+		return
+	_shape(ci, oval(c + Vector2(0, 0.27) * s, Vector2(0.095, 0.095) * s), Palette.color("gold"), s)
+	ci.draw_line(c + Vector2(-0.045, 0.29) * s, c + Vector2(0.045, 0.29) * s, Color("8a6426"), maxf(1.0, 0.026 * s), true)
+
+
+## A ribbon tied in a bow, or none ("").
+static func bow(ci: CanvasItem, c: Vector2, s: float, cloth: String) -> void:
+	var tint := Palette.color(cloth) if not cloth.is_empty() else Color("d8c7a2")
+	for side: float in [-1.0, 1.0]:
+		_shape(ci, PackedVector2Array([c + Vector2(side * 0.02, 0.02) * s, c + Vector2(side * 0.1, 0.34) * s, c + Vector2(side * 0.17, 0.28) * s, c + Vector2(side * 0.26, 0.31) * s]), tint.darkened(0.1), s)
+		_shape(ci, PackedVector2Array([c + Vector2(side * 0.03, -0.05) * s, c + Vector2(side * 0.2, -0.24) * s, c + Vector2(side * 0.36, -0.22) * s, c + Vector2(side * 0.4, -0.04) * s, c + Vector2(side * 0.34, 0.12) * s, c + Vector2(side * 0.18, 0.12) * s]), tint, s)
+	_shape(ci, oval(c + Vector2(0, -0.04) * s, Vector2(0.08, 0.09) * s), tint.lightened(0.12), s)
+	if cloth.is_empty():
+		_no(ci, c, s)
+
+
+## The stroke across a picture that says "without".
+static func _no(ci: CanvasItem, c: Vector2, s: float) -> void:
+	ci.draw_line(c + Vector2(-0.3, 0.3) * s, c + Vector2(0.3, -0.36) * s, Color("a5674a"), 0.055 * s, true)
+
+
+## The child out walking with a pet, in their own hair, skin and shirt.
+static func walk(ci: CanvasItem, r: Rect2, kind: String, look: Dictionary, child: Dictionary) -> void:
+	var h := minf(r.size.y, r.size.x * 0.72)
+	if h < 12.0:
+		return
+	var c := r.get_center()
+	ci.draw_colored_polygon(oval(c + Vector2(0, 0.42) * h, Vector2(0.62, 0.075) * h), Color("e3cf9c"))
+	_child(ci, c + Vector2(-0.31, 0.0) * h, h, child)
+	pet(ci, kind, c + Vector2(0.27, 0.165) * h, h * 0.58, look)
+
+
+static func _child(ci: CanvasItem, c: Vector2, h: float, child: Dictionary) -> void:
+	var skin := Palette.color(str(child.get("skin", "skin_2")))
+	var hair := Palette.color(str(child.get("hair", "hair_dark")))
+	var shirt := Palette.color(str(child.get("shirt", "cloth_cream")))
+	var pants := Palette.color(str(child.get("pants", "cloth_brown")))
+	var style := str(child.get("hair_style", "tousled"))
+	for leg: Array in [[Vector2(-0.045, 0.2), Vector2(-0.1, 0.385)], [Vector2(0.05, 0.2), Vector2(0.115, 0.375)]]:
+		ci.draw_line(c + (leg[0] as Vector2) * h, c + (leg[1] as Vector2) * h, pants, 0.085 * h, true)
+		_shape(ci, oval(c + (leg[1] as Vector2) * h + Vector2(0.018, 0.026) * h, Vector2(0.062, 0.036) * h), Color("7b5338"), h)
+	ci.draw_line(c + Vector2(-0.09, -0.02) * h, c + Vector2(-0.17, 0.13) * h, shirt.darkened(0.12), 0.07 * h, true)
+	ci.draw_circle(c + Vector2(-0.175, 0.145) * h, 0.037 * h, skin)
+	if style in ["long", "braid", "pigtails", "bob"]:
+		_shape(ci, oval(c + Vector2(-0.03, -0.17) * h, Vector2(0.185, 0.2 if style == "bob" else 0.25) * h), hair, h)
+	_shape(ci, PackedVector2Array([c + Vector2(-0.1, -0.06) * h, c + Vector2(0.1, -0.06) * h, c + Vector2(0.15, 0.25) * h, c + Vector2(-0.14, 0.25) * h]), shirt, h)
+	ci.draw_line(c + Vector2(0.09, -0.01) * h, c + Vector2(0.18, 0.12) * h, shirt.darkened(0.06), 0.07 * h, true)
+	ci.draw_circle(c + Vector2(0.19, 0.133) * h, 0.037 * h, skin)
+	if style in ["bun", "puffs"]:
+		for x: float in ([0.0] if style == "bun" else [-0.13, 0.13]):
+			_shape(ci, oval(c + Vector2(x, -0.4) * h, Vector2(0.075, 0.07) * h), hair, h)
+	_shape(ci, oval(c + Vector2(0, -0.215) * h, Vector2(0.158, 0.155) * h), skin, h)
+	var cap := PackedVector2Array()
+	for i in 13:
+		var a := PI * 0.98 + PI * 1.04 * i / 12.0
+		cap.append(c + Vector2(0, -0.225) * h + Vector2(cos(a) * 0.178, sin(a) * 0.172) * h)
+	cap.append(c + Vector2(0.1, -0.265) * h)
+	cap.append(c + Vector2(-0.06, -0.285) * h)
+	_shape(ci, cap, hair, h)
+	for x: float in [-0.025, 0.085]:
+		ci.draw_circle(c + Vector2(x, -0.205) * h, 0.019 * h, EYES)
+	ci.draw_arc(c + Vector2(0.03, -0.165) * h, 0.045 * h, 0.35, PI - 0.35, 8, Color("a5533f"), maxf(1.0, 0.016 * h), true)
+
+
+## The soft ground a pet stands on in its picture: a green meadow, snow in
+## winter, or plain paper for a kind the child has not met yet.
+static func meadow(ci: CanvasItem, r: Rect2, mood: String, radius := 12) -> void:
+	if r.size.x < 8.0 or r.size.y < 8.0:
+		return
+	var tones: Array = {
+		"green": ["e2f0ee", "c9dfaa", "b3d18b"],
+		"snow": ["d3e2ec", "eef4f6", "fbfdfd"],
+		"paper": ["efe5cd", "e6dabd", "ddcfae"],
+	}.get(mood, ["e2f0ee", "c9dfaa", "b3d18b"])
+	var sky := StyleBoxFlat.new()
+	sky.bg_color = Color(tones[0])
+	sky.set_corner_radius_all(radius)
+	ci.draw_style_box(sky, r)
+	if r.size.y > 300.0 and mood != "paper":
+		# A big picture has room for two clouds, or for a little snow.
+		if mood == "green":
+			for c: Array in [[0.27, 0.13, 0.075], [0.76, 0.22, 0.055]]:
+				var at := r.position + r.size * Vector2(c[0], c[1])
+				var big: float = r.size.x * c[2]
+				for puff: Array in [[-1.15, 0.22, 0.62], [0.0, -0.12, 0.92], [1.1, 0.2, 0.66]]:
+					ci.draw_circle(at + Vector2(puff[0], puff[1]) * big, big * puff[2], Color("f6fbfa"), true, -1.0, true)
+				ci.draw_rect(Rect2(at + Vector2(-1.15, 0.1) * big, Vector2(2.25, 0.74) * big), Color("f6fbfa"))
+		else:
+			for i in 26:
+				ci.draw_circle(r.position + r.size * Vector2(fposmod(0.09 + i * 0.381966, 0.94) + 0.03, 0.03 + i * 0.021), 2.2 + i % 3, Color(1, 1, 1, 0.9))
+	for k in 2:
+		var top := r.position.y + r.size.y * (0.5 + k * 0.13)
+		var rise := r.size.y * (0.13 if k == 0 else 0.07)
+		var hill := PackedVector2Array()
+		for i in 21:
+			var t := i / 20.0
+			var wave := sin(t * PI * 1.3 + 0.5) if k == 0 else sin(t * PI * 0.9 + 1.7)
+			hill.append(Vector2(r.position.x + r.size.x * t, top - rise * wave))
+		# Down to where the rounded foot of the picture begins.
+		hill.append(Vector2(r.end.x, r.end.y - radius))
+		hill.append(Vector2(r.position.x, r.end.y - radius))
+		ci.draw_colored_polygon(hill, Color(tones[1 + k]))
+	var foot := StyleBoxFlat.new()
+	foot.bg_color = Color(tones[2])
+	foot.corner_radius_bottom_left = radius
+	foot.corner_radius_bottom_right = radius
+	ci.draw_style_box(foot, Rect2(r.position.x, r.end.y - radius - 1.0, r.size.x, radius + 1.0))
+	if mood == "green":
+		for f: Array in [[0.08, 0.83, "f7f2e8"], [0.16, 0.93, "f1cf55"], [0.9, 0.8, "f7f2e8"], [0.83, 0.93, "e88fa6"], [0.95, 0.91, "f1cf55"]]:
+			ci.draw_circle(r.position + r.size * Vector2(f[0], f[1]), clampf(r.size.y * 0.014, 1.8, 4.0), Color(str(f[2])))
+
+
+static func _stripe(fur: Color) -> Color:
+	return Palette.color("hair_brown") if fur.get_luminance() > 0.2 else Color("8d857a")
+
+
+static func _line(fill: Color) -> Color:
+	return fill.darkened(0.42) if fill.get_luminance() > 0.2 else fill.lightened(0.3)
+
+
+## A filled shape with a thin darker edge, smooth at any size.
+static func _shape(ci: CanvasItem, points: PackedVector2Array, fill: Color, s: float) -> void:
+	ci.draw_colored_polygon(points, fill)
+	var edge := points.duplicate()
+	edge.append(points[0])
+	var line := fill.darkened(0.3) if fill.get_luminance() > 0.2 else fill.lightened(0.16)
+	ci.draw_polyline(edge, line, clampf(s * 0.018, 1.2, 3.0), true)
+
+
+static func oval(c: Vector2, radii: Vector2, turn := 0.0) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28.0
+		pts.append(c + Vector2(cos(a) * radii.x, sin(a) * radii.y).rotated(turn))
+	return pts

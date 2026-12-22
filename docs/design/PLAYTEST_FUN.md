@@ -35,23 +35,40 @@ Less motion version; read-aloud never speaks a name the child typed.
 
 **Step 1, the cat is hers.** The yard cat is the child's from the start
 (`scripts/world/pets.gd` keeps the facts below; an old save has the cat,
-unnamed). The first pat opens its card (`scripts/ui/pet_card.gd`); after that a
-pat is only a pat and the card lives in the backpack (**Pets**). Page one: eight
-picture names, **My own name** (a tray of big A–Z letters and the device
-keyboard; letters only, at most twelve, never read aloud), and **Walk with me**
-or **Stay home**. Page two: coat, markings and collar, shown at once on a
-little turning picture of the cat in the card and on the cat in the world
-(`pet_model.gd`, one merged mesh per material). A name shows on a tag on the
-cat's basket by the stove. The walking pet (`pet_follower.gd`) follows the
-navigation map to a spot 1.4 m behind her, reappears behind her after travel
-or when lost, waits outside rooms and the chapel, sits still during talks and
-jobs, lies down beside her seat (moment 4) and, after a night's rest, stretches
-by the bed and waits on the doorstep until she steps out (moment 5). Parent
-Garden → Settings → Play has **Pets may walk with my child** (per child, on by
-default; off sends the pet home, hides the button and keeps the choice).
-Answers used: 1.1 six kinds, no cows or horse; 1.2 a neighbour's young one
-comes with a blessing in one caption; 1.4 yes, with the hold; 1.5 the eight
-names.
+unnamed). The first pat opens its card (`scripts/ui/pet_card.gd`) at the
+names; after that a pat is only a pat and the card lives in the backpack
+(**Pets**; see **The pets page** below). Coat, markings and collar show at
+once on the picture in the card and on the cat in the world (`pet_model.gd`,
+one merged mesh per material). A name shows on a tag on the cat's basket by
+the stove. The walking pet (`pet_follower.gd`) follows the navigation map to a
+spot 1.4 m behind her, reappears behind her after travel or when lost, waits
+outside rooms and the chapel, sits still during talks and jobs, lies down
+beside her seat (moment 4) and, after a night's rest, stretches by the bed and
+waits on the doorstep until she steps out (moment 5). Parent Garden → Settings
+→ Play has **Pets may walk with my child** (per child, on by default; off
+sends the pet home, hides the button and keeps the choice). Answers used: 1.1
+six kinds, no cows or horse; 1.2 a neighbour's young one comes with a blessing
+in one caption; 1.4 yes, with the hold; 1.5 the eight names.
+
+**The pets page** (branch `claude/pets-page`; it replaces the two-page card).
+The backpack's **Pets** opens **My pets**: six picture cards, three across. A
+pet at home shows in its own looks with its name, and the one that walks along
+has green footprints. A kind still to meet is a soft grey shape with a
+question mark; a tap says where to meet it, in pictures, in words and aloud,
+and changes nothing (`MEET` in `pet_card.gd`; a test compares it with the real
+places). A tap on a pet opens its own page: the big live picture with the name
+under it on the left, and on the right three big picture buttons, **Walk with
+me**, **Name** and **Looks**. Name has the eight picture names and **My own
+name**, which opens the letters (A–Z in rows of seven, or any keyboard). Looks
+has a little picture of the pet for every coat and marking, and the collars.
+**My pets** is always at the top left and **All done** at the bottom right;
+only the right side changes from page to page. Esc (B on a gamepad) goes one
+step up, then closes. Nothing scrolls, up to the largest text, and every
+target is at least 64 canvas units. The pictures are drawn in code
+(`pet_figures.gd`, `pet_icons.gd`) or taken once from the pet models, one
+model a frame (`pet_pictures.gd`), and dropped when the page closes; there is
+one live view at most. The facts are the same, so old gardens open as they
+were. Tests: `tests/pets_page.gd`.
 
 **Step 3, the pen and the invite.** The pen (`scripts/world/pet_pen.gd`) is in
 the west yard at home-local (−9.8, 0, −1.3), west of the big tree and north of
@@ -165,8 +182,8 @@ lives in the garden's save and in family backups a grown-up makes, nowhere
 else. Picture names are ordinary game words and may be spoken (for example
 "Thank you for Clover" at bedtime).
 
-**How they look (cat, bunny, bird).** Page two of the same card. Every choice
-applies at once on the animal standing behind the card, like the dress-up peg:
+**How they look (cat, bunny, bird).** The pet's Looks page. Every choice applies
+at once on the big picture and on the animal itself, like the dress-up peg:
 
 | Kind | Coat (4) | Markings (3–4) | Extra |
 |---|---|---|---|
@@ -180,9 +197,9 @@ few more primitives baked into the same joint meshes (`StaticBatch.bake_accessor
 so the draw count does not grow. The farm models are not recoloured; changing
 their textures risks breaking the shared, imported style.
 
-**Walk with me.** On the card's first page there are two big picture buttons:
-"Walk with me" (the child and the pet walking) and "Stay home" (the pet in its
-house). Choosing one is a single tap and closes nothing.
+**Walk with me.** The widest button on the pet's own page: the child and the pet
+walking. One tap turns it on (green, with a tick: "Walking with me"); another
+tap, and the pet stays home. It closes nothing.
 
 - **One pet at a time.** Choosing another sends the first one home.
 - **Pathing.** The pet asks the navigation map (`NavigationServer3D.map_get_path`,
@@ -214,9 +231,10 @@ house). Choosing one is a single tap and closes nothing.
 walking pet goes home and the card shows no "Walk with me" button. The pets,
 names and looks stay.
 
-**Letting a pet go back.** The card has a small "Back to its first home"
-button that must be held for a second (like the existing parent hold). The
-animal is still out in the world to pet again. (Open question 1.4.)
+**Letting a pet go back.** The pet's own page has a small button, "Hold: back to
+its first home", away from the big ones; it must be held for two seconds (like
+the existing parent hold). Then My pets shows again and says so. The animal is
+still out in the world to pet again. (Open question 1.4.)
 
 ### Save format
 

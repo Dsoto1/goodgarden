@@ -79,6 +79,7 @@ const COLORS := {
 	"hair_brown": Color("6b4430"),
 	"hair_dark": Color("3a2a22"),
 	"hair_grey": Color("c9c3bb"),
+	"fur_grey": Color("8d857a"),
 	"hair_blond": Color("d9b56a"),
 	"hair_dirty_blond": Color("a67a44"),
 	"white": Color("f5f2ea"),
