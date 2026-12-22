@@ -8,6 +8,7 @@ signal new_pressed
 signal settings_pressed
 signal close_pressed
 
+const PAPER := Color("ffedca")
 const ChristmasTitle := preload("res://scripts/ui/title_christmas.gd")
 
 var _valley: TextureRect
@@ -65,13 +66,36 @@ func _ready() -> void:
 		_menu.add_child(bye)
 
 
+static func picture() -> Texture2D:
+	const Story := preload("res://scripts/ui/storybook.gd")
+	return ChristmasTitle.picture() if Christmas.on() else Story.art("welcome")
+
+
+static func picture_size(view: Vector2) -> Vector2:
+	if view.x <= view.y:
+		return Vector2(view.x, view.x * 0.60)
+	return Vector2(maxf(view.x, view.y * 1.50), view.y)
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
+
+
 ## Keep the kitten and lettering in view on 4:3 tablets. The lower left
 ## is reserved for actual buttons, from three on Web to five on desktop.
 func _layout() -> void:
 	if not _valley or size.x <= 0.0:
 		return
-	_valley.size = Vector2(maxf(size.x, size.y * 1.50), size.y)
+	_valley.size = picture_size(size)
 	var minimum := _menu.get_combined_minimum_size()
+	if size.x <= size.y:
+		_menu.size = Vector2(maxf(600, minimum.x), minimum.y)
+		var space := size - Vector2(48, _valley.size.y + 48)
+		var fit := space / _menu.size
+		_menu.scale = Vector2.ONE * minf(1.8, minf(fit.x, fit.y))
+		_menu.position = (Vector2(size.x, size.y + _valley.size.y) - _menu.size * _menu.scale) / 2
+		return
+	_menu.scale = Vector2.ONE
 	_menu.size = Vector2(maxf(414, minimum.x), maxf(size.y * 0.50, minimum.y))
 	_menu.position.x = maxf(16, _valley.size.x * 0.215 - _menu.size.x / 2)
 	_menu.position.y = minf(size.y * 0.44, size.y - _menu.size.y - 12)
@@ -81,8 +105,7 @@ func _paint() -> void:
 	if _lights:
 		_lights.queue_free()
 		_lights = null
-	const Story := preload("res://scripts/ui/storybook.gd")
-	_valley.texture = ChristmasTitle.picture() if Christmas.on() else Story.art("welcome")
+	_valley.texture = picture()
 	if Christmas.on():
 		_lights = ChristmasTitle.new()
 		add_child(_lights)

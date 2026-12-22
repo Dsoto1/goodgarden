@@ -101,12 +101,12 @@ and the chapel bells do the same, and a new garden would see them before
   ("Waking the hens…", "Watering the beans…"…). Each redraw cost 35–85 ms on
   software graphics (about 1 s extra in total there); on a real GPU it should
   be a few milliseconds. No redraw happens in the browser or headless.
-- In the browser a redraw is not shown until the build returns. The page
-  (`html/shell.html`) shows its own copy of the cover. The seedling sways and
-  the lines take turns by CSS transform and opacity animation, which the
-  browser keeps running without the main thread. In headless Chromium the
-  seedling kept moving while the page's main thread was held for 7 s.
-  Safari and real tablets are not yet checked.
+- In the browser, the current [loading screens](review/OPENING_THE_GARDEN.md#before-the-menu)
+  reuse the title painting in Godot. The page animates only the flower and
+  four lines over that painting while the main thread builds the garden.
+  The system's reduced motion setting applies from the first download.
+  The game's Less motion setting also applies once the garden opens.
+  Test a cold start and a return to a saved garden in Safari on a real tablet.
 
 The next step for item 2 of the queue is still to try one deferral that
 does not touch deferred calls, such as far-region ground cover, behind its

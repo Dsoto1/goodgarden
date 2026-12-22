@@ -1398,7 +1398,7 @@ func test_vertical_slice_end_to_end() -> void:
 	get_tree().node_added.connect(watch)
 	(main.creator.find_child("Keep", true, false) as Button).pressed.emit()
 	var cover := main._overlay_root.get_node_or_null("Loading") as LoadingCover
-	check(cover != null and cover.get_node("Valley").texture != null, "the garden opens behind the valley picture with a seedling")
+	check(cover != null and cover.get_node("Valley").texture != null, "the painted cover stays in front of the garden as it opens")
 	await frames(23)
 	get_tree().node_added.disconnect(watch)
 	var rising: bool = built.size() == Content.get_world("regions").get("regions", []).size() + 4 and built[-1] == 1.0

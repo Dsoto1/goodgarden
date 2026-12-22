@@ -53,6 +53,9 @@ done
 grep -Fq 'const GODOT_THREADS_ENABLED = false;' "$tmp/web/index.html"
 # The game's own page (html/shell.html), not Godot's default one.
 grep -Fq 'window.goodGardenLoading' "$tmp/web/index.html"
+grep -Fq 'src="index.png"' "$tmp/web/index.html"
+# Godot expands the indexed splash to RGB on export. Preserve the original palette.
+cp assets/boot_splash/boot_splash.png "$tmp/web/index.png"
 
 notices="$tmp/web/licenses.txt"
 "$godot" --headless --path . --script res://tools/web_notices.gd -- "$notices"

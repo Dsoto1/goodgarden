@@ -2,6 +2,22 @@
 
 These are Godot 4.3 game captures from a fictional garden. The desktop menu includes a Close button. In the browser the child can use the extra room to see more of the illustration.
 
+## Before the menu
+
+The first picture appears while the engine downloads. The leaves grow with the download and a flower opens near the end. This Chromium capture pauses one file briefly so the middle of the download is visible.
+
+![Opening the game in a 4:3 browser frame](porch/download.jpg)
+
+The title screen switches to the full painting when the game is ready. After the child chooses a garden, the illustration stays in place as the village opens.
+
+![Waking the hens in a saved garden](porch/waking.jpg)
+
+The first download uses the same picture for everyone. Christmas Mode becomes available when Godot reads the device settings.
+
+![Opening a Christmas garden in Godot](porch/winter-opening.jpg)
+
+## At the gate
+
 ![A ginger kitten and a bluebird welcome the child to the garden](porch/menu.jpg)
 
 ![The same garden under snow when a parent turns on Christmas Mode](porch/christmas.jpg)
