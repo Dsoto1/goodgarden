@@ -3,7 +3,7 @@ extends Node3D
 ## who stops to watch gets a visit, and a familiar face is trusted sooner.
 
 const CLOVER := Vector3(-1.42, 0, 6.85)
-const BUSH := Vector3(0.60, 0, 7.95)
+const BUSH := Vector3(0.39, 0, 7.24)
 const SHELTER := BUSH + Vector3(-0.28, 0, -0.13)
 const MEMORY := "meadow_rabbit"
 

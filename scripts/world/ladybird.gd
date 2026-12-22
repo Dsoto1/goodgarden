@@ -24,7 +24,7 @@ var _heading := 0.7
 
 
 func _ready() -> void:
-	position = world.regions.garden.position + Vector3(-2.44, 0.84, -2.94)
+	position = world.regions.garden.position + Vector3(GardenRegion.BED_X - 2.94, 0.84, GardenRegion.BED_ROWS.cabbages + 0.26)
 	add_child(_from_path)
 	_from_path.scale = Vector3.ONE * SIZE
 	Art.from_path(_from_path)

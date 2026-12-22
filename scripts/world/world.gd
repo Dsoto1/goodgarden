@@ -516,6 +516,9 @@ func move_player_to_anchor(anchor_id: String) -> void:
 ## Fast travel from the map: to places the child has been, and to places in
 ## the wider world once they have opened.
 func travel_to(region_id: String) -> bool:
+	if region_id == "my_garden":
+		move_player_to_anchor("my_garden")
+		return true
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
 		if entry["id"] != region_id or not entry.has("arrive"):
 			continue

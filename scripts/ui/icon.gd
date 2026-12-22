@@ -797,6 +797,7 @@ class Tile:
 	extends Button
 	var kind := ""
 	var caption := ""
+	var caption_inset := 3.0
 	var picture: Texture2D
 
 	func _init(icon_kind: String, label: String) -> void:
@@ -810,7 +811,7 @@ class Tile:
 		var font := get_theme_font("font", "Label")
 		var fsize := int(get_theme_font_size("font_size", "Label") * 0.8)
 		# Large text still fits the tile: the caption shrinks to its width.
-		while fsize > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > size.x - 6:
+		while fsize > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > size.x - 2 * caption_inset:
 			fsize -= 1
 		if picture:
 			var edge := minf(size.x - 12, size.y - fsize - 21)

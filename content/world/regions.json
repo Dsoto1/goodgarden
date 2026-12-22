@@ -71,6 +71,7 @@
 		{"id": "shepherd_hut", "parade_road": "mountains", "name": "Mr. Silas's Hut", "scene": "res://scenes/world/regions/shepherd_hut.tscn", "origin": [2000, 0, 360], "arrive": "shepherd_hut_arrive", "open_when": [{"day_at_least": 71}]}
 	],
 	"places": [
+		{"id": "my_garden", "name": "My garden"},
 		{"id": "river", "name": "The River"},
 		{"id": "chapel_hall", "name": "The Big Room"},
 		{"id": "atrium", "name": "The Story Room"},

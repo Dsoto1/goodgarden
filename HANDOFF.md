@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**The garden at the cottage door** — [Game captures and tablet checks](docs/review/FRONT_GARDENS.md). This includes the Saturday and Christmas work in `eedd5c1`. The child's eight plots are now at home. Keep the old plot numbers, two starter flowers and eight discoverable pouches separate. The map shortcut and nameboard lead to the child's own plot. Miriam still has the letter jobs. Check a physical tablet with a walking pet, a mature garden and large text.
+
 **Saturday and Bethlehem** — [Game captures and playtest steps](docs/review/SATURDAY_AND_CHRISTMAS.md). Built from `d3963d6`. Keep the leaf count available until the child's final answer, then clear that interaction for the day. Saturday choices live in the individual garden and have no timer. Keep the guide quiet between stops. The painted telling and the wooden figures use the same Nativity pages. The scripture retelling still needs editorial and theological review.
 
 **Next seasonal work** — The Easter celebration is still planned. Follow the [Christ-centered Easter outline](docs/ROADMAP.md#easter-morning) and the existing Matthew account in `empty_tomb`. Check the live build separately before taking over.
@@ -158,8 +160,8 @@ Claude’s `954a82b` was integrated with adjustments in `8804e02`. Do not reappl
 ## A walk from morning to dusk
 
 - Finish the bean row on day one. Rest, walk up to Miss Miriam and pause without tapping. Once any caption clears, she notices the new sprout. The child tries her gesture. Move away, return or reload that day and listen for repeats. Try giving the same friend flowers on two different days.
-- Water a flower in the four beds outside the garden fence on three days. The next clear, warm morning, wait for the blue butterfly. Pick the flowers while it is visiting and pause with the bunch. Try the prayer garden flowers and the child's bean blossoms too.
-- On a clear evening, wait a few seconds in the clover outside the cottage, beside the four beds or at the prayer garden bench. Look for a heart, flower and cross. Move to scatter the lights. Choose **Sit quietly** at the prayer garden. The cross should fit above the bench and sitting should leave no journal entry. With **Less motion**, the pictures hold still.
+- Water a flower in one of the eight raised beds in front of the cottage on three days. The next clear, warm morning, wait for the blue butterfly. Pick the flowers while it is visiting and pause with the bunch. Try the prayer garden flowers and the child's bean blossoms too.
+- On a clear evening, wait a few seconds in the clover outside the cottage, beside the eight beds or at the prayer garden bench. Look for a heart, flower and cross. Move to scatter the lights. Choose **Sit quietly** at the prayer garden. The cross should fit above the bench and sitting should leave no journal entry. With **Less motion**, the pictures hold still.
 - Evening follows the last job. A day without a letter turns golden after three minutes of exploring or sitting in the world. No work or play closes at sunset. Continue a finished day and check that the light stays gold without replaying the celebration.
 - Walk from the market to the sheepfold on a tablet and check the lambs start moving before they enter view. In a controlled Balanced market view, 3 of 25 farm animation players were active and distant passersby used 74 movement updates in eight frames instead of 272. These counts vary with camera placement. Check real hardware for frame pacing.
 
@@ -215,7 +217,7 @@ Claude’s `954a82b` was integrated with adjustments in `8804e02`. Do not reappl
   its wool to see it nuzzle and hop.
 - At Zacchaeus's tree, shake down a fig and slide the basket beneath it.
   Let another one fall and pick it up. Share five with the bluebird.
-  Look for the same bird on the fence by the child's four seed beds.
+  Look for the same bird on the fence by the child's eight seed beds.
 - Rest and look for a blue feather beside the beds. Plant the seed in its
   own painted pot. Water for flowers tomorrow, or wait two mornings.
   Share a cutting through the note or a conversation with Miss Miriam.
@@ -305,7 +307,7 @@ Claude’s `954a82b` was integrated with adjustments in `8804e02`. Do not reappl
 - Keep the shop signs and door markers attached to the buildings in
   `village_art.gd`. Doorways must stay open when a cutaway hides the roof.
   The cottage and chapel front walls use separate permanent colliders.
-- The home seed patch is outside Miriam's fence, east of the bridge lane.
+- The home seed patch is in front of the cottage, west of the farm lane.
   Use `Roads.clearings()` as well as local path segments for new scenery.
   `tests/path_clearance.gd` checks walking space, the doors, job props,
   seed locations, wildflowers and a sample of ground cover.

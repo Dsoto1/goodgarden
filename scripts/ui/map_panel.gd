@@ -90,9 +90,14 @@ func show_map() -> void:
 	if world and world.player and _toggle and Terrain.outside(world.player.global_position.x, world.player.global_position.z) > 8.0:
 		show_wide(true)
 
+	var garden := UiStyle.story_button(tr("My garden"), false, "sunflower")
+	garden.name = "MyGarden"
+	garden.pressed.connect(func() -> void:
+		close()
+		get_tree().call_group("main", "travel_to", "my_garden"))
 	var done := UiStyle.button(tr("Close the map"), true, "yes")
 	done.pressed.connect(close)
-	add_buttons([done])
+	add_buttons([garden, done])
 
 
 ## True once any place in the wider world has opened (or been visited).
@@ -144,6 +149,9 @@ func _place_pins(world: World) -> void:
 	if _wide:
 		_place_world_pins(world)
 		return
+	# Reserve room for the child, particularly between the two gardens.
+	if world and world.player:
+		_taken.append(Rect2(map_point(world.player.global_position) - Vector2(24, 24), Vector2(48, 48)))
 	for l: Array in LANDMARKS:
 		var badge := Button.new()
 		badge.flat = true

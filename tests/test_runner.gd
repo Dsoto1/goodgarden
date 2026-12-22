@@ -1431,6 +1431,7 @@ func test_vertical_slice_end_to_end() -> void:
 	# Visiting the bench deliberately clears the morning focus and caption.
 	await preload("res://tests/bloom_visits.gd").run(self, main)
 	preload("res://tests/firefly_clearings.gd").run(self, main)
+	await preload("res://tests/cottage_garden.gd").run(self, main)
 	await frames()
 	var sound_spots := world.find_children("*", "SoundSpot", true, false)
 	check(sound_spots.size() >= 12, "the river, waterfall, fountain, sheep and hens can be heard (%d sound spots)" % sound_spots.size())

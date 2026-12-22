@@ -89,9 +89,9 @@
 		{
 			"region": "garden",
 			"at": [
-				-3.8,
+				-3.89,
 				0,
-				-2.4
+				-2.03
 			],
 			"prompt": "Share the seeds",
 			"activity": "share_seeds",
@@ -173,9 +173,9 @@
 		{
 			"region": "garden",
 			"at": [
-				-4.9,
+				-4.68,
 				0,
-				3.3
+				5.58
 			],
 			"prompt": "Replant the flower border",
 			"activity": "replant_border",
@@ -259,9 +259,9 @@
 		{
 			"region": "garden",
 			"at": [
-				-1.2,
+				-0.61,
 				0,
-				1.8
+				2.28
 			],
 			"prompt": "Pick the beans",
 			"activity": "harvest_beans",
@@ -981,9 +981,9 @@
 		{
 			"region": "garden",
 			"at": [
-				-3.8,
+				-3.89,
 				0,
-				-2.4
+				-2.03
 			],
 			"prompt": "Measure the rain",
 			"activity": "garden_rain_gauge",
@@ -1223,9 +1223,9 @@
 		{
 			"region": "garden",
 			"at": [
-				-1.2,
+				-0.61,
 				0,
-				1.8
+				2.28
 			],
 			"prompt": "Plant a new bean row",
 			"activity": "spring_bean_row",
@@ -1235,9 +1235,9 @@
 		{
 			"region": "garden",
 			"at": [
-				-3.8,
+				-3.89,
 				0,
-				-2.4
+				-2.03
 			],
 			"prompt": "Share the flowers",
 			"activity": "share_spring_flowers",
@@ -1900,9 +1900,9 @@
 		{
 			"region": "garden",
 			"at": [
-				-1.2,
+				-0.61,
 				0,
-				1.8
+				2.28
 			],
 			"prompt": "Pick the beans",
 			"activity": "harvest_bean_row",

@@ -516,6 +516,8 @@ func _speak_place(id: String) -> void:
 
 
 func _place_name() -> String:
+	if Discovery.current == "my_garden":
+		return preload("res://scripts/world/cottage_garden.gd").garden_name()
 	var world := Content.get_world("regions")
 	for entry: Dictionary in world.get("regions", []) + world.get("places", []):
 		if entry["id"] == Discovery.current:

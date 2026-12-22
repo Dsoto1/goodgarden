@@ -268,10 +268,12 @@ static func add_bee(root: Node3D, at: Vector3) -> void:
 
 ## A small pour with a fixed spout during the stream. Drops travel in arcs
 ## into the soil. Closing the note removes the whole effect at once.
-static func sprinkle(bed: Node3D, closed: Signal, small_pot := false) -> void:
+static func sprinkle(bed: Node3D, closed: Signal = Signal(), small_pot := false) -> void:
 	var pour := Node3D.new()
 	bed.add_child(pour)
-	closed.connect(pour.queue_free)
+	var soil := 0.08 if closed.is_null() else 0.34
+	if not closed.is_null():
+		closed.connect(pour.queue_free)
 	var spout := Vector3(0.67, 0.72, 0.02) if small_pot else Vector3(0.8, 0.88, 0.16)
 	var can := CraftedProps.watering_can(pour, spout, PI / 2)
 	can.scale = Vector3.ONE * 0.84
@@ -281,16 +283,17 @@ static func sprinkle(bed: Node3D, closed: Signal, small_pot := false) -> void:
 	var t := pour.create_tween().set_parallel()
 	t.tween_property(can, "position:y", can.position.y, 0.32).from(1.56)
 	t.tween_property(can, "rotation:z", tilt, 0.32).set_trans(Tween.TRANS_SINE)
-	for i in 30:
+	var count := 14 if closed.is_null() else 30
+	for i in count:
 		var drop := MeshKit.sphere(pour, 0.015, tip, "glass_blue", Vector3(0.86, 1.5, 0.86), 6, 3)
 		drop.hide()
-		var delay := 0.32 + float(i) * 0.029
+		var delay := 0.32 + float(i) * 0.87 / count
 		var fall := Vector3(-0.13 - 0.12 * sin(i * 1.7), 0, 0.078 * cos(i * 2.3))
 		if small_pot:
 			fall.x = -0.18 - 0.07 * sin(i * 1.7)
 		t.tween_callback(drop.show).set_delay(delay)
 		t.tween_method(func(u: float) -> void:
-			drop.position = tip + fall * u + Vector3.DOWN * (tip.y - 0.34) * u * u,
+			drop.position = tip + fall * u + Vector3.DOWN * (tip.y - soil) * u * u,
 			0.0, 1.0, 0.37).set_delay(delay)
 		t.tween_callback(drop.hide).set_delay(delay + 0.37)
 	t.tween_property(can, "rotation:z", 0.0, 0.32).set_delay(1.22)

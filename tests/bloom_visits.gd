@@ -12,7 +12,7 @@ static func run(suite: Node, main: Main) -> void:
 	var still: bool = Settings.get_value("reduced_motion")
 	var previous := WorldState.to_save()
 	world.mood = "outdoor"
-	world.player.position = Vector3(9.5, 0, -3.4)
+	world.player.position = Vector3(SeedGarden.PATCH.x, 0, SeedGarden.PATCH.y)
 	Days.current_day = 4
 	Settings.set_value("reduced_motion", true)
 	WorldState.set_fact("garden.plot0.kind", "sunflower")

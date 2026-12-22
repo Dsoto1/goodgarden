@@ -1,10 +1,9 @@
 extends Node3D
-## A guest at the child's four seed beds. The two perches sit on Miriam's
-## existing north fence, clear of both the bridge lane and the growing plants.
+## The fig visitor and its family perch by the cottage side of the home garden.
 
 const PATCH := Vector3(SeedGarden.PATCH.x, 0, SeedGarden.PATCH.y)
-const LOOKOUT := Vector3(1.22, 1.29, 1.9)
-const TABLE := Vector3(-0.96, 1.29, 1.9)
+const LOOKOUT := Vector3(-3.58, 1.29, -2.05)
+const TABLE := Vector3(-1.23, 1.29, -2.05)
 const CROSSING := 1.48
 const CUTTING := "kindness.cutting_day"
 const CHILD_SEATS := [0.64, 1.16]

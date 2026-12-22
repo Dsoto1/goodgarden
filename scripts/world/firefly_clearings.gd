@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## Three little pictures, made by the same lights that dance over the grass.
 ## One batch with no lamps, shadows, hit boxes or individual insect nodes.
 
-const CENTRES := [Vector3(-1.00, 1.53, 6.48), Vector3(9.45, 2.19, -4.55), Vector3(-16.46, 1.73, -23.90)]
+const CENTRES := [Vector3(-1.00, 1.53, 6.48), Vector3(SeedGarden.PATCH.x, 2.19, SeedGarden.PATCH.y), Vector3(-16.46, 1.73, -23.90)]
 const MEMORIES := ["fireflies.heart", "fireflies.flower", "fireflies.cross"]
 const NOTES := [
 	"I stood still in the clover. The fireflies made a heart!",
@@ -98,12 +98,16 @@ func _process(delta: float) -> void:
 	var at := world.player.global_position
 	var p := Vector2(at.x, at.z)
 	var site := -1
+	# The clover and the flower beds share a path. Let the nearest
+	# clearing tell its own story wherever their listening circles meet.
+	var nearest := REACH * REACH
 	var nearby := false
 	for i in CENTRES.size():
 		var distance := p.distance_squared_to(Vector2(CENTRES[i].x, CENTRES[i].z))
 		if distance < 16.0 * 16.0:
 			nearby = true
-		if distance <= REACH * REACH:
+		if distance <= nearest:
+			nearest = distance
 			site = i
 	visible = nearby
 	if site != _watching:
