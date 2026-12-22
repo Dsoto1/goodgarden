@@ -9,6 +9,7 @@ static func run(suite: Node, main: Main) -> void:
 	_shelf(suite, world)
 	await _tour(suite, world)
 	_detail(suite, world)
+	_reads(suite, main)
 	var shell := FileAccess.get_file_as_string("res://html/shell.html")
 	suite.check("touch-callout: none" in shell and "overscroll-behavior: none" in shell and "user-select: none" in shell, "a finger held on the game is left to the game")
 	suite.check(ProjectSettings.get_setting("rendering/driver/depth_prepass/enable.web") == false, "in a browser each thing is drawn once")
@@ -55,6 +56,25 @@ static func _tour(suite: Node, world: World) -> void:
 	await suite.frames()
 	suite.check(world.sun.shadow_enabled == shadows and world.is_processing() == running, "the look around leaves the light as it was")
 	suite.check(world.get_child_count() == pieces and world.rig.camera.global_transform.origin.distance_to(at.origin) < 0.5, "and the view, with nothing left behind")
+
+
+## A painting is read once, the everyday ones before the child can play.
+static func _reads(suite: Node, main: Main) -> void:
+	const Story := preload("res://scripts/ui/storybook.gd")
+	Story.read_ahead()
+	var kept := Story._kept.size()
+	main.hud._show_pack(true)
+	var pack := main.hud._pocket.texture
+	main.hud._show_pack(false)
+	suite.check(pack == Story.art("pack") and Story._kept.size() == kept, "opening the backpack has nothing left to read")
+	Story.art("welcome")
+	suite.check(not Story._kept.has("welcome"), "the title's large painting goes with the title")
+	var cats: Array[MeshInstance3D] = []
+	for coat: String in ["grey", "grey", "black"]:
+		cats.append(PetModel.make("cat", {"coat": coat}).get_child(0))
+	suite.check(cats[0].mesh == cats[1].mesh and cats[0].mesh != cats[2].mesh and cats[0].material_override != cats[1].material_override, "a pet on its page and in the pen is shaped once")
+	for cat in cats:
+		cat.get_parent().free()
 
 
 static func _detail(suite: Node, world: World) -> void:

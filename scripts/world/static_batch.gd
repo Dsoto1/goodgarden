@@ -48,11 +48,15 @@ static func bake_accessories(root: Node3D, outdoors := false) -> void:
 	var batch := MeshInstance3D.new()
 	batch.name = "Batched"
 	batch.mesh = _build(items, true)
-	batch.material_override = Style.material("solid", {
+	batch.material_override = baked_material(outdoors)
+	root.add_child(batch)
+
+
+static func baked_material(outdoors := false) -> ShaderMaterial:
+	return Style.material("solid", {
 		"use_vertex_color": true, "vertex_pattern": true, "snow_cover": 1.0 if outdoors else 0.0,
 		"wrap": 0.36, "rim_strength": 0.09,
 	})
-	root.add_child(batch)
 
 
 ## Merges eligible meshes under `root` into children of `root`. `cell` sizes the

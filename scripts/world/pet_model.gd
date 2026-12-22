@@ -10,30 +10,44 @@ extends RefCounted
 const YOUNG := {"lamb": ["lamb", 1.0], "puppy": ["dog", 0.72], "piglet": ["pig", 0.62]}
 
 
+static var _shapes := {} # kind and look -> its mesh
+
+
 static func make(kind: String, look := {}) -> Node3D:
-	var root: Node3D
-	match kind:
-		"cat":
-			root = _cat(look)
-		"bunny":
-			root = _bunny(look)
-		"bird":
-			root = _bird(look)
-		_:
-			var young: Array = YOUNG.get(kind, ["lamb", 1.0])
-			var animal := FarmAnimal.make(str(young[0]))
-			animal.scale = Vector3.ONE * float(young[1])
-			Style.no_snow(animal, true)
-			_farm_collar(animal, kind, str(look.get("extra", "")), str(look.get("ribbon", "")))
-			return animal
+	if not kind in ["cat", "bunny", "bird"]:
+		var young: Array = YOUNG.get(kind, ["lamb", 1.0])
+		var animal := FarmAnimal.make(str(young[0]))
+		animal.scale = Vector3.ONE * float(young[1])
+		Style.no_snow(animal, true)
+		_farm_collar(animal, kind, str(look.get("extra", "")), str(look.get("ribbon", "")))
+		return animal
+	# Shaping one takes a browser 10 to 30 ms. The birds of the valley, and a
+	# pet on its page, in its pen and beside the child, share one mesh.
+	var key := " ".join([kind, look.get("coat", ""), look.get("marks", ""), look.get("extra", ""), look.get("ribbon", "")])
+	if not _shapes.has(key):
+		if _shapes.size() >= 24: # a child trying on every coat and collar
+			_shapes.clear()
+		_shapes[key] = _shape(kind, look)
+	var root := Node3D.new()
+	var body := MeshInstance3D.new()
+	body.name = "Batched"
+	body.mesh = _shapes[key]
+	body.material_override = StaticBatch.baked_material()
+	(body.material_override as ShaderMaterial).set_shader_parameter("stays_whole", true)
+	root.add_child(body)
+	return root
+
+
+## The whole pet as one mesh with one surface.
+static func _shape(kind: String, look: Dictionary) -> Mesh:
+	var root := _cat(look) if kind == "cat" else _bunny(look) if kind == "bunny" else _bird(look)
 	if look.has("ribbon"):
 		var at: Array = {"cat": [Vector3(0, 0.324, -0.063), 1.0], "bunny": [Vector3(0, 0.3, -0.05), 1.0], "bird": [Vector3(0, 0.142, -0.004), 0.5]}[kind]
 		_ribbon(root, at[0], at[1], look.ribbon)
-	# One surface for the entire pet. Drop the construction nodes too.
 	StaticBatch.bake_accessories(root)
-	var batch := root.get_child(0) as MeshInstance3D
-	(batch.material_override as ShaderMaterial).set_shader_parameter("stays_whole", true)
-	return root
+	var mesh := (root.get_child(0) as MeshInstance3D).mesh
+	root.free()
+	return mesh
 
 
 static var _soft := {} # material instance id -> the same colour with a soft finish

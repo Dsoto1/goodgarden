@@ -1,12 +1,32 @@
 extends RefCounted
 ## Art uses normalized coordinates so painted controls and their hit areas
-## stay together on wider screens. Only the current board owns its textures.
+## stay together on wider screens.
+
+## Reading a page's painting takes a browser 20 to 50 ms, and a child opens
+## the backpack again and again. So a painting stays once it has been read:
+## all of them together are 30 MB. Not the two of the title, the largest.
+const SEEN_ONCE := ["welcome", "noel"]
+## What nearly every visit opens. Main reads it while the loading picture is up.
+const EVERYDAY := ["pack", "flap", "book", "letter", "desk", "meadow", "paper", "miriam", "faces", "keepsakes", "village", "play"]
+
+static var _kept := {}
+
 
 static func art(piece: String) -> Texture2D:
-	return load("res://assets/storybook/%s.webp" % piece) as Texture2D
+	if _kept.has(piece):
+		return _kept[piece]
+	var painting := load("res://assets/storybook/%s.webp" % piece) as Texture2D
+	if not piece in SEEN_ONCE:
+		_kept[piece] = painting
+	return painting
 
 
-## One shared sheet per set. Avoid loading portraits and stickers at startup.
+static func read_ahead() -> void:
+	for piece: String in EVERYDAY:
+		art(piece)
+
+
+## One shared sheet per set.
 static func cell(sheet: String, index: int, columns: int, rows: int) -> AtlasTexture:
 	var crop := AtlasTexture.new()
 	crop.atlas = art(sheet)
