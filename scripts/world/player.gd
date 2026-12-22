@@ -27,7 +27,7 @@ var _pad := preload("res://scripts/world/walking_pad.gd").new()
 var _stuck_time := 0.0
 var _spots: Array[TapLight] = [] # where the child is going; the newest first
 var _stride := 0.0
-var _prints: SnowPrints
+var _prints := SnowPrints.new()
 var _giving := 0.0
 var _greeting := -1.0
 var _settling: Tween
@@ -111,6 +111,7 @@ func _ready() -> void:
 	add_child(model)
 	(model as CharacterModel).hold_flowers(Gifts.count())
 	_make_spots()
+	add_child(_prints)
 	GameState.mode_changed.connect(func(_m: GameState.Mode) -> void:
 		if on_parade and _m == GameState.Mode.MENU:
 			_release_pointer()
@@ -212,8 +213,7 @@ func _no_spot() -> void:
 
 func teleport(point: Vector3, facing_y: float) -> void:
 	stop()
-	if _prints:
-		_prints.clear_trail()
+	_prints.clear_trail()
 	global_position = point
 	rotation.y = facing_y
 	velocity = Vector3.ZERO
@@ -486,9 +486,6 @@ func _footsteps(moved: float) -> void:
 		return
 	var world := get_parent() as World
 	if world and world.mood == "outdoor":
-		if not _prints:
-			_prints = SnowPrints.new()
-			add_child(_prints)
 		_prints.step(global_position, get_real_velocity(), get_floor_normal())
 
 

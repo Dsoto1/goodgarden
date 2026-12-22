@@ -245,8 +245,8 @@ func _show_creator(fresh: bool, slot := 0, expected := {}) -> void:
 
 
 ## Builds the world behind a "getting ready" screen, so the wait after
-## pressing a button is never a frozen title. Warm the outdoor shaders
-## behind the cover. A single view is enough on a tablet or browser.
+## pressing a button is never a frozen title. What the child is about to see
+## is drawn once behind the cover too (DrawAhead).
 ## The build itself holds the main thread (see docs/ROADMAP.md, opening the
 ## garden), so the cover's seedling grows as World reports each step.
 func _with_loading(work: Callable) -> void:
@@ -263,17 +263,7 @@ func _with_loading(work: Callable) -> void:
 	if is_instance_valid(_cover):
 		_cover.set_progress(1.0)
 	if is_instance_valid(world) and world.rig and world.player:
-		var at := world.player.global_position + Vector3(0, 1.0, 0)
-		var full := Quality.tier() == "high"
-		var angles := [0.0, 90.0, 180.0, 270.0] if full else [0.0]
-		for yaw: float in angles:
-			world.rig.focus_on(at, 26.0, 22.0, yaw)
-			world.rig.snap()
-			for i in (3 if full else 1):
-				await get_tree().process_frame
-		world.rig.release_focus()
-		world.rig.snap()
-		await get_tree().process_frame
+		await DrawAhead.run(world)
 	if is_instance_valid(_cover):
 		_cover.queue_free()
 	_cover = null

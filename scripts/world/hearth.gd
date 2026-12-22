@@ -70,6 +70,7 @@ static func smoke(parent: Node3D, at: Vector3) -> void:
 	plume.mesh = puff
 	plume.visibility_range_end = 60.0
 	plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plume.add_to_group(DrawAhead.GROUP)
 	parent.add_child(plume)
 	var sync := func(key: String) -> void: _set_motion(key, plume)
 	sync.call("reduced_motion")

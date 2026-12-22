@@ -2582,6 +2582,7 @@ func test_vertical_slice_end_to_end() -> void:
 	Days.start_day(250)
 	check(square._guests.visible and square._loaves.visible and square._jugs.visible, "the guests find the feast the child prepared")
 	await preload("res://tests/tablet_review.gd").checkpoints(self, main)
+	await preload("res://tests/draw_ahead.gd").run(self, main)
 	await preload("res://tests/save_review.gd").run(self, main)
 	# Save and stop through the real buttons, as a child or parent would.
 	var day_before := Days.current_day

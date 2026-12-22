@@ -36,7 +36,9 @@ func _ready() -> void:
 	add_to_group("mood_listeners")
 	add_to_group("world")
 	Style.apply_settings()
-	Quality.apply_viewport(get_viewport())
+	if Quality.adaptive():
+		_budget.level = clampi(int(Settings.get_value("picture_level")), 0, 2)
+	Quality.apply_viewport(get_viewport(), _budget.level)
 	get_viewport().size_changed.connect(_resize_world)
 	set_process(Quality.adaptive())
 	Settings.changed.connect(_on_setting_changed)
@@ -126,6 +128,8 @@ func _ready() -> void:
 	add_child(playmates)
 	add_child(PetFollower.new())
 	_limit_detail_range()
+	if _budget.level > 0:
+		_cover_reach()
 	add_child(sounds)
 	christmas.name = "ChristmasTown"
 	add_child(christmas)
@@ -189,6 +193,7 @@ func _on_setting_changed(key: String) -> void:
 	elif key == "scenery_quality":
 		_budget.level = 0
 		_budget.reset_samples()
+		Settings.set_value("picture_level", 0)
 		set_process(Quality.adaptive() or _free_play_left > 0.0)
 		_apply_budget()
 		air.refresh(mood == "outdoor")
@@ -215,15 +220,21 @@ func _process(delta: float) -> void:
 			set_process(Quality.adaptive())
 			begin_evening()
 			WorldState.set_fact("valley.free_evening_day", Days.current_day)
-	if Quality.adaptive() and _budget.sample(delta):
+	if Quality.adaptive() and _budget.sample(delta, not rig.indoors()):
+		# Start there next time, rather than find it again on the doorstep.
+		Settings.set_value("picture_level", _budget.level)
 		_apply_budget()
 
 
 func _apply_budget() -> void:
 	Quality.apply_viewport(get_viewport(), _budget.level)
 	_shadow_quality()
-	# Keep the same meadow and flowers near the child. Only change how
-	# far away patches are drawn, never rebuild the world during play.
+	_cover_reach()
+
+
+## Keep the same meadow and flowers near the child. Only change how far away
+## patches are drawn, never rebuild the world during play.
+func _cover_reach() -> void:
 	var reach: float = Quality.value("cover_range")
 	if _budget.level > 0:
 		reach = 19.0 if _budget.level == 1 else 16.0
@@ -324,8 +335,7 @@ func _shadow_quality() -> void:
 	# device cannot afford another render pass for real-time shadows.
 	var shadows: bool = _budget.level < 2
 	if sun.shadow_enabled != shadows:
-		sun.shadow_enabled = shadows
-		_refresh_light(false)
+		light_shadows(shadows)
 	sun.directional_shadow_max_distance = Quality.value("shadow_distance") if _budget.level == 0 else 16.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high else DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_split_1 = 0.38
@@ -333,6 +343,12 @@ func _shadow_quality() -> void:
 	sun.shadow_bias = 0.044
 	sun.shadow_normal_bias = 1.0
 	sun.shadow_blur = 1.4 if high else 1.0
+
+
+## The same light with or without real-time shadows (see _without_shadow_pass).
+func light_shadows(on: bool) -> void:
+	sun.shadow_enabled = on
+	_refresh_light(false)
 
 
 ## The sea beyond the river's mouth, and the lake in the south-eastern hills.
@@ -776,6 +792,7 @@ func _build_snowfall() -> void:
 	flake.material = m
 	_snowfall.mesh = flake
 	_snowfall.position = Vector3(0, 7, 0)
+	_snowfall.add_to_group(DrawAhead.GROUP)
 	player.add_child(_snowfall)
 
 

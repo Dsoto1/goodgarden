@@ -81,6 +81,7 @@ static func _batch(parent: Node3D, shader: Shader, parts: Array, center := Vecto
 		mm.set_instance_transform(i, parts[i][0])
 		mm.set_instance_custom_data(i, parts[i][1])
 	node.multimesh = mm
+	node.add_to_group(DrawAhead.GROUP)
 	parent.add_child(node)
 	return node
 

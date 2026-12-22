@@ -17,4 +17,5 @@ static func place(parent: Node3D, at: Vector3) -> void:
 	rings.mesh = _patch
 	rings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rings.visibility_range_end = 40.0
+	rings.add_to_group(DrawAhead.GROUP)
 	parent.add_child(rings)

@@ -196,6 +196,7 @@ func _build_wake() -> void:
 	fade.colors = PackedColorArray([Color(1.0, 0.94, 0.7, 0.0), Color(1.0, 0.94, 0.7, 0.75), Color(0.9, 0.96, 1.0, 0.0)])
 	_trail.color_ramp = fade
 	_trail.emitting = false
+	_trail.add_to_group(DrawAhead.GROUP)
 	add_child(_trail)
 
 

@@ -113,6 +113,7 @@ func _build_rain(player: Node3D) -> void:
 	_rain.mesh = drop
 	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_rain.position = Vector3(0, 8, 0)
+	_rain.add_to_group(DrawAhead.GROUP)
 	player.add_child(_rain)
 	Settings.changed.connect(_update_drops)
 
@@ -156,6 +157,8 @@ func _puddle(k: int) -> void:
 	water.material_override = m
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(water)
+	if k == 0:
+		water.add_to_group(DrawAhead.GROUP)
 	var it := Interactable.create(root, Vector3.ZERO, "Splash in the puddle", Callable(), 0.7, 0.6)
 	it.round_thing(Vector3(0, 0.06, 0), Vector2(1.6, 0.12))
 	it.reach = 1.4
@@ -245,4 +248,5 @@ func _build_rainbow() -> void:
 	_rainbow.material_override = m
 	_rainbow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_rainbow.position = Vector3(18, -14, -112)
+	_rainbow.add_to_group(DrawAhead.GROUP)
 	add_child(_rainbow)

@@ -21,6 +21,7 @@ func _ready() -> void:
 	multimesh.use_custom_data = true
 	multimesh.mesh = sole
 	multimesh.instance_count = COUNT
+	add_to_group(DrawAhead.GROUP)
 	clear_trail()
 	Days.day_started.connect(func(_day: int) -> void: clear_trail())
 	Settings.changed.connect(func(key: String) -> void:

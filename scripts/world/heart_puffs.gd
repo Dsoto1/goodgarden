@@ -89,6 +89,14 @@ static func still(parent: Node3D, pos: Vector3, size := 1.0) -> MeshInstance3D:
 	return heart
 
 
+## One piece on its own, before the first is wanted, for DrawAhead.
+static func sample(kind: String) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = _mesh(kind)
+	piece.material_override = _material(kind)
+	return piece
+
+
 ## How many pieces exist now (for tests).
 static func pool_size() -> int:
 	_prune()

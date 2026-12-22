@@ -27,6 +27,7 @@ func _init() -> void:
 	# Stays where it was put while the child walks.
 	top_level = true
 	visible = false
+	add_to_group(DrawAhead.GROUP)
 	set_process(false)
 
 

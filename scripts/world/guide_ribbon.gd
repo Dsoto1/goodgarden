@@ -60,6 +60,8 @@ func _ready() -> void:
 	_seeds.multimesh = mm
 	_seeds.extra_cull_margin = 1.0
 	add_child(_seeds)
+	add_to_group(DrawAhead.GROUP)
+	_seeds.add_to_group(DrawAhead.GROUP)
 	for i in SEEDS:
 		_lights.append(SeedLight.new())
 	clear()

@@ -48,6 +48,7 @@ func build(world: Node) -> void:
 	# Ripples, a falling bead, two splashes, then optional fine spray and
 	# a smaller following drop. The tiers use a prefix of this same batch.
 	multimesh.instance_count = ends.size() * 7
+	add_to_group(DrawAhead.GROUP)
 	for i in multimesh.instance_count:
 		var end := ends[i % ends.size()]
 		var part := i / ends.size()

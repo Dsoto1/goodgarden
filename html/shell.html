@@ -12,6 +12,19 @@ html, body, #canvas {
 	margin: 0;
 	padding: 0;
 	border: 0;
+	/* A finger held down belongs to the game: no text loupe, no "copy" menu,
+	no grey flash and no pulling the page about. */
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	overscroll-behavior: none;
+}
+
+/* The engine's own boxes for typing a name or a PIN. */
+input, textarea {
+	-webkit-user-select: text;
+	user-select: text;
 }
 
 body {
@@ -385,6 +398,30 @@ opacity animations keep running then, so the lines take turns by opacity. */
 			</div>
 		</div>
 
+		<script>
+// The engine prepares five programs for every material and draws with only
+// one of them. The other four are its untouched defaults, made for baked
+// light maps, which this game doesn't have. They were two thirds of that
+// work, at the start and again at every first spark or heart. So the
+// browser gets an empty program in their place. A program the engine does
+// draw with begins with DISABLE_LIGHTMAP and never matches.
+(function () {
+	const gl = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	if (!gl) {
+		return;
+	}
+	const untouched = ['#version 300 es', '#define DISABLE_REFLECTION_PROBE', '#define USE_RADIANCE_MAP', '#define BASE_PASS', '#define APPLY_TONEMAPPING', ''].join('\n');
+	const give = gl.shaderSource;
+	gl.shaderSource = function (shader, text) {
+		if (text.startsWith(untouched)) {
+			text = text.includes('gl_Position')
+				? '#version 300 es\nvoid main() { gl_Position = vec4(0.0); }'
+				: '#version 300 es\nprecision mediump float;\nout vec4 colour;\nvoid main() { colour = vec4(0.0); }';
+		}
+		give.call(this, shader, text);
+	};
+}());
+		</script>
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;

@@ -15,6 +15,7 @@ const MEADOWS := [
 
 func _ready() -> void:
 	name = "ValleyAir"
+	add_to_group(DrawAhead.GROUP)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 6.0
 	var mat := ShaderMaterial.new()

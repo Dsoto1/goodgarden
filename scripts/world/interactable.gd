@@ -156,6 +156,7 @@ func on_wall(middle: Vector3, size: Vector2, yaw := 0.0) -> void:
 	glow.rotation.y = yaw
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	glow.visible = false
+	glow.add_to_group(DrawAhead.GROUP)
 	add_child(glow)
 	own_glow = glow
 	_marker.position = middle - position + Vector3(0, size.y / 2.0 + 0.05, 0)
@@ -387,6 +388,14 @@ func _animal() -> Node3D:
 	if w and w.model and not (w.model is CharacterModel):
 		return w.model
 	return null
+
+
+## The outline of light, for DrawAhead.
+static func glow_sample() -> MeshInstance3D:
+	var sample := MeshInstance3D.new()
+	sample.mesh = BoxMesh.new()
+	sample.material_override = _glow_material(true, false)
+	return sample
 
 
 static func _glow_material(pulse: bool, whole: bool) -> ShaderMaterial:

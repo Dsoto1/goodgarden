@@ -26,6 +26,7 @@ var _remembered := false
 
 func _ready() -> void:
 	name = "Fireflies"
+	add_to_group(DrawAhead.GROUP)
 	hide()
 	set_process(false)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

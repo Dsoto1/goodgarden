@@ -60,6 +60,11 @@ func pop_zone(framing: Dictionary) -> void:
 	_zones.erase(framing)
 
 
+## In the cottage, the chapel or a room: seen steeply from above, walls lifted.
+func indoors() -> bool:
+	return not _zones.is_empty() and float(_zones.back().get("pitch", 0.0)) > 40.0
+
+
 ## Frames a point for conversation or activity. Cleared with release_focus().
 func focus_on(point: Vector3, distance: float, pitch: float, yaw := 0.0, cutaway: Variant = null) -> void:
 	_focus = {"point": point, "distance": distance, "pitch": pitch, "yaw": yaw}
