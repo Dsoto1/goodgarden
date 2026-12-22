@@ -69,9 +69,34 @@ static func run(suite: Node, main: Main) -> void:
 	var across := line.plan(Vector3(5.5, 0, -9), Vector3(5.5, 0, -19), 1.0)
 	suite.check(across and line.path.sample_baked(5.1).y > 0.91, "the line follows the arch of the bridge")
 	suite.check(not line.plan(home, main.world.regions.ship_cabin.global_position, 1.0), "there is no imaginary shortcut to an isolated floor")
+	_tap_light(suite, player)
 	player.teleport(home, yaw)
 	Settings.set_value("reduced_motion", still)
 	bird.show_way()
+
+
+## A tap on the ground is answered by a small soft light there: at once, on
+## the ground's own height, and it melts away instead of popping.
+static func _tap_light(suite: Node, player: Player) -> void:
+	Settings.set_value("reduced_motion", false)
+	player.teleport(Vector3(5.5, 0, -9), 0)
+	var arch := Vector3(5.5, 0.92, -14.1)
+	player.walk_to(arch)
+	var light := player._spots[0]
+	light._process(0.05)
+	var early := light.strength
+	light._process(0.1)
+	suite.check(light.visible and early > 0.0 and early < 1.0 and light.strength == 1.0 and light._opened < 0.5 and light.global_position.distance_to(arch) < 0.05, "a tap on the bridge lights up there, on top of its arch")
+	player.walk_to(Vector3(5.5, 0, -18))
+	light._process(0.1)
+	suite.check(player._spots[0] != light and player._spots[0].visible and light.visible and light.strength < 1.0, "the next tap has its own light while the last one melts")
+	Settings.set_value("reduced_motion", true)
+	player.walk_to(Vector3(5.5, 0, -8))
+	suite.check(player._spots[0]._opened == 1.0, "no ring opens with Less motion")
+	player.stop()
+	for spot in player._spots:
+		spot._process(0.5)
+	suite.check(not player._spots[0].visible and not player._spots[1].visible, "and the lights are gone when the child stops")
 
 
 ## A child never keeps to a line. A step or two aside changes nothing, and

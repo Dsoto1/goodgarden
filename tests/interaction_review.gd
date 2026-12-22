@@ -2,15 +2,14 @@ extends RefCounted
 ## Exercise the same job selectors used by the HUD, guide bird and player,
 ## including days reached by resting without completing earlier letters.
 
-# The pointer tests need the physics space and destination marker, without
+# The pointer tests need the physics space and the tap's light, without
 # a walking animation or player model.
 class TapPlayer:
 	extends Player
 
 	func _ready() -> void:
 		set_physics_process(false)
-		_dest_marker = MeshInstance3D.new()
-		add_child(_dest_marker)
+		_make_spots()
 
 
 static func run(suite: Node) -> void:

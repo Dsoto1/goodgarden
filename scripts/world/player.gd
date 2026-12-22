@@ -25,7 +25,7 @@ var finished_parade := false
 var _stick := Vector2.ZERO
 var _pad := preload("res://scripts/world/walking_pad.gd").new()
 var _stuck_time := 0.0
-var _dest_marker: MeshInstance3D
+var _spots: Array[TapLight] = [] # where the child is going; the newest first
 var _stride := 0.0
 var _prints: SnowPrints
 var _giving := 0.0
@@ -110,11 +110,7 @@ func _ready() -> void:
 	model = CharacterModel.new().build(current_look())
 	add_child(model)
 	(model as CharacterModel).hold_flowers(Gifts.count())
-	# Child of the player but top-level, so it stays where it was placed in the world.
-	_dest_marker = MeshKit.cylinder(self, 0.35, 0.35, 0.02, Vector3.ZERO, "marker", 16)
-	_dest_marker.top_level = true
-	_dest_marker.visible = false
-	_dest_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_make_spots()
 	GameState.mode_changed.connect(func(_m: GameState.Mode) -> void:
 		if on_parade and _m == GameState.Mode.MENU:
 			_release_pointer()
@@ -182,7 +178,7 @@ func stop(cancel_pointer := true) -> void:
 	_pending_use = null
 	if cancel_pointer:
 		_release_pointer()
-	_dest_marker.visible = false
+	_no_spot()
 	velocity = Vector3.ZERO
 
 
@@ -196,8 +192,22 @@ func walk_to(point: Vector3, use: Interactable = null) -> void:
 	_walk_target = _next_waypoint()
 	_pending_use = use
 	_stuck_time = 0.0
-	_dest_marker.visible = use == null
-	_dest_marker.global_position = Vector3(point.x, 0.03, point.z)
+	_no_spot()
+	if use == null:
+		_spots.reverse()
+		_spots[0].show_at(point)
+
+
+## Two lights take turns: one melts away while the next comes up.
+func _make_spots() -> void:
+	for k in 2:
+		_spots.append(TapLight.new())
+		add_child(_spots[k])
+
+
+func _no_spot() -> void:
+	for spot in _spots:
+		spot.melt()
 
 
 func teleport(point: Vector3, facing_y: float) -> void:
@@ -235,7 +245,7 @@ func _input(event: InputEvent) -> void:
 			_walk_target = null
 			_path.clear()
 			_pending_use = null
-			_dest_marker.visible = false
+			_no_spot()
 		if _steering:
 			_stick = shift.limit_length(64.0) / 64.0
 			_pad.steer(_press_at, _stick)
@@ -310,7 +320,7 @@ func _physics_process(delta: float) -> void:
 			on_parade = false
 			_walk_target = null
 			_pending_use = null
-			_dest_marker.visible = false
+			_no_spot()
 			var yaw := camera.global_rotation.y if camera else 0.0
 			desired = Vector3(input.x, 0, input.y).rotated(Vector3.UP, yaw) * SPEED
 		elif _pending_use and _pending_use.is_available() and global_position.distance_squared_to(_pending_use.global_position) <= _pending_use.reach * _pending_use.reach:

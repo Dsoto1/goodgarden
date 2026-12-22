@@ -98,7 +98,6 @@ const COLORS := {
 	"bird_belly": Color("fbf1dc"),
 	"distant": Color("a9b6c8"),
 	"distant_dark": Color("8e9bb0"),
-	"marker": Color("ffd76a"),
 }
 
 ## Painted surface pattern per palette colour (see shaders/patterns.gdshaderinc).
@@ -136,11 +135,6 @@ static func mat(name: String) -> Material:
 			m = Style.flat(color(name), {"window_pane": true})
 		"lantern":
 			m = Style.flat(color(name), {"emission_color": color(name) * 0.45})
-		"marker":
-			var s := StandardMaterial3D.new()
-			s.albedo_color = color(name)
-			s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			m = s
 		"distant", "distant_dark":
 			var d := StandardMaterial3D.new()
 			d.albedo_color = color(name)
