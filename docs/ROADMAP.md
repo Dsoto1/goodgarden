@@ -17,13 +17,13 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 
 ## Recently delivered
 
-- **Christmas Mode and a calmer guide bird** (same branch as the round below, on top of it, not yet published). Each has its own section in the [handoff](../HANDOFF.md):
+- **Christmas Mode and a calmer guide bird** (published on 2026-12-22 as `53c9992`). Each has its own section in the [handoff](../HANDOFF.md):
   - *Christmas Mode:* a switch for the grown-ups that puts the whole valley under snow with lights, carols, a tree to decorate, a present each day and the manger, while the days and jobs go on as they are.
   - *The guide bird* glides without jumps, and a soft ribbon of light replaces the arrows.
   - *The Saturday snowman* is built where everyone can see him, gets a hat, and stays while the snow does.
   - Ideas for later, not started: skating on the frozen pond, and snowballs.
-- **The second playtest round** (branch `claude/nifty-brown-a73kyb`, not yet published). Each part has its own section in the [handoff](../HANDOFF.md):
-  - *My pets:* the cat is hers, a pen with a sign to mend and paint, animals that ask to come home, one that walks along.
+- **The second playtest round** (published on 2026-12-22 as `53c9992`). Each part has its own section in the [handoff](../HANDOFF.md):
+  - *My pets:* the cat is the child's own, a pen with a sign to mend and paint, animals that ask to come home, one that walks along.
   - *The family tree* as a picture, and lanterns on the great oak.
   - *Clear views:* a tree that comes between the child and the camera steps out of the picture, nothing fills the screen at a job, an animal or along a path, and the camera no longer slips into the roofs of the cottage and the chapel. The parade goes round the fountain, growing by a picture each time.
   - *Soft glow* and one small picture instead of gold gems. Things done today go quiet.
