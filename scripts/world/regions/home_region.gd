@@ -8,9 +8,11 @@ const Room := preload("res://scripts/world/regions/cottage_room.gd")
 const BedroomMirror := preload("res://scripts/world/bedroom_mirror.gd")
 const ChildProfile := preload("res://scripts/child_profile.gd")
 const Supper := preload("res://scripts/world/regions/supper.gd")
-## The pets' pen (PetPen): west of the big tree, north of the fig tree story spot
-## (Zacchaeus, (-9.2, 0, 2.7)) so the two never share a tap.
-const PEN_AT := Vector3(-9.8, 0, -1.3)
+## The pets' pen (PetPen): west of the big tree, well north of the fig tree
+## story spot (Zacchaeus, (-9.2, 0, 2.7)) so the two never share a tap and the
+## play camera, following a child at the gate, looks over the fig tree's crown
+## and past the orchard row into the pen.
+const PEN_AT := Vector3(-10.0, 0, -3.6)
 
 var _letter: Node3D
 var _letter_use: Interactable
@@ -133,7 +135,7 @@ func build() -> void:
 	add_clearing(Vector3(-6.5, 0, 8.5), Vector2(2.6, 2.4))
 	# The pets' pen in the west yard, there from the first day (see PetPen).
 	PetPen.make(self, PEN_AT)
-	add_clearing(PEN_AT + Vector3(0, 0, 0.3), Vector2(4.0, 4.0))
+	add_clearing(PEN_AT + Vector3(0, 0, 0.3), PetPen.SIZE + Vector2(1.2, 1.6))
 	# Wake facing the stand, in reach of the letter and clear of the bed.
 	add_anchor("home_spawn", Vector3(-0.4, 0.1, 1.1), PI - 0.65)
 	add_anchor("home_door", Vector3(0, 0, 5.0), 0.0)

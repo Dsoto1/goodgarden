@@ -54,7 +54,14 @@ func paint() -> String:
 
 
 func _build(region: Region) -> void:
-	MeshKit.box(self, Vector3(0.1, 1.05, 0.1), Vector3(0, 0.52, 0), "wood_dark")
+	# The post never changes: plain scenery beside the sign, so the region's
+	# merge draws it with the rest of the yard.
+	var post := Node3D.new()
+	post.name = "PenSignPost_" + pen_id
+	post.position = position
+	post.rotation = rotation
+	region.add_child(post)
+	MeshKit.box(post, Vector3(0.1, 1.05, 0.1), Vector3(0, 0.52, 0), "wood_dark")
 	_board = Node3D.new()
 	_board.name = "Board"
 	_board.position = Vector3(0, 1.0, 0.07)

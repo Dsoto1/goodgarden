@@ -257,6 +257,41 @@ The new **pen** view stands on the path south of the pen, looking at it.
   sign beyond 30 m.
 - Not measured on a real tablet.
 
+### The bigger pen (December 2026)
+
+The pen read too small from the play camera, so it grew from 3.2 × 3.0 m to
+5.0 × 4.0 m and moved north-west to (-10.0, 0, -3.6) in the home yard. The
+five houses stand in an arc along the back (the corner shelters turned in
+from the sides), each pet potters in front of its own door, the trough runs
+along the east rail, and the PETS sign stands by the east front corner post
+instead of in front of the animals. A pet named at the gate now walks over
+to its house. The **pen** view in `tools/perf_probe.tscn` now stands where the
+child stands at the gate, 1.3 m south of it (`home_door` + (-10.0, 0, -5.3)).
+
+Draw calls, 1280×800, same build for each column (pen left out for "without"):
+
+| View | Low without | Low, empty | Low, full | Medium without | Medium, empty | Medium, full |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pen, before (old pen, old view) | 581 | 590 | 622 | 709 | 724 | 756 |
+| Pen, after (at the new gate) | 539 | 551 | 566 | 677 | 688 | 705 |
+| Home, after | 309 | 311 | 313 | 349 | 351 | 356 |
+| Garden, after | 670 | 672 | 677 | 827 | 830 | 836 |
+| River, after | 674 | 684 | 685 | 745 | 753 | 755 |
+
+- The full pen now costs **+27 on low and +28 on medium** at the gate (was
+  +41 and +47 in front of the old pen), inside the ~30 budget, although the
+  pen is twice the size. Of that, about 5 are the tap markers of the animals
+  in reach (a gem and a rim each), which the marker work on another branch
+  changes.
+- Where it came from: the five names are glyph meshes (`TextMesh`) merged into
+  the houses' one mesh (5 labels were 5 draws; the hidden `Label3D`s still
+  hold the text); the bird house is plaster, not cloth, so it merges too; the
+  sign post is plain scenery in the region merge; the cat, bunny and bird and
+  a farm pet's collar use one soft finish so each merges into one draw
+  (`PetModel._one_finish`); and on Balanced and Light the pen pets skip the
+  shadow pass like the yard's other small things (about 8 draws).
+- The farm pets (lamb, puppy, piglet) are still two surfaces each.
+
 ## Layout pass (December 2026)
 
 Every screen was checked at three shapes: an iPad (1024×768), an iPad with
