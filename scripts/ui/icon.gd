@@ -10,6 +10,8 @@ const _CalendarIcons := preload("res://scripts/ui/calendar_icons.gd")
 
 
 static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
+	if r.size.x <= 0.0 or r.size.y <= 0.0:
+		return # not laid out yet
 	if _PetIcons.draw(ci, kind, r, color) or _CalendarIcons.draw(ci, kind, r, color):
 		return
 	var c := r.get_center()
