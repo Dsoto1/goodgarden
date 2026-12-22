@@ -84,7 +84,7 @@ static func _by_itself(suite: Node, main: Main) -> void:
 	hud._saved_wait = 0.0
 	SaveService.autosave()
 	suite.check(hud._saved.visible and hud._saved.get_global_rect().end.y <= hud._tiles.get_global_rect().position.y, "a small sign says the garden was saved, clear of the buttons")
-	await suite.wait(1.8)
+	await suite.wait(2.4) # it stays a moment, then fades
 	suite.check(not hud._saved.visible, "and goes away again")
 	SaveService.autosave()
 	suite.check(not hud._saved.visible, "it doesn't come back at every save")

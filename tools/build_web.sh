@@ -50,6 +50,7 @@ mkdir "$tmp/web"
 for ext in html js pck wasm audio.worklet.js; do
   [[ -s "$tmp/web/index.$ext" ]] || { echo "Missing index.$ext" >&2; exit 1; }
 done
+"$godot" --headless --path . --script res://tools/web_sound.gd -- "$tmp/web/index.js"
 grep -Fq 'const GODOT_THREADS_ENABLED = false;' "$tmp/web/index.html"
 # The game's own page (html/shell.html), not Godot's default one.
 grep -Fq 'window.goodGardenLoading' "$tmp/web/index.html"

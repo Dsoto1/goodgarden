@@ -1124,6 +1124,12 @@ func test_recorded_sounds() -> void:
 		check(loops, "'%s' repeats seamlessly" % sound)
 	check(not AudioService.has_recording("complete") and AudioService._stream("complete") is AudioStreamWAV, "the finishing chime stays a gentle synthesized one")
 	check(not AudioService.has_recording("chapel"), "the Chapel keeps its quiet synthesized pad")
+	for sound: String in AudioService.KEPT:
+		var kept := AudioService._stream(sound) as AudioStreamOggVorbis
+		check(kept != null and absf(kept.get_length() - AudioService._synthesize(sound).get_length()) < 0.05, "'%s' is kept ready, so nothing stops for it (tools/bake_sounds.tscn)" % sound)
+	check((AudioService._stream("chapel") as AudioStreamOggVorbis).loop, "and the pad goes on and on")
+	for midi: int in [76, 81, 72, 79, 84, 88]:
+		check(ToyPiano._load_note("bells%d" % midi), "bell %d of the little chimes is ready too" % midi)
 	var parent := Node3D.new()
 	add_child(parent)
 	var river := SoundSpot.looping(parent, "river", Vector3.ZERO, 14.0)
@@ -1336,6 +1342,7 @@ func test_garden_safety() -> void:
 
 
 func test_vertical_slice_end_to_end() -> void:
+	Settings.set_value("reduced_motion", false) # everything moves, as for most children
 	SaveService.delete_save()
 	var main: Main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -1384,6 +1391,10 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(GameState.mode(), GameState.Mode.EXPLORE, "exploring after start")
 	eq(Days.current_day, 1, "day 1")
 	check(Invitations.has_unread(), "day 1 letter waiting")
+	for i in 60: # the cat may walk past just then
+		if Interaction.focused != null and Interaction.focused.prompt == "Read the letter":
+			break
+		await frames(1)
 	check(Interaction.focused != null and Interaction.focused.prompt == "Read the letter", "the morning prompt leads to the letter, not back to bed")
 	check(main.hud._prompt_panel.visible and not main.hud._invite.visible, "one invitation to read, never two")
 	main.hud._pack.pressed.emit()

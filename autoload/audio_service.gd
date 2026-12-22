@@ -54,6 +54,13 @@ const LOOPS := ["outdoor", "interior", "river", "waterfall", "fountain"]
 const VOICE_RECHECK_MSEC := 2000
 
 const LANDSCAPES := ["wind", "shore", "boughs", "rain", "crickets", "square"]
+## Sounds of the game's own that take a while to work out (half a second for
+## the Sunday bells), kept ready beside the landscapes: the chapel's pad used
+## to stop the game at the door. Run tools/bake_sounds.tscn after changing
+## how one of them is made.
+const KEPT := ["bells", "chapel", "bell_pull", "celebrate"]
+## The longest sounds that are first heard on the first walk (unpack_ahead).
+const LONG := ["boughs", "square", "hens"]
 var _crossfade: Tween
 var _cricket_fade: Tween
 var _crickets: AudioStreamPlayer
@@ -212,6 +219,16 @@ func world_stream(sound: String) -> AudioStream:
 	return null if options.is_empty() else options.pick_random()
 
 
+## A browser unpacks the whole of a sound before its first note. For the
+## longest ones that is long enough to see, so Main has it done while the
+## loading picture is up.
+func unpack_ahead() -> void:
+	for sound: String in LONG if OS.has_feature("web") else []:
+		for stream: AudioStream in _recorded(sound):
+			if not AudioServer.is_stream_registered_as_sample(stream):
+				AudioServer.register_stream_as_sample(stream)
+
+
 # --- Narration ------------------------------------------------------------
 
 func _setting_changed(key: String) -> void:
@@ -361,8 +378,14 @@ func _stream(sound: String) -> AudioStream:
 	if not options.is_empty():
 		return options.pick_random()
 	if not _cache.has(sound):
-		_cache[sound] = _synthesize(sound)
+		_cache[sound] = _kept(sound) if sound in KEPT else _synthesize(sound)
 	return _cache[sound]
+
+
+static func _kept(sound: String) -> AudioStream:
+	var stream: AudioStreamOggVorbis = load("res://assets/soundscapes/" + sound + ".ogg")
+	stream.loop = sound == "chapel"
+	return stream
 
 
 ## The loaded recordings for `sound` (empty if it has none).
