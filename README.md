@@ -22,6 +22,10 @@ These are local saves. Anyone with access to this browser profile can open any g
 
 In **For grown-ups → Settings**, choose interests for activity suggestions based on that child’s upcoming days and work level. The optional daily playtime limit starts off. When enabled, it counts active play on this device’s calendar day. The child gets a warning and can finish a story or activity. A grown-up can add 10 or 20 minutes for today. Each child has separate choices.
 
+### Christmas Mode
+
+In **For grown-ups → Settings → Christmas**, turn on **Christmas Mode** to put the whole valley under snow, with lights, carols, a big tree to decorate and a present to open each day. The days, letters and jobs go on as usual. It applies to every garden on the device, and turning it off brings back the valley as it was.
+
 ### Siblings and relatives
 
 Open **Pause → For grown-ups → Family** inside a child’s garden. Choose **Connect** beside a sibling on the same device and browser profile. That one choice connects them both. **Kindness ideas** adds an optional activity for the current child to do for their sibling. You can edit or remove it under **Letters**.

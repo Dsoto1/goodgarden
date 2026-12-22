@@ -345,6 +345,58 @@ A signpost is some thirty small pieces. Merge each one as it is made
 Trees that step aside (see the handoff) cost no draws, only a few sums per
 leaf. Speed on a real tablet is still to be measured.
 
+### Christmas Mode (2026-12-22)
+
+Draw calls (and triangles) on day 1 with the switch off and on, 1280×800,
+from the same views (`tools/perf_probe.tscn -- --tiers=low,medium --day=1`,
+then again with `--merry`):
+
+| View | Low, off | Low, on | Medium, off | Medium, on |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 306 (241k) | 310 (337k) | 338 (281k) | 336 (377k) |
+| Pen | 511 (494k) | 528 (641k) | 648 (751k) | 663 (929k) |
+| Garden | 647 (564k) | 657 (723k) | 799 (868k) | 799 (1068k) |
+| Village | 440 (686k) | 454 (850k) | 491 (741k) | 502 (906k) |
+| River | 644 (547k) | 663 (719k) | 712 (647k) | 729 (827k) |
+| Overlook | 195 (258k) | 201 (356k) | 216 (302k) | 209 (397k) |
+
+With the switch off nothing is built, and every view stays within two draws of
+the round above. With it on, a view takes at most 19 more draws, because each
+place's garlands, bows and presents are one mesh and its bulbs one call. It
+takes a quarter to two fifths more triangles. Two kinds of thing cost far more
+than they showed, and look the same with few-sided parts: a knitted hat and
+scarf (as much as the neighbour wearing them) and bows.
+
+Loading takes as long as without it (about 12.4 s either way on a desktop
+without a graphics card), and turning the switch on in the middle of play
+takes 0.18 s there.
+
+### Daylight without shadows (2026-12-22)
+
+When the frame rate stays below 25, the world stops drawing real-time shadows.
+Average brightness of the same view (0–255, medium scenery, 800×600), before
+and after matching the sun and sky to it (`World._without_shadow_pass`):
+
+| View | With shadows | Without, before | Without, now |
+| --- | ---: | ---: | ---: |
+| Spring day | 162 | 122 (−25%) | 155 (−5%) |
+| Rain | 154 | 120 (−22%) | 147 (−4%) |
+| Dusk | 113 | 89 (−21%) | 108 (−4%) |
+| Christmas Mode | 214 | 156 (−27%) | 209 (−3%) |
+| Christmas Mode, dusk | 136 | 101 (−26%) | 129 (−5%) |
+| Cottage | 165 | 121 (−27%) | 172 (+4%) |
+| Chapel | 166 | 123 (−26%) | 161 (−3%) |
+
+![Christmas Mode on a slow device, before and now](screenshots/slow_device_daylight.jpg)
+
+It costs nothing per frame. Software-drawn Chromium always ends up on this
+level, so browser pictures from before this date look duller than the game.
+
+### The snowy title
+
+The snowy title picture is 16 KB of text and takes about 0.05 s to draw on a
+desktop. Not yet measured on a real tablet.
+
 ## Layout pass (December 2026)
 
 Every screen was checked at three shapes: an iPad (1024×768), an iPad with

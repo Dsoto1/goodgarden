@@ -9,6 +9,7 @@ extends Node
 ## (--walk=<kind> picks another walker, --walk= none). --views=a,b measures
 ## only those views. --day=<n> starts on that day (closed roads and far places
 ## aren't drawn before they open, so day 1 is lighter than day 71).
+## --merry measures with Christmas Mode on.
 
 const VIEWS := [
 	["home", "home_spawn", Vector3(3.2, 0, -0.2)],
@@ -39,6 +40,8 @@ func _ready() -> void:
 		if arg.begins_with("--tiers="):
 			tiers = arg.substr(8).split(",")
 		pets = pets or arg == "--pets"
+		if arg == "--merry":
+			Settings.set_value("christmas_mode", true)
 		if arg.begins_with("--walk="):
 			walker = arg.substr(7)
 		if arg.begins_with("--views="):

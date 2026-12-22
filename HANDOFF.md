@@ -15,11 +15,60 @@ Claude is taking the lead for the next few days. Use the [active queue](docs/ROA
 4. For loading work, trace `Main._with_loading` → `World._ready` → `_load_region`, `_bake_navigation` and `_grow_ground_cover`. Today the game builds all regions up front. Preserve saved positions, named anchors, navigation links, NPC schedules, discovery zones, guide jobs and parade paths. A child may resume in a distant room or arrive by map without approaching on foot.
 5. At each stopping point update the active queue with the commit, measurements and remaining risks. Report tested Git revision and live revision separately. Never use real children's data for a test.
 
-Status on 2026-12-22: `main` and the live game are both `ec5d2a6`. The round that answers the second playtest (pets and their pen, the family tree, clear views, the parade round the fountain, the soft glow, the calendar and quiet edges) is on `claude/nifty-brown-a73kyb`, the branch this work is assigned to. (Its first half was also pushed to `claude/playtest-round-3`, which now stops at `f6790c8`.) It waits for the owner to look and say publish. The full suite passes with **4,621 checks**, and 218 activities, 253 days and 10 dialogues validate. Nothing in it has been tried on a physical tablet or a MacBook.
+Status on 2026-12-22: `main` and the live game are both `ec5d2a6`. Two finished rounds wait on `claude/nifty-brown-a73kyb`, the branch this work is assigned to, for the owner to look and say publish:
+
+1. The answer to the second playtest (pets and their pen, the family tree, clear views, the parade round the fountain, the soft glow, the calendar and quiet edges), complete at `f94a536` with 4,621 checks. (Its first half was also pushed to `claude/playtest-round-3`, which now stops at `f6790c8`.)
+2. On top of it, Christmas Mode and the calmer guide bird, described next. They are separate commits, so the first round can still go out alone.
+
+The full suite passes with **4,712 checks**, and 218 activities, 253 days and 10 dialogues validate. Nothing in either round has been tried on a physical tablet or a MacBook.
+
+## Christmas Mode (owner's request, 2026-12-22)
+
+A switch for the grown-ups: **For grown-ups → Settings → Christmas → Christmas Mode** (`christmas_mode` in `Settings`, off by default, for every garden on the device). It dresses the whole valley while the normal game goes on. The day, its letter, the jobs and the garden don't change, and switching it off brings the valley's own season straight back, even in the middle of play. `scripts/christmas.gd` says who reads the switch.
+
+What the child finds:
+
+- **Snow** lies everywhere and falls softly, on any day of the year. It never rains.
+- **Houses, stalls, lanterns, the bridge, fences and the pets' pen** have garlands, wreaths, bows and warm lights (`christmas_town.gd`). So have Bellhaven's gate, the monastery and the ship, and a small lit tree greets the child at each far place.
+- **A big tree on the square** (`christmas_tree.gd`). The child hangs twelve ornaments from the crate beside it, one tap each. Every one brings the next line of "Jingle Bells", the twelfth lights the star, and after that a tap makes the lights dance. What hangs there is kept in the garden.
+- **At home** (`christmas_home.gd`): stockings, a little tree, and a present to open each day. The first holds a warm red hat, which stays in the wardrobe afterwards. The next twelve hold ornaments for the little tree, and after that there is a gingerbread friend.
+- **Snowmen** in the yard and by the square (`snowman.gd`). Wave, and the hat hops. On a Saturday the child builds one with the friends by the pond.
+- **The manger** by the chapel (`crib.gd`), with a card to read. A quiet close-up, like the stories inside.
+- **Woolly hats and scarves** on the neighbours, a red ribbon on every pet, a scarf on the bluebird, and Christmas words from Pip, Tom and Rosie.
+- **Carols** instead of each place's own tune, by turns (`MusicBox.CAROLS`): Jingle Bells, Deck the Halls, Joy to the World, We Wish You a Merry Christmas, The First Noel, Silent Night, Away in a Manger and O Christmas Tree. All are old tunes, written out as notes like the rest of the music.
+- **The title screen** has its own snowy picture (`title_christmas.gd`), drawn from 16 KB of text.
+
+There is no Santa figure: the heart of it is lights, giving, carols and the manger. That was my choice, not yet the owner's.
+
+**Different on purpose.** A rainy day is a snowy one. Every Saturday is for the snowman, instead of the picnic or the kites. Butterflies, bees and drifting petals stay away. The neighbours, the children, the fireflies and the farm animals go by the day's own snow (`Days.winter_snow`), so there is as much to do as ever.
+
+**For the owner to read.** The manger card is new wording from Luke 2 and hasn't been reviewed, like the chapel's other drafts: "Mary wrapped her son in cloths and laid him in a manger, where animals feed. That night, shepherds came in a hurry and found them: Mary and Joseph, and baby Jesus in the manger."
+
+**When you add something to the valley,** keep it clear of Christmas. `tests/christmas.gd` puts out every keepsake the chapel's stories leave, turns the switch on, and checks that every road, path, parade, view and place to stand is as open as without it. It found the manger standing on the Mustard Seed's shrub and the child hanging ornaments from inside the merry-go-round. The flour cart moves up the road for the big tree and mustn't be hidden: some days the child packs it. A new house gets its lights from one line, `Christmas.house(root, shape)`. Decorations are built in code: `Trimmings` puts any number of garlands, bows and presents into one mesh, and `FairyLights` draws any number of bulbs in one call. They need no download.
+
+**Found on the way, and fixed for the whole year.** The trees on the far hills were inside out, so they were lit from below and never white in winter. The rabbit's bush and the fig tree stayed green in the snow, because small props are baked with the clothes' material, which takes none (`StaticBatch.bake_accessories(root, true)` for one that stands outdoors). The piglet's collar sat inside its neck. A caption after a shorter one stood in a box three lines tall. A bird riding on the child's head would have sunk into a new hat in a browser, because a merged mesh can't be measured there (`CharacterModel.dress` measures first). Sparkles with the sun behind them went brown over snow. The big button kept its first words while a snowman grew, because it only looked again when a fact or the thing in reach changed; now it looks after every tap.
+
+**A slow device keeps its daylight.** When the frame rate stays low the world drops its real-time shadows (`frame_budget.gd`, level 2), and until now the sunlight mostly went with them: every place was 21–27% darker and the snow was grey. The engine adds shadowed sunlight to the finished picture as a layer of its own, which comes out much brighter than sun and sky mixed in one go, and all the colours are made for the first way. `World._without_shadow_pass` works out the sun and sky that look the same, so the difference is now at most 5% ([numbers](docs/TABLETS.md#daylight-without-shadows-2026-12-22)). The live game still has the dull version.
+
+**The Saturday snowman** (`saturday_fun.gd`, on any Saturday with snow) was built behind the child's back and looked plain beside the new ones. Now a small snowball lies ready from the start and grows as it rolls. Tom lifts the middle, Pip the head, and the child steps up to a helper's place from which everyone can be seen. He gets a hat and a scarf like the others, likes to be waved to, and stays until the snow goes or the friends build the next one (`play.snowman_day`).
+
+**Try** the switch in the middle of a walk, the big tree from the first ornament to the star, a present on two mornings, the snowman, the manger with text size 1.6, a Saturday, a Sunday at the chapel, **Less motion**, and turning it all off again. On the lightest setting it adds at most 19 draws to a view and up to two fifths more triangles ([numbers](docs/TABLETS.md#christmas-mode-2026-12-22)). Pictures: `docs/screenshots/christmas_*.jpg`. Not yet seen on a real tablet: how it runs there, and whether the snow is too bright in sunlight.
+
+## The bluebird glides, and a soft light shows the way (owner's request, 2026-12-22)
+
+The owner found the guide bird jagged and its arrows jarring. Both were true: whenever the child stepped aside the way was worked out again and the bird put on the new one. On one walk from the letter to Miss Miriam that happened 17 times, and seven times the bird jumped, once by 3.15 m.
+
+Now (`scripts/world/guide_bird.gd`) the bird keeps its place and its speed whatever happens to the way, and drifts over to the new one. It flies a few steps ahead of the child, flaps and glides, and leans into the bends. When the child stops it waits, looks round and beckons. Small steps aside no longer change the way; a real detour does (`STRAY`). The way keeps to the middle of doors and gates. On the same walk it never moves more than 0.09 m from one frame to the next.
+
+The arrows are gone. A warm ribbon of light with soft edges lies along the path (`guide_ribbon.gd`), and small lights drift along it the way to go. It comes up gently ahead, melts away behind the child, and when the way changes the old light fades while the new one comes up. With **Less motion** the bird sits still where the way goes on and the light is even.
+
+The flat yellow disc where the child taps to walk is now a small pool of the same light (`tap_light.gd`). It opens like a drop on water, lies on the real ground (the bridge used to hide the disc), and melts away on arrival.
+
+`tests/guide_route.gd` walks the way and measures the bird's largest move. Walk from the letter to the garden, step aside, turn back, and stop for a while. Pictures: `docs/screenshots/guide_*.jpg`. On a real tablet, check that the light shows on pale paving in bright sun.
 
 ## The calendar, and ways that aren't open yet (playtest follow-up)
 
-A five-year-old kept asking about places she couldn't go to. Two changes answer that.
+A five-year-old kept asking about places they couldn't go to. Two changes answer that.
 
 **The calendar** (`scripts/ui/calendar_panel.gd`, words and rules in `scripts/almanac.gd`) opens from the page over the bed (`scripts/world/wall_calendar.gd`), the backpack, and the day in the corner of the screen. Across the top a little road runs through four seasons with the child standing where the garden is now. This week is seven squares: days gone by keep their journal stamps, today is golden, days ahead are fainter with a moon for each sleep. Next week is fainter still. Nothing past next week shows, and a day is never called missed. Festivals, Saturday fun, parades and new roads get bunting, and **Coming up** shows the next one. A tap on a day tells about it, and reading aloud says the same words. A new road is "A new road opens!" the week before, and has its name only in the week it opens. Try days 1, 19, 22, 47, 82 and 89, a Sunday, text size 1.6 and **Less motion**. Name a new big day with `"event"` in its day file (see the content guide). Checks are in `tests/calendar.gd`.
 
