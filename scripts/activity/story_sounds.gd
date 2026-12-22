@@ -18,7 +18,7 @@ const CUES := {
 	"rainbow": [[0, 330, 1.8], [0.22, 494, 1.5], [0.56, 659, 1.3], [0.94, 831, 1.1]],
 	"manger_glow": [[0, 330, 1.5], [0.46, 247, 1.5]],
 	"angel_wings": [[0, 0, 0.52], [0.21, 494, 1.65], [0.43, 740, 1.4]],
-	"heavenly_host": [[0, 330, 1.8], [0.14, 494, 1.6], [0.3, 659, 1.6], [0.54, 988, 1.4]],
+	"heavenly_host": [], # The string and bell response is already rendered for tablets.
 	"mary_remembers": [[0, 247, 1.7], [0.52, 165, 1.5]],
 	"dawn": [[0.08, 1190, 0.32, 1720], [0.55, 1730, 0.38, 1070]],
 	"roll_stone": [[0.08, 0, 1.37], [0.26, 112, 0.6, 63], [1.34, 91, 0.54]],
@@ -62,7 +62,9 @@ func answer(cue: String) -> void:
 		return
 	bus = "Effects"
 	volume_db = -12 if cue == "lamb_lifted" else -5
-	if cue == "lamb_lifted":
+	if cue == "heavenly_host":
+		stream = load("res://assets/soundscapes/glory.ogg")
+	elif cue == "lamb_lifted":
 		stream = AudioService.world_stream("sheep")
 	else:
 		if not _cache.has(cue):

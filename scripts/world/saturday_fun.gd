@@ -160,6 +160,7 @@ func _build_picnic() -> void:
 		var m := _friend(i, at, atan2(at.x - PICNIC.x, at.z - PICNIC.z))
 		m.sit(0.12)
 	var join := Interactable.create(self, PICNIC + Vector3(0.3, 0, 1.3), "Join the picnic", _join_picnic, 0.8, 1.2)
+	join.guide_jobs.append("play.saturday_day")
 	HappeningHints.register(join, "apple")
 	join.round_thing(PICNIC + Vector3(0, 0.12, 0), Vector2(2.6, 0.24), false)
 	join.reach = 2.4
@@ -209,6 +210,7 @@ func _build_kites() -> void:
 		add_child(kite)
 		_kites.append(kite)
 	var fly := Interactable.create(self, KITES + Vector3(0.6, 0, 2.2), "Fly a kite", _fly_kite, 0.8, 1.2)
+	fly.guide_jobs.append("play.saturday_day")
 	HappeningHints.register(fly, "kite")
 	fly.round_thing(KITES + Vector3(0.6, 0.12, 2.0), Vector2(1.1, 0.24))
 	fly.reach = 2.4
@@ -311,6 +313,7 @@ func _build_snowman() -> void:
 	small.position = SNOWBALL
 	small.scale = Vector3.ONE * 0.42
 	_snow_use = Interactable.create(self, SNOWMAN + SNOW_SPOT, str(SNOW_STEPS[0][0]), _snow_next, 0.8, 1.2)
+	_snow_use.guide_jobs.append("play.saturday_day")
 	_snow_use.icon = "snowman" # for every step, whatever its words
 	_snow_use.reach = 1.8
 	HappeningHints.register(_snow_use, "snowman")

@@ -72,7 +72,7 @@ func _next_question() -> void:
 
 ## The child picks a count.
 func choose(n: int) -> void:
-	if is_done or question_index >= questions.size():
+	if is_done or question_index >= questions.size() or notes.size() > question_index:
 		return
 	var q: Dictionary = questions[question_index]
 	var about := str(q["about"])
@@ -81,6 +81,11 @@ func choose(n: int) -> void:
 		say("look_again", "Look again, slowly, with the glass. Count each one as you see it.")
 		return
 	notes.append({"about": about, "count": n})
+	# The last answer is already the completed notebook. Save it before
+	# the feedback delay, even if the browser closes on this very tap.
+	if question_index + 1 == questions.size():
+		_next_question()
+		return
 	AudioService.play("place")
 	prompt_changed.emit(tr(str(config.get("feedback", {}).get("noted", "Yes, {n}! I'll write that in the notebook."))).replace("{n}", str(n)))
 	actions_changed.emit([])

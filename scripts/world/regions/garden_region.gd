@@ -107,7 +107,8 @@ func build() -> void:
 	var look := Interactable.create(self, look_at, "Look closely at the bean leaves", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_look_closely", position + Vector3(BED_X, 0.5, BED_ROWS["bed_1"])), 0.6, 1.2)
 	look.round_thing(Vector3(BED_X - BED_LENGTH / 2.0 + 0.4, 0.3, BED_ROWS["bed_1"]), Vector2(0.9, 0.5)) # the near end of the row
-	look.conditions = [{"day_at_least": 5}, {"fact": "garden.bed_1", "exists": true}]
+	# Keep the leaf free for walking and looking at the row after the notebook is filled.
+	look.conditions = [{"day_at_least": 5}, {"fact": "garden.bed_1", "exists": true}, {"fact": "garden.looked_closely_day", "is_today": false}]
 	look.guide_jobs.append("garden_look_closely")
 	# From the third week weeds come up in the bean row; a basket waits for them.
 	_weeds = group_node("Weeds")

@@ -327,7 +327,10 @@ func continue_game() -> bool:
 		card.ask(tr("This garden couldn't open. Your saved garden hasn't been changed. Ask a grown-up for help."), tr("Try again"), tr("Go back"), _with_loading.bind(continue_game))
 		return false
 	_enter_world()
-	show_caption(tr("Welcome back. It's %s.") % Days.weekday_name())
+	if SaturdayPlan.available() and SaturdayPlan.saved().is_empty():
+		show_caption(tr("Welcome back! Tap Plan Saturday or go exploring."))
+	else:
+		show_caption(tr("Welcome back. It's %s.") % Days.weekday_name())
 	return true
 
 
@@ -455,10 +458,8 @@ func rest_until_morning() -> void:
 	var line := tr("Good morning! It's %s.") % Days.weekday_name()
 	if Days.is_sunday():
 		line += " " + tr("Sunday is a day of rest. Listen: the chapel bells are ringing.") + " " + tr("After chapel, the neighbours share lunch at the long table in the village square.")
-	elif Days.weekday() == "saturday":
-		line += " " + tr("Saturday is a free day. Play, explore, or do any work you like.")
-		var fun := SaturdayFun.morning_line(Days.current_day)
-		line += " " + (fun if not fun.is_empty() else tr("Pip, Rosie and Tom are playing in the village square."))
+	elif SaturdayPlan.available():
+		line += " " + tr("It’s a free day. Tap Plan Saturday to pick a game, or go exploring!")
 	# Give the letter the floor. The notes, gifts and new places can be
 	# discovered on the way without a second to-do list at wake-up.
 	if Invitations.has_unread():
@@ -641,6 +642,14 @@ func open_family_tree() -> void:
 	var p := preload("res://scripts/ui/family_post.gd").new()
 	_overlay_root.add_child(p)
 	p.show_tree()
+
+
+func open_saturday() -> void:
+	if not GameState.is_exploring() or not SaturdayPlan.available():
+		return
+	var panel := SaturdayPanel.new()
+	_overlay_root.add_child(panel)
+	panel.plan()
 
 
 func open_keyboard() -> void:

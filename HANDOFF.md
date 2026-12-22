@@ -7,6 +7,10 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Saturday and Bethlehem** — [Game captures and playtest steps](docs/review/SATURDAY_AND_CHRISTMAS.md). Built from `d3963d6`. Keep the leaf count available until the child's final answer, then clear that interaction for the day. Saturday choices live in the individual garden and have no timer. Keep the guide quiet between stops. The painted telling and the wooden figures use the same Nativity pages. The scripture retelling still needs editorial and theological review.
+
+**Next seasonal work** — The Easter celebration is still planned. Follow the [Christ-centered Easter outline](docs/ROADMAP.md#easter-morning) and the existing Matthew account in `empty_tomb`. Check the live build separately before taking over.
+
 **Before the menu** — [Download, startup and garden covers](docs/review/OPENING_THE_GARDEN.md#before-the-menu). This follows `5b596c1`. Keep the indexed PNG in the Web release and the animated flower in sync with the native illustration. Check a slow first download, a saved Christmas garden and Less motion on a physical tablet.
 
 **Opening the garden** — [Screenshots and tablet checks](docs/review/OPENING_THE_GARDEN.md). This pass builds on `5b4b0de`. It adds illustrated menus, Parent Garden stationery, chapel figures, icon sheets and the 3D kitten. Keep the shared piece IDs, whole-card touch targets and parent gate intact. Confirm the live revision in current.json. Real tablet timing and feel are still open.

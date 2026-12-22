@@ -153,30 +153,30 @@ Next time the sun comes out after rain, look for a rainbow with a grown-up. Can 
 
 **Notes for reviewers**
 
-The retelling follows Luke alone. The light around the shepherds, the good news and Mary’s pondering include words from the Christian Standard Bible (CSB). The telling keeps Mary’s betrothal in Luke 2:5 and uses “a little boy” for her firstborn son in 2:7 without implying later children. It leaves the kind of lodging open and adds no innkeeper, donkey or visitors from Matthew. The angels’ praise in 2:14 is a paraphrase following the reading “peace to those he favours”, rendered “peace to the people he loves”.
+The retelling follows Luke alone. The light around the shepherds, the good news including Luke 2:11 and Mary’s pondering include words from the Christian Standard Bible (CSB). The telling keeps Mary’s betrothal in Luke 2:5 and uses “her little boy” for her firstborn son in 2:7 without implying later children. It leaves the kind of lodging open and adds no innkeeper, donkey or visitors from Matthew. The angels’ praise in 2:14 is a paraphrase following the reading “peace to those he favours”, rendered “peace to the people he loves”.
 
 **Opening**
 
-Luke tells of the night Jesus was born. His story takes us to Bethlehem and to the fields nearby.
+On the first Christmas, the news of a King came to shepherds in a field. Let’s go with them to Bethlehem.
 
 **The story**
 
-1. Caesar Augustus, the emperor, ordered a count of the people. Everyone went to their own town to have their name written down.
-2. Joseph went up from Nazareth to Bethlehem, the town of his ancestor King David. Mary, who was going to marry him, travelled with him.
-3. Mary was expecting a baby. While they were in Bethlehem, the time came. Mary gave birth to a little boy.
-4. There was no room where the guests were staying. Mary wrapped her son in cloths and laid him in a manger, where animals feed.
-5. Out in the fields nearby, shepherds were keeping watch over their sheep. It was night.
-6. An angel stood before the shepherds, and **the glory of the Lord shone around them**. They were afraid.  *Luke 2:9*
+1. Caesar Augustus wanted to count the people in his empire. Everyone had to go to their own town to be counted.
+2. Joseph belonged to King David’s family. So he went up from Nazareth to Bethlehem, David’s town. Mary, who was promised to him in marriage, went too.
+3. Mary was expecting a baby. And there in Bethlehem, far from home, the time came. Jesus was born.
+4. Mary wrapped her little boy in cloths. There was no room where the guests were staying, so she laid him in a manger, where animals feed.
+5. Out in the fields, the shepherds were still awake. All through the night they kept watch over their sheep.
+6. An angel stood before them, and **the glory of the Lord shone around them**. The shepherds were terrified.  *Luke 2:9*
 7. “Don’t be afraid,” the angel said. “I have **good news of great joy that will be for all the people**!”  *Luke 2:10*
-8. “Today in David’s town a Saviour is born for you, Christ the Lord. Here is the sign. A baby wrapped in cloths, lying in a manger.”
-9. Suddenly a great crowd of angels joined the first, praising God. “Glory to God in the highest heaven, and on earth peace to the people he loves!”
-10. The angels went back to heaven. The shepherds hurried to Bethlehem. They found Mary and Joseph, and the baby Jesus lying in a manger.
-11. The shepherds told what the angel had said. Everyone wondered. **But Mary was treasuring up all these things in her heart and meditating on them.**  *Luke 2:19*
-12. Back across the fields went the shepherds, praising God. Everything they had heard and seen was just as the angel had told them.
+8. “**Today in the city of David a Savior was born for you, who is the Messiah, the Lord.**” How would they know him? A baby wrapped in cloth, lying in a manger.  *Luke 2:11*
+9. Suddenly the sky was full of angels, all praising God. “Glory to God in the highest heaven, and on earth peace to the people he loves!”
+10. The angels went back to heaven. “Let’s go to Bethlehem!” the shepherds said. They hurried there and found Mary and Joseph. And there, in the manger, was Jesus.
+11. The shepherds told everyone what they had heard. **But Mary was treasuring up all these things in her heart and meditating on them.**  *Luke 2:19*
+12. Back to the fields they went, praising God. They had heard good news. Now, with their very own eyes, they had seen Jesus.
 
 **Wondering**
 
-- I wonder how Mary held her tiny son.
+- I wonder what the shepherds saw when they bent down to look into the manger.
 - I wonder what the night sounded like once the angels had gone.
 - I wonder why a manger was part of the sign.
 - I wonder which words Mary turned over in her heart.
@@ -188,7 +188,7 @@ When you're ready, put each piece back in its place in the box.
 
 **Closing**
 
-The shepherds went back to the fields. Mary kept their words in her heart.
+Mary kept these words in her heart. I wonder which ones you will carry home.
 
 **Journal line**
 
@@ -211,6 +211,10 @@ Ask a grown-up to tell you about the day you were born, or the day you came home
 > **Luke 2:11** Today in the city of David a Savior was born for you, who is the Messiah, the Lord.
 >
 > **Luke 2:12** This will be the sign for you: You will find a baby wrapped tightly in cloth and lying in a manger.”
+
+*Part 8*
+
+> **Luke 2:11** Today in the city of David a Savior was born for you, who is the Messiah, the Lord.
 
 *Part 11*
 

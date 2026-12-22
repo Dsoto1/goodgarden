@@ -7,7 +7,7 @@
 	"review_status": "DRAFT: retelling and wondering questions require theological and editorial review before release.",
 	"source": {
 		"reference": "Luke 2:1-20",
-		"note": "The retelling follows Luke alone. The light around the shepherds, the good news and Mary’s pondering include words from the Christian Standard Bible (CSB). The telling keeps Mary’s betrothal in Luke 2:5 and uses “a little boy” for her firstborn son in 2:7 without implying later children. It leaves the kind of lodging open and adds no innkeeper, donkey or visitors from Matthew. The angels’ praise in 2:14 is a paraphrase following the reading “peace to those he favours”, rendered “peace to the people he loves”."
+		"note": "The retelling follows Luke alone. The light around the shepherds, the good news including Luke 2:11 and Mary’s pondering include words from the Christian Standard Bible (CSB). The telling keeps Mary’s betrothal in Luke 2:5 and uses “her little boy” for her firstborn son in 2:7 without implying later children. It leaves the kind of lodging open and adds no innkeeper, donkey or visitors from Matthew. The angels’ praise in 2:14 is a paraphrase following the reading “peace to those he favours”, rendered “peace to the people he loves”."
 	},
 	"readiness": {"ages": [5, 10], "reading": "narration provided; text optional"},
 	"concepts": ["listening to a Scripture story", "sequencing a story", "places on a map: Nazareth and Bethlehem"],
@@ -16,7 +16,7 @@
 	"intro": [
 		{
 			"speaker": "narrator",
-			"text": "Luke tells of the night Jesus was born. His story takes us to Bethlehem and to the fields nearby.",
+			"text": "On the first Christmas, the news of a King came to shepherds in a field. Let’s go with them to Bethlehem.",
 			"button": "Listen"
 		}
 	],
@@ -43,66 +43,79 @@
 			],
 			"segments": [
 				{
-					"text": "Caesar Augustus, the emperor, ordered a count of the people. Everyone went to their own town to have their name written down.",
+					"picture": "road",
+					"text": "Caesar Augustus wanted to count the people in his empire. Everyone had to go to their own town to be counted.",
 					"reveal": ["mary", "joseph"],
 					"show": {"mary": {"pos": [108, 220]}, "joseph": {"pos": [190, 221]}}
 				},
 				{
-					"text": "Joseph went up from Nazareth to Bethlehem, the town of his ancestor King David. Mary, who was going to marry him, travelled with him.",
+					"picture": "road",
+					"text": "Joseph belonged to King David’s family. So he went up from Nazareth to Bethlehem, David’s town. Mary, who was promised to him in marriage, went too.",
 					"show": {"mary": {"pos": [349, 227]}, "joseph": {"pos": [542, 227]}}
 				},
 				{
-					"text": "Mary was expecting a baby. While they were in Bethlehem, the time came. Mary gave birth to a little boy."
+					"picture": "manger",
+					"text": "Mary was expecting a baby. And there in Bethlehem, far from home, the time came. Jesus was born."
 				},
 				{
 					"moment": "manger_glow",
-					"text": "There was no room where the guests were staying. Mary wrapped her son in cloths and laid him in a manger, where animals feed.",
+					"picture": "manger",
+					"text": "Mary wrapped her little boy in cloths. There was no room where the guests were staying, so she laid him in a manger, where animals feed.",
 					"landscape": 0.4,
 					"reveal": ["manger"],
 					"show": {"manger": {"pos": [444, 265]}}
 				},
 				{
-					"text": "Out in the fields nearby, shepherds were keeping watch over their sheep. It was night.",
+					"picture": "watch",
+					"text": "Out in the fields, the shepherds were still awake. All through the night they kept watch over their sheep.",
 					"reveal": ["shepherd_a", "shepherd_b", "sheep"],
 					"show": {"shepherd_a": {"pos": [715, 232]}, "shepherd_b": {"pos": [892, 235]}, "sheep": {"pos": [806, 250]}}
 				},
 				{
 					"moment": "angel_wings",
-					"text": "An angel stood before the shepherds, and the glory of the Lord shone around them. They were afraid.",
+					"picture": "angel",
+					"text": "An angel stood before them, and the glory of the Lord shone around them. The shepherds were terrified.",
 					"landscape": 1,
 					"scripture": {"reference": "Luke 2:9", "text": "the glory of the Lord shone around them"},
 					"reveal": ["angel"],
 					"show": {"angel": {"pos": [800, 117]}}
 				},
 				{
+					"picture": "angel",
 					"text": "“Don’t be afraid,” the angel said. “I have good news of great joy that will be for all the people!”",
 					"scripture": {"reference": "Luke 2:10", "text": "good news of great joy that will be for all the people"}
 				},
 				{
-					"text": "“Today in David’s town a Saviour is born for you, Christ the Lord. Here is the sign. A baby wrapped in cloths, lying in a manger.”"
+					"picture": "angel",
+					"text": "“Today in the city of David a Savior was born for you, who is the Messiah, the Lord.” How would they know him? A baby wrapped in cloth, lying in a manger.",
+					"scripture": {"reference": "Luke 2:11", "text": "Today in the city of David a Savior was born for you, who is the Messiah, the Lord."}
 				},
 				{
 					"moment": "heavenly_host",
-					"text": "Suddenly a great crowd of angels joined the first, praising God. “Glory to God in the highest heaven, and on earth peace to the people he loves!”"
+					"picture": "host",
+					"text": "Suddenly the sky was full of angels, all praising God. “Glory to God in the highest heaven, and on earth peace to the people he loves!”"
 				},
 				{
-					"text": "The angels went back to heaven. The shepherds hurried to Bethlehem. They found Mary and Joseph, and the baby Jesus lying in a manger.",
+					"picture": "visit",
+					"text": "The angels went back to heaven. “Let’s go to Bethlehem!” the shepherds said. They hurried there and found Mary and Joseph. And there, in the manger, was Jesus.",
 					"landscape": 0.4,
 					"hide": ["angel"],
 					"show": {"shepherd_a": {"pos": [631, 246]}, "shepherd_b": {"pos": [717, 239]}}
 				},
 				{
 					"moment": "mary_remembers",
-					"text": "The shepherds told what the angel had said. Everyone wondered. But Mary was treasuring up all these things in her heart and meditating on them.",
+					"picture": "heart",
+					"text": "The shepherds told everyone what they had heard. But Mary was treasuring up all these things in her heart and meditating on them.",
 					"scripture": {"reference": "Luke 2:19", "text": "But Mary was treasuring up all these things in her heart and meditating on them."}
 				},
 				{
-					"text": "Back across the fields went the shepherds, praising God. Everything they had heard and seen was just as the angel had told them.",
+					"picture": "praise",
+					"text": "Back to the fields they went, praising God. They had heard good news. Now, with their very own eyes, they had seen Jesus.",
 					"show": {"shepherd_a": {"pos": [715, 232]}, "shepherd_b": {"pos": [892, 235]}}
 				}
 			],
 			"wonderings": [
-				"I wonder how Mary held her tiny son.",
+				"I wonder what the shepherds saw when they bent down to look into the manger.",
 				"I wonder what the night sounded like once the angels had gone.",
 				"I wonder why a manger was part of the sign.",
 				"I wonder which words Mary turned over in her heart.",
@@ -130,7 +143,7 @@
 	"outro": [
 		{
 			"speaker": "narrator",
-			"text": "The shepherds went back to the fields. Mary kept their words in her heart.",
+			"text": "Mary kept these words in her heart. I wonder which ones you will carry home.",
 			"button": "Stand up"
 		}
 	],

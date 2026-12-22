@@ -360,7 +360,13 @@ static func _manger(suite: Node, main: Main) -> void:
 		var notes := main.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get_script() == preload("res://scripts/ui/friendship_note.gd"))
 		suite.check(notes.size() == 1 and not GameState.is_exploring() and not main.world.player.model.visible, "the manger opens a card to read (visit %d)" % (visit + 1))
 		if not notes.is_empty():
-			notes[0]._use()
+			if visit == 0:
+				notes[0]._later.pressed.emit()
+			else:
+				notes[0]._use()
+				await suite.frames(3)
+				suite.check(ActivityRunner.is_running() and ActivityRunner.current.id == "nativity", "the outdoor manger leads straight into the story")
+				ActivityRunner.set_aside()
 		await suite.frames(3)
 		suite.check(GameState.is_exploring() and main.world.player.model.visible and main.world.rig._focus.is_empty(), "and closing it gives the garden back")
 	suite.eq(Journal.entries().size() - pages, 1, "the journal remembers the first visit")

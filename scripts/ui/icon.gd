@@ -252,12 +252,18 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 			ci.draw_circle(c, 0.44 * s, Color("dcebc8"))
 			ci.draw_polyline(PackedVector2Array([c + Vector2(-0.22, 0.0) * s, c + Vector2(-0.06, 0.17) * s, c + Vector2(0.24, -0.18) * s]), Color("4f7a3a"), maxf(2.5, s * 0.12))
 		"table":
-			# A plate with a cup beside it: setting the table.
-			ci.draw_circle(c + Vector2(-0.08, 0.04) * s, 0.3 * s, Color("fbf5e8"))
-			ci.draw_arc(c + Vector2(-0.08, 0.04) * s, 0.3 * s, 0, TAU, 24, color, 1.5)
-			ci.draw_arc(c + Vector2(-0.08, 0.04) * s, 0.18 * s, 0, TAU, 20, Color("c9a86e"), 1.5)
-			ci.draw_rect(Rect2(c + Vector2(0.26, -0.2) * s, Vector2(0.16, 0.2) * s), Color("6f9fc0"))
-			ci.draw_rect(Rect2(c + Vector2(0.26, -0.2) * s, Vector2(0.16, 0.2) * s), color, false, 1.5)
+			# Gold-rimmed china with a painted breakfast roll and a little spoon.
+			var plate := c + Vector2(-0.085, 0) * s
+			ci.draw_circle(plate + Vector2(0.015, 0.028) * s, 0.396 * s, Color("7443217f"))
+			for ring: Array in [[0.397, "89582a"], [0.378, "f5c376"], [0.345, "2d7874"], [0.289, "f6c787"], [0.27, "fff5dd"]]:
+				ci.draw_circle(plate, ring[0] * s, Color(ring[1]))
+			ci.draw_arc(plate, 0.36 * s, PI, 1.65 * PI, 18, Color("ffe8b2"), 0.025 * s, true)
+			ci.draw_texture_rect(stamp("bun"), Rect2(plate - Vector2.ONE * s * 0.266, Vector2.ONE * s * 0.532), false)
+			var spoon := c + Vector2(0.401, -0.181) * s
+			for trim: Array in [[0.09, "794421"], [0.071, "dfa153"], [0.048, "ffe1a3"]]:
+				var width: float = trim[0] * s
+				ci.draw_line(spoon, spoon + Vector2(0, 0.49) * s, Color(trim[1]), width * 0.8, true)
+				ci.draw_colored_polygon(_oval(spoon, Vector2(width, 1.45 * width)), Color(trim[1]))
 		"hen":
 			# A brown hen with a red comb, pecking at grain.
 			ci.draw_circle(c + Vector2(0.04, 0.06) * s, 0.24 * s, Color("c98a4e"))

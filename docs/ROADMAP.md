@@ -4,6 +4,10 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Saturday and Bethlehem** — [Game captures and playtest steps](review/SATURDAY_AND_CHRISTMAS.md). Built from `d3963d6`. Keep the leaf count available until the child's final answer, then clear that interaction for the day. Saturday choices live in the individual garden and have no timer. Keep the guide quiet between stops. The painted telling and the wooden figures use the same Nativity pages. The scripture retelling still needs editorial and theological review.
+
+**Next seasonal work** — [Easter morning](#easter-morning) is planned. Preserve the existing chapel story and its after-story discovery as you develop the celebration.
+
 **Before the menu** — [Download, startup and garden covers](review/OPENING_THE_GARDEN.md#before-the-menu). This follows `5b596c1`. Keep the indexed PNG in the Web release and the animated flower in sync with the native illustration. Check a slow first download, a saved Christmas garden and Less motion on a physical tablet.
 
 **Opening the garden** — [Screenshots and tablet checks](review/OPENING_THE_GARDEN.md). This pass builds on `5b4b0de`. It adds illustrated menus, Parent Garden stationery, chapel figures, icon sheets and the 3D kitten. Keep the shared piece IDs, whole-card touch targets and parent gate intact. Confirm the live revision in current.json. Real tablet timing and feel are still open.
@@ -419,3 +423,14 @@ toward the day's work.
   (`CHRISTIAN_FOUNDATIONS.md`, `PARENT_TEACHER.md`). `docs/REVIEW.md` is
   the packet for the outside reviewers: what to read, our own first-pass
   findings and the questions only they can answer.
+
+
+## Easter morning
+
+Planned for a future update. Begin with the chapel's [The Empty Tomb](../content/activities/empty_tomb.json) and its Matthew 28:1–10 telling. The center of the celebration is Jesus Christ, crucified and risen. Leave out egg hunts, Easter bunnies, chocolate and prize collecting.
+
+1. Let a grown-up choose the celebration. Keep the current day, family assignments and the child's work intact. The chapel story remains accessible all year.
+2. Tell of Jesus' death and burial simply, with a quiet view of the cross from a distance. Walk with Mary Magdalene and the other Mary in the first light. Give the women room to be sad and afraid. Let the child pause at the stone and hear the angel's news.
+3. Give the largest painting and the musical resolution to **the risen Jesus meeting the women**. Let them worship him and go to tell the disciples. Keep the existing CSB references, movable figures and time to wonder. Check quotations against the approved text and request editorial and theological review.
+4. Let the news travel back to the village. A bell rings as dawn reaches the chapel windows. Friends can answer the Easter greeting, bring flowers to the chapel and make space at a shared table. A child may sit quietly, pray, tell a friend, or carry out a kindness for someone at home. No checklist gates the celebration.
+5. Use the Nativity's single set of story pages, light effects and accessible controls as a reference. Test gentle sound, still images with Less motion, large type, touch-only navigation, an interrupted visit and returning to an ordinary day.

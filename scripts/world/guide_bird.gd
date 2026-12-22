@@ -209,6 +209,9 @@ func _player() -> Node3D:
 
 ## The first job not done yet (empty when there is none).
 static func next_job() -> Dictionary:
+	if SaturdayPlan.available():
+		var stop := SaturdayPlan.current()
+		return {} if stop.get("fact") == SaturdayPlan.MUSIC else stop
 	return TodaysWork.next_in(TodaysWork.today())
 
 

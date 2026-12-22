@@ -1864,9 +1864,7 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(Days.weekday(), "saturday", "the sixth day is a Saturday")
 	eq(Invitations.pending_id, "", "no letter on a free day")
 	eq(TodaysWork.today().size(), 0, "Saturday has no jobs")
-	main.hud._invite.pressed.emit()
-	check(GameState.is_exploring() and _find(main, InvitationCard) == null, "the free day card never reopens Friday's jobs")
-	check(main.hud._invite_text.text.contains("free day") and main.hud.caption_text().contains("free day"), "the morning and the corner note say it is a free day")
+	await preload("res://tests/saturday_review.gd").run(self, main)
 	check(fed != null and not fed.visible, "the next day the troughs are empty again")
 	check(ruth.global_position.distance_to(fold_spot.global_position) > 5.0, "and Mrs. Ruth is back home in the village")
 
