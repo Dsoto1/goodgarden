@@ -64,6 +64,7 @@ static func _invite(suite: Node, main: Main, pen: PetPen) -> void:
 	await suite.frames(2)
 	var holder := lamb.get_parent() as Wanderer
 	suite.check(holder.has_node("ComeHomeBubble"), "after a pat, a little picture bubble offers a home")
+	suite.check(holder.get_node_or_null("ComeHomeBubble/Heart") is MeshInstance3D, "with a heart on the little cottage")
 	suite.eq([lamb.prompt, lamb.icon], [PetInvite.PROMPT, "come_home"], "the same tap now says 'Come home with me', with the picture")
 	suite.check(suite._find(main, ModalPanel) == null and not Dialogue.is_active(), "no box and no conversation")
 	lamb.trigger()

@@ -97,7 +97,7 @@ func _toggle_found() -> void:
 func _spoken_page() -> String:
 	if _found:
 		var said: Array[String] = [tr("Things I've Found.")]
-		for section: Array in found_sections():
+		for section: Array in found_sections(true):
 			var names: Array[String] = []
 			for item: Array in section[1]:
 				if item[2]:
@@ -306,12 +306,16 @@ func _add_real_world(e: Dictionary) -> void:
 
 
 ## Each section of "Things I've Found": [title, [[name, icon, found], ...], key].
-static func found_sections() -> Array:
+## `on_page` leaves out the places whose road hasn't opened, so the page never
+## hints at somewhere the child can't go yet (the star still waits for all).
+static func found_sections(on_page := false) -> Array:
 	var places := []
 	var regions := {}
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
 		regions[str(entry["id"])] = TranslationServer.translate(str(entry["name"]))
 	for id: String in FOUND_PLACES:
+		if on_page and id in Roads.PLACES and not Roads.place_open(id):
+			continue
 		places.append([regions.get(id, id), MapPanel.PLACE_ICONS.get(id, "road"), Discovery.is_discovered(id)])
 	var animals := []
 	for a: Array in FOUND_ANIMALS:
@@ -349,11 +353,14 @@ func _render_found() -> void:
 	_heading.text = tr("Things I've Found")
 	_prev.disabled = true
 	_next.disabled = true
+	var complete := {}
 	for section: Array in found_sections():
+		complete[section[2]] = (section[1] as Array).all(func(i: Array) -> bool: return i[2])
+	for section: Array in found_sections(true):
 		var items: Array = section[1]
 		var got := items.filter(func(i: Array) -> bool: return i[2]).size()
 		var title := "%s  (%d of %d)" % [section[0], got, items.size()]
-		if got == items.size():
+		if complete[section[2]]:
 			title += "  ★ " + tr("All found!")
 		_page.add_child(UiStyle.label(title, "SmallLabel"))
 		var flow := HFlowContainer.new()

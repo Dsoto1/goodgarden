@@ -16,6 +16,20 @@ static func run(suite: Node, main: Main) -> void:
 	await suite.get_tree().physics_frame
 	await suite.get_tree().physics_frame
 	suite.check(game.steps[0].is_available() and not game.leading, "walking into the square only offers a parade")
+	# People strolling in the square stop beside the pictures, not on them.
+	var stroller := Wanderer.new().setup(AnimalModel.make("chicken"), 5)
+	game.add_child(stroller)
+	stroller.position = game.spots[1]
+	stroller.home = stroller.position
+	stroller.radius = 2.5
+	var beside := true
+	for k in 40:
+		var stop: Vector3 = game.to_global(stroller._somewhere())
+		for i in game.count:
+			var picture: Vector3 = game.to_global(game.spots[i])
+			beside = beside and Vector2(stop.x - picture.x, stop.z - picture.z).length() >= Wanderer.KEEP_CLEAR
+	suite.check(beside and Wanderer.keep_clear.size() == game.count, "passers-by leave the chalk pictures free")
+	stroller.free()
 	Interaction.interact(game.steps[0])
 	suite.check(game.leading and game.square._ask.is_available(), "only choosing to lead starts it, and Rosie can still play hide-and-seek")
 	var tom := game.square.friends[2]
@@ -33,6 +47,7 @@ static func run(suite: Node, main: Main) -> void:
 	for d: int in [6, 7, 27, 110]:
 		Days.start_day(d)
 		suite.check(not game.steps[0].is_available(), "chalk stays away on weekends and wet or snowy days (%d)" % d)
+		suite.check(Wanderer.keep_clear.is_empty(), "and then nobody walks round it (%d)" % d)
 	Days.start_day(2)
 	suite.check(game.count == 4 and game.steps[3].visible, "a finished parade adds a flower tomorrow")
 	_check_spacing(suite, game, 4)

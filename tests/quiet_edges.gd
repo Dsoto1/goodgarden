@@ -32,6 +32,8 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(roads._mist == 1.0 and not world.regions["city"].visible and not waysides._waiting["city"].visible, "Bellhaven keeps to the mist")
 	suite.check(world.regions["bellhaven"].visible, "its far towers still show, faintly")
 	suite.check(not MapPanel.wider_world_open(), "and the map is only the valley")
+	var places: Array = JournalPanel.found_sections(true)[0][1]
+	suite.check(places.size() == 3 and JournalPanel.found_sections()[0][1].size() == JournalPanel.FOUND_PLACES.size(), "the journal's page lists only places the child can reach, while its star waits for them all")
 	var thicket: Node3D = roads._gates[1][0]
 	var tall := 0.0
 	for m: Node3D in thicket.find_children("*", "GeometryInstance3D", true, false):
