@@ -1,276 +1,649 @@
 class_name PetCard
 extends ModalPanel
-## A pet's own card (docs/design/PLAYTEST_FUN.md, "My pets"). Page one: a
-## name from eight pictures or the child's own letters, and "Walk with me" or
-## "Stay home". Page two: how it looks. Every choice applies at once, on the
-## little picture of the pet in the card and on the animal in the world.
+## "My pets" (docs/design/PLAYTEST_FUN.md, section 1). The backpack opens the
+## overview: six picture cards, the pets at home in their own looks and the
+## kinds still to meet as soft grey shapes. Each pet has a page of its own
+## with three big buttons: walk with me, its name, its looks.
 ##
-## A typed name is display only: it is never read aloud (buttons that show it
-## carry a spoken word of their own), journalled or reported.
+## Every page keeps one frame, so nothing has to be looked for: the big live
+## picture with the name under it on the left, only this page's choices on
+## the right, "My pets" at the top left and "All done" at the bottom right.
+## Back (or Esc) goes one step up, and closes the page at the top.
+##
+## Every choice applies at once, on the picture and on the animal in the
+## world. A typed name is display only: it is never read aloud (buttons that
+## show it carry a spoken word of their own), journalled or reported.
 
 const HoldButton := preload("res://scripts/ui/parent_panel.gd").HoldButton
 const Preview := preload("res://scripts/ui/pet_preview.gd")
-const LETTER := Vector2(52, 56)
+const Pictures := preload("res://scripts/ui/pet_pictures.gd")
+const Tiles := preload("res://scripts/ui/pet_tiles.gd")
+const Paper := preload("res://scripts/ui/pet_paper.gd")
+
+const WIDTH := 1000.0
+const TALL := 770.0
+const SIDE := 360.0 # the picture's column
+const TARGET := 64.0 # the least a finger needs
+## The page above each page.
+const UP := {"letters": "name", "name": "pet", "looks": "pet", "pet": "all"}
+## Where to meet each kind, and the picture to look for there. True to what
+## makes each one ask to come home: see PetInvite, meadow_friends.gd (the
+## rabbit hides from rain) and nesting_birds.gd (a twig, eggs, then chicks).
+const MEET := {
+	"bunny": ["bunny", "On a dry day, stand very still in the clover by your door."],
+	"bird": ["bluebird", "Help the bluebirds by the bridge. Wait for the chicks."],
+	"lamb": ["sheep", "Pet a lamb at the sheepfold by the village."],
+	"puppy": ["dog", "Pet the little dog in the village."],
+	"piglet": ["pig", "Pet a pig in the pen past the pond."],
+}
 
 var kind := "cat"
-var page := "name"
+## "all" (My pets), "pet" (a pet's own page), "name", "letters" or "looks".
+var page := ""
+
+var _left: VBoxContainer
+var _right: VBoxContainer
+var _aside: HBoxContainer # beside "All done"
+var _done: Button
+var _hint: Label
 var _title: Label
 var _preview: Preview
-var _body: VBoxContainer
+var _pictures: Pictures
+var _tiles := {} # kind -> its card on the overview
 var _field: LineEdit
 var _tray: Control
+var _start: Control # what the keys and the gamepad begin on
+var _keys := false # the last thing pressed was a key or a gamepad button
+var _turned := false # a page has been turned since it opened
+var _first_name := "" # the picture name kept while the child tries letters
 
 
-## Opens on `pet_kind` (or the walking pet, or the cat) at its name page.
+## Opens on "My pets", all six kinds.
+func show_all() -> void:
+	_frame()
+	page = "all"
+	_fill("")
+
+
+## Opens on one pet (or the walking pet, or the cat) at `start_page`.
 func show_pet(pet_kind := "", start_page := "name") -> void:
 	kind = pet_kind if Pets.is_kind(pet_kind) and Pets.is_home(pet_kind) else ""
 	if kind.is_empty():
 		kind = Pets.walking() if not Pets.walking().is_empty() else "cat"
-	page = start_page
-	open(720)
-	Pets.mark_met(kind)
-	_build()
-	AudioService.narrate(tr("This is %s. Choose a name, if you like.") % Pets.spoken_name(kind))
+	_frame()
+	page = start_page if UP.has(start_page) else "pet"
+	_fill("")
 
 
-func _build() -> void:
-	for c in content.get_children():
-		c.queue_free()
-	var pets := Pets.home_kinds()
-	if pets.size() > 1:
-		var tabs := HFlowContainer.new()
-		tabs.add_theme_constant_override("h_separation", 8)
-		var group := ButtonGroup.new()
-		for k: String in pets:
-			var t := Icon.Tile.new(_kind_icon(k), Pets.display_name(k))
-			t.set_meta(&"spoken", Pets.spoken_name(k))
-			t.toggle_mode = true
-			t.button_group = group
-			t.button_pressed = k == kind
-			t.custom_minimum_size = Vector2(84, 84)
-			t.pressed.connect(func() -> void:
-				if k != kind:
-					kind = k
-					page = "name"
-					Pets.mark_met(kind)
-					_build.call_deferred()
-					AudioService.narrate(Pets.spoken_name(kind)))
-			tabs.add_child(t)
-		content.add_child(tabs)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 16)
-	content.add_child(top)
-	_preview = Preview.new()
-	_preview.custom_minimum_size = Vector2(230, 160)
-	top.add_child(_preview)
-	_preview.show_pet(kind)
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	top.add_child(right)
-	_title = UiStyle.label("", "HeadingLabel")
-	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	right.add_child(_title)
-	var pages := HBoxContainer.new()
-	pages.add_theme_constant_override("separation", 10)
-	right.add_child(pages)
-	var group := ButtonGroup.new()
-	for p: Array in [["name", "Name", "letters"], ["looks", "Looks", "paint"]]:
-		var b := UiStyle.button(tr(p[1]), false, p[2])
-		b.toggle_mode = true
-		b.button_group = group
-		b.button_pressed = page == p[0]
-		var id: String = p[0]
-		b.pressed.connect(func() -> void:
-			if page != id:
-				page = id
-				_fill_page())
-		pages.add_child(b)
-	_body = VBoxContainer.new()
-	_body.add_theme_constant_override("separation", 12)
-	content.add_child(_body)
-	_fill_page()
-	var done := UiStyle.button(tr("All done"), true, "yes")
-	done.pressed.connect(close)
-	add_buttons([done], 0)
-	_sync_title()
-	refit()
+## Turns to another page, of another pet if `to_kind` is given.
+func go(to_page: String, to_kind := "") -> void:
+	var from := page
+	if Pets.is_kind(to_kind) and Pets.is_home(to_kind):
+		kind = to_kind
+	page = to_page
+	_turned = true
+	AudioService.play("page")
+	_fill(from)
 
 
-func _fill_page() -> void:
-	for c in _body.get_children():
-		c.queue_free()
-	_tray = null
+## One step up. False when there is none, and Back closes the page: on "My
+## pets", and on the page it opened with (a new pet's first pat).
+func back() -> bool:
+	if not _turned or not UP.has(page):
+		return false
+	go(UP[page])
+	return true
+
+
+# --- The frame ---------------------------------------------------------------
+
+func _frame() -> void:
+	_keys = AudioService.navigated_recently()
+	get_viewport().gui_release_focus()
+	open(WIDTH)
+	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
+	content.add_theme_constant_override("separation", 12)
+	var middle := HBoxContainer.new()
+	middle.add_theme_constant_override("separation", 24)
+	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(middle)
+	_left = VBoxContainer.new()
+	_left.add_theme_constant_override("separation", 10)
+	_left.custom_minimum_size.x = SIDE
+	middle.add_child(_left)
+	_right = VBoxContainer.new()
+	_right.add_theme_constant_override("separation", 10)
+	_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.add_child(_right)
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 20)
+	content.add_child(foot)
+	_aside = HBoxContainer.new()
+	_aside.add_theme_constant_override("separation", 10)
+	_aside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(_aside)
+	_done = UiStyle.button(tr("All done"), true, "yes")
+	_done.custom_minimum_size = Vector2(190, TARGET)
+	_done.size_flags_vertical = Control.SIZE_SHRINK_END
+	_done.pressed.connect(close)
+	foot.add_child(_done)
+	_fit_to_screen()
+	get_viewport().size_changed.connect(_fit_to_screen)
+
+
+## One size for every page: turning a page moves nothing but its choices.
+func _fit_to_screen() -> void:
+	if not is_inside_tree() or content == null:
+		return
+	var view := get_viewport_rect().size
+	(content.get_parent() as Control).custom_minimum_size = Vector2(minf(WIDTH, view.x - 40.0), minf(TALL, view.y - 24.0))
+
+
+func _fill(from: String) -> void:
+	for box: Container in [_right, _aside]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
+	_tiles.clear()
 	_field = null
-	if page == "looks":
-		_looks_page()
-	else:
-		_name_page()
-	refit()
+	_tray = null
+	_hint = null
+	_start = null
+	_left.visible = page != "all"
+	if page != "all":
+		# Opening a pet's page is getting to know it (a new one leaves the gate).
+		Pets.mark_met(kind)
+		_pet_side()
+	if _pictures:
+		_pictures.wait()
+	match page:
+		"all":
+			_all_page()
+		"pet":
+			_pet_page(from)
+		"name":
+			_name_page(from)
+		"letters":
+			_letters_page()
+		"looks":
+			_looks_page()
+	if _keys and _start:
+		_start.grab_focus.call_deferred()
 
 
-func _sync_title() -> void:
-	if is_instance_valid(_title):
-		_title.text = Pets.display_name(kind) if Pets.is_named(kind) else tr("Your %s") % tr(str(Pets.WORDS[kind]))
-	if is_instance_valid(_preview):
-		_preview.show_pet(kind)
+## "My pets", the live picture and the name: the same on every page of a pet.
+func _pet_side() -> void:
+	if _preview == null:
+		var home := Tiles.WideButton.new("pets", tr("My pets"))
+		home.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		home.pressed.connect(func() -> void: go("all"))
+		_left.add_child(home)
+		_preview = Preview.new()
+		_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_left.add_child(_preview)
+		_title = UiStyle.label("", "HeadingLabel")
+		_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_left.add_child(_title)
+	_sync()
 
 
-func _name_page() -> void:
-	var names := GridContainer.new()
-	names.columns = 4
-	names.add_theme_constant_override("h_separation", 10)
-	names.add_theme_constant_override("v_separation", 10)
+## The picture, the name and the footprints as they are now.
+func _sync() -> void:
+	if _title == null:
+		return
+	_title.text = Pets.display_name(kind) if Pets.is_named(kind) else tr("Your %s") % tr(str(Pets.WORDS[kind]))
+	# The longest name still fits under the picture.
+	_title.remove_theme_font_size_override("font_size")
+	var px := _title.get_theme_font_size("font_size")
+	while px > 20 and _title.get_theme_font("font").get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > SIDE:
+		px -= 2
+	_title.add_theme_font_size_override("font_size", px)
+	_preview.show_pet(kind)
+	_preview.walking = Pets.walking() == kind
+
+
+## A page's name beside the little arrow that goes one step back.
+func _heading(text: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var arrow := Tiles.WideButton.new("back", "")
+	arrow.set_meta(&"spoken", tr("Back"))
+	arrow.pressed.connect(func() -> void: go(UP[page]))
+	row.add_child(arrow)
+	var words := UiStyle.label(text, "HeadingLabel")
+	words.autowrap_mode = TextServer.AUTOWRAP_OFF
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(words)
+	_right.add_child(row)
+
+
+## The room beside the picture. Choices share it out between them, so nothing
+## scrolls; if a page ever holds more, it scrolls here and the rest stays put.
+## (The buttons keep every touch to themselves: a small finger that slides a
+## little on its button must still press it.)
+func _room() -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.name = "Room"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right.add_child(scroll)
+	var pad := MarginContainer.new() # for the focus ring at the edges
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side: String in ["left", "top", "right", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 6)
+	scroll.add_child(pad)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	pad.add_child(box)
+	return box
+
+
+# --- My pets -----------------------------------------------------------------
+
+func _all_page() -> void:
+	var top := HBoxContainer.new()
+	top.custom_minimum_size.y = TARGET
+	top.add_theme_constant_override("separation", 12)
+	var glyph := Icon.Glyph.new("pets", 54.0)
+	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(glyph)
+	var words := UiStyle.label(tr("My pets"), "HeadingLabel")
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(words)
+	_right.add_child(top)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 14)
+	_right.add_child(grid)
+	for k: String in Pets.KINDS:
+		var home := Pets.is_home(k)
+		var word := tr(str(Pets.WORDS[k]))
+		var shown := (Pets.display_name(k) if Pets.is_named(k) else tr("Your %s") % word) if home else tr("Meet a %s") % word
+		var t := Tiles.PetTile.new(k, shown, home, Pets.walking() == k)
+		if home and Days.snow() > 0.3:
+			t.mood = "snow"
+		t.set_meta(&"spoken", Pets.spoken_name(k) if home else shown)
+		t.pressed.connect(func() -> void:
+			if Pets.is_home(k):
+				go("pet", k)
+			else:
+				_say_where(k))
+		grid.add_child(t)
+		_tiles[k] = t
+	_start = _tiles[kind if Pets.is_home(kind) else "cat"]
+	_strip([], tr("Tap a pet to see it.") if Pets.home_kinds().size() == Pets.KINDS.size() else tr("Tap a pet. The grey ones are friends to meet."))
+	AudioService.narrate(tr("Here are your pets. Tap one to see it."))
+	_draw_pictures()
+
+
+## Where to meet a kind that is not home yet, in words and pictures, on the
+## page and aloud. It changes nothing.
+func _say_where(k: String) -> void:
+	AudioService.play("place")
+	_strip([str(MEET[k][0]), "come_home"], tr(str(MEET[k][1])))
+	AudioService.narrate(tr(str(MEET[k][1])))
+
+
+## The line beside "All done". With pictures it is an answer to a tap, on a
+## slip of paper that a child's eye catches; without, a quiet word of help.
+func _strip(icons: Array[String], text: String) -> void:
+	for c in _aside.get_children():
+		_aside.remove_child(c)
+		c.queue_free()
+	var slip := PanelContainer.new()
+	slip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slip.add_theme_stylebox_override("panel", Paper.slip(not icons.is_empty()))
+	_aside.add_child(slip)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	slip.add_child(row)
+	for icon in icons:
+		var g := Icon.Glyph.new(icon, 54.0)
+		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(g)
+	_hint = UiStyle.label(text, "SmallLabel")
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(_hint)
+	# Always room for two lines, so the cards above never move.
+	_hint.custom_minimum_size.y = maxf(54.0, _hint.get_line_height() * 2.0 + _hint.get_theme_constant("line_spacing"))
+	if not icons.is_empty() and not Settings.get_value("reduced_motion"):
+		slip.modulate.a = 0.0
+		slip.create_tween().tween_property(slip, "modulate:a", 1.0, 0.25)
+
+
+## The six pictures come in one by one, once the cards know their size.
+func _draw_pictures() -> void:
+	await get_tree().process_frame
+	if page != "all" or _tiles.is_empty() or is_queued_for_deletion():
+		return
+	if _pictures == null:
+		_pictures = Pictures.new()
+		add_child(_pictures)
+		_pictures.placed.connect(func(k: String) -> void:
+			var t: Tiles.PetTile = _tiles.get(k)
+			if t:
+				t.show_picture(_pictures.texture(), _pictures.region(k), Settings.get_value("reduced_motion")))
+	var first := Pets.home_kinds()
+	for k: String in Pets.KINDS:
+		if not k in first:
+			first.append(k)
+	_pictures.ask(first, (_tiles["cat"] as Tiles.PetTile).picture_rect().size, Preview.sharpness(self))
+
+
+# --- A pet's own page --------------------------------------------------------
+
+func _pet_page(from: String) -> void:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right.add_child(box)
+	if Pets.may_walk():
+		var walk := Tiles.WalkButton.new(kind, Pets.walking() == kind)
+		walk.size_flags_stretch_ratio = 0.8
+		walk.set_meta(&"spoken", walk.words())
+		walk.pressed.connect(func() -> void:
+			Pets.set_walking(kind if walk.button_pressed else "")
+			walk.set_meta(&"spoken", walk.words())
+			AudioService.play("place")
+			AudioService.narrate((tr("%s walks with you.") if walk.button_pressed else tr("%s stays home.")) % Pets.spoken_name(kind))
+			_sync())
+		box.add_child(walk)
+		_start = walk
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(row)
+	var pic := Pets.picture_name(kind)
+	var name_door := Tiles.Doorway.new("board_letters" if pic.is_empty() else "board_name_" + pic, tr("Name"))
+	name_door.pressed.connect(func() -> void: go("name"))
+	row.add_child(name_door)
+	var looks_door := Tiles.Doorway.new("looks", tr("Looks"))
+	looks_door.pressed.connect(func() -> void: go("looks"))
+	row.add_child(looks_door)
+	if from == "looks":
+		_start = looks_door
+	elif from == "name" or _start == null:
+		_start = name_door
+	if kind in Pets.PEN_KINDS:
+		# For grown-ups: small, held, and far from the big buttons.
+		var home := Homeward.new(tr("Hold: back to its first home"))
+		home.held.connect(func() -> void:
+			Pets.send_back(kind)
+			go("all")
+			_strip(["come_home"], tr("It went back to its first home. You can meet it there again.")))
+		_aside.add_child(home)
+	AudioService.narrate(tr("This is %s.") % Pets.spoken_name(kind))
+
+
+# --- Its name ----------------------------------------------------------------
+
+func _name_page(from: String) -> void:
+	_heading(tr("Name"))
+	var grid := _grid(_room(), 3)
 	var group := ButtonGroup.new()
-	group.allow_unpress = true
 	for p: Array in Pets.PICTURE_NAMES:
 		var id: String = p[0]
-		var t := Icon.Tile.new("name_" + id, tr(p[1]))
-		t.toggle_mode = true
+		var word := tr(str(p[1]))
+		var t := Tiles.Choice.new("name_" + id, word)
 		t.button_group = group
 		t.button_pressed = Pets.picture_name(kind) == id
-		t.custom_minimum_size = Vector2(118, 104)
 		t.pressed.connect(func() -> void:
-			if t.button_pressed:
-				Pets.set_picture_name(kind, id)
-			else:
-				Pets.clear_name(kind)
-			if _field:
-				_field.text = ""
+			Pets.set_picture_name(kind, id)
+			(grid.get_child(-1) as Tiles.Choice).chosen = false
 			AudioService.play("place")
-			_sync_title())
-		names.add_child(t)
-	_body.add_child(names)
-	# My own name: big letters in order, plus the device keyboard.
-	var own := HBoxContainer.new()
-	own.add_theme_constant_override("separation", 10)
-	_body.add_child(own)
-	var mine := UiStyle.button(tr("My own name"), false, "letters")
-	own.add_child(mine)
-	_field = LineEdit.new()
-	_field.max_length = Pets.MAX_NAME
-	_field.custom_minimum_size = Vector2(220, 60)
-	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field.placeholder_text = tr("Type a name")
-	_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
-	_field.text = Pets.typed_name(kind)
+			AudioService.narrate(word)
+			_sync())
+		grid.add_child(t)
+		if t.button_pressed or _start == null:
+			_start = t
+	var own := Tiles.Choice.new("letters", tr("My own name"), false)
+	own.chosen = not Pets.typed_name(kind).is_empty()
+	own.pressed.connect(func() -> void: go("letters"))
+	grid.add_child(own)
+	if from == "letters" or own.chosen:
+		_start = own
+	if from.is_empty(): # a new pet's first pat
+		AudioService.narrate(tr("This is %s. Choose a name, if you like.") % Pets.spoken_name(kind))
+	else:
+		AudioService.narrate(tr("Choose a name."))
+
+
+## The child's own letters: the field, A to Z and a rubber.
+func _letters_page() -> void:
+	_heading(tr("My own name"))
+	_first_name = Pets.picture_name(kind)
+	var box := _room()
+	_field = _name_field()
+	box.add_child(_field)
+	_field.add_theme_font_size_override("font_size", Paper.letters(_field, "HeadingLabel"))
+	_tray = _letter_tray()
+	box.add_child(_tray)
+	AudioService.narrate(tr("Tap the letters to write a name."))
+
+
+func _name_field() -> LineEdit:
+	var field := LineEdit.new()
+	field.max_length = Pets.MAX_NAME
+	field.custom_minimum_size.y = TARGET
+	field.placeholder_text = tr("Type a name")
+	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+	field.text = Pets.typed_name(kind)
 	var paper := StyleBoxFlat.new()
 	paper.bg_color = Color("fffef7")
 	paper.border_color = UiStyle.PAPER_EDGE
 	paper.set_border_width_all(3)
 	paper.set_corner_radius_all(12)
-	paper.set_content_margin_all(10)
-	_field.add_theme_stylebox_override("normal", paper)
-	_field.add_theme_stylebox_override("focus", paper)
-	_field.add_theme_color_override("font_color", UiStyle.INK)
-	_field.add_theme_color_override("caret_color", UiStyle.INK)
-	_field.add_theme_color_override("font_placeholder_color", Color("8a7a66"))
-	_field.text_changed.connect(_typed)
-	own.add_child(_field)
-	_tray = _letter_tray()
-	_tray.visible = not Pets.typed_name(kind).is_empty()
-	_body.add_child(_tray)
-	mine.pressed.connect(func() -> void:
-		_tray.visible = not _tray.visible
-		refit())
-	if Pets.may_walk():
-		var walk_row := HBoxContainer.new()
-		walk_row.add_theme_constant_override("separation", 12)
-		_body.add_child(walk_row)
-		var walk_group := ButtonGroup.new()
-		var walking := Pets.walking() == kind
-		for w: Array in [["walk", "Walk with me", true], ["home", "Stay home", false]]:
-			var b := UiStyle.button(tr(w[1]), false, w[0])
-			b.toggle_mode = true
-			b.button_group = walk_group
-			b.button_pressed = walking == bool(w[2])
-			b.custom_minimum_size = Vector2(200, 72)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			var go: bool = w[2]
-			b.pressed.connect(func() -> void:
-				if go:
-					Pets.set_walking(kind)
-				elif Pets.walking() == kind:
-					Pets.set_walking("")
-				AudioService.play("place"))
-			walk_row.add_child(b)
-	if kind in Pets.PEN_KINDS:
-		var back := HoldButton.new(tr("Back to its first home"), 1.0)
-		back.custom_minimum_size = Vector2(0, 56)
-		back.held.connect(func() -> void:
-			Pets.send_back(kind)
-			close())
-		_body.add_child(back)
+	paper.set_content_margin_all(8)
+	paper.content_margin_left = 18
+	field.add_theme_stylebox_override("normal", paper)
+	field.add_theme_stylebox_override("focus", paper)
+	field.add_theme_color_override("font_color", UiStyle.INK)
+	field.add_theme_color_override("caret_color", UiStyle.INK)
+	field.add_theme_color_override("font_placeholder_color", Color("8a7a66"))
+	field.text_changed.connect(_typed)
+	return field
 
 
+## Big letters in order, seven to a row, and a wide rubber at the end.
 func _letter_tray() -> Control:
-	var tray := HFlowContainer.new()
-	tray.add_theme_constant_override("h_separation", 6)
-	tray.add_theme_constant_override("v_separation", 6)
-	for i in 26:
-		var letter := String.chr(65 + i)
-		var b := Button.new()
-		b.text = letter
-		b.custom_minimum_size = LETTER
-		b.set_meta(&"spoken", "")
-		b.pressed.connect(func() -> void:
-			var text := _field.text
-			if text.length() >= Pets.MAX_NAME:
-				return
-			text += letter if text.is_empty() else letter.to_lower()
-			_field.text = text
-			_typed(text)
-			var sound := str(preload("res://scripts/activity/primitives/build_word.gd").SOUNDS.get(letter.to_lower(), "")).get_slice(",", 0)
-			AudioService.narrate(sound, true))
-		tray.add_child(b)
-	var rub := UiStyle.button("", false, "back")
-	rub.custom_minimum_size = Vector2(LETTER.x * 1.6, LETTER.y)
-	rub.set_meta(&"spoken", tr("Rub out"))
-	rub.pressed.connect(func() -> void:
-		_field.text = _field.text.left(-1)
-		_typed(_field.text))
-	tray.add_child(rub)
+	var tray := VBoxContainer.new()
+	tray.add_theme_constant_override("separation", 8)
+	tray.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var row: HBoxContainer
+	for i in 27:
+		if i % 7 == 0:
+			row = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			tray.add_child(row)
+		var b: Button = Tiles.Key.new(String.chr(65 + i)) if i < 26 else Tiles.WideButton.new("rub_out", "")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+		if i < 26:
+			b.pressed.connect(write.bind((b as Tiles.Key).letter))
+		else:
+			b.size_flags_stretch_ratio = 2.11 # two keys and the gap between them
+			b.set_meta(&"spoken", tr("Rub out"))
+			b.pressed.connect(rub_out)
+		if i == 0:
+			_start = b
 	return tray
+
+
+## Adds a letter to the name the child is writing, and says its sound.
+func write(letter: String) -> void:
+	if _field == null or _field.text.length() >= Pets.MAX_NAME:
+		return
+	_field.text += letter.to_upper() if _field.text.is_empty() else letter.to_lower()
+	_typed(_field.text)
+	var sound := Tiles.Key.sound(letter)
+	if not sound.is_empty():
+		AudioService.narrate(sound, true)
+
+
+func rub_out() -> void:
+	if _field == null or _field.text.is_empty():
+		return
+	_field.text = _field.text.left(-1)
+	_typed(_field.text)
 
 
 func _typed(text: String) -> void:
 	Pets.set_typed_name(kind, text)
-	_sync_title()
-	# The picture names let go once the child writes their own.
-	if not Pets.typed_name(kind).is_empty():
-		for t in _body.find_children("*", "Button", true, false):
-			if t is Icon.Tile and (t as Icon.Tile).kind.begins_with("name_"):
-				(t as Button).set_pressed_no_signal(false)
+	# With every letter rubbed out, the picture name it had comes back.
+	if not Pets.is_named(kind) and not _first_name.is_empty():
+		Pets.set_picture_name(kind, _first_name)
+	_sync()
 
+
+# --- Its looks ---------------------------------------------------------------
 
 func _looks_page() -> void:
-	var parts := {"coat": "Coat", "marks": "Markings", "extra": "Collar" if kind != "bunny" else "Ribbon"}
+	_heading(tr("Looks"))
+	var box := _room()
+	var parts: Array[String] = []
 	for part: String in ["coat", "marks", "extra"]:
+		if not Pets.choices(kind, part).is_empty():
+			parts.append(part)
+	# The pictures say what each row is for, so no words stand between them.
+	for part in parts:
 		var options := Pets.choices(kind, part)
-		if options.is_empty():
-			continue
-		_body.add_child(UiStyle.label(tr(parts[part]), "SmallLabel"))
-		var row := HFlowContainer.new()
-		row.add_theme_constant_override("h_separation", 10)
-		row.add_theme_constant_override("v_separation", 10)
+		# A collar alone has the whole page, so its pictures are bigger.
+		var row := _grid(box, 3 if parts.size() == 1 else options.size())
+		row.name = part.capitalize()
 		var group := ButtonGroup.new()
 		var current := str(Pets.look(kind).get(part, ""))
 		for o: Array in options:
-			var swatch := str(o[2])
-			var b := UiStyle.button(tr(o[1]), false, "swatch_" + (swatch if not swatch.is_empty() else "none"))
-			b.toggle_mode = true
-			b.button_group = group
-			b.button_pressed = str(o[0]) == current
 			var value := str(o[0])
-			b.pressed.connect(func() -> void:
+			var word := tr("No ribbon") if kind == "bunny" and value.is_empty() else tr(str(o[1]))
+			var t := Tiles.Choice.new(_look_icon(part, value), word)
+			t.two_lines = parts.size() > 1
+			t.part = 0.9 if parts.size() == 1 else 0.8
+			t.button_group = group
+			t.button_pressed = value == current
+			t.pressed.connect(func() -> void:
 				Pets.set_look(kind, part, value)
 				AudioService.play("place")
-				_sync_title())
-			row.add_child(b)
-		_body.add_child(row)
-	if Pets.choices(kind, "coat").is_empty():
-		_body.add_child(UiStyle.label(tr("Young farm animals keep their own coats."), "SmallLabel"))
+				AudioService.narrate(t.caption)
+				_sync()
+				if part == "coat":
+					_recolour())
+			row.add_child(t)
+			if _start == null and t.button_pressed:
+				_start = t
+	AudioService.narrate(tr("Choose how %s looks.") % Pets.spoken_name(kind))
 
 
-static func _kind_icon(k: String) -> String:
-	return str({"cat": "cat", "bunny": "bunny", "bird": "bird", "lamb": "sheep", "puppy": "dog", "piglet": "pig"}.get(k, "heart"))
+## What a choice would look like: the pet in that coat, the pet as it is now
+## with those markings, or the collar itself.
+func _look_icon(part: String, value: String) -> String:
+	match part:
+		"coat":
+			return "coat_%s_%s" % [kind, value]
+		"marks":
+			return "mark_%s_%s_%s" % [kind, value, Pets.look(kind).coat]
+	return ("bow_" if kind == "bunny" else "collar_") + (value if not value.is_empty() else "none")
+
+
+## A new coat shows on the little pictures of the markings too.
+func _recolour() -> void:
+	for t in _right.find_children("*", "Button", true, false):
+		if t is Tiles.Choice and (t as Tiles.Choice).kind.begins_with("mark_"):
+			var bits := (t as Tiles.Choice).kind.split("_")
+			(t as Tiles.Choice).kind = _look_icon("marks", bits[2])
+			(t as Control).queue_redraw()
+
+
+func _grid(box: VBoxContainer, columns: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 12 if columns < 5 else 8)
+	grid.add_theme_constant_override("v_separation", 12)
+	box.add_child(grid)
+	return grid
+
+
+# --- Keys and gamepad --------------------------------------------------------
+
+## The ring that shows where the keys are appears once keys are used; a
+## finger never sees it on something that has not been chosen.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		_keys = false
+	elif event.is_pressed() and (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction):
+		_keys = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if page == "letters" and _typed_on_keys(event):
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		if not back():
+			close()
+		get_viewport().set_input_as_handled()
+		return
+	for action: String in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_focus_next", "ui_focus_prev"]:
+		if event.is_action_pressed(action):
+			var at := get_viewport().gui_get_focus_owner()
+			if _start and (at == null or not is_ancestor_of(at)):
+				_start.grab_focus()
+				get_viewport().set_input_as_handled()
+			return
+
+
+## A real keyboard writes too, without looking for the field first (P is a
+## letter here, not "pause").
+func _typed_on_keys(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.ctrl_pressed or key.meta_pressed or key.alt_pressed:
+		return false
+	if key.keycode == KEY_BACKSPACE:
+		rub_out()
+		return true
+	var letter := Pets.clean(String.chr(key.unicode)) if key.unicode > 32 else ""
+	if letter.is_empty():
+		return false
+	if not key.echo:
+		write(letter)
+	return true
+
+
+## The grown-ups' way to send a pet back: held for two seconds, with a green
+## line that fills along its foot.
+class Homeward:
+	extends HoldButton
+
+	func _init(words: String) -> void:
+		super(words, 2.0)
+		custom_minimum_size = Vector2(0, TARGET)
+		size_flags_vertical = Control.SIZE_SHRINK_END
+		var plain := StyleBoxFlat.new()
+		plain.bg_color = Color(1, 1, 1, 0.25)
+		plain.border_color = Color("d9c59b")
+		plain.set_border_width_all(2)
+		plain.set_corner_radius_all(14)
+		plain.content_margin_left = 16
+		plain.content_margin_right = 16
+		for state: String in ["normal", "hover", "pressed"]:
+			add_theme_stylebox_override(state, plain)
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			add_theme_color_override(state, Color("7d6a50"))
+
+	func _ready() -> void:
+		add_theme_font_size_override("font_size", get_theme_font_size("font_size", "SmallLabel"))
+
+	func _draw() -> void:
+		if progress > 0.0:
+			var line := Rect2(14, size.y - 12.0, (size.x - 28.0) * progress, 6)
+			draw_rect(line, UiStyle.LEAF)

@@ -2,6 +2,9 @@ extends RefCounted
 ## "My pets" (docs/design/PLAYTEST_FUN.md, section 1): the cat is the child's
 ## own, with a name, a look and a walk; and later the pen, the invite and the
 ## mended sign. Uses the running garden; restores every fact it touches.
+## (tests/pets_page.gd looks at the pages themselves.)
+
+const PetTiles := preload("res://scripts/ui/pet_tiles.gd")
 
 
 static func run(suite: Node, main: Main) -> void:
@@ -93,39 +96,41 @@ static func _card(suite: Node, main: Main, heard: Array[String]) -> void:
 	(tiles[3] as Button).pressed.emit()
 	suite.eq(Pets.picture_name("cat"), "pebble", "tapping a picture names the cat")
 	suite.eq(card._title.text, "Pebble", "and the card shows it at once")
-	suite.check(card._tray != null and not card._tray.visible, "the letters wait until asked for")
+	suite.check(card._tray == null, "the letters wait until asked for")
+	card.go("letters")
 	var letters := card._tray.find_children("*", "Button", true, false)
-	suite.check(letters.size() == 27 and letters.all(func(b: Node) -> bool: return (b as Button).custom_minimum_size.x >= 52), "a tray of 26 big letters and a rub-out")
+	suite.check(letters.size() == 27 and letters.all(func(b: Node) -> bool: return (b as Button).custom_minimum_size.x >= 64), "a tray of 26 big letters and a rub-out")
 	for i in [25, 20, 25, 20]:
 		(letters[i] as Button).pressed.emit()
 	suite.eq(Pets.typed_name("cat"), "Zuzu", "letters typed on the tray make the name")
-	suite.check(not (tiles[3] as Button).button_pressed, "the picture name lets go")
 	(letters[26] as Button).pressed.emit()
 	suite.eq(Pets.typed_name("cat"), "Zuz", "rub-out takes off the last letter")
 	card._field.text = "Mittens"
 	card._typed("Mittens")
 	suite.eq(card._title.text, "Mittens", "the device keyboard works too")
+	card.go("name")
+	var named := card._right.find_children("*", "", true, false).filter(func(t: Node) -> bool: return t is PetTiles.Choice and not t.is_queued_for_deletion() and ((t as PetTiles.Choice).chosen or (t as PetTiles.Choice).button_pressed))
+	suite.eq(named.map(func(t: PetTiles.Choice) -> String: return t.caption), ["My own name"], "the picture name lets go")
 	var home: Region = world.regions["home"]
 	await suite.frames(2)
 	var tag := home.find_child("CatName", true, false) as Label3D
 	suite.check(tag != null and tag.text == "Mittens" and tag.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED, "the cat's basket shows its name")
-	var walk := card.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return (b as Button).text == "Walk with me")
-	suite.eq(walk.size(), 1, "the card offers a walk")
+	card.go("pet")
+	suite.eq(_walk_buttons(card), 1, "the cat's page offers a walk")
 	# Looks: every choice shows at once on the cat in the world.
-	card.page = "looks"
-	card._fill_page()
-	await suite.frames(1)
-	var swatches := card._body.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion() and not b.get_parent().is_queued_for_deletion())
+	card.go("looks")
+	var swatches := card._right.find_children("*", "", true, false).filter(func(b: Node) -> bool: return b is PetTiles.Choice)
 	suite.eq(swatches.size(), 4 + 4 + 6, "coats, markings and collars")
-	var grey := swatches.filter(func(b: Node) -> bool: return (b as Button).text == "Grey")
+	var grey := swatches.filter(func(b: PetTiles.Choice) -> bool: return b.caption == "Grey")
 	(grey[0] as Button).pressed.emit()
 	await suite.frames(2)
 	suite.eq(Pets.look("cat").coat, "grey", "a coat is chosen in one tap")
 	var drawn := cat.model.find_children("*", "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return (m as MeshInstance3D).mesh != null)
 	suite.check(drawn.size() <= 3, "the cat stays a few merged meshes in any look (%d)" % drawn.size())
-	for b: Button in card.find_children("*", "Button", true, false):
-		if b.text.contains("Mittens"):
-			suite.check(b.has_meta(&"spoken") and not str(b.get_meta(&"spoken")).contains("Mittens"), "a button showing the typed name speaks another word")
+	suite.check(swatches.any(func(b: PetTiles.Choice) -> bool: return b.kind == "mark_cat_tabby_grey"), "and on the little pictures of its markings")
+	card.go("all")
+	var on_page := card._tiles["cat"] as PetTiles.PetTile
+	suite.check(on_page.caption == "Mittens" and SpokenButton.words(on_page) == "your cat", "the button that shows the typed name speaks another word")
 	card.close()
 	await suite.frames(2)
 	pat.trigger()
@@ -133,6 +138,10 @@ static func _card(suite: Node, main: Main, heard: Array[String]) -> void:
 	suite.check(suite._find(main, PetCard) == null, "after that, a pat is only a pat")
 	await suite.wait(0.2)
 	suite.check(heard.size() > 0, "the card speaks when read-aloud is on")
+
+
+static func _walk_buttons(card: PetCard) -> int:
+	return card.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b is PetTiles.WalkButton).size()
 
 
 static func _walking(suite: Node, main: Main) -> void:
@@ -241,7 +250,9 @@ static func _parent_switch(suite: Node, main: Main) -> void:
 	main.open_pets("cat")
 	await suite.frames(2)
 	var card := suite._find(main, PetCard) as PetCard
-	suite.check(card != null and card.find_children("*", "Button", true, false).all(func(b: Node) -> bool: return (b as Button).text != "Walk with me"), "and the card shows no 'Walk with me'")
+	if card:
+		card.go("pet")
+	suite.check(card != null and _walk_buttons(card) == 0, "and the cat's page shows no 'Walk with me'")
 	if card:
 		card.close()
 	var panel := ParentPanel.new()

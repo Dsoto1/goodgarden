@@ -137,7 +137,9 @@ static func _pen_pets(suite: Node, main: Main, pen: PetPen) -> void:
 	suite.check(card != null and card.kind == "lamb", "its first pat opens its card")
 	if card == null:
 		return
-	suite.check(card.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is Icon.Tile and (n as Icon.Tile).kind == "sheep"), "with a picture tab for each pet at home")
+	card.go("all")
+	suite.eq(card._tiles.values().filter(func(t: Control) -> bool: return t.at_home).map(func(t: Control) -> String: return t.kind), Pets.home_kinds(), "'My pets' has a picture of each pet at home")
+	card.go("letters", "lamb")
 	card._typed("Wigglemaggie")
 	await suite.frames(2)
 	var board := pen._signs["lamb"] as Label3D
@@ -149,6 +151,7 @@ static func _pen_pets(suite: Node, main: Main, pen: PetPen) -> void:
 	suite.eq(board.auto_translate_mode, Node.AUTO_TRANSLATE_MODE_DISABLED, "never translated")
 	# Letter shapes (TextMesh) can't fill this font's W and g: a label can.
 	suite.check(board.is_visible_in_tree() and pen.find_children("*", "MeshInstance3D", true, false).all(func(m: MeshInstance3D) -> bool: return not m.mesh is TextMesh), "written with every letter, so she can read it")
+	card.go("pet")
 	suite.check(card.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is ParentPanel.HoldButton), "it can go back to its first home, with a hold")
 	Pets.set_look("lamb", "extra", "cloth_blue")
 	await suite.frames(2)

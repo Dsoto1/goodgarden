@@ -1,55 +1,130 @@
-extends SubViewportContainer
-## A little live picture of a pet on its card, turning slowly (still with
-## Less motion), so every choice shows at once wherever the pet is.
+extends Control
+## The big picture of a pet on its page: the pet itself in a little meadow,
+## turning slowly (still with Less motion), so every choice shows at once
+## wherever the pet is. It draws only while it is on the screen.
+
+const Figures := preload("res://scripts/ui/pet_figures.gd")
+const Paper := preload("res://scripts/ui/pet_paper.gd")
+## How much larger than life each kind stands, so all six fill their picture.
+const FIT := {"cat": 1.6, "bunny": 1.55, "bird": 3.2, "lamb": 1.15, "puppy": 1.85, "piglet": 1.1}
+## The three small ones have no legs to stand on: how far their bodies hang
+## above the ground, so that they sit on their shadow.
+const LOW := {"cat": 0.048, "bunny": 0.008, "bird": 0.017}
+const TURN := 2.4 # looking past the child's shoulder
+
+## Shows the footprints on the picture's corner: this one walks along.
+var walking := false:
+	set(value):
+		walking = value
+		if _corner:
+			_corner.visible = walking
 
 var _viewport := SubViewport.new()
+var _camera := Camera3D.new()
 var _stage := Node3D.new()
+var _picture := TextureRect.new()
+var _corner: Control
 var _model: Node3D
 var _kind := ""
 var _look := {}
 
 
 func _init() -> void:
-	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_viewport.own_world_3d = true
-	_viewport.transparent_bg = true
-	_viewport.msaa_3d = Viewport.MSAA_2X
+	_viewport.size = Vector2i(360, 400)
+	set_up(_viewport)
+	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(_viewport)
 	_viewport.add_child(_stage)
-	var cam := Camera3D.new()
-	cam.fov = 30.0
-	cam.position = Vector3(0, 0.62, 1.9)
-	cam.look_at_from_position(cam.position, Vector3(0, 0.2, 0))
-	_viewport.add_child(cam)
+	_camera.keep_aspect = Camera3D.KEEP_WIDTH
+	_camera.fov = 38.0
+	_viewport.add_child(_camera)
+	_camera.look_at_from_position(Vector3(0, 0.74, 1.9), Vector3(0, 0.36, 0))
+	_picture.texture = _viewport.get_texture()
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_picture)
+	_corner = Corner.new()
+	_corner.visible = false
+	add_child(_corner)
+	resized.connect(_fit)
+
+
+## The one stage every picture of a pet is lit on: its own small world, the
+## same sun and the same soft light, so no picture needs a shader of its own.
+static func set_up(view: SubViewport) -> void:
+	view.own_world_3d = true
+	view.transparent_bg = true
+	view.handle_input_locally = false
+	if Quality.tier() != "low":
+		view.msaa_3d = Viewport.MSAA_2X
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.9, 0.5, 0)
 	sun.light_energy = 0.55
-	_viewport.add_child(sun)
+	view.add_child(sun)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.85, 0.82, 0.75)
 	env.environment.ambient_light_energy = 0.3
-	_viewport.add_child(env)
+	view.add_child(env)
+
+
+## The pet's model as its pictures show it.
+static func pose(kind: String, look: Dictionary) -> Node3D:
+	var model := PetModel.make(kind, look)
+	var fit := float(FIT[kind])
+	model.scale *= fit
+	model.rotation.y = TURN
+	if str(look.get("marks", "")) != "socks": # paws of its own
+		model.position.y = -float(LOW.get(kind, 0.0)) * fit
+	return model
+
+
+## Pixels for each unit of the page, so a picture is as sharp as the words
+## beside it on a tablet, without costing more than it shows.
+static func sharpness(on: CanvasItem) -> float:
+	return clampf(on.get_viewport().get_final_transform().get_scale().x, 1.0, 1.6)
 
 
 func show_pet(kind: String) -> void:
 	var look := Pets.look(kind)
 	if kind == _kind and look == _look and is_instance_valid(_model):
 		return
+	var turn := _model.rotation.y if kind == _kind and is_instance_valid(_model) else TURN
 	_kind = kind
 	_look = look
 	if is_instance_valid(_model):
 		_model.queue_free()
-	_model = PetModel.make(kind, look)
-	# Small animals fill the picture; the farm young stand a little back.
-	var fit: float = {"cat": 1.6, "bunny": 1.7, "bird": 3.2}.get(kind, 0.75)
-	_model.scale *= fit
-	_model.rotation.y = 2.4
+	_model = pose(kind, look)
+	_model.rotation.y = turn # a new coat does not turn it round
 	_stage.add_child(_model)
 
 
+func _fit() -> void:
+	if not is_inside_tree() or size.x < 8.0 or size.y < 8.0:
+		return
+	_viewport.size = Vector2i(size * sharpness(self))
+	_corner.position = Vector2(size.x, 0)
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
-	if is_instance_valid(_model) and not Settings.get_value("reduced_motion"):
+	if is_visible_in_tree() and is_instance_valid(_model) and not Settings.get_value("reduced_motion"):
 		_model.rotation.y += delta * 0.6
+
+
+func _draw() -> void:
+	Figures.meadow(self, Rect2(Vector2.ZERO, size), "snow" if Days.snow() > 0.3 else "green", 16)
+	if _camera.is_inside_tree() and _viewport.size.x > 0:
+		var feet := _camera.unproject_position(Vector3.ZERO) * size.x / _viewport.size.x
+		draw_colored_polygon(Figures.oval(feet, Vector2(size.x * 0.26, size.x * 0.075)), Color(0.16, 0.2, 0.08, 0.17))
+
+
+## The footprints, drawn over the picture.
+class Corner:
+	extends Control
+
+	func _draw() -> void:
+		Paper.badge(self, Vector2(-38, 38), 30.0, "paws")

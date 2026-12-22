@@ -74,7 +74,8 @@ static func _cat(look: Dictionary) -> Node3D:
 		"socks":
 			for x: float in [-0.08, 0.08]:
 				for z: float in [-0.14, 0.16]:
-					MeshKit.sphere(root, 0.045, Vector3(x, 0.03, z), light, Vector3(1, 0.7, 1.2), 6, 3)
+					# Tall enough to reach her body, or they look like four pebbles.
+					MeshKit.sphere(root, 0.045, Vector3(x, 0.055, z), light, Vector3(1, 1.25, 1.2), 6, 3)
 		"bib":
 			MeshKit.sphere(root, 0.09, Vector3(0, 0.17, -0.2), light, Vector3(0.9, 1.1, 0.6), 7, 4)
 		"tabby":
@@ -139,6 +140,8 @@ static func _bird(look: Dictionary) -> Node3D:
 	MeshKit.sphere(root, 0.07, Vector3(0, 0.08, 0), feathers, Vector3(0.9, 0.9, 1.3), 6, 3)
 	MeshKit.sphere(root, 0.05, Vector3(0, 0.075, -0.05), breast, Vector3(0.95, 0.9, 0.8), 6, 3)
 	MeshKit.sphere(root, 0.045, Vector3(0, 0.14, -0.06), feathers, Vector3.ONE, 6, 3)
+	for side: float in [-1.0, 1.0]:
+		MeshKit.sphere(root, 0.008, Vector3(side * 0.028, 0.15, -0.092), "dark", Vector3.ONE, 5, 3)
 	var b := MeshKit.cone(root, 0.015, 0.04, Vector3(0, 0.14, -0.11), "gold", 4)
 	b.rotation.x = -PI / 2
 	match str(look.get("marks", "none")):
@@ -155,7 +158,7 @@ static func _bird(look: Dictionary) -> Node3D:
 ## far the ring leans (a pig carries its head low) and how big a bow suits it.
 const NECKS := {
 	"lamb": [Vector3(0, 0.42, -0.2), 0.12, -0.6, 1.25],
-	"puppy": [Vector3(0, 0.42, -0.2), 0.12, -0.6, 1.25],
+	"puppy": [Vector3(0, 0.333, -0.208), 0.108, -1.0, 1.0],
 	"piglet": [Vector3(0, 0.45, -0.44), 0.215, -1.25, 1.9]}
 
 

@@ -2625,6 +2625,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/child_profile.gd").run(self, main)
 		await preload("res://tests/pets.gd").run(self, main)
 		await preload("res://tests/pets_pen.gd").run(self, main)
+		await preload("res://tests/pets_page.gd").run(self, main)
 		await preload("res://tests/calendar.gd").run_world(self, main)
 		await preload("res://tests/quiet_edges.gd").run(self, main)
 		await preload("res://tests/christmas.gd").run(self, main)
