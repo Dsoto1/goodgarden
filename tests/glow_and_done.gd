@@ -1,0 +1,153 @@
+extends RefCounted
+## From a playtest: gold gems over everything felt jarring, the hens still
+## looked hungry after she fed them, and a flower at the picnic brought every
+## friend's marker back. Things on offer now glow softly; only the one in
+## reach shows a picture; anything done today goes quiet until tomorrow.
+
+
+static func run(suite: Node) -> void:
+	var room := Node3D.new()
+	room.position = Vector3(-400, 300, 400)
+	suite.add_child(room)
+	var camera := Camera3D.new()
+	room.add_child(camera)
+	camera.position = Vector3(0, 5, 8)
+	camera.look_at(room.global_position, Vector3.UP)
+	camera.current = true
+	var today := Days.current_day
+	var saved := {}
+	for key: String in ["home.hens_fed_day", "animals.cat.petted_day", Gifts.FACT, Gifts.GIVEN, "play.gift_day", "play.hello.test_rosie", "play.hello.test_tom", "activity.garden_bean_row.last_day"]:
+		saved[key] = WorldState.get_fact(key, null)
+		WorldState.clear_fact(key)
+
+	# --- Soft glow instead of gems ------------------------------------------
+	var hens: Array[Wanderer] = []
+	var bin := AnimalMoments.grain_bin(room, Vector3(1.0, 0, 0), Vector3(0.5, 0, 1.5), hens)
+	var chick := Wanderer.new().setup(AnimalModel.make("chicken"), 3)
+	chick.position = Vector3(-1.0, 0, 0)
+	room.add_child(chick)
+	var pet_chick := AnimalMoments.pettable(chick, "Pet the chick", ["Peep!"], "")
+	var kitten := Wanderer.new().setup(AnimalModel.make("cat"), 4)
+	kitten.position = Vector3(-2.0, 0, 0.5)
+	room.add_child(kitten)
+	var pet_kitten := AnimalMoments.pettable(kitten, "Pet the kitten", ["Purr."], "")
+	await suite.frames()
+	suite.check(bin.find_children("*", "MeshInstance3D", true, false).is_empty(), "no gem is built over anything any more")
+	Interaction._update_nearby(room.global_position)
+	suite.check(bin.is_marked() and pet_chick.is_marked() and pet_kitten.is_marked(), "the grain bin, the chick and the kitten all glow")
+	suite.check(bin._halo != null and bin._halo.visible, "the grain bin, part of the scenery, glows from a soft light behind it")
+	var chick_meshes := pet_chick._glow_meshes.duplicate()
+	suite.check(not chick_meshes.is_empty() and chick_meshes.size() <= Interactable.GLOW_MESHES_MAX, "the chick glows along its own outline, on a few meshes at most")
+	suite.check(chick_meshes.all(func(m: GeometryInstance3D) -> bool: return m.material_overlay == chick_meshes[0].material_overlay), "with one shared glow material")
+	suite.check(pet_kitten._glow_meshes[0].material_overlay == chick_meshes[0].material_overlay, "shared by every glowing animal")
+	suite.check(pet_chick._halo == null, "an animal needs no halo")
+	var walker := Wanderer.new().setup(CharacterModel.new().build(World.look_for("miriam")), 5)
+	walker.position = Vector3(3.0, 0, 0.5)
+	room.add_child(walker)
+	var hello := Interactable.create(walker, Vector3.ZERO, "Say hello to Miriam", func() -> void: pass, 0.7, 1.95)
+	await suite.frames()
+	hello.set_nearby(true)
+	suite.check(hello.is_marked() and hello._glow_meshes.is_empty() and hello._halo != null and hello._halo.visible, "a person glows from a soft light behind them (their outline is thousands of triangles)")
+	suite.check(hello._halo.mesh == bin._halo.mesh and hello._halo.material_override == bin._halo.material_override, "every soft light shares one square and one material")
+	hello.set_nearby(false)
+	suite.check(not hello.is_marked() and not hello._halo.visible, "and it goes out when the person is out of reach")
+
+	# --- One picture, over the thing in reach -------------------------------
+	var badge := FocusBadge.new()
+	suite.add_child(badge)
+	GameState.push_mode(GameState.Mode.EXPLORE)
+	Interaction.update_focus(room.global_position + Vector3(1.0, 0, 0.6), Vector3.FORWARD)
+	suite.eq(Interaction.focused, bin, "the grain bin is in reach")
+	await suite.frames(3)
+	suite.eq(badge.shown_for(), bin, "only the thing in reach shows a picture")
+	suite.eq(badge.shown_icon(), "hen", "a hen: tapping feeds the hens")
+
+	# --- Bug: the hens still looked hungry after feeding --------------------
+	bin.trigger()
+	suite.check(WorldState.get_fact("home.hens_fed_day") == today, "scattering grain feeds the hens")
+	suite.check(bin.is_available() and not bin.is_offered(), "fed today: still usable, but no longer offered")
+	suite.check(not bin.is_marked(), "so its glow goes at once")
+	await suite.frames(12)
+	suite.eq(badge.shown_for(), null, "and so does its picture")
+	bin._used_on = "" # as after reloading the garden later the same day
+	suite.check(bin.done_today() and not bin.is_offered(), "the day's fact keeps it quiet after a reload, too")
+	Interaction._update_nearby(room.global_position)
+	suite.check(bin not in Interaction.nearby(), "a done thing leaves room for something new to glow")
+	WorldState.set_fact("home.hens_fed_day", today - 1)
+	suite.check(bin.is_offered(), "tomorrow the hens are hungry again")
+
+	# --- Petting: as often as you like, the glow goes after the first -------
+	Interaction.clear_focus()
+	Interaction._update_nearby(room.global_position)
+	suite.check(pet_chick.is_marked(), "the chick glows before it is petted")
+	for k in 12:
+		pet_chick.trigger()
+	suite.check(pet_chick.is_available(), "a chick can be petted again and again")
+	suite.check(not pet_chick.is_offered() and not pet_chick.is_marked(), "but stops glowing after the first pet today")
+	suite.check(pet_chick._glow_meshes.is_empty() and chick_meshes.all(func(m: GeometryInstance3D) -> bool: return m.material_overlay == null), "its meshes lose the glow")
+	suite.check(pet_kitten.is_offered(), "another animal still glows (the fact for its kind is shared)")
+	suite.check(HeartPuffs.pool_size() <= HeartPuffs.POOL_MAX, "a dozen pets make at most %d hearts" % HeartPuffs.POOL_MAX)
+	var still: Variant = Settings.get_value("reduced_motion")
+	Settings.set_value("reduced_motion", false)
+	var hearts := HeartPuffs.burst(room, room.global_position + Vector3.UP, "heart", 3)
+	Settings.set_value("reduced_motion", still)
+	suite.eq(HeartPuffs.burst(room, room.global_position + Vector3.UP, "heart", 3).size(), 1 if still else 3, "with Less motion, one heart rises")
+	suite.check(hearts.size() == 3 and hearts.all(func(h: MeshInstance3D) -> bool: return h.visible), "hearts puff up from the pool")
+	suite.check(hearts[0].mesh == hearts[1].mesh and hearts[0].material_override == hearts[1].material_override, "each heart is one shared mesh and material")
+
+	# --- Bug: a flower brought every friend's marker back -------------------
+	var rosie := Interactable.create(room, Vector3(0, 0, -1.5), "Say hello to Rosie", func() -> void: pass, 0.6, 1.4)
+	rosie.gift_name = "Rosie"
+	rosie.once_a_day = "play.hello.test_rosie"
+	var tom := Interactable.create(room, Vector3(1.2, 0, -1.5), "Say hello to Tom", func() -> void: pass, 0.6, 1.4)
+	tom.gift_name = "Tom"
+	tom.once_a_day = "play.hello.test_tom"
+	await suite.frames()
+	rosie.trigger()
+	tom.trigger()
+	suite.check(not rosie.is_offered() and not tom.is_offered(), "friends greeted today don't glow")
+	WorldState.set_fact(Gifts.FACT, 2)
+	suite.check(rosie.is_available() and tom.is_available(), "holding flowers, any friend can be given them")
+	suite.check(rosie.is_offered() and tom.is_offered(), "and friends without flowers today glow")
+	# As Gifts.give records it (without writing to the journal here).
+	WorldState.set_fact(Gifts.GIVEN, {"Tom": 1})
+	WorldState.set_fact("play.gift_day", today)
+	WorldState.set_fact(Gifts.FACT, 1)
+	suite.check(not tom.is_offered() and tom.is_available(), "Tom has his flower: he stops glowing, though more is welcome")
+	suite.check(rosie.is_offered(), "Rosie, still without one, glows")
+	WorldState.set_fact(Gifts.FACT, 0)
+	suite.check(not rosie.is_offered() and not tom.is_offered(), "with empty hands, greeted friends stay quiet")
+
+	# The picnic itself: joined, it no longer glows, and a tap between it
+	# and a friend goes to the friend.
+	var join := Interactable.create(room, Vector3(0.6, 0, -1.5), "Join the picnic", func() -> void: pass, 0.8, 1.2)
+	await suite.frames()
+	join.trigger()
+	suite.check(not join.is_offered(), "after joining, the picnic stops glowing")
+	WorldState.set_fact(Gifts.FACT, 1)
+	var mid := camera.unproject_position(room.global_position + Vector3(0.3, 0.6, -1.5))
+	suite.eq(Interaction.near_tap(camera, mid, room.global_position + Vector3(0.3, 0, -1.5)), rosie, "a tap between the picnic and Rosie gives Rosie the flower")
+	WorldState.set_fact(Gifts.FACT, 0)
+	var fun := SaturdayFun.new()
+	suite.eq(fun.picnic_lines().size(), SaturdayFun.PICNIC_LINES.size(), "the first picnic of the day is the whole chat")
+	suite.eq(fun.picnic_lines().size(), 1, "sitting down again later is one happy line, not the picnic over again")
+	fun.free()
+
+	# --- Activities count when finished, not when opened --------------------
+	var bed := Interactable.create(room, Vector3(-1.5, 0, -1.5), "Plant the beans", func() -> void: pass, 0.6, 1.0)
+	bed.set_meta(&"activity", "garden_bean_row")
+	bed.trigger()
+	suite.check(not bed.done_today(), "opening an activity and going back doesn't count as done")
+	WorldState.set_fact("activity.garden_bean_row.last_day", today)
+	suite.check(bed.done_today(), "finishing it today does")
+
+	GameState.pop_mode(GameState.Mode.EXPLORE)
+	Interaction.clear_focus()
+	badge.queue_free()
+	room.queue_free()
+	for key: String in saved:
+		if saved[key] == null:
+			WorldState.clear_fact(key)
+		else:
+			WorldState.set_fact(key, saved[key])
+	await suite.frames()

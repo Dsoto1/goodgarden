@@ -21,7 +21,7 @@ func unregister(target: Interactable) -> void:
 		_set_focus(null)
 
 
-## How far away usable things show a small marker, and how many at once.
+## How far away usable things glow, and how many at once.
 const NEARBY_METRES := 7.0
 const NEARBY_MAX := 6
 var _nearby: Array[Interactable] = []
@@ -33,6 +33,8 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 	_nearby_tick += 1
 	if _nearby_tick % 12 == 0:
 		_update_nearby(from)
+		if is_instance_valid(focused):
+			focused.set_highlighted(true) # stops glowing once done today
 	var best: Interactable = null
 	var best_score := INF
 	for target in _all:
@@ -85,6 +87,10 @@ func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Ve
 			continue
 		# Distance on screen to the thing, from its foot to its marker.
 		var px := Geometry2D.get_closest_point_to_segment(screen_pos, camera.unproject_position(target.global_position), camera.unproject_position(top)).distance_to(screen_pos)
+		# Something already done today needs a closer tap than something new:
+		# a flower for one friend at the picnic must not sit the child down again.
+		if px < best_px and target.done_today():
+			px *= 2.0
 		if px >= best_px or not target.is_available() or target.is_door():
 			continue
 		best_px = px
@@ -97,7 +103,7 @@ func clear_focus() -> void:
 	_mark_nearby([])
 
 
-## The closest few usable things within NEARBY_METRES get a small marker.
+## The closest few things on offer within NEARBY_METRES glow softly.
 func _update_nearby(from: Vector3) -> void:
 	var close: Array = []
 	for target in _all:
@@ -113,7 +119,7 @@ func _update_nearby(from: Vector3) -> void:
 			break
 		var t: Interactable = pair[1]
 		# Benches are everywhere and need no pointing out.
-		if t.has_marker() and t.is_available() and PromptIcons.for_prompt(t.prompt, t.icon) != "sit" and _in_sight(from, t):
+		if t.has_marker() and t.is_offered() and PromptIcons.for_prompt(t.prompt, t.icon) != "sit" and _in_sight(from, t):
 			keep.append(t)
 	_mark_nearby(keep)
 
@@ -139,7 +145,7 @@ func _mark_nearby(keep: Array[Interactable]) -> void:
 	_nearby = keep
 
 
-## The things now showing a small marker (for tests).
+## The things now glowing (for tests).
 func nearby() -> Array[Interactable]:
 	var out: Array[Interactable] = []
 	for t in _nearby:

@@ -14,6 +14,7 @@ static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", lev
 	var it := Interactable.create(w, Vector3.ZERO, prompt, Callable(), 0.6, _marker_height(w))
 	it.guide_jobs.append("animals.%s.petted_day" % kind_of(w))
 	it.reach = 1.6
+	it.done_from_jobs = false # each animal stops glowing once it is petted
 	it.action = func() -> void:
 		w.pause_for(5.0)
 		WorldState.set_fact("animals.%s.petted_day" % kind_of(w), Days.current_day)

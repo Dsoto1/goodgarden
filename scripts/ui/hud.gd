@@ -44,6 +44,7 @@ var _spoken_places := {}
 var _bubbles: SpeechBubbles
 var _last_mode := -1
 var _hints: HappeningHints
+var _badge: FocusBadge
 var _prompt_icon: Icon.Glyph
 var _prompt_label: Label
 var _prompt_card: PanelContainer
@@ -181,6 +182,8 @@ func _ready() -> void:
 
 	_hints = HappeningHints.new()
 	add_child(_hints)
+	_badge = FocusBadge.new()
+	add_child(_badge)
 	_bubbles = SpeechBubbles.new()
 	add_child(_bubbles)
 	_bubbles.avoid = [_right, _place_chip, _tiles, _pocket, _watch]
@@ -310,6 +313,7 @@ func refresh() -> void:
 	_tiles.visible = exploring
 	_right.visible = exploring and not chatting
 	_hints.visible = exploring and not chatting and not _pocket.visible
+	_badge.visible = _hints.visible
 	_place.text = _place_name()
 	_place_chip.visible = _right.visible and _place_left > 0.0 and not _place.text.is_empty()
 	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Days.season())]
