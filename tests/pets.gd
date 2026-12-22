@@ -18,8 +18,10 @@ static func run(suite: Node, main: Main) -> void:
 	await _walking(suite, main)
 	await _moments(suite, main)
 	await _parent_switch(suite, main)
-	for text in heard:
-		suite.check(not text.contains("Mittens") and not text.contains("Zuzu"), "a typed pet name is never read aloud (%s)" % text)
+	# One check for them all: how many lines are read in this time depends on
+	# the machine's speed, and the runner counts its checks.
+	var told := heard.filter(func(text: String) -> bool: return text.contains("Mittens") or text.contains("Zuzu"))
+	suite.check(not heard.is_empty() and told.is_empty(), "a typed pet name is never read aloud %s" % [told])
 	AudioService.asked_to_narrate.disconnect(listen)
 	main.world.player.rise()
 	_clear()
