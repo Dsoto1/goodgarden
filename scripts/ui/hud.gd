@@ -136,7 +136,7 @@ func _ready() -> void:
 	_pack = Icon.Tile.new("backpack", tr("Backpack"))
 	_pack.picture = Story.art("satchel")
 	_pack.name = "Backpack"
-	_pack.custom_minimum_size.x = 108
+	_pack.custom_minimum_size.x = 122
 	_pack.pressed.connect(func() -> void: _show_pack(not _pocket.visible))
 	_tiles.add_child(_pack)
 	_pocket = Story.Board.new()

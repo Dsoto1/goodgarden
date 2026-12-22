@@ -29,9 +29,9 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
   - *Typing* works on a tablet in the browser: names, letters, the PIN.
   - *Full screen* on an iPad fills the window instead of Safari's own full screen, and the game can live on the Home Screen. This part is in the website's repository and goes live on its own.
 - **My pets, a page with pictures** (same round): six cards, a page for each pet, bigger buttons, nothing that scrolls. [How it works](design/PLAYTEST_FUN.md).
-- **A broken sign to mend and paint at every animal pen** (same round), eight in all, with letters that make one sound together on one tile.
+- **A broken sign to mend and paint at every animal pen** (same round), eight in all, with letters that make one sound together on one tile. No word lies in the letter box ready made any more; COW, HORSE, bug and hill did.
 - **The child walks round people** and glides along posts and walls (same round): somebody standing on the way used to stop a tapped walk in three cases of ten.
-- **Art updates come next**: [the list](ART_LIST.md) starts with the music page.
+- **Three painted updates by another agent** (`5b4b0de`, `5b596c1`, `d3963d6`) came while this round was under way, and all are merged into it. [What is still in the old look](ART_LIST.md) is the list for the next art pass, which starts from this version. A painting is read once now, not at every opening of its page.
 - **Christmas Mode and a calmer guide bird** (published on 2026-12-22 as `53c9992`). Each has its own section in the [handoff](../HANDOFF.md):
   - *Christmas Mode:* a switch for the grown-ups that puts the whole valley under snow with lights, carols, a tree to decorate, a present each day and the manger, while the days and jobs go on as they are.
   - *The guide bird* glides without jumps, and a soft ribbon of light replaces the arrows.

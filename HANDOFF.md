@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Where things stand (2026-12-22, evening).** `main` and the live game are both `d3963d6`, the third of the painted updates. The newest version is on `claude/nifty-brown-a73kyb`: this round of playtest work with all three painted updates merged in. It is tested and **not published**; `main` and the site wait for the owner's yes. The next work starts from that branch, and so does the next art pass ([what is left to paint](docs/ART_LIST.md)).
+
 **Before the menu** — [Download, startup and garden covers](docs/review/OPENING_THE_GARDEN.md#before-the-menu). This follows `5b596c1`. Keep the indexed PNG in the Web release and the animated flower in sync with the native illustration. Check a slow first download, a saved Christmas garden and Less motion on a physical tablet.
 
 **Opening the garden** — [Screenshots and tablet checks](docs/review/OPENING_THE_GARDEN.md). This pass builds on `5b4b0de`. It adds illustrated menus, Parent Garden stationery, chapel figures, icon sheets and the 3D kitten. Keep the shared piece IDs, whole-card touch targets and parent gate intact. Confirm the live revision in current.json. Real tablet timing and feel are still open.
@@ -21,12 +23,14 @@ Claude is taking the lead for the next few days. Use the [active queue](docs/ROA
 4. For loading work, trace `Main._with_loading` → `World._ready` → `_load_region`, `_bake_navigation` and `_grow_ground_cover`. Today the game builds all regions up front. Preserve saved positions, named anchors, navigation links, NPC schedules, discovery zones, guide jobs and parade paths. A child may resume in a distant room or arrive by map without approaching on foot.
 5. At each stopping point update the active queue with the commit, measurements and remaining risks. Report tested Git revision and live revision separately. Never use real children's data for a test.
 
-Status on 2026-12-22: published. The owner said "Publish everything", and `main` and the live game are both `53c9992` (previous build `ec5d2a6`). It holds two rounds of work from `claude/nifty-brown-a73kyb`, the branch this work is assigned to:
+Published on 2026-12-22, after the owner's "Publish everything", as `53c9992`: two rounds of work from `claude/nifty-brown-a73kyb`, the branch this work is assigned to.
 
 1. The answer to the second playtest (pets and their pen, the family tree, clear views, the parade round the fountain, the soft glow, the calendar and quiet edges), complete at `f94a536` with 4,621 checks. (Its first half was also pushed to `claude/playtest-round-3`, which now stops at `f6790c8`.)
-2. On top of it, Christmas Mode and the calmer guide bird, described next.
+2. On top of it, Christmas Mode and the calmer guide bird, each with its own section below.
 
-The full suite passes with **4,712 checks**, and 218 activities, 253 days and 10 dialogues validate. On the live page, a fresh desktop Chromium continued a saved garden, switched Christmas Mode on behind the grown-ups' gate, found it still on after a reload, and began a new garden, without an error. Nothing in either round has been tried on a physical tablet or a MacBook.
+On the live page, a fresh desktop Chromium continued a saved garden, switched Christmas Mode on behind the grown-ups' gate, found it still on after a reload, and began a new garden, without an error. Three painted updates by another agent followed the same day, `5b4b0de`, `5b596c1` and `d3963d6`.
+
+This round, not published yet, is the next two sections. With it the full suite passes with **5,066 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
 
 ## An iPad in the browser, saving, and no more long pauses (owner's requests, 2026-12-22)
 

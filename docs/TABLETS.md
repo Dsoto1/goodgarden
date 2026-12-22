@@ -115,23 +115,24 @@ own test.
 ### The first minutes in a browser (2026-12-22)
 
 The owner still felt stops "when leaving the house or doing something after
-loading". Three causes, each measured in Chromium at 1180×820 with the drawing
+loading". Four causes, each measured in Chromium at 1180×820 with the drawing
 calls left out, so that counts are exact and times can be compared with one
 another (not with a tablet's):
 
 Two visits of 20 seconds, one to a well-filled garden (rain, evening, village,
 chapel, farmhouse) and one to a new garden, both versions right after one
-another:
+another. The painted update that went live later that day (`d3963d6`) only
+changed the loading pictures:
 
-| | Live (`53c9992`) | Now |
+| | Live, afternoon (`5b596c1`) | Now |
 | --- | --- | --- |
-| Longest frame | 520 and 544 ms, on the first walk | 64 and 49 ms |
-| Frames over 100 ms | 5 and 4 | 0 |
-| Programs built after loading | 94 and 60, 27 or 28 in one frame | 15 and 6 |
-| Sound copied while loading | 546 and 573 MB | 118 and 114 MB |
-| Sound copied in those 20 s | 311 and 308 MB | 17 and 12 MB |
-| Long sounds started again | 13 and 12 times | 0 |
-| First step into the chapel | 229 ms | 27 ms |
+| Longest frame | 548 and 519 ms, on the first walk | 63 and 57 ms |
+| Frames over 100 ms | 5 and 3 | 0 |
+| Programs built after loading | 93 and 60, 27 in one frame | 15 and 6 |
+| Sound copied while loading | 581 and 627 MB | 118 and 114 MB |
+| Sound copied in those 20 s | 435 and 1,073 MB | 18 and 11 MB |
+| Long sounds started again | 18 and 54 times | 0 |
+| First step into the chapel | 337 ms | 36 ms |
 
 - **Drawing.** A browser builds a small program for a material when it is
   first drawn. `DrawAhead` draws what a walk needs while the loading picture is
@@ -148,9 +149,17 @@ another:
   (0.43 s) were made the moment they were first heard. They are small files now
   (`AudioService.KEPT`). The three longest recordings of a first walk are
   unpacked behind the loading picture (`AudioService.LONG`).
+- **Paintings.** A page read its painting again on every opening, which stops a
+  browser for 20 to 50 ms. They stay read now, 30 MB at most, and the everyday
+  ones are read behind the loading picture (`EVERYDAY` in `storybook.gd`). The
+  stop at the tap that opens a page, live and now, the middle one of three
+  openings: backpack 52 and 3 ms, journal 47 and 12, My pets 99 and 8, library
+  50 and 10, calendar 63 and 32, music 41 and 15, Pause 41 and 19. A pet or a
+  bird is shaped once for each look, too (`PetModel`), not once per bird.
 
 Still long, each once: the map's first opening (337 ms, 15 programs), the
-mirror (185 ms) and switching Christmas on (704 ms).
+mirror (185 ms) and switching Christmas on (704 ms). The calendar needs 60 to
+90 ms for its own drawing whenever it opens.
 
 ### Device checklist
 
