@@ -1,6 +1,7 @@
 extends ModalPanel
 ## A quiet place in the backpack. No interruption or expectation of a reply.
 const Family := preload("res://scripts/family.gd")
+const TreeView := preload("res://scripts/ui/family_tree_view.gd")
 var page: VBoxContainer
 var _gift := ""
 var _note := ""
@@ -109,50 +110,50 @@ func _send(person: Dictionary) -> void:
 	_home()
 
 
+## Opens straight onto the tree (the great oak in the Grove does this).
+func show_tree() -> void:
+	show_family()
+	if Family.can_read() and not Family.tree().is_empty():
+		_tree()
+
+
 func _tree() -> void:
 	_clear("Our family tree")
-	var rows := Family.tree()
-	var canopy := preload("res://scripts/ui/family_canopy.gd").new()
-	for p in rows:
-		if p.remembered:
-			canopy.blooms += 1
-	page.add_child(canopy)
-	var names := {"": "me"}
-	var levels := {"": 0}
-	for p in rows:
-		names[p.id] = p.name
-		levels[p.id] = int(levels.get(p.of, 0)) + 1
-	_branch(rows, "", names, levels)
+	var view := TreeView.new(Family.tree())
+	view.chosen.connect(_chose)
+	page.add_child(view)
 	_button("Back", "back", _home)
+	_focus_tree.call_deferred(view)
 
 
-func _branch(rows: Array, root: String, names: Dictionary, levels: Dictionary) -> void:
-	for p in rows:
-		if p.of != root:
-			continue
-		var row := HBoxContainer.new()
-		page.add_child(row)
-		var depth := mini(5, int(levels[p.id]))
-		var stem := Control.new()
-		stem.custom_minimum_size.x = 32 * depth
-		stem.draw.connect(func() -> void:
-			var at := Vector2(stem.size.x - 20, stem.size.y * 0.5)
-			stem.draw_line(Vector2(at.x, -10), at, Color("865734"), 6, true)
-			stem.draw_line(at, at + Vector2.RIGHT * 22, Color("865734"), 6, true)
-			stem.draw_circle(at, 8, Color("689451")))
-		row.add_child(stem)
-		var b := UiStyle.button(p.name, false, "flower" if p.remembered else "leaf")
-		b.auto_translate = false
-		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		b.clip_text = true
-		b.pressed.connect(_story.bind(p, names[p.of]), CONNECT_DEFERRED)
-		row.add_child(b)
-		_branch(rows, p.id, names, levels)
+func _focus_tree(view: Control) -> void:
+	# Start at the foot of the tree, where the child is, once a tall tree
+	# has its scroll.
+	for i in 3:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	var b: Button = view.first() if is_instance_valid(view) else null
+	if b and b.is_visible_in_tree():
+		b.grab_focus()
+		var scroll := content.get_node_or_null("FitScroll") as ScrollContainer
+		if scroll:
+			scroll.ensure_control_visible(b)
 
 
+func _chose(p: Dictionary) -> void:
+	var anchor := ""
+	for q in Family.tree():
+		if q.id == p.of:
+			anchor = q.name
+	_story(p, anchor)
+
+
+## Typed names are spoken the way the album's name buttons always were: only
+## with reading aloud on, and only the name and how they're related.
 func _story(p: Dictionary, anchor: String) -> void:
 	_clear(p.name)
-	var relation := "%s of %s" % [p.role, anchor]
+	var relation := TreeView.relation(p, anchor)
 	var story: String = p.story
 	if not str(p.get("origin", "")).is_empty():
 		story = "Grew up in " + str(p.origin) + "\n" + story
@@ -160,3 +161,4 @@ func _story(p: Dictionary, anchor: String) -> void:
 		story = "In loving memory\n" + story
 	_picture("flower" if p.remembered else "tree", relation, story)
 	_button("Our family tree", "tree", _tree)
+	AudioService.narrate("%s. %s" % [p.name, relation])

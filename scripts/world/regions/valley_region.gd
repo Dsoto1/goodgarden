@@ -599,6 +599,10 @@ func _grove() -> void:
 	var g := GROVE
 	# The great oak the acorns fall from, and trees all round.
 	Props.place(self, "tree_a", g + Vector3(-1.5, 0, -4.6), 0.4, 1.5)
+	var family_oak := preload("res://scripts/world/family_oak.gd").new() # the family's tree, when shown
+	family_oak.name = "FamilyOak"
+	family_oak.position = g + Vector3(-1.5, 0, -4.6)
+	add_child(family_oak)
 	for t: Array in [[-7.0, -2.5, "tree_b", 1.2], [-7.6, 2.6, "grove_a_medium", 1.0], [6.2, -3.2, "tree_b", 1.1], [-4.6, -5.4, "grove_b_small", 1.0],
 			[4.0, -5.6, "grove_a_small", 1.0], [8.4, 1.0, "grove_b_medium", 1.0], [-9.6, -0.2, "tree_a", 1.0]]:
 		Props.place(self, t[2], g + Vector3(t[0], 0, t[1]), t[0], t[3])
