@@ -34,6 +34,7 @@ func room(size: Vector2, exit_anchor: String, exit_prompt: String) -> void:
 	# The way back out, by the door.
 	var out := Interactable.create(self, Vector3(0, 0, half.y - 0.3), exit_prompt, func() -> void:
 		(get_parent() as World).move_player_to_anchor(exit_anchor), 0.7, 1.6)
+	out.round_thing(Vector3(0, 0.35, half.y + 0.1), Vector2(1.9, 0.7)) # the way through the front wall
 	out.reach = 1.8
 	out.add_to_group("room_exits")
 

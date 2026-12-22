@@ -7,7 +7,7 @@ extends Node3D
 
 ## Where puddles gather (world x/z, on the valley's and village's paths).
 const PUDDLES := [
-	Vector2(1.5, 5.5), Vector2(5.0, 9.0), Vector2(-4.5, -6.0), Vector2(3.5, -19.5), Vector2(8.0, -24.0),
+	Vector2(1.5, 5.5), Vector2(5.0, 9.0), Vector2(-6.5, -7.7), Vector2(3.5, -19.5), Vector2(8.0, -24.0),
 	Vector2(1.0, -31.0), Vector2(-14.0, -24.5), Vector2(12.0, -2.5),
 ]
 
@@ -157,6 +157,7 @@ func _puddle(k: int) -> void:
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(water)
 	var it := Interactable.create(root, Vector3.ZERO, "Splash in the puddle", Callable(), 0.7, 0.6)
+	it.round_thing(Vector3(0, 0.06, 0), Vector2(1.6, 0.12))
 	it.reach = 1.4
 	it.action = func() -> void:
 		_splash(root)

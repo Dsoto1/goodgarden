@@ -3,14 +3,16 @@ extends RefCounted
 ## child standing at each job, animal and thing to tap outdoors, the line of
 ## sight to it must not pass through a tree's crown, and no trunk may stand
 ## on the straight walk in from the camera's side. Nor may a crown fill much
-## of the screen from any point of the valley's paths. Placement data that
-## regresses fails here, naming the tree and the spot.
+## of the screen from any of those spots, or from the valley's paths and the
+## pets' pen. Placement data that regresses fails here, naming the tree and
+## the spot. Behind a house the camera stops short of its roof.
 
 const PITCH := 16.5
 const DISTANCE := 8.35
 const HEIGHT := 1.85
 const FOV := 55.0
-## The most of the screen one tree may cover while the child walks a path.
+## The most of the screen one tree may cover while the child walks a path or
+## stands at something to do.
 const CROWDED := 0.10
 
 
@@ -36,6 +38,8 @@ static func run(suite: Node, world: World) -> void:
 				if shape is CollisionShape3D and shape.shape is BoxShape3D:
 					var size: Vector3 = (shape.shape as BoxShape3D).size
 					rooms.append(AABB(shape.global_position - size / 2.0, size).grow(0.5))
+	var near := _near(trees, crowns)
+	var crowded := {}
 	var checked := 0
 	var hidden: Array[String] = []
 	var blocked: Array[String] = []
@@ -45,8 +49,9 @@ static func run(suite: Node, world: World) -> void:
 		if rooms.any(func(r: AABB) -> bool: return r.has_point(spot + Vector3.UP * 0.5)):
 			continue
 		checked += 1
-		var region := _region_of(it)
-		var yaw := (region as FarRegion).view_yaw if region is FarRegion else 0.0
+		var yaw := _view_yaw(world, spot)
+		for t: Array in near:
+			_note(crowded, t, _covers(spot, spot + ((t[1] as Vector3) - spot).rotated(Vector3.UP, -yaw), t[2]), it.prompt)
 		var look := spot + Vector3(0, HEIGHT, 0)
 		var camera := look + (Vector3(0, sin(deg_to_rad(PITCH)), cos(deg_to_rad(PITCH))) * DISTANCE).rotated(Vector3.UP, yaw)
 		var ends := [spot + Vector3.UP * 0.5, spot + Vector3.UP * 0.9]
@@ -68,8 +73,10 @@ static func run(suite: Node, world: World) -> void:
 	suite.check(checked > 200, "every outdoor spot is checked for a clear view (%d)" % checked)
 	suite.check(hidden.is_empty(), "no tree crown hides a job, animal or thing to tap from the play camera %s" % str(hidden))
 	suite.check(blocked.is_empty(), "no tree trunk stands on the walk in from the camera's side %s" % str(blocked))
-	_paths(suite, world, trees, crowns)
+	suite.check(crowded.is_empty(), "no tree fills the view at something to do %s" % [crowded])
+	_paths(suite, world, near)
 	_sky_bench(suite, world)
+	_behind_houses(suite, world)
 	# The rule the regions use to move trees agrees with the camera.
 	suite.check(Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO) and not Region.hides_view(Vector3(0, 0, -3), Vector3.ZERO), "a tree south of a spot hides it, one north of it does not")
 	suite.check(Region.hides_view(Vector3(6, 0, 0), Vector3.ZERO, PI / 2.0) and not Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO, PI / 2.0), "a turned camera turns the rule with it")
@@ -85,23 +92,86 @@ static func _sky_bench(suite: Node, world: World) -> void:
 	var stopped := 0
 	for x: float in [-0.6, 0.0, 0.6, 1.2]:
 		var look := bench + Vector3(x, 1.25, 1.1)
-		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(look, look + arm, MeshKit.LAYER_OBSTACLE)).is_empty():
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(look, look + arm, MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_ROOF)).is_empty():
 			stopped += 1
 	suite.check(stopped == 0, "nothing pulls the camera in at the sky bench (%d)" % stopped)
 	var behind := bench + Vector3(-4.5, 1.25, 0.6)
 	suite.check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(behind, behind + arm, MeshKit.LAYER_OBSTACLE)).is_empty(), "while the bakery's wall still does")
 
 
-## Walk every path in the valley a metre at a time and look for a tree in the
-## way. (Far places turn the camera, and slide their own trees.)
-static func _paths(suite: Node, world: World, trees: Array[Node3D], crowns: Dictionary) -> void:
-	var near: Array = []
+## From the path behind the cottage and the grove behind the chapel, the
+## camera stops short of the roof and never slips in among the rafters. The
+## way to the bridge runs clear of the eaves, so there it keeps its distance.
+static func _behind_houses(suite: Node, world: World) -> void:
+	var pitch := deg_to_rad(PITCH)
+	var arm := Vector3(0, sin(pitch), cos(pitch)) * DISTANCE
+	var space := world.get_world_3d().direct_space_state
+	var inside: Array[String] = []
+	var chapel: Vector3 = (world.regions["chapel"] as Node3D).global_position
+	for wall: Array in [[Vector3.ZERO, -3.05, [-4.0, -2.0, 0.0, 2.0, 4.0], [-5.0, -7.5]], [chapel, -4.4, [-4.5, -2.0, 0.0, 2.0, 4.5], [-8.0, -10.0]]]:
+		for x: float in wall[2]:
+			for z: float in wall[3]:
+				var look: Vector3 = wall[0] + Vector3(x, HEIGHT, z)
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(look, look + arm, MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_ROOF))
+				if hit.is_empty() or hit.position.z > wall[0].z + wall[1]:
+					inside.append(str(look))
+	suite.check(inside.is_empty(), "behind the cottage and the chapel the camera stays out of the roof %s" % [inside])
+	var stopped: Array[String] = []
+	for z in range(-10, 6):
+		var look := Vector3(5.5, HEIGHT, z)
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(look, look + arm, MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_ROOF)).is_empty():
+			stopped.append(str(z))
+	suite.check(stopped.is_empty(), "nothing pulls the camera in on the way to the bridge %s" % [stopped])
+	# The view leans toward where the child is going, but less from close by:
+	# behind the chapel the child stays well inside the picture.
+	var child := world.player
+	var rig := world.rig
+	var was := child.global_transform
+	var zones := rig._zones
+	rig._zones = []
+	child._walk_target = chapel + Vector3(-9.0, 0, -8.5)
+	child.global_position = chapel + Vector3(9.0, 0, -8.5)
+	rig.snap()
+	var furthest := 0.0
+	var closest := INF
+	for k in 100:
+		child.global_position = chapel + Vector3(9.0 - k * 0.15, 0, -8.5)
+		rig._update(1.0 / 20.0, false)
+		var middle := child.global_position + Vector3.UP * 0.6
+		closest = minf(closest, rig.camera.global_position.distance_to(middle))
+		furthest = maxf(furthest, absf(rig.camera.unproject_position(middle).x / rig.get_viewport().get_visible_rect().size.x - 0.5))
+	rig._zones = zones
+	child.stop()
+	child.global_transform = was
+	rig.snap()
+	suite.check(closest < 4.0 and furthest < 0.38, "on the walk behind the chapel the child stays in the picture (%.2f of the way out, %.1f m away)" % [furthest * 2.0, closest])
+
+
+## Every tree with the middle and half-size of its crown.
+static func _near(trees: Array[Node3D], crowns: Dictionary) -> Array:
+	var out: Array = []
 	for tree in trees:
-		if ValleyRegion.BOUNDS.grow(16.0).has_point(Vector2(tree.global_position.x, tree.global_position.z)):
-			var box: AABB = crowns[tree.get_meta(&"prop")]
-			var own: float = (tree.get_child(0) as Node3D).scale.x / float(Props.catalog()["props"][str(tree.get_meta(&"prop"))].get("scale", 1.0))
-			var wide := 0.44 * maxf(box.size.x, box.size.z) * own
-			near.append([tree, tree.global_position + Vector3.UP * box.size.y * own * 0.64, Vector3(wide, 0.36 * box.size.y * own, wide)])
+		var box: AABB = crowns[tree.get_meta(&"prop")]
+		var own: float = (tree.get_child(0) as Node3D).scale.x / float(Props.catalog()["props"][str(tree.get_meta(&"prop"))].get("scale", 1.0))
+		var wide := 0.44 * maxf(box.size.x, box.size.z) * own
+		out.append([tree, tree.global_position + Vector3.UP * box.size.y * own * 0.64, Vector3(wide, 0.36 * box.size.y * own, wide)])
+	return out
+
+
+## Keeps the worst view each tree spoils, if it is worse than CROWDED.
+static func _note(crowded: Dictionary, t: Array, share: float, from: String) -> void:
+	if share <= CROWDED:
+		return
+	var tree: Node3D = t[0]
+	var name := "%s at %s" % [tree.get_meta(&"prop"), Vector2(tree.global_position.x, tree.global_position.z).snapped(Vector2.ONE * 0.1)]
+	if share > crowded.get(name, [0.0])[0]:
+		crowded[name] = [share, "%d%% from %s" % [roundi(share * 100.0), from]]
+
+
+## Walk every path in the valley a metre at a time, and stand all over the
+## pets' pen, and look for a tree in the way. (Far places turn the camera,
+## and slide their own trees.)
+static func _paths(suite: Node, world: World, near: Array) -> void:
 	var walked := 0
 	var crowded := {}
 	for id: String in ["valley", "home", "garden", "village", "chapel"]:
@@ -113,12 +183,19 @@ static func _paths(suite: Node, world: World, trees: Array[Node3D], crowns: Dict
 				var at: Vector2 = (strip["a"] as Vector2).lerp(strip["b"], float(k) / steps)
 				walked += 1
 				for t: Array in near:
-					var share := _covers(Vector3(at.x, 0, at.y), t[1], t[2])
-					var name := "%s at %s" % [t[0].get_meta(&"prop"), Vector2(t[0].global_position.x, t[0].global_position.z).snapped(Vector2.ONE * 0.1)]
-					if share > maxf(CROWDED, crowded.get(name, [0.0])[0]):
-						crowded[name] = [share, "%d%% from %s" % [roundi(share * 100.0), at.snapped(Vector2.ONE)]]
+					_note(crowded, t, _covers(Vector3(at.x, 0, at.y), t[1], t[2]), str(at.snapped(Vector2.ONE)))
+	var pen: Vector3 = (world.regions["home"] as Region).PEN_AT
+	for x in range(-2, 3):
+		for z in range(-2, 3):
+			for t: Array in near:
+				_note(crowded, t, _covers(pen + Vector3(x, 0, z), t[1], t[2]), "the pets' pen")
 	suite.check(walked > 150, "the valley's paths are walked from end to end (%d m)" % walked)
-	suite.check(crowded.is_empty(), "no tree fills the view from a path %s" % [crowded])
+	suite.check(crowded.is_empty(), "no tree fills the view from a path or the pets' pen %s" % [crowded])
+	# On the hills the roads are kept as clear: a tree close to the south of
+	# one would fill the view of a walk there, so none is planted.
+	suite.check(_covers(Vector3.ZERO, Vector3(0, 2.6, 5), Vector3(2.0, 1.6, 2.0)) > CROWDED, "a hill tree just south of a road would fill the view")
+	var road: Vector2 = Terrain.ROADS[0][0]
+	suite.check(Forest.fills_road_view(road + Vector2(0, 5)), "so the forest leaves that ground open")
 
 
 ## The share of the screen a crown (an ellipsoid round `centre`) covers while
@@ -154,7 +231,9 @@ static func _through_crown(camera: Vector3, ends: Array, centre: Vector3, radius
 	return false
 
 
-static func _region_of(n: Node) -> Region:
-	while n and not n is Region:
-		n = n.get_parent()
-	return n as Region
+## Which way the camera looks at `spot`: some far places turn it.
+static func _view_yaw(world: World, spot: Vector3) -> float:
+	for region: Region in world.regions.values():
+		if region is FarRegion and (region as FarRegion).area.has_point(Vector2(spot.x - region.global_position.x, spot.z - region.global_position.z)):
+			return (region as FarRegion).view_yaw
+	return 0.0

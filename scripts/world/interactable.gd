@@ -47,6 +47,10 @@ var _glowing := false
 ## while it glows, and a freed object must never be cast to a type.
 var _glow_meshes: Array = []
 var _halo: MeshInstance3D
+## The thing this spot is for, when the child stands beside it (see
+## round_thing): its middle, seen from the spot, and its width and height.
+var _thing := Vector3.ZERO
+var _thing_size := Vector2.ZERO
 ## A glow lying flat round something on a wall (see on_wall), shown instead
 ## of the soft light, which would stand on the floor by the child.
 var own_glow: Node3D
@@ -65,7 +69,9 @@ const GLOW_MESHES_MAX := 6
 const _GLOW_SHADER := preload("res://shaders/offer_glow.gdshader")
 const _HALO_SHADER := preload("res://shaders/offer_halo.gdshader")
 static var _glow_mats := {} # [pulse, whole] -> ShaderMaterial
-static var _halo_mats := {}
+## How far the soft light reaches past the edges of a thing, in metres.
+const HALO_REACH := 0.4
+static var _halo_mats := {} # [pulse, behind furniture] -> ShaderMaterial
 static var _halo_quad: QuadMesh
 
 
@@ -150,6 +156,20 @@ func on_wall(middle: Vector3, size: Vector2, yaw := 0.0) -> void:
 	add_child(glow)
 	own_glow = glow
 	_marker.position = middle - position + Vector3(0, size.y / 2.0 + 0.05, 0)
+
+
+## For a thing the child stands beside (a table, a basket, a tree): the soft
+## light shows round the thing itself rather than over the spot to stand on,
+## the picture floats over it, clear of a child in front of it, and a tap on
+## it counts: the ground behind a bird feeder's roof is metres away.
+## `middle` is in the parent's space. Not `tappable`: where friends sit round
+## it, so a tap meant for one of them isn't caught by the table.
+func round_thing(middle: Vector3, size: Vector2, tappable := true) -> void:
+	_thing = middle - position
+	_thing_size = size
+	_marker.position = Vector3(_thing.x, maxf(_thing.y + size.y / 2.0 + 0.2, 1.05), _thing.z)
+	if tappable:
+		tap_box(middle, Vector3(size.x + 0.2, size.y + 0.2, 0.3))
 
 
 ## What the prompt button says now ("Give the flowers" while carrying some).
@@ -339,15 +359,19 @@ func _set_glow(on: bool) -> void:
 		# One shared square; the node's scale sizes the glow (see the shader).
 		if _halo_quad == null:
 			_halo_quad = QuadMesh.new()
-		var tall := clampf(_marker_height - 0.35, 0.4, 2.0)
 		_halo = MeshInstance3D.new()
 		_halo.name = "Glow"
 		_halo.mesh = _halo_quad
-		_halo.scale = Vector3(maxf(_radius * 2.2, tall * 0.9) + 0.4, tall + 0.45, 1.0)
+		if _thing_size == Vector2.ZERO: # a person, or something right here
+			var tall := clampf(_marker_height - 0.35, 0.4, 2.0)
+			_halo.scale = Vector3(maxf(_radius * 2.2, tall * 0.9) + 0.4, tall + 0.45, tall / 2.0 + 0.225)
+		else:
+			_halo.position = Vector3(_thing.x, 0, _thing.z)
+			_halo.scale = Vector3(_thing_size.x + HALO_REACH * 2.0, _thing_size.y + HALO_REACH * 2.0, maxf(_thing.y, 0.05))
 		_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_halo.extra_cull_margin = 2.0
 		add_child(_halo)
-	_halo.material_override = _halo_material(pulse)
+	_halo.material_override = _halo_material(pulse, _thing_size != Vector2.ZERO)
 	_halo.visible = true
 
 
@@ -373,13 +397,24 @@ static func _glow_material(pulse: bool, whole: bool) -> ShaderMaterial:
 	return _glow_mats[key]
 
 
-static func _halo_material(pulse: bool) -> ShaderMaterial:
-	if not _halo_mats.has(pulse):
+## Behind a piece of furniture the light stands a little further back, or
+## it would lie across the table top, and it is a little stronger: from above,
+## the thing itself hides most of it.
+static func _halo_material(pulse: bool, behind: bool) -> ShaderMaterial:
+	var key := [pulse, behind]
+	if not _halo_mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = _HALO_SHADER
 		m.set_shader_parameter("pulse", 1.0 if pulse else 0.0)
-		_halo_mats[pulse] = m
-	return _halo_mats[pulse]
+		if behind:
+			m.set_shader_parameter("push", 0.3)
+			m.set_shader_parameter("reach", HALO_REACH)
+			m.set_shader_parameter("glow_color", Color(1.0, 0.92, 0.66))
+			m.set_shader_parameter("edge_color", Color(1.0, 0.8, 0.38))
+			m.set_shader_parameter("strength", 0.85)
+			m.set_shader_parameter("falloff", 1.2)
+		_halo_mats[key] = m
+	return _halo_mats[key]
 
 
 ## How tall the thing looks, for taps near it (Interaction.near_tap).
@@ -387,9 +422,11 @@ func tap_height() -> float:
 	return _marker_height
 
 
-## Doors need a tap on the door itself (see Interaction.near_tap).
+## Doors need a tap on the door itself (see Interaction.near_tap), so that
+## walking past never goes in by surprise. A tap near the way back out of a
+## room, or near the ship's plank, is enough.
 func is_door() -> bool:
-	return PromptIcons.for_prompt(prompt, icon) == "door"
+	return prompt.begins_with("Go in")
 
 
 ## Where the avatar should stand to use this, approaching from `from`.

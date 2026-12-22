@@ -17,10 +17,10 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 
 ## Recently delivered
 
-- **The second playtest round** (branch `claude/playtest-round-3`, not yet published). Each part has its own section in the [handoff](../HANDOFF.md):
+- **The second playtest round** (branch `claude/nifty-brown-a73kyb`, not yet published). Each part has its own section in the [handoff](../HANDOFF.md):
   - *My pets:* the cat is hers, a pen with a sign to mend and paint, animals that ask to come home, one that walks along.
   - *The family tree* as a picture, and lanterns on the great oak.
-  - *Clear views:* no tree fills the screen at a job, an animal or along a path, and the parade goes round the fountain, growing by a picture each time.
+  - *Clear views:* no tree fills the screen at a job, an animal or along a path, and the camera no longer slips into the roofs of the cottage and the chapel. The parade goes round the fountain, growing by a picture each time.
   - *Soft glow* and one small picture instead of gold gems. Things done today go quiet.
   - *The calendar*, and closed roads, signs and far places that stay out of sight until they open.
 - **90153ea** prepared terrain heights and keyboard notes, faster steering response, automatic approach within reach, larger book and tray targets, four illustrated story covers per page, and optional tap-to-place on eight board types.

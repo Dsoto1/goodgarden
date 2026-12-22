@@ -45,6 +45,10 @@ func build() -> void:
 	ChapelArt.roof(cutaway, Vector3(0, 3.4, 0), 7.8, 2.6, 10.8)
 	ChapelArt.rose(cutaway, Vector3(0, 4.5, 5.47), 0.88, _rose)
 	ChapelArt.belfry(self)
+	# From the grove the camera comes in front of the belfry and the nave's
+	# corners, never beside them.
+	MeshKit.solid(self, Vector3(5.0, 6.0, 2.2), Vector3(0, 3.0, -6.2), 0.0, MeshKit.LAYER_ROOF)
+	MeshKit.solid(self, Vector3(9.8, 6.0, 1.0), Vector3(0, 3.0, -4.9), 0.0, MeshKit.LAYER_ROOF)
 	MeshKit.box(self, Vector3(2.4, 0.1, 1.08), Vector3(0, 0.05, 5.54), "stone")
 	MeshKit.box(self, Vector3(2.62, 0.06, 0.4), Vector3(0, 0.03, 6.22), "stone_dark")
 	_wing(cutaway, -1.0, 3.1) # Library
@@ -75,7 +79,7 @@ func build() -> void:
 	CraftedProps.birdbath(self, Vector3(-3.54, 0, 5.88))
 	for side: float in [-1.0, 1.0]:
 		CraftedProps.flower_pot(self, Vector3(side * 1.68, 0, 5.8), "flower_white", 1.1)
-	Props.place(self, "tree_b", Vector3(-7.2, 0, -4.6), 0.2)
+	Props.place(self, "tree_b", Vector3(-13.2, 0, -11.5), 0.2) # past the grove, not between it and the camera
 	_pew(Vector3(5.54, 0, 3.25), true)
 
 	add_clearing(Vector3(0.5, 0, 0), Vector2(15.2, 10.8))
@@ -152,6 +156,7 @@ func _wing(cutaway: Node3D, side: float, width: float) -> void:
 	MeshKit.box(self, Vector3(0.4, 0.45, 5.0), Vector3(outer + side * 0.1, 0.22, 0), "stone_dark")
 	ChapelArt.window(self, Vector3(outer + side * 0.14, 0.78, 0), side * PI / 2)
 	ChapelArt.roof(cutaway, Vector3(cx, 3, 0), width + 0.5, 1.3, 5.4)
+	MeshKit.solid(self, Vector3(width, 1.3, 0.8), Vector3(cx, 3.65, -2.3), 0.0, MeshKit.LAYER_ROOF)
 	MeshKit.box(cutaway, Vector3(width + 0.08, 0.44, 0.22), Vector3(cx, 0.22, 2.47), "stone_dark")
 	if side < 0:
 		ChapelArt.window(cutaway, Vector3(cx, 0.65, 2.55), 0, 1.08)
@@ -204,6 +209,7 @@ func _main_hall() -> void:
 	MeshKit.solid(self, Vector3(0.6, 1.2, 0.5), Vector3(-2.0, 0.6, -3.0))
 	Props.place(self, "cushion", Vector3(0, 0.1, -3.0))
 	var sit := Interactable.create(self, Vector3(0, 0, -2.6), "Sit quietly", _sit_at_altar, 0.5, 1.2)
+	sit.round_thing(Vector3(0, 0.18, -3.0), Vector2(0.6, 0.24)) # the cushion
 	sit.reach = 1.5
 
 
@@ -275,6 +281,7 @@ func _library(c: Vector3) -> void:
 	MeshKit.solid(self, Vector3(0.7, 0.6, 0.7), t + Vector3(0, 0.3, 0))
 	var read := Interactable.create(self, c + Vector3(0.1, 0, -0.2), "Choose a book", func() -> void:
 		get_tree().call_group("main", "open_library"), 0.5, 1.3)
+	read.round_thing(t + Vector3(0, 0.5, 0), Vector2(0.7, 1.0)) # the reading table and its lamp
 	read.reach = 1.85
 	read.icon = "book"
 	read.tap_box(c + Vector3(0, 1.05, -1.9), Vector3(2.9, 2.1, 0.78))

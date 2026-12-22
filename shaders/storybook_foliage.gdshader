@@ -43,7 +43,9 @@ void vertex() {
 }
 
 void fragment() {
-	if (see_through_cut(world_pos, FRAGCOORD.xy)) {
+	// (The sun's shadow pass looks along straight rays: a crown cleared from
+	// the lens still throws its whole shadow.)
+	if (see_through_cut(world_pos, FRAGCOORD.xy) || (PROJECTION_MATRIX[3][3] < 0.5 && lens_cut(world_pos, FRAGCOORD.xy))) {
 		discard;
 	}
 	vec4 c = albedo_color;

@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4580 # Excludes the final count check itself.
+const MIN_CHECKS := 4614 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -1412,6 +1412,8 @@ func test_vertical_slice_end_to_end() -> void:
 			if Terrain.river_bank_distance(p.x, p.z) < -0.5 and not on_bridge and not on_stones:
 				wet += 1
 		check(crossing.size() > 1 and wet == 0, "the river is crossed only by the bridge or the stepping stones")
+	var to_bridge := NavigationServer3D.map_get_path(world.get_world_3d().navigation_map, world.anchor("home_door").global_position, Vector3(5.5, 0, -10.8), true)
+	check(to_bridge.size() > 1 and Array(to_bridge).all(func(p: Vector3) -> bool: return absf(p.z) > 3.0 or p.x > 5.0), "the way from the door to the bridge keeps to the path, clear of the cottage's eaves")
 	var to_sheep := NavigationServer3D.map_get_path(world.get_world_3d().navigation_map, Vector3(6, 0, -20), Vector3(27.5, 0, -22.5), true)
 	var sheep_end := to_sheep[to_sheep.size() - 1] if to_sheep.size() > 0 else Vector3.INF
 	check(Vector2(sheep_end.x, sheep_end.z).distance_to(Vector2(27.5, -22.5)) < 0.5, "the child can walk through the open gate in among the sheep")
@@ -2417,6 +2419,11 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(PromptIcons.for_prompt("Sit at the table"), "sit", "a child sitting down is distinct from going to bed")
 	eq(PromptIcons.for_prompt("Rest until morning"), "moon", "the moon still marks bedtime")
 	eq(PromptIcons.for_prompt("Wobble the thing"), "hand", "an unknown prompt shows a hand")
+	eq(PromptIcons.for_prompt("Go into the workshop"), "door", "going in shows a door, whatever the place is called")
+	eq(PromptIcons.for_prompt("Sort the fallen leaves"), "leaf", "fallen leaves show a leaf, not a door to leave by")
+	eq(PromptIcons.for_prompt("Pour water for supper"), "mug", "pouring water shows a mug, not the bread of supper")
+	eq(PromptIcons.for_prompt("Sit down for lunch"), "bread", "Sunday lunch is a meal to join, not one more seat (seats don't glow)")
+	eq(PromptIcons.for_prompt("I heard how Jesus fed the crowd and the pieces left over filled twelve baskets."), "book", "a story in the journal has a book for its stamp, not a pie for its pieces")
 	var bubble_cam := get_viewport().get_camera_3d()
 	var bubble_friend := Node3D.new()
 	world.add_child(bubble_friend)

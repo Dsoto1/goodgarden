@@ -14,8 +14,8 @@ func build() -> void:
 	CraftedProps.signpost(self, Vector3(5.2, 0, 2.8), [["Waterfall", 0.79], ["Valley", PI + 0.9]])
 	# Big old trees round the clearings.
 	for t: Array in [["grove_a_large", Vector3(-10.0, 0, 3.0)], ["twisted_tree", Vector3(9.0, 0, -6.0)], ["tree_b", Vector3(-4.0, 0, 14.0)],
-			["grove_a_medium", Vector3(11.0, 0, 1.0)], ["tree_a", Vector3(-11.0, 0, -4.0)], ["twisted_tree_b", Vector3(2.5, 0, -10.0)], ["pine_wide", Vector3(13.0, 0, 15.0)],
-			["grove_a_large", Vector3(6.0, 0, -14.0)], ["tree_a", Vector3(-15.0, 0, 13.0)], ["twisted_tree", Vector3(-5.0, 0, -13.0)], ["grove_a_medium", Vector3(15.0, 0, -12.0)]]:
+			["grove_a_medium", Vector3(10.4, 0, 1.6)], ["tree_a", Vector3(-11.0, 0, -4.0)], ["twisted_tree_b", Vector3(2.5, 0, -10.0)], ["pine_wide", Vector3(13.0, 0, 15.0)],
+			["grove_a_large", Vector3(6.0, 0, -14.0)], ["tree_a", Vector3(-15.0, 0, 13.0)], ["twisted_tree", Vector3(-5.0, 0, -13.0)], ["grove_a_medium", Vector3(12.5, 0, -13.5)]]:
 		Props.place(self, str(t[0]), t[1], t[1].x, 1.25)
 	ring_of_trees(["grove_b_medium", "tree_a", "pine_wide", "grove_a_small"], 20, 0.4, 81)
 	for f: Vector3 in [Vector3(-7.8, 0, 1.0), Vector3(-1.0, 0, 10.0), Vector3(6.0, 0, -3.5), Vector3(-12.3, 0, -7.2), Vector3(5.0, 0, 9.0), Vector3(-2.0, 0, -9.0),

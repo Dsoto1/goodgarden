@@ -33,7 +33,7 @@ static func run(suite: Node, main: Main) -> void:
 			clear = clear and absf(p.x) < 0.41 and p.y < 1.48
 		if absf(p.x - 8.0) < 0.13:
 			gate = true
-			clear = clear and absf(p.z - 3.0) < 0.97
+			clear = clear and absf(p.z - 3.0) < 1.05 # between the posts, 1.1 m either side
 		if i == 5:
 			suite.check(line.visible and bird._flight > 0.1 and bird._flight < bird.AHEAD, "the thread grows behind the flying bird")
 		if i == 29:

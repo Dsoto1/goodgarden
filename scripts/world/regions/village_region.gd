@@ -120,7 +120,8 @@ func build() -> void:
 	_room_door(workshop, "Go into the workshop", "village_workshop", "village_workshop_door")
 	# Houses close round the square at easy angles, as in a village that grew.
 	VillageArt.building(self, "yellow", Vector3(-12.4, 0, -0.3), PI / 2.0 - 0.1)
-	VillageArt.building(self, "blue", Vector3(13.0, 0, -0.8), -PI / 2.0 + 0.08)
+	# (The blue one stands back, clear of the view of Mr. Amos's yard.)
+	VillageArt.building(self, "blue", Vector3(13.8, 0, -0.8), -PI / 2.0 + 0.08)
 	VillageArt.building(self, "red", Vector3(-13.4, 0, -10.6), PI / 4.0 + 0.1)
 	VillageArt.building(self, "corner", Vector3(13.8, 0, -10.6), -PI / 4.0)
 	# Two cottages: one by the lane to the sheepfold, one by the river path.
@@ -149,7 +150,7 @@ func build() -> void:
 		[Vector3(-4.9, 0, -6.0), Vector3(-7.3, 0, -8.2), Vector3(-8.1, 0, -9.55)], # bakery
 		[Vector3(5.0, 0, -6.4), Vector3(6.5, 0, -8.2), Vector3(7.2, 0, -9.39)], # workshop
 		[Vector3(-7.6, 0, -0.2), Vector3(-9.0, 0, 0.25), Vector3(-10.1, 0, 0.6)], # yellow house
-		[Vector3(7.4, 0, -0.6), Vector3(9.4, 0, -1.25), Vector3(10.6, 0, -1.3)], # blue house
+		[Vector3(7.4, 0, -0.6), Vector3(9.4, 0, -1.25), Vector3(11.4, 0, -1.35)], # blue house
 		[Vector3(-7.4, 0, -3.4), Vector3(-9.4, 0, -5.8), Vector3(-10.5, 0, -7.5), Vector3(-10.9, 0, -9.15)], # tall red house
 		[Vector3(7.2, 0, -3.4), Vector3(9.4, 0, -5.8), Vector3(11.4, 0, -7.55), Vector3(12.6, 0, -8.45)], # corner house
 		[Vector3(6.6, 0, 4.0), Vector3(8.2, 0, 5.2), Vector3(9.0, 0, 6.5)], # east cottage
@@ -166,6 +167,7 @@ func build() -> void:
 	add_clearing(Vector3(0, 0, -15.6), Vector2(8, 2.6))
 	_bench(LOOKOUT, 0.0)
 	overlook = Interactable.create(self, LOOKOUT, "Sit and look at the sky", _watch_sky, 0.66, 1.35)
+	overlook.round_thing(LOOKOUT + Vector3(0, 0.45, 0), Vector2(1.6, 0.9))
 	overlook.icon = "lens"
 	overlook.reach = 1.65
 	# Nest the sign beside the parapet, clear of the view through the gap. It
@@ -321,7 +323,7 @@ func _bench(at: Vector3, yaw: float) -> void:
 	if at != LOOKOUT:
 		var ahead := Vector3.FORWARD.rotated(Vector3.UP, yaw)
 		RestSpots.offer(self, at + Vector3.UP * 0.49 + ahead * 0.075, yaw, "Sit by the fountain",
-			at + Vector3.UP * 1.1 + ahead * 1.16, 4.18, 15.0, rad_to_deg(yaw) - 28.0, 0.63)
+			at + Vector3.UP * 1.1 + ahead * 1.16, 4.18, 15.0, rad_to_deg(yaw) - 28.0, 0.63).round_thing(at + Vector3.UP * 0.45, Vector2(1.6, 0.9))
 	var root := Node3D.new()
 	root.position = at
 	root.rotation.y = yaw
@@ -356,16 +358,19 @@ func _stall(at: Vector3, rot: float, awning: String, goods: Array) -> void:
 		# From Thursday of the first week the child can label what's on it.
 		var label := Interactable.create(root, Vector3(0, 0, 1.2), "Label the market stall", func() -> void:
 			get_tree().call_group("main", "start_activity_here", "market_labels", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
+		label.round_thing(Vector3(0, 0.9, 0.3), Vector2(1.0, 0.5)) # the goods on the counter
 		label.conditions = [{"day_at_least": 4}, {"fact": "village.stall_labels", "exists": false}]
 		label.guide_jobs.append("market_labels")
 		# From the second week the child can shop here, counting out coins.
 		var shop := Interactable.create(root, Vector3(0.7, 0, 1.2), "Buy food for supper", func() -> void:
 			get_tree().call_group("main", "start_activity_here", "market_buy", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
+		shop.round_thing(Vector3(0.5, 0.9, 0.3), Vector2(0.8, 0.5))
 		shop.conditions = [{"day_at_least": 8}, {"not": {"fact": "home.bought_day", "is_today": true}}]
 		shop.guide_jobs.append("market_buy")
 		# In the market week Mr. Tobias has work here: weighing, counting, minding.
 		var help := Interactable.create(root, Vector3(-0.7, 0, 1.2), "Help at the bread stall", func() -> void:
 			_start_job(BREAD_STALL_JOBS, root.global_position + Vector3(0, 1.0, 0), tr("Mr. Tobias has everything in hand today.")), 0.7, 1.6)
+		help.round_thing(Vector3(-0.5, 0.9, 0.3), Vector2(0.8, 0.5))
 		help.conditions = [{"day_at_least": 37}]
 		for job: Array in BREAD_STALL_JOBS:
 			help.guide_jobs.append(job[1])
@@ -519,6 +524,7 @@ func _pantry_shelf(at: Vector3) -> void:
 		MeshKit.box(_pantry_labels, Vector3(0.16, 0.07, 0.01), Vector3(-0.3 + (k % 2) * 0.58, 0.4 + (k / 2) * 0.5, 0.2), "cloth_cream")
 	var use := Interactable.create(r, Vector3(0, 0, 0.8), "Help Mrs. Ruth label her pantry", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "village_pantry", r.global_position + Vector3(0, 0.9, 0)), 0.7, 1.7)
+	use.round_thing(Vector3(0, 0.7, 0), Vector2(1.2, 1.4))
 	use.conditions = [{"day_at_least": 17}, {"fact": "village.pantry_labels", "exists": false}]
 	use.guide_jobs.append("village_pantry")
 
@@ -551,6 +557,7 @@ func _workshop_yard(at: Vector3) -> void:
 		MeshKit.box(_broken_window, Vector3(0.88, 0.08, 0.06), frame + Vector3(0, y, 0), "wood")
 	var work := Interactable.create(self, at + Vector3(0, 0, 0.9), "Work with Mr. Amos", func() -> void:
 		_start_job(WORKSHOP_JOBS, position + at + Vector3(0, 0.9, 0), tr("The workbench is tidy. Mr. Amos has no job for you just now.")), 0.7, 1.4)
+	work.round_thing(at + Vector3(0, 0.45, 0), Vector2(1.8, 0.9))
 	work.conditions = [{"day_at_least": 29}]
 	for job: Array in WORKSHOP_JOBS:
 		work.guide_jobs.append(job[1])
@@ -744,11 +751,13 @@ func _market_week() -> void:
 	_egg_trays.add_child(sign)
 	var sell := Interactable.create(self, eggs_at + Vector3(-0.9, 0, 0), "Help Mrs. Ruth sell eggs", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "market_sell_eggs", position + eggs_at + Vector3(0, 0.9, 0)), 0.7, 1.4)
+	sell.round_thing(eggs_at + Vector3(0, 0.45, 0), Vector2(1.2, 0.9))
 	sell.conditions = [{"day_at_least": 36}, {"not": {"fact": "market.eggs_day", "is_today": true}}]
 	sell.guide_jobs.append("market_sell_eggs")
 	var veg_at: Vector3 = STALLS[2][0]
 	var shop := Interactable.create(self, veg_at + Vector3(-1.3, 0, -0.2), "Do Miss Miriam's shopping", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "market_list", position + veg_at + Vector3(0, 1.0, 0)), 0.7, 1.6)
+	shop.round_thing(veg_at + Vector3(-0.3, 0.9, 0), Vector2(1.0, 0.5))
 	shop.conditions = [{"day_at_least": 38}, {"not": {"fact": "market.list_day", "is_today": true}}]
 	shop.guide_jobs.append("market_list")
 
@@ -768,6 +777,7 @@ func _find_anchor(anchor_id: String) -> Node3D:
 func _baking_day(oven: Vector3) -> void:
 	var bake := Interactable.create(self, oven + Vector3(-0.3, 0, 1.4), "Bake bread with Mr. Tobias", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "oven_bake", position + oven + Vector3(0, 0.8, 0.4)), 0.7, 1.7)
+	bake.round_thing(oven + Vector3(0, 0.75, 0), Vector2(1.3, 1.5))
 	bake.conditions = [{"day_at_least": 9}, {"fact": "village.flour_day", "exists": true}]
 	bake.guide_jobs.append("oven_bake")
 	add_activity_focus(oven + Vector3(0, 0.8, 0.4))

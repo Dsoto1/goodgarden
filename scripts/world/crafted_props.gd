@@ -565,7 +565,8 @@ static func cottage(parent: Node3D, pos: Vector3, rot_y: float, seed: int, size 
 	var h := 2.4
 	MeshKit.box(r, Vector3(w + 0.3, 0.3, d + 0.3), Vector3(0, 0.15, 0), "stone_dark")
 	MeshKit.box(r, Vector3(w, h, d), Vector3(0, 0.3 + h / 2.0, 0), "plaster_warm" if seed % 2 else "plaster")
-	MeshKit.solid(r, Vector3(w + 0.3, 3.0, d + 0.3), Vector3(0, 1.5, 0))
+	# Up to the ridge, so the camera's arm stops at the roof as at the walls.
+	MeshKit.solid(r, Vector3(w + 0.3, 4.6, d + 0.3), Vector3(0, 2.3, 0))
 	# Timber frame: corner posts, a sill and a beam round the top, braces at the front.
 	for x: float in [-w / 2.0, w / 2.0]:
 		for z: float in [-d / 2.0, d / 2.0]:

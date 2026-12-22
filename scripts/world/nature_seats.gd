@@ -11,6 +11,7 @@ static func build(valley: Region) -> void:
 	var bench := Vector3(11.5, 0.445, -9.46)
 	var use := Interactable.create(valley, Vector3(11.5, 0, -9.4), "Sit by the river", func() -> void:
 		_sit(valley, bench, false, 0.22, 43.0, 12.0), 0.62, 1.1)
+	use.round_thing(Vector3(11.5, 0.24, -9.46), Vector2(1.5, 0.48))
 	use.reach = 1.42
 
 
@@ -18,6 +19,7 @@ static func _grass(valley: Region, at: Vector3, prompt: String, colour: String, 
 	valley.add_clearing(at, Vector2(1.9, 1.75))
 	var use := Interactable.create(valley, at, prompt, func() -> void:
 		_sit(valley, at, true, facing, yaw, pitch), 0.61, 0.88)
+	use.round_thing(at + Vector3.UP * 0.1, Vector2(1.6, 0.2))
 	use.reach = 1.25
 	use.add_to_group("nature_seats")
 	# Batched into the valley scenery with no collision or animation.

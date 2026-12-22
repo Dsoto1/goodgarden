@@ -31,6 +31,9 @@ var _clear := 1.0
 var _clear_speed := 0.0
 const PULL_IN := 0.22 # seconds, roughly, to close in
 const LET_OUT := 0.6 # seconds, roughly, to ease back out
+## On a walk past a house the arm starts in this many seconds early, so the
+## view doesn't sweep through the end of its roof.
+const FORESIGHT := 0.5
 
 
 func _ready() -> void:
@@ -76,7 +79,8 @@ func _process(delta: float) -> void:
 	_update(delta, Settings.get_value("reduced_motion"))
 
 
-## Spring arm: if a wall stands between the child and the camera, move in.
+## Spring arm: if a wall or a roof's back edge stands between the child and
+## the camera, move in.
 ## Tree trunks and posts are thinner than the child: the view looks past
 ## them. Pulling in for one would jolt the camera into the leaves for the
 ## moment it takes to walk by, and those leaf-filled frames are the slowest
@@ -84,7 +88,7 @@ func _process(delta: float) -> void:
 func _clearance(from: Vector3, offset: Vector3) -> float:
 	if not is_inside_tree() or not _focus.is_empty():
 		return 1.0
-	var query := PhysicsRayQueryParameters3D.create(from, from + offset, MeshKit.LAYER_OBSTACLE)
+	var query := PhysicsRayQueryParameters3D.create(from, from + offset, MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_ROOF)
 	var space := get_world_3d().direct_space_state
 	for attempt in 4:
 		var hit := space.intersect_ray(query)
@@ -96,6 +100,27 @@ func _clearance(from: Vector3, offset: Vector3) -> float:
 		skip.append(hit.rid)
 		query.exclude = skip
 	return 1.0
+
+
+## From the look point to the camera, at full length.
+func _arm() -> Vector3:
+	var pitch: float = deg_to_rad(_params["pitch"])
+	var arm := Vector3(0, sin(pitch), cos(pitch)) * float(_params["distance"])
+	return arm.rotated(Vector3.UP, deg_to_rad(_params["yaw"]))
+
+
+## How far the view will have moved on in FORESIGHT seconds: never past where
+## the child is going, and nothing at rest, indoors or in a set framing.
+func _walk_ahead() -> Vector3:
+	var player := target as Player
+	if player == null or player.on_parade or not _zones.is_empty() or not _focus.is_empty():
+		return Vector3.ZERO
+	var step := Vector3(player.velocity.x, 0, player.velocity.z) * FORESIGHT
+	var dest: Variant = player.walk_goal()
+	if dest != null:
+		var left := Vector2(dest.x - player.global_position.x, dest.z - player.global_position.z).length()
+		step = step.limit_length(maxf(0.0, left - LOOK_AHEAD))
+	return step
 
 
 ## A box collider no wider than THIN_METRES across the ground.
@@ -134,7 +159,9 @@ func _update(delta: float, instant: bool) -> void:
 		if dest != null:
 			var ahead: Vector3 = dest - target.global_position
 			ahead.y = 0.0
-			look_goal += ahead.limit_length(LOOK_AHEAD)
+			ahead = ahead.limit_length(LOOK_AHEAD)
+			# Close behind a house, lean less: the child stays in the picture.
+			look_goal += ahead * _clearance(look_goal + ahead, _arm())
 	if not _focus.is_empty():
 		goal.merge(_focus, true)
 		look_goal = _focus["point"]
@@ -142,10 +169,11 @@ func _update(delta: float, instant: bool) -> void:
 	for key: String in ["pitch", "distance", "yaw", "fov"]:
 		_params[key] = lerpf(_params[key], goal[key], k)
 	_look = _look.lerp(look_goal, 1.0 if instant else 1.0 - exp(-delta * 6.0))
-	var pitch: float = deg_to_rad(_params["pitch"])
-	var offset: Vector3 = Vector3(0, sin(pitch), cos(pitch)) * float(_params["distance"])
-	offset = offset.rotated(Vector3.UP, deg_to_rad(_params["yaw"]))
+	var offset := _arm()
 	var room := _clearance(_look, offset)
+	var ahead_of_look := Vector3.ZERO if instant else _walk_ahead()
+	if not ahead_of_look.is_zero_approx():
+		room = minf(room, _clearance(_look + ahead_of_look, offset))
 	if instant:
 		_clear = room
 		_clear_speed = 0.0

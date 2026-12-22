@@ -62,6 +62,7 @@ func build() -> void:
 	MeshKit.box(_bed_1_ready, Vector3(0.9, 0.04, 0.06), Vector3(BED_X - 2.9, 0.33, z1 + 0.7), "wood_light")
 	var bed_use := Interactable.create(self, Vector3(BED_X, 0, z1 + 1.2), "Look at the bean row", _on_bed_used, 0.9, 1.1)
 	bed_use.set_meta(&"activity", "garden_bean_row")
+	bed_use.round_thing(Vector3(BED_X, 0.2, z1), Vector2(2.4, 0.4))
 	bed_use.reach = 2.2
 	bed_use.focus_point = position + Vector3(BED_X, 0.3, z1)
 	var focus := Marker3D.new()
@@ -87,6 +88,7 @@ func build() -> void:
 	# From day 4 the beans are thirsty: the watering can starts the watering.
 	var water := Interactable.create(self, Vector3(-4.1, 0, -1.7), "Water the beans", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_water", position + Vector3(BED_X, 0.3, BED_ROWS["bed_1"])), 0.6, 1.0)
+	water.round_thing(Vector3(-4.1, 0.18, -1.7), Vector2(0.45, 0.36))
 	water.conditions = [{"day_at_least": 4}, {"fact": "garden.bed_1", "exists": true}]
 	water.guide_jobs.append("garden_water")
 	# From the second week the beans are tall enough to measure, block by block.
@@ -96,6 +98,7 @@ func build() -> void:
 	var measure := Interactable.create(self, measure_at, "Measure the bean plants", func() -> void:
 		var id := "garden_measure_again" if Days.current_day >= 19 and ActivityRunner.can_start("garden_measure_again") else "garden_measure"
 		get_tree().call_group("main", "start_activity_here", id, position + Vector3(BED_X, 0.5, BED_ROWS["bed_1"])), 0.6, 1.2)
+	measure.round_thing(measure_at + Vector3(0, 0.13, -0.5), Vector2(0.42, 0.26))
 	measure.conditions = [{"day_at_least": 9}, {"fact": "garden.bed_1", "exists": true}]
 	measure.set_meta(&"activity", "garden_measure")
 	measure.guide_jobs.append("garden_measure_again")
@@ -103,6 +106,7 @@ func build() -> void:
 	var look_at := Vector3(BED_X - BED_LENGTH / 2.0 - 0.9, 0, BED_ROWS["bed_1"] + 0.5)
 	var look := Interactable.create(self, look_at, "Look closely at the bean leaves", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_look_closely", position + Vector3(BED_X, 0.5, BED_ROWS["bed_1"])), 0.6, 1.2)
+	look.round_thing(Vector3(BED_X - BED_LENGTH / 2.0 + 0.4, 0.3, BED_ROWS["bed_1"]), Vector2(0.9, 0.5)) # the near end of the row
 	look.conditions = [{"day_at_least": 5}, {"fact": "garden.bed_1", "exists": true}]
 	look.guide_jobs.append("garden_look_closely")
 	# From the third week weeds come up in the bean row; a basket waits for them.
@@ -119,6 +123,7 @@ func build() -> void:
 			blade.rotation = Vector3(0.3 * (leaf % 2 * 2 - 1), leaf * 0.8, (leaf - 1.5) * 0.45)
 	var weed := Interactable.create(self, weed_at, "Pull the weeds", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_weed", position + Vector3(BED_X, 0.5, BED_ROWS["bed_1"])), 0.6, 1.0)
+	weed.round_thing(weed_at + Vector3(0.5, 0.13, 0), Vector2(0.46, 0.26))
 	weed.conditions = [{"day_at_least": 16}, {"fact": "garden.bed_1", "exists": true}, {"fact": "garden.weeded_day", "exists": false}]
 	weed.guide_jobs.append("garden_weed")
 	# A strip of soil along the south fence, for a flower border in a pattern.
@@ -133,6 +138,7 @@ func build() -> void:
 		MeshKit.sphere(_flower_tray, 0.07, tray_at + Vector3(-0.2 + (k % 3) * 0.2, 0.18, -0.09 + (k / 3) * 0.18), colour, Vector3(1, 0.6, 1), 6, 3)
 	var plant_border := Interactable.create(self, tray_at + Vector3(0, 0, -0.6), "Plant the flower border", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_flower_border", position + Vector3(-0.7, 0.3, BORDER_Z)), 0.6, 1.0)
+	plant_border.round_thing(tray_at + Vector3(0, 0.11, 0), Vector2(0.6, 0.22))
 	plant_border.conditions = [{"day_at_least": 18}, {"fact": "garden.border", "exists": false}]
 	plant_border.guide_jobs.append("garden_flower_border")
 	add_activity_focus(Vector3(-0.7, 0.3, BORDER_Z))
@@ -161,6 +167,7 @@ func build() -> void:
 	CraftedProps.mustard_plant(self, Vector3(5.5, 0, 2.5), 5, 1.4)
 	var mustard := Interactable.create(self, Vector3(4.6, 0, 2.0), "Look at the mustard plant", func() -> void:
 		get_tree().call_group("main", "show_caption", tr("Miss Miriam's mustard plant. It grew from a seed smaller than a crumb, and now it is taller than you!")), 0.6, 2.1)
+	mustard.round_thing(Vector3(5.3, 0.4, 1.9), Vector2(0.5, 0.8)) # its leaves: thin stems would let the light through
 	mustard.reach = 1.6
 	# Bees for the beans' flowers, just outside the fence.
 	CraftedProps.bee_skeps(self, Vector3(-1.2, 0, -8.4), PI)

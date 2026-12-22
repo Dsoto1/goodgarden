@@ -27,6 +27,7 @@ func _ready() -> void:
 	add_child(decor)
 	look = Interactable.create(self, Vector3(-1.4, 0, 1.4), "Look at our family tree", func() -> void:
 		get_tree().call_group("main", "open_family_tree"), 0.8, 2.2)
+	look.round_thing(Vector3(0.1, 0.95, 0), Vector2(0.45, 1.9)) # the trunk, up to the lanterns
 	look.icon = "tree"
 	Settings.changed.connect(func(key: String) -> void:
 		if key in ["family_tree", "tree_readers"]:

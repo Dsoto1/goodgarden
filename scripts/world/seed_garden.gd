@@ -68,6 +68,7 @@ func _pouch(kind: String) -> void:
 	MeshKit.cylinder(root, 0.05, 0.07, 0.08, Vector3(0, 0.26, 0), "cloth_tan", 6)
 	MeshKit.cylinder(root, 0.075, 0.075, 0.02, Vector3(0, 0.23, 0), str(k[4]), 8)
 	var it := Interactable.create(root, Vector3.ZERO, "Pick up the seeds", Callable(), 0.5, 0.8)
+	it.round_thing(Vector3(0, 0.14, 0), Vector2(0.3, 0.28))
 	it.reach = 1.6
 	it.conditions = [{"fact": "seeds." + kind, "exists": false}]
 	it.action = func() -> void:
@@ -92,6 +93,7 @@ func _plot(k: int) -> void:
 	plant.name = "Plant"
 	root.add_child(plant)
 	var it := Interactable.create(root, Vector3.ZERO, "Plant a seed", Callable(), 0.5, 0.9)
+	it.round_thing(Vector3(0, 0.12, 0), Vector2(0.9, 0.24))
 	it.reach = 1.3
 	it.action = func() -> void:
 		_use(k)

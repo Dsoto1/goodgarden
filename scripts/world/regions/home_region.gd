@@ -8,7 +8,7 @@ const Room := preload("res://scripts/world/regions/cottage_room.gd")
 const BedroomMirror := preload("res://scripts/world/bedroom_mirror.gd")
 const ChildProfile := preload("res://scripts/child_profile.gd")
 const Supper := preload("res://scripts/world/regions/supper.gd")
-## The pets' pen (PetPen): west of the big tree, well north of the fig tree
+## The pets' pen (PetPen): in front of the big tree, well north of the fig tree
 ## story spot (Zacchaeus, (-9.2, 0, 2.7)) so the two never share a tap and the
 ## play camera, following a child at the gate, looks over the fig tree's crown
 ## and past the orchard row into the pen.
@@ -44,6 +44,7 @@ func build() -> void:
 	Props.place(self, "bed", Vector3(-3.0, 0.1, -1.9))
 	var bed := Interactable.create(self, Vector3(-2.9, 0, -0.5), "Rest until morning", func() -> void:
 		get_tree().call_group("main", "request_rest"), 0.6, 1.4)
+	bed.round_thing(Vector3(-3.0, 0.5, -1.9), Vector2(1.2, 0.8))
 	bed.reach = 1.6
 	BedroomMirror.build(self, Vector3(-1.16, 0.1, -1.76))
 	# The calendar hangs over the bed, the first thing to see on waking.
@@ -66,10 +67,12 @@ func build() -> void:
 	_dress_up_peg(Vector3(3.86, 0, 1.4))
 	var pour := Interactable.create(self, Vector3(2.75, 0, -1.6), "Pour water for supper", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_pour_water", Vector3(2.75, 1.0, -2.4) + position), 0.6, 1.5)
+	pour.round_thing(Vector3(2.75, 0.55, -2.4), Vector2(1.1, 1.1))
 	pour.conditions = [{"not": {"fact": "home.poured_day", "is_today": true}}]
 	pour.guide_jobs.append("home_pour_water")
 	var table := Interactable.create(self, Vector3(1.6, 0, -0.4), "Set the table", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_set_table", Vector3(1.6, 0.8, -1.2) + position), 0.7, 1.5)
+	table.round_thing(Vector3(1.6, 0.45, -1.2), Vector2(1.5, 0.8))
 	table.conditions = [{"not": {"fact": "home.table_set_day", "is_today": true}}]
 	table.guide_jobs.assign(["home_set_table", "home.table_set_day"])
 	table.reach = 1.8
@@ -88,15 +91,17 @@ func build() -> void:
 	StaticBatch.merge(_letter, 40.0)
 	_letter_use = Interactable.create(self, Vector3(-1.3, 0, 2.2), "Read the letter", func() -> void:
 		get_tree().call_group("main", "open_invitation", Invitations.pending_id), 0.6, 1.1)
+	_letter_use.round_thing(Vector3(-1.3, 0.38, 2.5), Vector2(0.85, 0.75))
 	_letter_use.reach = 1.6
 	_letter_use.add_to_group("letter_stand")
 
 	# Yard.
 	for f: Array in [[-3.2, 4.0, "flowers_a"], [-2.0, 4.4, "flowers_b"], [-3.6, 3.6, "bush_flowers"], [2.2, 4.3, "flowers_b"], [3.3, 4.0, "flowers_a"], [3.7, 3.6, "bush"]]:
 		Props.place(self, f[2], Vector3(f[0], 0, f[1]), f[0])
-	Props.place(self, "tree_a", Vector3(-6.6, 0, 0.5), 0.2, 1.1) # south enough for the path behind the house to see past it
-	Props.place(self, "tree_b", Vector3(-6, 0, 4.5), 1.0)
+	# No tree stands in the yard: from the pets' pen or the hens it would fill
+	# the view. The big one is behind the pen, by the river (ValleyRegion).
 	Props.place(self, "lumber", Vector3(-5.6, 0, 1.2), PI / 2.0, 0.7)
+	_wall_beds()
 	_build_coop(Vector3(-6.5, 0, 8.5))
 	# Everyday life around the house: letters, firewood, washing.
 	_nameplate(CraftedProps.letterbox(self, Vector3(3.4, 0, 6.6), PI))
@@ -148,6 +153,22 @@ func build() -> void:
 	var room := add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
 	room.player_exited.connect(surprises.end_visit, CONNECT_DEFERRED)
 	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 48.0, "distance": 10.5, "height": 0.91, "fov": 42.0})
+
+
+## Flowers along the east wall and round its back corner. They keep the child
+## on the paths, out from under the eaves, where the roof would fill the view
+## or the camera cut through the kitchen.
+func _wall_beds() -> void:
+	for bed: Array in [[Vector3(4.55, 0, 0.05), Vector2(0.8, 6.0), 6], [Vector3(3.95, 0, -4.5), Vector2(2.0, 3.0), 7]]:
+		var at: Vector3 = bed[0]
+		var size: Vector2 = bed[1]
+		MeshKit.box(self, Vector3(size.x + 0.14, 0.1, size.y + 0.14), at + Vector3.UP * 0.05, "wood_dark")
+		MeshKit.box(self, Vector3(size.x, 0.14, size.y), at + Vector3.UP * 0.07, "soil")
+		MeshKit.solid(self, Vector3(size.x + 0.14, 0.5, size.y + 0.14), at + Vector3.UP * 0.25)
+		for k: int in bed[2]:
+			var along: float = (k + 0.5) / float(bed[2]) - 0.5
+			var across := 0.28 * size.x * (k % 2 * 2 - 1) if size.x > 1.0 else 0.0
+			Props.place(self, ["flowers_a", "bush_flowers", "flowers_b"][k % 3], at + Vector3(across, 0.12, along * (size.y - 0.4)), k * 1.7, 0.75)
 
 
 ## A cream enamel plaque hung from the letterbox shelf. The nickname is
@@ -275,6 +296,7 @@ func _build_coop(at: Vector3) -> void:
 			MeshKit.sphere(_egg_baskets, 0.045, b + Vector3(-0.04 + e * 0.08, 0.18, 0), "cloth_cream", Vector3(1, 1.3, 1), 6, 3)
 	var collect := Interactable.create(self, nest + Vector3(-0.6, 0, 0.6), "Collect the eggs", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_eggs", position + nest + Vector3(0, 0.8, 0)), 0.6, 1.2)
+	collect.round_thing(nest + Vector3(0, 0.64, 0), Vector2(0.5, 0.5))
 	collect.conditions = [{"day_at_least": 15}, {"not": {"fact": "home.eggs_day", "is_today": true}}]
 	collect.guide_jobs.append("home_eggs")
 	add_activity_focus(nest + Vector3(0, 0.8, 0))
@@ -294,6 +316,7 @@ func _sign_bench(at: Vector3) -> void:
 		MeshKit.box(_blank_boards, Vector3(0.4, 0.03, 0.2), at + Vector3(-0.28, 0.68 + k * 0.03, -0.02 + k * 0.02), "wood_light").rotation.y = (k - 1) * 0.15
 	var make := Interactable.create(self, at + Vector3(0, 0, 0.75), "Make name signs for the animals", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_animal_signs", position + at + Vector3(0, 0.7, 0)), 0.7, 1.4)
+	make.round_thing(at + Vector3(0, 0.36, 0), Vector2(1.2, 0.72))
 	make.conditions = [{"day_at_least": 2}, {"fact": "home.signs", "exists": false}]
 	make.guide_jobs.append("home_animal_signs")
 	add_activity_focus(at + Vector3(0, 0.7, 0))

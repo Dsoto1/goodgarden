@@ -49,6 +49,7 @@ static func grain_bin(parent: Node3D, pos: Vector3, scatter_at: Vector3, hens: A
 	var scoop := MeshKit.cylinder(parent, 0.07, 0.06, 0.1, pos + Vector3(0.08, 0.6, 0), "stone_dark", 6)
 	scoop.rotation.z = 1.2
 	var it := Interactable.create(parent, pos, "Scatter grain for the hens", Callable(), 0.6, 1.1)
+	it.round_thing(pos + Vector3(0, 0.28, 0), Vector2(0.56, 0.56))
 	it.guide_jobs.append("home.hens_fed_day")
 	var grain := Node3D.new()
 	grain.name = "Grain"

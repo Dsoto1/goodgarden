@@ -17,6 +17,10 @@ const LAYER_CHARACTER := 32
 ## Invisible blockers (river banks, world edge): stop the avatar, but the
 ## camera's spring arm ignores them.
 const LAYER_INVISIBLE := 64
+## The back edge of a roof whose walls are solid themselves: only the camera's
+## arm stops here (CameraRig), so behind a house it never slips over the wall
+## and in among the rafters.
+const LAYER_ROOF := 128
 
 static var _meshes := {}
 

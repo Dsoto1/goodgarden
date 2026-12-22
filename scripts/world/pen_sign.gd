@@ -91,10 +91,12 @@ func _build(region: Region) -> void:
 	var front := Vector3(0, 0, 0.8).rotated(Vector3.UP, rotation.y)
 	_fix = Interactable.create(region, position + front, "Mend the sign", func() -> void:
 		get_tree().call_group("main", "start_activity_here", activity_id(), focus), 0.6, 1.4)
+	_fix.round_thing(position + Vector3(0, 1.0, 0), Vector2(0.86, 0.4))
 	_fix.icon = "hammer"
 	_fix.conditions = [{"fact": "pens.%s.sign" % pen_id, "exists": false}]
 	_paint = Interactable.create(region, position + front, "Paint the sign", func() -> void:
 		get_tree().call_group("main", "open_sign_paint", self), 0.6, 1.4)
+	_paint.round_thing(position + Vector3(0, 1.0, 0), Vector2(0.86, 0.4))
 	_paint.icon = "paint"
 	_paint.conditions = [{"fact": "pens.%s.sign" % pen_id, "exists": true}, {"fact": "pens.%s.sign_color" % pen_id, "exists": false}]
 	for g in find_children("*", "GeometryInstance3D", true, false):

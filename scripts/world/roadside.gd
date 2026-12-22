@@ -369,6 +369,7 @@ func _bench(b: Array) -> void:
 	Props.place(root, "garden_bench", Vector3.ZERO, 0.0, 1.0)
 	var text: String = b[4]
 	var it := Interactable.create(root, Vector3.ZERO, tr("Sit and look"), Callable(), 0.8, 1.4)
+	it.round_thing(Vector3(0, 0.2, 0), Vector2(1.5, 0.4))
 	it.reach = 1.45
 	it.action = func() -> void:
 		# Keep the child in the foreground, looking out over the road.

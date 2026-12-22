@@ -48,9 +48,34 @@ static func run(suite: Node) -> void:
 	await suite.frames()
 	hello.set_nearby(true)
 	suite.check(hello.is_marked() and hello._glow_meshes.is_empty() and hello._halo != null and hello._halo.visible, "a person glows from a soft light behind them (their outline is thousands of triangles)")
-	suite.check(hello._halo.mesh == bin._halo.mesh and hello._halo.material_override == bin._halo.material_override, "every soft light shares one square and one material")
+	var greet := Interactable.create(walker, Vector3(4.0, 0, 0), "Say hello to Miriam", func() -> void: pass, 0.7, 1.95)
+	greet.set_nearby(true)
+	suite.check(hello._halo.mesh == bin._halo.mesh and hello._halo.material_override == greet._halo.material_override, "every soft light shares one square, and those behind people one material")
+	greet.free()
 	hello.set_nearby(false)
 	suite.check(not hello.is_marked() and not hello._halo.visible, "and it goes out when the person is out of reach")
+
+	# --- What she stands beside glows itself, and a tap on it counts --------
+	var feeder := Interactable.create(room, Vector3(5.0, 0, 1.0), "Fill the bird feeders", func() -> void: pass, 0.6, 1.4)
+	feeder.round_thing(Vector3(5.0, 1.45, 0.2), Vector2(0.5, 0.65))
+	feeder.set_nearby(true)
+	suite.check(feeder._halo.global_position.distance_to(room.global_position + Vector3(5.0, 0, 0.2)) < 0.01, "the light stands at the feeder, not over the spot to stand on")
+	suite.check(feeder._halo.material_override == bin._halo.material_override and feeder._halo.material_override != hello._halo.material_override, "things share one material too, a little stronger than behind a person")
+	var over := feeder.marker_position() - room.global_position
+	suite.check(Vector2(over.x, over.z).distance_to(Vector2(5.0, 0.2)) < 0.01 and over.y > 1.78, "and its picture floats over the roof")
+	var blanket := Interactable.create(room, Vector3(-5.0, 0, 1.0), "Join the picnic", func() -> void: pass, 0.6, 1.2)
+	blanket.round_thing(Vector3(-5.0, 0.12, -1.0), Vector2(2.6, 0.24), false)
+	await suite.get_tree().physics_frame
+	await suite.get_tree().physics_frame
+	var tapped := func(at: Vector3) -> Object:
+		var eye := camera.global_position
+		var ray := PhysicsRayQueryParameters3D.create(eye, eye + (room.global_position + at - eye) * 3.0, MeshKit.LAYER_INTERACTABLE)
+		ray.collide_with_areas = true
+		return room.get_world_3d().direct_space_state.intersect_ray(ray).get("collider")
+	suite.eq(tapped.call(Vector3(5.0, 1.6, 0.2)), feeder, "a tap on the feeder's roof fills it (the ground behind is metres away)")
+	suite.eq(tapped.call(Vector3(-4.2, 0.12, -1.0)), null, "a picnic blanket leaves taps to the friends sitting on it")
+	feeder.free()
+	blanket.free()
 
 	# --- One picture, over the thing in reach -------------------------------
 	var badge := FocusBadge.new()
@@ -61,6 +86,12 @@ static func run(suite: Node) -> void:
 	await suite.frames(3)
 	suite.eq(badge.shown_for(), bin, "only the thing in reach shows a picture")
 	suite.eq(badge.shown_icon(), "hen", "a hen: tapping feeds the hens")
+
+	var no_picture := []
+	for spot: Dictionary in Content.get_world("job_spots").get("spots", []):
+		if PromptIcons.for_prompt(str(spot["prompt"])) in ["hand", "door"]:
+			no_picture.append(spot["prompt"])
+	suite.eq(no_picture, [], "every job in the valley has a picture that says what it is")
 
 	# --- Bug: the hens still looked hungry after feeding --------------------
 	bin.trigger()

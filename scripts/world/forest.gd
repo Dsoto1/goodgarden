@@ -40,6 +40,8 @@ func build(seed_value: int, density: float) -> void:
 		# Leave the road open under the widest branches of scaled trees.
 		if road_distance < (1.5 if kind == 0 else 2.0) * s + 1.7:
 			continue
+		if road_distance < 10.0 and fills_road_view(p):
+			continue
 		var key := Vector3i(floori(p.x / CHUNK), floori(p.y / CHUNK), kind)
 		if not cells.has(key):
 			cells[key] = {"t": [] as Array[Transform3D], "c": [] as Array[Color]}
@@ -47,6 +49,13 @@ func build(seed_value: int, density: float) -> void:
 		cells[key]["c"].append(green)
 	for key: Vector3i in cells:
 		_add(pine if key.z == 0 else round_tree, cells[key]["t"], cells[key]["c"])
+
+
+## Whether a tree at `p` stands just south of a road, where the play camera
+## looks across it from about 8 m south of the child: it could only fill the
+## view of a walk there.
+static func fills_road_view(p: Vector2) -> bool:
+	return Terrain.road_distance(p.x, p.y - 5.0) < 4.0
 
 
 ## Keeps the sightline from the overlook to Bellhaven open.

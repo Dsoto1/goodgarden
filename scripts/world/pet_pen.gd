@@ -272,9 +272,13 @@ func _add_pet(kind: String) -> void:
 	var spot := door(kind)
 	w.set_meta(&"at_gate", not Pets.has_met(kind))
 	if not Pets.has_met(kind):
-		spot = Vector3(0.0, 0, SIZE.y / 2.0 - 0.55)
+		# Side by side when more than one is waiting: middle, right, left...
+		var waiting := pets.values().filter(func(p: Wanderer) -> bool: return is_instance_valid(p) and p.get_meta(&"at_gate", false)).size()
+		spot = Vector3(0.6 * ceilf(waiting / 2.0) * (1.0 if waiting % 2 else -1.0), 0, SIZE.y / 2.0 - 0.55)
+	w.rotation.y = PI + 0.35 * (Pets.KINDS.find(kind) % 3 - 1) # looking out towards the gate
 	if old and is_instance_valid(old):
 		spot = old.position
+		w.rotation.y = old.rotation.y
 		pets.erase(kind)
 		old.queue_free()
 	w.position = spot

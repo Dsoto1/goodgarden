@@ -25,6 +25,7 @@ func build(with_friends: HideAndSeek) -> void:
 		var s := MeshKit.sphere(self, 0.09, SPOT + Vector3(-0.15 + (k % 3) * 0.14, 0.03 + (k / 3) * 0.04, -0.05 + (k / 3) * 0.08), "stone", Vector3(1, 0.32, 0.8), 8, 3)
 		s.rotation.y = k * 0.7
 	var use := Interactable.create(self, SPOT + Vector3(0, 0, -0.6), "Skip a stone", throw_stone, 0.5, 0.8)
+	use.round_thing(SPOT + Vector3(0, 0.05, 0), Vector2(0.5, 0.1))
 	use.reach = 1.8
 	use.guide_jobs.append("play.skipped_day")
 

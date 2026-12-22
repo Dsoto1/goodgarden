@@ -2,34 +2,71 @@ class_name PromptIcons
 extends RefCounted
 ## The picture on the "what can I do here" prompt, so a child who can't read
 ## yet knows what tapping will do. An Interactable may name its own `icon`;
-## otherwise the picture comes from the prompt's words.
+## otherwise the picture comes from the prompt's words. The journal's stamps
+## come from here too, so some words are the past tense of its lines, and the
+## guide bird matches a letter's jobs to places by these pictures.
 
-## First match wins: [words to look for (lower case), icon].
+## First match wins: [the starts of words to look for (lower case), picture].
+## A space at the end asks for the whole word: "bell " is the chapel's bell,
+## not Bellhaven.
 const RULES := [
-	[["give the flowers", "flowers"], "flower"],
-	[["pet ", "stroke"], "heart"],
-	[["fish", "pull it in"], "fish"],
-	[["egg"], "egg"],
-	[["skip a stone", "stone"], "stone"],
-	[["kite"], "kite"],
-	[["picnic", "lunch", "supper", "bread", "loaf", "pie"], "bread"],
-	[["snow"], "hill"],
-	[["hide-and-seek", "found you"], "child"],
+	[["go in", "go out", "go back", "go aboard", "door"], "door"],
+	[["give the flowers"], "flower"],
+	[["sit down for lunch"], "bread"], # a meal, not one more seat
+	[["pet ", "stroke "], "heart"],
 	[["hello", "talk to", "ask ", "say "], "talk"],
-	[["letter"], "letter"],
-	[["book", "read"], "book"],
-	[["water", "pour", "drink"], "water"],
-	[["plant", "seed", "pick"], "seedling"],
-	[["hay", "sheep", "lamb"], "sheep"],
+	[["hide-and-seek", "found you"], "child"],
+	[["fish", "catch", "pull it in"], "fish"],
+	[["egg"], "egg"],
+	[["stone", "stepping-stone", "milestone"], "stone"],
+	[["kite"], "kite"],
+	[["weigh"], "scales"],
+	[["planted"], "seedling"],
+	[["measure"], "measure"],
+	[["paint"], "paint"],
+	[["mend", "patch", "build", "built", "nails", "fence", "work with"], "hammer"],
+	[["write", "letter"], "letter"],
+	[["label", "signs", "words"], "letters"],
+	[["flower", "garland"], "flower"],
+	[["map", "chart", "trail", "travel ", "plan the cart"], "map"],
+	[["book", "read", "story", "heard", "listened", "copy", "copied"], "book"],
+	[["card"], "card"],
+	[["sit ", "bench"], "sit"],
+	[["honey"], "jam"],
+	[["pour", "jug", "singing glasses", "glasses halfway", "drink", "cups"], "mug"],
+	[["table", "soup"], "table"],
+	[["pie ", "pies"], "pie"],
+	[["buns", "rolls"], "bun"],
+	[["bread", "loaf", "bake", "oven", "picnic", "breakfast", "lunch", "supper"], "bread"],
+	[["apple tree"], "tree"],
+	[["apple"], "apple"],
+	[["acorn"], "acorn"],
+	[["cows"], "cow"],
+	[["hay", "sheaves"], "wheat"],
+	[["sheep", "lamb", "flock", "wool"], "sheep"],
 	[["hens", "grain"], "hen"],
-	[[" sit ", "bench"], "sit"],
-	[["rest", "bed", "sleep"], "moon"],
-	[["go in", "go out", "door", "enter", "leave"], "door"],
-	[["pray", "chapel", "quiet"], "cross"],
-	[["map", "travel"], "map"],
-	[["piano", "music", "play the", "keys"], "music"],
-	[["look", "watch", "see "], "lens"],
-	[["dress", "hat", "clothes"], "heart"],
+	[["bird", "swallow"], "bird"],
+	[["ladybird", "garden creatures"], "bug"],
+	[["look", "watch", "see ", "explore", "who "], "lens"],
+	[["leaves", "herb"], "leaf"],
+	[["weeds"], "weed"],
+	[["waterfall", "puddle"], "river"],
+	[["water"], "water"],
+	[["plant", "replant", "seed", "sow ", "pick "], "seedling"],
+	[["rest ", "bed ", "sleep"], "moon"],
+	[["pray", "chapel", "quiet", "give thanks"], "cross"],
+	[["piano", "music", "play the", "keys", "bell "], "music"],
+	[["coin", "shop", "stall", "market", "buy ", "bought", "sell "], "coin"],
+	[["flag", "bunting", "festival", "harvest home", "parade", "march"], "flag"],
+	[["mill"], "mill"],
+	[["regatta", "sail", "boat"], "boat"],
+	[["pack", "load", "carry", "basket", "cargo", "stock", "fetch", "cellar"], "box"],
+	[["ship"], "boat"],
+	[["climb"], "mountain"],
+	[["snow"], "hill"],
+	[["order the", "seasons"], "sun"],
+	[["wooden shapes"], "shapes"],
+	[["dress", "hat ", "clothes"], "cap"],
 ]
 
 
@@ -39,6 +76,6 @@ static func for_prompt(text: String, own := "") -> String:
 	var t := " " + text.to_lower() + " "
 	for rule: Array in RULES:
 		for word: String in rule[0]:
-			if t.contains(word):
+			if t.contains(" " + word):
 				return str(rule[1])
 	return "hand"

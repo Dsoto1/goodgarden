@@ -56,6 +56,9 @@ static func hides_view(tree: Vector3, spot: Vector3, yaw := 0.0) -> bool:
 ##   {"region", "at": [x, y, z], "prompt", "activity", "from_day", "until_day"?,
 ##    "look": "crate"|"basket"|"table"|"none", "conditions"?: [...]}
 var _job_spots := {} # local position -> jobs sharing the same spot
+## Each look's width and height. With nothing to show, the light lies low on
+## the ground like a patch of sun.
+const JOB_LOOKS := {"crate": Vector2(0.6, 0.43), "basket": Vector2(0.48, 0.26), "table": Vector2(1.0, 0.73), "none": Vector2(1.1, 0.24)}
 
 
 func _build_job_spots() -> void:
@@ -82,6 +85,8 @@ func _build_job_spots() -> void:
 		var it := Interactable.create(self, at + Vector3(0, 0, 0.7), str(spot["prompt"]), func() -> void:
 			get_tree().call_group("main", "start_activity_here", activity, focus), 0.7, 1.3)
 		it.set_meta(&"activity", activity) # so the guide bird can find it
+		var size: Vector2 = JOB_LOOKS.get(str(spot.get("look", "crate")), JOB_LOOKS["none"])
+		it.round_thing(at + Vector3(0, size.y / 2.0, 0), size)
 		it.conditions = [{"can_start": activity}] + spot.get("conditions", [])
 		if not _job_spots.has(at):
 			_job_spots[at] = []

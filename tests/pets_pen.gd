@@ -114,7 +114,9 @@ static func _invite(suite: Node, main: Main, pen: PetPen) -> void:
 
 static func _pen_pets(suite: Node, main: Main, pen: PetPen) -> void:
 	var lamb: Wanderer = pen.pets.get("lamb")
-	suite.check(lamb != null and lamb.position.distance_to(Vector3(0, 0, PetPen.SIZE.y / 2.0 - 0.55)) < 0.9, "a new pet waits by the gate to be named")
+	suite.check(lamb != null and lamb.home.distance_to(Vector3(0, 0, PetPen.SIZE.y / 2.0 - 0.55)) < 0.7, "a new pet waits by the gate to be named")
+	var bunny: Wanderer = pen.pets.get("bunny")
+	suite.check(bunny != null and not Pets.has_met("bunny") and bunny.home.distance_to(lamb.home) > 0.5, "the bunny, waiting too, stands beside it, not inside it")
 	suite.eq((pen._signs["lamb"] as Label3D).text, "lamb", "its sign says 'lamb' until it has a name")
 	var pat: Interactable = lamb.find_children("*", "Interactable", false, false)[0]
 	pat.trigger()
@@ -213,7 +215,7 @@ static func _shoulder(suite: Node, main: Main) -> void:
 	await suite.frames(3)
 	suite.check(follower.kind == "bird", "the bird can come along")
 	player.teleport(player.global_position + Vector3(3, 0, 0), 0.0)
-	await suite.frames(3)
+	await suite.wait(0.2) # she lands against a fence, which moves her off it
 	var shoulder := player.model.shoulder_position()
 	suite.check(follower.global_position.distance_to(shoulder) < 0.25, "riding on her shoulder")
 	Pets.set_walking("")

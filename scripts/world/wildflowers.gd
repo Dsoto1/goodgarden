@@ -26,6 +26,7 @@ func build() -> void:
 		var it := Interactable.create(root, Vector3.ZERO, "Pick a flower", Callable(), 0.6, 0.9)
 		it.guide_jobs.append("play.gift_day")
 		it.done_from_jobs = false # giving one bunch doesn't stop the others glowing
+		it.round_thing(Vector3(0.1, 0.2, 0.05), Vector2(0.7, 0.4))
 		it.reach = 1.6
 		it.action = func() -> void:
 			if Gifts.count() >= Gifts.MAX:
