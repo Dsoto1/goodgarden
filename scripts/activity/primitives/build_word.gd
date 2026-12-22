@@ -6,6 +6,9 @@ extends ActivityStep
 ## material. Words are built one after another; each finished word is read
 ## back sound by sound ("h, e, n: hen!") and laid on the shelf as a sign.
 ##
+## A sound that takes two letters (the "sh" and the "ee" of sheep) is one
+## tile and one place, so a word is still built sound by sound.
+##
 ## Tapping the picture gives its name. In quiet play a tap shows the word
 ## in print and "Show me" marks the tile for the next letter.
 ##
@@ -13,7 +16,10 @@ extends ActivityStep
 ## any other slides back to the box, and the word is said again slowly.
 ##
 ## Config:
-##   words: [String]         short, sound-by-sound words, e.g. ["hen", "cat"]
+##   words: [String]         short, sound-by-sound words, e.g. ["hen", "cat"];
+##                           hyphens part the sounds of a word that isn't said
+##                           letter by letter, e.g. "sh-ee-p", "c-ow" (add new
+##                           pairs to SOUNDS). Everywhere else the word is plain.
 ##   pictures: {word: icon}  Icon kind drawn for each word (default: the word)
 ##   show_letters: bool      faint letters in each place to match (default
 ##                           true; false asks the child to listen alone)
@@ -23,17 +29,21 @@ extends ActivityStep
 ## Result: {"words": [String]}
 
 ## How each letter sounds on its own, spelled so a reading voice says the
-## sound rather than the letter's name ("hh", not "aitch").
+## sound rather than the letter's name ("hh", not "aitch"). Then the sounds
+## written with two letters.
 const SOUNDS := {
 	"a": "a, as in apple", "b": "buh", "c": "kuh", "d": "duh", "e": "eh", "f": "fff", "g": "guh", "h": "hh",
 	"i": "ih", "j": "juh", "k": "kuh", "l": "lll", "m": "mmm", "n": "nnn", "o": "o, as in on", "p": "puh",
 	"q": "kwuh", "r": "rrr", "s": "sss", "t": "tuh", "u": "uh", "v": "vvv", "w": "wuh", "x": "ks", "y": "yuh", "z": "zzz",
+	"sh": "shh", "ee": "ee, as in tree", "ow": "ow, as in down", "or": "or, as in corn", "se": "sss", "gg": "guh",
 }
 const TILE := Vector2(76, 88)
+const SECOND := 34.0 # a second letter makes the tile this much wider
 const BOX := Rect2(60, 400, 880, 140)
 const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
 
 var words: Array[String] = []
+var _sounds := {} # word -> its sounds in order, e.g. ["sh", "ee", "p"]
 var word_index := -1
 var slots: Array[DropSlot] = []
 var tiles: Array[DragPiece] = []
@@ -44,7 +54,10 @@ var _hint_tile: DragPiece
 
 func _build() -> void:
 	for w: Variant in config.get("words", ["hen"]):
-		words.append(str(w).to_lower())
+		var written := str(w).to_lower()
+		var word := written.replace("-", "")
+		words.append(word)
+		_sounds[word] = Array(written.split("-") if "-" in written else word.split(""))
 	_picture = Control.new()
 	_picture.position = Vector2(60, 40)
 	_picture.size = Vector2(220, 220)
@@ -59,6 +72,16 @@ func _build() -> void:
 
 func current_word() -> String:
 	return words[word_index] if word_index >= 0 and word_index < words.size() else ""
+
+
+## The sounds of a word in order: its letters, unless it was written with
+## hyphens ("sh-ee-p").
+func sounds_of(word: String) -> Array:
+	return _sounds.get(word, Array(word.split("")))
+
+
+static func tile_size(sound: String) -> Vector2:
+	return TILE + Vector2(SECOND * (sound.length() - 1), 0)
 
 
 ## In quiet play the printed word is a clue the child can request. Keep the
@@ -83,8 +106,8 @@ func _initial_prompt() -> String:
 ## Says the word slowly, one sound at a time, then whole.
 func sound_out(word: String) -> String:
 	var parts: Array[String] = []
-	for ch in word:
-		parts.append(str(SOUNDS.get(ch, ch)).get_slice(",", 0))
+	for sound: String in sounds_of(word):
+		parts.append(str(SOUNDS.get(sound, sound)).get_slice(",", 0))
 	return ", ".join(parts) + "... " + word + "!"
 
 
@@ -104,18 +127,17 @@ func _next_word() -> void:
 		return
 	var word := current_word()
 	var show_letters: bool = config.get("show_letters", true)
-	var row_w := word.length() * (TILE.x + 14) - 14
-	var x0 := 330.0 + (640.0 - row_w) / 2.0
-	for i in word.length():
-		var slot := DropSlot.create("letter:" + word[i], TILE, {"index": i})
-		slot.show_outline = show_letters
-		slot.position = Vector2(x0 + i * (TILE.x + 14), 110)
-		add_child(slot)
-		slots.append(slot)
 	# The letters the word needs, plus any extra, shuffled into the box.
 	var letters: Array[String] = []
-	for ch in word:
-		letters.append(ch)
+	letters.assign(sounds_of(word))
+	var x := 330.0 + (640.0 - _row_width(letters, 14.0)) / 2.0
+	for i in letters.size():
+		var slot := DropSlot.create("letter:" + letters[i], tile_size(letters[i]), {"index": i})
+		slot.show_outline = show_letters
+		slot.position = Vector2(x, 110)
+		x += slot.size.x + 14.0
+		add_child(slot)
+		slots.append(slot)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(word)
 	var spare := "abcdefghilmnoprstu"
@@ -129,12 +151,13 @@ func _next_word() -> void:
 		var tmp := letters[k]
 		letters[k] = letters[j]
 		letters[j] = tmp
-	var gap := minf(TILE.x + 24, (BOX.size.x - 40) / letters.size())
-	var bx := BOX.position.x + (BOX.size.x - gap * letters.size()) / 2.0 + (gap - TILE.x) / 2.0
+	var gap := minf(24.0, (BOX.size.x - 40 - _row_width(letters, 0.0)) / letters.size())
+	x = BOX.position.x + (BOX.size.x - _row_width(letters, gap)) / 2.0
 	for i in letters.size():
-		var t := DragPiece.create("letter:" + letters[i], TILE, {"letter": letters[i]})
-		t.home = Vector2(bx + i * gap, BOX.position.y + (BOX.size.y - TILE.y) / 2.0)
+		var t := DragPiece.create("letter:" + letters[i], tile_size(letters[i]), {"letter": letters[i]})
+		t.home = Vector2(x, BOX.position.y + (BOX.size.y - TILE.y) / 2.0)
 		t.position = t.home
+		x += t.size.x + gap
 		t.dropped.connect(_on_dropped)
 		t.grabbed.connect(_on_grabbed)
 		t.tapped.connect(_tap_letter)
@@ -144,6 +167,14 @@ func _next_word() -> void:
 		prompt_changed.emit(_initial_prompt())
 	say_word(false)
 	queue_redraw()
+
+
+## How wide the tiles of these sounds are, side by side with `gap` between.
+static func _row_width(sounds: Array[String], gap: float) -> float:
+	var width := -gap
+	for sound in sounds:
+		width += tile_size(sound).x + gap
+	return width
 
 
 func reset_step() -> void:
@@ -166,10 +197,11 @@ func show_hint() -> void:
 					_hint_tile = t
 					break
 			if AudioService.can_narrate():
-				prompt_changed.emit(tr("Listen: %s. The next sound is \"%s\".") % [current_word(), str(SOUNDS[letter]).get_slice(",", 0)])
-				AudioService.narrate(str(SOUNDS[letter]).get_slice(",", 0), true)
+				var sound := str(SOUNDS.get(letter, letter)).get_slice(",", 0)
+				prompt_changed.emit(tr("Listen: %s. The next sound is \"%s\".") % [current_word(), sound])
+				AudioService.narrate(sound, true)
 			else:
-				prompt_changed.emit(tr("Find the letter “%s” in “%s”.") % [letter, current_word()])
+				prompt_changed.emit(tr("Find the letter “%s” in “%s”." if letter.length() == 1 else "Find the letters “%s” in “%s”.") % [letter, current_word()])
 			queue_redraw()
 			return
 
@@ -245,10 +277,10 @@ func _draw() -> void:
 	if not config.get("show_letters", true):
 		for slot in slots:
 			if slot.contents.is_empty():
-				var r := Rect2(slot.position + Vector2(2, 2), TILE - Vector2(4, 4))
+				var r := Rect2(slot.position + Vector2(2, 2), slot.size - Vector2(4, 4))
 				LiteracyArt.blank(self, r)
 	if _hint_tile and is_instance_valid(_hint_tile):
-		draw_arc(_hint_tile.position + TILE / 2.0, TILE.y * 0.7, 0, TAU, 32, Color(1, 0.95, 0.7), 4.0)
+		draw_arc(_hint_tile.center(), _hint_tile.size.length() * 0.53, 0, TAU, 32, Color(1, 0.95, 0.7), 4.0)
 
 
 func _draw_picture() -> void:

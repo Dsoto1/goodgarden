@@ -27,3 +27,7 @@ pig_1.ogg            "Pig Oink" by qubodup - https://freesound.org/s/442906/ (vi
 dog_1.ogg, dog_2.ogg  dog barks by KFerentchak - https://freesound.org/people/KFerentchak/sounds/235912/ (via space-wizards/space-station-14 Resources/Audio/Animals/dog_bark1.ogg, dog_bark3.ogg, attributions.yml)
 cat_purr_1.ogg       "cat-purr-twit5.wav" by steffcaffrey - https://freesound.org/s/262310/ (via Tuxemon/Tuxemon mods/tuxemon/sounds/monster/, ATTRIBUTIONS.md)
 cat_meow_1.ogg       "cat-meow3.wav" by steffcaffrey (via Tuxemon/Tuxemon mods/tuxemon/sounds/monster/, ATTRIBUTIONS.md: "licensed under CC0")
+
+The horse, added 2026-12-22 through the Freesound API like the first group
+(HQ Ogg preview; trimmed, made as loud as the other animals, mono).
+horse_1.ogg          "Horses - Soft Nicker" by TheKingOfGeeks360 - https://freesound.org/people/TheKingOfGeeks360/sounds/861234/

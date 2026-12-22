@@ -1,8 +1,8 @@
 class_name SignPaintCard
 extends ModalPanel
-## Paint a mended pen sign: one tap on a colour paints it at once (the sign
-## shows behind the card), and "All done" keeps it. As simple as the colours
-## on a pet's card.
+## Paint a mended pen sign: one tap on a colour paints it at once, and "All
+## done" keeps it; then the sign itself, out from behind the card, gives a
+## small pop. As simple as the colours on a pet's card.
 
 var sign: PenSign
 var _board: PanelContainer
@@ -14,6 +14,13 @@ func show_sign(target: PenSign) -> void:
 	open(600)
 	content.add_child(UiStyle.label(tr("What colour will your sign be?"), "PromptLabel"))
 	# The sign itself, painted as she taps (the world sign can be behind the card).
+	var small := VBoxContainer.new()
+	small.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	small.add_theme_constant_override("separation", -4)
+	content.add_child(small)
+	var animal := Icon.Glyph.new("sign_" + sign.shape, 96)
+	animal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	small.add_child(animal)
 	_board = PanelContainer.new()
 	_board.custom_minimum_size = Vector2(260, 84)
 	_board.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -24,7 +31,7 @@ func show_sign(target: PenSign) -> void:
 	_word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_word.add_theme_font_size_override("font_size", 44)
 	_board.add_child(_word)
-	content.add_child(_board)
+	small.add_child(_board)
 	_show(sign.paint())
 	WorldState.fact_changed.connect(_on_fact)
 	var row := HFlowContainer.new()
@@ -39,6 +46,7 @@ func show_sign(target: PenSign) -> void:
 		var colour := str(c[0])
 		b.pressed.connect(func() -> void:
 			WorldState.set_fact("pens.%s.sign_color" % sign.pen_id, colour)
+			Celebrate.pop(small, 1.1)
 			AudioService.play("place")
 			AudioService.narrate(tr(c[1])))
 		row.add_child(b)
@@ -46,6 +54,9 @@ func show_sign(target: PenSign) -> void:
 	var done := UiStyle.button(tr("All done"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done], 0)
+	closed.connect(func() -> void:
+		if is_instance_valid(sign) and not sign.paint().is_empty():
+			sign.show_fresh_paint())
 	AudioService.narrate(tr("What colour will your sign be? Tap a colour."))
 
 
@@ -57,8 +68,7 @@ func _show(colour: String) -> void:
 	box.set_border_width_all(4)
 	box.border_color = Palette.color("wood_dark")
 	_board.add_theme_stylebox_override("panel", box)
-	var light := colour in ["cloth_red", "cloth_blue", "cloth_green", "cloth_purple"]
-	_word.add_theme_color_override("font_color", Color("fffaf0") if light else Color("4a2f20"))
+	_word.add_theme_color_override("font_color", PenSign.ink_on(colour))
 
 
 func _on_fact(key: String, _value: Variant) -> void:

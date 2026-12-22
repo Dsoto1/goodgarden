@@ -93,22 +93,56 @@ Moment 1: coming home after being more than 22 m away, the pets trot to the
 nearest rail, the hens come over and the cat comes to the door (with Less
 motion they stay put and wriggle).
 
-**The pen sign.** The sign on the gate post (`scripts/world/pen_sign.gd`)
-starts fallen apart: a crooked board, loose tilted letters and the last letter
-lying in the grass. **Mend the sign** (hammer) starts `pen_sign_pets`, the
-same `build_word` letters-in-order work as the animal signs, with the word
-PETS (older children: no letter hints, two extra letters). Done, the board
-hangs straight with every letter in place, and **Paint the sign** offers six
-colours (`scripts/ui/sign_paint_card.gd`; one tap paints the world sign and
-the little sign on the card at once). Facts: `pens.pets.sign` (the day it
-was mended) and `pens.pets.sign_color`.
+**The pen signs.** Every animal pen has a sign beside its gate
+(`scripts/world/pen_sign.gd`, the list `PENS`): two posts, a board of two
+planks and a flat wooden cut-out of the animal on top
+(`scripts/world/sign_shapes.gd`, hand-drawn outlines given a thickness in
+code; `Icon` draws the same picture as "sign_hen" and so on). In every garden
+they start fallen apart: the board hangs askew from one nail, worn and pale,
+with loose tilted letters, the last one in the grass, and the animal has
+slipped.
 
-*Other pens reuse it* with two lines: `PenSign.make(region, "<pen>", "<word>",
-at, turn)` beside the pen's gate, and a copy of
-`content/activities/pen_sign_pets.json` with the id `pen_sign_<pen>`, the
-word and its picture, and the facts `pens.<pen>.sign`. Short, sound-out
-words suit 5–7: the sheepfold "lamb", the pig sty "pig", the hen coop "hen",
-the cow byre "cow".
+| Sign | Word | Stands by |
+| --- | --- | --- |
+| hen | h-e-n | the coop at home |
+| pets | p-e-t-s | my pets' pen |
+| pig | p-i-g | the sty's gate |
+| horse | h-or-se | the paddock's gate |
+| sheep | sh-ee-p | the sheepfold's gate |
+| cow | c-ow | the cows' pasture |
+| farm_hens | e-gg-s | the farm's hen house |
+| farm_cows | m-i-l-k | the opening of the farm's cow meadow |
+
+**Mend the sign** (hammer) starts `pen_sign_<id>`, the `build_word`
+letters-in-order work (older children: no letter hints, two extra letters).
+Letters that make one sound together share a tile ("sh", "ee"): the word is
+written with hyphens in the activity, and is plain everywhere else. When the
+board of letters closes the sign springs upright in a sparkle, and the pen's
+animals come to the fence, say so and get a few hearts (with Less motion they
+stay where they are and turn to look; the pets give their welcome home).
+Then **Paint the sign** offers six colours (`scripts/ui/sign_paint_card.gd`;
+one tap paints the sign and the little one on the card, and the sign gives a
+small pop when the card closes). Facts: `pens.<id>.sign` (the day it was
+mended) and `pens.<id>.sign_color`.
+
+*The day 2 letter* asks for new boards for signs that are falling apart. Its
+job at the bench (`home_animal_signs`) also sets `home.signs_day`; from then
+on the hens' and pigs' signs (and an older child's cow) count as mended. A
+tap on one of those two from day 2 starts the same job. A garden from before
+has `home.signs` without the day: there every sign is mended at its pen.
+
+*Things I've Found* lists the signs mended and where the others are. The last
+one earns a star; the farm's two join the list when its road is open.
+
+*Another pen* needs a line in `PENS`, a cut-out in `SignShapes`, a copy of
+`content/activities/pen_sign_sheep.json` with its id, word and picture, and
+`PenSign.make(region, "<id>", at, turn, meet)` in its region: where nothing
+worth seeing is just north of it, for from the play camera a sign hides what
+is close behind (`tests/pen_signs.gd` checks this).
+
+Pictures in `docs/screenshots/`: `signs_all.jpg` (all eight, broken above and
+mended or painted below), `signs_letters.jpg`, `signs_mended.jpg`,
+`signs_found.jpg`.
 
 ### What the child sees and does
 

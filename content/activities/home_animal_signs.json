@@ -11,18 +11,18 @@
 		{"fact": "home.signs", "exists": false}
 	],
 	"intro": [
-		{"speaker": "narrator", "text": "Here are little wooden boards, and a box of letters. Let's make a name sign for some of the animals."},
+		{"speaker": "narrator", "text": "The animals' name signs are falling apart. Here are some fresh boards, and a box of letters. Let's make new ones!"},
 		{"speaker": "narrator", "text": "Tap the picture to check its name. Find the letters in the box."}
 	],
 	"steps": [
 		{
 			"id": "signs",
 			"primitive": "build_word",
-			"older": {"words": ["hen", "cat", "pig", "cow"], "show_letters": false, "extra_letters": 3, "prompt": "Listen to the name. Which sounds do you hear, first to last? Find each letter in the box."},
+			"older": {"words": ["hen", "cat", "pig", "c-ow"], "show_letters": false, "extra_letters": 3, "prompt": "Listen to the name. Which sounds do you hear, first to last? Find each letter in the box."},
 			"prompt": "Listen to the name. Which sounds do you hear? Put each letter in its place.",
 			"hint": "Show me the next sound.",
 			"words": ["hen", "cat", "pig"],
-			"pictures": {"hen": "hen", "cat": "cat", "pig": "pig", "cow": "cow"},
+			"pictures": {"hen": "sign_hen", "cat": "cat", "pig": "sign_pig", "cow": "sign_cow"},
 			"show_letters": true,
 			"extra_letters": 0,
 			"feedback": {
@@ -33,13 +33,14 @@
 		}
 	],
 	"outro": [
-		{"speaker": "narrator", "text": "Now everyone will know whose home is whose. The signs are up!", "button": "Done"}
+		{"speaker": "narrator", "text": "The new signs are up, good and straight. Now everyone will know whose home is whose!", "button": "Done"}
 	],
 	"world_effects": [
-		{"op": "set", "fact": "home.signs", "value": "$signs.words"}
+		{"op": "set", "fact": "home.signs", "value": "$signs.words"},
+		{"op": "set", "fact": "home.signs_day", "value": "$day"}
 	],
 	"replay": "once",
 	"real_world_invitation": "rw_sound_hunt",
-	"journal_line": "I made name signs for the animals, listening for each sound and finding its letter.",
-	"unavailable_text": "The animals already have their name signs."
+	"journal_line": "I made new name signs for the animals, listening for each sound and finding its letter.",
+	"unavailable_text": "The animals already have their new name signs."
 }

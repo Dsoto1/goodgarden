@@ -1,13 +1,13 @@
 {
 	"id": "inv_day_002",
 	"from": "miriam",
-	"body": "Dear friend,\n\nI could hear the rain pattering on the roof last night. Just what our beans needed!\n\nI left some little boards and letters on the bench by your door. Will you make name signs for the animals?",
+	"body": "Dear friend,\n\nI could hear the rain pattering on the roof last night. Just what our beans needed!\n\nBut the animals' old name signs are falling apart. I left some new boards and letters on the bench by your door. Will you make new ones?",
 	"signature": "Miss Miriam",
-	"summary": "Make name signs for the animals, and see what the rain did to your beans.",
-	"done": "The animals have their name signs, and you saw the sprouts. Wonderful!",
+	"summary": "Make new name signs for the animals, and see what the rain did to your beans.",
+	"done": "The animals have their new name signs, and you saw the sprouts. Wonderful!",
 	"tasks": [
 		{
-			"text": "Make animal signs",
+			"text": "Make new animal signs",
 			"activity": "home_animal_signs",
 			"icon": "letters",
 			"where": "at the bench by your door"

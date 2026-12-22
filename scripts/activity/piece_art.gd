@@ -1004,9 +1004,10 @@ const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
 
 ## A wooden letter tile from a moveable alphabet: vowels blue, consonants
 ## red, as in Montessori classrooms. The empty place shows a faint letter.
+## A tile may hold two letters that make one sound ("sh", "ee").
 static func _letter_tile(ci: CanvasItem, letter: String, size: Vector2, outline: bool) -> void:
 	var r := Rect2(Vector2(2, 2), size - Vector2(4, 4))
-	var vowel := letter in ["a", "e", "i", "o", "u"]
+	var vowel := letter.left(1) in ["a", "e", "i", "o", "u"]
 	var ink := Color("2f5fa8") if vowel else Color("b8392f")
 	var font := UiStyle.font()
 	var fsize := int(size.y * 0.71)

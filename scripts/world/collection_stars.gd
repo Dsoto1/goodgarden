@@ -12,6 +12,7 @@ const CHEERS := {
 	"seeds": "You've found every kind of seed!",
 	"eggs": "You've found every egg the hens hid!",
 	"fish": "You've caught every kind of fish, and let them all go!",
+	"signs": "You've mended the sign at every pen!",
 }
 
 var _pending := false

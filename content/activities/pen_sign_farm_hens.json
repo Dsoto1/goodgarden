@@ -1,0 +1,45 @@
+{
+	"id": "pen_sign_farm_hens",
+	"title": "Mend the Egg Sign",
+	"mode": "task",
+	"location": "farmlands",
+	"surface": "wood_table",
+	"readiness": {"ages": [5, 8], "math": "none", "reading": "hearing the sounds in a short word; two letters that make one sound (moveable alphabet)"},
+	"concepts": ["letter sounds", "hearing each sound in a word", "building words from sounds", "two letters that make one sound"],
+	"formation_themes": ["care for creatures", "mending what is broken"],
+	"prerequisites": [
+		{"fact": "pens.farm_hens.sign", "exists": false}
+	],
+	"intro": [
+		{"speaker": "narrator", "text": "The sign by the farm's hen house has fallen apart. Its letters are loose and crooked! Can you put them back?"},
+		{"speaker": "narrator", "text": "Two letters that are the same can hold hands and make one sound, like g and g."}
+	],
+	"steps": [
+		{
+			"id": "sign",
+			"primitive": "build_word",
+			"older": {"show_letters": false, "extra_letters": 2, "prompt": "Listen to the word. Which sounds do you hear, first to last? Find each letter in the box."},
+			"prompt": "Listen to the word. Which sounds do you hear? Put each letter in its place.",
+			"hint": "Show me the next sound.",
+			"words": ["e-gg-s"],
+			"pictures": {"eggs": "sign_eggs"},
+			"show_letters": true,
+			"extra_letters": 0,
+			"feedback": {
+				"wrong": "Listen again: {word}. That sound goes somewhere else.",
+				"word_done": "{word}! The sign is mended.",
+				"all_good": "The sign says eggs again."
+			}
+		}
+	],
+	"outro": [
+		{"speaker": "narrator", "text": "The sign is whole again, and the hens come running to look. Now it can have a fresh coat of paint!", "button": "Done"}
+	],
+	"world_effects": [
+		{"op": "set", "fact": "pens.farm_hens.sign", "value": "$day"}
+	],
+	"replay": "once",
+	"achievement": "You mended the sign at the farm's hen house, sound by sound.",
+	"journal_line": "I mended the sign at the farm's hen house, so everyone knows where the eggs are.",
+	"unavailable_text": "The hen house's sign is already mended."
+}

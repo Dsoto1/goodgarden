@@ -93,7 +93,7 @@ func _build_pen(fence: Node3D) -> void:
 	# The sign stands by the east front corner post, beside the gate rather
 	# than in front of the animals (and clear of the orchard row to the west),
 	# turned a little towards the path.
-	PenSign.make(_home, "pets", "pets", position + Vector3(h.x + 0.1, 0, h.y + 0.2), -0.25)
+	PenSign.make(_home, "pets", position + Vector3(h.x + 0.1, 0, h.y + 0.2), -0.25)
 	sync()
 
 

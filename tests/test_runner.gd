@@ -1737,9 +1737,10 @@ func test_vertical_slice_end_to_end() -> void:
 		check(builder.is_done, "every name is built")
 		await _finish_activity(signs_ws)
 	eq(WorldState.get_fact("home.signs", []), ["hen", "cat", "pig"], "the signs are remembered")
-	for word: String in ["hen", "cat", "pig"]:
-		check(_find_named(main.world, "NameSign_" + word) != null, "the %s sign stands by its home" % word)
-	check(_find_named(main.world, "NameSign_cow") == null, "no sign for a word that wasn't made")
+	check(_find_named(main.world, "NameSign_cat") != null, "the cat's sign stands by its home")
+	for pen: String in ["hen", "pig"]:
+		check((_find_named(main.world, "PenSign_" + pen) as PenSign)._whole.visible and _find_named(main.world, "NameSign_" + pen) == null, "the %s's pen has its one new sign" % pen)
+	check(not PenSign.mended("cow"), "the cows' sign, which wasn't made, is still to mend")
 	check(not _interactable("Make name signs for the animals").is_available(), "the signs are made once")
 
 	# Day 3: Tobias's letter, and filling the neighbors' bread baskets.
@@ -2639,6 +2640,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/pets.gd").run(self, main)
 		await preload("res://tests/pets_pen.gd").run(self, main)
 		await preload("res://tests/pets_page.gd").run(self, main)
+		await preload("res://tests/pen_signs.gd").run(self, main)
 		await preload("res://tests/calendar.gd").run_world(self, main)
 		await preload("res://tests/quiet_edges.gd").run(self, main)
 		await preload("res://tests/christmas.gd").run(self, main)

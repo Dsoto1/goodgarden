@@ -18,6 +18,7 @@ var _overlay_root: Control
 var _fade: ColorRect
 var _stand_button: Button
 var _activity_focus: Variant = null # Vector3 or null
+var _activity_yaw := 0.0 # degrees: from which side it is seen
 var _talk_target: Node3D
 var _speaker: CharacterModel
 var _play_seconds := 0.0
@@ -395,6 +396,7 @@ func _teardown_world() -> void:
 	hud = null
 	_talk_target = null
 	_activity_focus = null
+	_activity_yaw = 0.0
 
 
 func _warn_save_failed(retry: Callable) -> void:
@@ -525,13 +527,16 @@ func reread_invitation() -> void:
 		card.show_invitation(id, false)
 
 
-func start_activity_here(activity_id: String, focus: Vector3) -> void:
+## `yaw` (degrees) turns the view of `focus`, for a sign that faces away
+## from the south.
+func start_activity_here(activity_id: String, focus: Vector3, yaw := 0.0) -> void:
 	if not ActivityRunner.can_start(activity_id):
 		var def := Content.get_activity(activity_id)
 		if def and not def.unavailable_text.is_empty():
 			show_caption(tr(def.unavailable_text))
 		return
 	_activity_focus = focus
+	_activity_yaw = yaw
 	ActivityRunner.start(activity_id)
 
 
@@ -853,7 +858,7 @@ func _on_activity_started(_def: ActivityDefinition) -> void:
 	if _activity_focus == null and is_instance_valid(_talk_target):
 		# Started from conversation: frame the interactable nearest the speaker (e.g. the bean row).
 		focus = _nearest_focus_point()
-	world.rig.focus_on(focus, 4.0, 60.0)
+	world.rig.focus_on(focus, 4.0, 60.0, _activity_yaw)
 	_activity_focus = focus
 
 
@@ -867,7 +872,7 @@ func _on_activity_finished(def: ActivityDefinition, completed: bool) -> void:
 	if completed and _activity_focus != null:
 		# Linger on the changed world for a moment before handing control back.
 		GameState.push_mode(GameState.Mode.TRANSITION)
-		world.rig.focus_on(_activity_focus, 6.0, 48.0)
+		world.rig.focus_on(_activity_focus, 6.0, 48.0, _activity_yaw)
 		var original := world
 		await get_tree().create_timer(2.2).timeout
 		if not is_instance_valid(original) or world != original:
@@ -876,6 +881,7 @@ func _on_activity_finished(def: ActivityDefinition, completed: bool) -> void:
 	if world:
 		world.rig.release_focus()
 	_activity_focus = null
+	_activity_yaw = 0.0
 	if hud:
 		hud.refresh() # says "Today's work is done!" if that was the last job
 	# The at-home idea is kept in the journal for a grown-up, not shown here: in
