@@ -19,6 +19,12 @@ const PICNIC_LINES := [
 	"Tom: Let's say grace. Thank you, God, for our food and our friends. Amen!",
 	"Rosie: Saturdays are the best. We can play all day!",
 ]
+## Said when the child sits down at the picnic again the same day.
+const PICNIC_AGAIN := [
+	"Rosie: You're back! There's still some cake left.",
+	"Pip: Sit with us! The ladybird is still here.",
+	"Tom: More jam sandwiches? I saved you one!",
+]
 const SNOW_STEPS := [
 	["Roll the big snowball", "Push, push! A big round snowball for the bottom."],
 	["Roll the middle", "Tom helps you lift the middle onto the bottom. Heave!"],
@@ -37,6 +43,7 @@ var _snowman: Node3D
 var _t := 0.0
 var _village_friends: HideAndSeek
 var _picnic_chat: Tween
+var _picnic_day := -1
 
 
 func build() -> void:
@@ -138,12 +145,25 @@ func _join_picnic() -> void:
 	var seat := to_global(PICNIC + Vector3(-0.34, 0.02, 1.26))
 	main.take_seat(seat, -0.27, true, to_global(PICNIC + Vector3(0, 0.49, 0)), 4.2, 24.0, 24.0,
 		seat + Vector3(0, 0.43, 0.42), _leave_picnic)
+	# The friends chat through the picnic once a day. Sitting down again
+	# (after giving Pip a flower, say) carries on with one happy line
+	# instead of starting the whole picnic over.
+	if _picnic_chat:
+		_picnic_chat.kill()
 	_picnic_chat = create_tween()
 	_picnic_chat.tween_interval(0.8)
-	for line: String in PICNIC_LINES:
+	for line: String in picnic_lines():
 		_picnic_chat.tween_callback(_say.bind(tr(line), 4.4))
 		_picnic_chat.tween_interval(4.6)
 	_note("I had a picnic with Pip, Rosie and Tom in the meadow.")
+
+
+## What the friends say as the child sits down: the whole picnic the first
+## time today, one line after that.
+func picnic_lines() -> Array:
+	var lines: Array = PICNIC_LINES if _picnic_day != Days.current_day else [PICNIC_AGAIN.pick_random()]
+	_picnic_day = Days.current_day
+	return lines
 
 
 func _leave_picnic() -> void:

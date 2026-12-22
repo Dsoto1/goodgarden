@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 4427 # Excludes the final count check itself.
+const MIN_CHECKS := 4467 # Excludes the final count check itself.
 
 var _failures := 0
 var _checks := 0
@@ -491,6 +491,7 @@ func test_young_child_access() -> void:
 	await preload("res://tests/voice_choice.gd").run(self)
 	await preload("res://tests/voice_picker.gd").run(self)
 	await preload("res://tests/playtest_friction.gd").run(self)
+	await preload("res://tests/glow_and_done.gd").run(self)
 	var card := ConfirmCard.new()
 	add_child(card)
 	card.ask("Stop now?", "Yes, stop", "Keep going", func() -> void: pass)
@@ -1154,7 +1155,8 @@ func test_animal_moments() -> void:
 	await frames(2)
 	check(lamb._face_player > 0.0 and model.is_hopping(), "a petted lamb stands still and hops for joy")
 	eq(model.anim.current_animation, FarmAnimal.JUMP, "the hop is the model's own jump")
-	check(lamb.find_children("Heart*", "", true, false).size() > 0, "hearts float up from the lamb")
+	HeartPuffs._prune()
+	check(HeartPuffs._pool.any(func(h: MeshInstance3D) -> bool: return h.visible and Vector2(h.global_position.x - lamb.global_position.x, h.global_position.z - lamb.global_position.z).length() < 0.6), "hearts float up from the lamb")
 	# A cat (no hop) gives a happy wriggle instead, and every animal has a voice but the horse.
 	Settings.set_value("reduced_motion", false)
 	var cat := Wanderer.new().setup(AnimalModel.make("cat"), 2)

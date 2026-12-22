@@ -1,6 +1,6 @@
 extends RefCounted
 ## From a playtest with a five-year-old: talks that replay, taps that miss,
-## markers she couldn't see, and fishing words hidden under a button.
+## things she couldn't see were on offer, and fishing words hidden under a button.
 
 
 static func run(suite: Node) -> void:
@@ -89,14 +89,14 @@ static func run(suite: Node) -> void:
 	await suite.frames()
 	Interaction._update_nearby(room.global_position)
 	var marked := Interaction.nearby()
-	suite.eq(marked.size(), Interaction.NEARBY_MAX, "only a few nearby things are marked at once")
-	suite.check(marked.all(func(t: Interactable) -> bool: return t.is_marked()), "and their markers show")
-	suite.check(not bench.is_marked() and not far.is_marked(), "benches and faraway things stay unmarked")
+	suite.eq(marked.size(), Interaction.NEARBY_MAX, "only a few nearby things glow at once")
+	suite.check(marked.all(func(t: Interactable) -> bool: return t.is_marked()), "and they glow")
+	suite.check(not bench.is_marked() and not far.is_marked(), "benches and faraway things don't glow")
 	Interaction.update_focus(room.global_position + Vector3(-2, 0, -2), Vector3.FORWARD)
 	suite.eq(Interaction.focused, spots[0], "the thing in reach is focused")
-	suite.check(spots[0]._marker.scale.x > Interactable.NEARBY_SCALE + 0.01, "and its marker is full size")
+	suite.check(spots[0].is_marked(), "and it glows too (its picture is FocusBadge's)")
 	Interaction.clear_focus()
-	suite.check(Interaction.nearby().is_empty() and not spots[3].is_marked(), "leaving clears the markers")
+	suite.check(Interaction.nearby().is_empty() and not spots[3].is_marked(), "leaving clears the glow")
 	room.queue_free()
 	await suite.frames()
 

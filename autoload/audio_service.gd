@@ -193,6 +193,8 @@ func play(effect: String) -> void:
 	p.volume_db = LEVELS.get(effect, 0.0) if has_recording(effect) else 0.0
 	# A touch of pitch variety keeps repeated taps and steps natural.
 	p.pitch_scale = randf_range(0.94, 1.06) if effect == "place" or effect.begins_with("foot_") else 1.0
+	if effect == "pet":
+		p.pitch_scale = randf_range(0.96, 1.14) # a child petting again and again hears a little tune
 	p.play()
 
 

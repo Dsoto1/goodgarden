@@ -2,8 +2,11 @@ class_name Interactable
 extends Area3D
 ## Something the child can approach and use: a letter, a garden bed, a person,
 ## a shelf. Keyboard/gamepad use the nearest one; mouse/touch can tap it
-## directly and the avatar walks over first. A soft floating marker shows
-## which thing is in reach, so the HUD stays nearly empty.
+## directly and the avatar walks over first. Usable things a few steps away
+## glow softly along their edges (an animal's outline, a soft light behind a
+## person or a workbench), and the one in reach also shows a small picture of
+## what a tap does (FocusBadge). Once something has been done today, it stops glowing
+## until tomorrow, though it can still be used, so the HUD stays nearly empty.
 
 signal triggered
 
@@ -35,10 +38,29 @@ var focus_point: Vector3
 
 var _marker: Node3D
 var _marker_height := 1.6
-var _marker_time := 0.0
+var _radius := 0.8
 var _highlighted := false
 var _nearby := false
-const NEARBY_SCALE := 0.65
+## The glow: overlay on an animal's own meshes, or a halo behind anything else.
+var _glowing := false
+## Untyped on purpose: an animal may be rebuilt (and its meshes freed)
+## while it glows, and a freed object must never be cast to a type.
+var _glow_meshes: Array = []
+var _halo: MeshInstance3D
+## "<day>|<prompt>" once it was used today (see done_today).
+var _used_on := ""
+var _starts_activity := -1 # -1 unknown, then 0 or 1
+var _leaving := false
+## Whether the facts in guide_jobs say it is done for today. Animals clear
+## this: petting one cow should not stop the others glowing.
+var done_from_jobs := true
+## At most this many meshes glow on one animal (biggest first).
+const GLOW_MESHES_MAX := 6
+const _GLOW_SHADER := preload("res://shaders/offer_glow.gdshader")
+const _HALO_SHADER := preload("res://shaders/offer_halo.gdshader")
+static var _glow_mats := {} # pulse (bool) -> ShaderMaterial
+static var _halo_mats := {}
+static var _halo_quad: QuadMesh
 
 
 static func create(parent: Node3D, pos: Vector3, prompt_text: String, on_use: Callable, radius := 0.8, marker_height := 1.6) -> Interactable:
@@ -52,8 +74,6 @@ static func create(parent: Node3D, pos: Vector3, prompt_text: String, on_use: Ca
 
 
 func _ready() -> void:
-	# Hundreds of spots can be tapped, but only the focused gem animates.
-	set_process(false)
 	collision_layer = MeshKit.LAYER_INTERACTABLE
 	collision_mask = 0
 	monitoring = false
@@ -63,8 +83,16 @@ func _ready() -> void:
 		focus_point = global_position
 
 
+func _enter_tree() -> void:
+	_leaving = false
+
+
 func _exit_tree() -> void:
+	# Leaving the world: no glow may start now (unregistering clears the
+	# focus, which would otherwise ask for one and add a halo mid-exit).
+	_leaving = true
 	Interaction.unregister(self)
+	_set_glow(false)
 
 
 func set_shape(radius: float, marker_height: float) -> void:
@@ -75,14 +103,12 @@ func set_shape(radius: float, marker_height: float) -> void:
 	shape.position.y = radius * 0.6
 	add_child(shape)
 	_marker_height = marker_height
+	_radius = radius
+	# Where the picture of what a tap does floats (FocusBadge).
 	_marker = Node3D.new()
+	_marker.name = "Marker"
 	_marker.position.y = marker_height
-	_marker.visible = false
 	add_child(_marker)
-	var gem := MeshKit.sphere(_marker, 0.17, Vector3.ZERO, "marker", Vector3(0.8, 1.3, 0.8), 4, 2)
-	gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var rim := MeshKit.sphere(_marker, 0.17 * 1.3, Vector3.ZERO, "marker_rim", Vector3(0.8, 1.3, 0.8), 4, 2)
-	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Keep the walking destination in the aisle while the tap volume
@@ -120,12 +146,76 @@ func used_today() -> bool:
 	return int(WorldState.get_fact(once_a_day, 0)) == Days.current_day
 
 
+## Done for today: used already (a hello, the grain scattered, the picnic
+## joined), or its job's fact or activity was finished today. A friend whose
+## hands are still empty of flowers is not done while the child carries some.
+## Done things can still be used (petting again is fine); they just stop
+## glowing and lose their picture until tomorrow.
+func done_today() -> bool:
+	var today := Days.current_day
+	if not gift_name.is_empty() and Gifts.count() > 0:
+		return Gifts.received(gift_name) > 0
+	if used_today() or _used_on == "%d|%s" % [today, prompt]:
+		return true
+	if done_from_jobs:
+		var activity := str(get_meta(&"activity", ""))
+		if not activity.is_empty() and _key_done(activity, today):
+			return true
+		for key in guide_jobs:
+			if _key_done(key, today):
+				return true
+	return false
+
+
+static func _key_done(key: String, today: int) -> bool:
+	var fact := "activity.%s.last_day" % key
+	if not WorldState.has_fact(fact):
+		if not key.ends_with("_day"):
+			return false
+		fact = key
+	var v: Variant = WorldState.get_fact(fact)
+	return (v is int or v is float) and int(v) == today
+
+
+## Worth pointing out now: usable, and either not done today or the next
+## step of today's letter (a friend already greeted may still have a job).
+func is_offered() -> bool:
+	if not is_available():
+		return false
+	if not done_today():
+		return true
+	var frame := Engine.get_process_frames()
+	if frame != _step_frame:
+		_step_frame = frame
+		_step = TodaysWork.next_in(TodaysWork.today())
+	return not _step.is_empty() and TodaysWork.is_step(self, _step)
+
+
+## Today's next job, worked out once a frame however many things ask.
+static var _step := {}
+static var _step_frame := -1
+
+
 func trigger() -> void:
 	if not once_a_day.is_empty():
 		WorldState.set_fact(once_a_day, Days.current_day)
+	# Activities count as done when finished (ActivityRunner), not when a
+	# child opens one and goes back.
+	if not _opens_activity():
+		_used_on = "%d|%s" % [Days.current_day, prompt]
 	triggered.emit()
 	if action.is_valid():
 		action.call()
+	_show_marker()
+
+
+func _opens_activity() -> bool:
+	if _starts_activity < 0:
+		_starts_activity = 1 if has_meta(&"activity") else 0
+		for key in guide_jobs:
+			if Content.get_activity(key) != null:
+				_starts_activity = 1
+	return _starts_activity == 1
 
 
 func set_highlighted(on: bool) -> void:
@@ -133,8 +223,8 @@ func set_highlighted(on: bool) -> void:
 	_show_marker()
 
 
-## Something usable a few steps away shows a smaller, still marker, so the
-## child can see from afar what there is to do (Interaction.update_focus).
+## Something usable a few steps away glows softly, so the child can see
+## from afar what there is to do (Interaction.update_focus).
 func set_nearby(on: bool) -> void:
 	_nearby = on
 	_show_marker()
@@ -144,18 +234,102 @@ func has_marker() -> bool:
 	return _marker != null
 
 
+## Glowing now (nearby or in reach, and on offer today).
 func is_marked() -> bool:
-	return _marker != null and _marker.visible
+	return _glowing
+
+
+## Where the picture of what a tap does floats, in world space.
+func marker_position() -> Vector3:
+	return _marker.global_position if _marker else global_position + Vector3.UP * _marker_height
 
 
 func _show_marker() -> void:
 	if _marker == null:
 		return
-	_marker.visible = _highlighted or _nearby
-	_marker.scale = Vector3.ONE if _highlighted else Vector3.ONE * NEARBY_SCALE
-	if not _highlighted:
-		_marker.position.y = _marker_height
-	set_process(_highlighted)
+	_set_glow((_highlighted or _nearby) and not _leaving and is_inside_tree() and is_offered())
+
+
+## An animal glows along its own outline; a person or anything else gets a
+## soft light behind it.
+func _set_glow(on: bool) -> void:
+	if on == _glowing:
+		return
+	_glowing = on
+	if not on:
+		for v: Variant in _glow_meshes:
+			if not is_instance_valid(v):
+				continue
+			var mi := v as GeometryInstance3D
+			var refs := int(mi.get_meta(&"glow_refs", 1)) - 1
+			if refs > 0:
+				mi.set_meta(&"glow_refs", refs)
+			else:
+				mi.remove_meta(&"glow_refs")
+				mi.material_overlay = null
+		_glow_meshes.clear()
+		if is_instance_valid(_halo):
+			_halo.visible = false
+		return
+	var pulse: bool = not Settings.get_value("reduced_motion")
+	var body := _animal()
+	if body:
+		var found: Array = []
+		for mi: GeometryInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+			if mi.is_visible_in_tree() and not is_ancestor_of(mi) and (mi.material_overlay == null or mi.has_meta(&"glow_refs")):
+				var box := mi.get_aabb().size * mi.global_basis.get_scale()
+				found.append([box.x * box.y + box.y * box.z + box.x * box.z, mi])
+		found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		for pair: Array in found.slice(0, GLOW_MESHES_MAX):
+			var mi: GeometryInstance3D = pair[1]
+			mi.set_meta(&"glow_refs", int(mi.get_meta(&"glow_refs", 0)) + 1)
+			mi.material_overlay = _glow_material(pulse)
+			_glow_meshes.append(mi)
+		if not _glow_meshes.is_empty():
+			return
+	if not is_instance_valid(_halo):
+		# One shared square; the node's scale sizes the glow (see the shader).
+		if _halo_quad == null:
+			_halo_quad = QuadMesh.new()
+		var tall := clampf(_marker_height - 0.35, 0.4, 2.0)
+		_halo = MeshInstance3D.new()
+		_halo.name = "Glow"
+		_halo.mesh = _halo_quad
+		_halo.scale = Vector3(maxf(_radius * 2.2, tall * 0.9) + 0.4, tall + 0.45, 1.0)
+		_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_halo.extra_cull_margin = 2.0
+		add_child(_halo)
+	_halo.material_override = _halo_material(pulse)
+	_halo.visible = true
+
+
+## The animal this belongs to (null for people and scenery). An animal is a
+## few hundred triangles, so drawing it once more for its outline is cheap. A
+## person is some fifteen thousand, so people get the light behind them, as
+## scenery does: two triangles.
+func _animal() -> Node3D:
+	var w := get_parent() as Wanderer
+	if w and w.model and not (w.model is CharacterModel):
+		return w.model
+	return null
+
+
+static func _glow_material(pulse: bool) -> ShaderMaterial:
+	if not _glow_mats.has(pulse):
+		var m := ShaderMaterial.new()
+		m.shader = _GLOW_SHADER
+		m.set_shader_parameter("pulse", 1.0 if pulse else 0.0)
+		_glow_mats[pulse] = m
+	return _glow_mats[pulse]
+
+
+static func _halo_material(pulse: bool) -> ShaderMaterial:
+	if not _halo_mats.has(pulse):
+		var m := ShaderMaterial.new()
+		m.shader = _HALO_SHADER
+		m.set_shader_parameter("pulse", 1.0 if pulse else 0.0)
+		_halo_mats[pulse] = m
+	return _halo_mats[pulse]
 
 
 ## How tall the thing looks, for taps near it (Interaction.near_tap).
@@ -176,9 +350,3 @@ func approach_point(from: Vector3) -> Vector3:
 		to = Vector3(0, 0, 1)
 	return global_position + to.normalized() * minf(reach * 0.7, to.length())
 
-
-func _process(delta: float) -> void:
-	if _marker and _marker.visible and not Settings.get_value("reduced_motion"):
-		_marker_time += delta
-		_marker.position.y = _marker_height + sin(_marker_time * 2.4) * 0.06
-		_marker.rotation.y += delta * 1.2

@@ -15,6 +15,7 @@ static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", lev
 	var it := Interactable.create(w, Vector3.ZERO, prompt, Callable(), 0.6, _marker_height(w))
 	it.guide_jobs.append("animals.%s.petted_day" % kind_of(w))
 	it.reach = 1.6
+	it.done_from_jobs = false # each animal stops glowing once it is petted
 	it.action = func() -> void:
 		w.pause_for(5.0)
 		WorldState.set_fact("animals.%s.petted_day" % kind_of(w), Days.current_day)
@@ -70,6 +71,7 @@ static func grain_bin(parent: Node3D, pos: Vector3, scatter_at: Vector3, hens: A
 		meal.start(12.0)
 		WorldState.set_fact("home.hens_fed_day", Days.current_day)
 		SoundSpot.once(parent, "hens", scatter_at + Vector3(0, 0.4, 0), 16.0)
+		HeartPuffs.burst(parent, grain.global_position + Vector3(0, 0.25, 0), "sparkle", 3)
 		parent.get_tree().call_group("main", "show_caption", tr_line("Chook, chook! The hens come running for the grain."), 3.5)
 	return it
 
@@ -82,51 +84,24 @@ static func wiggle(model: Node3D) -> void:
 	if not model.has_meta(&"rest_scale"):
 		model.set_meta(&"rest_scale", model.scale)
 	var base: Vector3 = model.get_meta(&"rest_scale")
+	# Petting again restarts the wriggle rather than stacking a second one.
+	var last: Variant = model.get_meta(&"wiggle") if model.has_meta(&"wiggle") else null
+	if last is Tween and (last as Tween).is_valid():
+		(last as Tween).kill()
 	var tw := model.create_tween()
+	model.set_meta(&"wiggle", tw)
 	for k in 2:
 		tw.tween_property(model, "scale", base * Vector3(1.08, 0.9, 1.08), 0.12).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(model, "scale", base * Vector3(0.96, 1.06, 0.96), 0.14).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(model, "scale", base, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
-## A few small hearts that pop up from `pos` (parent-local), drift upward
-## with a little sway, and fade.
+## A few round hearts puff up from `pos` (parent-local), wobble and float
+## away. They come from a small shared pool (HeartPuffs), so a child can pet
+## as often as they like.
 static func hearts(parent: Node3D, pos: Vector3) -> void:
-	var reduced: bool = Settings.get_value("reduced_motion")
-	var count := 1 if reduced else 5
-	for i in count:
-		var spread := (i - (count - 1) / 2.0) * 0.14
-		var h := heart(parent, pos + Vector3(spread, 0, 0))
-		h.scale = Vector3.ONE * 0.01
-		var size := 1.0 if i % 2 == 0 else 0.75
-		var tw := h.create_tween()
-		tw.tween_interval(i * 0.15)
-		tw.tween_property(h, "scale", Vector3.ONE * size * 1.25, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(h, "scale", Vector3.ONE * size, 0.12)
-		var rise := h.create_tween()
-		rise.tween_interval(i * 0.15)
-		rise.tween_property(h, "position:y", pos.y + (0.15 if reduced else 0.8 + 0.1 * (i % 3)), 1.7).set_ease(Tween.EASE_OUT)
-		if not reduced:
-			rise.parallel().tween_property(h, "position:x", pos.x + spread * 2.2, 1.7).set_trans(Tween.TRANS_SINE)
-		rise.tween_property(h, "scale", Vector3.ONE * 0.01, 0.3)
-		rise.tween_callback(h.queue_free)
-
-
-## A small rosy heart, about 0.18 m across, standing upright.
-static func heart(parent: Node3D, pos: Vector3) -> Node3D:
-	var h := Node3D.new()
-	h.name = "Heart"
-	h.position = pos
-	parent.add_child(h)
-	for side: float in [-1.0, 1.0]:
-		MeshKit.sphere(h, 0.05, Vector3(side * 0.042, 0.03, 0), "flower_pink", Vector3(1, 1, 0.5), 8, 4)
-	var tip := MeshKit.cone(h, 0.075, 0.1, Vector3(0, -0.035, 0), "flower_pink", 8)
-	tip.rotation.x = PI
-	tip.scale = Vector3(1, 1, 0.5)
-	for mi in h.find_children("*", "GeometryInstance3D", true, false):
-		(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	h.set_script(_FaceCamera)
-	return h
+	if parent.is_inside_tree():
+		HeartPuffs.burst(parent, parent.to_global(pos), "heart", 3)
 
 
 static func tr_line(text: String) -> String:
@@ -144,6 +119,3 @@ static func _marker_height(w: Wanderer) -> float:
 		return {"cow": 1.9, "horse": 2.2, "sheep": 1.3, "lamb": 1.0, "pig": 1.0, "dog": 0.9}.get((w.model as FarmAnimal).kind, 1.2)
 	return 0.9
 
-
-## Keeps a heart turned toward the camera.
-const _FaceCamera := preload("res://scripts/world/face_camera.gd")

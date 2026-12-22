@@ -119,7 +119,7 @@ static func color(name: String) -> Color:
 
 
 ## Shared material for a palette colour. Most use the storybook shader; a few
-## need special handling (glowing windows, the unlit marker, distant haze).
+## need special handling (glowing windows, the unlit walking marker, distant haze).
 static func mat(name: String) -> Material:
 	if _materials.has(name):
 		return _materials[name]
@@ -136,14 +136,6 @@ static func mat(name: String) -> Material:
 			s.albedo_color = color(name)
 			s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			m = s
-		"marker_rim":
-			# A white edge drawn from the inside of a slightly larger shell, so
-			# the gold gem stands out against grass and wood.
-			var r := StandardMaterial3D.new()
-			r.albedo_color = Color.WHITE
-			r.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			r.cull_mode = BaseMaterial3D.CULL_FRONT
-			m = r
 		"distant", "distant_dark":
 			var d := StandardMaterial3D.new()
 			d.albedo_color = color(name)
