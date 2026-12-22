@@ -2529,6 +2529,7 @@ func test_vertical_slice_end_to_end() -> void:
 		var tune_beats := MusicBox.beats(tune)
 		eq(float(tune_beats[0]), float(tune_beats[1]), "the %s tune's melody fits its bars" % tune)
 	preload("res://tests/music_places.gd").run(self)
+	preload("res://tests/carols.gd").run(self)
 	# Surprises at home: about one chore day in three, something extra happens.
 	var surprise_count := range(1, 85).filter(func(dd: int) -> bool: return HomeSurprises.surprise_day(dd, "eggs")).size()
 	check(surprise_count > 15 and surprise_count < 45, "chore surprises come now and then, not every day")
@@ -2621,6 +2622,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/pets_pen.gd").run(self, main)
 		await preload("res://tests/calendar.gd").run_world(self, main)
 		await preload("res://tests/quiet_edges.gd").run(self, main)
+		await preload("res://tests/christmas.gd").run(self, main)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()

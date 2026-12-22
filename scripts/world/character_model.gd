@@ -170,7 +170,8 @@ func dress() -> void:
 		_glasses(person)
 	preload("res://scripts/world/character_hair.gd").style(_crown, look)
 	Props.hat(_crown, look)
-	_perch = -1.0
+	# For the child, before the hat is merged: a browser can't measure it after.
+	_perch = _head_top() if look.get("own_clothes", false) else -1.0
 	for holder: Node3D in [_crown, _wear]:
 		StaticBatch.bake_accessories(holder)
 	# Far off, a whole person is a few pixels: on tablets, skip drawing them there.
@@ -359,7 +360,11 @@ func perch_position() -> Vector3:
 func _head_top() -> float:
 	var top := 0.0
 	for part: MeshInstance3D in _head.find_children("*", "MeshInstance3D", true, false):
-		var xform := _head.global_transform.affine_inverse() * part.global_transform
+		var xform := part.transform # in the head's space, whether or not it is in the world yet
+		var holder := part.get_parent() as Node3D
+		while holder != _head:
+			xform = holder.transform * xform
+			holder = holder.get_parent() as Node3D
 		for s in part.mesh.get_surface_count() if part.mesh else 0:
 			var arrays := part.mesh.surface_get_arrays(s)
 			if arrays.is_empty(): # the browser won't read a model back

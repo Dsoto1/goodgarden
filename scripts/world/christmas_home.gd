@@ -15,7 +15,7 @@ const BOUGHS := 14
 const BOX := Vector3(-0.1, 0.1, -1.98)
 const BOX_SIZE := Vector3(0.42, 0.32, 0.38)
 const STAND := Vector3(-0.55, 0, -1.3)
-const SNOWMAN := Vector3(4.75, 0, 4.25)
+const SNOWMAN := Vector3(-3.55, 0, 4.0) # by the path, and not behind the letterbox
 ## Where the ornaments go on the little tree, in the order they are given:
 ## [ornament (ChristmasTree.ORNAMENTS), how high (0 to 1), how far round].
 const GIVEN := [
@@ -68,7 +68,7 @@ func _build() -> void:
 	_wrap()
 	Days.day_started.connect(func(_d: int) -> void: _wrap())
 	snowman = Snowman.make(self, SNOWMAN, 1.2, -0.35)
-	snowman.greetable(Vector3(-0.35, 0, 0.95))
+	snowman.greetable(Vector3(0.35, 0, 1.0))
 
 
 # --- The little tree ------------------------------------------------------------------

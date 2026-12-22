@@ -6,7 +6,9 @@ extends Node3D
 ## leaves. Like the chapel's own telling (content/activities/nativity.json) it
 ## keeps to Luke 2: Mary, Joseph and the baby, the shepherds and an angel.
 
-const AT := Vector3(-6.35, 0, 4.75) # in the chapel yard, clear of the path
+## In the chapel yard under the big tree, beside the path to the pier, and clear
+## of the yellow flowers that grow there after the Mustard Seed story.
+const AT := Vector3(-8.6, 0, 5.5)
 const SEEN := "christmas.crib_seen"
 const BLUE := Color("3d6fb3")
 const BROWN := Color("8c5f3c")
@@ -68,7 +70,7 @@ func look() -> void:
 	var middle := global_position + Vector3(0, 0.62, 0.3)
 	var large := UiStyle.text_scale() > 1.25
 	# Near enough to see their faces, with the angel on the roof still in view.
-	_world.rig.focus_on(middle + Vector3(0, -0.36 if large else -0.16, 0), 4.5 if large else 3.95, 9.0, 0.0, middle + Vector3.BACK)
+	_world.rig.focus_on(middle + Vector3(0, -0.36 if large else -0.16, 0), 4.8 if large else 4.4, 9.0, 0.0, middle + Vector3.BACK)
 	note.read(tr("The first Christmas"), tr("Mary wrapped her son in cloths and laid him in a manger, where animals feed. That night, shepherds came in a hurry and found them: Mary and Joseph, and baby Jesus in the manger."))
 	if not WorldState.has_fact(SEEN):
 		WorldState.set_fact(SEEN, Days.current_day)

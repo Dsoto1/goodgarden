@@ -7,8 +7,10 @@ extends Node
 ## and roofs, or stand where nobody walks, so no path, job or view changes.
 
 ## The big tree stands where the flour cart waits the rest of the year: on the
-## far side of the square, clear of the parades, and seen from all over it.
-const TREE_AT := Vector3(3.75, 0, -11.3)
+## far side of the square, clear of the parades, and seen from all over it. The
+## cart moves up the road a little, behind the crate where the child packs it.
+const TREE_AT := Vector3(3.9, 0, -11.35)
+const CART_MOVES := Vector3(-1.2, 0, -3.4)
 ## A small lit tree to greet the child at each far place: beside something
 ## that was there already, off the roads and the ways to what there is to do.
 const GREETING := {
@@ -41,7 +43,7 @@ func refresh() -> void:
 		_take_down()
 	else:
 		_put_up()
-	world.regions.village.flour_cart.visible = not is_up()
+	world.regions.village.flour_cart.position = CART_MOVES if is_up() else Vector3.ZERO
 	if world.is_node_ready():
 		_change_clothes()
 

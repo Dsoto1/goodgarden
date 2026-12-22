@@ -17,9 +17,12 @@ const ORNAMENTS := [
 	["mitten", 0.36, 0.95], ["heart", 0.47, -0.32], ["candy cane", 0.47, 0.5], ["drum", 0.47, -1.15],
 	["bluebird", 0.58, 0.05], ["snowflake", 0.59, 0.85], ["angel", 0.60, -0.75], ["gold star", 0.71, 0.3],
 ]
-## Where the crate stands and where the child does, seen from the trunk.
-const CRATE := Vector3(-1.35, 0, 1.35)
-const STAND := Vector3(-0.35, 0, 2.15)
+## Where the crate stands and where the child does, seen from the trunk: left
+## of the merry-go-round that comes here after a chapel story.
+const CRATE := Vector3(-1.5, 0, 1.4)
+const STAND := Vector3(-1.65, 0, 2.15)
+## In front of the tree the camera stands back, so all of it is in the picture.
+const VIEW := {"distance": 10.0, "pitch": 11.5, "height": 2.65}
 
 var use: Interactable
 var lights: FairyLights
@@ -59,13 +62,17 @@ func build() -> void:
 	_star.glow(Vector3(0, HEIGHT + 0.2, 0.1), Color("ffdf94"), 6.5)
 	_star.light()
 	# It keeps to the flour cart's footprint, so the way round is as before.
-	MeshKit.solid(self, Vector3(1.4, 1.1, 2.0), Vector3(0.25, 0.55, 0.5), -0.2)
+	MeshKit.solid(self, Vector3(1.4, 1.1, 2.0), Vector3(0.1, 0.55, 0.55), -0.2)
 	_hung = Node3D.new()
 	_hung.name = "Hung"
 	add_child(_hung)
 	_crate = Node3D.new()
 	_crate.name = "Waiting"
 	add_child(_crate)
+	var near := Zone.create(self, Vector3(-0.5, 1, 2.2), Vector3(4.2, 3, 2.3))
+	near.player_entered.connect(func() -> void: get_tree().call_group("camera_rig", "push_zone", VIEW))
+	near.player_exited.connect(func() -> void: get_tree().call_group("camera_rig", "pop_zone", VIEW))
+	tree_exiting.connect(func() -> void: get_tree().call_group("camera_rig", "pop_zone", VIEW))
 	use = Interactable.create(self, STAND, "", tapped, 0.9, 2.4)
 	use.reach = 2.6
 	use.round_thing(Vector3(0, 1.7, 0.9), Vector2(2.7, 3.0))
@@ -105,12 +112,14 @@ func sync() -> void:
 		if not (pair[0] as Trimmings).is_empty():
 			(pair[0] as Trimmings).finish(pair[1]).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_star.visible = finished()
-	if finished():
-		use.prompt = "Make the lights dance"
-		use.icon = "star"
-	else:
-		use.prompt = "Hang the " + str(ORNAMENTS[up.size()][0])
-		use.icon = "bauble"
+	_offer(up.size())
+
+
+## What a tap does next, once `n` of them hang.
+func _offer(n: int) -> void:
+	var done := n >= ORNAMENTS.size()
+	use.prompt = "Make the lights dance" if done else "Hang the " + str(ORNAMENTS[n][0])
+	use.icon = "star" if done else "bauble"
 
 
 ## Where ornament `i` hangs, in the tree's own space.
@@ -136,6 +145,7 @@ func tapped() -> void:
 	var up := hung().duplicate()
 	var i := up.size()
 	up.append(ORNAMENTS[i][0])
+	_offer(up.size()) # first, because the button reads it when the fact changes
 	WorldState.set_fact(Christmas.HUNG, up)
 	_sing(i)
 	if Settings.get_value("reduced_motion"):

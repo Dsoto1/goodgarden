@@ -288,7 +288,7 @@ func _village_life() -> void:
 		Props.place(self, b[1], b[0], b[0].x)
 	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-10.2, 0, -1.6), "flower_white"]]:
 		CraftedProps.flower_pot(self, f[0], f[1])
-	# In Christmas Mode the big tree stands here instead of the flour cart.
+	# In Christmas Mode the cart makes room here for the big tree.
 	flour_cart = group_node("FlourCart")
 	StaticBatch.merge(CraftedProps.hand_cart(flour_cart, Vector3(4.0, 0, -10.6), -0.2), INF)
 	# Low dry-stone walls either side of the road up from the bridge.
