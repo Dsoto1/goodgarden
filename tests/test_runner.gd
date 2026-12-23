@@ -1162,6 +1162,14 @@ func test_recorded_sounds() -> void:
 		var kept := AudioService._stream(sound) as AudioStreamOggVorbis
 		check(kept != null and absf(kept.get_length() - AudioService._synthesize(sound).get_length()) < 0.05, "'%s' is kept ready, so nothing stops for it (tools/bake_sounds.tscn)" % sound)
 	check((AudioService._stream("chapel") as AudioStreamOggVorbis).loop, "and the pad goes on and on")
+	var answers := preload("res://scripts/activity/story_sounds.gd")
+	for cue: String in answers.CUES:
+		var length := 0.0
+		for event: Array in answers.CUES[cue]:
+			length = maxf(length, event[0] + event[2])
+		if length > 0.0:
+			var kept := load(answers.READY % cue) as AudioStreamOggVorbis
+			check(kept != null and absf(kept.get_length() - length) < 0.05, "the stories' '%s' is kept ready too (tools/bake_sounds.tscn)" % cue)
 	for midi: int in [76, 81, 72, 79, 84, 88]:
 		check(ToyPiano._load_note("bells%d" % midi), "bell %d of the little chimes is ready too" % midi)
 	var parent := Node3D.new()

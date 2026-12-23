@@ -2,6 +2,9 @@ extends AudioStreamPlayer
 ## Short, quiet answers after the reader has finished. Notes are struck
 ## individually, so the sound belongs to the gesture (two coins, a flight of
 ## wings, a single seed). A valley close-up can recall the same sound.
+## They are kept ready, as working one out stopped the story at the child's
+## touch: run tools/bake_sounds.tscn after changing a cue.
+const READY := "res://assets/soundscapes/story/%s.ogg"
 
 # Each event is [start, pitch in Hz, duration, optional pitch at end].
 # Zero pitch is a breath of filtered noise. The storm has its own river mix.
@@ -68,7 +71,7 @@ func answer(cue: String) -> void:
 		stream = AudioService.world_stream("sheep")
 	else:
 		if not _cache.has(cue):
-			_cache[cue] = _phrase(CUES[cue])
+			_cache[cue] = load(READY % cue)
 		stream = _cache[cue]
 	if stream:
 		play()

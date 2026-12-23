@@ -225,6 +225,7 @@ func load_game() -> bool:
 	_revision = _sequence(data)
 	changed_elsewhere = false
 	restore(data)
+	save_text() # writes out all the old pages once here, not at the child's first find
 	loaded.emit(path)
 	return true
 
