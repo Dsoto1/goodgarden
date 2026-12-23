@@ -79,19 +79,22 @@ static func make_skeleton(w: float, child := false) -> Skeleton3D:
 	return sk
 
 
-## Bodies already sewn. Fifty-four people share some thirty looks (Tobias is in
-## the village and at his oven), and each look is sewn once.
+## Bodies already sewn. Fifty-four people share some twenty-five looks (Tobias
+## is in the village and at his oven), and each look is sewn once. Only so many
+## are kept: on the family's page one can try on clothes all day.
+const KEPT := 40
 static var _sewn := {}
 
 
 ## The look decides colours; `w` widens the build.
 static func build(look: Dictionary, w: float) -> ArrayMesh:
-	if look.has("gender"):
-		return _sew(look, w) # the gardener, who may try on clothes all day
 	var key := "%s %s" % [look, w]
-	if not _sewn.has(key):
-		_sewn[key] = _sew(look, w)
-	return _sewn[key]
+	if _sewn.has(key):
+		return _sewn[key]
+	var body := _sew(look, w)
+	if _sewn.size() < KEPT and not look.has("gender"): # (the gardener's own)
+		_sewn[key] = body
+	return body
 
 
 static func _sew(look: Dictionary, w: float) -> ArrayMesh:
@@ -281,7 +284,8 @@ static func _sew(look: Dictionary, w: float) -> ArrayMesh:
 		var hand_rings: Array = []
 		for i in 11:
 			var t := i / 10.0
-			var p := wrist + Vector3(side * 0.004, 0.01 - 0.14 * t, -0.01 * t)
+			var curl := smoothstep(0.45, 1.0, t)
+			var p := wrist + Vector3(side * (0.004 - 0.018 * curl), 0.01 - 0.14 * t, -0.013 * t)
 			var r := 0.038 + sin(PI * clampf(t * 1.1, 0.0, 1.0)) * 0.016
 			if t > 0.85:
 				r *= 1.0 - (t - 0.85) / 0.15 * 0.8
@@ -291,11 +295,17 @@ static func _sew(look: Dictionary, w: float) -> ArrayMesh:
 		var thumb_rings: Array = []
 		for i in 6:
 			var t := i / 5.0
-			var p := wrist + Vector3(-side * 0.004 * t, -0.035 - 0.06 * t, -0.03 - 0.03 * t)
+			var p := wrist + Vector3(-side * 0.012 * t, -0.024 - 0.063 * t, -0.029 - 0.039 * sin(t * 1.98))
 			var r := lerpf(0.017, 0.012, t)
 			thumb_rings.append({"c": p, "rx": r, "rz": r, "bones": [[arm + 2, 1.0]], "color": skin})
 		_tube(st, thumb_rings, true, true)
 
+	# The pigment is laid down as the cloth is cut, so it moves with each sleeve.
+	var paint := PackedVector2Array()
+	paint.resize(st.points.size())
+	for i in paint.size():
+		var at := st.points[i]
+		paint[i] = Vector2(at.x + 0.57 * at.z, at.y - 0.23 * at.z) * 1.78
 	if child:
 		# Adjust each corner once, including embroidery and laces.
 		# The rest joints above use the same mapping, so weights still fit.
@@ -305,6 +315,7 @@ static func _sew(look: Dictionary, w: float) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = st.points
+	arrays[Mesh.ARRAY_TEX_UV] = paint
 	arrays[Mesh.ARRAY_COLOR] = st.colors
 	arrays[Mesh.ARRAY_BONES] = st.bones
 	arrays[Mesh.ARRAY_WEIGHTS] = st.weights
@@ -666,16 +677,19 @@ static func _blend(chain: Array, s: float, blend: float) -> Array:
 	return out
 
 
+const FOLD := Color("845773")
 static var _round := _circle()
 
 
-## The corners of a ring with radius 1, one after the other.
+## The corners of a ring with radius 1, one after the other: where each lies,
+## and how much of the fold's shade it has.
 static func _circle() -> PackedFloat64Array:
 	var out := PackedFloat64Array()
 	for i in SIDES:
 		var a := TAU * i / SIDES
 		out.append(cos(a))
 		out.append(sin(a))
+		out.append(clampf(0.18 + 0.15 * cos(a * 2.0) + 0.08 * cos(a * 7.0), 0.0, 0.4))
 	return out
 
 
@@ -692,11 +706,14 @@ static func _tube(st: Pattern, rings: Array, cap_start: bool, cap_end: bool) -> 
 		var c: Vector3 = ring["c"]
 		var rx: float = ring["rx"]
 		var rz: float = ring["rz"]
-		var color: Color = ring["color"]
+		# Paint the folds before skinning. Each sleeve has a shaded seam
+		# and warm highlights that follow the cloth when the arms swing.
+		var cloth: Color = ring["color"]
+		var shaded := cloth * FOLD
 		var held := _held_by(ring["bones"])
 		for i in SIDES:
-			points.append(c + Vector3(_round[2 * i] * rx, 0, _round[2 * i + 1] * rz))
-			colors.append(color)
+			points.append(c + Vector3(_round[3 * i] * rx, 0, _round[3 * i + 1] * rz))
+			colors.append(cloth.lerp(shaded, _round[3 * i + 2]))
 			bones.append_array(held[0])
 			weights.append_array(held[1])
 	for r in rings.size() - 1:

@@ -67,6 +67,7 @@ func _build() -> void:
 		p.dropped.connect(_on_dropped)
 		p.grabbed.connect(_on_grabbed)
 		p.tapped.connect(turn)
+		p.grabbed.connect(_cancel_pick)
 		add_child(p)
 		pieces.append(p)
 	queue_redraw()
@@ -76,6 +77,10 @@ func _build() -> void:
 func turn(p: DragPiece) -> void:
 	if is_done or p.placed_in != null:
 		return
+	# Keep turning on each tap. Once aligned, the outline is tappable too.
+	clear_pick()
+	_picked = p
+	p.selected = true
 	turns += 1
 	p.data["turn"] = (int(p.data["turn"]) + 1) % 4
 	AudioService.play("place")

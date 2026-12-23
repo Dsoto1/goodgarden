@@ -273,13 +273,16 @@ func _show_creator(fresh: bool, slot := 0, expected := {}) -> void:
 			title.show()
 			title.find_children("*", "Button", true, false)[0].grab_focus())
 	creator.accepted.connect(func(choices: Dictionary) -> void:
+		var with_family := choices.erase("setup_family")
 		if fresh:
-			_with_loading(_begin_garden.bind(slot, choices, expected))
+			await _with_loading(_begin_garden.bind(slot, choices, expected))
 		else:
 			Profile.apply(choices)
 			world.player.refresh_look()
 			SaveService.autosave()
-			AudioService.play("pet"))
+			AudioService.play("pet")
+		if with_family and is_instance_valid(world) and not world.is_queued_for_deletion() and GameState.is_exploring():
+			open_parents(true))
 	creator.open(fresh)
 
 
@@ -793,8 +796,9 @@ func leave_for_safety() -> void:
 		show_safety()
 
 
-func open_parents() -> void:
+func open_parents(family_first := false) -> void:
 	var p := ParentPanel.new()
+	p.family_first = family_first
 	_overlay_root.add_child(p)
 	p.show_gate()
 

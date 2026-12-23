@@ -1,6 +1,7 @@
 # Godot
 .godot/
 *.import
+!assets/pigment.png.import
 # Keep the storybook art compressed in exported tablet builds.
 !assets/storybook/*.webp.import
 *.translation

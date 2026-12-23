@@ -185,9 +185,9 @@
 		{
 			"region": "home",
 			"at": [
-				-8.4,
+				-9.72,
 				0,
-				9.4
+				9.65
 			],
 			"prompt": "Patch the coop roof",
 			"activity": "patch_roof",

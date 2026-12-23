@@ -49,7 +49,7 @@ func _ready() -> void:
 	box.content_margin_bottom = 22
 	_card.add_theme_stylebox_override("panel", box)
 	# Wider on a wide screen, so the lines wrap less.
-	_card.custom_minimum_size.x = clampf(get_viewport_rect().size.x * 0.5, 560.0, 760.0)
+	_card.custom_minimum_size.x = clampf(640.0 * UiStyle.text_scale(), 640.0, minf(get_viewport_rect().size.x - 48, 1050.0))
 	center.add_child(_card)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
@@ -60,12 +60,11 @@ func _ready() -> void:
 	col.add_child(title)
 	# The prayer's lines scroll if a short screen (a phone on its side) can't
 	# hold them all, so "Amen" always stays in view.
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := preload("res://scripts/ui/page_scroll.gd").new()
 	col.add_child(scroll)
 	var lines := VBoxContainer.new()
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lines.add_theme_constant_override("separation", 8)
+	lines.add_theme_constant_override("separation", 5)
 	scroll.add_child(lines)
 	for line in prayer():
 		var l := UiStyle.label(line)

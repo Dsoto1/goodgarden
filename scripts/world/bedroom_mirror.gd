@@ -27,8 +27,9 @@ static func build(home: Node3D, at: Vector3) -> void:
 	_glass(mirror)
 	# The child walks to the open space in front. A tap on the oval itself
 	# should work even from the higher, cutaway view of the whole room.
-	var spot := Interactable.create(mirror, Vector3(0, 0.54, 0.04), "Look in the mirror", func() -> void:
-		home.get_tree().call_group("main", "open_mirror"), 0.8, 1.63)
+	var spot := Interactable.create(mirror, Vector3(0, 0, .52), "Look in the mirror", func() -> void:
+		home.get_tree().call_group("main", "open_mirror"), 0.39, 1.98)
+	spot.tap_box(Vector3(0, .96, 0), Vector3(1.24, 1.85, .46))
 	spot.reach = 1.65
 	spot.icon = "child"
 	spot.add_to_group("bedroom_mirror")

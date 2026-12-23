@@ -12,6 +12,7 @@ const FORMAT := 2
 const DEFAULTS := {
 	"family_links": {},
 	"family_tree": [],
+	"households": {},
 	"tree_readers": {},
 	"text_scale": 1.0, # 1.0 .. 1.6
 	"read_aloud": false, # the family can opt in to the device's reading voice

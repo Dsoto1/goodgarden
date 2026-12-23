@@ -7,14 +7,14 @@ extends Node3D
 ## full, a gingerbread friend to eat. In the yard a snowman waits for a wave.
 ## Everything stands where nobody walks: see Room and the yard's paths.
 
-const TREE := Vector3(0.42, 0.1, -2.3)
-const TREE_HEIGHT := 1.5
-const TREE_REACH := 0.5
+const TREE := Vector3(.82, .1, -2.18)
+const TREE_HEIGHT := 1.78
+const TREE_REACH := .62
 const TIERS := 6
 const BOUGHS := 14
-const BOX := Vector3(-0.1, 0.1, -1.98)
-const BOX_SIZE := Vector3(0.42, 0.32, 0.38)
-const STAND := Vector3(-0.55, 0, -1.3)
+const BOX := Vector3(-.22, .1, -1.74)
+const BOX_SIZE := Vector3(.53,.43,.48)
+const STAND := Vector3(-.24, 0, -1.11)
 const SNOWMAN := Vector3(-3.55, 0, 4.0) # by the path, and not behind the letterbox
 ## Where the ornaments go on the little tree, in the order they are given:
 ## [ornament (ChristmasTree.ORNAMENTS), how high (0 to 1), how far round].
@@ -23,6 +23,8 @@ const GIVEN := [
 	[1, 0.3, -0.1], [10, 0.68, -0.1], [4, 0.42, 0.25], [0, 0.55, 0.85], [6, 0.68, 0.7], [11, 0.68, -0.8]]
 const PAPERS := [[Trimmings.RED, Trimmings.GOLD], [Trimmings.BLUE, Trimmings.CREAM], [Trimmings.HOLLY, Trimmings.RED], [Trimmings.CREAM, Trimmings.RED]]
 
+var carol: Interactable
+var _tune: Tween
 var present: Interactable
 var snowman: Snowman
 var _home: Region
@@ -60,11 +62,15 @@ func _build() -> void:
 	_hang_all()
 	# The child walks round the tree; it hides only the wall behind it.
 	MeshKit.solid(self, Vector3(0.5, 1.2, 0.5), TREE + Vector3(0, 0.6, 0), 0.0, MeshKit.LAYER_CHARACTER)
-	present = Interactable.create(self, STAND, "Open your present", _open, 0.6, 1.2)
+	carol = Interactable.create(self, TREE + Vector3(0,0,.79), "Play the tree bells", _play_carol, .37, 1.83)
+	carol.icon = "bells"
+	carol.tap_box(TREE + Vector3.UP*.99, Vector3(1.17,2.14,1.01))
+	carol.reach = 1.62
+	present = Interactable.create(self, STAND, "Open your present", _open, .4, 1.2)
 	present.icon = "present"
 	present.reach = 1.5
 	present.once_a_day = Christmas.PRESENT
-	present.round_thing(BOX + Vector3(0, 0.2, 0), Vector2(0.55, 0.5))
+	present.round_thing(BOX + Vector3(0, 0.2, 0), Vector2(.68, .65))
 	_wrap()
 	Days.day_started.connect(func(_d: int) -> void: _wrap())
 	snowman = Snowman.make(self, SNOWMAN, 1.2, -0.35)
@@ -72,6 +78,33 @@ func _build() -> void:
 
 
 # --- The little tree ------------------------------------------------------------------
+
+# The daily present and the music are independent. Children can keep
+# playing the tree, even after collecting every ornament.
+func _play_carol() -> void:
+	var tunes := [["joy","Joy to the World",8,0],["silent","Silent Night",8,-2],["noel","The First Noel",9,0]]
+	var i := posmod(int(WorldState.get_fact("christmas.home_carol",0)), tunes.size())
+	var song: Array = tunes[i]
+	var score: Array = MusicBox.CAROLS[song[0]]
+	if _tune:
+		_tune.kill()
+	_tune = create_tween()
+	var count := 0
+	for pair: Array in score[2]:
+		if pair[0] < 0:
+			continue
+		_tune.tween_callback(ToyPiano.play_note.bind(get_tree(),int(pair[0])+song[3],"bells"))
+		_tune.tween_interval(clampf(float(pair[1])*60.0/score[0],.18,.62))
+		count += 1
+		if count == song[2]:
+			break
+	if not Settings.get_value("reduced_motion"):
+		_lights.dance(3.2)
+	HeartPuffs.burst(self,to_global(TREE + Vector3.UP*1.74),"sparkle",4)
+	get_tree().call_group("main","show_caption",tr(song[1]),3.1)
+	WorldState.set_fact("christmas.home_carol",(i+1)%tunes.size())
+	SaveService.autosave()
+
 
 func _little_tree(t: Trimmings) -> void:
 	t.spruce(TREE + Vector3(0, 0.12, 0), TREE_HEIGHT, TREE_REACH, TIERS, BOUGHS, false)

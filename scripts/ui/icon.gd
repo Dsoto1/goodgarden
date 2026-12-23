@@ -806,7 +806,7 @@ class IconButton:
 		var left := box.get_margin(SIDE_LEFT) if box else 12.0
 		# Large menu buttons have room for a bigger picture without
 		# increasing the width of their label or any compact toolbar.
-		var edge := 42.0 if size.x >= 330 and size.y >= 58 else float(EDGE)
+		var edge := 38.0 if size.x >= 330 and size.y >= 58 else float(EDGE)
 		Icon.draw(self, kind, Rect2(Vector2(left, (size.y - EDGE) / 2.0), Vector2(EDGE, EDGE)).grow((edge - EDGE) * 0.5))
 
 
@@ -815,30 +815,50 @@ class Tile:
 	extends Button
 	var kind := ""
 	var caption := ""
-	var caption_inset := 13.0
+	var caption_inset := 16.0
 	var picture: Texture2D
 
 	func _init(icon_kind: String, label: String) -> void:
 		kind = icon_kind
 		caption = label
 		theme_type_variation = "StoryButton"
-		custom_minimum_size = Vector2(88, 90)
+		custom_minimum_size = Vector2(104, 104)
 		tooltip_text = label
 
-	func _draw() -> void:
+	# Keep a margin inside the painted seam even for a tall capital or
+	# a descender. Use the actual font metrics, including the text setting.
+	func layout() -> Dictionary:
 		var font := get_theme_font("font", "Label")
-		var fsize := int(get_theme_font_size("font_size", "Label") * 0.8)
-		# Large text still fits the tile: the caption shrinks to the width
-		# between its stitches.
-		while fsize > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > size.x - 2 * caption_inset:
-			fsize -= 1
+		var points := mini(roundi(size.y * 0.26), roundi(get_theme_font_size("font_size", "Label") * 0.85))
+		var width := size.x - 2 * caption_inset
+		var rows := 1
+		while points > 10:
+			var measured := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+			if measured <= width:
+				break
+			if size.y >= 116 and caption.contains(" ") and 2 * font.get_height(points) + 66 <= size.y:
+				var split := font.get_multiline_string_size(caption, HORIZONTAL_ALIGNMENT_CENTER, width, points, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+				if split.x <= width and split.y <= 2 * font.get_height(points) + 1:
+					rows = 2
+					break
+			points -= 1
+		var height := font.get_height(points) * rows
+		var top := floorf(size.y - 14 - height)
+		return {"points": points, "text": Rect2(caption_inset, top, width, height),
+			"art": Rect2(14, 14, size.x - 28, maxf(1, top - 16))}
+
+	func _draw() -> void:
+		var parts := layout()
+		var rect: Rect2 = parts.art
 		if picture:
-			var edge := minf(size.x - 12, size.y - fsize - 21)
-			var width := minf(size.x - 8, edge * picture.get_width() / picture.get_height())
-			draw_texture_rect(picture, Rect2((size.x - width) / 2.0, 4, width, edge), false)
+			var fitted := picture.get_size() * minf(rect.size.x / picture.get_width(), rect.size.y / picture.get_height())
+			draw_texture_rect(picture, Rect2(rect.get_center() - fitted * 0.5, fitted), false)
 		else:
-			Icon.draw(self, kind, Rect2(Vector2(10, 6), Vector2(size.x - 20, size.y - fsize - 23)))
-		draw_string(font, Vector2(0, size.y - 16), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, fsize, Icon.INK)
+			Icon.draw(self, kind, rect)
+		var font := get_theme_font("font", "Label")
+		var words: Rect2 = parts.text
+		draw_multiline_string(font, words.position + Vector2.DOWN * font.get_ascent(parts.points), caption,
+			HORIZONTAL_ALIGNMENT_CENTER, words.size.x, parts.points, -1, Icon.INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
 
 
 ## Draws one icon inside a fixed-size control.

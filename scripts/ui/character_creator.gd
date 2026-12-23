@@ -35,6 +35,7 @@ const BOBBLE_PICTURE := 21 # came later than the rest
 var draft: Dictionary
 var preview := Portrait.new()
 var _new := false
+var _setup := CheckButton.new()
 var _changed := {}
 var _page := 0
 var _mirror := Control.new()
@@ -46,7 +47,7 @@ var _options := {}
 var _colour_labels := {}
 var _next: Button
 var _zoom: Button
-var _scroll := ScrollContainer.new()
+var _scroll := preload("res://scripts/ui/page_scroll.gd").new()
 var _ended := false
 var _large := false
 var _pictures: Texture2D
@@ -107,11 +108,11 @@ func _build_book() -> void:
 	paper.border_color = HONEY
 	paper.set_border_width_all(4)
 	paper.set_content_margin_all(26)
-	paper.content_margin_top = 18
-	paper.content_margin_bottom = 20
+	paper.content_margin_top = 13
+	paper.content_margin_bottom = 13
 	_paper.add_theme_stylebox_override("panel", paper)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 9)
+	col.add_theme_constant_override("separation", 6)
 	_paper.add_child(col)
 	var head := _row(col)
 	var title := _label(tr("My gardener"), 46)
@@ -130,8 +131,6 @@ func _build_book() -> void:
 		tab.pressed.connect(_show_page.bind(i))
 		_tabs.append(tab)
 	col.add_child(_scroll)
-	_scroll.follow_focus = true
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	var book := VBoxContainer.new()
 	book.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -141,7 +140,7 @@ func _build_book() -> void:
 		var page := VBoxContainer.new()
 		page.size_flags_vertical = SIZE_EXPAND_FILL
 		page.alignment = BoxContainer.ALIGNMENT_CENTER
-		var gap := 6 if i in [3, 4] or _large else 10
+		var gap := 4 if i == 0 else (6 if i in [3, 4] or _large else 10)
 		page.add_theme_constant_override("separation", 4 if i == 4 and _large else gap)
 		page.name = TABS[i]
 		book.add_child(page)
@@ -188,7 +187,7 @@ func _build_me(page: VBoxContainer) -> void:
 	var group := _row(page, 14)
 	for gender: String in Profile.CHOICES.gender:
 		var choose := _option("gender", gender, tr("Girl") if gender == "girl" else tr("Boy"))
-		choose.custom_minimum_size.y = 88
+		choose.custom_minimum_size.y = 78
 		choose.add_theme_font_size_override("font_size", _font(33))
 		group.add_child(choose)
 	page.add_child(_label(tr("My village name"), 30))
@@ -222,6 +221,11 @@ func _build_me(page: VBoxContainer) -> void:
 		_name_input.text = draft.name
 		_next.grab_focus())
 	page.add_child(_name_input)
+	_setup.name = "FamilySetup"
+	_setup.text = tr("Set up family with a grown-up")
+	_setup.custom_minimum_size.y = 55
+	_setup.add_theme_font_size_override("font_size", _font(24))
+	page.add_child(_setup)
 	var hint := _label(tr("Choose a pretend name or leave it blank."), 22)
 	hint.add_theme_color_override("font_color", Color("705439"))
 	page.add_child(hint)
@@ -380,7 +384,10 @@ func _accept() -> void:
 		return
 	draft.name = Profile.clean(_name_input.text)
 	close()
-	accepted.emit(draft.duplicate())
+	var choices := draft.duplicate()
+	if _setup.button_pressed:
+		choices.setup_family = true
+	accepted.emit(choices)
 
 
 func close() -> void:

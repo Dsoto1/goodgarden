@@ -64,7 +64,7 @@ void fragment() {
 	float depth = smoothstep(-0.12, shallow_width, bank + (broad - 0.5) * 0.75);
 	float slope = 1.0 - max(dot(NORMAL, VIEW), 0.0);
 	float sky = slope * slope * slope;
-	vec3 base = mix(shallow, deep, depth);
+	vec3 base = mix(shallow * vec3(.89,.87,.77), deep * vec3(.98,.78,.82), depth);
 	base *= 0.86 + 0.22 * broad + 0.11 * wave;
 	vec3 light_color = mix(vec3(0.72,0.94,1.0), vec3(1.0,0.73,0.45), gg_dusk);
 	base = mix(base, light_color, sky * (0.23 + 0.18 * broad));

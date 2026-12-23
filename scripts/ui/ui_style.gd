@@ -59,9 +59,9 @@ static func build_theme(factor: float) -> Theme:
 	focus.set_corner_radius_all(14)
 	focus.set_expand_margin_all(3)
 	t.set_stylebox("focus", "Button", focus)
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "Button", INK)
-	t.set_color("font_disabled_color", "Button", Color(INK, 0.4))
+	t.set_color("font_disabled_color", "Button", Color(INK, 0.69))
 
 	t.set_type_variation("PrimaryButton", "Button")
 	# The same small stitched patches can stretch to a long answer.
@@ -71,7 +71,8 @@ static func build_theme(factor: float) -> Theme:
 		t.set_stylebox("normal", kind, _stitched(canvas, Color.WHITE))
 		t.set_stylebox("hover", kind, _stitched(canvas, Color(1.1, 1.08, 1.02)))
 		t.set_stylebox("pressed", kind, _stitched(canvas, Color(0.85, 0.82, 0.74)))
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		t.set_stylebox("hover_pressed", kind, t.get_stylebox("pressed", kind))
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "PrimaryButton", Color.WHITE)
 
 	# Shared stationery for names, private PIN fields and family letters:
@@ -113,9 +114,9 @@ static func _stitched(canvas: Texture2D, tint: Color) -> StyleBoxTexture:
 	patch.set_texture_margin_all(12)
 	patch.texture_margin_left = 22
 	patch.texture_margin_right = 22
-	patch.set_content_margin_all(10)
-	patch.content_margin_left = 20
-	patch.content_margin_right = 20
+	patch.set_content_margin_all(14)
+	patch.content_margin_left = 24
+	patch.content_margin_right = 24
 	return patch
 
 
@@ -185,16 +186,22 @@ static func toggle_row(text: String, on: bool, on_toggled: Callable) -> HBoxCont
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(words)
 	var c := CheckButton.new()
+	c.custom_minimum_size = Vector2(80, 64)
 	c.button_pressed = on
 	c.set_meta(&"spoken", text)
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c.toggled.connect(on_toggled)
 	row.add_child(c)
-	# Tapping the words flips the switch too.
-	words.mouse_filter = Control.MOUSE_FILTER_STOP
-	words.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			c.button_pressed = not c.button_pressed)
+	# Let the scroll container cancel a swipe before changing a setting.
+	# The switch remains the single keyboard focus target for this row.
+	words.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var tap := Button.new()
+	tap.flat = true
+	tap.focus_mode = Control.FOCUS_NONE
+	tap.mouse_filter = Control.MOUSE_FILTER_PASS
+	tap.pressed.connect(func() -> void: c.button_pressed = not c.button_pressed)
+	words.add_child(tap)
+	tap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return row
 
 

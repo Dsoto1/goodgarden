@@ -9,7 +9,7 @@ const SHIRTS := [["cloth_cream", "Cream"], ["cloth_red", "Red"], ["cloth_blue", 
 
 
 func show_peg() -> void:
-	open(640)
+	open(1000)
 	content.add_child(UiStyle.label(tr("What will you wear today?"), "PromptLabel"))
 	content.add_child(UiStyle.label(tr("A hat"), "SmallLabel"))
 	var hats := HATS.duplicate()
@@ -32,6 +32,7 @@ func _row(choices: Array, fact: String, default: String, swatches := false) -> H
 	var current := str(WorldState.get_fact(fact, default))
 	for c: Array in choices:
 		var b := UiStyle.button(tr(c[1]), false, str(c[0]) if c[0] else "bare")
+		b.add_theme_font_size_override("font_size", mini(32, roundi(26 * UiStyle.text_scale())))
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = str(c[0]) == current

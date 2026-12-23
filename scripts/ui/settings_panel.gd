@@ -49,7 +49,7 @@ func _choice(text: String, key: String, options: Array) -> void:
 	l.custom_minimum_size.x = 220
 	row.add_child(l)
 	var pick := OptionButton.new()
-	pick.custom_minimum_size.y = 44
+	pick.custom_minimum_size.y = 64
 	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for i in options.size():
 		pick.add_item(options[i][1], i)
@@ -71,7 +71,7 @@ func _slider(text: String, key: String, lo: float, hi: float, step: float) -> vo
 	s.step = step
 	s.value = Settings.get_value(key)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.custom_minimum_size.y = 44
+	s.custom_minimum_size.y = 64
 	# Only defer relayout while a pointer is dragging. Keys, the wheel and
 	# controller buttons change the value without ever emitting drag_ended.
 	s.drag_started.connect(func() -> void: s.set_meta("dragging", true))

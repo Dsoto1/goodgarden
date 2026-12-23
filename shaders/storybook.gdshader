@@ -6,6 +6,7 @@ render_mode specular_disabled, cull_back;
 #include "res://shaders/storybook_common.gdshaderinc"
 #include "res://shaders/patterns.gdshaderinc"
 #include "res://shaders/daylight.gdshaderinc"
+uniform sampler2D pigment : filter_linear_mipmap, repeat_enable;
 // Small animals: too low to hide the child, so the camera never cuts them
 // away (see_through.gdshaderinc). The hen being petted keeps her head.
 uniform bool stays_whole = false;
@@ -28,10 +29,13 @@ uniform bool snow_in_alpha = false;
 // so at Christmas it dusts them all over, thickest on top (Forest).
 uniform bool far_tree = false;
 
+uniform bool tailored = false;
+varying vec3 brush_at;
 varying vec3 world_pos;
 varying vec3 world_normal;
 
 void vertex() {
+	brush_at = VERTEX;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
@@ -58,13 +62,38 @@ void fragment() {
 		pat_strength = UV2.y;
 	}
 	float detail = 1.0;
-	if (pat > 0 && pat < 10) {
+	if (tailored) {
+		// Hair, headwear and the satchel are rigid bone attachments. Keep
+		// their strokes on the model, including when it turns or sits.
+		vec2 uv = brush_at.xy + brush_at.z * vec2(.54,-.34);
+		vec2 dab = texture(pigment, uv * 1.68).rg - vec2(.5);
+		float edge = 1. - clamp(dot(NORMAL, VIEW),0.,1.);
+		float cream = smoothstep(.66,.94,min(c.r,c.g));
+		c.rgb *= 1.0 + 0.22*dab.r + 0.18*dab.g - .23*edge*edge;
+		c.rgb *= mix(vec3(1.), vec3(.91,.865,.83), cream);
+	} else if (pat > 0 && pat < 10) {
 		float near = 1.0 - smoothstep(14.0, 46.0, length(VERTEX));
 		if (near > 0.0) {
-			detail = mix(1.0, pattern_value(pat, world_pos, world_normal, footprint), pat_strength * near);
+			vec2 plane = p_plane(world_pos, world_normal).xy;
+			vec2 paint = texture(pigment, plane * .211).rg;
+			float pool = dot(paint, vec2(.68,.32));
+			float strength = pat_strength * near;
+			detail = mix(1.0, pattern_value(pat, world_pos, world_normal, footprint, pool), strength);
+			// Ochre highlights and violet edges in the same stroke, carried
+			// across the masonry and timber of each facade.
+			vec3 wash = vec3(.96,.94,.95) + (pool-.5) * vec3(.38,.26,.09);
+			if (pat == 3) {
+				wash *= vec3(1.,.93,.91) + vec3(.04,.13,.19)*(paint.g-.5);
+			}
+			c.rgb *= mix(vec3(1.), wash, strength);
 		}
 	}
 	ALBEDO = grade(c.rgb) * detail;
+	if (far_tree) {
+		vec2 uv = world_pos.xy + vec2(.54,-.35)*world_pos.z;
+		vec3 marks = texture(pigment,uv*.041).rgb;
+		ALBEDO = hill_wash(canopy_wash(ALBEDO,marks,world_normal.y),world_pos,length(VERTEX));
+	}
 	if (deciduous) {
 		ALBEDO = leaf_color(ALBEDO, world_pos, false);
 	}
@@ -98,8 +127,11 @@ void fragment() {
 	EMISSION = emission_color;
 	if (window_pane) {
 		float lamplight = clamp(0.10 + 0.86 * gg_dusk + 0.27 * gg_rain + 0.5 * gg_christmas, 0.0, 1.0);
-		float glint = smoothstep(0.82, 0.97, fract((world_pos.x + world_pos.z - world_pos.y * 0.66) * 1.46));
-		ALBEDO *= mix(vec3(0.62, 0.82, 0.99), vec3(0.88, 0.52, 0.22), lamplight);
+		float pane = fract((world_pos.x + world_pos.z - world_pos.y * .66) * 1.46);
+		float glint = smoothstep(.71,.80,pane) - smoothstep(.83,.93,pane);
+		glint += .6 * (1. - smoothstep(.006,.03,abs(pane-.64)));
+		glint *= 1. - smoothstep(9.,24.,length(VERTEX));
+		ALBEDO *= mix(vec3(0.51, 0.75, 0.96), vec3(0.88, 0.52, 0.22), lamplight);
 		EMISSION = c.rgb * vec3(1.0,0.65,0.28) * lamplight + glint * vec3(0.12,0.13,0.14);
 	}
 	float mist = north_mist(world_pos, CAMERA_POSITION_WORLD.y, TIME);

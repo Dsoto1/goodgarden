@@ -31,6 +31,7 @@ var _world: World
 
 func show_map() -> void:
 	open(VIEW.x + 60, Color("efe0bb"))
+	content.add_theme_constant_override("separation", 5)
 	# Seen from above, the whole valley shows: no see-through hole round the child.
 	CameraRig.set_see_through(false)
 	closed.connect(func() -> void: CameraRig.set_see_through(true))
@@ -98,6 +99,10 @@ func show_map() -> void:
 	var done := UiStyle.button(tr("Close the map"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([garden, done])
+	# A scroll bar would cover the far side of this fixed-width map.
+	for control: Control in [_title, _toggle, close_x, garden, done]:
+		if control:
+			control.add_theme_font_size_override("font_size", mini(28, control.get_theme_font_size("font_size")))
 
 
 ## True once any place in the wider world has opened (or been visited).
@@ -156,7 +161,7 @@ func _place_pins(world: World) -> void:
 		var badge := Button.new()
 		badge.flat = true
 		badge.focus_mode = Control.FOCUS_NONE
-		badge.custom_minimum_size = Vector2(40, 40)
+		badge.custom_minimum_size = Vector2(68, 68)
 		badge.set_meta(&"spoken", tr(str(l[0])))
 		badge.tooltip_text = tr(str(l[0]))
 		badge.pressed.connect(func() -> void: AudioService.narrate(tr(str(l[0])), true))
@@ -165,7 +170,8 @@ func _place_pins(world: World) -> void:
 		badge.add_child(art)
 		_pins.add_child(badge)
 		badge.size = badge.custom_minimum_size
-		badge.position = map_point(l[2]) - badge.size / 2.0
+		badge.position = _free_spot(map_point(l[2]) - badge.size / 2.0, badge.size)
+		_taken.append(badge.get_rect())
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
 		if not entry.get("on_map", false):
 			continue
@@ -358,10 +364,10 @@ class Badge:
 
 	func _draw() -> void:
 		var c := size / 2.0
-		draw_circle(c + Vector2(2, 3), 19, Color(0, 0, 0, 0.2))
-		draw_circle(c, 19, Color("8fb27a"))
-		draw_arc(c, 19, 0, TAU, 24, Color("5a3d28"), 2.0)
-		Icon.draw(self, kind, Rect2(c - Vector2(14, 14), Vector2(28, 28)))
+		draw_circle(c + Vector2(2, 3), 27, Color(0, 0, 0, 0.2))
+		draw_circle(c, 27, Color("8fb27a"))
+		draw_arc(c, 27, 0, TAU, 24, Color("5a3d28"), 2.0)
+		Icon.draw(self, kind, Rect2(c - Vector2(20, 20), Vector2(40, 40)))
 
 
 class Stake:

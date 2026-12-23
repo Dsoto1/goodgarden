@@ -7,6 +7,10 @@ const ADULTS := ["miriam", "tobias", "ruth", "amos", "greta", "elias", "mara", "
 
 
 static func run(suite: Node) -> void:
+	var wash := load("res://assets/pigment.png") as Texture2D
+	suite.check(wash.get_size() == Vector2(256,256), "the brush sheet fits the tablet texture budget")
+	for kind: String in ["face","solid","ground","cloth","foliage"]:
+		suite.check(Style.shader(kind).get_default_texture_parameter(&"pigment") == wash, kind + " shares the same brush texture")
 	var poses := {}
 	var faces := {}
 	for id: String in ADULTS:
@@ -14,6 +18,10 @@ static func run(suite: Node) -> void:
 		var actor := CharacterModel.new().build(look)
 		suite.add_child(actor)
 		suite.check(look.get("person") == id and actor.personality and actor.personality.person == id, id + " has a personality of their own")
+		var body := actor._skeleton.get_node("Body") as MeshInstance3D
+		suite.check(body.material_override.shader == Style.shader("cloth") and body.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV] != null, id + " carries the wash with their clothes")
+		var hat := actor._crown.get_node("Batched") as MeshInstance3D
+		suite.check(hat.mesh.get_surface_count() == 1 and hat.material_override.get_shader_parameter("tailored") == true, id + " shares a single surface for hair and headwear")
 		var face := actor._face_ink
 		var features := [face.get_shader_parameter("eye_shape"), face.get_shader_parameter("smile_shape")]
 		faces[features] = true

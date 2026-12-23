@@ -38,7 +38,7 @@ static func run(suite: Node, main: Main) -> void:
 	world.set_evening(0.0)
 
 	Settings.set_value("reduced_motion", false)
-	player.teleport(Vector3(0.48, 0.11, -0.51), 0)
+	player.teleport(Vector3(.85, .11, .68), 0)
 	await suite.frames(6)
 	var seat := Interaction.focused
 	suite.check(seat and seat.prompt == "Sit at the table", "there is room to use the stool beside the supper task")

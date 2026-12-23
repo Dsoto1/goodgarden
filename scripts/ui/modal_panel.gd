@@ -31,6 +31,11 @@ func open(width := 680.0, fill := UiStyle.PAPER) -> VBoxContainer:
 ## scroll area and focus order stay the same as on any other card.
 func painted_page(width: float, piece: String, fill := UiStyle.PAPER) -> void:
 	open(width, fill)
+	# Keep opaque paper behind the artwork, even during a texture reload.
+	# With the 3D view asleep, a transparent dimmer shows the grey clear colour.
+	var paper := get_child(0) as ColorRect
+	if paper:
+		paper.color = Color("fff1d4")
 	var story := preload("res://scripts/ui/storybook.gd")
 	var backdrop := story.Board.new()
 	backdrop.texture = story.art(piece)
@@ -76,13 +81,13 @@ func _fit_to_screen() -> void:
 		return
 	_button_rows = _button_rows.filter(func(r: Control) -> bool: return is_instance_valid(r) and not r.is_queued_for_deletion())
 	var card := content.get_parent() as Control
-	var room := get_viewport_rect().size.y * 0.85 if _desk else get_viewport_rect().size.y - 24.0
+	# The desk's inner paper extends to the 5% inset. The card also
+	# has 12 units of padding, enough to keep short shelves on one page.
+	var room := get_viewport_rect().size.y * 0.90 if _desk else get_viewport_rect().size.y - 24.0
 	if card.get_combined_minimum_size().y <= room or content.has_node("FitScroll"):
 		return
-	var scroll := ScrollContainer.new()
+	var scroll := preload("res://scripts/ui/page_scroll.gd").new()
 	scroll.name = "FitScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", content.get_theme_constant("separation"))
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL

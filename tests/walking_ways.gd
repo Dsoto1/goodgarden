@@ -125,6 +125,18 @@ static func run(suite: Node, world: World) -> void:
 	query.transform.origin = back + Vector3.UP * 0.7
 	suite.check(not roads.within(hills) and roads.within(back) and space.intersect_shape(query, 1).is_empty(), "a garden saved out in the hills opens beside them, back on the land")
 	suite.check(world.open_spot(home).is_equal_approx(home), "and one saved anywhere else opens right there")
+
+	# --- Behind a painted door ----------------------------------------------
+	await tree.physics_frame
+	var maps := NavigationServer3D.map_get_iteration_id(map)
+	world.visits.enter(1)
+	var toy: Vector3 = world.visits.active.toy.global_position
+	var aisle := child._navigation_path(Vector3(toy.x, 0, toy.z + 1.2))
+	suite.check(aisle.size() > 0 and _flat(aisle[aisle.size() - 1] - toy) < 1.4, "one can walk about the room at once")
+	await tree.physics_frame
+	await tree.physics_frame
+	suite.eq(NavigationServer3D.map_get_iteration_id(map), maps, "and the valley's walking map isn't put together again for it")
+	world.move_player_to_anchor("outside_1")
 	child.stop()
 
 

@@ -4,8 +4,8 @@ extends RefCounted
 
 const SUN := Color("ffdb9f")
 
-var _sides := 10
-var _steps := 10
+var _sides := 8
+var _steps := 9
 var _head: Node3D
 var _key: String
 var _base: Color
@@ -139,9 +139,13 @@ func _tails(kind: String, s: int) -> void:
 		for i in 7:
 			var knot := Vector3(s*(206-6*i), 47-i*27, 12-i*21)
 			var sign_x := s if i%2 else -s
-			var shape := Vector3(39-i, 51-i, 41-i)
-			var loop := _round(knot + Vector3.RIGHT*sign_x*13, shape, _light if i%2 else _base)
+			var shape := Vector3(36-i, 49-i, 38-i)
+			var loop := _round(knot + Vector3.RIGHT*sign_x*13, shape, _base if i%2 else _shade)
 			loop.rotation = Vector3(0.55, 0, -0.89*sign_x)
+			# Tuck the ends of each strand under its neighbours.
+			_wisp(knot + Vector3(-sign_x*22,32,0), knot + Vector3(sign_x*58,25,-37),
+				knot + Vector3(sign_x*46,-18,-57), knot + Vector3(-sign_x*18,-32,-27),
+				19.0-i, _light if i%2 else _base)
 		var at := Vector3(166*s,-137,-129)
 		_tie(at, s)
 		for j: int in [-1, 1]:
@@ -195,11 +199,27 @@ func _curls(hat: String) -> void:
 			var size := 43.0 if _covered else 53+7.0*sin(i*1.9)
 			var tint: Color = [_base,_shade,_base,_light][i%4]
 			_round(at, Vector3.ONE*size, tint)
-			_round(at+Vector3(0.55*cos(a+0.32),0.48,0.55*sin(a+0.32))*size, Vector3.ONE*size*0.48, tint.lerp(_light, 0.6))
+			# A sweep of light curls over each tuft, turning with the head.
+			var out := Vector3(cos(a),0,sin(a))*size
+			var side := Vector3(-sin(a),0,cos(a))*size
+			var up := Vector3.UP * size
+			_wisp(at+side*.75, at+up*1.5+out*1.1, at-side*1.38+out,
+				at-side*.22+out*.8-up*.68, size*.37, tint.lerp(_light, .61))
+
+
+# Short accents only need five rings along the arc.
+func _wisp(a: Vector3, b: Vector3, c: Vector3, d: Vector3, width: float, tint: Color) -> void:
+	var sides := _sides
+	var steps := _steps
+	_sides = 5
+	_steps = 5
+	_lock(a,b,c,d,width,width*.85,tint)
+	_sides = sides
+	_steps = steps
 
 
 func _round(at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
-	var piece := MeshKit.sphere(_head, 0.1, at*0.001, _key, size*0.01, 16 if size.x > 100 else 9, 9 if size.x > 100 else 5)
+	var piece := MeshKit.sphere(_head, 0.1, at*0.001, _key, size*0.01, 15 if size.x > 100 else 8, 8 if size.x > 100 else 4)
 	piece.material_override = Style.flat(tint)
 	return piece
 
@@ -226,8 +246,10 @@ func _lock(a: Vector3, b: Vector3, c: Vector3, d: Vector3, width: float, depth: 
 			if _wrapped and p.y > 121 and p.z > 0:
 				p.x *= 1.0 - 0.14*smoothstep(121,187,p.y)
 			var gleam := maxf(0, 1.0 - absf(t-0.40+cos(angle)*0.047)*6.5)
-			var shine := gleam * (0.08 + 0.16*absf(sin(angle)))
-			_locks.set_color(tint.darkened(0.24*absf(cos(angle))).lerp(SUN, shine))
+			var shine := gleam * (0.09 + 0.26*absf(sin(angle)))
+			# A warmer ridge along each lock and a deeper root, baked once.
+			shine += 0.105 if j % 3 == 1 else 0.0
+			_locks.set_color(tint.darkened(0.29*absf(cos(angle)) + 0.10*t*t).lerp(SUN, shine))
 			_locks.add_vertex(p*0.001)
 			if i > 0:
 				var v := first + i*_sides + j

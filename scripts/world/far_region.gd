@@ -11,6 +11,7 @@ extends Region
 var area := Rect2(-12, -12, 24, 24)
 ## Which way the play camera looks here (radians, 0 = north).
 var view_yaw := 0.0
+var doorways: Array[Vector3] = []
 var _arrive := Transform3D.IDENTITY
 
 
@@ -93,7 +94,7 @@ func ring_of_trees(kinds: Array, count: int, inset := 1.5, seed_value := 1) -> v
 ## built (job spots come after build()), slide such trees along their edge,
 ## or leave them out where no room is clear.
 func _open_views() -> void:
-	var spots: Array[Vector3] = []
+	var spots: Array[Vector3] = doorways.duplicate()
 	for it: Interactable in find_children("*", "Interactable", true, false):
 		var holder: Node3D = it.get_parent() if it.get_parent() is Wanderer else it
 		spots.append(Props.relative_transform(holder, self).origin)

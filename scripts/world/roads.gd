@@ -43,6 +43,7 @@ var _areas: Array[Rect2] = [] # each place's walkable area, in world x/z
 var rolling_in := 0.0
 var _painted: Array[float] = [] # metres of each road painted now
 var _mist := -1.0
+var _brambles: Array[Node3D] = []
 var _reveal: Tween
 
 
@@ -193,6 +194,12 @@ func _show_ways() -> void:
 func _paint(lengths: Array[float], mist: float) -> void:
 	_painted = lengths.duplicate()
 	_mist = mist
+	# The two halves slide beneath the flanking trees during the existing
+	# mist reveal. Fast travel, loading and Less motion set the end pose.
+	if not _brambles.is_empty():
+		var spread := 1.0 if lengths[Roadside.CITY] > 0.0 else smoothstep(1.0, 2.0, mist)
+		_brambles[0].position.x = -spread * 3.23
+		_brambles[1].position.x = spread * 3.23
 	RenderingServer.global_shader_parameter_set(&"gg_mist", mist)
 	if ground == null:
 		return
@@ -462,6 +469,9 @@ func _name_zone(i: int) -> void:
 		var steps := maxi(1, int(ceil(line[k - 1].distance_to(line[k]) / 4.0)))
 		for s in steps:
 			var p := line[k - 1].lerp(line[k], float(s) / steps)
+			# The leading edge of the road name must stay beyond the hedge.
+			if i == Roadside.CITY and p.y > Terrain.ROADS[i][0].y - 5.1:
+				continue
 			if ValleyRegion.BOUNDS.grow(3.0).has_point(p) or _in_area(p, 3.0):
 				continue # (the zone reaches 3 m round each point)
 			var at := Vector3(p.x, Terrain.height(p.x, p.y) + 1.5, p.y)
@@ -498,6 +508,21 @@ func _gate(i: int, at: float, places: Array) -> void:
 	left.y = Terrain.height(left.x, left.z)
 	right.y = Terrain.height(right.x, right.z)
 	_thicket(node, p, dir, hash(PLACES[i]) + int(at))
+	if "city" in places:
+		var briar := Node3D.new()
+		briar.name = "Briar"
+		briar.position = (left+right)*.5 + Vector3(dir.x,0,dir.y)*.91
+		briar.rotation.y = atan2(-dir.x,-dir.y)
+		add_child(briar)
+		var hedge := preload("res://scripts/world/woodland.gd").new().hedge()
+		for side: float in [-1.,1.]:
+			var half := MeshInstance3D.new()
+			half.mesh = hedge
+			half.scale.x = side
+			half.visibility_range_end = 44.
+			half.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			briar.add_child(half)
+			_brambles.append(half)
 	var blocker := MeshKit.solid(self, Vector3(0.4, 3.0, left.distance_to(right) + 0.4), (left + right) / 2.0 + Vector3(0, 1.5, 0), atan2(right.x - left.x, right.z - left.z), MeshKit.LAYER_INVISIBLE)
 	_gates.append([node, blocker, places])
 

@@ -482,7 +482,8 @@ func _physics_process(delta: float) -> void:
 
 ## With `nearby`, a spot close to `point` is as good (see _this_side).
 func _navigation_path(point: Vector3, nearby := false) -> PackedVector3Array:
-	var map := get_world_3d().navigation_map
+	var world := get_parent() as World
+	var map := world.walking_map(global_position) if world else get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return PackedVector3Array()
 	var path := NavigationServer3D.map_get_path(map, global_position, point, true)

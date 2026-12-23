@@ -68,26 +68,36 @@ func set_lying(value: bool) -> void:
 	pose_changed.emit()
 
 
+## Of pieces that lie close together a finger means the one it is on, or else
+## the nearest. (The engine alone would take the one drawn last.)
 func _has_point(point: Vector2) -> bool:
+	var at := get_transform() * point
 	if illustrated_hit.is_valid():
-		return illustrated_hit.call(get_transform() * point)
-	var mine := _beside(point)
-	if mine == 0.0:
-		return true
-	var grow := (Vector2(MIN_TOUCH, MIN_TOUCH) - size).max(Vector2.ZERO) / 2.0
-	if not Rect2(-grow, size + grow * 2.0).has_point(point):
-		return false
-	# Between two small pieces the nearer one is meant, not the one drawn last.
-	for other in get_parent().get_children() if get_parent() else []:
-		if other is DragPiece and other != self and other.visible and other.mouse_filter != MOUSE_FILTER_IGNORE \
-				and not other.illustrated_hit.is_valid() and other._beside(other.get_transform().affine_inverse() * (get_transform() * point)) < mine:
+		return illustrated_hit.call(at)
+	var mine := _beside(at)
+	if mine == INF or dragging or not get_parent():
+		return mine < INF
+	for other in get_parent().get_children():
+		if other == self or not other is DragPiece or not other.visible or other.mouse_filter == MOUSE_FILTER_IGNORE or other.illustrated_hit.is_valid():
+			continue
+		var its: float = other._beside(at)
+		if its < mine or (its == mine and at.distance_squared_to(other.center()) < at.distance_squared_to(center())):
 			return false
 	return true
 
 
-## How far `point` (in the piece's own space) lies beside the piece; 0 on it.
-func _beside(point: Vector2) -> float:
-	return point.distance_to(point.clamp(Vector2.ZERO, size))
+## How far a place on the board lies beside the piece: 0 when it is on it, INF
+## where a finger no longer reaches it. What is fixed in its place comes after
+## anything that can be picked up.
+func _beside(at: Vector2) -> float:
+	var point := get_transform().affine_inverse() * at
+	# Keep a small piece easy to catch as the board scales down.
+	var least := maxf(MIN_TOUCH, 64.0 / maxf(0.5, get_global_transform().x.length()))
+	var grow := (Vector2.ONE * least - size).max(Vector2.ZERO) / 2.0
+	if not Rect2(-grow, size + grow * 2.0).has_point(point):
+		return INF
+	var off := point.distance_to(point.clamp(Vector2.ZERO, size))
+	return off if draggable or off == 0.0 else off + 1000.0
 
 
 func _draw() -> void:

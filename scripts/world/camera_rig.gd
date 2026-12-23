@@ -169,6 +169,9 @@ func _update(delta: float, instant: bool) -> void:
 			ahead = ahead.limit_length(LOOK_AHEAD)
 			# Close behind a house, lean less: the child stays in the picture.
 			look_goal += ahead * _clearance(look_goal + ahead, _arm())
+	# A small cutaway can frame both the work table and the exit.
+	if goal.has("room_center"):
+		look_goal = goal.room_center.lerp(look_goal, 0.14)
 	if not _focus.is_empty():
 		goal.merge(_focus, true)
 		look_goal = _focus["point"]

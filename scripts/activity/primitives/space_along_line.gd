@@ -57,6 +57,30 @@ func _build() -> void:
 	queue_redraw()
 
 
+# A tap on the stick measures from the last well-spaced peg. The child
+# can then tap a peg and point to the mark, or still drag either tool.
+func _pick(piece: DragPiece) -> void:
+	if is_done:
+		return
+	if piece == stick:
+		clear_pick()
+		show_hint()
+	else:
+		super(piece)
+
+
+func _place_at(point: Vector2) -> void:
+	var peg := _picked
+	clear_pick()
+	if is_done or not peg or not peg.draggable or absf(point.y - _row_y) > 60 + snap_tolerance:
+		return
+	peg.stop_move()
+	if _hint_ghost > 0 and absf(point.x - _hint_ghost) <= snap_tolerance:
+		point.x = _hint_ghost
+	peg.set_center(point)
+	_on_marker_dropped(peg)
+
+
 func reset_step() -> void:
 	_checking = false
 	_hint_ghost = -1.0

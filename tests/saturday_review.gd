@@ -52,7 +52,7 @@ static func run(suite: Node, main: Main) -> void:
 	keys.show_keyboard()
 	keys._free_play()
 	suite.check(not SaturdayPlan.done(SaturdayPlan.MUSIC), "opening the keyboard leaves room to play")
-	keys._play(60)
+	keys._keys[60].button_down.emit()
 	suite.check(SaturdayPlan.done(SaturdayPlan.MUSIC) and SaturdayPlan.current().is_empty(), "a child's own note starts free time")
 	keys.close()
 	WorldState.clear_fact(SaturdayPlan.MUSIC)

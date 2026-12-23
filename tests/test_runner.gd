@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 5123
+const MIN_CHECKS := 5640
 
 var _failures := 0
 var _checks := 0
@@ -1268,6 +1268,7 @@ func test_large_text_fits() -> void:
 	check(panel.content.get_node_or_null("FitScroll") != null, "a tall card scrolls")
 	check(card.get_combined_minimum_size().y <= panel.get_viewport_rect().size.y, "and fits on the screen")
 	check(ok.get_parent().get_parent() == panel.content, "its buttons stay outside the scrolling part")
+	await preload("res://tests/tablet_play.gd").pages(self, panel.content.get_node("FitScroll"), ok)
 	panel.close()
 
 
@@ -2147,6 +2148,10 @@ func test_vertical_slice_end_to_end() -> void:
 	check(pocket.get_child(0).get_child_count() == 6, "all six backpack actions have a pocket")
 	var last_right := 0.0
 	for tile: Button in pocket.get_child(0).get_children():
+		var caption := tile.get_child(0) as Label
+		var points := caption.get_theme_font_size("font_size")
+		var width := caption.get_theme_font("font").get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+		check(width <= 102, "the backpack studs leave the whole name visible for " + tile.name)
 		if tile.visible:
 			check(tile.position.x >= last_right and tile.size.x >= 100, "large separate pocket for " + tile.name)
 			last_right = tile.position.x + tile.size.x
@@ -2622,7 +2627,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(home_place.keepsakes.shown() > kept_before, "and the found egg is kept in the bowl at home")
 	WorldState.set_fact("home.guest_day", Days.current_day)
 	extras.sync()
-	check(extras._guest.visible and extras._guest_talk != null, "on a surprise day someone comes to supper")
+	check(world.household.guests.is_empty(), "a saved supper day cannot invite a stranger")
 	# Collections: a whole section found earns a star, once.
 	for egg_kind: String in HomeSurprises.EGGS:
 		WorldState.set_fact("eggs.found." + egg_kind, Days.current_day)
@@ -2705,6 +2710,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/calendar.gd").run_world(self, main)
 		await preload("res://tests/quiet_edges.gd").run(self, main)
 		await preload("res://tests/christmas.gd").run(self, main)
+		await preload("res://tests/tablet_play.gd").homes(self, main.world)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()
@@ -2818,6 +2824,7 @@ func _play_outro(ws: ActivityWorkspace) -> void:
 
 
 func test_songbook() -> void:
+	await preload("res://tests/tablet_play.gd").keys(self)
 	var panel := ToyKeyboardPanel.new()
 	add_child(panel)
 	panel.show_keyboard()
@@ -2835,5 +2842,10 @@ func test_songbook() -> void:
 			for note in panel._song:
 				panel._played(note)
 			check(ToyPiano.learned(i) and ToyPiano.available() == mini(12, 5 + i), "song %d unlocks only once" % i)
+	panel.theme = UiStyle.build_theme(UiStyle.MAX_TEXT)
+	panel._christmas = false
+	panel._show_book()
+	await frames(6)
+	check(not panel._book_scroll.get_v_scroll_bar().visible and panel._book.find_children("*", "Button", true, false).size() >= 13, "all twelve unlocked songs and the return button fit together")
 	panel.close()
 	await frames(2)

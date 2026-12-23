@@ -114,6 +114,10 @@ static func _touch(suite: Node, finger: int, at: Vector2, down := true, slide :=
 
 
 static func _piano(suite: Node) -> void:
+	# In the tiny window of a run without a screen the letters come out too tall.
+	var root := suite.get_tree().root
+	var was := root.size
+	root.size = Vector2i(1180, 820)
 	var page := ToyKeyboardPanel.new()
 	page.theme = UiStyle.build_theme(1.0)
 	suite.add_child(page)
@@ -137,13 +141,13 @@ static func _piano(suite: Node) -> void:
 	_touch(suite, 1, middle.call(64))
 	_touch(suite, 2, middle.call(67))
 	suite.eq(heard.call(), notes.call([64, 67]), "other fingers play while the first one rests on its key")
-	suite.check(page._keys[64].self_modulate != Color.WHITE and page._keys[62].self_modulate == Color.WHITE, "and each key looks pressed")
+	suite.check(page._keys[64].button_pressed and not page._keys[62].button_pressed, "and each key looks pressed")
 	_touch(suite, 1, middle.call(64), false)
 	_touch(suite, 1, middle.call(64))
 	suite.eq(heard.call(), notes.call([64]), "again and again")
 	for finger in 3:
 		_touch(suite, finger, middle.call([60, 64, 67][finger]), false)
-	suite.check(page._keys.values().all(func(b: Button) -> bool: return b.self_modulate == Color.WHITE) and heard.call().is_empty(), "and no key when the fingers are gone")
+	suite.check(page._keys.values().all(func(b: Button) -> bool: return not b.button_pressed) and heard.call().is_empty(), "and no key when the fingers are gone")
 	_touch(suite, 0, middle.call(60))
 	for k in 21:
 		_touch(suite, 0, middle.call(60).lerp(middle.call(67), k / 20.0), true, true)
@@ -171,4 +175,5 @@ static func _piano(suite: Node) -> void:
 		_touch(suite, finger, drum, false)
 	suite.check(heard.call().is_empty(), "and once for each touch")
 	page.close()
+	root.size = was
 	await suite.frames(2)

@@ -167,11 +167,11 @@ func _sow(it: SeedLight, far: float) -> void:
 ## incomplete paths to a different indoor floor. Approach the cottage along
 ## the centre of the porch so the bird clears the open door and flowerpots.
 func plan(from: Vector3, to: Vector3, reach: float) -> bool:
-	var map := get_world_3d().navigation_map
+	var world := get_tree().get_first_node_in_group("world") as World
+	var map := world.walking_map(from) if world else get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return false
 	var stops := PackedVector3Array()
-	var world := get_tree().get_first_node_in_group("world") as World
 	if world and world.regions.has("home"):
 		var home: Region = world.regions.home
 		var inside := Rect2(-4, -3, 8, 6)

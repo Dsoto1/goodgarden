@@ -10,13 +10,13 @@ extends RefCounted
 const FACES := {
 	"miriam": {
 		"face": Vector3(1.05, 0.94, -4), "nose": Vector3(1.03, 0.79, 0.94),
-		"eyes": Vector4(64, 33, 29, 2), "brows": Vector4(58, 10, 5.9, 0),
-		"smile": Vector4(43, 14, 0, 0.8), "lines": 0.85, "lashes": true,
+		"eyes": Vector4(60, 32, 26, 3), "brows": Vector4(51, 8, 5.3, 2),
+		"smile": Vector4(46, 14, 2, 0.9), "lines": 0.85, "lashes": true,
 	},
 	"tobias": {
 		"face": Vector3(1.105, 1.04, 1), "nose": Vector3(1.55, 1.16, 1.29),
-		"eyes": Vector4(68, 29, 26, -1), "brows": Vector4(55, 12, 8.6, -2),
-		"smile": Vector4(38, 16, 0, 0.6), "blush": 0.83,
+		"eyes": Vector4(61, 31, 25, 1), "brows": Vector4(55, 12, 8.6, -2),
+		"smile": Vector4(51, 13, 2, 0.65), "blush": 0.46,
 	},
 	"ruth": {
 		"face": Vector3(0.96, 0.87, 9), "nose": Vector3(1.12, 0.93, 1.14),

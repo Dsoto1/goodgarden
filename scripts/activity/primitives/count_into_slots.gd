@@ -172,7 +172,8 @@ func _dimple(i: int, n: int) -> Vector2:
 		var per_row := ceili(n / 2.0)
 		var row := i / per_row
 		var in_row := mini(per_row, n - row * per_row)
-		return Vector2((i % per_row - (in_row - 1) / 2.0) * 38.0, -6.0 + row * 26.0)
+		var gap := minf(38.0, 110.0 / maxf(per_row - 1, 1))
+		return Vector2((i % per_row - (in_row - 1) / 2.0) * gap, -10.0 + row * 32.0)
 	if n == 1:
 		return Vector2.ZERO
 	var a := -PI / 2.0 + TAU * i / n

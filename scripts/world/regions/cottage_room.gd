@@ -2,6 +2,7 @@ extends RefCounted
 ## Details that remain when the roof lifts away. Keep the centre of the room
 ## open so the child can see the letter, the work table and the way outside.
 
+const MEAL := Vector3(.4, 0, 1.28)
 const Shell := preload("res://scripts/world/regions/cottage.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
 
@@ -69,7 +70,7 @@ static func _bedroom(room: Node3D) -> void:
 static func _rug(room: Node3D) -> void:
 	# Join the bands edge to edge in a single surface. Seven stacked discs
 	# left just 3 mm between colours, less than a depth step on some tablets.
-	var center := Vector3(-0.47, 0.115, 0.71)
+	var center := Vector3(-.94, 0.115, .83)
 	var bands := ["felt_blue", "cloth_cream", "cloth_red", "cloth_gold", "cloth_cream", "felt_blue", "cloth_blue"]
 	var radius := [1.67, 1.59, 1.53, 1.28, 1.22, 1.15, 1.09, 0.0]
 	var rim := PackedVector3Array()
@@ -106,11 +107,11 @@ static func _rug(room: Node3D) -> void:
 
 static func _kitchen(room: Node3D) -> void:
 	# A runner between the two place settings, clear of the plates and jug.
-	MeshKit.box(room, Vector3(0.29, 0.01, 1.5), Vector3(1.6, 0.856, -1.2), "cloth_cream")
-	MeshKit.box(room, Vector3(0.29, 0.29, 0.015), Vector3(1.6, 0.713, -0.444), "cloth_cream")
+	MeshKit.box(room, Vector3(0.29, 0.01, 1.5), MEAL + Vector3(1.6, 0.856, -1.2), "cloth_cream")
+	MeshKit.box(room, Vector3(0.29, 0.29, 0.015), MEAL + Vector3(1.6, 0.713, -0.444), "cloth_cream")
 	for x: float in [1.5, 1.7]:
-		MeshKit.box(room, Vector3(0.025, 0.01, 1.51), Vector3(x, 0.861, -1.2), "cloth_red")
-		MeshKit.box(room, Vector3(0.025, 0.304, 0.015), Vector3(x, 0.713, -0.438), "cloth_red")
+		MeshKit.box(room, Vector3(0.025, 0.01, 1.51), MEAL + Vector3(x, 0.861, -1.2), "cloth_red")
+		MeshKit.box(room, Vector3(0.025, 0.304, 0.015), MEAL + Vector3(x, 0.713, -0.438), "cloth_red")
 	# A cast iron stove with a firebox and a shelf for the water jug.
 	MeshKit.box(room, Vector3(0.9, 0.9, 0.7), Vector3(3.3, 0.45, -2.4), "dark", true)
 	MeshKit.box(room, Vector3(1.38, 0.08, 0.8), Vector3(3.07, 0.9, -2.42), "stone_dark")

@@ -110,7 +110,7 @@ func appear_behind(quiet := false) -> void:
 	back.y = 0.0
 	back = back.normalized() if back.length() > 0.01 else Vector3.BACK
 	var spot := player.global_position + back * BEHIND
-	var map := get_world_3d().navigation_map
+	var map := _world.walking_map(player.global_position)
 	if NavigationServer3D.map_get_iteration_id(map) > 0:
 		# Behind her, else beside or ahead: walkable ground at her own level,
 		# never a bench top or the inside of a wall.
@@ -254,7 +254,7 @@ func _walk_after(player: Player, delta: float) -> void:
 
 ## Asks the navigation map for the way. Returns false when there is none.
 func _find_path(goal: Vector3) -> bool:
-	var map := get_world_3d().navigation_map
+	var map := _world.walking_map(goal)
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		_path = PackedVector3Array([goal])
 		return true

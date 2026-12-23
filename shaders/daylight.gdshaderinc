@@ -26,11 +26,34 @@ float north_mist(vec3 p, float camera_y, float time) {
 	float inside = 1.0 - smoothstep(wide * (0.42 + 0.12 * drift), wide * (0.92 + 0.16 * drift), abs(p.x - middle));
 	float high = smoothstep(4.0 + 6.0 * drift, 36.0 + 8.0 * drift, p.y);
 	float close = mix(42.0, 7.0, clamp(gg_mist - 1.0, 0.0, 1.0));
-	return min(gg_mist, 1.0) * inside * smoothstep(2.0, close, north) * mix(0.93, 0.70, high);
+	// Keep the upper windows visible through the veil. When the parade
+	// lifts the hedge the nearer mist still hides the arriving cottages.
+	float veil = mix(.86,.40,high);
+	float roll = clamp(gg_mist-1.,0.,1.) * smoothstep(1.,9.,north);
+	return inside * (min(gg_mist,1.)*smoothstep(2.,close,north)*veil + roll*(.11+.44*high));
+}
+
+// Lighter bands at the foot of each ridge, cooler on high ground.
+// The same aerial colour belongs to both the hillside and its trees.
+vec3 hill_wash(vec3 colour, vec3 at, float away) {
+	float depth = smoothstep(24.,119.,away);
+	float valley = 1. - smoothstep(2.,33.,at.y);
+	vec3 air = mix(vec3(.34,.44,.63),vec3(.76,.76,.64),valley);
+	air = mix(air,mix(vec3(.40,.31,.57),vec3(.91,.53,.38),valley),gg_dusk);
+	return mix(colour, air, depth * (.26 + .16*valley) * (1.-.64*gg_rain));
+}
+
+// Broad pools of cool shadow and little ochre flecks where leaves turn
+// in the sun. Reuse the paint sheet from the characters and the meadow.
+vec3 canopy_wash(vec3 colour, vec3 marks, float up) {
+	float light = marks.r*.54 + marks.g*.46 - .5 + .13*up;
+	vec3 hue = mix(vec3(.54,.66,.81),vec3(1.33,1.19,.94),smoothstep(-.29,.31,light));
+	float edge = smoothstep(.62,.9,marks.b)*smoothstep(-.52,.46,up);
+	return colour * hue + edge*vec3(.22,.16,.044);
 }
 
 vec3 mist_color() {
-	vec3 day = mix(vec3(0.74, 0.86, 0.94), vec3(0.50, 0.40, 0.52), gg_dusk * 0.9);
+	vec3 day = mix(vec3(.83,.845,.97), vec3(.72,.46,.54), gg_dusk * 0.9);
 	return mix(day, vec3(0.50, 0.60, 0.66), gg_rain * 0.7);
 }
 

@@ -82,7 +82,34 @@ func build() -> void:
 		_landmark(str(l[1]), Vector3(at.x, y, at.y), l[2], l[3]).set_meta(&"place", l[5])
 	for road: String in _waiting:
 		StaticBatch.merge(_waiting[road], 40.0)
+	_bellflowers(_group_for("city"))
 	sync_landmarks()
+
+
+## Little pools of blue and gold appear with the road. Keep them off the
+## walking surface and clear of the cottages. The whole verge is one draw.
+func _bellflowers(parent: Node3D) -> void:
+	var row := MultiMesh.new()
+	row.transform_format = MultiMesh.TRANSFORM_3D
+	row.mesh = GroundCover.flower_drift("flower_b")
+	var sites: Array[Transform3D] = []
+	for i in 27:
+		var side := -1.0 if i%5 < 3 else 1.0
+		var s := Roadside.spot(Roadside.CITY, 10.+i*1.35, side*(3.55+.43*sin(i*2.19)))
+		var at: Vector3 = s.pos
+		if Terrain.near_wayside(at.x,at.z,3.5) or Terrain.road_distance(at.x,at.z) < Roads.VERGE+.74:
+			continue
+		var size := 1.08+.25*cos(i*2.4)
+		sites.append(Transform3D(Basis(Vector3.UP, i*1.74).scaled(Vector3.ONE*size),at))
+	row.instance_count = sites.size()
+	for i in sites.size():
+		row.set_instance_transform(i,sites[i])
+	var drift := MultiMeshInstance3D.new()
+	drift.name = "Bellflowers"
+	drift.multimesh = row
+	drift.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	drift.visibility_range_end = 42.
+	parent.add_child(drift)
 
 
 func _group_for(road: String) -> Node3D:

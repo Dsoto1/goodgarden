@@ -65,7 +65,7 @@ static func run(suite: Node, main: Main) -> void:
 ## Every piece of Christmas in the world, however deep it hangs.
 static func _found(world: World) -> Array:
 	return world.find_children("*", "", true, false).filter(func(n: Node) -> bool:
-		return n is FairyLights or n is Snowman or n is Crib or n is ChristmasTree or n is ChristmasHome)
+		return (n is FairyLights and not n.get_parent() is FloorPiano) or n is Snowman or n is Crib or n is ChristmasTree or n is ChristmasHome)
 
 
 ## What the day asks and what the garden remembers.
@@ -329,6 +329,9 @@ static func _presents(suite: Node, main: Main) -> void:
 	Settings.set_value("reduced_motion", true)
 	var day := Days.current_day
 	suite.check(home.present.is_available() and home.present.is_offered(), "a present waits under the child's own tree")
+	var last := int(WorldState.get_fact("christmas.home_carol",0))
+	home.carol.trigger()
+	suite.check(home.present.is_offered() and WorldState.get_fact("christmas.home_carol") == (last+1)%3, "playing the little tree keeps the present wrapped")
 	home.present.trigger()
 	await suite.wait(1.1)
 	suite.check(WorldState.get_fact("player.hat") == "bobble" and Profile.offered("hat").has("bobble"), "the first one is a warm red hat, and it stays in the wardrobe")
@@ -405,7 +408,10 @@ static func _saturday(suite: Node, main: Main) -> void:
 	var child := world.player
 	var before := [child.global_position, child.rotation.y]
 	child.teleport(fun.to_global(SaturdayFun.SNOWMAN + SaturdayFun.SNOW_SPOT + Vector3(0, 0.05, 0)), 0.0)
-	await suite.frames(4)
+	# Interaction focus updates in physics. On a fast runner four rendered
+	# frames can still show the letter stand from before the teleport.
+	await suite.get_tree().physics_frame
+	await suite.get_tree().physics_frame
 	main.hud._listening = true
 	main.hud.refresh()
 	var says := [main.hud._prompt_label.text]

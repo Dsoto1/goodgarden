@@ -64,9 +64,7 @@ func show_journal() -> void:
 	hear.focus_mode = Control.FOCUS_NONE
 	hear.pressed.connect(func() -> void: AudioService.narrate(_spoken_page(), true))
 	top.add_child(hear)
-	_scroll = ScrollContainer.new()
-	_scroll.follow_focus = true
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll = preload("res://scripts/ui/page_scroll.gd").new()
 	Story.place(book, _scroll, 0.532, 0.29, 0.367, 0.525)
 	_page = VBoxContainer.new()
 	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL

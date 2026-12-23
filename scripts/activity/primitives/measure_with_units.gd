@@ -48,7 +48,10 @@ func _build() -> void:
 		var index := i
 		plant.gui_input.connect(func(e: InputEvent) -> void:
 			if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
-				choose_tallest(index))
+				if _picked and not measured:
+					_place_at(columns[index].center())
+				else:
+					choose_tallest(index))
 		add_child(plant)
 		_plants.append(plant)
 		var col := DropSlot.create("unit_block", Vector2(_unit + 8, heights[i] * _unit), {"index": i})

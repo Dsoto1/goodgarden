@@ -370,7 +370,7 @@ func _trees() -> void:
 	# path moved to where nobody walks past them on the north side. A tree
 	# someone does walk behind steps out of the picture (Region.steps_aside).
 	var spots := [
-		[-18.3, 16.0, 1.0, "tree_a"], [-34.6, -5.0, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-23.2, -0.8, 1.0, "grove_a_small"],
+		[-18.3, 16.0, 1.0, "tree_a"], [-34.6, -5.0, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-22.7, -1.3, 1.0, "grove_a_small"],
 		[12, 21.5, 1.0, "tree_a"], [20, 22.0, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
 		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [21.0, -7.2, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
 		[-33, -31, 1.0, "grove_b_medium"], [-12, -45, 1.0, "grove_a_small"],
@@ -403,11 +403,12 @@ func _trees() -> void:
 	Props.place(self, "windmill", Vector3(31.2, 0, -42.4), -0.4)
 	var mill_at := Vector3(-21, 0, Terrain.river_z(-21) + Terrain.river_half_width(-21, false) + 0.1)
 	Props.place(self, "watermill", mill_at, PI)
-	# From day 8 the mill takes grain to clean and flour to weigh; sacks of
-	# flour wait by its door once it has been made.
+	# From day 8 the mill takes grain to clean and flour to weigh, from the
+	# sack beside its wheel; sacks of flour wait there once it has been made.
+	Props.place(self, "sack", mill_at + Vector3(1.95, 0, 2.5), 0.4)
 	var mill := Interactable.create(self, mill_at + Vector3(2.4, 0, 3.2), "Help at the mill", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "mill_flour", position + mill_at + Vector3(0, 1.2, 1.5)), 0.8, 1.8)
-	mill.round_thing(mill_at + Vector3(0, 0.78, 1.82), Vector2(0.75, 1.55)) # the stone the wheel turns on
+	mill.round_thing(mill_at + Vector3(1.95, 0.35, 2.5), Vector2(0.6, 0.7))
 	mill.conditions = [{"day_at_least": 8}]
 	mill.set_meta(&"activity", "mill_flour")
 	add_anchor("mill_tobias", mill_at + Vector3(3.6, 0, 3.6), PI * 0.75)
@@ -423,7 +424,7 @@ func _trees() -> void:
 	CraftedProps.grain_field(self, Vector3(29.5, 0, -0.5), Vector2(6.0, 4.4), -0.2, 4)
 	var rocks := ["rock", "rock_b", "rock_c"]
 	# Out in the open meadow, clear of buildings, pens and paths.
-	for r: Array in [[-9.5, 12.5], [17, -6], [-29, -38.5], [22, -8.5], [-33.0, 2.7], [2, -45]]:
+	for r: Array in [[-14.8, 12.6], [17, -6], [-29, -38.5], [22, -8.5], [-33.0, 2.7], [2, -45]]:
 		Props.place(self, rocks[rng.randi() % 3], Vector3(r[0], Terrain.height(r[0], r[1]), r[1]), rng.randf() * TAU, rng.randf_range(0.7, 1.2))
 	# Pebbles at the water's edge, lilies in the slow water, reeds on the banks.
 	for i in 14:
@@ -440,7 +441,7 @@ func _trees() -> void:
 			x += 6.0
 		Props.place(self, "waterlily", Vector3(x, Terrain.RIVER_LEVEL + 0.01, Terrain.river_z(x) + rng.randf_range(-1.2, 1.2)), rng.randf() * TAU)
 
-	for c: Array in [[-40, 34, -110, "cloud_big"], [10, 40, -150, "cloud_small"], [60, 30, -120, "cloud_big"], [-80, 38, -160, "cloud_small"]]:
+	for c: Array in [[-40, 34, -110, "cloud_big"], [-22, 43, -151, "cloud_small"], [60, 30, -120, "cloud_big"], [-80, 38, -160, "cloud_small"]]:
 		Props.place(self, c[3], Vector3(c[0], c[1], c[2]), 0.0, 2.5)
 
 

@@ -463,7 +463,7 @@ func _name_field() -> LineEdit:
 ## Big letters in order, seven to a row, and a wide rubber at the end.
 func _letter_tray() -> Control:
 	var tray := VBoxContainer.new()
-	tray.add_theme_constant_override("separation", 8)
+	tray.add_theme_constant_override("separation", 5) # in all, just high enough at the largest letters
 	tray.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var row: HBoxContainer
 	for i in 27:

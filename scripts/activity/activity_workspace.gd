@@ -43,6 +43,8 @@ var _switch: Icon.IconButton
 var _show_art := true
 var _verse: Button
 var _prompt_buttons: HBoxContainer
+var _guide: VBoxContainer
+var _answers: HBoxContainer
 var _restart_button: Button
 var _hint_button: Button
 var _leave_button: Button
@@ -106,6 +108,7 @@ func _build_layout() -> void:
 	hear.pressed.connect(_on_hear_pressed)
 	_speaker = Label.new()
 	var controls := HBoxContainer.new()
+	_answers = controls
 	controls.add_theme_constant_override("separation", 10)
 	if reflective:
 		_prompt = ScriptureLeaf.passage(true)
@@ -136,12 +139,14 @@ func _build_layout() -> void:
 		_prompt = prompt
 		text_col.add_child(_prompt)
 		var guide := VBoxContainer.new()
+		_guide = guide
 		guide.alignment = BoxContainer.ALIGNMENT_CENTER
 		card_row.add_child(guide)
 		_speaker.add_theme_color_override("font_color", Color("3b3430", 0.8))
 		_speaker.theme_type_variation = "SmallLabel"
 		_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		guide.add_child(_speaker)
+		_speaker.add_theme_font_size_override("font_size", mini(28, _speaker.get_theme_font_size("font_size")))
 		guide.add_child(hear)
 	text_col.add_child(controls)
 	_prompt_buttons = HBoxContainer.new()
@@ -211,6 +216,8 @@ func _build_layout() -> void:
 	if reflective:
 		_leave_button.set_meta(&"spoken", tr("Return to the shelf"))
 	right.add_child(_leave_button)
+	for tool: Button in [pause, _restart_button, _hint_button, _leave_button]:
+		tool.add_theme_font_size_override("font_size", mini(31, tool.get_theme_font_size("font_size")))
 	_update_controls()
 	cursor = VirtualCursor.new()
 	add_child(cursor)
@@ -390,6 +397,11 @@ func _set_prompt(text: String) -> void:
 		_verse.text = str(excerpt.get("reference", ""))
 		_verse.set_meta(&"spoken", tr("Open the Bible at %s") % _verse.text)
 	else:
+		# Keep the largest lettering for short instructions. Long sentences
+		# still grow with the text setting, leaving room to use the board.
+		var large := roundi(30 * UiStyle.text_scale())
+		var limit := 35 if text.length() > 86 else (40 if text.length() > 55 else large)
+		_prompt.add_theme_font_size_override("font_size", mini(large, limit))
 		(_prompt as Label).text = text
 	# A board can move from arranging pieces to answering a question
 	# within the same step. Offer only controls that work at this point.
@@ -410,16 +422,32 @@ func _open_verse() -> void:
 
 func _set_prompt_buttons(actions: Array) -> void:
 	for c in _prompt_buttons.get_children():
+		_prompt_buttons.remove_child(c)
 		c.queue_free()
+	# Place one action beside the instruction, under the speaker. Keep
+	# several answers together across the full width below the words.
+	if _guide:
+		var destination: Container = _guide if actions.size() == 1 else _answers
+		if _prompt_buttons.get_parent() != destination:
+			_prompt_buttons.reparent(destination, false)
 	for a: Dictionary in actions:
 		var primary: bool = a.get("primary", false)
 		var b := UiStyle.story_button(str(a.get("label", "")), primary, str(a.get("icon", "next" if primary else "")))
 		b.pressed.connect(a["callback"])
 		_prompt_buttons.add_child(b)
+		b.add_theme_font_size_override("font_size", mini(33, b.get_theme_font_size("font_size")))
+		if b.text.is_valid_int():
+			b.custom_minimum_size = Vector2(84, 76)
 	# The main button starts selected. A row of answers (numbers to choose
 	# from) starts with none selected, so no answer looks suggested.
 	if actions.size() > 0 and actions.back().get("primary", false):
-		(_prompt_buttons.get_child(_prompt_buttons.get_child_count() - 1) as Button).call_deferred("grab_focus")
+		_focus_action.call_deferred(_prompt_buttons.get_child(-1))
+
+
+func _focus_action(button: Button) -> void:
+	# A quick turn of the page can already have replaced this action.
+	if is_instance_valid(button) and button.is_visible_in_tree() and not button.is_queued_for_deletion():
+		button.grab_focus()
 
 
 # --- Controls ----------------------------------------------------------------

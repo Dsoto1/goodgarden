@@ -66,7 +66,7 @@ func build() -> void:
 		hen.set_meta(&"animal_kind", "hen")
 		add_child(hen)
 	# Both on the north side of their fence, the side the farm is seen from.
-	PenSign.make(self, "farm_hens", Vector3(6.25, 0, -9.95), 0.0, Vector3(4.7, 0, -8.7))
+	PenSign.make(self, "farm_hens", Vector3(7.45, 0, -9.95), 0.0, Vector3(7.9, 0, -8.6))
 	PenSign.make(self, "farm_cows", Vector3(6.8, 0, 2.55), 0.0, Vector3(8.6, 0, 4.2))
 	var worker := {"person": "fieldhand", "sleeves": "rolled", "hat_band": "cloth_red", "eyes": "iris_hazel", "vest": "cloth_brown", "skin": "skin_4", "hair": "hair_black", "hair_style": "short", "shirt": "cloth_cream", "pants": "cloth_blue", "hat": "straw", "height": 1.0}
 	passerby(worker, Vector3(-9.0, 0, 4.0), 901, 3.0)

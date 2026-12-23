@@ -9,7 +9,7 @@ static func run(suite: Node) -> void:
 	var old_path := SaveService.path
 	SaveService.path += ".early"
 	SaveService.delete_save()
-	Days.current_day = 2 # An unexpected guest comes to supper.
+	Days.current_day = 2 # An older build brought a visitor on this day.
 	var home := Node3D.new()
 	suite.add_child(home)
 	var guests := HomeSurprises.new()
@@ -32,7 +32,7 @@ static func run(suite: Node) -> void:
 	suite.check(ActivityRunner.is_running() and board.is_done and not ws._leave_button.visible, "closing words remain available without a misleading Finish later choice")
 	suite.eq(saves.size(), 1, "the final piece immediately saves supper")
 	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveService.path))
-	suite.check(snapshot.world.get("home.table_set_day") == 2 and snapshot.world.get("home.guest_day") == 2, "the table and the visiting guest survive immediate close")
+	suite.check(snapshot.world.get("home.table_set_day") == 2 and not snapshot.world.has("home.guest_day"), "the table saves immediately without inviting a visitor")
 	suite.check(snapshot.journal.any(func(e: Dictionary) -> bool: return e.ref == "home_set_table" and e.kind == "work"), "the child keeps the journal page on immediate close")
 	await suite.wait(1.6)
 	await suite._play_outro(ws)

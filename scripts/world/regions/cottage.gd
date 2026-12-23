@@ -2,6 +2,7 @@ extends RefCounted
 ## Cottage exterior. The ridge runs east–west. The porch has its own cross
 ## gable and a round loft window so the house is easy to recognise from afar.
 
+const Vine := preload("res://scripts/world/flowering_vine.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
 
 
@@ -157,11 +158,13 @@ static func _porch(home: Node3D, root: Node3D) -> void:
 
 
 static func _rose_vine(parent: Node3D) -> void:
-	# Wrap one corner, keeping all the flowers clear of the window panes.
-	for i in 15:
-		var p := Vector3(3.82 - maxf(i - 9, 0) * 0.18, minf(2.34, 0.4 + i * 0.21), 3.2)
-		p.x += 0.09 * sin(i * 1.5)
-		p.y += 0.07 * sin(i)
-		MeshKit.sphere(parent, 0.2, p, "leaf" if i % 2 else "pine", Vector3(1.1, 1, 0.78), 7, 3)
-		if i % 3 != 1:
-			MeshKit.sphere(parent, 0.118, p + Vector3(0.08, 0.03, 0.11), "awning_red" if i % 2 else "flower_pink", Vector3.ONE, 7, 3)
+	# Roses clamber over the eave and follow the porch gable.
+	Vine.new().grow(parent, PackedVector3Array([
+		Vector3(3.78,.15,3.24), Vector3(3.68,1.04,3.27), Vector3(3.93,1.84,3.23),
+		Vector3(3.69,2.42,3.36), Vector3(2.74,2.34,3.44), Vector3(2.09,2.5,3.42),
+		Vector3(1.49,2.52,4.13), Vector3(.95,3.12,4.19), Vector3(.39,3.81,4.18)
+	]), Color("cf3d59"), 51)
+	Vine.new().grow(parent, PackedVector3Array([
+		Vector3(-1.33,2.55,4.17), Vector3(-.76,2.46,4.18), Vector3(.22,2.43,4.15),
+		Vector3(.98,2.56,4.16), Vector3(1.47,2.59,4.15)
+	]), Color("ffa480"), 7)

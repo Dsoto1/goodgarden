@@ -12,6 +12,12 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(patch._plots.size() == 8 and patch.yard.title.text == "My garden", "eight cottage beds welcome even a gardener without a name")
 	WorldState.set_fact("player.name", "Fern")
 	suite.check(patch.yard.title.text == "Fern’s Garden", "changing the nickname repaints the sign")
+	var corner: Vector3 = patch.yard.SIGN
+	suite.check(corner.x > SeedGarden.PLOTS[-1].x + 1.7 and patch.yard.crest.position.y < 1.0, "the sign is outside the seed beds and below the child's eyes")
+	suite.check(HomeSurprises.COOP.x < SeedGarden.PLOTS[0].x - 4.5 and HomeSurprises.WORKBENCH.z < 5., "give the hens and the sign bench separate spaces away from the beds")
+	var eye := corner + Vector3(0,3.5,6.5)
+	suite.check(patch.yard._through_board(eye, corner + Vector3(0,.91,-1.2)), "the name and crest clear with the board when walking behind it")
+	suite.check(not patch.yard._through_board(eye, corner + Vector3(0,.91,1.5)) and not patch.yard._through_board(eye, corner + Vector3(-5.,.91,-1.2)), "keep the lettering when in front or beside the sign")
 	var lawn := patch._plots[0].global_position
 	lawn.y = 0.0
 	suite.check(world.open_spot(lawn).distance_to(lawn) > 0.5, "a child saved on the old lawn resumes clear of the planter")
