@@ -20,7 +20,7 @@ const HOMES := {
 	9: ["valley", -21.0, 0, "The Watermill", "wheel", 0],
 	10: ["home", -9.1, 9.77, "The Hen House", "chick", 0],
 	11: ["wilderness", -11.3, 12.0, "The Woodcutter’s Tent", "lantern", 150],
-	12: ["farmlands", -18.3, -16.6, "The Harvest Mill", "sails", 35],
+	12: ["farmlands", -18.56, -16.97, "The Harvest Mill", "sails", 35],
 	13: ["farmlands", 12, -21.1, "The Red Barn", "basket", 180],
 	14: ["farmlands", 20, -20.9, "The Grain Store", "wheat", 180],
 	15: ["farmlands", 17.82, -9, "The Little Barn", "chick", -90],
@@ -71,7 +71,7 @@ const LANES := {
 
 # These doors stand behind their house, or close behind another, seen from the
 # place's own side. The view outside starts from this side instead (degrees).
-const VIEWS := {12: 120, 23: -30, 27: -30, 39: 30}
+const VIEWS := {12: 105, 23: -30, 27: -30, 39: 30}
 
 var world: World
 var doors := {}

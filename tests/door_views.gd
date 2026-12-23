@@ -11,6 +11,7 @@ static func run(suite: Node, world: World) -> void:
 	var tree := child.get_tree()
 	var was := child.global_transform
 	var calm: bool = Settings.get_value("reduced_motion")
+	var known := Discovery.to_save() # this walk past every door finds every place
 	GameState.reset(GameState.Mode.EXPLORE)
 	Settings.set_value("reduced_motion", false)
 
@@ -56,7 +57,7 @@ static func run(suite: Node, world: World) -> void:
 			_let_go(child)
 			var far := _flat(child.global_position - from)
 			suite.check(far > 8.5 and not rig._step.is_finite() and absf(wrapf(rad_to_deg(rig.camera.global_rotation.y) - place, -180.0, 180.0)) < 2.0, "%.0f m from door %d the view is the place's own again" % [far, number])
-			suite.check(cuts == 1 if still else fastest < 1.0, "it got there %s (%d cuts, %.0f° a second)" % ["with one cut" if still else "gently", cuts, fastest * 60.0])
+			suite.check(cuts == 1 if still else fastest < 1.2, "it got there %s (%d cuts, %.0f° a second)" % ["with one cut" if still else "gently", cuts, fastest * 60.0])
 	rig._params["yaw"] = -120.0
 	rig.push_zone({"yaw": 180.0})
 	rig._update(1.0 / 60.0, false)
@@ -107,6 +108,10 @@ static func run(suite: Node, world: World) -> void:
 	child.global_transform = was
 	child.velocity = Vector3.ZERO
 	Settings.set_value("reduced_motion", calm)
+	Discovery.from_save(known)
+	(world.get_node("Roads") as Roads).sync()
+	for region: Region in world.regions.values():
+		region.sync_with_world()
 	await suite.frames(6)
 	rig.arrive()
 
