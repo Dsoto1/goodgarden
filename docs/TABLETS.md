@@ -15,6 +15,8 @@ The live build verified on 2026-12-19 was `90153ea`. On 2026-12-20, `2c811fe` (t
 
 These exclude the full network and startup wait. On the published game, Chromium touch simulation triggered eight audio starts from eight taps. The browser recorded 1–10 ms from the touch event to starting the audio source. Speaker latency, tablet frame pacing and real finger accuracy are still unknown. Balanced and Light hold a still background behind the piano and reading panels. Fixed Full keeps rendering.
 
+**Update, 2026-12-23:** live is `981ed4e`. The current numbers are under [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23-against-981ed4e). Both experiments below are settled: the camera was fixed on `main`, and the sky keeps a small reflection.
+
 ### Recover the earlier measurements
 
 Claude’s [route probe and observations](https://github.com/Dsoto1/goodgarden/blob/baf4f77/docs/TABLETS.md) are on a separate branch. The probe and proposed patches are absent from `90153ea`. In a clean test worktree at current main, inspect the files and bring over only the probe for comparison.
@@ -189,7 +191,64 @@ Still long, each once: the map's first opening (190 ms, 350 before) and
 switching Christmas on (350 ms, 930 before). The calendar needs 60 to 90 ms for
 its own drawing whenever it opens.
 
+### Walking, touching and waiting (2026-12-23, against 981ed4e)
+
+**All of this is simulated**, on a 4-core computer without a graphics card. It
+compares two versions; it does not say what a tablet does. "This branch" is
+`bea7676` on `claude/play-performance`; walks and taps marked * were run on
+`a2c7e6f`, which has the same code for them.
+
+Walks and taps, Godot without a window, 1180×820, a garden of day 200:
+
+| | Live (`981ed4e`) | This branch |
+| --- | --- | --- |
+| Taps on things that arrive * | 513 of 523 (98.1%) | 536 of 538 (99.6%) |
+| Taps on open ground that arrive * | 478 of 480 | 478 of 480 |
+| Taps where nobody can stand, ending close by * | 397 of 480 (82.7%) | 470 of 480 (97.9%) |
+| Walks with a box left in the way | 42 of 120 (35%) | 118 of 120 (98%) |
+| Gaps in the invisible walls | 14 | 0 |
+| Taps on something tall that walk far past it | 14.7% | 2.0% |
+| Finger chooses the thing that was meant * | 84.6% | 92.6% |
+| Finger chooses another thing * | 5.1% | 4.8% |
+| Finger only walks, or does nothing * | 10.2% | 2.7% |
+| Tap on grass 3–6% of the screen beside a thing chooses it * | 21.1% | 33.6% |
+
+The finger taps miss their aim at random, as a small finger would (a spread of
+2.5% of the screen). That spread is an assumption.
+
+Seconds from the button to the garden, Chromium with nobody steering it, the
+drawing left out, a well-filled garden, three runs each in turn (median):
+
+| | Live | This branch |
+| --- | --- | --- |
+| Pressed as soon as the title is up | 32.4 | 16.8 |
+| Pressed after 8 seconds at the title | 32.9 | 11.7 |
+| Until the title is up (all six runs) | 5.6 | 5.4 |
+
+The game's own data is 33.9 MB instead of 40.4 MB.
+
+Frames in Chromium, CPU only, two rounds in turn. Each place is 240 frames after
+arriving, with the way there:
+
+| | Median, live | Median, this branch | Longest, live | Longest, this branch |
+| --- | --- | --- | --- | --- |
+| Cottage | 11.5, 14.0 ms | 10.3, 11.0 | 109, 146 ms | 46, 30 |
+| Garden | 11.2, 13.4 | 9.9, 9.5 | 110, 130 | 35, 60 |
+| Village | 10.2, 11.7 | 8.6, 8.5 | 464, 467 | 45, 57 |
+| Chapel | 8.5, 9.4 | 7.6, 7.3 | 35, 23 | 22, 33 |
+| Farmlands | 9.5, 10.3 | 7.9, 7.2 | 30, 48 | 17, 16 |
+| Walking | 12.9, 14.1 | 11.7, 11.1 | 185, 108 | 38, 46 |
+
+Opening a numbered door takes about 18 ms in all instead of 55 (Godot itself,
+not a browser). From touch to sound the piano keys take 1 to 2 ms, and 2 to
+4 on the live version; what a tablet's speaker adds is unknown. Weather and effects cost
+about the same in every weather (2.0 to 2.3 ms).
+
+Still long, each once: the pets' page (65 to 67 ms) and the calendar (55 to 59).
+
 ### Device checklist
+
+- Compare the live game with this branch on the same iPad: seconds from the button to the garden, then the first walk from the cottage to the village. Tap a roof, the river and a hedge. Put a friend or a wagon in the way. Tap two things that stand close together, and the grass right beside them.
 
 - Record model, OS, browser, quality tier and build. Use a disposable profile with fictional gardens. Compare a cold start, a warm Continue at home and a Continue in a distant room. Time through the first successful movement. Never clear a family's browser storage.
 - Walk cottage → square → chapel → garden on Automatic, then Light. Try short taps, reversing a drag, releasing over the HUD and returning from both sides of a locked gate.

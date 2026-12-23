@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Walking, touching and waiting** — [What changed and what is open](../HANDOFF.md#walking-touching-and-waiting-2026-12-23), [measurements](TABLETS.md#walking-touching-and-waiting-2026-12-23-against-981ed4e). On the review branch `claude/play-performance`, built on `981ed4e`, not merged and not published. Next: try it on the family's iPad and MacBook, then decide about merging.
+
 **Tablet activities and menus** — [Game captures and test guide](review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
 
 **Music and touch menus** — [Before and after, songbooks and tablet checks](review/PLAYABLE_MENUS.md). Built on `d8555a1`. Keep the keyboard outside all scroll areas, with All done on the top row and sound buttons playing on press. Use `scripts/ui/page_scroll.gd` for longer lists. Keep a single scroll area per page. Retest a fast slide, repeated animal taps and the More and Up arrows on physical tablets.
@@ -32,14 +34,20 @@ Baseline on 2026-12-19 is [90153ea](https://github.com/Dsoto1/goodgarden/commit/
 
 | Order | Work still open | Evidence to record |
 |---|---|---|
-| 1 | Camera jumps on the garden path: reproduced on `6ea6ece` and fixed on main in `cb5a6c4` (tree trunks) and `8e820a6` (a glide for walls). Published to the site as `2c811fe` on 2026-12-20. Still open: feel on a real tablet, a browser run, and the separate sky reflection test. | [Measurements](TABLETS.md#camera-jumps-on-the-garden-path-2026-12-19-on-6ea6ece): one-step moves over 0.5 m went from 4 to 0, largest from 6.29 m to 0.32 m. Frame times unchanged. Walls still pull in. The altar view is checked by code and the suite, not by eye. |
-| 2 | Measure opening a garden and prototype deferring distant scenery. First isolate one expensive component, such as far-region ground cover. Measured on 2026-12-21 (branch `claude/playtest-loading`): about 8–10 s headless, three quarters of it in region set-up. The loading cover and the Web page are friendlier now, but nothing is deferred yet. On 2026-12-22 a third of the wait in a browser turned out to be the engine reading small shapes back from the graphics card; the page answers that itself now. See [Opening a garden](TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8). | Time to first controllable frame, longest pause when approaching a new area, and a successful Continue away from home. |
+| 1 | The review branch on a real iPad and MacBook: walking, choosing, the first minutes after loading. Camera jumps on the garden path were fixed on 2026-12-20 (`cb5a6c4`, `8e820a6`), and the sky reflection test is done: small instead of off. | Model, browser, seconds from the button to the garden, stops while walking, taps that chose the wrong thing. |
+| 2 | Opening a garden still builds every region at once. In a simulated browser it takes 17 s from the button instead of 32, or 12 s when the title was up for 8 s. What is left: the roads' walking map (about 0.5 s) and the ground cover (0.7 s) are made anew for each garden, and the scripts take over 4 s before the title. | Seconds to the first step, longest pause when approaching a new area, and a Continue away from home. |
 | 3 | Verify piano, bookcases, story covers and tap-to-place on a physical tablet. Reproduce any remaining misses before tuning. | Model, OS, browser, settings, missed notes or taps and the exact scene. Use browser simulation where hardware is unavailable and label it. |
-| 4 | Recheck save safety and travel after any loading change. | Immediate close and reopen, two separate gardens, map and room travel, road gates and a full festival return. |
+| 4 | Recheck save safety and travel after any loading change. Done for this round in the suite, with ten gardens of the live game and in a browser. | Immediate close and reopen, two separate gardens, map and room travel, road gates and a full festival return. |
 
 Physical testing can run as soon as hardware is available. Keep season four, more rooms and additional stories in the backlog while performance is the focus. The [outside review packet](REVIEW.md) remains open.
 
 ## Recently delivered
+
+- **Walking, touching and waiting** (2026-12-23, on `claude/play-performance`, not published yet). See [the handoff](../HANDOFF.md#walking-touching-and-waiting-2026-12-23):
+  - *Walking:* a child goes round things left on the way, 118 of 120 times instead of 42, and a tap on something nobody can stand on leads beside it.
+  - *Choosing:* the thing that was meant is chosen in 93 of 100 taps instead of 85, and it answers at once.
+  - *Loading* takes about half as long, and the longest stop on a visit is a tenth of what it was.
+  - *Opening a numbered door* no longer rebuilds the valley's walking map.
 
 - **The iPad in the browser, saving, loading, and the pauses after it** (built on 2026-12-22, not published yet). See [the handoff](../HANDOFF.md):
   - *A garden opens in two thirds of the time* in a browser: 21 seconds instead of 32 on a slow computer. [How](TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8).
