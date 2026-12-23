@@ -242,15 +242,15 @@ func _face(look: Dictionary, skin: String, child: bool, portrait: Dictionary) ->
 	var glasses: bool = look.get("glasses", false)
 	var beard := look.has("beard")
 	_face_ink = Style.material("face", {
-		"albedo_color": Palette.color(skin), "wrap": 0.4, "rim_strength": 0.08,
+		"albedo_color": Palette.color(skin), "wrap": 0.53, "rim_strength": 0.17,
 		"iris": Palette.color(look.get("eyes", "iris_brown")),
-		"brow": brows.lerp(Color("43241e"), 0.42), "child": child,
+		"brow": brows.lerp(Color("502417"), 0.60), "child": child,
 		"lash_sweep": portrait.get("lashes", look.get("gender", "") == "girl"),
 		"freckles": look.get("freckles", false), "glasses": glasses,
 		"bearded": beard, "face_range": Quality.value("face_range"),
 		"silhouette": portrait.get("face", Vector3(1, 1, 0)),
-		"eye_shape": portrait.get("eyes", Vector4(64, 36, 34, 0) if child else Vector4(64, 30, 32, 0)),
-		"brow_shape": portrait.get("brows", Vector4(64 if glasses else 60, 8, 5.1, 0)),
+		"eye_shape": portrait.get("eyes", Vector4(60, 35, 30, 2) if child else Vector4(64, 30, 32, 0)),
+		"brow_shape": portrait.get("brows", Vector4(64 if glasses else 53, 8, 5.5, 1)),
 		"smile_shape": portrait.get("smile", Vector4(33 if beard else 40, 12, 0, 0)),
 		"smile_lines": portrait.get("lines", 0.0),
 		"cheek_wash": portrait.get("blush", 0.70 if child else 0.54),

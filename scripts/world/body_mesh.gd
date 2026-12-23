@@ -647,7 +647,12 @@ static func _tube(st: SurfaceTool, rings: Array, cap_start: bool, cap_end: bool)
 		for i in SIDES:
 			var a := TAU * i / SIDES
 			var off := Vector3(cos(a) * ring["rx"], 0, sin(a) * ring["rz"])
-			row.append({"p": ring["c"] + off, "color": ring["color"], "bones": ring["bones"]})
+			# Paint the folds before skinning. Each sleeve has a shaded seam
+			# and warm highlights that follow the cloth when the arms swing.
+			var cloth: Color = ring["color"]
+			var wash := clampf(0.13 + 0.11 * cos(a*2.) + 0.045*cos(a*7.), 0., 0.3)
+			var tint := cloth.lerp(cloth * Color("916386"), wash)
+			row.append({"p": ring["c"] + off, "color": tint, "bones": ring["bones"]})
 		verts.append(row)
 	for r in verts.size() - 1:
 		var mid: Vector3 = (rings[r]["c"] + rings[r + 1]["c"]) * 0.5

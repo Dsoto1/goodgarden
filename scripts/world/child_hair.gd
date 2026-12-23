@@ -4,8 +4,8 @@ extends RefCounted
 
 const SUN := Color("ffdb9f")
 
-var _sides := 10
-var _steps := 10
+var _sides := 8
+var _steps := 9
 var _head: Node3D
 var _key: String
 var _base: Color
@@ -199,7 +199,7 @@ func _curls(hat: String) -> void:
 
 
 func _round(at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
-	var piece := MeshKit.sphere(_head, 0.1, at*0.001, _key, size*0.01, 16 if size.x > 100 else 9, 9 if size.x > 100 else 5)
+	var piece := MeshKit.sphere(_head, 0.1, at*0.001, _key, size*0.01, 15 if size.x > 100 else 8, 8 if size.x > 100 else 4)
 	piece.material_override = Style.flat(tint)
 	return piece
 
@@ -226,7 +226,9 @@ func _lock(a: Vector3, b: Vector3, c: Vector3, d: Vector3, width: float, depth: 
 			if _wrapped and p.y > 121 and p.z > 0:
 				p.x *= 1.0 - 0.14*smoothstep(121,187,p.y)
 			var gleam := maxf(0, 1.0 - absf(t-0.40+cos(angle)*0.047)*6.5)
-			var shine := gleam * (0.08 + 0.16*absf(sin(angle)))
+			var shine := gleam * (0.08 + 0.19*absf(sin(angle)))
+			# A warmer ridge along each lock and a deeper root, baked once.
+			shine += 0.105 if j % 3 == 1 else 0.0
 			_locks.set_color(tint.darkened(0.24*absf(cos(angle))).lerp(SUN, shine))
 			_locks.add_vertex(p*0.001)
 			if i > 0:

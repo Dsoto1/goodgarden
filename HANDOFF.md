@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Character art study** — [Matching the illustrated portraits](docs/review/PORTRAIT_STUDY.md). This branch explores Miriam, Tobias and two child looks against `224aaa6`. The next visual checks are hair and backpacks from behind, bright sleeves at noon and a physical tablet. Keep the art separate from the tablet work. Compare `claude/nifty-brown-a73kyb` against current main for useful movement, audio and loading changes before starting fresh work.
+
 **The garden at the cottage door** — [Game captures and tablet checks](docs/review/FRONT_GARDENS.md). This includes the Saturday and Christmas work in `eedd5c1`. The child's eight plots are now at home. Keep the old plot numbers, two starter flowers and eight discoverable pouches separate. The map shortcut and nameboard lead to the child's own plot. Miriam still has the letter jobs. Check a physical tablet with a walking pet, a mature garden and large text.
 
 **Saturday and Bethlehem** — [Game captures and playtest steps](docs/review/SATURDAY_AND_CHRISTMAS.md). Built from `d3963d6`. Keep the leaf count available until the child's final answer, then clear that interaction for the day. Saturday choices live in the individual garden and have no timer. Keep the guide quiet between stops. The painted telling and the wooden figures use the same Nativity pages. The scripture retelling still needs editorial and theological review.

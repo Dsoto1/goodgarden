@@ -162,14 +162,14 @@ static func scarf(chest: Node3D, colour: String, width := 1.0) -> void:
 static func _toque(head: Node3D) -> void:
 	var hat := Node3D.new()
 	head.add_child(hat)
-	hat.position = Vector3(0,0.251,0.018)
-	hat.rotation.z = 0.042
+	hat.position = Vector3(0,0.248,0.018)
+	hat.rotation.z = -0.11
 	MeshKit.cylinder(hat, 0.203, 0.198, 0.074, Vector3(0,0.035,0), "flour", 22)
 	MeshKit.cylinder(hat, 0.201, 0.201, 0.009, Vector3(0,0.014,0), "cloth_blue", 22)
-	MeshKit.sphere(hat, 0.224, Vector3(0,0.121,0), "flour", Vector3(1,0.51,1), 16, 7)
+	MeshKit.sphere(hat, 0.224, Vector3(-0.038,0.126,0), "cloth_cream", Vector3(1.13,0.51,1), 16, 7)
 	for i in 11:
 		var a := i*TAU/11.0
-		var roll := MeshKit.sphere(hat, 0.086, Vector3(sin(a)*0.148,0.11,cos(a)*0.148), "flour", Vector3(0.9,1.08,1), 9, 5)
+		var roll := MeshKit.sphere(hat, 0.086, Vector3(-0.038 + sin(a)*0.18,0.113 + 0.012 * cos(a*3),cos(a)*0.158), "cloth_cream", Vector3(0.86,1.01,1), 9, 5)
 		roll.rotation.y = a
 
 

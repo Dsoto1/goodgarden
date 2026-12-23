@@ -9,6 +9,9 @@ func _init() -> void:
 
 func _sculpt(look: Dictionary, kind: String, hat: String) -> void:
 	var person: String = look.get("person", "")
+	if person == "miriam" and hat == "kerchief":
+		_silver_curls()
+		return
 	match kind:
 		"bun":
 			_fringe(kind)
@@ -44,6 +47,69 @@ func _sculpt(look: Dictionary, kind: String, hat: String) -> void:
 				_short(false)
 	if look.has("beard"):
 		_beard(person, Palette.color(look.beard))
+
+
+## Miriam's sea-green headband follows the swept hairline in her portrait.
+## The curls and the knot share the baked crown, even in the mirror.
+func _silver_curls() -> void:
+	_steps = 6
+	var teal := Color("1c756f")
+	var ivory := Color("fff2d7")
+	var pearl := Color("e5d8c9")
+	var grey := Color("a99688")
+	# A high gathered bun with short, loose locks at the nape.
+	_round(Vector3(0,186,154), Vector3(176,164,117), grey)
+	for i in 9:
+		var a := TAU * i / 9
+		var c := Vector3(155 * cos(a), 178 + 126 * sin(a), 152)
+		_round(c, Vector3(57,60,62), pearl if i % 2 else _base)
+		_lock(c + Vector3(-32, -38, 22), c + Vector3(-100,72,10), c + Vector3(52,80,57), c + Vector3(40,-26,54), 18, 19, pearl)
+	for s: int in [-1,1]:
+		_lock(Vector3(-16*s,279,-99), Vector3(48*s,362,-157), Vector3(165*s,240,-94),Vector3(164*s,151,-41),51,47,pearl)
+		# Sweep back from a side part. Wrap a curved streak over each lock.
+		for i in 4:
+			var x := s * (15 + i * 40)
+			var y := 257 - i * i * 7
+			var z := -129 + i*i * 5
+			var c := Vector3(x, y, z)
+			var h := 12 if s < 0 else -6
+			_round(c+Vector3(0, h, 0), Vector3(39,34,34), pearl)
+			_lock(c+Vector3(-25*s, h + 9, -9), c+Vector3(-36*s,h+27,-44),
+				c+Vector3(25*s,h+43,-38), c+Vector3(35*s,h-25,-17),12,16,ivory)
+			_lock(c+Vector3(-24*s,h-26,-23), c+Vector3(-42*s,h+16,-29),
+				c+Vector3(13*s,h+23,-48), c+Vector3(14*s,h-6,-28),11,13,ivory)
+		# A stray lock framing each cheek. The far end curls back to the ear.
+		_lock(Vector3(114*s,238,-93),Vector3(218*s,203,-62),Vector3(111*s,175,-149),Vector3(149*s,134,-110),23,19,ivory)
+		_lock(Vector3(145*s,165,-105),Vector3(161*s,132,-125),Vector3(106*s,101,-114),Vector3(159*s,75,-94),14,15,pearl)
+		_lock(Vector3(155*s,92,-90),Vector3(206*s,59,-77),Vector3(128*s,72,-151),Vector3(167*s,26,-105),11,11,ivory)
+		_round(Vector3(178*s,70,-15),Vector3(13,15,14),Color("e5aa4d"))
+	# A rolled edge and two narrow stripes, all part of the same crown.
+	var shades := ["0b3e39","196461","26867f","23736f","145557","287568","0e4648","113f40"]
+	var start := _vertex_count
+	var steps := 34
+	for i in steps + 1:
+		var a := PI * (-0.24 + float(i) / steps * 1.48)
+		var n := Vector3(cos(a), sin(a), 0)
+		var c := Vector3(209 * n.x, 165 + 183 * n.y, 49 - 124 * n.y + 24 * n.x)
+		for j in 8:
+			var b := TAU * j / 8.0
+			var at := c + n * (17 * sin(b)) + Vector3(0,20,51) * cos(b)
+			var color := Color(shades[j])
+			if j == 3 and i % 3 == 0:
+				color = Color("b6b461")
+			_locks.set_color(color)
+			_locks.add_vertex(at * 0.001)
+			_vertex_count += 1
+			if i > 0:
+				var v := start + i * 8 + j
+				var w := start + i * 8 + (j+1) % 8
+				for index: int in [v-8, v, w-8, w-8, v, w]:
+					_locks.add_index(index)
+	var knot := Vector3(-29,352,-108)
+	for s: int in [-1,1]:
+		_lock(knot+Vector3(0,-17,0), knot+Vector3(34*s,46,-14),
+			knot+Vector3(82*s,54,13), knot+Vector3(s*105,64+s*12,16), 30, 22, teal)
+	_round(knot,Vector3(33,27,33),Color("215c58"))
 
 
 func _plait(s: int) -> void:
@@ -134,7 +200,9 @@ func _beard(person: String, hair: Color) -> void:
 			_lock(Vector3(36*s,1,-105), Vector3(38*s,-35,-185), Vector3(49*s,-87,-137), Vector3(8*s,-length,-124), 38, 39, tip)
 		elif person == "tobias":
 			for i in 4:
-				_round(Vector3(s*(18+i*27),-39+i*i*4,-111), Vector3(30,35,30), hair)
+				var x := s * (17 + i * 27)
+				_lock(Vector3(x, 20 + i * i * 3, -128), Vector3(x + s * 9, -9, -169 + i * 6),
+					Vector3(x - s * 9, -60 + i * i * 3, -158), Vector3(x - s * 18, -72 + i * i * 5, -101), 25, 24, tip if i % 2 else hair)
 	if person == "elias":
 		_lock(Vector3(0,7,-117), Vector3(10,-53,-168), Vector3(-17,-127,-159), Vector3(19,-196,-127), 47, 41, hair)
 	elif person == "silas":

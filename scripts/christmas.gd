@@ -44,7 +44,7 @@ static func dressed(look: Dictionary) -> Dictionary:
 	if WOOL[k] == look.get("shirt", ""):
 		k = (k + 1) % WOOL.size()
 	out.scarf = WOOL[k]
-	if str(look.get("hat", "")) in ["", "straw", "crown", "bow"] and look.get("person", "") != "tobias":
+	if str(look.get("hat", "")) in ["", "straw", "crown", "bow", "kerchief"] and look.get("person", "") != "tobias":
 		out.hat = "bobble"
 		out.hat_color = WOOL[k]
 	return out
