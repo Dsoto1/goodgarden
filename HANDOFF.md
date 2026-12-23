@@ -7,7 +7,7 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
-**Where things stand (2026-12-23, noon UTC).** `main` is `ee710e2` (Codex's little glove); the live game is still `981ed4e`. The newest version is the review branch `claude/play-performance`: everything on `main`, all of `claude/nifty-brown-a73kyb` (`da9d498`), and a round on walking, choosing by touch, sound, loading and smooth frames. It is tested here and **not published**; `main` and the site wait for the owner's yes. What changed and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
+**Where things stand (2026-12-23, afternoon UTC).** `main` and the live game are both `ee710e2`, with Codex's little glove. The newest version is the review branch `claude/play-performance`: everything on `main`, all of `claude/nifty-brown-a73kyb` (`da9d498`), and a round on walking, choosing by touch, sound, loading and smooth frames. It is tested here and **not published**; `main` and the site wait for the owner's yes. What changed and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
 
