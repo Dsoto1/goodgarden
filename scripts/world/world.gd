@@ -303,6 +303,11 @@ func _build_environment() -> void:
 	environment = Environment.new()
 	var sky := Sky.new()
 	sky.sky_material = _painted_sky()
+	# As the clouds drift, the engine would paint the whole sky anew into its
+	# reflection in every frame. Nothing in the valley is a mirror: a small
+	# one, done a part at a time, looks the same (at most 2 of 255 apart).
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR

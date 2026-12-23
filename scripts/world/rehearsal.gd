@@ -67,6 +67,8 @@ func _light(sky_material: Material) -> void:
 	air.environment.background_mode = Environment.BG_SKY
 	air.environment.sky = Sky.new()
 	air.environment.sky.sky_material = sky_material
+	air.environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	air.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	air.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	air.environment.fog_enabled = true
 	air.environment.adjustment_enabled = true
