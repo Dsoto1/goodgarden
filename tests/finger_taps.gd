@@ -5,6 +5,7 @@ extends RefCounted
 
 static func run(suite: Node, world: World) -> void:
 	await _choosing(suite)
+	await _crate(suite, world)
 	await _walls(suite, world)
 	await _answer(suite, world)
 
@@ -49,6 +50,38 @@ static func _choosing(suite: Node) -> void:
 	await suite.get_tree().physics_frame
 	suite.eq(choose.call(Vector3(3.0, 1.1, 0)), null, "nobody is called from behind a wall")
 	stage.free()
+
+
+## The crate for the coop's roof stands clear of the hens, who are petted all
+## day long: a finger anywhere on it means the crate.
+static func _crate(suite: Node, world: World) -> void:
+	var home := world.regions.home as Region
+	var crate: Interactable
+	for jobs: Array in home._job_spots.values():
+		for job: Dictionary in jobs:
+			if job.use.get_meta(&"activity", "") == "patch_roof":
+				crate = job.use
+	var conditions := crate.conditions
+	crate.conditions = []
+	crate.enabled = true
+	for i in 3:
+		(home.get_node(str(HomeSurprises.HENS[i])) as Node3D).position = HomeSurprises.COOP + Vector3(-1.0 + i, 0, 1.6)
+	var missed := PackedStringArray()
+	for from: Vector3 in [Vector3(-1.5, 0, 3.0), Vector3(0, 0, 3.0), Vector3(2.0, 0, 3.5)]:
+		var foot := crate.middle() * Vector3(1, 0, 1)
+		world.player.teleport(foot + from + Vector3.UP * 0.05, PI)
+		await suite.get_tree().physics_frame
+		world.rig.arrive()
+		var camera: Camera3D = world.rig.camera
+		for x: float in [-0.25, 0.0, 0.25]:
+			for y: float in [0.05, 0.2, 0.4]:
+				var at := foot + Vector3(x, y, 0.2)
+				var found := world.player._thing_at(camera.unproject_position(at))
+				if found != crate and (found == null or found.get_parent() is Wanderer):
+					missed.append("%s from %s: %s" % [Vector2(x, y), from, found.prompt if found else "nothing"])
+	suite.check(missed.is_empty(), "a finger on the coop roof's crate doesn't mean a hen (%s)" % ", ".join(missed))
+	crate.conditions = conditions
+	home._sync_job_spots()
 
 
 ## Points a finger at `at`, as the child stands now, and tells where the walk ends.
