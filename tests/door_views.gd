@@ -146,3 +146,59 @@ static func _lead(child: Player, way: Vector3, far: float) -> float:
 
 static func _flat(v: Vector3) -> float:
 	return Vector2(v.x, v.z).length()
+
+
+## A player approaching on foot gets the ordinary regional view. Project
+## the visible panel, not the navigation landing (up to two metres away).
+static func approaches(suite: Node, world: World) -> void:
+	var child := world.player
+	var rig := world.rig
+	var camera := rig.camera
+	var visits := world.visits
+	var calm: bool = Settings.get_value("reduced_motion")
+	var paths := {
+		12: Vector3(-14.9,0,-21.9), 13: Vector3(7.9,0,-22.3), 14: Vector3(16.1,0,-22.35),
+		23: Vector3(-17.3,0,.18), 27: Vector3(-15.5,0,-9.4), 39: Vector3(17.74,0,-11.6),
+	}
+	for still in [false, true]:
+		Settings.set_value("reduced_motion", still)
+		for n: int in paths:
+			var door: Interactable = visits.doors[n]
+			var site := door.get_parent() as Region
+			var panel := site.to_global(visits.Fronts.panel(n))
+			var start := site.to_global(paths[n])
+			var outside := world.anchor("outside_%d" % n).global_position
+			var label := "%d, less motion %s" % [n,still]
+			child.teleport(start+Vector3.UP*.06,0.)
+			await suite.frames(6)
+			rig.arrive()
+			await suite.frames(2)
+			var at := camera.unproject_position(panel)
+			var visible := camera.is_position_in_frustum(panel) and child._thing_at(at)==door
+			suite.check(visible and rig._clear>.86, "a clear approach to the painted door " + label)
+			var heading := rig.heading
+			var steady := true
+			child._pointer_at(at)
+			for frame in 180:
+				await child.get_tree().physics_frame
+				if rig.indoors() or child.walk_goal()==null:
+					break
+				steady = steady and camera.global_position.distance_to(child.global_position)>5.5 and absf(wrapf(rig.heading-heading,-180,180))<1.
+			var entered: bool = rig.indoors() and visits.active != null and visits.active.number==n
+			suite.check(steady and entered, "walk to the matching room with no swing or close-up " + label)
+			if not entered:
+				world.move_player_to_anchor("outside_%d" % n)
+				continue
+			await suite.frames(7)
+			var exit_at: Vector3 = visits.active.way_out.global_position+Vector3.UP*.31
+			child._pointer_at(camera.unproject_position(exit_at))
+			await suite.frames(6)
+			suite.check(child.global_position.distance_to(outside)<.64 and camera.is_position_in_frustum(panel) and child._thing_at(camera.unproject_position(panel))==door, "the same painted door answers on return " + label)
+			var away := camera.unproject_position(outside.move_toward(start,1.95))
+			child._pointer_at(away)
+			for frame in 130:
+				await child.get_tree().physics_frame
+				if child.walk_goal()==null:
+					break
+			suite.check(not rig.indoors() and child.global_position.distance_to(outside)>1.15, "a ground tap walks away " + label)
+	Settings.set_value("reduced_motion", calm)

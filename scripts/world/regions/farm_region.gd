@@ -5,6 +5,9 @@ extends FarRegion
 ## Mrs. Hannah farms here and is glad of help at harvest.
 
 
+const Fronts := preload("res://scripts/world/doorfronts.gd")
+
+
 func build() -> void:
 	area = Rect2(-26, -24, 52, 48)
 	lay_ground(Vector3(0, 0, -21.0), PI)
@@ -17,7 +20,7 @@ func build() -> void:
 		CraftedProps.grain_field(self, f[0], Vector2(12, 7), f[1], int(f[0].x * 3 + f[0].z))
 		add_clearing(f[0], Vector2(12.5, 7.5))
 	Props.place(self, "grain_field", Vector3(-2.0, 0, 18.0), 0.2)
-	Props.place(self, "windmill", Vector3(-20.0, 0, -19.0), 0.6)
+	Fronts.place(self, 12, "windmill")
 	# Mrs. Hannah's farmhouse by the lane, its door facing the farmyard.
 	var house := Vector3(-6.5, 0, -17.8)
 	CraftedProps.cottage(self, house, PI / 2.0, 41, Vector2(5.0, 4.4), "roof_red")
@@ -25,10 +28,10 @@ func build() -> void:
 	RoomRegion.cottage_door(self, house, PI / 2.0, Vector2(5.0, 4.4), "Go into the farmhouse", "farmhouse", "farmlands_house_door")
 	# The farmyard north-east of the lane: the big barn and silo, the hen
 	# house, the well and the farm cart.
-	Props.place(self, "barn_big", Vector3(12.0, 0, -17.0), PI)
+	Fronts.place(self, 13, "barn_big")
 	for wing: float in [-1.1, 1.1]:
 		doorways.append(Vector3(12.0 + wing, 0, -21.1)) # its door is wide
-	Props.place(self, "silo", Vector3(20.0, 0, -18.5), PI) # its ladder where a child arriving sees it
+	Fronts.place(self, 14, "silo")
 	Props.place(self, "barn_small", Vector3(20.5, 0, -9.0), -PI / 2.0, 0.8)
 	Props.place(self, "chicken_coop", Vector3(6.0, 0, -7.0), PI)
 	Props.place(self, "farm_well", Vector3(4.0, 0, -12.0), 0.4)

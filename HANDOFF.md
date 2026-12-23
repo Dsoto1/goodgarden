@@ -17,6 +17,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **Tablet activities and menus** — [Game captures and test guide](docs/review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
 
+**Six doorways** — [From the path, back outside and the loading transition](docs/review/SCREEN_FIT.md#the-six-doorways-from-the-path). Use `doorfronts.gd` for 12, 13, 14, 23, 27 and 39. Taps on the painted surface and the approach are checked with both motion settings in `tests/door_views.gd`. The next device check is the harbour stairs and East Tower path.
+
 **Inside the village** — [Eight rooms and touch checks](docs/review/STORYBOOK_ROOMS.md). Work from the latest main. Doors 1–6 use the village art in `visit_room.gd`. The bakery and workshop use their existing sound interactions. Keep the room numbers, discovery keys, clear approaches and job areas. The flowers inside share the matching outdoor window mesh. Recheck the workshop on an older tablet. Its arrival view adds two draw calls.
 
 **Kindness blossoms** — [Gift route, screenshots and performance checks](docs/review/KINDNESS_BLOSSOMS.md). Pick roses or daisies at home, give them to Miss Miriam and sleep. Check her gate planter and the Honey House the next morning. The window displays share one mesh. Keep the journal stem order, old gift counts and the separate harvest bunting.
@@ -68,7 +70,7 @@ The next three sections are the work that came to `main` on 2026-12-23. With it 
 
 **Who leads.** Codex: characters, hair, faces, clothes, light, scenery, textures, paintings and the look of every page. Claude: walking, what a tap means, how soon something answers, sound timing, loading, frames and saving.
 
-**Codex's three requests from [the screen comparisons](docs/review/SCREEN_FIT.md) are done here** (2026-12-23): the browser's download page frames its picture and flower as the game's cover does, the six entrances have a calmer view and answer a tap on the painted door, and the moved props are checked in the combined game. [The answers](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23) have two pictures, what was found about the stripes on the inn's steps, and four things left for the art. The three at the silo, the mill and the tower had to wait for the merge. They are free now.
+**Codex's three requests from [the screen comparisons](docs/review/SCREEN_FIT.md) are done here** (2026-12-23): the browser's download page frames its picture and flower as the game's cover does, the six entrances have a calmer view and answer a tap on the painted door, and the moved props are checked in the combined game. [The answers](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23) have two pictures, what was found about the stripes on the inn's steps, and four things left for the art. The [doorway follow-up](docs/review/SCREEN_FIT.md#the-six-doorways-from-the-path) completes the entrance art. Keep the landing and raised door in `doorfronts.gd` together. The tower passage needs the clearance behind the Golden Inn.
 
 **Files both of us change.** Small steps, one thing per commit, and say it in the commit's title:
 

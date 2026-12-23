@@ -93,7 +93,7 @@ static func _window_box(parent: Node3D, at: Vector3, flower: String, place := ""
 
 ## A painted plank door recessed into a round-headed frame. Shop doors have
 ## a glazed fanlight and a lit wall lantern beside the handle.
-static func _door(parent: Node3D, x: float, paint: String, shop: bool) -> void:
+static func door(parent: Node3D, x: float, paint: String, shop: bool) -> void:
 	var arch := Vector3(x, 1.64, 0.06)
 	for outer in [true, false]:
 		var half := 0.68 if outer else 0.55
@@ -344,7 +344,7 @@ static func building(region: Region, kind: String, at: Vector3, yaw: float) -> N
 		for side: float in SIDES:
 			_brace(face, Vector3(side * (w * 0.5 - 0.16), eaves, 0.038), Vector3(0, eaves + rise - 0.14, 0.038), 0.12)
 		MeshKit.box(face, Vector3(0.13, rise, 0.12), Vector3(0, eaves + rise / 2, 0.021), TIMBER)
-	_door(front, door_x, paint, shop)
+	door(front, door_x, paint, shop)
 	if shop:
 		_shop(front, bakery)
 		var entry := _at(root, Vector3(door_x, 0, d / 2 + 0.95))

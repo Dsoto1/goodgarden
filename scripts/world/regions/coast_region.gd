@@ -5,6 +5,9 @@ extends FarRegion
 ## and Captain Mara readying her ship for a voyage. The sea lies east.
 
 
+const Fronts := preload("res://scripts/world/doorfronts.gd")
+
+
 func build() -> void:
 	var shore := _shore_x()
 	area = Rect2(-20, -16, shore + 19.0, 32)
@@ -14,11 +17,11 @@ func build() -> void:
 	path([Vector3(-19.5, 0, 6.0), Vector3(-10.0, 0, 4.0), Vector3(0.0, 0, 1.5), Vector3(shore, 0, 0.8)], 3.0, "cobble")
 	path([Vector3(-6.0, 0, 3.0), Vector3(-5.0, 0, -9.0)], 2.0, "cobble")
 	add_clearing(Vector3(shore - 6.0, 0, 0.8), Vector2(10.0, 9.0))
-	Props.place(self, "tavern_yellow", Vector3(-14.0, 0, -6.5), PI / 2.0)
+	Fronts.place(self, 23, "tavern_yellow")
 	Props.place(self, "house_blue", Vector3(-15.0, 0, 13.0), PI)
 	Props.place(self, "house_b_blue", Vector3(-9.0, 0, 13.0), PI)
 	Props.place(self, "lumbermill", Vector3(2.0, 0, -11.0), 0.0, 0.8)
-	Props.place(self, "house_tall_red", Vector3(-9.5, 0, -10.5), 0.0)
+	Fronts.place(self, 27, "house_tall_red")
 	for l: Vector3 in [Vector3(-9.0, 0, 6.6), Vector3(0.0, 0, 4.0), Vector3(shore - 6.0, 0, 3.2)]:
 		Props.place(self, "lantern_post", l, 0.0)
 	# The dock: plank platforms on posts, from the quay out over the water.

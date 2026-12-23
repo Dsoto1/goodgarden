@@ -1,6 +1,6 @@
 # The garden on different screens
 
-[Answers from the walking and loading branch](#answers-from-the-walking-and-loading-branch-2026-12-23): the download page, the six entrances and the moved props are done there.
+[See the finished doorways and opening screen](#the-six-doorways-from-the-path) for the current views. The earlier studies and the initial camera work below show which problems remained on the way in.
 
 ## Menu artwork
 
@@ -93,11 +93,50 @@ They don't show here, in the same view and size, on `7cb7f3e` or on this branch,
 - 159 of the 165 job spots were measured on their own day; the other six open later in theirs. After that move, each is found by at least 87% of such taps, nearly all by more than 90%.
 - The smaller reflection stays.
 
-### Left for the art, when there is time
+### Art notes from the initial merge
 
-1 to 3 had to wait for the merge, because the silo is turned round and the doors of the barn, the silo and the mill have moved. They are free now.
+Items 1–3 are addressed in the [doorway update](#the-six-doorways-from-the-path). Item 4 is separate.
 
 1. The silo has no hatch. A small door at the foot of the ladder would make the way in plain. The ladder faces −z now, and the way in is at (20, −20.9) in the farm's own numbers.
 2. The East Tower's full-height arch, as you wrote. The sign is all that marks it.
 3. If the mill were turned until its sails and door face the farm's own view (180°), it would need no view of its own.
 4. On 16:9 and wider screens the Parent Garden's contents reach the very edge of the painted paper: "Week 2" on the left, the tabs and the More and Up arrows on the right. It is the same on `main`.
+
+
+## The six doorways from the path
+
+Start at the farm lane, then visit the coast and the east wall in Bellhaven. On the coast, the blue-green door under the barrel leads to the inn. Look farther down the lane for the red door of the Map Maker’s. Both doors have their own wooden steps. You can see which building you chose before you have to walk up to it.
+
+These are 960 × 720 gameplay captures with the HUD visible. The left picture shows the approach before the first tap. The right shows the view on returning outdoors. Select a picture to enlarge it.
+
+| Place | From the path | Back outside |
+| --- | --- | --- |
+| **12 · Harvest Mill** | ![Harvest Mill from the path](screen-fit/entrances/12-path.jpg) | ![Back outside Harvest Mill](screen-fit/entrances/12-return.jpg) |
+| **13 · Red Barn** | ![Red Barn from the path](screen-fit/entrances/13-path.jpg) | ![Back outside Red Barn](screen-fit/entrances/13-return.jpg) |
+| **14 · Grain Store** | ![Grain Store from the path](screen-fit/entrances/14-path.jpg) | ![Back outside Grain Store](screen-fit/entrances/14-return.jpg) |
+| **23 · Sailors’ Inn** | ![Sailors’ Inn from the path](screen-fit/entrances/23-path.jpg) | ![Back outside Sailors’ Inn](screen-fit/entrances/23-return.jpg) |
+| **27 · Map Maker’s** | ![Map Maker’s from the path](screen-fit/entrances/27-path.jpg) | ![Back outside Map Maker’s](screen-fit/entrances/27-return.jpg) |
+| **39 · East Tower** | ![East Tower from the path](screen-fit/entrances/39-path.jpg) | ![Back outside East Tower](screen-fit/entrances/39-return.jpg) |
+
+- The mill faces the farm lane at 150°. The barn has a low split gate between the sliding doors. A green hatch with a golden ear of wheat sits below the ladder at the grain store.
+- The inn and map shop now face the walkable side of the quay. The tops of the steps use solid wooden treads. Touch the panel above the steps or the stairs below. The landing is still on level ground.
+- The east tower stands behind its new blue arch. The small sign is gone. Follow the paving back along the wall. The neighbouring Golden Inn is 20% smaller with its front step held in place so the roof and barrels leave the passage clear.
+- The camera stays in the region’s normal view on the way in. On return, 12, 23, 27 and 39 start at 162°, −68°, −74° and 15°. The largest difference from the normal view is 22°. The existing gradual return and single cut for Less motion remain in place.
+- The model, upright tap area and ground landing use the same local measurements in `scripts/world/doorfronts.gd`. The framing is static on approach. The new trim, paving and lamps join the existing scenery batches. There are no additional real-time lights or per-frame checks.
+
+### What was checked
+
+Two walks with low scenery, ordinary motion and Less motion. In each, six pairs of press and release events landed on the painted panels from the path. After leaving each room, the panel was tapped a second time. The exit and a tap on open ground led back toward the path. All 24 entries and exits and 12 walks away worked. The shortest camera-to-child distance sampled during the approaches was 7.34 m. The regional heading did not turn. This covers the pictured routes on a simulated tablet. A physical iPad and approaches from other directions remain useful checks.
+
+The regression in `tests/door_views.gd` runs during the tablet visits with the roads open. It projects each panel, checks what receives the tap, follows the walk into the right room, checks the panel on return and taps the ground to leave. The original checks of the 52 doorways, room navigation and held direction are still in place.
+
+### From the last flower to the title
+
+The browser already contained the proportional cover from `919da04`. These Chromium captures use the published build `9bc13c3` with that same shell. A test-only copy of the final loading frame was held on screen to measure it at four sizes. The game underneath drew the title. The picture stays at 16:9, the full lettering and kitten remain visible, and the flower fits in the viewport. In portrait the flower and buttons use the space below the picture.
+
+| Browser viewport | Last loading frame | Game title |
+| --- | --- | --- |
+| 960 × 720 | ![Flower at 960 by 720](screen-fit/entrances/bloom960.jpg) | ![Title at 960 by 720](screen-fit/entrances/title960.jpg) |
+| 720 × 960 | ![Flower at 720 by 960](screen-fit/entrances/bloom720.jpg) | ![Title at 720 by 960](screen-fit/entrances/title720.jpg) |
+| 1360 × 600 | ![Flower at 1360 by 600](screen-fit/entrances/bloom1360.jpg) | ![Title at 1360 by 600](screen-fit/entrances/title1360.jpg) |
+| 1024 × 576 | ![Flower at 1024 by 576](screen-fit/entrances/bloom1024.jpg) | ![Title at 1024 by 576](screen-fit/entrances/title1024.jpg) |

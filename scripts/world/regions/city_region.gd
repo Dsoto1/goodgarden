@@ -6,6 +6,9 @@ extends FarRegion
 ## Mrs. Greta keeps her stall in the square; the library stands on the street.
 
 
+const Fronts := preload("res://scripts/world/doorfronts.gd")
+
+
 func build() -> void:
 	area = Rect2(-19, -22, 38, 43)
 	lay_ground(Vector3(0, 0, 17.5), 0.0)
@@ -21,7 +24,7 @@ func build() -> void:
 		Props.place(self, "city_wall", Vector3(x, 0, -20.5), 0.0)
 	Props.place(self, "city_gate", Vector3(0, 0, -20.5), 0.0)
 	Props.place(self, "tower_red", Vector3(-21.5, 0, -21.0), 0.0)
-	Props.place(self, "tower_blue", Vector3(21.5, 0, -21.0), 0.0)
+	Fronts.place(self, 39, "tower_blue")
 	for f: Array in [["flag_red", Vector3(-3.6, 0, -18.6)], ["flag_blue", Vector3(3.6, 0, -18.6)], ["flag_red", Vector3(-4.2, 0, 19.0)], ["flag_blue", Vector3(4.2, 0, 19.0)]]:
 		Props.place(self, str(f[0]), f[1], 0.0)
 	# Houses and shops, fronts to the street and the square.
@@ -30,7 +33,12 @@ func build() -> void:
 	for h: Array in west:
 		Props.place(self, str(h[0]), Vector3(-14.5, 0, h[1]), PI / 2.0)
 	for h: Array in east:
-		Props.place(self, str(h[0]), Vector3(14.5, 0, h[1]), -PI / 2.0)
+		# Keep the Golden Inn's front step in place. Its back wall and
+		# overhanging barrels used to hide the way along the east wall.
+		if h[0] == "tavern_yellow":
+			Props.place(self, h[0], Vector3(13.84, 0, h[1]), -PI / 2.0, .8)
+		else:
+			Props.place(self, h[0], Vector3(14.5, 0, h[1]), -PI / 2.0)
 	_sign(Vector3(11.6, 3.2, 6.5), -PI / 2.0, "Library")
 	RoomRegion.door(self, Vector3(12.0, 0, 6.5), "Go into the library", "city_library")
 	add_anchor("city_library_door", Vector3(10.8, 0, 6.5), PI / 2.0)

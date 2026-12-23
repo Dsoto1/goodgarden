@@ -191,6 +191,7 @@ static func homes(suite: Node, world: World) -> void:
 		suite.check(WorldState.get_fact(key, 0) == 1, "tap the sound story at " + id)
 		if id in ["village_bakery", "village_workshop"]:
 			_keepsake(suite, room, room.get_node("SoundStory"), room.get_node("SoundStory/Keepsake"))
+	await preload("res://tests/door_views.gd").approaches(suite,world)
 	var save_at := Vector3.ZERO
 	for i: int in visits.doors:
 		var d: Interactable = visits.doors[i]

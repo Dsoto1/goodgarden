@@ -2,6 +2,7 @@ extends Node
 ## House numbers are permanent. A save inside a home encodes the number
 ## in its position, just like a save in the library. Only the room in use
 ## needs furniture, an indoor camera and navigation.
+const Fronts := preload("res://scripts/world/doorfronts.gd")
 const Inside := preload("res://scripts/world/visit_room.gd")
 const X := 2200.0
 const SPACING := 32.0
@@ -20,9 +21,9 @@ const HOMES := {
 	9: ["valley", -21.0, 0, "The Watermill", "wheel", 0],
 	10: ["home", -9.1, 9.77, "The Hen House", "chick", 0],
 	11: ["wilderness", -11.3, 12.0, "The Woodcutter’s Tent", "lantern", 150],
-	12: ["farmlands", -18.56, -16.97, "The Harvest Mill", "sails", 35],
-	13: ["farmlands", 12, -21.1, "The Red Barn", "basket", 180],
-	14: ["farmlands", 20, -20.9, "The Grain Store", "wheat", 180],
+	12: ["farmlands", Fronts.FRONTS[12].at.x, Fronts.FRONTS[12].at.z, "The Harvest Mill", "sails", Fronts.FRONTS[12].yaw],
+	13: ["farmlands", Fronts.FRONTS[13].at.x, Fronts.FRONTS[13].at.z, "The Red Barn", "basket", Fronts.FRONTS[13].yaw],
+	14: ["farmlands", Fronts.FRONTS[14].at.x, Fronts.FRONTS[14].at.z, "The Grain Store", "wheat", Fronts.FRONTS[14].yaw],
 	15: ["farmlands", 17.82, -9, "The Little Barn", "chick", -90],
 	16: ["farmlands", 6, -8.45, "The Farm Hen House", "chick", 90],
 	17: ["lake", -6.65, -5.45, "Mr. Finn’s Hut", "boat", 0],
@@ -31,11 +32,11 @@ const HOMES := {
 	20: ["monastery", 0, -7.0, "The Abbey Church", "candle", 0],
 	21: ["monastery", -10.1, -1, "The Herb Room", "bloom", 90],
 	22: ["monastery", 12, -7.48, "The Abbey Tower", "chime", 0],
-	23: ["coast", -11.1, -5.69, "The Sailors’ Inn", "supper", 90],
+	23: ["coast", Fronts.FRONTS[23].at.x, Fronts.FRONTS[23].at.z, "The Sailors’ Inn", "supper", Fronts.FRONTS[23].yaw],
 	24: ["coast", -15, 10.6, "The Sail Loft", "quilt", 180],
 	25: ["coast", -9, 10.25, "The Shell House", "pearl", 180],
 	26: ["coast", 2, -7.7, "The Boat Workshop", "boat", 0],
-	27: ["coast", -8.73, -7.8, "The Map Maker’s", "stars", 0],
+	27: ["coast", Fronts.FRONTS[27].at.x, Fronts.FRONTS[27].at.z, "The Map Maker’s", "stars", Fronts.FRONTS[27].yaw],
 	28: ["coast", 0, -4.7, "The Lighthouse", "lantern", 0],
 	29: ["city", -11.7, 15, "The Tailor’s", "quilt", 90],
 	30: ["city", -11.4, 6.5, "The Bell Inn", "supper", 90],
@@ -47,7 +48,7 @@ const HOMES := {
 	36: ["city", -1.3, -18.8, "The Cathedral", "candle", 0],
 	37: ["city", 1.3, -18.8, "The Castle Hall", "stars", 0],
 	38: ["city", -17, -17.6, "The West Tower", "clock", 0],
-	39: ["city", 17, -17.6, "The East Tower", "chime", 0],
+	39: ["city", Fronts.FRONTS[39].at.x, Fronts.FRONTS[39].at.z, "The East Tower", "chime", Fronts.FRONTS[39].yaw],
 }
 
 # Buildings beyond the walkable verge. Each little door sign stands on
@@ -69,9 +70,9 @@ const LANES := {
 	52: [6, 12, 1, "The Bluebell Cottage", "quilt", 15, -60],
 }
 
-# These doors stand behind their house, or close behind another, seen from the
-# place's own side. The view outside starts from this side instead (degrees).
-const VIEWS := {12: 105, 23: -30, 27: -30, 39: 30}
+# A small angle toward the doorway on return. Each is within 22 degrees
+# of the region view, which stays steady on approach.
+const VIEWS := {12: 162, 23: -68, 27: -74, 39: 15}
 
 var world: World
 var doors := {}
@@ -106,6 +107,9 @@ func build(outside: World) -> void:
 		var pos := threshold(region, number)
 		var outward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(h[5]))
 		var d := _door(number, region, pos, h, pos + outward * 1.15, h[5])
+		if Fronts.FRONTS.has(number):
+			Fronts.target(d,number)
+			continue
 		# Taller targets over the painted doors, with the ground in front free.
 		d.tap_box(pos - outward * 0.44 + Vector3.UP, Vector3(1.2, 1.9, 1.2))
 		if number == 10:
@@ -116,14 +120,7 @@ func build(outside: World) -> void:
 			var house := region.get_node(["Yellow","Blue","Red","Corner"][number-1]) as Node3D
 			var front := house.transform * Vector3(.68 if number >= 3 else -.68,1.11,2.28 if number==3 else 2.0)
 			d.tap_box(front,Vector3(1.16,2.17,1.16))
-		# What is painted there is wider than most doors, or stands above steps.
-		if number == 13: # both wings of the barn door, wide open
-			d.tap_box(pos + Vector3(0, 1.2, 0.3), Vector3(3.2, 2.4, 0.8))
-		elif number == 14: # the silo with its ladder
-			d.tap_box(pos + Vector3(0, 1.5, 0.9), Vector3(2.6, 3.0, 0.8))
-		elif number == 27:
-			d.tap_box(pos + Vector3(0, 1.75, -1.1), Vector3(1.3, 1.9, 0.6))
-		if number in [28, 36, 37, 38, 39]:
+		if number in [28, 36, 37, 38]:
 			_sign(d, deg_to_rad(h[5]))
 		if number == 28:
 			d.tap_box(Vector3(pos.x + 20.1, 3, -16), Vector3(4, 7, 4))
