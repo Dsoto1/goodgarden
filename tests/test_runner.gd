@@ -2124,6 +2124,10 @@ func test_vertical_slice_end_to_end() -> void:
 	check(pocket.get_child(0).get_child_count() == 6, "all six backpack actions have a pocket")
 	var last_right := 0.0
 	for tile: Button in pocket.get_child(0).get_children():
+		var caption := tile.get_child(0) as Label
+		var points := caption.get_theme_font_size("font_size")
+		var width := caption.get_theme_font("font").get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+		check(width <= 102, "the backpack studs leave the whole name visible for " + tile.name)
 		if tile.visible:
 			check(tile.position.x >= last_right and tile.size.x >= 100, "large separate pocket for " + tile.name)
 			last_right = tile.position.x + tile.size.x

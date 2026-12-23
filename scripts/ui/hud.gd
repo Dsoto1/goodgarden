@@ -262,7 +262,9 @@ func _pack_item(row: Control, id: String, label: String, action: String, center:
 	item.name = id
 	Story.place(row, item, center - 0.066, 0.29, 0.132, 0.56)
 	var points := mini(34, roundi(31 * UiStyle.text_scale()))
-	while points > 18 and UiStyle.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > 128:
+	# Only the middle 8% of the 1280-wide painting per pocket is clear
+	# of the brass studs. Keep the entire 13.2% pocket tappable.
+	while points > 18 and UiStyle.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > 102:
 		points -= 1
 	var caption := Story.caption(item, label, points)
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

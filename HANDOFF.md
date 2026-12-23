@@ -7,7 +7,7 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
-**Tablet activities and menus** — [Game captures and test guide](docs/review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
+**Tablet activities and menus** — [Game captures and test guide](docs/review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
 
 **Music and touch menus** — [Before and after, songbooks and tablet checks](docs/review/PLAYABLE_MENUS.md). Built on `d8555a1`. Keep the keyboard outside all scroll areas, with All done on the top row and sound buttons playing on press. Use `scripts/ui/page_scroll.gd` for longer lists. Keep a single scroll area per page. Retest a fast slide, repeated animal taps and the More and Up arrows on physical tablets.
 

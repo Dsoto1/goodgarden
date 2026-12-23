@@ -1,6 +1,6 @@
 # A child’s view of The Good Garden
 
-These are captures from the game at 1280 × 720. The isolated screens have a plain background where the village usually appears. The shelves and morning letter use the largest text setting. The conversation and sorting examples use the younger reading level at its usual size.
+The first comparisons show the game at 1280 × 720. The isolated screens have a plain background where the village usually appears. The shelves and morning letter use the largest text setting. The conversation and sorting examples use the younger reading level at its usual size.
 
 ## Can I see what I can do?
 
@@ -12,6 +12,14 @@ These are captures from the game at 1280 × 720. The isolated screens have a pla
 | ![Book titles disappear behind the footer](touch/books-before.jpg) | ![Three readable titles under their covers](touch/books.jpg) |
 
 Short replies can still sit together. Longer ones stack, so a child can always see the option to wait. On a long morning letter, the picture and next job stay above the buttons while the words turn a page. The illustrated **More** and **Up** arrows remain on long pages, including the journal collection and grown-up settings.
+
+## Can I see the whole name?
+
+The six pockets below are open for this check at 688 × 387. In play the map and family pockets still follow progression and family permissions. Each name fits between the brass studs. The entire pocket stays tappable, including its picture.
+
+| Before | After |
+| --- | --- |
+| ![The Calendar caption touches the studs](touch/backpack-before.jpg) | ![All six names clear of the studs](touch/backpack.jpg) |
 
 ## Can I pick the right piece?
 
