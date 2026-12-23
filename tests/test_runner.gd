@@ -1252,6 +1252,7 @@ func test_large_text_fits() -> void:
 	check(panel.content.get_node_or_null("FitScroll") != null, "a tall card scrolls")
 	check(card.get_combined_minimum_size().y <= panel.get_viewport_rect().size.y, "and fits on the screen")
 	check(ok.get_parent().get_parent() == panel.content, "its buttons stay outside the scrolling part")
+	await preload("res://tests/tablet_play.gd").pages(self, panel.content.get_node("FitScroll"), ok)
 	panel.close()
 
 
@@ -2808,5 +2809,10 @@ func test_songbook() -> void:
 			for note in panel._song:
 				panel._played(note)
 			check(ToyPiano.learned(i) and ToyPiano.available() == mini(12, 5 + i), "song %d unlocks only once" % i)
+	panel.theme = UiStyle.build_theme(UiStyle.MAX_TEXT)
+	panel._christmas = false
+	panel._show_book()
+	await frames(6)
+	check(not panel._book_scroll.get_v_scroll_bar().visible and panel._book.find_children("*", "Button", true, false).size() >= 13, "all twelve unlocked songs and the return button fit together")
 	panel.close()
 	await frames(2)

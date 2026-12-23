@@ -60,8 +60,7 @@ func _ready() -> void:
 	col.add_child(title)
 	# The prayer's lines scroll if a short screen (a phone on its side) can't
 	# hold them all, so "Amen" always stays in view.
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := preload("res://scripts/ui/page_scroll.gd").new()
 	col.add_child(scroll)
 	var lines := VBoxContainer.new()
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL

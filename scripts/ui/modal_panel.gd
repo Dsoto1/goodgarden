@@ -84,18 +84,8 @@ func _fit_to_screen() -> void:
 	var room := get_viewport_rect().size.y * 0.85 if _desk else get_viewport_rect().size.y - 24.0
 	if card.get_combined_minimum_size().y <= room or content.has_node("FitScroll"):
 		return
-	var scroll := ScrollContainer.new()
+	var scroll := preload("res://scripts/ui/page_scroll.gd").new()
 	scroll.name = "FitScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	if _desk:
-		var rail := scroll.get_v_scroll_bar()
-		for state in ["scroll","scroll_focus","grabber","grabber_highlight","grabber_pressed"]:
-			var paint := StyleBoxFlat.new()
-			paint.bg_color = Color("eed8b3") if state.begins_with("scroll") else Color("aa692f")
-			paint.set_corner_radius_all(6)
-			paint.set_content_margin_all(6)
-			rail.add_theme_stylebox_override(state,paint)
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", content.get_theme_constant("separation"))
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -276,10 +276,8 @@ func _show_page() -> void:
 		bar.add_child(b)
 		_tab_buttons[id] = b
 	# Keep all six tabs and Done reachable, even on long settings pages.
-	var scroll := ScrollContainer.new()
+	var scroll := preload("res://scripts/ui/page_scroll.gd").new()
 	scroll.name = "FitScroll"
-	scroll.follow_focus = true
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(scroll)
 	_body = VBoxContainer.new()
@@ -382,15 +380,9 @@ func _week_tab() -> void:
 	if notes.is_empty():
 		notes.append(tr("Nothing yet. Observations appear here as your child works."))
 	_body.add_child(UiStyle.label(tr("Each piece of work:"), "SmallLabel"))
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 120
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_body.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
+	# A second scroll area inside This week used to trap swipes.
 	for n in notes:
-		list.add_child(UiStyle.label("• " + n, "SmallLabel"))
+		_body.add_child(UiStyle.label("• " + n, "SmallLabel"))
 	_body.add_child(UiStyle.label(tr("Scripture and prayer are never scored. The journal notes which story was chosen and roughly how long it was retold. The little table in the chapel keeps the last scene your child arranged."), "SmallLabel"))
 
 

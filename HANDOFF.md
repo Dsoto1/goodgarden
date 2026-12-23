@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Music and touch menus** — [Before and after, songbooks and tablet checks](docs/review/PLAYABLE_MENUS.md). Built on `d8555a1`. Keep the keyboard outside all scroll areas, with All done on the top row and sound buttons playing on press. Use `scripts/ui/page_scroll.gd` for longer lists. Keep a single scroll area per page. Retest a fast slide, repeated animal taps and the More and Up arrows on physical tablets.
+
 **Family at home, sculpted seeds and two pianos** — [Captures and tablet checks](docs/review/AT_HOME.md). Built on `eab3a62`. Keep household invitations per garden on this device and separate from album access. No automatic supper guests. Preserve the ten seed markers, touch targets and per-plot mesh reuse. Verify the cottage tap routes, eight-note guide, letter visibility at snowy dusk and single-note footsteps when integrating performance changes. Physical tablet checks remain open.
 
 **Open doors and Christmas songs** — [Game captures, room guide and tablet checks](docs/review/OPEN_DOORS.md). Built on `03fd2d1`. Preserve the numbered doorways, per-garden discoveries and separate carol progress. Keep the additional interiors on demand. When bringing in Claude's performance work, retest the view from each door, the camera inside, returning to a saved room, and two fingers on the keyboard with audio on a physical tablet.

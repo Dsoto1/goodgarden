@@ -48,8 +48,11 @@ var _arrow: Control
 var _listen: Button
 var _preview: Timer
 var _index := 0
+var _tools: HBoxContainer
+var _book_title: Label
 var _page: VBoxContainer
 var _book: VBoxContainer
+var _book_scroll: ScrollContainer
 var _staff: Control
 var _free: Button
 var _badge: Icon.Glyph
@@ -58,13 +61,26 @@ var _badge: Icon.Glyph
 func show_keyboard() -> void:
 	painted_page(930, "desk")
 	content.add_theme_constant_override("separation", 5)
+	# Reserve one row for navigation. A second, fixed footer was pushing
+	# the animal buttons below the scroll clip on a 720-high game canvas.
+	var done := UiStyle.story_button(tr("All done"), true, "yes")
+	done.pressed.connect(close)
+	var top := add_buttons([done], 0)
+	_size_tool(done)
+	_tools = HBoxContainer.new()
+	_tools.size_flags_horizontal = SIZE_EXPAND_FILL
+	_tools.add_theme_constant_override("separation", 8)
+	top.add_child(_tools)
+	top.move_child(_tools, 0)
+	_book_title = UiStyle.label("", "HeadingLabel")
+	_book_title.size_flags_horizontal = SIZE_EXPAND_FILL
+	_book_title.add_theme_color_override("font_color", Color("134e46"))
+	_book_title.hide()
+	top.add_child(_book_title)
+	top.move_child(_book_title, 0)
 	_page = VBoxContainer.new()
 	_page.add_theme_constant_override("separation", 4)
 	content.add_child(_page)
-	var tools := HFlowContainer.new()
-	tools.alignment = FlowContainer.ALIGNMENT_CENTER
-	tools.add_theme_constant_override("h_separation", 10)
-	_page.add_child(tools)
 	var group := ButtonGroup.new()
 	for v: Array in [["piano", "Piano"], ["bells", "Bells"]]:
 		var b := UiStyle.story_button(tr(v[1]), false, v[0])
@@ -73,21 +89,21 @@ func show_keyboard() -> void:
 		b.button_pressed = v[0] == _voice
 		var voice: String = v[0]
 		b.pressed.connect(func() -> void: _voice = voice)
-		tools.add_child(b)
+		_tools.add_child(b)
 	_christmas = Christmas.on()
 	var songs := UiStyle.story_button("Songs", false, "book")
 	songs.pressed.connect(_show_book)
-	tools.add_child(songs)
+	_tools.add_child(songs)
 	_listen = UiStyle.story_button("Listen", false, "speaker")
 	_listen.pressed.connect(_demo)
 	_listen.hide()
-	tools.add_child(_listen)
+	_tools.add_child(_listen)
 	_free = UiStyle.story_button("Free play", false, "music")
 	_free.pressed.connect(_free_play)
 	_free.hide()
-	tools.add_child(_free)
-	for tool: Button in tools.get_children():
-		tool.add_theme_font_size_override("font_size", mini(tool.get_theme_font_size("font_size"), 27))
+	_tools.add_child(_free)
+	for tool: Button in _tools.get_children():
+		_size_tool(tool)
 	_preview = Timer.new()
 	_preview.one_shot = true
 	_preview.timeout.connect(_sample)
@@ -119,24 +135,40 @@ func show_keyboard() -> void:
 	_board = _keyboard()
 	_page.add_child(_board)
 	var fun := HBoxContainer.new()
+	fun.name = "Sounds"
 	fun.alignment = BoxContainer.ALIGNMENT_CENTER
 	fun.add_theme_constant_override("separation", 9)
 	for f: Array in FUN:
 		var sound: String = f[0]
 		var b := Icon.Tile.new({"meow":"cat", "hens":"hen"}.get(sound, sound), tr(f[1]))
 		b.custom_minimum_size = Vector2(100, 98)
+		b.name = sound
+		b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		b.set_meta(&"spoken", tr(f[1]))
 		b.pressed.connect(func() -> void: ToyPiano.play_fun(get_tree(), sound))
 		fun.add_child(b)
 	_page.add_child(fun)
+	# Only the song list can scroll. Returning from a full book must
+	# never leave the keyboard inside a scrolling container.
+	_book_scroll = preload("res://scripts/ui/page_scroll.gd").new()
+	_book_scroll.hide()
+	content.add_child(_book_scroll)
 	_book = VBoxContainer.new()
-	_book.hide()
-	content.add_child(_book)
-	var done := UiStyle.story_button(tr("All done"), true, "yes")
-	done.add_theme_font_size_override("font_size", mini(30, roundi(26 * UiStyle.text_scale())))
-	done.pressed.connect(close)
-	add_buttons([done], 0)
+	_book.size_flags_horizontal = SIZE_EXPAND_FILL
+	_book_scroll.add_child(_book)
+	resized.connect(_fit_to_screen)
 	AudioService.narrate(tr("Play a tune! Tap or slide across the keys, or choose a song and follow the glowing key."))
+
+
+# Keep all six controls inside the paper even while following a song.
+# Give only these buttons a closer fit so changing songs never shifts the keys.
+func _size_tool(b: Button) -> void:
+	b.add_theme_font_size_override("font_size", 27)
+	for state in ["normal", "pressed", "hover", "hover_pressed"]:
+		var patch := b.get_theme_stylebox(state).duplicate() as StyleBox
+		patch.content_margin_left = 15
+		patch.content_margin_right = 15
+		b.add_theme_stylebox_override(state, patch)
 
 
 # Keep the paper artwork. The music sits on its own band, eight big
@@ -229,6 +261,13 @@ func _follow(snap := false) -> void:
 	_hop.tween_property(_ball, "position:y", target.y, duration*.5).set_trans(Tween.TRANS_SINE)
 
 
+func _fit_to_screen() -> void:
+	if _book_scroll and _book_scroll.visible:
+		# Match the 500-unit instrument on small screens, and use the
+		# extra height on taller tablets to show the full song list.
+		_book_scroll.custom_minimum_size.y = clampf(get_viewport_rect().size.y * .85 - 110, 500, 710)
+
+
 func _show_book() -> void:
 	_release_all()
 	_stop_demo()
@@ -236,11 +275,10 @@ func _show_book() -> void:
 	for old in _book.get_children():
 		_book.remove_child(old)
 		old.queue_free()
-	_book.show()
-	var title := UiStyle.label("Christmas songs" if _christmas else "My songbook", "HeadingLabel")
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", Color("134e46"))
-	_book.add_child(title)
+	_book_scroll.show()
+	_tools.hide()
+	_book_title.text = tr("Christmas songs") if _christmas else tr("My songbook")
+	_book_title.show()
 	var available := ToyPiano.available()
 	var help := "Play a new tune all the way through to find another." if available < ToyPiano.SONGS.size() else "All the songs are here. Which shall we play?"
 	var navigation := HFlowContainer.new()
@@ -256,38 +294,44 @@ func _show_book() -> void:
 			_christmas = not _christmas
 			_show_book())
 		navigation.add_child(switch)
+	for button: Button in navigation.get_children():
+		button.add_theme_font_size_override("font_size", mini(27, button.get_theme_font_size("font_size")))
 	if not _christmas:
-		_book.add_child(UiStyle.label(help, "SmallLabel"))
-	var grid := HFlowContainer.new()
-	grid.alignment = FlowContainer.ALIGNMENT_CENTER
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	_book.add_child(grid)
+		var hint := UiStyle.label(help, "SmallLabel")
+		hint.add_theme_font_size_override("font_size", mini(25, hint.get_theme_font_size("font_size")))
+		_book.add_child(hint)
+	# Fixed rows keep a temporary scrollbar during layout from wrapping
+	# the last song onto another line and making that scrollbar permanent.
+	var columns := 3 if _christmas else 4
+	var row: HBoxContainer
 	for i in (CAROLS.size() if _christmas else available):
+		if i % columns == 0:
+			row = HBoxContainer.new()
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.add_theme_constant_override("separation", 10)
+			_book.add_child(row)
 		var song: String = CAROLS.keys()[i] if _christmas else ToyPiano.SONGS.keys()[i]
 		var b := Icon.Tile.new(CAROLS[song][1] if _christmas else ToyPiano.SONG_ART[i], tr(song))
-		b.custom_minimum_size = Vector2(266, 128)
-		b.caption_inset = 22.0
+		# Four across fits the complete twelve-song book in three rows.
+		# Leave extra width for the longer Christmas titles.
+		b.custom_minimum_size = Vector2(266, 128) if _christmas else Vector2(216, 120)
+		b.caption_inset = 22.0 if _christmas else 17.0
 		b.set_meta(&"spoken", tr(song))
 		if WorldState.get_fact(_fact(song), false):
 			var badge := Icon.Glyph.new("yes", 38)
 			badge.position = Vector2(12, 12)
 			b.add_child(badge)
 		b.pressed.connect(_start_song.bind(song))
-		grid.add_child(b)
-	var scroll := content.get_node_or_null("FitScroll") as ScrollContainer
-	if scroll:
-		scroll.scroll_vertical = 0
-	refit()
+		row.add_child(b)
+	_book_scroll.scroll_vertical = 0
+	_fit_to_screen()
 
 
 func _show_keys() -> void:
-	_book.hide()
+	_book_title.hide()
+	_tools.show()
+	_book_scroll.hide()
 	_page.show()
-	var scroll := content.get_node_or_null("FitScroll") as ScrollContainer
-	if scroll:
-		scroll.scroll_vertical = 0
-	refit()
 
 
 func _free_play() -> void:
@@ -515,9 +559,6 @@ func _input(event: InputEvent) -> void:
 		return
 	var pos: Vector2 = _board.get_global_transform_with_canvas().affine_inverse() * event.position
 	if down:
-		var scroll := content.get_node_or_null("FitScroll") as ScrollContainer
-		if scroll and not scroll.get_global_rect().has_point(event.position):
-			return
 		if _note_at(pos) < 0:
 			return
 		_fingers[id] = pos

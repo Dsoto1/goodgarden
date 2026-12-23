@@ -47,7 +47,7 @@ var _options := {}
 var _colour_labels := {}
 var _next: Button
 var _zoom: Button
-var _scroll := ScrollContainer.new()
+var _scroll := preload("res://scripts/ui/page_scroll.gd").new()
 var _ended := false
 var _large := false
 var _pictures: Texture2D
@@ -131,8 +131,6 @@ func _build_book() -> void:
 		tab.pressed.connect(_show_page.bind(i))
 		_tabs.append(tab)
 	col.add_child(_scroll)
-	_scroll.follow_focus = true
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	var book := VBoxContainer.new()
 	book.size_flags_horizontal = SIZE_EXPAND_FILL

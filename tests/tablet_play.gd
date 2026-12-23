@@ -25,6 +25,20 @@ static func keys(suite: Node) -> void:
 	suite.add_child(panel)
 	panel.show_keyboard()
 	await suite.frames(6)
+	var sounds := panel._page.get_node("Sounds") as HBoxContainer
+	suite.eq(sounds.get_child_count(), 8, "all three effects and five animals have buttons")
+	var heard := []
+	for tile: Icon.Tile in sounds.get_children():
+		_caption(suite, tile)
+		var at := tile.get_global_rect()
+		suite.check(tile.is_visible_in_tree() and panel.get_viewport_rect().encloses(at) and not panel.content.has_node("FitScroll"), "the whole sound button stays on the page for "+tile.caption)
+		tile.pressed.connect(func() -> void: heard.append(tile.name))
+		_mouse(suite, at.get_center(), true)
+		suite.eq(heard, [tile.name], "pressing "+tile.caption+" starts one sound immediately")
+		_mouse(suite, at.get_center(), false)
+		await suite.frames(1)
+		suite.check(heard.size() == 1 and tile.get_global_rect() == at, "release keeps "+tile.caption+" in place without a second sound")
+		heard.clear()
 	panel._show_book()
 	await suite.frames(4)
 	var paper := panel.get_child(0) as ColorRect
@@ -33,6 +47,7 @@ static func keys(suite: Node) -> void:
 	for scale in [1.0, UiStyle.MAX_TEXT]:
 		panel.theme = UiStyle.build_theme(scale)
 		await suite.frames(3)
+		suite.check(not panel._book_scroll.get_v_scroll_bar().visible, "all eight carols fit on one page")
 		for b in panel._book.find_children("*", "Button", true, false):
 			if b is Icon.Tile:
 				_caption(suite, b)
@@ -81,6 +96,33 @@ static func keys(suite: Node) -> void:
 	panel.close()
 	Settings.set_value(Christmas.KEY, was)
 	await suite.frames(2)
+
+
+static func _mouse(suite: Node, point: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	suite.get_viewport().push_input(event, true)
+
+
+static func pages(suite: Node, scroll: ScrollContainer, done: Button) -> void:
+	await suite.frames(3)
+	var bar := scroll.get_v_scroll_bar()
+	var start := done.get_global_rect()
+	var limit := bar.max_value - bar.page
+	suite.check(bar.is_visible_in_tree() and bar.size.x >= 72 and bar.custom_step > 0 and bar.custom_step < bar.page, "long pages have a wide touch strip and overlapping steps")
+	for down in [true, false]:
+		var rect := bar.get_global_rect()
+		var point := rect.end - Vector2(40, 25) if down else rect.position + Vector2(40, 25)
+		for i in 20:
+			var old := bar.value
+			_mouse(suite, point, true)
+			_mouse(suite, point, false)
+			await suite.frames(2)
+			if is_equal_approx(old, bar.value):
+				break
+		suite.check(is_equal_approx(bar.value, limit if down else 0.0) and done.get_global_rect() == start, "page arrows reach both ends without shifting Done")
 
 
 static func _caption(suite: Node, tile: Icon.Tile) -> void:
