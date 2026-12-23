@@ -24,8 +24,9 @@ static func shader(kind: String) -> Shader:
 	if not _shaders.has(kind):
 		var surface := load(SHADERS[kind]) as Shader
 		if kind in ["solid", "ground", "cloth", "face"]:
-			# All materials use the same small, mipmapped pigment sheet.
-			surface.set_default_texture_parameter(&"pigment", preload("res://assets/pigment.png"))
+			# Load on first use. On a fresh checkout Godot parses this script
+			# before it imports the PNG referenced by the shader.
+			surface.set_default_texture_parameter(&"pigment", load("res://assets/pigment.png") as Texture2D)
 		_shaders[kind] = surface
 	return _shaders[kind]
 

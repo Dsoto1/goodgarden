@@ -7,7 +7,7 @@ const ADULTS := ["miriam", "tobias", "ruth", "amos", "greta", "elias", "mara", "
 
 
 static func run(suite: Node) -> void:
-	var wash := preload("res://assets/pigment.png")
+	var wash := load("res://assets/pigment.png") as Texture2D
 	suite.check(wash.get_size() == Vector2(256,256), "the brush sheet fits the tablet texture budget")
 	for kind: String in ["face","solid","ground","cloth"]:
 		suite.check(Style.shader(kind).get_default_texture_parameter(&"pigment") == wash, kind + " shares the same brush texture")
