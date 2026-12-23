@@ -101,6 +101,7 @@ static func run(suite: Node, main: Main) -> void:
 	if roads._reveal and roads._reveal.is_valid():
 		roads._reveal.custom_step(10.0)
 	suite.check(roads._mist == 0.0 and is_equal_approx(roads.painted()[Roadside.CITY], Roads.road_length(Roadside.CITY)), "until the city stands clear")
+	await _walk_through_wood(suite, world)
 	WorldState.clear_fact("parade.road.city")
 
 	Settings.set_value("reduced_motion", true)
@@ -108,6 +109,36 @@ static func run(suite: Node, main: Main) -> void:
 	Days.current_day = day_was
 	roads.sync()
 	Settings.set_value("reduced_motion", calm)
+
+
+## At the valley edge the two navigation meshes overlap. Walk both ways
+## and check the whole journey, since the old detour still arrived on time.
+static func _walk_through_wood(suite: Node, world: World) -> void:
+	var child := world.player
+	var back := child.global_position
+	var yaw := child.rotation.y
+	var village := Vector3(6, 0, -46.7)
+	var wood := Vector3(6.45, 0, -52)
+	var bend := Vector3(6.8, Terrain.height(6.8, -56), -56)
+	for leg: Array in [[village, wood], [wood, village], [village, bend]]:
+		var start: Vector3 = leg[0]
+		var end: Vector3 = leg[1]
+		child.teleport(start, 0)
+		for frame in 10:
+			await child.get_tree().physics_frame
+		world.rig.snap()
+		child._pointer_at(child.camera.unproject_position(end), true)
+		var straight := true
+		for frame in 240:
+			await child.get_tree().physics_frame
+			var z := child.global_position.z
+			if z < minf(start.z, end.z) - 0.35 or z > maxf(start.z, end.z) + 0.35:
+				straight = false
+			if child.walk_goal() == null:
+				break
+		suite.check(straight and child.global_position.distance_to(end) < 0.5, "one tap through Bellhaven Wood, without doubling back (%s to %s)" % [start, end])
+	child.teleport(back, yaw)
+	world.rig.snap()
 
 
 static func _go(roads: Roads, day: int) -> void:

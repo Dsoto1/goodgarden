@@ -18,6 +18,8 @@ The existing unlock rolls the mist in. Two banks of flowers slide out under the 
 ![The open road through the same trees](countryside/release_open.jpg)
 ![Walking toward the watchtower, with drifts of flowers on the verges](countryside/release_trail.jpg)
 
+On the walk out of the village, one tap toward the trees could send the child nearly three metres back into the square first. The collision check was catching the slope of the road. It now checks for a clear crossing just above the ground, with the same walls, gates and people in the way. The route tests follow the child in both directions and check for a detour on the way to the first bend.
+
 ## At home
 
 Look across the eight planters to the cottage door. Both views use Low. The name and picture are now on a small wooden plaque on the outer post. The matching trim, picture choices and existing garden facts stay with the child.

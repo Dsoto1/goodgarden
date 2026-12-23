@@ -413,7 +413,10 @@ func _trim_road_detour(path: PackedVector3Array, point: Vector3) -> void:
 	var wish := point - global_position
 	back.y = 0.0
 	wish.y = 0.0
-	if back.dot(wish) >= 0.0:
+	# On the way home the second waypoint can be the far end of the
+	# crossing, past the spot the child actually tapped.
+	var forward := back.dot(wish) >= 0.0
+	if forward and (path[1] - point).dot(wish) <= 0.0:
 		return
 	for node in get_tree().get_nodes_in_group("road_crossings"):
 		var link := node as NavigationLink3D
@@ -422,16 +425,22 @@ func _trim_road_detour(path: PackedVector3Array, point: Vector3) -> void:
 		var near := Geometry3D.get_closest_point_to_segment(global_position, a, b)
 		if near.distance_to(global_position) > Roads.VERGE:
 			continue
-		if wish.length() <= a.distance_to(b) and not test_move(global_transform, wish):
+		# Probe just clear of the ground. At Bellhaven the rising road can
+		# otherwise catch the bottom of the capsule like a wall. Keep the
+		# full capsule and collision mask, including any closed gate.
+		var probe := global_transform.translated(Vector3.UP * 0.02)
+		if wish.length() <= a.distance_to(b) and not test_move(probe, wish):
 			path.clear()
 			path.append(point)
 			return
 		# A distant destination still needs the rest of its route.
+		if forward:
+			continue
 		var exit_point := a if wish.dot(a - b) > 0 else b
-		for i in mini(path.size(), 5):
+		for i in path.size():
 			var across := path[i] - global_position
 			across.y = 0.0
-			if path[i].distance_to(exit_point) < 0.9 and across.dot(wish) > 0 and not test_move(global_transform, across):
+			if path[i].distance_to(exit_point) < 0.9 and across.dot(wish) > 0 and not test_move(probe, across):
 				for j in i:
 					path.remove_at(0)
 				return
