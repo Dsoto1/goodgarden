@@ -35,6 +35,8 @@ var gift_name := "":
 var action: Callable
 ## Optional point the camera frames during an activity started here.
 var focus_point: Vector3
+## Long objects like beds are reached from either aisle, never along the row.
+var approach_axis := Vector3.ZERO
 
 var _marker: Node3D
 var _marker_height := 1.6
@@ -443,6 +445,9 @@ func is_door() -> bool:
 
 ## Where the avatar should stand to use this, approaching from `from`.
 func approach_point(from: Vector3) -> Vector3:
+	if not approach_axis.is_zero_approx():
+		var side := 1.0 if (from - global_position).dot(approach_axis) >= 0.0 else -1.0
+		return global_position + approach_axis * side * reach * 0.7
 	var to := from - global_position
 	to.y = 0.0
 	if to.length() < 0.01:

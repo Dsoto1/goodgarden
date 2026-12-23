@@ -616,7 +616,7 @@ func _boundary() -> void:
 
 ## Roughly the road network, so undergrowth never sits on a path.
 static func _near_built(p: Vector3) -> bool:
-	var areas := [Rect2(-6, -4, 12, 14), Rect2(7, -3, 14, 12), Rect2(-13, -48, 40, 34), Rect2(-30, -35, 17, 16), Rect2(-35, -22, 6, 4.5), Rect2(3.5, -20, 4, 28)]
+	var areas := [Rect2(-6, -4, 12, 17), Rect2(7, -5, 14, 16), Rect2(-13, -48, 40, 34), Rect2(-30, -35, 17, 16), Rect2(-35, -22, 6, 4.5), Rect2(3.5, -20, 4, 28)]
 	for r: Rect2 in areas:
 		if r.has_point(Vector2(p.x, p.z)):
 			return true

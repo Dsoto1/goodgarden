@@ -11,17 +11,28 @@ extends Node3D
 const KINDS := {
 	"sunflower": ["sunflowers", "monastery_arrive", Vector3(3.7, 0, 1.4), "flowers", "flower_yellow"],
 	"pumpkin": ["pumpkins", "farmlands_arrive", Vector3(-3.6, 0, 1.6), "pumpkin", "cloth_gold"],
-	"bean": ["runner beans", "garden_miriam", Vector3(1.6, 0, 1.4), "beans", "flower_pink"],
+	"bean": ["runner beans", "garden_seeds", Vector3.ZERO, "beans", "flower_pink"],
 	"poppy": ["poppies", "wilderness_arrive", Vector3(2.8, 0, 1.4), "flowers", "cloth_red"],
 	"strawberry": ["strawberries", "lake_arrive", Vector3(2.0, 0, 1.8), "strawberries", "cloth_red"],
 	"lavender": ["lavender", "mountains_arrive", Vector3(-3.1, 0, 0.8), "flowers", "cloth_purple"],
 	"sweetpea": ["sweet peas", "city_arrive", Vector3(3.9, 0, 0.5), "flowers", "flower_pink"],
 	"thrift": ["sea pinks", "coast_arrive", Vector3(-2.2, 0, 2.0), "flowers", "flower_pink"],
 }
-## The home patch beside the garden fence, east of the bridge lane.
-const PATCH := Vector2(9.45, -4.4)
-const PLOTS := [PATCH + Vector2(-0.6, -0.6), PATCH + Vector2(0.6, -0.6), PATCH + Vector2(-0.6, 0.6), PATCH + Vector2(0.6, 0.6)]
-
+## Gardeners can begin on the first morning without collecting a pouch.
+## These are home varieties, separate from the eight finds in the journal.
+const HOME_FLOWERS := {
+	"daisy": ["daisies", "flower", "flower_white"],
+	"rose": ["pink roses", "bouquet", "flower_pink"],
+}
+const BACK := 8.64
+const FRONT := 10.98
+const PATCH := Vector2(-0.67, (BACK + FRONT) / 2.0)
+## Keep plots 0–3 together in the same order for returning gardeners.
+const PLOTS := [
+	Vector2(-3.70, BACK), Vector2(-2.05, BACK), Vector2(-3.70, FRONT), Vector2(-2.05, FRONT),
+	Vector2(0.71, BACK), Vector2(2.36, BACK), Vector2(0.71, FRONT), Vector2(2.36, FRONT),
+]
+var yard := preload("res://scripts/world/cottage_garden.gd").new()
 var _plots: Array[Node3D] = []
 var _visits := preload("res://scripts/world/bloom_visits.gd").new()
 
@@ -30,7 +41,8 @@ func build() -> void:
 	add_child(_visits)
 	for kind: String in KINDS:
 		_pouch(kind)
-	MeshKit.box(self, Vector3(2.7, 0.12, 2.7), Vector3(PATCH.x, 0.06, PATCH.y), "wood_dark")
+	add_child(yard)
+	yard.build()
 	for k in PLOTS.size():
 		_plot(k)
 	sync()
@@ -51,6 +63,18 @@ static func found_kinds() -> Array[String]:
 
 func _say(text: String, seconds := 4.0) -> void:
 	get_tree().call_group("main", "show_caption", text, seconds)
+
+
+static func crop_name(kind: String) -> String:
+	return HOME_FLOWERS[kind][0] if kind in HOME_FLOWERS else KINDS[kind][0]
+
+
+static func icon(kind: String) -> String:
+	return HOME_FLOWERS[kind][1] if kind in HOME_FLOWERS else kind
+
+
+static func produce(kind: String) -> String:
+	return "flowers" if kind in HOME_FLOWERS else KINDS[kind][3]
 
 
 ## A little cloth pouch of seeds, waiting near where the child arrives.
@@ -77,7 +101,7 @@ func _pouch(kind: String) -> void:
 		AudioService.play("pet")
 		Journal.add("found", tr("I found a pouch of %s seeds.") % tr(k[0]), "seeds_" + kind)
 		var n := found_kinds().size()
-		_say(tr("A pouch of %s seeds! Plant them in the four beds outside Miss Miriam's garden fence.") % tr(k[0]) + " " + tr("That's %d of %d kinds of seed.") % [n, KINDS.size()], 5.5)
+		_say(tr("A pouch of %s seeds! Plant them in your garden in front of your cottage.") % tr(k[0]) + " " + tr("That's %d of %d kinds of seed.") % [n, KINDS.size()], 5.5)
 	root.visible = not found(kind)
 
 
@@ -86,15 +110,19 @@ func _plot(k: int) -> void:
 	var at: Vector2 = PLOTS[k]
 	var root := Node3D.new()
 	root.name = "Plot%d" % k
-	root.position = Vector3(at.x, 0.12, at.y)
+	root.position = Vector3(at.x, 0.15, at.y)
 	add_child(root)
-	MeshKit.box(root, Vector3(1.0, 0.06, 1.0), Vector3(0, 0.03, 0), "soil")
+	var soil := MeshKit.box(root, Vector3(1.39, 0.068, 1.08), Vector3(0, 0.034, 0), "soil")
+	soil.name = "Soil"
 	var plant := Node3D.new()
 	plant.name = "Plant"
 	root.add_child(plant)
-	var it := Interactable.create(root, Vector3.ZERO, "Plant a seed", Callable(), 0.5, 0.9)
-	it.round_thing(Vector3(0, 0.12, 0), Vector2(0.9, 0.24))
-	it.reach = 1.3
+	# Aim at the centre so both sides of each bed are in reach.
+	var it := Interactable.create(root, Vector3.ZERO, "Plant a seed", Callable(), 0.42, 0.9)
+	it.round_thing(Vector3(0, 0.14, 0), Vector2(1.38, 0.3), false)
+	it.tap_box(Vector3(0, 0.13, 0), Vector3(1.46, 0.34, 1.22))
+	it.reach = 1.64
+	it.approach_axis = Vector3.BACK
 	it.action = func() -> void:
 		_use(k)
 	_plots.append(root)
@@ -113,19 +141,24 @@ func stage(k: int) -> int:
 	return clampi(waters, 0, 3)
 
 
-func _use(k: int) -> void:
+func _planted(k: int) -> String:
 	var kind := str(WorldState.get_fact(_fact(k, "kind"), ""))
+	return kind if kind in KINDS or kind in HOME_FLOWERS else ""
+
+
+func _use(k: int) -> void:
+	var kind := _planted(k)
 	if kind.is_empty():
 		var have := found_kinds()
-		if have.is_empty():
-			_say(tr("Find seeds on your travels, and plant them here!"))
-			return
+		have.append_array(HOME_FLOWERS.keys())
 		get_tree().call_group("main", "open_seed_picker", have, func(chosen: String) -> void:
+			if not is_inside_tree() or chosen not in have or not _planted(k).is_empty():
+				return
 			WorldState.set_fact(_fact(k, "kind"), chosen)
 			WorldState.set_fact(_fact(k, "waters"), 0)
 			WorldState.set_fact(_fact(k, "watered_day"), -1)
 			AudioService.play("place")
-			_say(tr("You planted %s. Water them every day, and see them grow!") % tr(KINDS[chosen][0]))
+			_say(tr("You planted %s. Water them every day, and see them grow!") % tr(crop_name(chosen)))
 			sync())
 		return
 	if stage(k) >= 3:
@@ -137,23 +170,25 @@ func _use(k: int) -> void:
 	WorldState.set_fact(_fact(k, "watered_day"), Days.current_day)
 	WorldState.set_fact(_fact(k, "waters"), int(WorldState.get_fact(_fact(k, "waters"), 0)) + 1)
 	AudioService.play("place")
-	_say(tr("Drip, drip. The %s drink it up. Come back tomorrow!") % tr(KINDS[kind][0]))
+	if not Settings.get_value("reduced_motion"):
+		preload("res://scripts/world/friendship_garden.gd").sprinkle(_plots[k])
+	_say(tr("Drip, drip. The %s drink it up. Come back tomorrow!") % tr(crop_name(kind)))
 	sync()
 
 
 func _harvest(k: int, kind: String) -> void:
-	var gives := str(KINDS[kind][3])
+	var gives := produce(kind)
 	if gives == "flowers":
 		for i in 3:
 			Gifts.pick(get_tree())
 		_visits.follow_bunch()
-		_say(tr("You picked a bunch of %s! Who will you give them to?") % tr(KINDS[kind][0]))
+		_say(tr("You picked a bunch of %s! Who will you give them to?") % tr(crop_name(kind)))
 	else:
 		_say(tr("You picked %s! They're for supper tonight.") % tr({"pumpkin": "a big pumpkin", "beans": "a basket of beans", "strawberries": "a bowl of strawberries"}[gives]), 4.5)
 	AudioService.play("pet")
 	var ref := "grew_" + kind
 	if not Journal.has_entry("found", ref):
-		Journal.add("found", tr("I grew %s in my garden at home.") % tr(KINDS[kind][0]), ref)
+		Journal.add("found", tr("I grew %s in my garden at home.") % tr(crop_name(kind)), ref)
 	WorldState.set_fact(_fact(k, "kind"), "")
 	sync()
 
@@ -165,10 +200,19 @@ func sync() -> void:
 		var root := _plots[k]
 		var it: Interactable = root.find_children("*", "Interactable", false, false)[0]
 		var plant: Node3D = root.get_node("Plant")
-		var kind := str(WorldState.get_fact(_fact(k, "kind"), ""))
+		var kind := _planted(k)
 		var s := stage(k)
-		it.prompt = "Plant a seed" if kind.is_empty() else ("Pick them" if s >= 3 else "Water the plant")
-		# Watering one seed shouldn't rebuild its three neighbours.
+		var wet := not kind.is_empty() and int(WorldState.get_fact(_fact(k, "watered_day"), -1)) == Days.current_day
+		if kind.is_empty():
+			it.prompt = "Plant a seed"
+			it.icon = "seedling"
+		else:
+			var action := "Pick %s" if s == 3 else ("Look at %s" if wet else "Water %s")
+			it.prompt = tr(action) % tr(crop_name(kind))
+			it.icon = icon(kind) if s == 3 or wet else "water"
+		var soil := root.get_node("Soil") as MeshInstance3D
+		soil.material_override = Palette.mat("soil_dark" if wet else "soil")
+		# Watering one seed shouldn't rebuild its neighbours.
 		var growth := kind + str(s)
 		if plant.get_meta("growth", "") != growth:
 			for c in plant.get_children():
@@ -176,17 +220,22 @@ func sync() -> void:
 			plant.set_meta("growth", growth)
 			if not kind.is_empty():
 				_draw_plant(plant, kind, s)
-		if s == 3 and not kind.is_empty() and KINDS[kind][3] == "flowers":
+		if s == 3 and not kind.is_empty() and produce(kind) == "flowers":
 			perches.append(root.position + (plant.get_meta("nectar") as Vector3))
 	_visits.visit(perches)
 
 
 func _draw_plant(at: Node3D, kind: String, s: int) -> void:
-	var color := str(KINDS[kind][4])
+	var color: String = HOME_FLOWERS[kind][2] if kind in HOME_FLOWERS else KINDS[kind][4]
 	match s:
 		0:
 			for i in 3:
-				MeshKit.sphere(at, 0.05, Vector3(-0.2 + i * 0.2, 0.06, 0), "soil_dark", Vector3(1, 0.5, 1), 6, 3)
+				var spot := Vector3(-0.36 + i * 0.36, 0.077, 0)
+				MeshKit.sphere(at, 0.128, spot, "soil_dark", Vector3(1, 0.47, 0.88), 7, 3)
+				MeshKit.sphere(at, 0.055, spot + Vector3.UP * 0.053, "bread", Vector3(1, 0.56, 0.8), 7, 3)
+			# A tiny illustrated seed marker stays until the first leaves appear.
+			MeshKit.box(at, Vector3(0.055, 0.38, 0.055), Vector3(0, 0.23, -0.29), "wood_light")
+			MeshKit.box(at, Vector3(0.39, 0.32, 0.06), Vector3(0, 0.51, -0.29), "cloth_cream")
 		1:
 			MeshKit.cylinder(at, 0.012, 0.012, 0.14, Vector3(0, 0.07, 0), "leaf", 5)
 			for side: float in [-1.0, 1.0]:
@@ -234,10 +283,10 @@ func _draw_plant(at: Node3D, kind: String, s: int) -> void:
 					# Flowers: a clump of stems, each with a bloom in the kind's colour.
 					for i in 7:
 						var a := i * TAU / 7.0
-						var r := 0.12 + (i % 2) * 0.1
+						var r := 0.185 + (i % 2) * 0.14
 						var h := 0.45 + (i % 3) * 0.12
 						MeshKit.cylinder(at, 0.01, 0.01, h, Vector3(cos(a) * r, h / 2.0, sin(a) * r), "leaf", 4)
-						var leaf := MeshKit.sphere(at, 0.085, Vector3(cos(a) * (r + 0.062), h * 0.48, sin(a) * (r + 0.062)), "leaf_light", Vector3(1.45, 0.34, 0.72), 5, 2)
+						var leaf := MeshKit.sphere(at, 0.122, Vector3(cos(a) * (r + 0.062), h * 0.48, sin(a) * (r + 0.062)), "leaf_light", Vector3(1.45, 0.34, 0.72), 5, 2)
 						leaf.rotation = Vector3(0, -a, 0.48)
 						if i == 2: # the tallest stem on the sunward side
 							at.set_meta("nectar", Vector3(cos(a) * r, h + (0.154 if kind == "lavender" else 0.084), sin(a) * r))
@@ -250,12 +299,37 @@ func _draw_plant(at: Node3D, kind: String, s: int) -> void:
 							at.add_child(head)
 							head.position = Vector3(cos(a) * r, h, sin(a) * r)
 							head.rotation = Vector3(-0.82, cos(a) * 0.44, a)
-							for j in 5:
-								var angle := j * TAU / 5
-								var petal := MeshKit.sphere(head, 0.058, Vector3(cos(angle), sin(angle), 0) * 0.053, color, Vector3(1, 0.75, 0.29), 5, 2)
-								petal.rotation.z = angle
-							MeshKit.sphere(head, 0.038, Vector3(0, 0, 0.019), "gold", Vector3.ONE, 6, 3)
+							_flower_head(head, kind, color)
 
-	# Stems, leaves and petals in each mature plot share one draw.
-	if s == 3 and KINDS[kind][3] == "flowers":
+	# Bake only the plant that changed. The pumpkin is an imported prop.
+	if s != 3 or kind != "pumpkin":
 		StaticBatch.bake_accessories(at)
+	if s == 0:
+		var stamp := Icon.stamp(icon(kind)) as AtlasTexture
+		var marker := Sprite3D.new()
+		marker.texture = stamp.atlas
+		marker.region_enabled = true
+		marker.region_rect = stamp.region
+		marker.pixel_size = 0.29 / stamp.region.size.x
+		marker.position = Vector3(0, 0.51, -0.25)
+		at.add_child(marker)
+
+
+## A ring of slim white petals, a pink cup with a curled centre, or a
+## single open wildflower. Bake the petals with the stems once at bloom.
+func _flower_head(head: Node3D, kind: String, color: String) -> void:
+	var petals := 9 if kind == "daisy" else 5
+	for j in petals:
+		var a := j * TAU / petals
+		var rim := Vector3(cos(a), sin(a), 0)
+		var scale := Vector3(1.2, 0.44, 0.24) if kind == "daisy" else Vector3(1, 0.88, 0.32)
+		var petal := MeshKit.sphere(head, 0.069, rim * 0.074, color, scale, 6, 3)
+		petal.rotation.z = a
+		if kind == "rose":
+			petal.rotation.y = -0.48
+			var curl := MeshKit.sphere(head, 0.05, rim * 0.035 + Vector3.BACK * 0.04, color, Vector3(1, 0.86, 0.54), 6, 3)
+			curl.rotation = Vector3(0, -0.82, a + 0.61)
+	if kind == "rose":
+		MeshKit.sphere(head, 0.033, Vector3.BACK * 0.065, "cloth_red", Vector3.ONE, 6, 3)
+	else:
+		MeshKit.sphere(head, 0.044, Vector3.BACK * 0.019, "gold", Vector3.ONE, 6, 3)

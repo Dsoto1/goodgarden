@@ -45,6 +45,17 @@ static func run(suite: Node) -> void:
 				matches = matches and ws._verse.text == excerpt.reference
 				var reading := Leaf.reading_for(excerpt)
 				matches = matches and reading.words.contains(excerpt.text)
+			if id == "nativity":
+				suite.check(ws._paintings.visible and ws._paintings.scene == segment.picture and not story.visible, "a painting accompanies " + segment.picture)
+				if story._segment == 8:
+					story._process(4.0)
+					suite.check(story._sound.stream is AudioStreamOggVorbis, "the heavenly host has a pre-recorded response")
+					ws._switch.pressed.emit()
+					suite.check(story.visible and not ws._paintings.visible, "figures tell the same moment without restarting")
+					ws._switch.pressed.emit()
+					story._back()
+					suite.check(ws._paintings.scene == story.config.segments[7].picture, "Back restores the preceding painting")
+					ws.press_primary()
 			if id == "noah" and story._segment == 8:
 				suite.check(story.figures.dove.data.leaf, "the returning dove carries a leaf")
 				story._back()
@@ -69,6 +80,8 @@ static func run(suite: Node) -> void:
 		suite.check(matches and quotes > 0, id + " preserves the story and offers only the corresponding passages")
 		suite.check(fits, id + " keeps the board and shelf in reach at maximum type")
 		suite.check(not ws._verse.visible, id + " keeps the child's wondering separate from the reading")
+		if id == "nativity":
+			suite.check(not ws._switch.visible and story.visible, "the figures come back for wondering and retelling")
 		if id == "calming_storm":
 			story._back()
 			suite.eq(ws._verse.text, "Mark 4:41", "Back from wondering returns to the final question")

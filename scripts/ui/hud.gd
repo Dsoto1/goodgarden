@@ -384,8 +384,11 @@ func refresh() -> void:
 	var chatting := _bubbles.speaking()
 	_tiles.visible = exploring
 	_right.visible = exploring and not chatting
-	_hints.visible = exploring and not chatting and not _pocket.visible
-	_badge.visible = _hints.visible
+	_badge.visible = exploring and not chatting and not _pocket.visible
+	# Saturday's outing is already a picture in the plan. A second arrow
+	# can point away from a chosen stop or cover a nearby action.
+	var saturday := SaturdayPlan.available()
+	_hints.visible = _badge.visible and not saturday
 	_place.text = _place_name()
 	_place_chip.visible = _right.visible and _place_left > 0.0 and not _place.text.is_empty()
 	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Christmas.season())]
@@ -394,6 +397,8 @@ func refresh() -> void:
 	var jobs := TodaysWork.today()
 	_step = TodaysWork.next_in(jobs)
 	var done := not jobs.is_empty() and _step.is_empty()
+	if saturday:
+		_step = SaturdayPlan.current()
 	var target := Interaction.focused
 	var by_letter := target != null and target.is_in_group("letter_stand")
 	# At the stand the big action button already says exactly what to do.
@@ -409,9 +414,20 @@ func refresh() -> void:
 		if not Invitations.has_unread() and TodaysWork.letter().is_empty():
 			_invite_heading.text = tr("A day of rest") if Days.is_sunday() else tr("Free day")
 		_invite_text.text = _invitation_summary()
+	var waiting := false
+	if saturday and _step.is_empty():
+		var chosen := not SaturdayPlan.saved().is_empty()
+		_invite_heading.text = tr("Free time") if chosen else tr("Plan Saturday")
+		_invite_glyph.kind = "butterfly" if chosen else "calendar"
+		_invite_text.text = tr("Tap for your Saturday plan.") if chosen else tr("Pick a game or play freely.")
+		for key: String in SaturdayPlan.picks():
+			if not SaturdayPlan.done(key):
+				_invite_text.text = tr("Tap for your next idea.")
+				waiting = true
+				break
 	_invite_glyph.queue_redraw()
 	# A completed or free day needs only a badge. Tap it for details.
-	_invite_text.visible = not _invite_text.text.is_empty() and (Invitations.has_unread() or not _step.is_empty())
+	_invite_text.visible = not _invite_text.text.is_empty() and (waiting or Invitations.has_unread() or not _step.is_empty())
 	_invite_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _invite_text.visible else TextServer.AUTOWRAP_OFF
 	_invite.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_invite_card.add_theme_stylebox_override("panel", _chip_box(Color("e4efd3"), Color("6f9a52")) if done else _chip_box())
@@ -536,6 +552,8 @@ func _speak_place(id: String) -> void:
 
 
 func _place_name() -> String:
+	if Discovery.current == "my_garden":
+		return preload("res://scripts/world/cottage_garden.gd").garden_name()
 	var world := Content.get_world("regions")
 	for entry: Dictionary in world.get("regions", []) + world.get("places", []):
 		if entry["id"] == Discovery.current:
@@ -556,7 +574,7 @@ func _invitation_summary() -> String:
 	if Days.is_sunday():
 		return tr("Sunday is a day of rest. Go wherever you like.")
 	if Days.weekday() == "saturday":
-		return tr("Saturday is a free day. Play, explore, or do any work you like.")
+		return tr("Tap the picture to plan your Saturday.")
 	return tr("A free day. Go wherever you like.")
 
 
@@ -594,7 +612,9 @@ func _fit_invite() -> void:
 
 
 func _on_invitation_pressed() -> void:
-	if Invitations.has_unread():
+	if SaturdayPlan.available() and GameState.is_exploring():
+		get_tree().call_group("main", "open_saturday")
+	elif Invitations.has_unread():
 		var stand := get_tree().get_first_node_in_group("letter_stand") as Interactable
 		if stand and stand == Interaction.focused:
 			Interaction.interact_focused()

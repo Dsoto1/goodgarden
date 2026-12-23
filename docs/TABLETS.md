@@ -117,12 +117,14 @@ now remembers each shape of up to 4 KB when it goes up (9 MB in all) and
 answers in the card's place. Whoever changes that page must keep its two
 scripts in front of the engine; `tests/draw_ahead.gd` looks for them.
 
-A well-filled garden, the three versions in turn, twice, in Chromium on this
-4-core container with the drawing calls left out:
+A well-filled garden, both versions in turn, twice, in Chromium on this 4-core
+container with the drawing calls left out:
 
-| | Live, afternoon (`5b596c1`) | This round without the script | With it |
-| --- | ---: | ---: | ---: |
-| From **Continue** to the garden | 31.3 and 30.2 s | 30.2 and 31.3 s | 21.4 and 19.7 s |
+| | Live (`224aaa6`) | This version |
+| --- | ---: | ---: |
+| From **Continue** to the garden | 31.7 and 32.2 s | 20.1 and 22.3 s |
+
+Without the script this version took 30.2 and 31.3 s.
 
 To be sure of the copies, a test page asked the card as well and compared every
 answer, 163,294 of them, in an old and a new garden: the loading, My pets, the
@@ -144,18 +146,21 @@ another (not with a tablet's):
 
 Two visits of 20 seconds, one to a well-filled garden (rain, evening, village,
 chapel, farmhouse) and one to a new garden, both versions right after one
-another. The painted update that went live later that day (`d3963d6`) only
-changed the loading pictures:
+another:
 
-| | Live, afternoon (`5b596c1`) | Now |
+| | Live (`224aaa6`) | This version |
 | --- | --- | --- |
-| Longest frame | 548 and 519 ms, on the first walk | 60 and 47 ms |
-| Frames over 100 ms | 5 and 3 | 0 |
-| Programs built after loading | 93 and 60, 27 in one frame | 15 and 6 |
-| Sound copied while loading | 581 and 627 MB | 118 and 114 MB |
-| Sound copied in those 20 s | 435 and 1,073 MB | 17 and 10 MB |
-| Long sounds started again | 18 and 54 times | 0 |
-| First step into the chapel | 337 ms | 24 ms |
+| Longest frame | 633 and 712 ms, on the first walk | 64 and 63 ms |
+| Frames over 100 ms | 10 and 6 | 0 |
+| Programs built after loading | 97 and 59, 26 in one frame | 15 and 5 |
+| Sound copied while loading | 701 and 693 MB | 118 and 114 MB |
+| Sound copied in those 20 s | 502 and 973 MB | 17 and 12 MB |
+| Long sounds started again | 18 and 47 times | 0 |
+| First step into the chapel | 304 ms | 38 ms |
+
+The front garden, the seeds, the garden's sign and the Saturday page
+(`eedd5c1`, `224aaa6`) build no program after loading. Each of the two sheets of
+Nativity paintings stops a browser once, for about 70 ms, at a page turn.
 
 - **Drawing.** A browser builds a small program for a material when it is
   first drawn. `DrawAhead` draws what a walk needs while the loading picture is
@@ -175,13 +180,13 @@ changed the loading pictures:
 - **Paintings.** A page read its painting again on every opening, which stops a
   browser for 20 to 50 ms. They stay read now, 30 MB at most, and the everyday
   ones are read behind the loading picture (`EVERYDAY` in `storybook.gd`). The
-  stop at the tap that opens a page, live and now, the middle one of three
-  openings: backpack 52 and 3 ms, journal 47 and 12, My pets 99 and 8, library
+  stop at the tap that opens a page, before (`5b596c1`) and now, the middle one
+  of three openings: backpack 52 and 3 ms, journal 47 and 12, My pets 99 and 8, library
   50 and 10, calendar 63 and 32, music 41 and 15, Pause 41 and 19. A pet or a
   bird is shaped once for each look, too (`PetModel`), not once per bird.
 
-Still long, each once: the map's first opening (190 ms, live 350) and
-switching Christmas on (350 ms, live 930). The calendar needs 60 to 90 ms for
+Still long, each once: the map's first opening (190 ms, 350 before) and
+switching Christmas on (350 ms, 930 before). The calendar needs 60 to 90 ms for
 its own drawing whenever it opens.
 
 ### Device checklist

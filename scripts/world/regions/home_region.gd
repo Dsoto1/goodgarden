@@ -96,6 +96,7 @@ func build() -> void:
 	_letter_use.add_to_group("letter_stand")
 
 	# Yard.
+	preload("res://scripts/world/cottage_garden.gd").prepare(self)
 	for f: Array in [[-3.2, 4.0, "flowers_a"], [-2.0, 4.4, "flowers_b"], [-3.6, 3.6, "bush_flowers"], [2.2, 4.3, "flowers_b"], [3.3, 4.0, "flowers_a"], [3.7, 3.6, "bush"]]:
 		Props.place(self, f[2], Vector3(f[0], 0, f[1]), f[0])
 	# No tree stands in the yard: from the pets' pen or the hens it would fill

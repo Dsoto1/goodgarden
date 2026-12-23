@@ -53,7 +53,7 @@ static func run(suite: Node, main: Main) -> void:
 	_strays(suite, main, bird, player)
 	# Just over two metres in a straight line, but the gate is on the west.
 	bird.hide_now()
-	player.teleport(Vector3(14.5, 0, 9.45), 0)
+	player.teleport(Vector3(14.5, 0, 10.85), 0)
 	Settings.set_value("reduced_motion", true)
 	suite.check(bird.show_way() and bird.global_position.x < 12.0, "outside the fence the guide still shows the way to the gate")
 	var waiting := bird.global_position
@@ -105,7 +105,7 @@ static func _strays(suite: Node, main: Main, bird: GuideBird, player: Player) ->
 	var dt := 1.0 / 30.0
 	var line := bird._ribbon
 	bird.hide_now()
-	player.teleport(Vector3(-3.0, 0, 9.0), 0) # open grass
+	player.teleport(Vector3(-3.0, 0, SeedGarden.PATCH.y), 0) # aisle between the new beds
 	suite.check(bird.show_way(true), "the bird leads from the front garden")
 	for i in 45:
 		bird._process(dt)

@@ -274,7 +274,11 @@ func _bind(b: Button, note: int) -> void:
 		ToyPiano.play_note(get_tree(), note, _voice)
 		if not _preview.is_stopped():
 			_stop_demo()
-		_played(note))
+		_played(note)
+		# Listening to a preview doesn't count as the child's own music.
+		if Days.weekday() == "saturday" and not SaturdayPlan.done(SaturdayPlan.MUSIC):
+			WorldState.set_fact(SaturdayPlan.MUSIC, Days.current_day)
+			SaveService.autosave())
 
 
 func _start_song(name: String) -> void:

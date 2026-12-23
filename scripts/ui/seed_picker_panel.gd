@@ -12,10 +12,11 @@ func show_seeds(kinds: Array, on_pick: Callable) -> void:
 	row.add_theme_constant_override("h_separation", 12)
 	row.add_theme_constant_override("v_separation", 12)
 	for kind: String in kinds:
-		var words := tr(SeedGarden.KINDS[kind][0]).capitalize()
-		var b := Icon.Tile.new(kind, words)
+		var words := tr(SeedGarden.crop_name(kind)).capitalize()
+		var b := Icon.Tile.new(SeedGarden.icon(kind), words)
 		b.set_meta(&"spoken", words)
-		b.custom_minimum_size = Vector2(208, 176)
+		b.caption_inset = 15.0
+		b.custom_minimum_size = Vector2(202, 130 if kinds.size() > 8 else 176)
 		b.pressed.connect(func() -> void:
 			close()
 			on_pick.call(kind))

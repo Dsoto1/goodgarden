@@ -221,6 +221,12 @@ func _next_segment() -> void:
 	_present_segment()
 
 
+func picture_page() -> String:
+	if _phase != Phase.STORY or _segment < 0 or _segment >= _segments().size():
+		return ""
+	return str(_segments()[_segment].get("picture", ""))
+
+
 func _present_segment() -> void:
 	if _boat:
 		_boat.present(_segment, _light)
@@ -256,7 +262,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if is_done or _phase == Phase.RETELL or GameState.mode() == GameState.Mode.MENU:
 		return
-	if _stage:
+	if _stage and visible:
 		_stage.advance(delta)
 	if not reduced_motion and (_boat or context.get("activity_id") == "noah"):
 		var frame := int(_elapsed * 30)

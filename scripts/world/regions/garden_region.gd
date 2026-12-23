@@ -4,10 +4,12 @@ extends Region
 ## bean row. Its look is derived entirely from the "garden.bed_1" fact and
 ## the current day, so the row grows across days and survives reloads.
 
-const BED_X := 0.5
+const NORTH := -7.45
+const SOUTH := 6.82
+const BED_X := 0.76
 const BED_LENGTH := 7.0
-const BED_ROWS := {"cabbages": -3.2, "flowers": 0.0, "bed_1": 3.2}
-const FLOWER_BOX := Vector3(-5.52, 0.0, 1.98)
+const BED_ROWS := {"cabbages": -4.12, "flowers": 0.0, "bed_1": 3.92}
+const FLOWER_BOX := Vector3(-5.52, 0.0, 3.36)
 
 var _visits := preload("res://scripts/world/bloom_visits.gd").new()
 var _bed_1_plants: Node3D
@@ -21,22 +23,22 @@ var _nesting: Node3D # a bird at its door, from the day after it went up
 var _bean_baskets: Node3D # the harvested beans, in baskets by the row
 
 ## The flower border runs along the inside of the south fence.
-const BORDER_Z := 4.85
+const BORDER_Z := 6.14
 const BORDER_FROM := -3.7
 const BORDER_TO := 2.3
 
 
 func build() -> void:
 	# Fence with a gate gap on the west side, facing the home path.
-	Props.fence(self, "fence_wood", Vector3(-6, 0, -5.5), Vector3(6, 0, -5.5))
-	Props.fence(self, "fence_wood", Vector3(-6, 0, 5.5), Vector3(6, 0, 5.5))
-	Props.fence(self, "fence_wood", Vector3(6, 0, -5.5), Vector3(6, 0, 5.5))
-	Props.fence(self, "fence_wood", Vector3(-6, 0, -5.5), Vector3(-6, 0, -1.2))
-	Props.fence(self, "fence_wood", Vector3(-6, 0, 1.2), Vector3(-6, 0, 5.5))
-	for z: float in [-1.2, 1.2]:
+	Props.fence(self, "fence_wood", Vector3(-6, 0, NORTH), Vector3(6, 0, NORTH))
+	Props.fence(self, "fence_wood", Vector3(-6, 0, SOUTH), Vector3(6, 0, SOUTH))
+	Props.fence(self, "fence_wood", Vector3(6, 0, NORTH), Vector3(6, 0, SOUTH))
+	Props.fence(self, "fence_wood", Vector3(-6, 0, NORTH), Vector3(-6, 0, -1.45))
+	Props.fence(self, "fence_wood", Vector3(-6, 0, 1.45), Vector3(-6, 0, SOUTH))
+	for z: float in [-1.45, 1.45]:
 		MeshKit.box(self, Vector3(0.2, 2.3, 0.2), Vector3(-6, 1.15, z), "wood")
-	MeshKit.box(self, Vector3(0.3, 0.2, 2.8), Vector3(-6, 2.3, 0), "wood")
-	MeshKit.roof(self, 0.9, 0.4, 3.0, Vector3(-6, 2.6, 0), "roof_thatch")
+	MeshKit.box(self, Vector3(0.3, 0.2, 3.22), Vector3(-6, 2.3, 0), "wood")
+	MeshKit.roof(self, 0.9, 0.4, 3.45, Vector3(-6, 2.6, 0), "roof_thatch")
 
 	for bed_name: String in BED_ROWS:
 		_bed_frame(BED_ROWS[bed_name])
@@ -71,24 +73,22 @@ func build() -> void:
 	add_child(focus)
 
 	# Shed, barrel and tools.
-	MeshKit.box(self, Vector3(2.0, 2.0, 1.6), Vector3(4.6, 1.0, -4.3), "wood_dark", true)
-	MeshKit.roof(self, 2.4, 0.8, 2.0, Vector3(4.6, 2.4, -4.3), "roof_red", PI / 2.0)
-	MeshKit.box(self, Vector3(0.7, 1.5, 0.06), Vector3(4.6, 0.75, -3.48), "wood")
-	Props.place(self, "barrel", Vector3(-5.0, 0, -4.6), 0.0, 1.2)
-	Props.place(self, "bucket", Vector3(-4.3, 0, -4.8), 0.4)
-	Props.place(self, "wheelbarrow", Vector3(3.2, 0, -4.4), 1.4)
+	_potting_shed(Vector3(4.48, 0, -6.26))
+	Props.place(self, "barrel", Vector3(-5.12, 0, -6.47), 0.0, 1.2)
+	Props.place(self, "bucket", Vector3(-4.2, 0, -6.68), 0.4)
+	Props.place(self, "wheelbarrow", Vector3(2.17, 0, -6.45), 1.4)
 	Props.place(self, "crate_lettuce", Vector3(5.2, 0, -1.8), 0.2)
 	Props.place(self, "crate_carrots", Vector3(5.2, 0, -0.8), -0.1)
-	Props.place(self, "sack", Vector3(-4.9, 0, 4.6), 0.5)
-	Props.place(self, "tree_b", Vector3(3.0, 0, -7.8), 0.3) # north of the fence, not beside the lane to the bridge
+	Props.place(self, "sack", Vector3(-5.33, 0, 5.98), 0.5)
+	Props.place(self, "tree_b", Vector3(3.0, 0, -9.08), 0.3) # north of the fence, not beside the lane to the bridge
 	Props.place(self, "tree_a", Vector3(11.0, 0, 6.0), 1.1) # east of the beds, clear of their view
 	Props.place(self, "mushroom", Vector3(7.4, 0, 7.3), 0.4)
 	Props.place(self, "fern", Vector3(-6.6, 0, -3.4), 0.2)
-	CraftedProps.watering_can(self, Vector3(-4.1, 0, -1.7), 2.4)
+	CraftedProps.watering_can(self, Vector3(-4.57, 0, -4.40), 2.4)
 	# From day 4 the beans are thirsty: the watering can starts the watering.
-	var water := Interactable.create(self, Vector3(-4.1, 0, -1.7), "Water the beans", func() -> void:
+	var water := Interactable.create(self, Vector3(-4.57, 0, -4.40), "Water the beans", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_water", position + Vector3(BED_X, 0.3, BED_ROWS["bed_1"])), 0.6, 1.0)
-	water.round_thing(Vector3(-4.1, 0.18, -1.7), Vector2(0.45, 0.36))
+	water.round_thing(Vector3(-4.57, 0.18, -4.40), Vector2(0.45, 0.36))
 	water.conditions = [{"day_at_least": 4}, {"fact": "garden.bed_1", "exists": true}]
 	water.guide_jobs.append("garden_water")
 	# From the second week the beans are tall enough to measure, block by block.
@@ -103,15 +103,16 @@ func build() -> void:
 	measure.set_meta(&"activity", "garden_measure")
 	measure.guide_jobs.append("garden_measure_again")
 	# Miss Miriam's magnifying glass, for looking closely at the bean leaves.
-	var look_at := Vector3(BED_X - BED_LENGTH / 2.0 - 0.9, 0, BED_ROWS["bed_1"] + 0.5)
+	var look_at := Vector3(BED_X - BED_LENGTH / 2.0 - 0.74, 0, BED_ROWS["bed_1"] + 0.03)
 	var look := Interactable.create(self, look_at, "Look closely at the bean leaves", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "garden_look_closely", position + Vector3(BED_X, 0.5, BED_ROWS["bed_1"])), 0.6, 1.2)
 	look.round_thing(Vector3(BED_X - BED_LENGTH / 2.0 + 0.4, 0.3, BED_ROWS["bed_1"]), Vector2(0.9, 0.5)) # the near end of the row
-	look.conditions = [{"day_at_least": 5}, {"fact": "garden.bed_1", "exists": true}]
+	# Keep the leaf free for walking and looking at the row after the notebook is filled.
+	look.conditions = [{"day_at_least": 5}, {"fact": "garden.bed_1", "exists": true}, {"fact": "garden.looked_closely_day", "is_today": false}]
 	look.guide_jobs.append("garden_look_closely")
 	# From the third week weeds come up in the bean row; a basket waits for them.
 	_weeds = group_node("Weeds")
-	var weed_at := Vector3(BED_X + 1.8, 0, 1.6)
+	var weed_at := Vector3(BED_X + 1.8, 0, 1.92)
 	MeshKit.cylinder(_weeds, 0.22, 0.17, 0.26, weed_at + Vector3(0.5, 0.13, 0), "wood_light", 10)
 	for k in 9:
 		var wx := BED_X - 3.0 + k * 0.75
@@ -142,10 +143,10 @@ func build() -> void:
 	plant_border.conditions = [{"day_at_least": 18}, {"fact": "garden.border", "exists": false}]
 	plant_border.guide_jobs.append("garden_flower_border")
 	add_activity_focus(Vector3(-0.7, 0.3, BORDER_Z))
-	CraftedProps.scarecrow(self, Vector3(3.2, 0, 4.4), 0.3)
+	CraftedProps.scarecrow(self, Vector3(3.67, 0, 6.03), 0.3)
 	# The birdhouse from Mr. Amos's workshop, on a post by the north fence.
 	_birdhouse = group_node("Birdhouse")
-	var bh := Vector3(-2.4, 0, -4.9)
+	var bh := Vector3(-2.48, 0, -6.98)
 	MeshKit.box(_birdhouse, Vector3(0.1, 1.8, 0.1), bh + Vector3(0, 0.9, 0), "wood_dark")
 	MeshKit.box(_birdhouse, Vector3(0.44, 0.06, 0.44), bh + Vector3(0, 1.8, 0), "wood")
 	MeshKit.box(_birdhouse, Vector3(0.36, 0.36, 0.36), bh + Vector3(0, 2.01, 0), "wood_light")
@@ -163,28 +164,59 @@ func build() -> void:
 	bird.scale = Vector3.ONE * 1.8
 	_nesting.add_child(bird)
 	# Miriam's mustard plant, grown from the tiniest seed, in the corner by the fence.
-	CraftedProps.mustard_plant(self, Vector3(5.2, 0, 1.6), 11, 1.9)
-	CraftedProps.mustard_plant(self, Vector3(5.5, 0, 2.5), 5, 1.4)
-	var mustard := Interactable.create(self, Vector3(4.6, 0, 2.0), "Look at the mustard plant", func() -> void:
+	CraftedProps.mustard_plant(self, Vector3(5.3, 0, 1.2), 11, 1.9)
+	CraftedProps.mustard_plant(self, Vector3(5.53, 0, 1.93), 5, 1.4)
+	var mustard := Interactable.create(self, Vector3(4.96, 0, 1.37), "Look at the mustard plant", func() -> void:
 		get_tree().call_group("main", "show_caption", tr("Miss Miriam's mustard plant. It grew from a seed smaller than a crumb, and now it is taller than you!")), 0.6, 2.1)
-	mustard.round_thing(Vector3(5.3, 0.4, 1.9), Vector2(0.5, 0.8)) # its leaves: thin stems would let the light through
+	mustard.round_thing(Vector3(5.35, 0.4, 1.51), Vector2(0.5, 0.8)) # its leaves: thin stems would let the light through
 	mustard.reach = 1.6
 	# Bees for the beans' flowers, just outside the fence.
-	CraftedProps.bee_skeps(self, Vector3(-1.2, 0, -8.4), PI)
+	CraftedProps.bee_skeps(self, Vector3(-1.2, 0, -8.93), PI)
 
 	for z: float in BED_ROWS.values():
 		add_clearing(Vector3(BED_X, 0, z), Vector2(BED_LENGTH + 0.6, 1.8))
-	# Keep the four personal seed plots just outside this fence weed-free.
-	var patch := SeedGarden.PATCH
-	add_clearing(Vector3(patch.x - position.x, 0, patch.y - position.z), Vector2(3.4, 3.4))
-	add_clearing(Vector3(4.6, 0, -4.3), Vector2(2.6, 2.2))
+	add_clearing(Vector3(4.44, 0, -6.26), Vector2(2.72, 2.18))
+	add_clearing(Vector3(-4.72, 0, -5.53), Vector2(2.2, 3.7))
+	add_clearing(Vector3(-4.0, 0, 0.0), Vector2(2.25, 5.4))
 	# Leave the painted front of Miriam's flower box clear in its close-up.
 	add_clearing(FLOWER_BOX + Vector3.RIGHT * 0.4, Vector2(1.75, 1.65))
 	# From the lane, through the gate, up to the beds.
 	path([Vector3(-8.4, 0, -0.3), Vector3(-7.0, 0, 0.2), Vector3(-5.0, 0, -0.1), Vector3(-3.4, 0, 0.0)], 1.3)
 	add_anchor("garden_gate", Vector3(-7.6, 0, 0), -PI / 2.0)
-	add_anchor("garden_miriam", Vector3(-4.3, 0, 3.6), -PI / 2.0)
-	add_discovery_zone(Vector3(0, 1, 0), Vector3(12, 3, 11))
+	add_anchor("garden_miriam", Vector3(-4.16, 0, 1.26), -PI / 2.0)
+	add_anchor("garden_seeds", Vector3(-0.4, 0, -6.15), 0.0)
+	var centre := Vector3(0, 1, (NORTH + SOUTH) * 0.5)
+	var extent := Vector3(12, 3, SOUTH - NORTH)
+	add_discovery_zone(centre, extent)
+	add_camera_zone(centre, extent, {"pitch": 29.0, "height": 1.35, "distance": 9.25, "fov": 54.0, "yaw": 0.0})
+
+
+## The workroom stands behind the cabbages with its own apron of ground.
+func _potting_shed(at: Vector3) -> void:
+	var shed := Node3D.new()
+	add_child(shed)
+	shed.position = at
+	MeshKit.box(shed, Vector3(2.18, 1.94, 1.66), Vector3.UP * 0.97, "wood_dark", true)
+	MeshKit.roof(shed, 2.62, 0.83, 2.1, Vector3.UP * 2.35, "roof_red", PI / 2.0)
+	for i in 12:
+		MeshKit.box(shed, Vector3(0.168, 1.86, 0.045), Vector3(-0.99 + i * 0.18, 0.95, 0.84), "wood_light" if i % 4 else "wood")
+	for side: float in [-1.0, 1.0]:
+		MeshKit.box(shed, Vector3(0.12, 1.97, 0.11), Vector3(side * 1.06, 0.985, 0.868), "wood_dark")
+	for height: float in [0.09, 1.86]:
+		MeshKit.box(shed, Vector3(2.32, 0.14, 0.105), Vector3(0, height, 0.88), "wood_dark")
+	MeshKit.box(shed, Vector3(0.96, 1.74, 0.11), Vector3(-0.4, 0.87, 0.926), "wood_dark")
+	MeshKit.box(shed, Vector3(0.8, 1.62, 0.06), Vector3(-0.4, 0.81, 0.985), "cloth_green")
+	for y: float in [0.24, 1.37]:
+		MeshKit.box(shed, Vector3(0.74, 0.09, 0.035), Vector3(-0.4, y, 1.03), "wood_light")
+	MeshKit.box(shed, Vector3(0.09, 1.24, 0.034), Vector3(-0.4, 0.8, 1.028), "wood_light").rotation.z = -0.55
+	MeshKit.sphere(shed, 0.066, Vector3(-0.106, 0.79, 1.055), "gold")
+	var window := Vector3(0.56, 1.18, 0.925)
+	MeshKit.box(shed, Vector3(0.72, 0.79, 0.08), window, "wood_dark")
+	for x: float in [-0.147, 0.147]:
+		for y: float in [-0.16, 0.16]:
+			MeshKit.box(shed, Vector3(0.25, 0.28, 0.035), window + Vector3(x, y, 0.05), "glass_blue")
+	MeshKit.box(shed, Vector3(0.87, 0.1, 0.32), window + Vector3(0, -0.41, 0.067), "wood")
+	CraftedProps.flower_pot(shed, Vector3(0.58, 0.82, 1.045), "flower_yellow", 0.73)
 
 
 func _bed_frame(z: float) -> void:

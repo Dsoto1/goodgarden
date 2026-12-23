@@ -8,7 +8,7 @@ const Note := preload("res://scripts/ui/friendship_note.gd")
 const FIGS := "kindness.figs_day"
 const BLOOM := "kindness.bloom_day"
 const CUTTING := "kindness.cutting_day"
-const PATCH := Vector3(7.62, 0, -3.27)
+const PATCH := Vector3(3.66, 0, 9.92)
 const COTTAGE := Vector3(-5.86, 0, -23.92)
 const BAKERY := Vector3(-0.55, 0, -36.79)
 
@@ -52,10 +52,10 @@ static func clue() -> String:
 			return TranslationServer.translate("New flowers at Miss Miriam’s thatched cottage! Who else is new on the garden fence?")
 		return TranslationServer.translate("Find Miss Miriam’s thatched cottage on the village path to the chapel.")
 	match stage():
-		0: return TranslationServer.translate("What did the bluebird leave in the little pot beside your four garden beds?")
+		0: return TranslationServer.translate("What did the bluebird leave in the little pot in your front garden?")
 		1, 2: return TranslationServer.translate("Look in the little pot by your garden beds. What will grow from the bluebird’s seed?")
 		3: return TranslationServer.translate("Your pot is full of blue flowers. Miss Miriam has a question for you.")
-	return TranslationServer.translate("You shared your figs. Who is waiting on the fence beside your four garden beds?")
+	return TranslationServer.translate("You shared your figs. Who is waiting on the fence in your front garden?")
 
 
 func _changed(key: String, value: Variant) -> void:

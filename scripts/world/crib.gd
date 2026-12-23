@@ -65,10 +65,16 @@ func look() -> void:
 	_world.player.model.hide()
 	var note := preload("res://scripts/ui/friendship_note.gd").new()
 	note.closed.connect(_leave)
+	note.accepted.connect(func() -> void:
+		note.closed.disconnect(_leave)
+		note.closed.connect(_leave.bind(false))
+		note._close()
+		if GameState.is_exploring():
+			get_tree().call_group("main", "start_activity_here", "nativity", global_position + Vector3.UP * 0.56))
 	get_tree().call_group("main", "add_overlay", note)
 	AudioService.play("page")
 	_frame.call_deferred(note)
-	note.read(tr("The first Christmas"), tr("Mary wrapped her son in cloths and laid him in a manger, where animals feed. That night, shepherds came in a hurry and found them: Mary and Joseph, and baby Jesus in the manger."))
+	note.read(tr("The first Christmas"), tr("Mary laid Jesus in a manger. What brought the shepherds running through the night?"), tr("The Christmas story"), "book")
 	if not WorldState.has_fact(SEEN):
 		WorldState.set_fact(SEEN, Days.current_day)
 		Journal.add("found", tr("I looked at the manger by the chapel, with Mary, Joseph and baby Jesus."), "christmas_crib")
@@ -90,11 +96,12 @@ func _frame(note: Control) -> void:
 	_world.rig.focus_on(middle + Vector3.DOWN * high * (1.0 - free) * 0.5, distance, 9.0, 0.0, middle + Vector3.BACK)
 
 
-func _leave() -> void:
+func _leave(carol := true) -> void:
 	_world.player.model.show()
 	_world.rig.release_focus()
 	GameState.pop_mode(GameState.Mode.REFLECTION)
-	get_tree().call_group("music", "play_now", "manger")
+	if carol:
+		get_tree().call_group("music", "play_now", "manger")
 
 
 # --- The stable -----------------------------------------------------------------------

@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 5067
+const MIN_CHECKS := 5123
 
 var _failures := 0
 var _checks := 0
@@ -1442,6 +1442,7 @@ func test_vertical_slice_end_to_end() -> void:
 	# Visiting the bench deliberately clears the morning focus and caption.
 	await preload("res://tests/bloom_visits.gd").run(self, main)
 	preload("res://tests/firefly_clearings.gd").run(self, main)
+	await preload("res://tests/cottage_garden.gd").run(self, main)
 	await frames()
 	var sound_spots := world.find_children("*", "SoundSpot", true, false)
 	check(sound_spots.size() >= 12, "the river, waterfall, fountain, sheep and hens can be heard (%d sound spots)" % sound_spots.size())
@@ -1876,9 +1877,7 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(Days.weekday(), "saturday", "the sixth day is a Saturday")
 	eq(Invitations.pending_id, "", "no letter on a free day")
 	eq(TodaysWork.today().size(), 0, "Saturday has no jobs")
-	main.hud._invite.pressed.emit()
-	check(GameState.is_exploring() and _find(main, InvitationCard) == null, "the free day card never reopens Friday's jobs")
-	check(main.hud._invite_text.text.contains("free day") and main.hud.caption_text().contains("free day"), "the morning and the corner note say it is a free day")
+	await preload("res://tests/saturday_review.gd").run(self, main)
 	check(fed != null and not fed.visible, "the next day the troughs are empty again")
 	check(ruth.global_position.distance_to(fold_spot.global_position) > 5.0, "and Mrs. Ruth is back home in the village")
 

@@ -39,6 +39,28 @@ static func run(suite: Node) -> void:
 	suite.check(not ActivityRunner.is_running() and saves.size() == 1, "closing the board does not save again")
 	suite.eq(WorldState.get_fact("activity.home_set_table.completed"), 1, "the child receives credit once")
 	SaveService.saved.disconnect(count_save)
+	# Use the real notebook. Neither Miriam's closing words nor a second
+	# tap on the same row should start the counting over.
+	Days.current_day = 6
+	WorldState.set_fact("garden.bed_1", "beans")
+	var leaves := "garden_look_closely"
+	suite.check(ActivityRunner.start(leaves), "a planted row opens the ladybird notebook")
+	ActivityRunner.set_aside()
+	suite.check(ActivityRunner.start(leaves), "an unfinished notebook can be picked straight back up")
+	ws = ActivityRunner.workspace
+	await suite._play_intro(ws)
+	board = ws.current_step()
+	for question: Dictionary in board.questions:
+		board.choose(board.answer_of(question.about))
+		if not board.is_done:
+			await suite.wait(1.8)
+	snapshot = JSON.parse_string(FileAccess.get_file_as_string(SaveService.path))
+	suite.check(snapshot.world.get("garden.looked_closely_day") == 6, "the last count reaches the garden file before Miriam speaks")
+	await suite.wait(1.6)
+	await suite._play_outro(ws)
+	suite.check(not ActivityRunner.is_running() and not ActivityRunner.can_start(leaves), "the visit is over for today")
+	Days.current_day += 1
+	suite.check(ActivityRunner.can_start(leaves), "the notebook comes back the next day")
 	home.queue_free()
 	SaveService.delete_save()
 	SaveService.path = old_path

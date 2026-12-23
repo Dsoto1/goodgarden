@@ -4,9 +4,9 @@ For whoever does the next art pass (the owner calls them Astra). The feeling to
 aim for: [Art direction](design/ART_DIRECTION.md). Ask the owner first: some of
 it they have talked over with the artist, and not all of that is written here.
 
-**Start from the newest version.** Three art updates went straight to `main` on
+**Start from the newest version.** Five updates went straight to `main` on
 2026-12-22 while a round of playtest work was under way in the same files. All
-three are in this version, but fitting them together cost time. Take the branch
+five are in this version, but fitting them together cost time. Take the branch
 named at the top of the [handoff](../HANDOFF.md), and let one person at a time
 change `scripts/ui/`.
 
@@ -14,10 +14,13 @@ change `scripts/ui/`.
 
 `5b4b0de` ([pictures](review/STORYBOOK.md)), `5b596c1` and `d3963d6`
 ([pictures](review/OPENING_THE_GARDEN.md)): the loading pictures, the backpack,
-letters, the journal, ten portraits, the calendar, the family tree, the pets'
-name pictures, the title in summer and at Christmas, the pause menu, settings,
-Parent Garden, seeds, the library, the chapel's stories and figures, 75 icons,
-and new models for the kitten, the bunny and the bird.
+letters, the journal, ten portraits, the calendar, the family tree, the orchard
+behind a pet's name, the title in summer and at Christmas, the pause menu,
+settings, Parent Garden, seeds, the library, the chapel's stories and figures,
+75 icons, and new models for the kitten, the bunny and the bird. Then `eedd5c1`
+([pictures](review/SATURDAY_AND_CHRISTMAS.md)): the Nativity in eight paintings
+and the table icon. And `224aaa6` ([pictures](review/FRONT_GARDENS.md)): the
+sign and the eight beds at the cottage door, and Miriam's potting shed.
 
 **The music page** the owner asked for is among them: a clap that reads as two
 hands, and the eight sounds as one family. The notes above the keys had been cut

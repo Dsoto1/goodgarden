@@ -4,6 +4,12 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**The garden at the cottage door** — [Game captures and tablet checks](review/FRONT_GARDENS.md). This includes the Saturday and Christmas work in `eedd5c1`. The child's eight plots are now at home. Keep the old plot numbers, two starter flowers and eight discoverable pouches separate. The map shortcut and nameboard lead to the child's own plot. Miriam still has the letter jobs. Check a physical tablet with a walking pet, a mature garden and large text.
+
+**Saturday and Bethlehem** — [Game captures and playtest steps](review/SATURDAY_AND_CHRISTMAS.md). Built from `d3963d6`. Keep the leaf count available until the child's final answer, then clear that interaction for the day. Saturday choices live in the individual garden and have no timer. Keep the guide quiet between stops. The painted telling and the wooden figures use the same Nativity pages. The scripture retelling still needs editorial and theological review.
+
+**Next seasonal work** — [Easter morning](#easter-morning) is planned. Preserve the existing chapel story and its after-story discovery as you develop the celebration.
+
 **Before the menu** — [Download, startup and garden covers](review/OPENING_THE_GARDEN.md#before-the-menu). This follows `5b596c1`. Keep the indexed PNG in the Web release and the animated flower in sync with the native illustration. Check a slow first download, a saved Christmas garden and Less motion on a physical tablet.
 
 **Opening the garden** — [Screenshots and tablet checks](review/OPENING_THE_GARDEN.md). This pass builds on `5b4b0de`. It adds illustrated menus, Parent Garden stationery, chapel figures, icon sheets and the 3D kitten. Keep the shared piece IDs, whole-card touch targets and parent gate intact. Confirm the live revision in current.json. Real tablet timing and feel are still open.
@@ -24,7 +30,7 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 ## Recently delivered
 
 - **The iPad in the browser, saving, loading, and the pauses after it** (built on 2026-12-22, not published yet). See [the handoff](../HANDOFF.md):
-  - *A garden opens in two thirds of the time* in a browser: 20 seconds instead of 31 on a slow computer. [How](TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8).
+  - *A garden opens in two thirds of the time* in a browser: 21 seconds instead of 32 on a slow computer. [How](TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8).
   - *Everything a walk needs is drawn while the loading picture is still up*, so the game no longer stands still after leaving the house. *Sounds are no longer copied* again and again in the browser, which had cost a small stop about every second. [Numbers](TABLETS.md#the-first-minutes-in-a-browser-2026-12-22).
   - *Saving* also happens on a walk and when the page is put away, and shows. *Save or bring in a garden* takes a copy along to another device.
   - *Typing* works on a tablet in the browser: names, letters, the PIN.
@@ -32,7 +38,7 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 - **My pets, a page with pictures** (same round): six cards, a page for each pet, bigger buttons, nothing that scrolls. [How it works](design/PLAYTEST_FUN.md).
 - **A broken sign to mend and paint at every animal pen** (same round), eight in all, with letters that make one sound together on one tile. No word lies in the letter box ready made any more; COW, HORSE, bug and hill did.
 - **The child walks round people** and glides along posts and walls (same round): somebody standing on the way used to stop a tapped walk in three cases of ten.
-- **Three painted updates by another agent** (`5b4b0de`, `5b596c1`, `d3963d6`) came while this round was under way, and all are merged into it. [What is still in the old look](ART_LIST.md) is the list for the next art pass, which starts from this version. A painting is read once now, not at every opening of its page.
+- **Five updates by another agent** came while this round was under way, and all are merged into it: three painted ones (`5b4b0de`, `5b596c1`, `d3963d6`), then `eedd5c1` and `224aaa6`, described at the top of this list. [What is still in the old look](ART_LIST.md) is the list for the next art pass, which starts from this version. A painting is read once now, not at every opening of its page.
 - **Christmas Mode and a calmer guide bird** (published on 2026-12-22 as `53c9992`). Each has its own section in the [handoff](../HANDOFF.md):
   - *Christmas Mode:* a switch for the grown-ups that puts the whole valley under snow with lights, carols, a tree to decorate, a present each day and the manger, while the days and jobs go on as they are.
   - *The guide bird* glides without jumps, and a soft ribbon of light replaces the arrows.
@@ -336,7 +342,7 @@ toward the day's work.
   Music tile's toy keyboard (`ToyKeyboardPanel`): two voices, fun sounds and
   four songs with a guiding arrow. Notes are synthesised (`ToyPiano`).
 - **Seeds and the home garden:** eight seed pouches, one in each place
-  (`SeedGarden.KINDS`); four beds beside the house to plant, water once a day
+  (`SeedGarden.KINDS`). Eight beds in front of the cottage to plant, water once a day
   and pick after three days' watering (flowers go into the child's bunch).
 - **Things I've Found:** a journal page of places, animals petted, wayside
   wonders and seeds, with a "?" for what is still out there.
@@ -429,3 +435,14 @@ toward the day's work.
   (`CHRISTIAN_FOUNDATIONS.md`, `PARENT_TEACHER.md`). `docs/REVIEW.md` is
   the packet for the outside reviewers: what to read, our own first-pass
   findings and the questions only they can answer.
+
+
+## Easter morning
+
+Planned for a future update. Begin with the chapel's [The Empty Tomb](../content/activities/empty_tomb.json) and its Matthew 28:1–10 telling. The center of the celebration is Jesus Christ, crucified and risen. Leave out egg hunts, Easter bunnies, chocolate and prize collecting.
+
+1. Let a grown-up choose the celebration. Keep the current day, family assignments and the child's work intact. The chapel story remains accessible all year.
+2. Tell of Jesus' death and burial simply, with a quiet view of the cross from a distance. Walk with Mary Magdalene and the other Mary in the first light. Give the women room to be sad and afraid. Let the child pause at the stone and hear the angel's news.
+3. Give the largest painting and the musical resolution to **the risen Jesus meeting the women**. Let them worship him and go to tell the disciples. Keep the existing CSB references, movable figures and time to wonder. Check quotations against the approved text and request editorial and theological review.
+4. Let the news travel back to the village. A bell rings as dawn reaches the chapel windows. Friends can answer the Easter greeting, bring flowers to the chapel and make space at a shared table. A child may sit quietly, pray, tell a friend, or carry out a kindness for someone at home. No checklist gates the celebration.
+5. Use the Nativity's single set of story pages, light effects and accessible controls as a reference. Test gentle sound, still images with Less motion, large type, touch-only navigation, an interrupted visit and returning to an ordinary day.

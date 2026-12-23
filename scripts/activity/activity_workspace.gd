@@ -37,6 +37,10 @@ var _speaker: Label
 var _prompt: Control
 var _words := ""
 var _cover: StoryCover
+const NativityPages := preload("res://scripts/activity/nativity_pages.gd")
+var _paintings: NativityPages
+var _switch: Icon.IconButton
+var _show_art := true
 var _verse: Button
 var _prompt_buttons: HBoxContainer
 var _restart_button: Button
@@ -181,6 +185,14 @@ func _build_layout() -> void:
 		left.add_theme_constant_override("separation", 12)
 		column.add_child(left)
 		right = left
+	if definition.id == "nativity":
+		_paintings = NativityPages.new()
+		_board.add_child(_paintings)
+		_switch = UiStyle.story_button(tr("Figures"), false, "box") as Icon.IconButton
+		_switch.pressed.connect(func() -> void:
+			_show_art = not _show_art
+			_update_controls())
+		left.add_child(_switch)
 	var pause := UiStyle.story_button(tr("Pause"), false, "pause")
 	pause.pressed.connect(func() -> void: get_tree().call_group("main", "open_pause"))
 	left.add_child(pause)
@@ -352,6 +364,17 @@ func _update_controls() -> void:
 	var active := step != null and not step.is_done
 	_restart_button.visible = active and step.supports_reset()
 	_hint_button.visible = active and step.supports_hint()
+	if _paintings:
+		var view: String = step.picture_page() if active and step is StoryFigures else ""
+		_switch.visible = not view.is_empty()
+		_switch.text = tr("Figures") if _show_art else tr("Pictures")
+		_switch.kind = "box" if _show_art else "paint"
+		_switch.queue_redraw()
+		_paintings.present(view if _show_art else "", bool(Settings.get_value("reduced_motion")))
+		# Keep one live set of pieces. The telling can position them while
+		# the painting is visible, but touches cannot move a hidden piece.
+		if step is StoryFigures:
+			step.visible = not _paintings.visible
 
 
 func _set_prompt(text: String) -> void:
