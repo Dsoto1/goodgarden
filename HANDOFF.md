@@ -17,6 +17,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **Tablet activities and menus** — [Game captures and test guide](docs/review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
 
+**Inside the village** — [Eight rooms and touch checks](docs/review/STORYBOOK_ROOMS.md). Work from the latest main. Doors 1–6 use the village art in `visit_room.gd`. The bakery and workshop use their existing sound interactions. Keep the room numbers, discovery keys, clear approaches and job areas. The flowers inside share the matching outdoor window mesh. Recheck the workshop on an older tablet. Its arrival view adds two draw calls.
+
 **Kindness blossoms** — [Gift route, screenshots and performance checks](docs/review/KINDNESS_BLOSSOMS.md). Pick roses or daisies at home, give them to Miss Miriam and sleep. Check her gate planter and the Honey House the next morning. The window displays share one mesh. Keep the journal stem order, old gift counts and the separate harvest bunting.
 
 **Window gardens and market cloth** — [Pictures and rendering checks](docs/review/VILLAGE_STITCHES.md). Look for folded leaves at the windows and hearts, stars and leaves along the awnings. Both use static meshes with the existing vine material. Check the supports from both sides when adjusting the cloth.

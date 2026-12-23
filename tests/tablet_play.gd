@@ -189,6 +189,8 @@ static func homes(suite: Node, world: World) -> void:
 		child._pointer_at(tap)
 		await _walk(child)
 		suite.check(WorldState.get_fact(key, 0) == 1, "tap the sound story at " + id)
+		if id in ["village_bakery", "village_workshop"]:
+			_keepsake(suite, room, room.get_node("SoundStory"), room.get_node("SoundStory/Keepsake"))
 	var save_at := Vector3.ZERO
 	for i: int in visits.doors:
 		var d: Interactable = visits.doors[i]
@@ -210,12 +212,15 @@ static func homes(suite: Node, world: World) -> void:
 		child._pointer_at(child.camera.unproject_position(toy.global_position + aim))
 		await _walk(child)
 		suite.check(toy.step != old and WorldState.get_fact(toy.key) == toy.step, "tap the discovery in "+inside.display_name)
+		if i <= 6:
+			_keepsake(suite, inside, toy.use, toy.keepsake)
 		world.rig.snap()
 		child._pointer_at(child.camera.unproject_position(inside.way_out.global_position+Vector3.UP*.31))
 		await _walk(child)
 		suite.check(child.global_position.distance_to(outside)<.64, "tap back outside "+inside.display_name)
 		await suite.frames(3)
 	suite.check(visits.restore(save_at) and visits.active.number == 1 and visits.active.toy.step == 1, "a saved indoor position rebuilds the right room with its last discovery")
+	suite.check(visits.active.toy.keepsake.step == 1 and visits.active.toy.keepsake.poses.size() == 1, "return to the honey jars with just the remembered pose built")
 	suite.check(world.regions.keys().filter(func(key: String) -> bool: return key.begins_with("visit_")).size()==1, "only one extra furnished room in memory")
 	child.teleport(pos,0)
 	Discovery.from_save(known)
@@ -223,6 +228,21 @@ static func homes(suite: Node, world: World) -> void:
 	roads.sync()
 	world._show_open_places()
 	Settings.set_value("reduced_motion",calm)
+
+
+## Called after the first real tap. Finish the cycle and leave the room
+## as we found it, so the existing exit and restore tests use that pose.
+static func _keepsake(suite: Node, room: Region, target: Interactable, toy: MeshInstance3D) -> void:
+	var key := "discovery.room." + room.region_id
+	var flowers := room.get_node("WindowFlowers") as MeshInstance3D
+	suite.check(flowers.mesh != null and flowers.is_visible_in_tree(), "window flowers inside " + room.region_id)
+	var first := toy.mesh
+	suite.check(first != null and toy.step == 1 and toy.is_visible_in_tree(), "first tap changes the model in " + room.region_id)
+	for step in [2, 0, 1]:
+		var previous := toy.mesh
+		target.trigger()
+		suite.check(toy.step == step and WorldState.get_fact(key) == step and toy.mesh != previous and toy.motion == null, "quiet saved pose %d in %s" % [step,room.region_id])
+	suite.check(toy.mesh == first and toy.poses.size() == 3 and toy.mesh.get_surface_count() == 1, "reuse the one-surface poses in " + room.region_id)
 
 
 static func _walk(child: Player) -> void:

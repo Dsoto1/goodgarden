@@ -14,6 +14,17 @@ const FRIENDS := {
 var _sills := []
 var _season := ""
 var _displays := {}
+var _sprays := {}
+var _inside := {}
+
+
+## The same cut flowers seen from the other side of each window.
+## Keep only a weak reference to the cottage that is currently furnished.
+func indoors(place: String, box: MeshInstance3D) -> void:
+	_inside[place] = weakref(box)
+	if _sprays.has(place):
+		box.mesh = _sprays[place]
+		box.material_override = material_override
 
 
 func _settings_changed(key: String) -> void:
@@ -68,5 +79,11 @@ func _paint() -> void:
 	for sill: Dictionary in _sills:
 		var display: Dictionary = _displays[sill.place]
 		var flowers := Vine.new().spray(sill.dye, display.stems, _season, display.flags)
+		_sprays[sill.place] = flowers
+		if _inside.has(sill.place):
+			var box := _inside[sill.place].get_ref() as MeshInstance3D
+			if box:
+				box.mesh = flowers
+				box.material_override = material_override
 		batch.append_from(flowers, 0, sill.pose)
 	mesh = batch.commit()

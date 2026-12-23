@@ -30,7 +30,10 @@ func room(size: Vector2, exit_anchor: String, exit_prompt: String) -> void:
 		MeshKit.box(self, Vector3(0.36, 3.5, 0.36), Vector3(side * (half.x + 0.15), 1.75, -half.y - 0.15), trim_color)
 	MeshKit.box(self, Vector3(size.x + 0.6, 0.2, 0.4), Vector3(0, 3.45, -half.y - 0.15), trim_color)
 	add_interior("home", Vector3(0, 1.5, 0), Vector3(size.x, 3.0, size.y), [])
-	add_camera_zone(Vector3(0, 1.5, 0), Vector3(size.x, 3.0, size.y), {"pitch": 52.0, "distance": 11.5, "height": 0.8, "fov": 42.0})
+	var framing := {"pitch": 52.0, "distance": 11.5, "height": 0.8, "fov": 42.0}
+	if region_id in ["village_bakery", "village_workshop"]:
+		framing = {"pitch": 42., "distance": 12.42, "fov": 43., "room_center": global_position + Vector3(0,.94,.13)}
+	add_camera_zone(Vector3(0, 1.5, 0), Vector3(size.x, 3.0, size.y), framing)
 	# The way back out, by the door.
 	var out := Interactable.create(self, Vector3(0, 0, half.y - 0.3), exit_prompt, func() -> void:
 		(get_parent() as World).move_player_to_anchor(exit_anchor), 0.7, 1.6)

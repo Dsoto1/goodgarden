@@ -9,7 +9,7 @@ func build() -> void:
 	floor_color = "wood_light"
 	wall_color = "plaster"
 	room(Vector2(10, 7), "village_workshop_door", "Go back out to the square")
-	window(Vector3(-1.6, 2.0, -3.48), Vector2(2.2, 1.0))
+	preload("res://scripts/world/village_interior.gd").decorate(self, 8)
 	# The workbench under the window, with a half-made stool on it.
 	Props.place(self, "camp_workbench", Vector3(-1.6, 0, -2.7), 0.0)
 	RestSpots.furniture(self, "stool", Vector3(0.4, 0, -1.2), 0.4)
@@ -24,6 +24,5 @@ func build() -> void:
 	# Curls of shavings on the floor under the bench.
 	for i in 7:
 		MeshKit.box(self, Vector3(0.18, 0.02, 0.06), Vector3(-2.6 + i * 0.32, 0.01, -1.9 + (i % 3) * 0.15), "wood_light", false, i * 0.7)
-	Props.place(self, "wall_lantern", Vector3(-4.4, 2.3, -0.8), PI / 2.0)
 	passerby(World.look_for("amos"), Vector3(-1.2, 0, -1.4), 1202, 0.8)
 	add_activity_focus(Vector3(0, 0.8, 0))

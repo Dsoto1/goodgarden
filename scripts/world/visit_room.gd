@@ -2,6 +2,7 @@ extends RoomRegion
 ## A little cutaway with a clear centre aisle, a seat and a working object.
 ## The child can leave the room changed and find it that way next time.
 const DiscoveryToy := preload("res://scripts/world/discovery_toy.gd")
+const Decor := preload("res://scripts/world/village_interior.gd")
 const PAINT := ["cloth_red", "pine", "felt_blue", "cloth_blue", "hair_red", "cloth_green"]
 const AFTER := {
 	"sails": ["sack", "wood_bucket", "food_bread_round"], "wheel": ["sack", "barrel", "food_loaf"],
@@ -51,45 +52,20 @@ func build() -> void:
 	_mat(Vector3(0, 0.025, 2.97), 1.82, .84, "pine")
 	for direction: int in [-1, 1]:
 		MeshKit.box(self, Vector3(.47,.025,.106), Vector3(.19*direction,.07,2.99), "cloth_cream", false, direction*.60)
-	for x: int in [-4,-2,0,2,4]:
-		MeshKit.box(self, Vector3(.13,3.45,.13), Vector3(x,1.72,-3.43), "wood_dark")
-	MeshKit.box(self, Vector3(9,.15,.18), Vector3(0,.85,-3.4), "wood_dark")
+	var village := number >= 1 and number <= 6
 	var cavern := number == 18
-	var camp := number in [11, 19]
-	for x: int in [-3,-1,1,3]:
-		if cavern:
-			for i in 5:
-				MeshKit.sphere(self,.89,Vector3(x+.61*sin(i+x),.4+i*.62,-3.05),"stone_dark" if i%2 else "stone",Vector3(1.27,1,.45),6,4)
-			continue
-		if x == -3*side:
-			continue
-		window(Vector3(x,2.03,-3.36),Vector2(1.32,1.55))
-		for dx: int in [-1,1]:
-			MeshKit.box(self,Vector3(.17,1.84,.13), Vector3(x+dx*.78,2.03,-3.26),tint)
-		MeshKit.box(self,Vector3(1.86,.12,.34),Vector3(x,1.17,-3.19),"wood")
-		if church:
-			MeshKit.box(self,Vector3(.12,1.4,.1),Vector3(x,2.03,-3.23),"gold")
-			MeshKit.box(self,Vector3(.73,.12,.1),Vector3(x,2.24,-3.23),"gold")
-		else:
-			CraftedProps.flower_pot(self,Vector3(x+.36,1.23,-3.15),"flower_yellow" if x > 0 else "flower_pink",.67)
-	if church:
-		MeshKit.box(self, Vector3(.14,2.18,.14), Vector3(0,2.1,-3.16), "gold")
-		MeshKit.box(self, Vector3(1.13,.14,.14), Vector3(0,2.53,-3.16), "gold")
-		for i in 2:
-			Props.place(self, "candle_stand", Vector3(-1.87 if i==0 else 1.87,0,-1.53))
-	elif camp:
-		for s in [-1,1]:
-			MeshKit.box(self,Vector3(.17,5,.15),Vector3(s*1.7,1.72,-2.72),"wood_dark").rotation.z=s*.82
-			Props.place(self,"bedroll",Vector3(s*2.62,0,-1.15),PI/2)
-	elif kind in ["boat","pearl","lantern"]:
-		for i in 11:
-			MeshKit.box(self,Vector3(.32,.39,.07),Vector3((i-5)*.64,2.81+.015*pow(i-5,2),-2.98),[tint,"cloth_cream","cloth_red"][i%3]).rotation.z=.16*(i%3-1)
+	if village:
+		tint = Decor.TRIM[number-1]
+		Decor.decorate(self, number)
+	else:
+		_back_wall(tint, side, cavern, church)
 	var suite: Array = AFTER[kind]
 	Props.place(self, suite[0], Vector3(-3.32*side,0,-2.32), 0.0)
 	Props.place(self, suite[1], Vector3(3.35*side,0,-2.26), -.32*side)
 	for s: int in [-1,1]:
-		Props.place(self, "wall_lantern", Vector3(s*4.13,2.03,-.14), -s*PI/2)
-		preload("res://scripts/world/hearth.gd").lamp(self,Vector3(s*4.04,2.13,-.14),.66)
+		if not village:
+			Props.place(self, "wall_lantern", Vector3(s*4.13,2.03,-.14), -s*PI/2)
+			preload("res://scripts/world/hearth.gd").lamp(self,Vector3(s*4.04,2.13,-.14),.66)
 		MeshKit.box(self,Vector3(.13,.74,6.9),Vector3(s*4.45,.38,0),"wood")
 		MeshKit.box(self,Vector3(.17,.11,6.96),Vector3(s*4.4,.8,0),"wood_dark")
 		for z in [-2.8,1.48,3.39]:
@@ -98,6 +74,9 @@ func build() -> void:
 			continue
 		Props.place(self, "wall_shelf_long", Vector3(s*4.26,1.16,-.08), -s*PI/2)
 		for j in 3:
+			if village:
+				Decor.supply(self, number, Vector3(s*4.13,1.28,(j-1)*.57), j)
+				continue
 			Props.place(self, [suite[2], "clay_vase", suite[2]][j], Vector3(s*4.09,1.28,(j-1)*.56), 0.44*j, .76)
 	if church:
 		for s: int in [-1,1]:
@@ -111,15 +90,20 @@ func build() -> void:
 			Props.place(self,"firewood",Vector3(3.4*side,0,1.89),.22,1.23)
 		else:
 			Props.place(self,"cabinet",Vector3(3.89*side,0,1.96),-side*PI/2)
-			Props.place(self,"book_stack",Vector3(3.73*side,1.02,1.96))
-	_mat(Vector3(0,.024,.28), 4.25, 3.2, tint)
+			if village:
+				Decor.supply(self, number, Vector3(3.73*side,1.02,1.96), 0)
+			else:
+				Props.place(self,"book_stack",Vector3(3.73*side,1.02,1.96))
+	if not village:
+		_mat(Vector3(0,.024,.28), 4.25, 3.2, tint)
 	var desk := Vector3(0 if church else side*.55,0,-1.52 if church else -1.05)
 	Props.place(self,"long_table",desk)
 	MeshKit.box(self,Vector3(1.55,.044,.84),desk+Vector3.UP*.81,tint)
 	for s: int in [-1,1]:
 		MeshKit.box(self, Vector3(.063,.05,.84), desk+Vector3(s*.69,.812,0), "cloth_gold")
-		Props.place(self, suite[2], desk+Vector3(1.16*s,.82,0), .4*s, .85)
-	toy = DiscoveryToy.make(self,desk+Vector3.UP*.84,kind,region_id,number)
+		if not village:
+			Props.place(self, suite[2], desk+Vector3(1.16*s,.82,0), .4*s, .85)
+	toy = DiscoveryToy.make(self,desk+Vector3.UP*.84,kind,region_id,number,village)
 	toy.scale = Vector3(1.25,1.25,1.25)
 	StaticBatch.merge(self, INF)
 	# Bake only these four walls and their furniture. Parsing the whole
@@ -154,3 +138,39 @@ func _mat(pos: Vector3, width: float, depth: float, color: String) -> void:
 			MeshKit.cylinder(self,.158,.158,.017,pos+Vector3(s*.86,.022,.37),"cloth_gold",14)
 			for j in 7:
 				MeshKit.box(self,Vector3(.16,.012,.16),pos+Vector3(s*1.8,.018,(j-3)*.38),"cloth_cream",false,PI/4)
+
+
+
+func _back_wall(tint: String, side: float, cavern: bool, church: bool) -> void:
+	for x: int in [-4,-2,0,2,4]:
+		MeshKit.box(self, Vector3(.13,3.45,.13), Vector3(x,1.72,-3.43), "wood_dark")
+	MeshKit.box(self, Vector3(9,.15,.18), Vector3(0,.85,-3.4), "wood_dark")
+	var camp := number in [11, 19]
+	for x: int in [-3,-1,1,3]:
+		if cavern:
+			for i in 5:
+				MeshKit.sphere(self,.89,Vector3(x+.61*sin(i+x),.4+i*.62,-3.05),"stone_dark" if i%2 else "stone",Vector3(1.27,1,.45),6,4)
+			continue
+		if x == -3*side:
+			continue
+		window(Vector3(x,2.03,-3.36),Vector2(1.32,1.55))
+		for dx: int in [-1,1]:
+			MeshKit.box(self,Vector3(.17,1.84,.13), Vector3(x+dx*.78,2.03,-3.26),tint)
+		MeshKit.box(self,Vector3(1.86,.12,.34),Vector3(x,1.17,-3.19),"wood")
+		if church:
+			MeshKit.box(self,Vector3(.12,1.4,.1),Vector3(x,2.03,-3.23),"gold")
+			MeshKit.box(self,Vector3(.73,.12,.1),Vector3(x,2.24,-3.23),"gold")
+		else:
+			CraftedProps.flower_pot(self,Vector3(x+.36,1.23,-3.15),"flower_yellow" if x > 0 else "flower_pink",.67)
+	if church:
+		MeshKit.box(self, Vector3(.14,2.18,.14), Vector3(0,2.1,-3.16), "gold")
+		MeshKit.box(self, Vector3(1.13,.14,.14), Vector3(0,2.53,-3.16), "gold")
+		for i in 2:
+			Props.place(self, "candle_stand", Vector3(-1.87 if i==0 else 1.87,0,-1.53))
+	elif camp:
+		for s in [-1,1]:
+			MeshKit.box(self,Vector3(.17,5,.15),Vector3(s*1.7,1.72,-2.72),"wood_dark").rotation.z=s*.82
+			Props.place(self,"bedroll",Vector3(s*2.62,0,-1.15),PI/2)
+	elif kind in ["boat","pearl","lantern"]:
+		for i in 11:
+			MeshKit.box(self,Vector3(.32,.39,.07),Vector3((i-5)*.64,2.81+.015*pow(i-5,2),-2.98),[tint,"cloth_cream","cloth_red"][i%3]).rotation.z=.16*(i%3-1)

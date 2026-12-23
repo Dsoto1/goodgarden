@@ -43,6 +43,10 @@ func _ready() -> void:
 	_morning(Days.current_day)
 
 
+func indoor_box(place: String, box: MeshInstance3D) -> void:
+	_windows.indoors(place, box)
+
+
 func _morning(day: int) -> void:
 	_delay.stop()
 	_latest.clear()

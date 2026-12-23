@@ -21,30 +21,32 @@ const TOYS := {
 	"crystal": ["Polish the stones", "See the colours inside the rock!", "wonder"],
 }
 
+const Keepsake := preload("res://scripts/world/village_keepsake.gd")
+var keepsake: Keepsake
 var kind: String
 var key: String
 var step: int
 var accent: String
-var moving := Node3D.new()
+var moving: Node3D
 var use: Interactable
 var animation: Tween
 var notes: Tween
 
 
-static func make(parent: Node3D, at: Vector3, what: String, room_id: String, seed_value: int) -> Node3D:
+static func make(parent: Node3D, at: Vector3, what: String, room_id: String, seed_value: int, village := false) -> Node3D:
 	var toy := new()
 	toy.name = "Discovery"
 	toy.kind = what
 	toy.key = "discovery.room." + room_id
-	toy.step = int(WorldState.get_fact(toy.key, 0)) % 3
+	toy.step = posmod(int(WorldState.get_fact(toy.key, 0)), 3)
 	toy.position = at
 	toy.accent = ["cloth_red","pine","felt_blue","hair_red"][seed_value % 4]
 	parent.add_child(toy)
-	toy._build()
+	toy._build(village)
 	return toy
 
 
-func _build() -> void:
+func _build(village: bool) -> void:
 	# In room coordinates so the artwork can change size independently.
 	# Accept taps anywhere on the tabletop or on a tall working model.
 	var aisle := Vector3(position.x, 0, position.z + .76)
@@ -53,8 +55,13 @@ func _build() -> void:
 	use.tap_box(position + Vector3.UP * .64, Vector3(1.6, 1.36, 1.0))
 	use.icon = TOYS[kind][2]
 	use.reach = 1.65
+	if village:
+		keepsake = Keepsake.place(self, Vector3.ZERO, kind, step)
+		use.tap_box(position + Vector3.UP*1.49, Vector3(1.81,.79,1.03))
+		return
 	MeshKit.cylinder(self,.64,.67,.072,Vector3.UP*.038,"wood_dark",24)
 	MeshKit.cylinder(self,.61,.63,.042,Vector3.UP*.091,"wood_light",24)
+	moving = Node3D.new()
 	add_child(moving)
 	if kind in ["sails","wheel","clock"]:
 		_rotor()
@@ -167,8 +174,14 @@ func _turn() -> void:
 	step = (step+1)%3
 	WorldState.set_fact(key, step)
 	SaveService.autosave()
-	_pose(not Settings.get_value("reduced_motion"))
-	get_tree().call_group("main","show_caption",tr(TOYS[kind][1]),2.7)
+	var animate := not bool(Settings.get_value("reduced_motion"))
+	var line: String = TOYS[kind][1]
+	if keepsake:
+		keepsake.pose(step, animate)
+		line = Keepsake.LINES[kind][step]
+	else:
+		_pose(animate)
+	get_tree().call_group("main","show_caption",tr(line),2.7)
 	if kind=="chick":
 		AudioService.play("hens")
 	elif kind in ["chime","clock","candle","stars","crystal"]:
