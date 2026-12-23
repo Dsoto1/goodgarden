@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="252" viewBox="0 0 108 126">
+  <defs>
+    <linearGradient id="linen" x1=".28" y1="0" x2=".74" y2="1">
+      <stop stop-color="#fffdf2"/><stop offset=".49" stop-color="#fff2cc"/><stop offset="1" stop-color="#e5a862"/>
+    </linearGradient>
+    <linearGradient id="velvet" x1="0" y1=".15" x2=".24" y2="1">
+      <stop stop-color="#329789"/><stop offset=".6" stop-color="#13685e"/><stop offset="1" stop-color="#0a4547"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- The fingertip sits at (18,8) in the board's local coordinates. -->
+    <path fill="#482316" opacity=".24" d="M44 95 Q35 88 17 78 Q3 70 11 61 Q16 55 31 61 L12 25 Q8 13 18 12 Q25 10 31 21 L43 42 Q48 35 57 40 Q65 34 73 39 Q84 32 95 46 Q107 67 96 91 Q94 95 99 99 Q104 107 98 111 L55 125 Q48 126 46 119 Z"/>
+    <path fill="url(#linen)" stroke="#562e20" stroke-width="4.4" d="M46 99 Q38 89 27 82 L12 73 Q3 67 8 59 Q13 51 28 58 L34 61 L11 20 C5 8 20 3 26 13 L42 40 Q47 30 58 36 Q64 28 74 34 Q82 28 90 39 Q99 52 98 68 C98 76 91 84 94 92 L51 106 Z"/>
+    <path fill="#fffaf0" d="M14 18 Q11 12 17 11 Q21 10 24 16 L42 51 Q32 49 27 39Z"/>
+    <path fill="#d58a49" opacity=".6" d="M94 53 Q99 67 91 80 L90 88 L48 100 Q37 87 28 81 Q43 85 53 88 Q91 86 94 53Z"/>
+    <path stroke="#945328" stroke-width="3" fill="none" d="M42 40 L49 54 M58 36 Q63 43 64 50 M74 34 L79 46 M33 60 Q43 66 45 73"/>
+    <path stroke="#fffdf5" stroke-width="4" fill="none" d="M14 61 Q18 58 26 63 M47 40 Q50 36 54 39 M63 37 Q66 34 70 37 M78 36 Q81 34 84 38"/>
+    <path stroke="#b76d35" opacity=".7" stroke-width="1.8" fill="none" d="M25 39 l4 -2 M28 43 l3 -1 M53 76 q5 5 13 5"/>
+    <path fill="#f8c455" stroke="#532d21" stroke-width="4" d="M43 94 L91 78 Q97 76 99 83 L103 98 Q105 105 99 107 L55 122 Q48 124 46 118 L40 101 Q38 96 43 94Z"/>
+    <path fill="url(#velvet)" stroke="#744423" stroke-width="1.8" d="M44 98 L94 81 L100 102 L51 119 Z"/>
+    <path fill="none" stroke="#f5c470" stroke-dasharray="3 4" stroke-width="1.5" d="M49 100 L91 86 M54 114 L96 100"/>
+    <path stroke="#594020" fill="#ffe19b" stroke-width="1.5" d="M71 110 Q60 109 59 99 Q68 96 71 103 Q69 92 81 89 Q85 101 74 105 L76 109 Z"/>
+    <path stroke="#b27a32" stroke-width="1.4" fill="none" d="M64 102 L72 107 L78 95"/>
+  </g>
+</svg>

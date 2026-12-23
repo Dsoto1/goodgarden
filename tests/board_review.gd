@@ -5,6 +5,7 @@ extends RefCounted
 
 static func run(suite: Node) -> void:
 	await preload("res://tests/child_touch.gd").run(suite)
+	await preload("res://tests/gesture_guide.gd").run(suite)
 	for h: float in [60.0, 68.0]:
 		var strip := BoardArt._round_rect(Rect2(8, 6, 800, h * 0.35), 12)
 		suite.check(not Geometry2D.triangulate_polygon(strip).is_empty(), "narrow soil highlight can be drawn")
