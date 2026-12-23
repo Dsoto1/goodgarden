@@ -110,7 +110,7 @@ func _open_views() -> void:
 		# Along the edge the tree stands on.
 		var r := area.grow(-0.5)
 		var along := Vector3.RIGHT if minf(absf(at.z - r.position.y), absf(at.z - r.end.y)) < minf(absf(at.x - r.position.x), absf(at.x - r.end.x)) else Vector3.BACK
-		for step: float in [0.0, 3.0, -3.0, 6.0, -6.0, 9.0, -9.0]:
+		for step: float in [0.0, 3.0, -3.0, 1.5, -1.5, 6.0, -6.0, 9.0, -9.0]:
 			var p := at + along * step
 			var road := step != 0.0 and Roads.distance(Vector2(position.x + p.x, position.z + p.z)) < 4.5
 			if area.grow(0.5).has_point(Vector2(p.x, p.z)) and not road and not _hides_any(p, spots):

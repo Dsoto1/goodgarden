@@ -1485,6 +1485,7 @@ func test_vertical_slice_end_to_end() -> void:
 	await preload("res://tests/touch_routes.gd").run(self, world)
 	await preload("res://tests/walking_ways.gd").run(self, world)
 	await preload("res://tests/finger_taps.gd").run(self, world)
+	await preload("res://tests/door_views.gd").run(self, world)
 	var road_day := Days.current_day
 	main.return_home()
 	check(world.player.global_position.distance_to(world.anchor("home_spawn").global_position) < 0.1 and Days.current_day == road_day, "a child can go home without losing the day")

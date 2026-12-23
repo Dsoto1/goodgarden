@@ -37,6 +37,9 @@ var _steering := false
 var on_parade := false
 var finished_parade := false
 var _stick := Vector2.ZERO
+var _push := Vector2.ZERO # the finger or the keys, when they last chose a way
+var _push_view := 0.0 # and how the view stood then
+const NEW_PUSH := 0.6 # radians: a push that turns further chooses a new way
 var _pad := preload("res://scripts/world/walking_pad.gd").new()
 var _stuck_time := 0.0 # standing still although on the way
 var _slow_time := 0.0 # since the last look at how far the child has come
@@ -415,19 +418,32 @@ func _turn_to(target: Node3D) -> void:
 		rotation.y = atan2(-to.x, -to.z)
 
 
+## Where a push leads on the ground. Walking into the farm or down to the coast
+## turns the view, and a finger that was simply held then meant the way back:
+## out again, the view turned, in again, and so on. It goes on leading the same
+## way until it points somewhere else.
+func _pushed(input: Vector2) -> Vector3:
+	if _push == Vector2.ZERO or absf(_push.angle_to(input)) > NEW_PUSH:
+		_push = input
+		var rig := camera.get_parent() as CameraRig if camera else null
+		_push_view = deg_to_rad(rig.heading) if rig else (camera.global_rotation.y if camera else 0.0)
+	return Vector3(input.x, 0, input.y).rotated(Vector3.UP, _push_view)
+
+
 func _physics_process(delta: float) -> void:
 	var desired := Vector3.ZERO
 	if GameState.is_exploring():
 		var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if _steering:
 			input = _stick
+		if input.length() <= 0.1:
+			_push = Vector2.ZERO
 		if input.length() > 0.1:
 			on_parade = false
 			_walk_target = null
 			_pending_use = null
 			_no_spot()
-			var yaw := camera.global_rotation.y if camera else 0.0
-			desired = Vector3(input.x, 0, input.y).rotated(Vector3.UP, yaw) * SPEED
+			desired = _pushed(input) * SPEED
 		elif _pending_use and _pending_use.is_available() and global_position.distance_squared_to(_pending_use.global_position) <= _pending_use.reach * _pending_use.reach:
 			# A table or chair can block the planned standing point. Use the
 			# chosen object as soon as the child is within its normal reach.

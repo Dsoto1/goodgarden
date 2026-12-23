@@ -103,7 +103,7 @@ func _ready() -> void:
 	add_child(household)
 	household.build(self)
 	_place_player()
-	rig.snap()
+	rig.arrive(visits.view_at(player.global_position))
 	_build_snowfall()
 	weather = Weather.new()
 	weather.name = "Weather"
@@ -564,7 +564,22 @@ func move_player_to_anchor(anchor_id: String) -> void:
 	var a := anchor(anchor_id)
 	if a:
 		player.teleport(a.global_position, a.global_rotation.y)
-		rig.snap()
+		if weather: # not while the world is still being put together
+			settle()
+		rig.arrive(visits.view_at(player.global_position))
+
+
+## The child has been put down somewhere else in one step. The view, the light
+## and the name of the place change with them. Left to the engine, that came
+## three frames late, and the view then flew all the way from a room to its
+## door, nearly 2 km over the land.
+func settle() -> void:
+	var at := player.global_position + Vector3.UP * 0.5
+	var zones := get_tree().get_nodes_in_group(&"zones").filter(is_ancestor_of)
+	for now: bool in [false, true]:
+		for zone: Zone in zones:
+			if zone.holds(at) == now:
+				zone.cross(now)
 
 
 ## Fast travel from the map: to places the child has been, and to places in

@@ -21,8 +21,8 @@ const HOMES := {
 	10: ["home", -9.1, 9.77, "The Hen House", "chick", 0],
 	11: ["wilderness", -11.3, 12.0, "The Woodcutter’s Tent", "lantern", 150],
 	12: ["farmlands", -18.3, -16.6, "The Harvest Mill", "sails", 35],
-	13: ["farmlands", 12, -13.0, "The Red Barn", "basket", 0],
-	14: ["farmlands", 20, -16.1, "The Grain Store", "wheat", 0],
+	13: ["farmlands", 12, -21.1, "The Red Barn", "basket", 180],
+	14: ["farmlands", 20, -20.9, "The Grain Store", "wheat", 180],
 	15: ["farmlands", 17.82, -9, "The Little Barn", "chick", -90],
 	16: ["farmlands", 6, -8.45, "The Farm Hen House", "chick", 90],
 	17: ["lake", -6.65, -5.45, "Mr. Finn’s Hut", "boat", 0],
@@ -69,6 +69,10 @@ const LANES := {
 	52: [6, 12, 1, "The Bluebell Cottage", "quilt", 15, -60],
 }
 
+# These doors stand behind their house, or close behind another, seen from the
+# place's own side. The view outside starts from this side instead (degrees).
+const VIEWS := {12: 120, 23: -30, 27: -30, 39: 30}
+
 var world: World
 var doors := {}
 var active: RoomRegion
@@ -112,6 +116,13 @@ func build(outside: World) -> void:
 			var house := region.get_node(["Yellow","Blue","Red","Corner"][number-1]) as Node3D
 			var front := house.transform * Vector3(.68 if number >= 3 else -.68,1.11,2.28 if number==3 else 2.0)
 			d.tap_box(front,Vector3(1.16,2.17,1.16))
+		# What is painted there is wider than most doors, or stands above steps.
+		if number == 13: # both wings of the barn door, wide open
+			d.tap_box(pos + Vector3(0, 1.2, 0.3), Vector3(3.2, 2.4, 0.8))
+		elif number == 14: # the silo with its ladder
+			d.tap_box(pos + Vector3(0, 1.5, 0.9), Vector3(2.6, 3.0, 0.8))
+		elif number == 27:
+			d.tap_box(pos + Vector3(0, 1.75, -1.1), Vector3(1.3, 1.9, 0.6))
 		if number in [28, 36, 37, 38, 39]:
 			_sign(d, deg_to_rad(h[5]))
 		if number == 28:
@@ -157,6 +168,14 @@ func _roads() -> void:
 		var d: Interactable = doors[number]
 		d.visible = Roads.open_length(row[0]) > row[1]
 		d.collision_layer = MeshKit.LAYER_INTERACTABLE if d.visible else 0
+
+
+## The side to look from on the step of a door (see VIEWS), null elsewhere.
+func view_at(here: Vector3) -> Variant:
+	for number: int in VIEWS:
+		if world.anchor("outside_%d" % number).global_position.distance_to(here) < 1.0:
+			return VIEWS[number]
+	return null
 
 
 func _id(number: int) -> String:

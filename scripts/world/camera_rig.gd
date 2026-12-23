@@ -19,6 +19,8 @@ var camera: Camera3D
 var see_through_target := Vector3.ZERO
 ## Off while the map renders the valley from above.
 static var see_through_on := true
+## Which way the view looks once it has finished turning (degrees).
+var heading := 0.0
 var _zones: Array[Dictionary] = []
 var _focus: Dictionary = {} # {"point": Vector3, "pitch", "distance", "yaw"}
 var _look := Vector3.ZERO
@@ -34,6 +36,14 @@ const LET_OUT := 0.6 # seconds, roughly, to ease back out
 ## On a walk past a house the arm starts in this many seconds early, so the
 ## view doesn't sweep through the end of its roof.
 const FORESIGHT := 0.5
+## On the step of a door that stands behind its house, seen from the place's
+## own side: a little closer and from a side with room (Visits.VIEWS). As the
+## child walks away the view comes round, no further than they have walked.
+const DOORSTEP := {"pitch": 20.0, "distance": 6.5, "height": 1.5}
+const DOOR_NEAR := 2.0 # metres from the step: up to here the view stays put
+const DOOR_FAR := 8.0 # and from here on it is the place's own
+var _step := Vector3.INF
+var _step_yaw := 0.0
 
 
 func _ready() -> void:
@@ -78,6 +88,27 @@ func release_focus() -> void:
 
 func snap() -> void:
 	_update(1.0, true)
+
+
+## The child has been put down somewhere new: look there at once. `from` is
+## the side to look from (degrees) where a doorstep has one of its own.
+func arrive(from: Variant = null) -> void:
+	_step = target.global_position if from != null else Vector3.INF
+	_step_yaw = from if from != null else 0.0
+	snap()
+
+
+func _on_the_step(goal: Dictionary, still: bool) -> void:
+	var gone := Vector2(target.global_position.x - _step.x, target.global_position.z - _step.z).length()
+	var back := smoothstep(DOOR_NEAR, DOOR_FAR, gone)
+	if still:
+		back = roundf(back) # one cut, half way
+	if back >= 1.0:
+		_step = Vector3.INF
+		return
+	for key: String in DOORSTEP:
+		goal[key] = lerpf(DOORSTEP[key], goal[key], back)
+	goal["yaw"] += wrapf(_step_yaw - goal["yaw"], -180.0, 180.0) * (1.0 - back)
 
 
 func _process(delta: float) -> void:
@@ -145,6 +176,8 @@ func _update(delta: float, instant: bool) -> void:
 	var goal := DEFAULT_FRAMING.duplicate()
 	for z in _zones:
 		goal.merge(z, true)
+	if _step.is_finite() and target:
+		_on_the_step(goal, instant)
 	var look_goal := target.global_position + Vector3(0, goal["height"], 0) if target else Vector3.ZERO
 	# A framing may look past the child, at what they set going (a skipping stone).
 	look_goal += goal.get("beyond", Vector3.ZERO)
@@ -176,8 +209,14 @@ func _update(delta: float, instant: bool) -> void:
 		goal.merge(_focus, true)
 		look_goal = _focus["point"]
 	var k := 1.0 if instant else 1.0 - exp(-delta * 4.0)
-	for key: String in ["pitch", "distance", "yaw", "fov"]:
+	for key: String in ["pitch", "distance", "fov"]:
 		_params[key] = lerpf(_params[key], goal[key], k)
+	# The short way round, never the long one.
+	heading = goal["yaw"]
+	var turn: float = _params["yaw"] - heading
+	if absf(turn) > 180.5:
+		turn = wrapf(turn, -180.0, 180.0)
+	_params["yaw"] = heading + turn * (1.0 - k)
 	_look = _look.lerp(look_goal, 1.0 if instant else 1.0 - exp(-delta * 6.0))
 	var offset := _arm()
 	var room := _clearance(_look, offset)

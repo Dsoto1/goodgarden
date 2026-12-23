@@ -37,11 +37,27 @@ func _ready() -> void:
 	collision_layer = MeshKit.LAYER_TRIGGER
 	collision_mask = MeshKit.LAYER_PLAYER
 	monitorable = false
+	add_to_group(&"zones")
 	body_entered.connect(func(body: Node3D) -> void:
 		if body is Player:
-			inside = true
-			player_entered.emit())
+			cross(true))
 	body_exited.connect(func(body: Node3D) -> void:
 		if body is Player:
-			inside = false
-			player_exited.emit())
+			cross(false))
+
+
+## The child is in here now, or no longer. Told twice, it answers once.
+func cross(now: bool) -> void:
+	if inside == now:
+		return
+	inside = now
+	(player_entered if now else player_exited).emit()
+
+
+## Whether this point lies in it (see World.settle).
+func holds(point: Vector3) -> bool:
+	for shape in get_children():
+		if shape is CollisionShape3D and shape.shape is BoxShape3D:
+			if AABB(shape.shape.size * -0.5, shape.shape.size).has_point(shape.to_local(point)):
+				return true
+	return false

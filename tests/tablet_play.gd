@@ -194,9 +194,7 @@ static func homes(suite: Node, world: World) -> void:
 		var d: Interactable = visits.doors[i]
 		var outside := world.anchor("outside_%d" % i).global_position
 		suite.check(d.is_available() and world.open_spot(outside).distance_to(outside) < .1, "clear return spot at "+d.prompt)
-		child.teleport(outside,0)
-		await suite.frames(4)
-		world.rig.snap()
+		world.move_player_to_anchor("outside_%d" % i)
 		child._pointer_at(child.camera.unproject_position(d.global_position+Vector3.UP*(1.23 if i<=35 else .72)))
 		var inside := visits.active
 		suite.check(inside != null and inside.number == i and child.global_position.x > 2100, "tap the door at "+d.prompt)

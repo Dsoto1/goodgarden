@@ -26,7 +26,9 @@ func build() -> void:
 	# The farmyard north-east of the lane: the big barn and silo, the hen
 	# house, the well and the farm cart.
 	Props.place(self, "barn_big", Vector3(12.0, 0, -17.0), PI)
-	Props.place(self, "silo", Vector3(20.0, 0, -18.5), 0.0)
+	for wing: float in [-1.1, 1.1]:
+		doorways.append(Vector3(12.0 + wing, 0, -21.1)) # its door is wide
+	Props.place(self, "silo", Vector3(20.0, 0, -18.5), PI) # its ladder where a child arriving sees it
 	Props.place(self, "barn_small", Vector3(20.5, 0, -9.0), -PI / 2.0, 0.8)
 	Props.place(self, "chicken_coop", Vector3(6.0, 0, -7.0), PI)
 	Props.place(self, "farm_well", Vector3(4.0, 0, -12.0), 0.4)
