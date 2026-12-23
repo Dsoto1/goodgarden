@@ -14,6 +14,7 @@ const MOODS := {
 ## (for the loading cover). Emitted synchronously: the build never waits.
 signal build_progress(fraction: float)
 
+var visits := preload("res://scripts/world/visits.gd").new()
 var regions: Dictionary = {} # id -> Region
 var player: Player
 var rig: CameraRig
@@ -94,6 +95,8 @@ func _ready() -> void:
 	rig.target = player
 	player.camera = rig.camera
 	_spawn_npcs()
+	add_child(visits)
+	visits.build(self)
 	_place_player()
 	rig.snap()
 	_build_snowfall()
@@ -458,6 +461,11 @@ func _load_region(entry: Dictionary) -> void:
 		region.position = Terrain.site_center(str(entry["site"]))
 	elif entry.get("on_terrain", false):
 		region.position.y = Terrain.height(o[0], o[2])
+	# Clear the view of doorways before the trees are batched.
+	if region is FarRegion:
+		for number: int in visits.HOMES:
+			if visits.HOMES[number][0] == region.region_id:
+				region.doorways.append(visits.threshold(region, number))
 	add_child(region)
 	regions[region.region_id] = region
 	StaticBatch.merge(region, 40.0)
@@ -482,6 +490,9 @@ func _place_player() -> void:
 		# move that untouched start, never a spot a child has walked to.
 		var old_start := Days.current_day == 1 and Invitations.pending_id == "inv_day_001" \
 			and Journal.entries().is_empty() and Vector2(here.x, here.z).is_equal_approx(Vector2(-2, -0.6))
+		if absf(here.x - visits.X) < 7 and not visits.restore(here):
+			move_player_to_anchor("home_spawn")
+			return
 		if not old_start:
 			player.teleport(_open_spot(here), float(saved.get("facing", 0.0)))
 			return

@@ -133,7 +133,7 @@ func _ready() -> void:
 	_pack = Icon.Tile.new("backpack", tr("Backpack"))
 	_pack.picture = Story.art("satchel")
 	_pack.name = "Backpack"
-	_pack.custom_minimum_size.x = 108
+	_pack.custom_minimum_size = Vector2(136, 108)
 	_pack.pressed.connect(func() -> void: _show_pack(not _pocket.visible))
 	_tiles.add_child(_pack)
 	_pocket = Story.Board.new()
@@ -163,6 +163,7 @@ func _ready() -> void:
 	# Opens the pause menu (keep playing, settings, grown-ups, save and stop).
 	var settings := Icon.Tile.new("pause", tr("Pause"))
 	settings.picture = Story.art("pause")
+	settings.custom_minimum_size = Vector2(108, 108)
 	settings.pressed.connect(func() -> void: get_tree().call_group("main", "open_pause"))
 	_tiles.add_child(settings)
 	_tiles.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
@@ -382,7 +383,7 @@ func refresh() -> void:
 	var target := Interaction.focused
 	var by_letter := target != null and target.is_in_group("letter_stand")
 	# At the stand the big action button already says exactly what to do.
-	_invite.visible = not (Invitations.has_unread() and by_letter)
+	_invite.visible = not Discovery.current.begins_with("visit_") and not (Invitations.has_unread() and by_letter)
 	_hints.quiet = Invitations.has_unread() or not _step.is_empty()
 	if not _step.is_empty():
 		_invite_glyph.kind = _step.icon
@@ -516,6 +517,10 @@ func _speak_place(id: String) -> void:
 
 
 func _place_name() -> String:
+	if Discovery.current.begins_with("visit_"):
+		var scene := get_tree().get_first_node_in_group("world") as World
+		if scene and scene.regions.has(Discovery.current):
+			return tr(scene.regions[Discovery.current].display_name)
 	if Discovery.current == "my_garden":
 		return preload("res://scripts/world/cottage_garden.gd").garden_name()
 	var world := Content.get_world("regions")

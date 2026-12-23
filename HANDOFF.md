@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Open doors and Christmas songs** — [Game captures, room guide and tablet checks](docs/review/OPEN_DOORS.md). Built on `03fd2d1`. Preserve the numbered doorways, per-garden discoveries and separate carol progress. Keep the additional interiors on demand. When bringing in Claude's performance work, retest the view from each door, the camera inside, returning to a saved room, and two fingers on the keyboard with audio on a physical tablet.
+
 **Painted countryside** — [Overlook, yard and rendering comparisons](docs/review/PAINTED_COUNTRYSIDE.md). The new hedge follows the existing Bellhaven unlock. The sign sits on the outer garden post and the bench and hens have moved west. Test the return tap at the hedge and sustained walking on a physical tablet. Claude's branch also changes the hen sign, valley trees and particles. Keep a single hen sign beside the new ramp, with room to collect eggs and scatter grain.
 
 **Living watercolour** — [Godot comparisons and test notes](docs/review/LIVING_WATERCOLOUR.md). The [portrait study](docs/review/PORTRAIT_STUDY.md) now extends to the whole cast, the cottage and the village. Shared brush texture, clothing UVs and new hair geometry are part of the art baseline. Leave the off-line texture bake out of the load path. When combining the work on `claude/nifty-brown-a73kyb`, compare with current main, keep the painted character meshes and retest movement, audio, first load and frame pacing on a physical tablet.

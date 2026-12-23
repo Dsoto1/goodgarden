@@ -59,9 +59,9 @@ static func build_theme(factor: float) -> Theme:
 	focus.set_corner_radius_all(14)
 	focus.set_expand_margin_all(3)
 	t.set_stylebox("focus", "Button", focus)
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "Button", INK)
-	t.set_color("font_disabled_color", "Button", Color(INK, 0.4))
+	t.set_color("font_disabled_color", "Button", Color(INK, 0.69))
 
 	t.set_type_variation("PrimaryButton", "Button")
 	# The same small stitched patches can stretch to a long answer.
@@ -71,7 +71,8 @@ static func build_theme(factor: float) -> Theme:
 		t.set_stylebox("normal", kind, _stitched(canvas, Color.WHITE))
 		t.set_stylebox("hover", kind, _stitched(canvas, Color(1.1, 1.08, 1.02)))
 		t.set_stylebox("pressed", kind, _stitched(canvas, Color(0.85, 0.82, 0.74)))
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		t.set_stylebox("hover_pressed", kind, t.get_stylebox("pressed", kind))
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "PrimaryButton", Color.WHITE)
 
 	# Shared stationery for names, private PIN fields and family letters.
@@ -109,9 +110,9 @@ static func _stitched(canvas: Texture2D, tint: Color) -> StyleBoxTexture:
 	patch.set_texture_margin_all(12)
 	patch.texture_margin_left = 22
 	patch.texture_margin_right = 22
-	patch.set_content_margin_all(10)
-	patch.content_margin_left = 20
-	patch.content_margin_right = 20
+	patch.set_content_margin_all(14)
+	patch.content_margin_left = 24
+	patch.content_margin_right = 24
 	return patch
 
 

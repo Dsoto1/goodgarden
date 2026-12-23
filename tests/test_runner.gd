@@ -2676,6 +2676,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/calendar.gd").run_world(self, main)
 		await preload("res://tests/quiet_edges.gd").run(self, main)
 		await preload("res://tests/christmas.gd").run(self, main)
+		await preload("res://tests/tablet_play.gd").homes(self, main.world)
 	main.quit_to_title()
 	await frames(2)
 	main.queue_free()
@@ -2789,6 +2790,7 @@ func _play_outro(ws: ActivityWorkspace) -> void:
 
 
 func test_songbook() -> void:
+	await preload("res://tests/tablet_play.gd").keys(self)
 	var panel := ToyKeyboardPanel.new()
 	add_child(panel)
 	panel.show_keyboard()
