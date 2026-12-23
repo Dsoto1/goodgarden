@@ -6,7 +6,8 @@ extends Node3D
 ## letters are crooked and one lies in the grass. The child mends it with a
 ## small word activity ("pen_sign_<id>", using the build_word primitive: the
 ## same loose letters, put back in order); it springs upright, and the
-## animals come to the fence to look. Then she paints it a colour of her own.
+## animals come to the fence to look. Then the child paints it in a
+## colour of their own.
 ##
 ## Every pen in the valley and on the farm has one (PENS). A new pen needs a
 ## line there, a copy of content/activities/pen_sign_sheep.json with its id

@@ -97,6 +97,15 @@ static func _pieces(suite: Node) -> void:
 			step.get_viewport().push_input(_finger(at, false), true)
 			right = right and touched == [i]
 	suite.check(right, "of seeds that lie close together the one under the finger is picked up")
+	# A loose one half over one that is fixed in its place.
+	pieces[0].draggable = false
+	pieces[1].position = pieces[0].position + Vector2(18, 0)
+	pieces[2].position = Vector2(500, 200)
+	touched.clear()
+	var overlap := step.get_global_transform_with_canvas() * (pieces[0].position + Vector2(20, 18))
+	step.get_viewport().push_input(_finger(overlap, true), true)
+	step.get_viewport().push_input(_finger(overlap, false), true)
+	suite.check(touched == [1], "a loose piece can be picked up off one that is in its place")
 	step.free()
 	await suite.frames()
 

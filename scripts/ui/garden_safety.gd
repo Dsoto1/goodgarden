@@ -14,6 +14,7 @@ var restored := false
 var _expected := ""
 var _notice: Label
 var _pending: Array = []
+var _unread := 0 # gardens here that can't be read, and so can't be copied
 
 
 func _page(page_title: String) -> void:
@@ -151,8 +152,11 @@ func _commit(value: String) -> void:
 ## Every garden here that can be read, as {slot, data}.
 func _gardens() -> Array:
 	var out := []
+	_unread = 0
 	for slot in range(1, SaveService.GARDENS + 1):
 		var data := SaveService.garden_data(slot)
+		if data.has("unavailable"):
+			_unread += 1
 		if data.is_empty() or data.has("unavailable"):
 			continue
 		# Slot one can inherit preferences from pre-profile installations.
@@ -179,15 +183,22 @@ func _choose_copy() -> void:
 		return
 	var gardens := _gardens()
 	if gardens.is_empty():
-		_say(tr("There is no garden to copy yet."))
+		_say(tr("There is no garden to copy yet.") + _left_out())
 	elif gardens.size() == 1:
 		_copy(gardens)
 	else:
 		_page(tr("Which gardens go in the copy?"))
+		if _unread:
+			_say(_left_out().strip_edges())
 		_button(tr("All of them"), _copy.bind(gardens), "keep", true)
 		for g: Dictionary in gardens:
 			_button(title_of(g.data, g.slot), _copy.bind([g]), "seedling")
 		_footer()
+
+
+## A copy must not look complete when it isn't.
+func _left_out() -> String:
+	return " " + tr("Gardens that could not be read, and are not in it: %d.") % _unread if _unread else ""
 
 
 func _copy(gardens: Array) -> void:
@@ -216,12 +227,12 @@ func _handed_over(how: String) -> void:
 	if not is_inside_tree() or is_queued_for_deletion():
 		return
 	show_home()
-	_say({
+	_say(str({
 		"shared": tr("The copy is on its way. Keep the file somewhere private: it has names and letters in it."),
 		"downloaded": tr("Look for the copy in your Downloads. Keep it somewhere private: it has names and letters in it."),
 		"saved": tr("Copy saved. Keep it somewhere private: it has names and letters in it."),
 		"cancelled": tr("No copy was made."),
-	}.get(how, tr("Couldn’t save the copy. Choose another folder.")))
+	}.get(how, tr("Couldn’t save the copy. Choose another folder."))) + (_left_out() if how in ["shared", "downloaded", "saved"] else ""))
 
 
 func _dialog(mode: FileDialog.FileMode) -> FileDialog:

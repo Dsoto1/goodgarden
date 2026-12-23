@@ -444,8 +444,8 @@ func _physics_process(delta: float) -> void:
 				desired = to.normalized() * (2.45 if on_parade else SPEED) * slow
 	var acceleration := ACCEL if on_parade or _walk_target != null else STEERING_ACCEL
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(desired, acceleration * delta)
-	# Glide along what the child is touching. The engine alone stops her dead
-	# when she heads almost straight at a post, and now and then at a corner.
+	# Glide along what the child is touching. The engine alone stops them dead
+	# when they head almost straight at a post, and now and then at a corner.
 	var along := horizontal
 	for wall in _walls:
 		if along.dot(wall) < 0.0:

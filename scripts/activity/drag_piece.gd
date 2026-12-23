@@ -87,8 +87,8 @@ func _has_point(point: Vector2) -> bool:
 
 
 ## How far a place on the board lies beside the piece: 0 when it is on it, INF
-## where a finger no longer reaches it. What is fixed in its place comes after
-## anything that can be picked up.
+## where a finger no longer reaches it. With a finger on both, or beside both,
+## what is fixed in its place comes after anything that can be picked up.
 func _beside(at: Vector2) -> float:
 	var point := get_transform().affine_inverse() * at
 	# Keep a small piece easy to catch as the board scales down.
@@ -97,7 +97,9 @@ func _beside(at: Vector2) -> float:
 	if not Rect2(-grow, size + grow * 2.0).has_point(point):
 		return INF
 	var off := point.distance_to(point.clamp(Vector2.ZERO, size))
-	return off if draggable or off == 0.0 else off + 1000.0
+	if draggable:
+		return off
+	return 0.001 if off == 0.0 else off + 1000.0
 
 
 func _draw() -> void:

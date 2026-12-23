@@ -357,6 +357,7 @@ func _set_glow(on: bool) -> void:
 	if is_instance_valid(own_glow):
 		own_glow.visible = on
 		_wall_light.set_shader_parameter("pulse", 0.0 if Settings.get_value("reduced_motion") else 1.0)
+		_wall_light.set_shader_parameter("strength", 0.6)
 		return
 	if not on:
 		for v: Variant in _glow_meshes:
