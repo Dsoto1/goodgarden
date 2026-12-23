@@ -95,3 +95,36 @@ static func _speck(thing: GeometryInstance3D) -> GeometryInstance3D:
 		speck.multimesh = many
 	speck.material_override = thing.material_override
 	return speck
+
+
+## How a thing is drawn: for each of its surfaces, whether as one of a crowd,
+## and with which material.
+static func looks(thing: GeometryInstance3D) -> Array:
+	var mesh: Mesh
+	if thing is MeshInstance3D or thing is CPUParticles3D:
+		mesh = thing.mesh
+	elif thing is MultiMeshInstance3D and thing.multimesh:
+		mesh = thing.multimesh.mesh
+	var many := not thing is MeshInstance3D
+	if thing.material_override:
+		return [] if thing is Label3D else [[many, thing.material_override]]
+	var found := []
+	for i in mesh.get_surface_count() if mesh else 0:
+		var worn: Material = thing.get_active_material(i) if thing is MeshInstance3D else mesh.surface_get_material(i)
+		if worn:
+			found.append([many, worn])
+	return found
+
+
+## Materials of the same kind share their program: the shader's name, or the
+## switches of a plain material.
+static func kind(material: Material) -> String:
+	if material is ShaderMaterial:
+		return material.shader.resource_path.get_file() if material.shader and material.shader.resource_path else "made in code"
+	var switches := PackedStringArray(["plain"])
+	for setting: Dictionary in material.get_property_list():
+		if setting.usage & PROPERTY_USAGE_STORAGE and setting.type in [TYPE_BOOL, TYPE_INT] and setting.name != "render_priority":
+			var value := int(material.get(setting.name))
+			if value != int(ClassDB.class_get_property_default_value(material.get_class(), setting.name)):
+				switches.append("%s %d" % [setting.name, value])
+	return " ".join(switches)

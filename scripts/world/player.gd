@@ -504,7 +504,7 @@ func _this_side(map: RID, point: Vector3, path: PackedVector3Array) -> PackedVec
 		return path
 	var off := _level(path[path.size() - 1] - point).length()
 	var least := _way_length(path)
-	if off < 0.25 or least < _level(point - global_position).length() * 2.0 + 3.0:
+	if off < 0.15 or least < _level(point - global_position).length() * 2.0 + 3.0:
 		return path
 	least /= 2.0
 	for k in 12:

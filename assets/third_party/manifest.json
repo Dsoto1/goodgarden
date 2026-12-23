@@ -112,7 +112,7 @@
 			"source": "https://quaternius.itch.io/fantasy-props-megakit (free download, 'Fantasy Props MegaKit[Standard].zip', Exports/glTF)",
 			"license": "CC0 1.0 Universal (License_Standard.txt kept)",
 			"acquired": "2026-10-23",
-			"modified": "Subset copied (no weapons, potions or skulls); 2048 px textures downscaled to 1024 px; geometry unmodified.",
+			"modified": "Subset copied (no weapons, potions or skulls); 2048 px textures downscaled to 1024 px; geometry unmodified. The glTF files name only the colour textures: the storybook shader reads no others, and the _Normal and _ORM pictures stay here but are left out of the exported game.",
 			"files": [
 				"Banner_1.bin",
 				"Banner_1.gltf",
@@ -368,7 +368,7 @@
 			"source": "https://quaternius.itch.io/stylized-nature-megakit (free $0 download, upload 11055123, 'Stylized Nature MegaKit[Standard].zip', sha256 298f6732b872...; glTF folder)",
 			"license": "CC0 1.0 Universal (License_Standard.txt included)",
 			"acquired": "2026-10-20",
-			"modified": "Subset of 31 models. Textures larger than 1024 px downscaled to 1024 px (Bark_NormalTree, Bark_NormalTree_Normal, Bark_TwistedTree, Bark_TwistedTree_Normal, Leaf_Pine_C, Leaves, Rocks_Diffuse); geometry unmodified. Foliage tint applied at runtime via res://assets/props.json.",
+			"modified": "Subset of 31 models. Textures larger than 1024 px downscaled to 1024 px (Bark_NormalTree, Bark_NormalTree_Normal, Bark_TwistedTree, Bark_TwistedTree_Normal, Leaf_Pine_C, Leaves, Rocks_Diffuse); geometry unmodified. The glTF files name only the colour textures: the storybook shader reads no others, and the _Normal pictures stay here but are left out of the exported game. Foliage tint applied at runtime via res://assets/props.json.",
 			"files": [
 				"Bark_NormalTree.png",
 				"Bark_NormalTree_Normal.png",

@@ -20,6 +20,7 @@ const LIVE_META := &"batch_live"
 const BAKED := ["albedo_color", "use_vertex_color", "ignore_vertex_color", "saturation", "tint", "pattern", "pattern_strength", "vertex_pattern"]
 
 static var _uniform_names: Dictionary = {} # Shader -> Array[String]
+static var _looks := {} # instance id of a material -> its signature, for one merge
 
 
 static func mark_live(node: Node) -> void:
@@ -66,6 +67,7 @@ static func merge(root: Node3D, cell := 12.0) -> int:
 	var groups := {}
 	var merged: Array[MeshInstance3D] = []
 	var solid := Style.shader("solid")
+	_looks.clear()
 	for child in root.get_children():
 		if child is Node3D:
 			_collect(child, (child as Node3D).transform, solid, cell, groups, merged)
@@ -151,8 +153,10 @@ static func _take(mi: MeshInstance3D, xform: Transform3D, solid: Shader, cell: f
 		# Flat materials group by everything except colour; textured ones by identity.
 		# (Textured ones: by everything they hold, so the same texture and
 		# settings from different models share one mesh.)
-		var look := _signature(m) if bake else "tex|" + _full_signature(m)
-		var key := "%s|%d|%s" % [look, shadow, patch]
+		var id := m.get_instance_id()
+		if not _looks.has(id):
+			_looks[id] = _signature(m) if bake else "tex|" + _full_signature(m)
+		var key := "%s|%d|%s" % [_looks[id], shadow, patch]
 		if not groups.has(key):
 			var shared := m
 			if bake:
@@ -218,6 +222,8 @@ static func _signature(m: ShaderMaterial) -> String:
 ## Concatenates the surfaces in model space of the merge root. With `bake`,
 ## each vertex colour becomes the material's graded colour (times the mesh's
 ## own vertex colour when the material used it), matching storybook grade().
+## Whole lists are turned, tinted and joined at once wherever the engine can:
+## there are some million corners in a garden.
 static func _build(items: Array, bake: bool) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -229,7 +235,6 @@ static func _build(items: Array, bake: bool) -> ArrayMesh:
 		var arrays: Array = (item[0] as Mesh).surface_get_arrays(item[1])
 		var xform: Transform3D = item[2]
 		var m: ShaderMaterial = item[3]
-		var normal_basis := xform.basis.inverse().transposed()
 		var src_v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var src_n: Variant = arrays[Mesh.ARRAY_NORMAL]
 		var src_c: Variant = arrays[Mesh.ARRAY_COLOR]
@@ -247,28 +252,44 @@ static func _build(items: Array, bake: bool) -> ArrayMesh:
 			var t: Variant = m.get_shader_parameter("tint")
 			grade_tint = t if t is Vector3 else Vector3.ONE
 			keep_vertex_color = src_c != null and (m.get_shader_parameter("use_vertex_color") == true) and not (m.get_shader_parameter("ignore_vertex_color") == true)
-		var flat := _grade(albedo, saturation, grade_tint) if bake else Color.WHITE
 		var pat_v: Variant = m.get_shader_parameter("pattern")
 		var pat_s: Variant = m.get_shader_parameter("pattern_strength")
 		var pattern := Vector2(float(pat_v) if pat_v != null else 0.0, float(pat_s) if pat_s != null else 1.0)
 		var base := verts.size()
-		for i in src_v.size():
-			verts.append(xform * src_v[i])
-			normals.append((normal_basis * (src_n as PackedVector3Array)[i]).normalized() if src_n != null else Vector3.UP)
-			if keep_vertex_color and bake:
-				colors.append(_grade(albedo * (src_c as PackedColorArray)[i], saturation, grade_tint))
-			elif keep_vertex_color:
-				colors.append((src_c as PackedColorArray)[i])
-			else:
-				colors.append(flat)
-			uvs.append((src_uv as PackedVector2Array)[i] if src_uv != null else Vector2.ZERO)
-			uv2s.append(pattern)
-		if src_i != null:
-			for idx in (src_i as PackedInt32Array):
-				indices.append(base + idx)
+		var count := src_v.size()
+		verts.append_array(xform * src_v)
+		# (Of a normal the mesh keeps the direction alone, whatever its length.)
+		if src_n != null:
+			normals.append_array(Transform3D(xform.basis.inverse().transposed(), Vector3.ZERO) * (src_n as PackedVector3Array))
 		else:
-			for i in src_v.size():
-				indices.append(base + i)
+			normals.resize(base + count)
+			for i in range(base, base + count):
+				normals[i] = Vector3.UP
+		if keep_vertex_color and bake:
+			for c in src_c as PackedColorArray:
+				colors.append(_grade(albedo * c, saturation, grade_tint))
+		elif keep_vertex_color:
+			colors.append_array(src_c)
+		else:
+			var flat := PackedColorArray()
+			flat.resize(count)
+			flat.fill(_grade(albedo, saturation, grade_tint) if bake else Color.WHITE)
+			colors.append_array(flat)
+		if src_uv != null:
+			uvs.append_array(src_uv)
+		else:
+			uvs.resize(base + count) # with zeroes
+		var patterns := PackedVector2Array()
+		patterns.resize(count)
+		patterns.fill(pattern)
+		uv2s.append_array(patterns)
+		if src_i == null:
+			indices.append_array(PackedInt32Array(range(base, base + count)))
+		elif base == 0:
+			indices.append_array(src_i)
+		else:
+			for idx in src_i as PackedInt32Array:
+				indices.append(base + idx)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts

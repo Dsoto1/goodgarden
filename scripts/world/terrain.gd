@@ -16,6 +16,8 @@ const CITY_PLATEAU := 6.0
 ## The river enters the valley over a waterfall on the western hills.
 const FALLS_X := -58.0
 const FALLS_TOP := 12.0
+## The high ground the river falls from fades out this far from its course.
+const FALLS_REACH := 32.0
 ## Water surface of the river through the valley (below the level floor).
 const RIVER_LEVEL := -0.25
 
@@ -29,6 +31,11 @@ const RIVER_KNOTS := [
 	[25.0, -0.4, 2.9], [37.0, 3.6, 3.8], [52.0, -3.5, 3.4], [70.0, 3.5, 3.6],
 	[100.0, 0.0, 3.4], [260.0, 0.0, 3.4],
 ]
+## The water's edge is never farther than this from RIVER_Z, so beyond it
+## nobody has to work out where exactly the river runs (see in_river).
+const RIVER_REACH := 9.0
+## How far from the water its banks still shape the land.
+const RIVER_BANKS := 15.0
 ## The wider world beyond the valley: each place stands on a level site
 ## (centre, flat radius) cut into the hills, where the concept map puts it.
 ## A site's level is the land's own height at its centre, unless given.
@@ -109,38 +116,63 @@ static func river_z(x: float) -> float:
 ## Half the river's width at `x` on one bank. The banks wander a little each
 ## on their own, the way real ones are cut back and built up.
 static func river_half_width(x: float, north: bool) -> float:
-	var w := _river_knot(x).y
+	return _to_bank(x, _river_knot(x).y, north)
+
+
+static func _to_bank(x: float, w: float, north: bool) -> float:
 	var phase := 1.3 if north else 4.1
 	return w + 0.32 * sin(x * 0.45 + phase) + 0.18 * sin(x * 1.1 + phase * 2.0)
 
 
 ## Signed distance into the bank from the water's edge (negative in water).
 static func river_bank_distance(x: float, z: float) -> float:
-	var c := river_z(x)
-	return absf(z - c) - river_half_width(x, z < c)
+	var here := _river_knot(x)
+	var c := RIVER_Z + here.x
+	return absf(z - c) - _to_bank(x, here.y, z < c)
 
 
-## Smooth (Catmull-Rom) course through RIVER_KNOTS: (offset, half width).
-static func _river_knot(x: float) -> Vector2:
+## In the river, or less than `margin` metres from its edge.
+static func in_river(x: float, z: float, margin := 0.0) -> bool:
+	return absf(z - RIVER_Z) < RIVER_REACH + margin and river_bank_distance(x, z) < margin
+
+
+## The river's course between its knots, ready for sums: for each stretch
+## where it starts, how long it is, and the four parts of the smooth
+## (Catmull-Rom) curve of its offset and of its half width. The grass alone
+## asks about the river a hundred thousand times while a garden opens.
+const _PARTS := 10
+static var _course := _chart_course()
+static var _stretch := 0 # the one asked about last: the next is often the same
+
+
+static func _chart_course() -> PackedFloat64Array:
 	var k := RIVER_KNOTS
-	if x <= k[0][0]:
-		return Vector2(k[0][1], k[0][2])
-	var i := 0
-	while i < k.size() - 2 and x > k[i + 1][0]:
-		i += 1
-	var a: Array = k[maxi(i - 1, 0)]
-	var b: Array = k[i]
-	var c: Array = k[mini(i + 1, k.size() - 1)]
-	var d: Array = k[mini(i + 2, k.size() - 1)]
-	var t := clampf((x - b[0]) / maxf(c[0] - b[0], 0.001), 0.0, 1.0)
-	var off := _catmull1(a[1], b[1], c[1], d[1], t)
-	var w := _catmull1(a[2], b[2], c[2], d[2], t)
-	return Vector2(off, w)
+	var out := PackedFloat64Array()
+	for i in k.size() - 1:
+		var b: Array = k[i]
+		var c: Array = k[i + 1]
+		var a: Array = k[maxi(i - 1, 0)]
+		var d: Array = k[mini(i + 2, k.size() - 1)]
+		out.append_array([b[0], maxf(c[0] - b[0], 0.001)])
+		for v: int in [1, 2]:
+			out.append_array([2.0 * b[v], -a[v] + c[v], 2.0 * a[v] - 5.0 * b[v] + 4.0 * c[v] - d[v], -a[v] + 3.0 * b[v] - 3.0 * c[v] + d[v]])
+	return out
 
 
-static func _catmull1(p0: float, p1: float, p2: float, p3: float, t: float) -> float:
+## The river's course at `x`: (offset, half width).
+static func _river_knot(x: float) -> Vector2:
+	var k := _course
+	var i := _stretch
+	while i < k.size() - _PARTS and x > k[i + _PARTS]:
+		i += _PARTS
+	while i > 0 and x <= k[i]:
+		i -= _PARTS
+	_stretch = i
+	var t := clampf((x - k[i]) / k[i + 1], 0.0, 1.0)
 	var t2 := t * t
-	return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t2 * t)
+	return Vector2(
+		0.5 * (k[i + 2] + k[i + 3] * t + k[i + 4] * t2 + k[i + 5] * t2 * t),
+		0.5 * (k[i + 6] + k[i + 7] * t + k[i + 8] * t2 + k[i + 9] * t2 * t))
 
 
 ## Metres outside the level valley floor (0 inside it).
@@ -155,7 +187,43 @@ static func height(x: float, z: float) -> float:
 	# and roads all leave it as it is).
 	if outside(x, z) <= 0.0:
 		return _with_river(x, z, 0.0)
+	var level := _level_ground(x, z)
+	if not is_nan(level):
+		return level
 	return _with_roads(x, z, _with_river(x, z, _with_sites(x, z, _land(x, z))))
+
+
+## Well inside a place the ground is simply its own level: no hill, slope,
+## river or road reaches there. NAN where the land has to be worked out.
+static func _level_ground(x: float, z: float) -> float:
+	if _greens.is_empty():
+		_survey()
+	var level := NAN
+	for i in range(0, _greens.size(), 5):
+		var dx := x - _greens[i]
+		var dz := z - _greens[i + 1]
+		var d := dx * dx + dz * dz
+		if d >= _greens[i + 2]:
+			continue # out of this place's reach
+		if d >= _greens[i + 3]:
+			return NAN # on its slope, or where its roads come in
+		level = _greens[i + 4]
+	return level
+
+
+## Of each place: its centre, how far its slope reaches and how far its quite
+## level ground does (both squared), and its level. By the water the shore
+## decides, so there no ground counts as quite level.
+static var _greens := PackedFloat64Array()
+static func _survey() -> void:
+	for id: String in SITES:
+		var s: Array = SITES[id]
+		var c: Vector2 = s[0]
+		var river_to := RIVER_REACH + (FALLS_REACH if c.x - float(s[1]) < FALLS_X + 2.0 else RIVER_BANKS)
+		var level_to := minf(float(s[1]) - ROAD_EDGE, minf(outside(c.x, c.y) - 8.0, absf(c.y - RIVER_Z) - river_to))
+		if s.size() > 3:
+			level_to = 0.0
+		_greens.append_array([c.x, c.y, pow(float(s[1]) + SITE_SLOPE, 2.0), pow(maxf(level_to, 0.0), 2.0), site_level(id)])
 
 
 ## Heights at whole-metre points of the land's mesh, remembered: the visible
@@ -197,6 +265,8 @@ const ROAD_BLEND := 8.0
 ## shoulder eases down further, so it never stands on a narrow bank: a
 ## little more width for every metre of height, up to this much more.
 const ROAD_SHOULDER := 24.0
+## A road reaches this far into the level ground of its place.
+const ROAD_EDGE := 6.0
 
 ## Per road: its points, the distance along it at each point, its bounds
 ## (grown by the blend) and its bed height every metre.
@@ -353,13 +423,13 @@ static func _with_roads(x: float, z: float, h: float) -> float:
 	for id: String in SITES:
 		var s: Array = SITES[id]
 		var sd := p.distance_to(s[0])
-		keep = minf(keep, smoothstep(float(s[1]) - 6.0, float(s[1]), sd))
+		keep = minf(keep, smoothstep(float(s[1]) - ROAD_EDGE, float(s[1]), sd))
 		keep_wide = minf(keep_wide, smoothstep(float(s[1]), float(s[1]) + 10.0, sd))
 	if keep <= 0.0:
 		return h
 	# The road keeps its level up to the water's edge, where a bridge carries
 	# it over; the river's own channel stays as it is.
-	var dry := smoothstep(0.0, 2.0, river_bank_distance(x, z))
+	var dry := smoothstep(0.0, 2.0, river_bank_distance(x, z)) if absf(z - RIVER_Z) < RIVER_REACH + 2.0 else 1.0
 	if dry <= 0.0:
 		return h
 	var num := 0.0
@@ -482,7 +552,8 @@ static func _with_sites(x: float, z: float, h: float) -> float:
 		# Beyond the level ground, the river keeps its own valley: a site's
 		# slope gives way to the natural land near the water.
 		var t := smoothstep(r, r + SITE_SLOPE, d)
-		t = maxf(t, (1.0 - smoothstep(6.0, 30.0, river_bank_distance(x, z))) * smoothstep(r, r + 8.0, d))
+		if d > r and absf(z - RIVER_Z) < RIVER_REACH + 30.0:
+			t = maxf(t, (1.0 - smoothstep(6.0, 30.0, river_bank_distance(x, z))) * smoothstep(r, r + 8.0, d))
 		var w := 1.0 - t
 		var sharp := pow(w, 8.0)
 		pull = maxf(pull, w)
@@ -536,9 +607,11 @@ static func _land(x: float, z: float) -> float:
 ## Carves the river channel with sloping banks and raises the plateau the
 ## river falls from, so the upper river runs above the cliff.
 static func _with_river(x: float, z: float, h: float) -> float:
+	if x > FALLS_X + 1.5 and absf(z - RIVER_Z) > RIVER_REACH + RIVER_BANKS:
+		return h
 	var west := smoothstep(FALLS_X + 1.5, FALLS_X - 2.5, x) # 0 below the cliff, 1 above it
 	if west > 0.0:
-		var band := 1.0 - smoothstep(14.0, 32.0, absf(z - river_z(FALLS_X)))
+		var band := 1.0 - smoothstep(14.0, FALLS_REACH, absf(z - river_z(FALLS_X)))
 		h = lerpf(h, maxf(h, FALLS_TOP), west * band)
 	var bed := lerpf(RIVER_LEVEL - 0.4, FALLS_TOP - 0.7, west)
 	# The bank slopes from a metre inside the water's edge to under a metre
@@ -548,78 +621,136 @@ static func _with_river(x: float, z: float, h: float) -> float:
 	return lerpf(h, minf(h, bed), carve)
 
 
-## Builds the visible landscape: one continuous surface, coarse in the distance.
-static func build_patches(size := 640.0, step := 4.0) -> Array[ArrayMesh]:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var half := size / 2.0
-	var cells := int(size / step)
-	var heights := PackedFloat32Array()
-	heights.resize((cells + 1) * (cells + 1))
-	for j in cells + 1:
-		for i in cells + 1:
-			heights[j * (cells + 1) + i] = _grid_height(-half + i * step, -half + j * step)
-	var at := func(i: int, j: int) -> Vector3:
-		return Vector3(-half + i * step, heights[j * (cells + 1) + i], -half + j * step)
+## The visible landscape: one continuous surface, coarse in the distance. Every
+## garden stands on the same land, so it is made once, a piece at a time while
+## the title is up (HeadStart) or the rest of it when a garden opens.
+static var _landscape: Landscape
+
+
+static func build_patches() -> Array[ArrayMesh]:
+	while not build_ahead():
+		pass
+	return _landscape.patches
+
+
+## Makes one more piece of it. True once all of it is there.
+static func build_ahead() -> bool:
+	if _landscape == null:
+		_landscape = Landscape.new()
+	return _landscape.step()
+
+
+class Landscape:
+	const SIZE := 640.0
+	const STEP := 4.0
+	const CELLS := int(SIZE / STEP)
+	const ROWS := 8 # rows of cells in one piece
+	const FACES := 8000 # corners sorted into patches in one piece
+	const PATCH := 72.0 # One patch spans the central valley instead of meeting at the cottage.
+
+	var patches: Array[ArrayMesh] = []
+	var _st := SurfaceTool.new()
+	var _heights := PackedFloat32Array()
+	var _row := 0
+	var _surface := []
+	var _sorted := 0
+	var _tiles := {}
+	var _stage := _grid
+
+	func step() -> bool:
+		if _stage.is_valid():
+			_stage.call()
+		return not _stage.is_valid()
+
+	func _grid() -> void:
+		_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_heights.resize((CELLS + 1) * (CELLS + 1))
+		for j in CELLS + 1:
+			for i in CELLS + 1:
+				_heights[j * (CELLS + 1) + i] = Terrain._grid_height(-SIZE / 2.0 + i * STEP, -SIZE / 2.0 + j * STEP)
+		_stage = _cells
+
+	func _at(i: int, j: int) -> Vector3:
+		return Vector3(-SIZE / 2.0 + i * STEP, _heights[j * (CELLS + 1) + i], -SIZE / 2.0 + j * STEP)
+
 	# Cells near the river are split 4 x 4 so its banks can curve. Where a fine
 	# cell meets a coarse one, its edge follows the coarse edge exactly, so
 	# the two meshes join without cracks.
-	var fine := func(i: int, j: int) -> bool:
-		return _is_fine(i, j, size, step)
-	for j in cells:
-		for i in cells:
-			if fine.call(i, j):
-				_fine_cell(st, at.call(i, j), at.call(i + 1, j), at.call(i, j + 1), at.call(i + 1, j + 1), step,
-					not fine.call(i - 1, j), not fine.call(i + 1, j), not fine.call(i, j - 1), not fine.call(i, j + 1))
-				continue
-			var a: Vector3 = at.call(i, j)
-			var b: Vector3 = at.call(i + 1, j)
-			var c: Vector3 = at.call(i, j + 1)
-			var d: Vector3 = at.call(i + 1, j + 1)
-			st.add_vertex(a)
-			st.add_vertex(b)
-			st.add_vertex(c)
-			st.add_vertex(b)
-			st.add_vertex(d)
-			st.add_vertex(c)
-	st.index()
-	st.generate_normals()
-	return _patches(st.commit_to_arrays())
+	func _fine(i: int, j: int) -> bool:
+		return Terrain._is_fine(i, j, SIZE, STEP)
 
+	func _cells() -> void:
+		for j in range(_row, mini(_row + ROWS, CELLS)):
+			for i in CELLS:
+				var a := _at(i, j)
+				var b := _at(i + 1, j)
+				var c := _at(i, j + 1)
+				var d := _at(i + 1, j + 1)
+				if _fine(i, j):
+					Terrain._fine_cell(_st, a, b, c, d, STEP, not _fine(i - 1, j), not _fine(i + 1, j), not _fine(i, j - 1), not _fine(i, j + 1))
+					continue
+				_st.add_vertex(a)
+				_st.add_vertex(b)
+				_st.add_vertex(c)
+				_st.add_vertex(b)
+				_st.add_vertex(d)
+				_st.add_vertex(c)
+		_row += ROWS
+		if _row >= CELLS:
+			_stage = _light
 
-## The same surface split after the shared normals have been computed. Each
-## patch can now leave the camera and shadow frusta independently. A seam
-## vertex gets the same position and lighting in both neighbouring patches.
-static func _patches(surface: Array) -> Array[ArrayMesh]:
-	const PATCH := 72.0 # One patch spans the central valley instead of meeting at the cottage.
-	var positions: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
-	var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
-	var patches := {}
-	for i in range(0, indices.size(), 3):
-		var middle := (positions[indices[i]] + positions[indices[i + 1]] + positions[indices[i + 2]]) / 3.0
-		var key := Vector2i(roundi(middle.x / PATCH), roundi(middle.z / PATCH))
-		if not patches.has(key):
-			patches[key] = Tile.new()
-		var tile: Tile = patches[key]
-		for j in 3:
-			var k := indices[i + j]
-			if not tile.remap.has(k):
-				tile.remap[k] = tile.verts.size()
-				tile.verts.append(positions[k])
-				tile.normals.append(normals[k])
-			tile.indices.append(tile.remap[k])
-	var result: Array[ArrayMesh] = []
-	for tile: Tile in patches.values():
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = tile.verts
-		arrays[Mesh.ARRAY_NORMAL] = tile.normals
-		arrays[Mesh.ARRAY_INDEX] = tile.indices
-		var patch := ArrayMesh.new()
-		patch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		result.append(patch)
-	return result
+	func _light() -> void:
+		_st.generate_normals()
+		_stage = _index
+
+	func _index() -> void:
+		_st.index()
+		_stage = _store
+
+	func _store() -> void:
+		_surface = _st.commit_to_arrays()
+		_st = null
+		_stage = _sort
+
+	## The same surface split after the shared normals have been computed. Each
+	## patch can now leave the camera and shadow frusta independently. A seam
+	## vertex gets the same position and lighting in both neighbouring patches.
+	func _sort() -> void:
+		var positions: PackedVector3Array = _surface[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = _surface[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array = _surface[Mesh.ARRAY_INDEX]
+		var end := mini(_sorted + FACES * 3, indices.size())
+		for i in range(_sorted, end, 3):
+			var middle := (positions[indices[i]] + positions[indices[i + 1]] + positions[indices[i + 2]]) / 3.0
+			var key := Vector2i(roundi(middle.x / PATCH), roundi(middle.z / PATCH))
+			if not _tiles.has(key):
+				_tiles[key] = Tile.new()
+			var tile: Tile = _tiles[key]
+			for j in 3:
+				var k := indices[i + j]
+				if not tile.remap.has(k):
+					tile.remap[k] = tile.verts.size()
+					tile.verts.append(positions[k])
+					tile.normals.append(normals[k])
+				tile.indices.append(tile.remap[k])
+		_sorted = end
+		if end == indices.size():
+			_stage = _mesh
+
+	func _mesh() -> void:
+		for tile: Tile in _tiles.values():
+			var arrays := []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = tile.verts
+			arrays[Mesh.ARRAY_NORMAL] = tile.normals
+			arrays[Mesh.ARRAY_INDEX] = tile.indices
+			var patch := ArrayMesh.new()
+			patch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			patches.append(patch)
+		_tiles.clear()
+		_surface = []
+		_heights.resize(0)
+		_stage = Callable()
 
 
 class Tile:

@@ -18,6 +18,7 @@ var _current := ""
 
 
 func _ready() -> void:
+	OS.low_processor_usage_mode_sleep_usec = 1 # with --fixed-fps 60, waiting takes no time at all
 	Settings.persist = false
 	Settings.set_value("reduced_motion", true) # tweens become instant
 	Settings.set_value("bedtime_prayer", false) # its own test says Amen; the others go straight to sleep
@@ -1155,7 +1156,7 @@ func test_recorded_sounds() -> void:
 	for sound: String in AudioService.LOOPS + AudioService.LANDSCAPES:
 		var loops := AudioService._recorded(sound).all(func(st: AudioStream) -> bool: return st is AudioStreamOggVorbis and (st as AudioStreamOggVorbis).loop)
 		check(loops, "'%s' repeats seamlessly" % sound)
-	check(not AudioService.has_recording("complete") and AudioService._stream("complete") is AudioStreamWAV, "the finishing chime stays a gentle synthesized one")
+	check(not AudioService.has_recording("complete") and "complete" in AudioService.KEPT, "the finishing chime stays the gentle one made for the game")
 	check(not AudioService.has_recording("chapel"), "the Chapel keeps its quiet synthesized pad")
 	for sound: String in AudioService.KEPT:
 		var kept := AudioService._stream(sound) as AudioStreamOggVorbis
@@ -1210,7 +1211,7 @@ func test_animal_moments() -> void:
 	check(cat.model.scale.is_equal_approx(rest), "and settles back to its own size")
 	for voice: String in ["sheep", "cow", "pig", "dog", "purr", "meow", "hens"]:
 		check(AudioService.has_recording(voice), "the %s sound is a real recording" % voice)
-	check(AudioService._stream("pet") is AudioStreamWAV, "petting has its own soft sparkle")
+	check(not AudioService.has_recording("pet") and "pet" in AudioService.KEPT, "petting has its own soft sparkle")
 	# Grain brings the hens to peck where it was scattered.
 	var hens: Array[Wanderer] = []
 	for i in 2:
@@ -2646,6 +2647,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(square._guests.visible and square._loaves.visible and square._jugs.visible, "the guests find the feast the child prepared")
 	await preload("res://tests/tablet_review.gd").checkpoints(self, main)
 	await preload("res://tests/draw_ahead.gd").run(self, main)
+	await preload("res://tests/head_start.gd").run(self, main)
 	await preload("res://tests/saving.gd").run(self, main)
 	await preload("res://tests/save_review.gd").run(self, main)
 	# Save and stop through the real buttons, as a child or parent would.

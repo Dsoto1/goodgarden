@@ -60,8 +60,8 @@ const LANDSCAPES := ["wind", "shore", "boughs", "rain", "crickets", "square"]
 ## to stop the game at the door, and the first animal a child petted held it
 ## up too. Run tools/bake_sounds.tscn after changing how one of them is made.
 const KEPT := ["bells", "chapel", "bell_pull", "celebrate", "complete", "pet"]
-## The longest sounds that are first heard on the first walk (unpack_ahead).
-const LONG := ["boughs", "square", "hens"]
+## The longest sounds: those a garden starts with, and those of the first walk.
+const LONG := ["river", "interior", "waterfall", "fountain", "boughs", "square", "hens"]
 var _crossfade: Tween
 var _cricket_fade: Tween
 var _crickets: AudioStreamPlayer
@@ -221,12 +221,20 @@ func world_stream(sound: String) -> AudioStream:
 
 
 ## A browser unpacks the whole of a sound before its first note. For the
-## longest ones that is long enough to see, so Main has it done while the
-## loading picture is up.
+## longest ones that is long enough to see, so it is done while the title is up
+## (HeadStart), or at the latest behind the loading picture.
 func unpack_ahead() -> void:
+	while not unpack_next():
+		pass
+
+
+## Unpacks one of them. True once there is nothing left to unpack.
+func unpack_next() -> bool:
 	for sound: String in LONG:
 		for stream: AudioStream in _recorded(sound):
-			unpack(stream)
+			if unpack(stream):
+				return false
+	return true
 
 
 ## Unpacks a sound for the browser, so that its first note is as quick as the

@@ -50,7 +50,7 @@ func build(area: Rect2, clearings: Array[Dictionary], density: float, seed_value
 					# Meadows: accept more where the noise is high, fewer elsewhere.
 					if (noise.get_noise_2dv(p) + 1.0) * 0.5 < float(layer[2]) * rng.randf_range(0.6, 1.4):
 						continue
-					if _cleared(p, local) or Terrain.river_bank_distance(p.x, p.y) < 0.9:
+					if _cleared(p, local) or Terrain.in_river(p.x, p.y, 0.9):
 						continue
 					var s := rng.randf_range(layer[3].x, layer[3].y)
 					var place := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, Terrain.height(p.x, p.y), p.y))
@@ -95,7 +95,7 @@ func fringe_paths(clearings: Array[Dictionary], density: float, seed_value: int)
 		while t < length:
 			for s: float in [-1.0, 1.0]:
 				var p := a + dir * (t + rng.randf_range(-0.15, 0.15)) + side * s * (half + rng.randf_range(-0.12, 0.25))
-				if _cleared(p, nearby_roads) or _cleared_except(p, local, c) or Terrain.river_bank_distance(p.x, p.y) < 0.9:
+				if _cleared(p, nearby_roads) or _cleared_except(p, local, c) or Terrain.in_river(p.x, p.y, 0.9):
 					continue
 				var basis := Basis(Vector3.UP, rng.randf() * TAU)
 				if rng.randf() < 0.05:

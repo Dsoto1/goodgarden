@@ -103,32 +103,5 @@ static func _detail(suite: Node, world: World) -> void:
 	Settings.set_value("scenery_quality", tier)
 
 
-static func _looks(thing: GeometryInstance3D) -> Array[String]:
-	var mesh: Mesh
-	var how := "many"
-	if thing is MeshInstance3D:
-		mesh = thing.mesh
-		how = "one"
-	elif thing is MultiMeshInstance3D:
-		mesh = thing.multimesh.mesh if thing.multimesh else null
-	elif thing is CPUParticles3D:
-		mesh = thing.mesh
-	var out: Array[String] = []
-	if thing is Label3D or (mesh == null and thing.material_override == null):
-		return out
-	for i in mesh.get_surface_count() if mesh and thing.material_override == null else 1:
-		var m := thing.material_override
-		if m == null and thing is MeshInstance3D:
-			m = thing.get_active_material(i)
-		if m == null:
-			m = mesh.surface_get_material(i)
-		out.append("%s %s" % [how, _kind(m)])
-	return out
-
-
-static func _kind(m: Material) -> String:
-	if m is ShaderMaterial:
-		return m.shader.resource_path.get_file() if m.shader and m.shader.resource_path else "made in code"
-	if m is BaseMaterial3D:
-		return "plain %d %d %d %d %d %s %s %s" % [m.transparency, m.shading_mode, m.cull_mode, m.blend_mode, m.billboard_mode, m.vertex_color_use_as_albedo, m.emission_enabled, m.disable_fog]
-	return "none"
+static func _looks(thing: GeometryInstance3D) -> Array:
+	return DrawAhead.looks(thing).map(func(look: Array) -> String: return "%s %s" % ["many" if look[0] else "one", DrawAhead.kind(look[1])])

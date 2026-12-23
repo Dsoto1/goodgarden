@@ -33,7 +33,8 @@ version=$("$godot" --version)
 
 "$godot" --headless --path . --import
 "$godot" --headless --path . res://tools/validate_content.tscn
-"$godot" --headless --path . res://tests/test_runner.tscn
+# In simulated time: a minute in the game takes as long as the computer needs for it.
+"$godot" --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
 if [[ ${1:-} == --test-only ]]; then exit 0; fi
 
 if [[ -z ${GODOT:-} ]]; then

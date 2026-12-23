@@ -35,6 +35,7 @@ var _unsaved_walk := 0.0 # seconds outdoors since the garden was last saved
 var _saved_at := Vector3.ZERO # where the child stood then
 var _cover: LoadingCover # while a garden opens
 var _cover_drawn := 0
+var _head_start: HeadStart # goes when the title does, or a garden opens
 ## Gentle tunes now and then, and the lullaby at bedtime.
 var music: MusicBox
 
@@ -95,15 +96,22 @@ func _ready() -> void:
 	bird.name = "GuideBird"
 	add_child(bird)
 	show_title()
-	_title_shown()
 
 
 ## In the browser, the page's download picture stays up until the title has
-## been drawn, so the child never sees a blank or half-made screen.
+## been drawn, so the child never sees a blank or half-made screen. What can
+## be heard, and the head start on the garden, come after that.
 func _title_shown() -> void:
 	for i in 2:
 		await get_tree().process_frame
 	WebLoading.title_ready()
+	await get_tree().process_frame
+	if _opening_garden or not is_instance_valid(title):
+		return
+	AudioService.set_ambience("outdoor", 1.0)
+	if not is_instance_valid(_head_start):
+		_head_start = HeadStart.new()
+		title.add_child(_head_start)
 
 
 func _exit_tree() -> void:
@@ -198,7 +206,6 @@ func _apply_theme() -> void:
 func show_title() -> void:
 	_teardown_world()
 	GameState.reset(GameState.Mode.TITLE)
-	AudioService.set_ambience("outdoor", 1.0)
 	title = TitleScreen.new()
 	title.continue_pressed.connect(func() -> void: _with_loading(continue_game))
 	title.gardens_pressed.connect(_family_gardens)
@@ -225,6 +232,7 @@ func show_title() -> void:
 	title.settings_pressed.connect(open_settings)
 	title.close_pressed.connect(quit_game)
 	_overlay_root.add_child(title)
+	_title_shown()
 
 
 func _family_gardens() -> void:
@@ -284,6 +292,8 @@ func _with_loading(work: Callable) -> void:
 	if _opening_garden:
 		return
 	_opening_garden = true
+	if is_instance_valid(_head_start):
+		_head_start.queue_free()
 	_cover = LoadingCover.new()
 	_overlay_root.add_child(_cover)
 	_cover.show_caption()

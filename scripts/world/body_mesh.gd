@@ -12,6 +12,15 @@ extends RefCounted
 const SIDES := 14
 const CHILD_LENGTH := 0.89
 
+## The corners and triangles of a body while it is being cut. A corner that
+## many triangles share is written down once.
+class Pattern:
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
+	var bones := PackedInt32Array() # four to a corner, and as many weights
+	var weights := PackedFloat32Array()
+	var index := PackedInt32Array()
+
 enum Bone { HIPS, SPINE, CHEST, NECK, HEAD, L_THIGH, L_SHIN, L_FOOT, R_THIGH, R_SHIN, R_FOOT, L_ARM, L_FOREARM, L_HAND, R_ARM, R_FOREARM, R_HAND }
 
 ## The patterns and seams are cut in the same space for everyone. Shorten
@@ -70,8 +79,22 @@ static func make_skeleton(w: float, child := false) -> Skeleton3D:
 	return sk
 
 
+## Bodies already sewn. Fifty-four people share some thirty looks (Tobias is in
+## the village and at his oven), and each look is sewn once.
+static var _sewn := {}
+
+
 ## The look decides colours; `w` widens the build.
 static func build(look: Dictionary, w: float) -> ArrayMesh:
+	if look.has("gender"):
+		return _sew(look, w) # the gardener, who may try on clothes all day
+	var key := "%s %s" % [look, w]
+	if not _sewn.has(key):
+		_sewn[key] = _sew(look, w)
+	return _sewn[key]
+
+
+static func _sew(look: Dictionary, w: float) -> ArrayMesh:
 	var col := func(key: String, fallback: String) -> Color:
 		return Palette.color(str(look.get(key, fallback)))
 	var skin: Color = col.call("skin", "skin_1")
@@ -98,8 +121,7 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 		elif dungarees:
 			belt = pants
 	var j := joints(w)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st := Pattern.new()
 
 	# Torso: elliptical cross-sections from the seat to the top of the neck.
 	var profile := [
@@ -274,21 +296,24 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 			thumb_rings.append({"c": p, "rx": r, "rz": r, "bones": [[arm + 2, 1.0]], "color": skin})
 		_tube(st, thumb_rings, true, true)
 
-	# Weld shared vertices first so normals are smooth across the whole body.
-	st.index()
 	if child:
-		# Adjust each unique vertex once, including embroidery and laces.
+		# Adjust each corner once, including embroidery and laces.
 		# The rest joints above use the same mapping, so weights still fit.
-		var arrays := st.commit_to_arrays()
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
-		for i in points.size():
-			var arm := bones[4 * i] >= Bone.L_ARM or bones[4 * i + 1] >= Bone.L_ARM
-			points[i].y = _child_y(points[i].y, arm)
-		arrays[Mesh.ARRAY_VERTEX] = points
-		st.create_from_arrays(arrays)
-	st.generate_normals()
-	return st.commit()
+		for i in st.points.size():
+			var arm := st.bones[4 * i] >= Bone.L_ARM or st.bones[4 * i + 1] >= Bone.L_ARM
+			st.points[i].y = _child_y(st.points[i].y, arm)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = st.points
+	arrays[Mesh.ARRAY_COLOR] = st.colors
+	arrays[Mesh.ARRAY_BONES] = st.bones
+	arrays[Mesh.ARRAY_WEIGHTS] = st.weights
+	arrays[Mesh.ARRAY_INDEX] = st.index
+	# Normals are smooth across the whole body, wherever corners meet.
+	var sewn := SurfaceTool.new()
+	sewn.create_from_arrays(arrays)
+	sewn.generate_normals()
+	return sewn.commit()
 
 
 static func _leg_row(rows: Array, x: float, y: float, r: float, color: Color, thigh: int) -> void:
@@ -298,7 +323,7 @@ static func _leg_row(rows: Array, x: float, y: float, r: float, color: Color, th
 
 ## A scrap of lighter fabric mends the gardener's left knee. Follow the
 ## trouser profile and its skinning weights so the patch bends over the joint.
-static func _knee_patch(st: SurfaceTool, rings: Array, fabric: Color) -> void:
+static func _knee_patch(st: Pattern, rings: Array, fabric: Color) -> void:
 	var previous := []
 	for ring: Dictionary in rings:
 		var y: float = ring.c.y
@@ -321,7 +346,7 @@ static func _knee_patch(st: SurfaceTool, rings: Array, fabric: Color) -> void:
 		previous = row
 
 
-static func _stitch(st: SurfaceTool, upper: Array, lower: Array, i: int, n: Vector3, start: float) -> void:
+static func _stitch(st: Pattern, upper: Array, lower: Array, i: int, n: Vector3, start: float) -> void:
 	var thread := []
 	for t: float in [start, start + 0.19]:
 		for k: int in [i - 1, i]:
@@ -334,7 +359,7 @@ static func _stitch(st: SurfaceTool, upper: Array, lower: Array, i: int, n: Vect
 
 ## Layered garments share the same loft as the body. Each row gives its
 ## height, two radii, angular coverage on each side of the centre and tint.
-static func _clothes(st: SurfaceTool, look: Dictionary, w: float, child: bool) -> void:
+static func _clothes(st: Pattern, look: Dictionary, w: float, child: bool) -> void:
 	var outfit: String = look.get("outfit", "")
 	var person: String = look.get("person", "")
 	var cream := Palette.color("cloth_cream")
@@ -448,7 +473,7 @@ static func _clothes(st: SurfaceTool, look: Dictionary, w: float, child: bool) -
 
 ## An inset yoke, a gathered waist and an embroidered skirt. The inside
 ## fold hides the reverse of the stitching when a knee lifts the hem.
-static func _pinafore(st: SurfaceTool, w: float, cloth: Color, sash: Color) -> void:
+static func _pinafore(st: Pattern, w: float, cloth: Color, sash: Color) -> void:
 	var lace := Palette.color("cloth_cream")
 	var shade := cloth.darkened(0.23)
 	_panel(st, [
@@ -489,7 +514,7 @@ static func _pinafore(st: SurfaceTool, w: float, cloth: Color, sash: Color) -> v
 
 ## Vest openings face forward, so the panel wraps around from the back.
 ## On a long garment, pleats and thigh weights grow towards the hem.
-static func _panel(st: SurfaceTool, profile: Array, w: float, back := false, scalloped := false) -> void:
+static func _panel(st: Pattern, profile: Array, w: float, back := false, scalloped := false) -> void:
 	var previous: Array = []
 	var steps := 24 if profile[0][3] > 1.2 else 10
 	if scalloped:
@@ -500,6 +525,7 @@ static func _panel(st: SurfaceTool, profile: Array, w: float, back := false, sca
 		var flare := smoothstep(0.89, 0.37, y)
 		var motif: String = ring[5] if ring.size() > 5 else ""
 		var row: Array = []
+		var trunk := _blend([[Bone.HIPS, 0.0], [Bone.SPINE, 0.9], [Bone.CHEST, 1.06], [Bone.NECK, 1.33]], y, 0.06)
 		for i in steps + 1:
 			var a: float = (2.0 * i / steps - 1.0) * ring[3]
 			var fold := cos(a * 8.0) * flare
@@ -527,7 +553,7 @@ static func _panel(st: SurfaceTool, profile: Array, w: float, back := false, sca
 				# embroidery in the unused alpha channel for seated folds.
 				color.a = 0.0
 			else:
-				bones = _blend([[Bone.HIPS, 0.0], [Bone.SPINE, 0.9], [Bone.CHEST, 1.06], [Bone.NECK, 1.33]], y, 0.06)
+				bones = trunk
 			var v := {"p": point, "bones": bones, "color": color}
 			row.append(v)
 			if not previous.is_empty() and i > 0:
@@ -545,7 +571,7 @@ static func _panel(st: SurfaceTool, profile: Array, w: float, back := false, sca
 
 ## Little woven marks follow the folds with each step. The apron spans ten
 ## panels, with the centre at five. Ruth's pattern continues all the way round.
-static func _embroidery(st: SurfaceTool, person: String, i: int, point: Vector3, n: Vector3, bones: Array) -> void:
+static func _embroidery(st: Pattern, person: String, i: int, point: Vector3, n: Vector3, bones: Array) -> void:
 	if i == 0 and person != "ruth":
 		return
 	var x := n.cross(Vector3.UP).normalized()
@@ -578,7 +604,7 @@ static func _embroidery(st: SurfaceTool, person: String, i: int, point: Vector3,
 						_stitch_mark(st, grain, x * 0.01, x * side * 0.012 + y * 0.017, bones, "cloth_gold")
 
 
-static func _stitch_mark(st: SurfaceTool, at: Vector3, across: Vector3, up: Vector3, bones: Array, dye: String) -> void:
+static func _stitch_mark(st: Pattern, at: Vector3, across: Vector3, up: Vector3, bones: Array, dye: String) -> void:
 	var row := []
 	var thread := Palette.color(dye)
 	thread.a = 0.0
@@ -591,7 +617,7 @@ static func _stitch_mark(st: SurfaceTool, at: Vector3, across: Vector3, up: Vect
 
 ## Small daisies set into the crests of the pleats. Give each flower
 ## the weights of the fold beneath it so it can never float off the skirt.
-static func _daisy(st: SurfaceTool, point: Vector3, normal: Vector3, bones: Array, petals := "cloth_cream") -> void:
+static func _daisy(st: Pattern, point: Vector3, normal: Vector3, bones: Array, petals := "cloth_cream") -> void:
 	var across := normal.cross(Vector3.UP).normalized()
 	var up := across.cross(normal)
 	var center := point + normal * 0.006
@@ -640,61 +666,121 @@ static func _blend(chain: Array, s: float, blend: float) -> Array:
 	return out
 
 
-static func _tube(st: SurfaceTool, rings: Array, cap_start: bool, cap_end: bool) -> void:
-	var verts: Array = []
+static var _round := _circle()
+
+
+## The corners of a ring with radius 1, one after the other.
+static func _circle() -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	for i in SIDES:
+		var a := TAU * i / SIDES
+		out.append(cos(a))
+		out.append(sin(a))
+	return out
+
+
+## Written straight into the pattern: sixty people have a quarter of a
+## million triangles between them, nearly all of them here.
+static func _tube(st: Pattern, rings: Array, cap_start: bool, cap_end: bool) -> void:
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var index := PackedInt32Array()
+	var first := st.points.size()
 	for ring: Dictionary in rings:
-		var row: Array = []
+		var c: Vector3 = ring["c"]
+		var rx: float = ring["rx"]
+		var rz: float = ring["rz"]
+		var color: Color = ring["color"]
+		var held := _held_by(ring["bones"])
 		for i in SIDES:
-			var a := TAU * i / SIDES
-			var off := Vector3(cos(a) * ring["rx"], 0, sin(a) * ring["rz"])
-			row.append({"p": ring["c"] + off, "color": ring["color"], "bones": ring["bones"]})
-		verts.append(row)
-	for r in verts.size() - 1:
+			points.append(c + Vector3(_round[2 * i] * rx, 0, _round[2 * i + 1] * rz))
+			colors.append(color)
+			bones.append_array(held[0])
+			weights.append_array(held[1])
+	for r in rings.size() - 1:
 		var mid: Vector3 = (rings[r]["c"] + rings[r + 1]["c"]) * 0.5
+		var low := r * SIDES
 		for i in SIDES:
-			var a: Dictionary = verts[r][i]
-			var b: Dictionary = verts[r][(i + 1) % SIDES]
-			var c: Dictionary = verts[r + 1][i]
-			var d: Dictionary = verts[r + 1][(i + 1) % SIDES]
-			_tri(st, a, c, b, (a["p"] + d["p"]) * 0.5 - mid)
-			_tri(st, b, c, d, (a["p"] + d["p"]) * 0.5 - mid)
+			var a := low + i
+			var b := low + (i + 1) % SIDES
+			var c := a + SIDES
+			var d := b + SIDES
+			var pa := points[a]
+			var pb := points[b]
+			var pc := points[c]
+			var pd := points[d]
+			var outward := (pa + pd) * 0.5 - mid
+			index.append(first + a)
+			if (pc - pa).cross(pb - pa).dot(outward) > 0.0:
+				index.append(first + b)
+				index.append(first + c)
+			else:
+				index.append(first + c)
+				index.append(first + b)
+			index.append(first + b)
+			if (pc - pb).cross(pd - pb).dot(outward) > 0.0:
+				index.append(first + d)
+				index.append(first + c)
+			else:
+				index.append(first + c)
+				index.append(first + d)
+	st.points.append_array(points)
+	st.colors.append_array(colors)
+	st.bones.append_array(bones)
+	st.weights.append_array(weights)
+	st.index.append_array(index)
 	var axis: Vector3 = rings.back()["c"] - rings[0]["c"]
 	if cap_start:
-		_cap(st, verts[0], rings[0], -axis)
+		_cap(st, first, rings[0], -axis)
 	if cap_end:
-		_cap(st, verts.back(), rings.back(), axis)
+		_cap(st, first + points.size() - SIDES, rings.back(), axis)
 
 
-static func _cap(st: SurfaceTool, row: Array, ring: Dictionary, outward: Vector3) -> void:
+## Closes the ring whose corners start at `row`.
+static func _cap(st: Pattern, row: int, ring: Dictionary, outward: Vector3) -> void:
 	var center := {"p": ring["c"], "color": ring["color"], "bones": ring["bones"]}
 	for i in SIDES:
-		_tri(st, center, row[i], row[(i + 1) % SIDES], outward)
+		var b := row + i
+		var c := row + (i + 1) % SIDES
+		_tri(st, center, {"p": st.points[b], "at": b}, {"p": st.points[c], "at": c}, outward)
 
 
-## Emits a triangle wound so its front face points along `outward`
+## Adds a triangle wound so its front face points along `outward`
 ## (Godot treats clockwise winding as the front).
-static func _tri(st: SurfaceTool, a: Dictionary, b: Dictionary, c: Dictionary, outward: Vector3) -> void:
+static func _tri(st: Pattern, a: Dictionary, b: Dictionary, c: Dictionary, outward: Vector3) -> void:
 	var n: Vector3 = (b["p"] - a["p"]).cross(c["p"] - a["p"])
+	st.index.append(_add(st, a))
 	if n.dot(outward) > 0.0:
-		_add(st, a)
-		_add(st, c)
-		_add(st, b)
+		st.index.append(_add(st, c))
+		st.index.append(_add(st, b))
 	else:
-		_add(st, a)
-		_add(st, b)
-		_add(st, c)
+		st.index.append(_add(st, b))
+		st.index.append(_add(st, c))
 
 
-static func _add(st: SurfaceTool, v: Dictionary) -> void:
+## The number of a corner, written down when a triangle first needs it.
+static func _add(st: Pattern, v: Dictionary) -> int:
+	if v.has("at"):
+		return v["at"]
+	var at := st.points.size()
+	v["at"] = at
+	var held := _held_by(v["bones"])
+	# Same colour space as palette uniforms in this renderer, so skin on the
+	# body matches the face exactly.
+	st.points.append(v["p"])
+	st.colors.append(v["color"])
+	st.bones.append_array(held[0])
+	st.weights.append_array(held[1])
+	return at
+
+
+## The four bones that carry a corner, and how much each does.
+static func _held_by(list: Array) -> Array:
 	var bones := PackedInt32Array([0, 0, 0, 0])
 	var weights := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
-	var list: Array = v["bones"]
 	for k in mini(list.size(), 4):
 		bones[k] = list[k][0]
 		weights[k] = list[k][1]
-	# Same colour space as palette uniforms in this renderer, so skin on the
-	# body matches the face exactly.
-	st.set_color(v["color"])
-	st.set_bones(bones)
-	st.set_weights(weights)
-	st.add_vertex(v["p"])
+	return [bones, weights]
