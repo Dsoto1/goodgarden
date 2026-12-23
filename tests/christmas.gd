@@ -408,7 +408,10 @@ static func _saturday(suite: Node, main: Main) -> void:
 	var child := world.player
 	var before := [child.global_position, child.rotation.y]
 	child.teleport(fun.to_global(SaturdayFun.SNOWMAN + SaturdayFun.SNOW_SPOT + Vector3(0, 0.05, 0)), 0.0)
-	await suite.frames(4)
+	# Interaction focus updates in physics. On a fast runner four rendered
+	# frames can still show the letter stand from before the teleport.
+	await suite.get_tree().physics_frame
+	await suite.get_tree().physics_frame
 	main.hud._listening = true
 	main.hud.refresh()
 	var says := [main.hud._prompt_label.text]

@@ -28,10 +28,12 @@ var _tall := 0.0 # spare height on a squarer screen, shared out to the squares
 func show_calendar() -> void:
 	var width := minf(1000.0, get_viewport_rect().size.x - 40.0)
 	painted_page(width, "meadow", PAPER)
-	content.add_theme_constant_override("separation", 9)
+	# Keep both weeks in view while leaving day squares full size.
+	var compact := get_viewport_rect().size.y < 800
+	content.add_theme_constant_override("separation", 5 if compact else 9)
 	if UiStyle.text_scale() < 1.3: # large words need the height themselves
 		_tall = clampf((get_viewport_rect().size.y - 740.0) / 4.0, 0.0, 40.0)
-	_road = SeasonRoad.new(Almanac.year_position(Days.current_day), 126.0 + _tall)
+	_road = SeasonRoad.new(Almanac.year_position(Days.current_day), 94.0 if compact else 126.0 + _tall)
 	content.add_child(_road)
 	content.add_child(_row_title(tr("This week")))
 	content.add_child(_row(Almanac.this_week(), width))
@@ -43,6 +45,8 @@ func show_calendar() -> void:
 	var done := UiStyle.button(tr("Close the calendar"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([hear, done])
+	for b: Button in [hear, done]:
+		b.add_theme_font_size_override("font_size", mini(30, b.get_theme_font_size("font_size")))
 	choose(Days.current_day)
 	AudioService.narrate(greeting())
 	_welcome.call_deferred()
@@ -83,11 +87,15 @@ func choose(day: int) -> void:
 		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(words)
 		_lines.add_child(row)
+		words.add_theme_font_size_override("font_size", mini(30, words.get_theme_font_size("font_size")))
+	# A festival or a day with several memories can take extra lines.
+	refit()
 
 
 func _row_title(text: String, faint := false) -> Label:
 	var l := UiStyle.label(text, "SmallLabel")
-	l.add_theme_color_override("font_color", Color("7a4a26", 0.6 if faint else 1.0))
+	l.add_theme_font_size_override("font_size", mini(28, roundi(23 * UiStyle.text_scale())))
+	l.add_theme_color_override("font_color", Color("7a4a26", 0.85 if faint else 1.0))
 	return l
 
 
@@ -129,6 +137,7 @@ func _about_card() -> Control:
 	_heading = UiStyle.label("", "PromptLabel")
 	_heading.add_theme_color_override("font_color", Color("3f5a2c"))
 	words.add_child(_heading)
+	_heading.add_theme_font_size_override("font_size", mini(36, roundi(30 * UiStyle.text_scale())))
 	_lines = VBoxContainer.new()
 	_lines.add_theme_constant_override("separation", 2)
 	words.add_child(_lines)
@@ -141,7 +150,7 @@ func _about_card() -> Control:
 			AudioService.narrate(Almanac.spoken(treat)))
 		row.add_child(soon)
 	# Room for two lines, so the page doesn't jump from day to day.
-	_about.custom_minimum_size.y = 20.0 + 96.0 * UiStyle.text_scale()
+	_about.custom_minimum_size.y = 20.0 + 96.0 * minf(1.3, UiStyle.text_scale())
 	return _about
 
 
@@ -182,9 +191,9 @@ class DayTile:
 	func strength() -> float:
 		match state:
 			Almanac.AHEAD:
-				return 0.62
+				return 0.77
 			Almanac.NEXT_WEEK:
-				return 0.34
+				return 0.57
 		return 1.0
 
 	func _paper(mode: String) -> StyleBoxFlat:
@@ -221,7 +230,7 @@ class DayTile:
 		var font := get_theme_font("font", "Label")
 		var px := mini(roundi(get_theme_font_size("font_size", "SmallLabel") * (0.82 if faint else 0.95)), roundi(size.x * 0.27))
 		var name := Almanac.short_name(day)
-		var ink := Color(Icon.INK, lerpf(0.4, 1.0, (s - 0.34) / 0.66))
+		var ink := Color(Icon.INK, lerpf(0.58, 1.0, (s - 0.34) / 0.66))
 		var top := 8.0 if faint else 10.0
 		if _big:
 			_bunting(s)

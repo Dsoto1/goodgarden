@@ -182,16 +182,22 @@ static func toggle_row(text: String, on: bool, on_toggled: Callable) -> HBoxCont
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(words)
 	var c := CheckButton.new()
+	c.custom_minimum_size = Vector2(80, 64)
 	c.button_pressed = on
 	c.set_meta(&"spoken", text)
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c.toggled.connect(on_toggled)
 	row.add_child(c)
-	# Tapping the words flips the switch too.
-	words.mouse_filter = Control.MOUSE_FILTER_STOP
-	words.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			c.button_pressed = not c.button_pressed)
+	# Let the scroll container cancel a swipe before changing a setting.
+	# The switch remains the single keyboard focus target for this row.
+	words.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var tap := Button.new()
+	tap.flat = true
+	tap.focus_mode = Control.FOCUS_NONE
+	tap.mouse_filter = Control.MOUSE_FILTER_PASS
+	tap.pressed.connect(func() -> void: c.button_pressed = not c.button_pressed)
+	words.add_child(tap)
+	tap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return row
 
 

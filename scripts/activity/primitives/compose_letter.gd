@@ -80,20 +80,35 @@ func _build() -> void:
 			x += w + 6
 			rest = rest.substr(close + 1)
 		_line_rects.append(Rect2(PAPER.position.x + 20, y - 8, PAPER.size.x - 40, 54))
-	# The word cards flow along the tray, row by row.
+	# Reserve at most three rows. A few older letters have long phrases
+	# that would otherwise wrap to a fourth row below the tray.
+	var limit := 300.0
+	while limit > 96.0:
+		var used := 0.0
+		var rows := 1
+		for card in all:
+			var w := minf(card.width, limit)
+			if used + w > TRAY.size.x - 24:
+				rows += 1
+				used = 0
+			used += w + 10
+		if rows <= 3:
+			break
+		limit -= 8
 	var cx := TRAY.position.x + 12
 	var cy := TRAY.position.y + 12
 	for card: Dictionary in all:
-		if cx + float(card["width"]) > TRAY.end.x - 12:
+		var width := minf(card.width, limit)
+		if cx + width > TRAY.end.x - 12:
 			cx = TRAY.position.x + 12
 			cy += CARD_H + 8
 		var data := {"key": card["key"], "tint": _tint(card["key"])}
 		if not str(card["icon"]).is_empty():
 			data["icon"] = card["icon"]
-		var c := DragPiece.create("word:" + str(card["word"]), Vector2(float(card["width"]), CARD_H), data)
+		var c := DragPiece.create("word:" + str(card["word"]), Vector2(width, CARD_H), data)
 		c.home = Vector2(cx, cy)
 		c.position = c.home
-		cx += float(card["width"]) + 10
+		cx += width + 10
 		c.dropped.connect(_on_dropped)
 		c.grabbed.connect(_on_grabbed)
 		c.tapped.connect(func(p: DragPiece) -> void: AudioService.narrate(p.kind.substr(5), true))
@@ -131,6 +146,9 @@ func letter_text() -> String:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if _picked:
+		super(event)
+		return
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		var at := (event as InputEventMouseButton).position
 		for i in _line_rects.size():

@@ -46,13 +46,16 @@ func _build() -> void:
 		var t := kinds[i]
 		kinds[i] = kinds[j]
 		kinds[j] = t
+	# Keep the shuffled mix, with enough cloth between neighbours to
+	# see and tap each shape. Leave the destinations above unobstructed.
+	var columns := ceili(kinds.size() / 2.0)
 	for i in kinds.size():
-		var p := DragPiece.create(kinds[i], vec(config.get("piece_size"), PIECE_SIZE))
-		var a := rng.randf() * TAU
-		var r := sqrt(rng.randf())
-		p.home = _pile + Vector2(cos(a) * 170.0 * r, sin(a) * 50.0 * r) - p.size / 2.0
+		var p := DragPiece.create(kinds[i], vec(config.get("piece_size"), PIECE_SIZE).max(Vector2(48, 40)))
+		var across := mini(columns, kinds.size() - (i / columns) * columns)
+		var dx := (i % columns - (across - 1) * .5) * minf(92, 780.0 / columns)
+		p.home = _pile + Vector2(dx, (i / columns - .5) * 86 + rng.randf_range(-4, 4)) - p.size / 2.0
 		p.position = p.home
-		p.rotation = rng.randf_range(-0.6, 0.6)
+		p.rotation = rng.randf_range(-0.22, 0.22)
 		p.dropped.connect(_on_dropped)
 		p.grabbed.connect(_on_grabbed)
 		add_child(p)
@@ -145,10 +148,8 @@ func _check() -> void:
 func _draw() -> void:
 	var font := UiStyle.font()
 	# The cloth the mixed pile lies on.
-	var cloth := PackedVector2Array()
-	for k in 24:
-		var a := TAU * k / 24.0
-		cloth.append(_pile + Vector2(cos(a) * 205, sin(a) * 72))
+	var half := Vector2(minf(412, ceili(pieces.size() / 2.0) * 46 + 24), 98)
+	var cloth := BoardArt._round_rect(Rect2(_pile - half, 2 * half), 42)
 	draw_colored_polygon(BoardArt._shadow(cloth, 5), Color(0, 0, 0, 0.12))
 	draw_colored_polygon(cloth, Color("d9c7a3"))
 	draw_polyline(cloth + PackedVector2Array([cloth[0]]), Color("b9a07a"), 2.0, true)

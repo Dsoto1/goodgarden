@@ -27,7 +27,7 @@ func show_pet(pet_kind := "", start_page := "name") -> void:
 	if kind.is_empty():
 		kind = Pets.walking() if not Pets.walking().is_empty() else "cat"
 	page = start_page
-	painted_page(886, "meadow", Color("fff3db"))
+	painted_page(1000, "meadow", Color("fff3db"))
 	Pets.mark_met(kind)
 	_build()
 	AudioService.narrate(tr("This is %s. Choose a name, if you like.") % Pets.spoken_name(kind))
@@ -61,7 +61,7 @@ func _build() -> void:
 	top.add_theme_constant_override("separation", 16)
 	content.add_child(top)
 	_preview = Preview.new()
-	_preview.custom_minimum_size = Vector2(270, 175)
+	_preview.custom_minimum_size = Vector2(225, 142)
 	top.add_child(_preview)
 	_preview.show_pet(kind)
 	var right := VBoxContainer.new()
@@ -88,7 +88,7 @@ func _build() -> void:
 				_fill_page())
 		pages.add_child(b)
 	_body = VBoxContainer.new()
-	_body.add_theme_constant_override("separation", 12)
+	_body.add_theme_constant_override("separation", 6)
 	content.add_child(_body)
 	_fill_page()
 	var done := UiStyle.story_button(tr("All done"), true, "yes")
@@ -132,7 +132,7 @@ func _name_page() -> void:
 		t.button_pressed = Pets.picture_name(kind) == id
 		t.picture = preload("res://scripts/ui/storybook.gd").cell("names", names.get_child_count(), 4, 2)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		t.custom_minimum_size = Vector2(118, 104)
+		t.custom_minimum_size = Vector2(118, 99)
 		t.pressed.connect(func() -> void:
 			if t.button_pressed:
 				Pets.set_picture_name(kind, id)
@@ -196,6 +196,7 @@ func _name_page() -> void:
 				elif Pets.walking() == kind:
 					Pets.set_walking("")
 				AudioService.play("place"))
+			b.add_theme_font_size_override("font_size", mini(30, roundi(26 * UiStyle.text_scale())))
 			walk_row.add_child(b)
 	if kind in Pets.PEN_KINDS:
 		var back := HoldButton.new(tr("Back to its first home"), 1.0)
@@ -261,6 +262,7 @@ func _looks_page() -> void:
 		for o: Array in options:
 			var swatch := str(o[2])
 			var b := UiStyle.story_button(tr(o[1]), false, "swatch_" + (swatch if not swatch.is_empty() else "none"))
+			b.add_theme_font_size_override("font_size", mini(26, roundi(26 * UiStyle.text_scale())))
 			b.toggle_mode = true
 			b.button_group = group
 			b.button_pressed = str(o[0]) == current

@@ -96,8 +96,18 @@ func _say_step(asked := false) -> void:
 	if step_index >= steps.size():
 		return
 	var text := direction_text(step_index)
-	prompt_changed.emit(text + " " + tr("Move the walker, one square at a time."))
+	prompt_changed.emit(text + " " + tr("Tap a square or move the walker."))
 	AudioService.narrate(text, asked)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if is_done or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+		return
+	if Rect2(origin, Vector2(grid) * CELL).has_point(event.position):
+		walker.stop_move()
+		walker.set_center(cell_center(cell_at(event.position)))
+		_on_dropped(walker)
+		accept_event()
 
 
 func _on_dropped(p: DragPiece) -> void:

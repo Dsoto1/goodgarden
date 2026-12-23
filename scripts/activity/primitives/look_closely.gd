@@ -48,6 +48,14 @@ func _build() -> void:
 	_next_question()
 
 
+# A child can point straight at the little thing they want to examine.
+func _gui_input(event: InputEvent) -> void:
+	if not is_done and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and PICTURE.has_point(event.position):
+		var centre: Vector2 = event.position.clamp(Vector2.ONE * LENS_R, BOARD_SIZE - Vector2.ONE * LENS_R)
+		tween_to(lens, centre - Vector2.ONE * (LENS_R + 10), .16)
+		accept_event()
+
+
 func answer_of(about: String) -> int:
 	return 6 if about == "legs" else int(config.get("spots", 5))
 
@@ -62,7 +70,7 @@ func _next_question() -> void:
 		finish({"notes": notes.duplicate()})
 		return
 	var q: Dictionary = questions[question_index]
-	prompt_changed.emit(tr(str(q["ask"])) + " " + tr("Move the magnifying glass to look closely."))
+	prompt_changed.emit(tr(str(q["ask"])) + " " + tr("Tap the picture or move the glass."))
 	var actions: Array = []
 	for c: Variant in q.get("choices", []):
 		var n := int(c)

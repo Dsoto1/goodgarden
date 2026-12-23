@@ -5,14 +5,17 @@ extends ModalPanel
 
 func show_invitation(invitation_id: String, mark_read := true) -> void:
 	var data := Invitations.open(invitation_id) if mark_read else Content.get_invitation(invitation_id)
-	painted_page(780, "letter")
+	painted_page(820, "letter")
 	var spoken := tr(str(data.get("body", "")))
 	var body := UiStyle.label(preload("res://scripts/ui/greeting_words.gd").opening(spoken), "LetterLabel")
+	if UiStyle.text_scale() >= 1.3:
+		body.text = body.text.replace("\n\n", "\n")
 	content.add_child(body)
 	var sig := UiStyle.label("— %s" % tr(str(data.get("signature", ""))), "LetterLabel")
 	sig.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	sig.add_theme_color_override("font_color", Color("165949"))
 	content.add_child(sig)
+	sig.add_theme_font_size_override("font_size", mini(36, sig.get_theme_font_size("font_size")))
 	# An invitation to just one thing. Come back later and the same letter
 	# points to the next place, including any missed prerequisite.
 	var jobs := TodaysWork.jobs(data)
@@ -20,7 +23,12 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 	if not step.is_empty():
 		var row := TodaysWork.row(step, "LetterLabel", 46, true)
 		content.add_child(row)
-		spoken += "\n" + (row.get_child(2) as Label).text
+		# The picture and destination belong beside the action buttons.
+		# Even a long letter from home must leave this first task visible.
+		_button_rows.append(row)
+		var task := row.get_child(2) as Label
+		task.add_theme_font_size_override("font_size", mini(36, task.get_theme_font_size("font_size")))
+		spoken += "\n" + task.text
 	elif not jobs.is_empty():
 		var thanks := tr(str(data.get("done", "Thank you for helping!")))
 		content.add_child(UiStyle.label(thanks, "LetterLabel"))
@@ -52,4 +60,6 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 			get_tree().call_group("guide_bird", "guide_from_letter"))
 		buttons.insert(1, guide)
 	add_buttons(buttons).alignment = BoxContainer.ALIGNMENT_CENTER
+	for button: Button in buttons:
+		button.add_theme_font_size_override("font_size", mini(31, button.get_theme_font_size("font_size")))
 	AudioService.narrate(spoken)

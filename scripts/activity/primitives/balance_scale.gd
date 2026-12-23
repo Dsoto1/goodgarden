@@ -23,7 +23,7 @@ var pan: DropSlot
 var pieces: Array[DragPiece] = []
 var _weight := 4
 var _angle := 0.0
-var _supply := Vector2(820, 470)
+var _supply := Vector2(790, 459)
 var _hinting := false
 
 
@@ -35,13 +35,20 @@ func _build() -> void:
 	pan.set_center(_pan_center(1.0, 0.0))
 	add_child(pan)
 	var specs: Array = config.get("scoops", [{"kind": "flour_scoop", "weight": 1, "count": _weight + 2}])
+	var total := 0
+	for spec: Dictionary in specs:
+		total += int(spec.get("count", 1))
 	var i := 0
 	for spec: Dictionary in specs:
 		for k in int(spec.get("count", 1)):
 			var w := int(spec.get("weight", 1))
 			var p := DragPiece.create(str(spec.get("kind", "flour_scoop")), Vector2(34, 28) * (1.0 + (w - 1) * 0.6))
 			p.set_meta(&"weight", w)
-			p.home = _supply + Vector2((i % 3 - 1.0) * 56.0, -24.0 + (i / 3) * 46.0) - p.size / 2.0
+			# Two even rows, including the largest older work set.
+			var columns := maxi(1, ceili(total / 2.0))
+			var across := mini(columns, total - (i / columns) * columns)
+			var gap := minf(72, 360.0 / columns)
+			p.home = _supply + Vector2((i % columns - (across - 1) * .5) * gap, (i / columns - .5) * 54.0) - p.size / 2.0
 			i += 1
 			p.position = p.home
 			p.dropped.connect(_on_dropped)
@@ -179,9 +186,8 @@ func _draw() -> void:
 		var in_row := mini(5, _weight - row * 5)
 		var at := Vector2((i % 5 - (in_row - 1) / 2.0) * 22.0, 6 + (row - (rows - 1) / 2.0) * 18.0)
 		draw_circle(stone.get_center() + at, 7, Color("f3e6d2"))
-	draw_string(font, lc + Vector2(-100, 64), tr(str(config.get("weight_label", "the stone"))), HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color("f3e6d2"))
-	# The supply: an open sack of flour.
-	BoardArt.sack(self, Rect2(_supply + Vector2(-100, -80), Vector2(200, 150)))
-	draw_string(font, _supply + Vector2(-100, 92), tr(str(config.get("supply_label", "flour"))), HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color("f3e6d2"))
+	draw_string(font, lc + Vector2(-100, 64), tr(str(config.get("weight_label", "the stone"))), HORIZONTAL_ALIGNMENT_CENTER, 200, 23, UiStyle.INK)
+	BoardArt.wood_box(self, Rect2(_supply - Vector2(198, 63), Vector2(396, 126)))
+	draw_string(font, _supply + Vector2(-195, 88), tr(str(config.get("supply_label", "flour"))), HORIZONTAL_ALIGNMENT_CENTER, 390, 23, UiStyle.INK)
 	if _hinting:
 		draw_arc(_pan_center(1.0, _angle) + Vector2(0, -20), 110, 0, TAU, 32, Color(1, 0.95, 0.7), 4.0)

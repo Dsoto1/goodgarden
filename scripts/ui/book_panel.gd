@@ -32,7 +32,7 @@ func _render_shelf() -> void:
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.pressed.connect(open_book.bind(b), CONNECT_DEFERRED)
 		shelf.add_child(pick)
-		var cover := Cover.new(b, 1.28)
+		var cover := Cover.new(b, 1.20)
 		pick.add_child(cover)
 		cover.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		cover.offset_left = -cover.custom_minimum_size.x * 0.5
@@ -40,13 +40,15 @@ func _render_shelf() -> void:
 		cover.offset_top = 20
 		cover.offset_bottom = cover.offset_top + cover.custom_minimum_size.y
 		var caption := UiStyle.label(title)
+		# Keep the longest cover title on two lines above the stitched edge.
+		caption.add_theme_font_size_override("font_size", mini(31, roundi(26 * UiStyle.text_scale())))
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pick.add_child(caption)
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
 		caption.offset_top = cover.offset_bottom + 6
-		pick.custom_minimum_size.y = caption.offset_top + 14 + 2 * caption.get_line_height()
+		pick.custom_minimum_size.y = caption.offset_top + 20 + 2 * caption.get_line_height()
 	var done := UiStyle.story_button(tr("Put the books back"), true, "yes")
 	done.pressed.connect(close)
 	var row := add_buttons([])
@@ -132,6 +134,8 @@ func _render_page() -> void:
 			_render_shelf()
 		else:
 			turn(1), CONNECT_DEFERRED)
+	for action: Button in [shelf, read, back, next]:
+		action.add_theme_font_size_override("font_size", mini(30, roundi(26 * UiStyle.text_scale())))
 	add_buttons([shelf, read, back, next]).alignment = BoxContainer.ALIGNMENT_CENTER
 
 

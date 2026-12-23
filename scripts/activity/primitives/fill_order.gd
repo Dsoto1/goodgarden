@@ -85,6 +85,9 @@ func count_in_basket(kind: String) -> int:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if _picked:
+		super(event)
+		return
 	# Tapping a line of the note reads it aloud.
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		var at := (event as InputEventMouseButton).position
@@ -99,12 +102,22 @@ func _gui_input(event: InputEvent) -> void:
 func _on_grabbed(p: DragPiece) -> void:
 	if p.placed_in is DropSlot:
 		(p.placed_in as DropSlot).take(p)
+		_arrange_basket()
 	queue_redraw()
+
+
+# Tapping the basket repeatedly must leave earlier items visible and removable.
+func _arrange_basket() -> void:
+	var rows := maxi(3, ceili(basket.contents.size() / 6.0))
+	for i in basket.contents.size():
+		var at := BASKET + Vector2((i % 6 - 2.5) * 58, -55 + (i / 6) * 114.0 / (rows - 1))
+		tween_to(basket.contents[i], at - PIECE / 2.0, .12)
 
 
 func _on_dropped(p: DragPiece) -> void:
 	if basket.near(p.center(), snap_tolerance * 0.5):
 		basket.put(p)
+		_arrange_basket()
 		AudioService.play("place")
 		AudioService.narrate(str(count_in_basket(p.kind)))
 	else:

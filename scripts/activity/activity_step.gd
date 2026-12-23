@@ -33,7 +33,10 @@ var _picked: DragPiece
 # These boards all resolve drops from the centre of the piece. Rotation,
 # free drawing, pouring and story poses retain their own tap gestures.
 const TAP_BOARDS := ["match_to_outline", "sort_into_bins", "count_into_slots", "share_equally",
-	"sequence_cards", "continue_pattern", "label_pictures", "build_word"]
+	"sequence_cards", "continue_pattern", "label_pictures", "build_word",
+	"compose_letter", "measure_with_units", "balance_scale", "pay_with_coins", "give_change", "fill_order", "space_along_line"]
+# On a board with just one destination, a tap can also take an item back.
+const RETURN_BOARDS := ["balance_scale", "pay_with_coins", "give_change", "fill_order"]
 
 
 func _init() -> void:
@@ -52,7 +55,9 @@ func _process(_delta: float) -> void:
 	for c in get_children():
 		if c is DropSlot:
 			var slot: DropSlot = c
-			slot.glow = held != null and not slot.is_full() and slot.near(held.center(), snap_tolerance * 0.5)
+			# After a tap, outline the possible destinations without giving
+			# away which one is correct. Dragging still lights just the nearest.
+			slot.glow = not slot.is_full() and (_picked != null or (held != null and slot.near(held.center(), snap_tolerance * 0.5)))
 
 
 ## Build the step's pieces. Called once after the node is in the tree.
@@ -96,9 +101,16 @@ func clear_pick() -> void:
 func _pick(piece: DragPiece) -> void:
 	if is_done or not piece.draggable:
 		return
-	if _picked and _picked != piece and piece.placed_in is DropSlot and not piece.placed_in.is_full():
-		_place_at(piece.placed_in.center())
-		return
+	if piece.placed_in is DropSlot:
+		if _picked and _picked != piece and _can_place(piece.placed_in):
+			_place_at(piece.placed_in.center())
+			return
+		if config.get("primitive", "") in RETURN_BOARDS:
+			clear_pick()
+			piece.stop_move()
+			piece.grabbed.emit(piece)
+			tween_to(piece, piece.home)
+			return
 	var again := piece == _picked
 	clear_pick()
 	if not again:
@@ -112,6 +124,11 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+func _can_place(slot: DropSlot) -> bool:
+	# A second word may replace an occupied blank in a letter.
+	return not slot.is_full() or config.get("primitive", "") == "compose_letter"
+
+
 func _place_at(point: Vector2) -> void:
 	var piece := _picked
 	clear_pick()
@@ -120,7 +137,7 @@ func _place_at(point: Vector2) -> void:
 	var best: DropSlot
 	var distance := INF
 	for child in get_children():
-		if child is DropSlot and child.visible and not child.is_full() and child.near(point, snap_tolerance * 0.5):
+		if child is DropSlot and child.visible and _can_place(child) and child.near(point, snap_tolerance * 0.5):
 			var d := point.distance_squared_to(child.center())
 			if d < distance:
 				best = child

@@ -108,11 +108,11 @@ func _build_book() -> void:
 	paper.border_color = HONEY
 	paper.set_border_width_all(4)
 	paper.set_content_margin_all(26)
-	paper.content_margin_top = 18
-	paper.content_margin_bottom = 20
+	paper.content_margin_top = 13
+	paper.content_margin_bottom = 13
 	_paper.add_theme_stylebox_override("panel", paper)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 9)
+	col.add_theme_constant_override("separation", 6)
 	_paper.add_child(col)
 	var head := _row(col)
 	var title := _label(tr("My gardener"), 46)
@@ -140,7 +140,7 @@ func _build_book() -> void:
 		var page := VBoxContainer.new()
 		page.size_flags_vertical = SIZE_EXPAND_FILL
 		page.alignment = BoxContainer.ALIGNMENT_CENTER
-		var gap := 6 if i in [3, 4] or _large else 10
+		var gap := 4 if i == 0 else (6 if i in [3, 4] or _large else 10)
 		page.add_theme_constant_override("separation", 4 if i == 4 and _large else gap)
 		page.name = TABS[i]
 		book.add_child(page)
@@ -187,7 +187,7 @@ func _build_me(page: VBoxContainer) -> void:
 	var group := _row(page, 14)
 	for gender: String in Profile.CHOICES.gender:
 		var choose := _option("gender", gender, tr("Girl") if gender == "girl" else tr("Boy"))
-		choose.custom_minimum_size.y = 88
+		choose.custom_minimum_size.y = 78
 		choose.add_theme_font_size_override("font_size", _font(33))
 		group.add_child(choose)
 	page.add_child(_label(tr("My village name"), 30))

@@ -9,7 +9,7 @@ var _tab: PanelContainer
 var _panel: PanelContainer
 var _name: Label
 var _text: Label
-var _choices: HBoxContainer
+var _choices: BoxContainer
 var _choice_words: Array = []
 var _spoken_text := ""
 
@@ -56,7 +56,7 @@ func _ready() -> void:
 	top.add_child(hear)
 	_text = UiStyle.label("", "PromptLabel")
 	col.add_child(_text)
-	_choices = HBoxContainer.new()
+	_choices = BoxContainer.new()
 	_choices.alignment = BoxContainer.ALIGNMENT_END
 	_choices.add_theme_constant_override("separation", 12)
 	row.add_child(_choices)
@@ -102,6 +102,7 @@ func _on_line(line: Dictionary) -> void:
 	if _choices.get_parent() != holder:
 		_choices.reparent(holder, false)
 	_choices.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_choices.vertical = false
 	if choices.is_empty():
 		# The child's own words where there are any ("Hello, Miriam!").
 		var reply := str(line.get("reply", ""))
@@ -122,11 +123,25 @@ func _on_line(line: Dictionary) -> void:
 			var icon := "talk"
 			if choices.size() == 2:
 				icon = "yes" if i == 0 else "back"
+			elif choices.size() > 2 and i == choices.size() - 1:
+				icon = "back"
 			var b := UiStyle.story_button(choices[i], i == 0, icon)
 			b.pressed.connect(Dialogue.choose.bind(i))
 			_choices.add_child(b)
 			if i == 0:
 				_focus.call_deferred(b)
+	if not simple:
+		# Leave both replies within reach, including the longer first
+		# greeting of the day. Stack only when a single row would run off.
+		var room := size.x - 48 - 120 - (228 if _portrait.visible else 0)
+		var needed := 0.0
+		for button: Button in _choices.get_children():
+			var points := button.get_theme_font_size("font_size")
+			while points > 22 and button.get_combined_minimum_size().x > room:
+				points -= 1
+				button.add_theme_font_size_override("font_size", points)
+			needed += button.get_combined_minimum_size().x + 12
+		_choices.vertical = needed - 12 > room
 
 
 func _focus(button: Button) -> void:

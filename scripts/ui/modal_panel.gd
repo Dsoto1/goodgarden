@@ -81,7 +81,9 @@ func _fit_to_screen() -> void:
 		return
 	_button_rows = _button_rows.filter(func(r: Control) -> bool: return is_instance_valid(r) and not r.is_queued_for_deletion())
 	var card := content.get_parent() as Control
-	var room := get_viewport_rect().size.y * 0.85 if _desk else get_viewport_rect().size.y - 24.0
+	# The desk's inner paper extends to the 5% inset. The card also
+	# has 12 units of padding, enough to keep short shelves on one page.
+	var room := get_viewport_rect().size.y * 0.90 if _desk else get_viewport_rect().size.y - 24.0
 	if card.get_combined_minimum_size().y <= room or content.has_node("FitScroll"):
 		return
 	var scroll := preload("res://scripts/ui/page_scroll.gd").new()

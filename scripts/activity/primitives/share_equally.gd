@@ -23,7 +23,7 @@ extends ActivityStep
 ## Result: {"each": int, "left": int}
 
 const PLATE := Vector2(190, 130)
-const PILE := Rect2(250, 400, 500, 140)
+const PILE := Rect2(80, 358, 840, 184)
 
 var plates: Array[DropSlot] = []
 var leftover: DropSlot
@@ -51,9 +51,13 @@ func _build() -> void:
 		add_child(leftover)
 	var total := int(config.get("total", 12))
 	var kind := str(config.get("piece", "bread_roll"))
+	# Even the twenty-three-piece share stays in two countable rows.
+	var columns := ceili(total / 2.0)
 	for i in total:
-		var p := DragPiece.create(kind, Vector2(48, 48))
-		p.home = PILE.position + Vector2(20 + (i % 10) * 46, 14 + (i / 10) * 50 + (i % 2) * 6)
+		var p := DragPiece.create(kind, Vector2(54, 54))
+		var across := mini(columns, total - (i / columns) * columns)
+		var pitch := minf(88, (PILE.size.x - 32) / columns)
+		p.home = PILE.get_center() + Vector2((i % columns - (across - 1) * .5) * pitch, (i / columns - .5) * 77) - p.size / 2
 		p.position = p.home
 		p.dropped.connect(_on_dropped)
 		p.grabbed.connect(_on_grabbed)

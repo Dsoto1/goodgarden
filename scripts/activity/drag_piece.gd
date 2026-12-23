@@ -71,8 +71,28 @@ func set_lying(value: bool) -> void:
 func _has_point(point: Vector2) -> bool:
 	if illustrated_hit.is_valid():
 		return illustrated_hit.call(get_transform() * point)
-	var grow := (Vector2(MIN_TOUCH, MIN_TOUCH) - size).max(Vector2.ZERO) / 2.0
-	return Rect2(-grow, size + grow * 2.0).has_point(point)
+	# Keep a small piece easy to catch as the board scales down. When
+	# two touch areas overlap, use the closest piece instead of draw order.
+	var minimum := maxf(MIN_TOUCH, 64.0 / maxf(0.5, get_global_transform().x.length()))
+	var grow := (Vector2.ONE * minimum - size).max(Vector2.ZERO) / 2.0
+	if not Rect2(-grow, size + grow * 2.0).has_point(point):
+		return false
+	if not draggable or dragging or not get_parent() is ActivityStep:
+		return true
+	var at := get_transform() * point
+	var distance := at.distance_squared_to(center())
+	if distance < 1.0:
+		return true
+	for other in get_parent().get_children():
+		if other == self or not other is DragPiece or not other.visible or not other.draggable or other.illustrated_hit.is_valid():
+			continue
+		if at.distance_squared_to(other.center()) >= distance:
+			continue
+		var local: Vector2 = other.get_transform().affine_inverse() * at
+		var padding := (Vector2.ONE * minimum - (other as DragPiece).size).max(Vector2.ZERO) / 2.0
+		if Rect2(-padding, other.size + padding * 2.0).has_point(local):
+			return false
+	return true
 
 
 func _draw() -> void:

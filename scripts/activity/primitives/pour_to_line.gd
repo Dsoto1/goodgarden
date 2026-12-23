@@ -30,6 +30,7 @@ var lines: Array[float] = []
 var jug: DragPiece
 var pour_backs := 0
 var _pouring_into := -1
+var _held_glass := -1
 var _jug_home := Vector2(780, 250)
 
 
@@ -45,8 +46,8 @@ func _build() -> void:
 		g.mouse_filter = Control.MOUSE_FILTER_STOP
 		var index := i
 		g.gui_input.connect(func(e: InputEvent) -> void:
-			if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
-				pour_back(index))
+			if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+				_glass_press(index, e.pressed))
 		add_child(g)
 		glasses.append(g)
 		levels.append(_start_level(i))
@@ -55,8 +56,41 @@ func _build() -> void:
 	jug.position = jug.home
 	jug.pivot_offset = Vector2(60, 75)
 	jug.dropped.connect(func(_p: DragPiece) -> void: _stop_pouring())
+	jug.tapped.connect(func(_p: DragPiece) -> void:
+		if is_done:
+			return
+		_pick(jug)
+		if _picked:
+			prompt_changed.emit(tr("Hold a glass to pour. Lift your finger at the line."))
+		else:
+			prompt_changed.emit(_initial_prompt()))
+	jug.grabbed.connect(_cancel_pick)
 	add_child(jug)
 	queue_redraw()
+
+
+# A steady finger can time a pour without holding the jug in midair.
+func _glass_press(index: int, down: bool) -> void:
+	if is_done:
+		return
+	if down:
+		if _picked == jug and levels[index] < lines[index] - _tol():
+			clear_pick()
+			jug.stop_move()
+			_held_glass = index
+			jug.position = glasses[index].position + Vector2(GLASS.x * .5 - 10, -125)
+		else:
+			if _picked:
+				clear_pick()
+				prompt_changed.emit(_initial_prompt())
+			pour_back(index)
+	elif _held_glass == index:
+		_stop_pouring()
+
+
+func _place_at(_point: Vector2) -> void:
+	clear_pick()
+	prompt_changed.emit(_initial_prompt())
 
 
 func _liquid_color() -> Color:
@@ -72,7 +106,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if is_done:
 		return
-	var over := -1
+	var over := _held_glass
 	if jug.dragging:
 		# The spout is the jug's top-left corner: it pours into the glass below it.
 		var spout := jug.position + Vector2(10, 20)
@@ -92,7 +126,16 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if _held_glass >= 0:
+			_stop_pouring()
+
+
 func _stop_pouring() -> void:
+	if _held_glass >= 0:
+		prompt_changed.emit(tr("Tap the jug, then hold a glass to pour."))
+	_held_glass = -1
 	_pouring_into = -1
 	jug.rotation = 0.0
 	queue_redraw()
@@ -146,6 +189,11 @@ func _start_level(i: int) -> float:
 
 
 func reset_step() -> void:
+	clear_pick()
+	_held_glass = -1
+	_pouring_into = -1
+	jug.rotation = 0
+	tween_to(jug, jug.home)
 	for i in levels.size():
 		levels[i] = _start_level(i)
 	pour_backs = 0
@@ -159,7 +207,7 @@ func show_hint() -> void:
 			if levels[i] > lines[i]:
 				prompt_changed.emit(tr("This glass is too full. Tap it to pour it back."))
 			else:
-				prompt_changed.emit(tr("Hold the jug over this glass. Watch the water, and let go when it reaches the line."))
+				prompt_changed.emit(tr("Tap the jug, then hold this glass. Let go at the line."))
 			Sparkle.burst(self, glasses[i].position + Vector2(GLASS.x / 2.0, GLASS.y * (1.0 - lines[i])))
 			return
 
