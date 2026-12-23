@@ -35,42 +35,70 @@ body {
 #canvas { display: block; outline: none; }
 [hidden] { display: none !important; }
 
-/* Follow TitleScreen's left edge and minimum width on a 4:3 tablet. */
+/* The painting keeps its shape, as on the game's own title (painting_fit.gd),
+so nothing moves when the game takes over. --unit is one pixel of the game. */
 #status, #gg-garden {
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
-	--paper: max(100vw, 150vh);
+	--unit: min(100vw / 1280, 100vh / 720);
+	--left: calc((100vw - 1280 * var(--unit)) / 2);
+	--top: calc((100vh - 720 * var(--unit)) / 2);
 }
 
 #status {
 	background: #ffedca;
+	isolation: isolate;
 }
 
 #gg-cover {
 	position: absolute;
-	width: var(--paper);
-	height: 100%;
-	inset: 0 auto auto 0;
+	left: var(--left);
+	top: var(--top);
+	width: calc(1280 * var(--unit));
+	height: calc(720 * var(--unit));
 	pointer-events: none; /* an iPad would lift the picture under a held finger */
+}
+
+/* The book's endpapers (assets/storybook/endpaper.svg) fill what is left over:
+two strips beside the painting, or one above and one below. */
+#status::before, #status::after {
+	position: absolute;
+	z-index: -1;
+	background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDQiIGhlaWdodD0iMTQ0IiB2aWV3Qm94PSIwIDAgMTQ0IDE0NCI+CiAgPCEtLSBSZXBlYXRpbmcgZ2lsdCBzdHJhd2JlcnJ5IHNwcmlncyBvbiB0aGUgaW5zaWRlIG9mIHRoZSBiaW5kaW5nLiAtLT4KICA8cmVjdCB3aWR0aD0iMTQ0IiBoZWlnaHQ9IjE0NCIgZmlsbD0iIzE1NDk0MSIvPgogIDxnIGZpbGw9IiMyODYwNTQiIHN0cm9rZT0iIzI4NjA1NCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMS44IiBkPSJNMCAwQzQ1IDMgNjggMjcgNzIgNzJDNzYgMTE3IDk5IDE0MSAxNDQgMTQ0TTE0NCAwQzk5IDMgNzYgMjcgNzIgNzJDNjggMTE3IDQ1IDE0MSAwIDE0NCIvPgogICAgPHBhdGggZD0iTTEyIDI2UTI1IDIzIDMzIDM1UTIwIDM3IDEyIDI2TTI5IDEyUTQyIDE2IDQwIDMwUTMwIDI2IDI5IDEyTTU0IDQxUTY1IDUxIDYxIDYyUTUwIDU3IDU0IDQxTTIxIDU1UTM4IDQ1IDQ3IDUzUTM2IDYxIDIxIDU1Ii8+CiAgICA8cGF0aCBkPSJNMTMyIDExOFExMTkgMTIxIDExMSAxMDlRMTI0IDEwNyAxMzIgMTE4TTExNSAxMzJRMTAyIDEyOCAxMDQgMTE0UTExNCAxMTggMTE1IDEzMk05MCAxMDNRNzkgOTMgODMgODJROTQgODcgOTAgMTAzTTEyMyA4OVExMDYgOTkgOTcgOTFRMTA4IDgzIDEyMyA4OSIvPgogICAgPHBhdGggZD0iTTExMiAyOVExMTMgMTQgMTI1IDEyUTEyMyAyNCAxMTIgMjlNMTE4IDM0UTEzMCAyMCAxMzggMjdRMTMxIDM3IDExOCAzNE0zMiAxMTVRMzEgMTMwIDE5IDEzMlEyMSAxMjAgMzIgMTE1TTI2IDExMFExNCAxMjQgNiAxMTdRMTMgMTA3IDI2IDExMCIvPgogICAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGQ9Ik0xMTIgNDZRMTA0IDI5IDg5IDM0TTMyIDk4UTQwIDExNSA1NSAxMTAiLz4KICA8L2c+CiAgPGcgZmlsbD0iIzk4N2Q0NCI+CiAgICA8cGF0aCBkPSJNMTA5IDQ0UTExNiAzOSAxMTkgNDZRMTIyIDUzIDExNSA1OVExMDQgNTggMTAyIDUxUTEwMSA0NSAxMDkgNDRNMzUgMTAwUTI4IDEwNSAyNSA5OFEyMiA5MSAyOSA4NVE0MCA4NiA0MiA5M1E0MyA5OSAzNSAxMDAiLz4KICAgIDxjaXJjbGUgY3g9IjcyIiBjeT0iNzIiIHI9IjIuOCIvPjxjaXJjbGUgY3g9IjQxIiBjeT0iNDAiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjEwMyIgY3k9IjEwNCIgcj0iMi41Ii8+CiAgPC9nPgogIDxwYXRoIGZpbGw9IiM0MTY4NTgiIGQ9Ik0xMDEgNDNMMTA5IDQ0TDExMyAzN0wxMTMgNDRMMTE4IDQ4TDExMCA0N0wxMDYgNTBMMTA3IDQ2Wk00MyAxMDFMMzUgMTAwTDMxIDEwN0wzMSAxMDBMMjYgOTZMMzQgOTdMMzggOTRMMzcgOThaIi8+Cjwvc3ZnPgo=") 0 0 / calc(144 * var(--unit));
+}
+
+@media (min-aspect-ratio: 16/9) {
+	#status::before, #status::after { content: ""; inset: 0 auto 0 0; width: var(--left); }
+	#status::after { left: calc(var(--left) + 1280 * var(--unit)); }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 16/9) {
+	#status::before, #status::after { content: ""; inset: 0 0 auto; height: var(--top); }
+	#status::after { top: calc(var(--top) + 720 * var(--unit)); }
+}
+
+/* A gilt line, where the strips are wide enough for one. */
+@media (min-aspect-ratio: 329/180), (max-aspect-ratio: 320/189) {
+	#gg-cover { outline: calc(2 * var(--unit)) solid #c6a461; outline-offset: calc(7 * var(--unit)); }
 }
 
 .gg-caption {
 	position: absolute;
-	left: calc(var(--paper) * .20);
-	top: 62%;
-	width: calc(var(--paper) * .346);
+	left: calc(var(--left) + 256 * var(--unit));
+	top: calc(var(--top) + 446 * var(--unit));
+	width: calc(480 * var(--unit));
 	transform: translate(-50%, -50%);
 	color: #174e40;
 	text-shadow: 0 1px 2px #fff5ce, 0 0 7px #fff7db;
 	text-align: center;
-	font: bold clamp(14px, min(2.55vw, 4.6vh), 42px)/1.2 Georgia, 'Times New Roman', serif;
+	font: bold max(14px, 33 * var(--unit))/1.2 Georgia, 'Times New Roman', serif;
 }
 
 #gg-bloom svg { display: block; width: 100%; height: auto; overflow: visible; }
 #gg-bloom {
 	display: block;
-	width: min(50%, 26vh);
+	width: calc(224 * var(--unit));
 	height: auto;
 	margin: 0 auto .23em;
 	overflow: visible;
@@ -152,15 +180,18 @@ Only these small elements need to move while the main thread is building it. */
 	.gg-plant, .gg-left, .gg-right, .gg-flower, #status-progress::after { transition: none; }
 }
 
+/* Upright: the painting on top, the words in the middle of the paper below. */
 @media (max-aspect-ratio: 1/1) {
-	#gg-cover { width: 100%; height: 60vw; }
+	#status, #gg-garden { --top: 0px; }
+	#status::before, #status::after { content: none; }
+	#gg-cover { outline: none; }
 	.gg-caption {
-		top: calc(30vw + 50vh);
+		top: calc(50vh + 360 * var(--unit));
 		width: 92%;
 		left: 50%;
-		font-size: clamp(16px, 4.7vw, 34px);
+		font-size: max(16px, 59 * var(--unit));
 	}
-	#gg-bloom { width: min(38vw, 26vh); }
+	#gg-bloom { width: calc(403 * var(--unit)); }
 	#status-progress { width: 50%; }
 }
 

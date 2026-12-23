@@ -89,6 +89,11 @@ static func _web_page(suite: Node) -> void:
 	suite.check(page.contains('src="$GODOT_SPLASH"'), "the download screen reuses the engine splash")
 	var art := FileAccess.get_file_as_string("res://assets/storybook/bloom.svg").strip_edges()
 	suite.check(not art.is_empty() and page.contains(art), "the opening flower matches the native illustration")
+	# The page frames its painting as PaintingFit does and draws the same
+	# strips beside it. Encode the drawing again when it changes.
+	var strips := Marshalls.raw_to_base64(FileAccess.get_file_as_bytes("res://assets/storybook/endpaper.svg"))
+	suite.check(not strips.is_empty() and page.contains("data:image/svg+xml;base64,%s\"" % strips), "the opening endpapers match the native ones")
+	suite.check(page.contains("--unit: min(100vw / %d, 100vh / %d);" % [ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height")]), "the opening page measures in the game's own pixels")
 	suite.check(page.length() < 40000, "the page stays light (%d bytes)" % page.length())
 
 
