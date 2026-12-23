@@ -16,6 +16,7 @@ var routine: Node
 ## pictures, so the child can always hop onto the next one (Playmates).
 static var keep_clear: Array[Vector3] = []
 const KEEP_CLEAR := 0.95 # metres
+const FAR := 46.0 # metres from the camera
 
 var home: Vector3
 var model: Node3D
@@ -119,6 +120,16 @@ func _process(delta: float) -> void:
 	_t += delta
 	if routine and routine.step(delta):
 		return
+	var listening := not talk_dialogue_id.is_empty() and Dialogue.active_id == talk_dialogue_id
+	# Far off, every fourth frame is enough for a stroll. Never delay an errand,
+	# a conversation or the first frame back in view, and cap the interval even
+	# when the tablet struggles.
+	if not routine and not listening and _face_player <= 0.0 and not follow and not is_visiting() and _far_off():
+		_distant_elapsed += delta
+		if _distant_elapsed < 0.2 and (Engine.get_process_frames() + _rng.seed) % 4 != 0:
+			return
+		delta = _distant_elapsed
+	_distant_elapsed = 0.0
 	if gait == "flutter":
 		_flutter(delta)
 		return
@@ -127,20 +138,9 @@ func _process(delta: float) -> void:
 		home = _usual_home
 		radius = _usual_radius
 		_target = home
-	var listening := not talk_dialogue_id.is_empty() and Dialogue.active_id == talk_dialogue_id
-	if model is CharacterModel and not routine and not listening and _face_player <= 0.0:
-		# Stagger passive walks beyond the tablet's draw range across four
-		# frames. Never delay an errand, conversation or the first frame back
-		# in view. Cap the interval even when the tablet struggles.
-		if not follow and not is_visiting() and model.beyond_draw_range():
-			_distant_elapsed += delta
-			if _distant_elapsed < 0.2 and (Engine.get_process_frames() + _rng.seed) % 4 != 0:
-				return
-			delta = _distant_elapsed
-		if _t >= _next_look:
-			_next_look = _t + 0.25
-			_notice_child(model)
-	_distant_elapsed = 0.0
+	if model is CharacterModel and not routine and not listening and _face_player <= 0.0 and _t >= _next_look:
+		_next_look = _t + 0.25
+		_notice_child(model)
 	if _face_player > 0.0 or listening:
 		_face_player = maxf(0.0, _face_player - delta)
 		var player := _turn_to_player(delta)
@@ -177,6 +177,14 @@ func _process(delta: float) -> void:
 	else:
 		model.rotation.x = 0.0
 		model.position.y = absf(sin(_t * 8.0 * _hurry)) * 0.02 * _hurry
+
+
+## Too far away to be drawn (people), or for their steps to be told apart.
+func _far_off() -> bool:
+	if model is CharacterModel:
+		return model.beyond_draw_range()
+	var camera := get_viewport().get_camera_3d()
+	return camera != null and global_position.distance_squared_to(camera.global_position) > FAR * FAR
 
 
 ## The next spot to stroll to, never on a place that is kept clear.

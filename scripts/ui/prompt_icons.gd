@@ -71,9 +71,18 @@ const RULES := [
 ]
 
 
+static var _known := {} # prompt -> its picture
+
+
 static func for_prompt(text: String, own := "") -> String:
 	if not own.is_empty():
 		return own
+	if not _known.has(text):
+		_known[text] = _find(text)
+	return _known[text]
+
+
+static func _find(text: String) -> String:
 	var t := " " + text.to_lower() + " "
 	for rule: Array in RULES:
 		for word: String in rule[0]:

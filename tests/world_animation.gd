@@ -12,6 +12,14 @@ static func run(suite: Node) -> void:
 	suite.check(not first.is_processing() and not second.is_processing(), "not even the focused one: its glow breathes in the shader")
 	Interaction.update_focus(second.position, Vector3.RIGHT)
 	suite.check(Interaction.focused == second and not second.is_processing(), "moving focus wakes nothing")
+	var third := Interactable.create(root, second.position, "Third", Callable())
+	second.enabled = false
+	Interaction.update_focus(second.position, Vector3.RIGHT)
+	suite.check(Interaction.focused == third, "a thing that has only just appeared beside the child is found at once")
+	third.free()
+	second.enabled = true
+	Interaction.update_focus(second.position, Vector3.RIGHT)
+	suite.check(Interaction.focused == second, "and one that has gone is let go")
 	Interaction.clear_focus()
 	suite.check(not second.is_processing() and not second.is_marked(), "clearing focus clears the glow")
 
@@ -43,6 +51,24 @@ static func run(suite: Node) -> void:
 	camera.position = Vector3.ZERO
 	person.animate(0.1, 1.0)
 	suite.check(person._skeleton.get_bone_pose_rotation(thigh) != standing, "returning to the neighbour restores the stride immediately")
+	var stride := person._skeleton.get_bone_pose_rotation(thigh)
+	var clock := person._phase
+	camera.rotation.y = PI
+	person.animate(0.1, 1.0)
+	suite.check(person._phase > clock and person._skeleton.get_bone_pose_rotation(thigh) == stride, "nor is anyone posed behind the camera's back")
+	person.position = Vector3.FORWARD * 3.0
+	person.animate(0.1, 1.0)
+	suite.check(person._skeleton.get_bone_pose_rotation(thigh) != stride, "but for those whose shadow could show")
+	camera.rotation.y = 0.0
+	var hen := Wanderer.new().setup(AnimalModel.make("chicken"), Engine.get_process_frames() + 1)
+	root.add_child(hen)
+	hen.position = Vector3.FORWARD * 60.0
+	hen._target = hen.position + Vector3.RIGHT
+	hen._wait = 0.0
+	hen._process(0.05)
+	suite.check(hen.position.x == 0.0, "a hen on the far side of the valley takes its steps a few at a time")
+	hen._process(0.15)
+	suite.check(is_equal_approx(hen.position.x, 0.2 * hen.speed), "and gets just as far")
 	# Choose a neighbour whose distant step falls on a different frame.
 	var walker := Wanderer.new().setup(CharacterModel.new().build(World.look_for("hannah")), Engine.get_process_frames() + 1)
 	root.add_child(walker)

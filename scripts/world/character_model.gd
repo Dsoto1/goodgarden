@@ -443,6 +443,22 @@ func beyond_draw_range() -> bool:
 	return camera != null and global_position.distance_squared_to(camera.global_position) > _out_of_range_squared
 
 
+## Outside the picture, with room to spare for a long shadow and for a quick
+## turn of the view: nobody has to be posed there.
+func out_of_view() -> bool:
+	if not personality or _held or not is_inside_tree():
+		return false
+	var view := get_viewport()
+	var camera := view.get_camera_3d()
+	if camera == null:
+		return false
+	const SPARE := 4.0 # metres
+	var at := global_position * camera.global_transform # as the camera sees it
+	var ahead := maxf(-at.z, 0.0) * tan(deg_to_rad(camera.fov) / 2.0)
+	var size := view.get_visible_rect().size
+	return at.z > SPARE or absf(at.y) > ahead + SPARE or absf(at.x) > ahead * size.x / size.y + SPARE
+
+
 ## Call every frame with the current ground speed (m/s). Drives the skeleton.
 func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	_time += delta
@@ -466,8 +482,8 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	if _blink < -0.11:
 		_blink = randf_range(2.0, 5.0)
 	# The town, its routines and animation clocks keep running. Skip writing
-	# bones and face uniforms for people beyond their actual draw distance.
-	if beyond_draw_range():
+	# bones and face uniforms for people nobody can see.
+	if beyond_draw_range() or out_of_view():
 		_glance_left = maxf(0.0, _glance_left - delta)
 		return
 	var s := sin(_phase)

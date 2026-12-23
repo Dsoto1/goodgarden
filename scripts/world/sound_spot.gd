@@ -43,6 +43,7 @@ static func _make(parent: Node3D, sound_name: String, pos: Vector3, reach: float
 
 
 func _ready() -> void:
+	set_process(not is_looping())
 	if is_looping():
 		player.stream = AudioService.world_stream(sound)
 		if player.stream:
@@ -57,8 +58,6 @@ func is_looping() -> bool:
 
 
 func _process(delta: float) -> void:
-	if is_looping():
-		return
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = randf_range(_pause.x, _pause.y)

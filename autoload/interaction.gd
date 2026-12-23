@@ -12,10 +12,12 @@ var _all: Array[Interactable] = []
 func register(target: Interactable) -> void:
 	if not _all.has(target):
 		_all.append(target)
+		_around_at = Vector3.INF
 
 
 func unregister(target: Interactable) -> void:
 	_all.erase(target)
+	_around.erase(target)
 	_nearby.erase(target)
 	if focused == target:
 		_set_focus(null)
@@ -28,6 +30,12 @@ const NEARBY_MAX := 6
 const OVER_FENCES := Vector3(0, 1.4, 0)
 var _nearby: Array[Interactable] = []
 var _nearby_tick := 0
+## The few of the valley's hundreds of things that may come into reach before
+## the next look round, five times a second: neither the child nor a hen gets
+## farther than STRIDE by then.
+const STRIDE := 2.5
+var _around: Array[Interactable] = []
+var _around_at := Vector3.INF # where the child was for that look
 
 
 ## Called by the player each physics frame while exploring.
@@ -37,9 +45,11 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 		_update_nearby(from)
 		if is_instance_valid(focused):
 			focused.set_highlighted(true) # stops glowing once done today
+	elif from.distance_squared_to(_around_at) > 1.0:
+		_look_round(from)
 	var best: Interactable = null
 	var best_score := INF
-	for target in _all:
+	for target in _around:
 		# Distance first: it is cheap, and rules out nearly everything, so the
 		# availability check (tree visibility, world-state conditions) only runs
 		# for the few things in reach.
@@ -181,10 +191,21 @@ func clear_focus() -> void:
 	_mark_nearby([])
 
 
+func _look_round(from: Vector3) -> void:
+	_around_at = from
+	_around.clear()
+	for target in _all:
+		var to := target.global_position - from
+		var most := maxf(target.reach + STRIDE, NEARBY_METRES)
+		if to.x * to.x + to.z * to.z <= most * most:
+			_around.append(target)
+
+
 ## The closest few things on offer within NEARBY_METRES glow softly.
 func _update_nearby(from: Vector3) -> void:
+	_look_round(from)
 	var close: Array = []
-	for target in _all:
+	for target in _around:
 		var to := target.global_position - from
 		to.y = 0.0
 		var d := to.length_squared()
