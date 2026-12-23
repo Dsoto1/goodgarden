@@ -89,6 +89,11 @@ void fragment() {
 		}
 	}
 	ALBEDO = grade(c.rgb) * detail;
+	if (far_tree) {
+		vec2 uv = world_pos.xy + vec2(.54,-.35)*world_pos.z;
+		vec3 marks = texture(pigment,uv*.041).rgb;
+		ALBEDO = hill_wash(canopy_wash(ALBEDO,marks,world_normal.y),world_pos,length(VERTEX));
+	}
 	if (deciduous) {
 		ALBEDO = leaf_color(ALBEDO, world_pos, false);
 	}

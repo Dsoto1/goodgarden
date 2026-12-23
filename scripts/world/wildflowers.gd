@@ -6,7 +6,7 @@ extends Node3D
 
 ## Where the clumps grow (world x/z, all on the valley floor).
 const CLUMPS := [
-	Vector2(-7.5, 8.5), Vector2(9.0, 10.5), Vector2(-17.0, -3.0), Vector2(22.0, 8.0), Vector2(-27.0, 7.0),
+	Vector2(-6.12, 11.95), Vector2(9.0, 10.5), Vector2(-17.0, -3.0), Vector2(22.0, 8.0), Vector2(-27.0, 7.0),
 	Vector2(29.0, -4.0), Vector2(-12.0, 11.0), Vector2(-22.0, 4.0), Vector2(-28.4, 9.6), Vector2(27.4, 10.9),
 ]
 
@@ -14,19 +14,26 @@ var _clumps: Array[Node3D] = []
 
 
 func build() -> void:
+	var varieties: Array[ArrayMesh] = []
+	for i in 4:
+		varieties.append(preload("res://scripts/world/woodland.gd").new().flowers(i,true))
 	for k in CLUMPS.size():
 		var at: Vector2 = CLUMPS[k]
 		var root := Node3D.new()
 		root.name = "Clump%d" % k
 		root.position = Vector3(at.x, Terrain.height(at.x, at.y), at.y)
 		add_child(root)
-		Props.place(root, "flowers_a" if k % 2 == 0 else "flowers_b", Vector3.ZERO, k * 1.3, 1.3)
-		Props.place(root, "flower_a" if k % 2 == 0 else "flower_b", Vector3(0.5, 0, 0.3), k, 1.2)
+		var bunch := MeshInstance3D.new()
+		bunch.mesh = varieties[k%varieties.size()]
+		bunch.rotation.y = sin(k*1.37)*.62
+		bunch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bunch.visibility_range_end = 38.
+		root.add_child(bunch)
 		var key := "flowers.picked_%d" % k
 		var it := Interactable.create(root, Vector3.ZERO, "Pick a flower", Callable(), 0.6, 0.9)
 		it.guide_jobs.append("play.gift_day")
 		it.done_from_jobs = false # giving one bunch doesn't stop the others glowing
-		it.round_thing(Vector3(0.1, 0.2, 0.05), Vector2(0.7, 0.4))
+		it.round_thing(Vector3(0, .30, 0), Vector2(.90, .56))
 		it.reach = 1.6
 		it.action = func() -> void:
 			if Gifts.count() >= Gifts.MAX:

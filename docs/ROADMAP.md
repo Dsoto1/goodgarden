@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Painted countryside** — [Overlook, yard and rendering comparisons](review/PAINTED_COUNTRYSIDE.md). The new hedge follows the existing Bellhaven unlock. The sign sits on the outer garden post and the bench and hens have moved west. Test the return tap at the hedge and sustained walking on a physical tablet. Claude's branch also changes the hen sign, valley trees and particles. Keep a single hen sign beside the new ramp, with room to collect eggs and scatter grain.
+
 **Living watercolour** — [Godot comparisons and test notes](review/LIVING_WATERCOLOUR.md). The [portrait study](review/PORTRAIT_STUDY.md) now extends to the whole cast, the cottage and the village. Shared brush texture, clothing UVs and new hair geometry are part of the art baseline. Leave the off-line texture bake out of the load path. When combining the work on `claude/nifty-brown-a73kyb`, compare with current main, keep the painted character meshes and retest movement, audio, first load and frame pacing on a physical tablet.
 
 **The garden at the cottage door** — [Game captures and tablet checks](review/FRONT_GARDENS.md). This includes the Saturday and Christmas work in `eedd5c1`. The child's eight plots are now at home. Keep the old plot numbers, two starter flowers and eight discoverable pouches separate. The map shortcut and nameboard lead to the child's own plot. Miriam still has the letter jobs. Check a physical tablet with a walking pet, a mature garden and large text.

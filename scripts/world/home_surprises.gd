@@ -20,6 +20,8 @@ const EGGS := {
 	"brown": ["a big brown egg", "Hetty", "b98252", true],
 }
 ## Where a hen hides her egg in the yard.
+const COOP := Vector3(-9.1, 0, 8.75)
+const WORKBENCH := Vector3(-6.75, 0, 4.27)
 const HIDING := [Vector3(-3.5, 0, 3.75), Vector3(-5.3, 0, 1.7), Vector3(-4.3, 0, -2.4), Vector3(3.9, 0, 3.75),
 	Vector3(-6.0, 0, 5.2), Vector3(3.1, 0, 6.9), Vector3(-7.1, 0, 7.4), Vector3(1.9, 0, 4.25)]
 ## Who may come to supper.
@@ -173,7 +175,7 @@ func sync() -> void:
 		chick.gait = "hop"
 		chick.speed = 0.4
 		chick.radius = 1.2
-		chick.position = Vector3(-6.0, 0, 10.0)
+		chick.position = COOP + Vector3(.5,0,1.5)
 		chick.set_meta(&"animal_kind", "hen")
 		_chicks.add_child(chick)
 		AnimalMoments.pettable(chick, "Pet the chick", ["The chick is soft as a dandelion. Peep, peep!", "Peep! The chick snuggles into your hands."], "hens")

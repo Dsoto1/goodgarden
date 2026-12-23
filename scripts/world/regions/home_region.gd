@@ -103,7 +103,7 @@ func build() -> void:
 	# the view. The big one is behind the pen, by the river (ValleyRegion).
 	Props.place(self, "lumber", Vector3(-5.6, 0, 1.2), PI / 2.0, 0.7)
 	_wall_beds()
-	_build_coop(Vector3(-6.5, 0, 8.5))
+	_build_coop(HomeSurprises.COOP)
 	# Everyday life around the house: letters, firewood, washing.
 	_nameplate(CraftedProps.letterbox(self, Vector3(3.4, 0, 6.6), PI))
 	CraftedProps.flower_pot(self, Vector3(1.3, 0, 3.9), "flower_pink")
@@ -129,7 +129,7 @@ func build() -> void:
 	PetMoments.pettable(cat, "cat")
 	_cat_basket(Vector3(3.15, 0.1, -0.45))
 	SoundSpot.calling(cat, "meow", Vector3(0, 0.3, 0), 10.0, Vector2(30, 70), -10.0)
-	_sign_bench(Vector3(-3.9, 0, 6.6))
+	_sign_bench(HomeSurprises.WORKBENCH)
 	keepsakes = HomeKeepsakes.new()
 	keepsakes.name = "Keepsakes"
 	add_child(keepsakes)
@@ -140,7 +140,8 @@ func build() -> void:
 	surprises.build(self, cat)
 
 	add_clearing(Vector3(0, 0, 0.3), Vector2(8.8, 7.4))
-	add_clearing(Vector3(-6.5, 0, 8.5), Vector2(2.6, 2.4))
+	add_clearing(HomeSurprises.COOP + Vector3(.2,0,.25), Vector2(4.1,2.96))
+	add_clearing(HomeSurprises.WORKBENCH, Vector2(1.8,1.3))
 	# The pets' pen in the west yard, there from the first day (see PetPen).
 	PetPen.make(self, PEN_AT)
 	add_clearing(PEN_AT + Vector3(0, 0, 0.3), PetPen.SIZE + Vector2(1.2, 1.6))
@@ -269,7 +270,26 @@ func _sync_cat() -> void:
 
 func _build_coop(at: Vector3) -> void:
 	MeshKit.box(self, Vector3(1.6, 1.0, 1.2), at + Vector3(0, 0.7, 0), "wood", true)
-	MeshKit.roof(self, 1.5, 0.6, 1.9, at + Vector3(0, 1.5, 0), "roof_thatch", PI / 2.0)
+	# A little sister to the cottage, with a scalloped tile roof, a round
+	# vent, plank door and short ladder. Only the box above blocks walking.
+	MeshKit.roof(self, 2.09, .72, 1.57, at + Vector3(0,1.55,0), "roof_red")
+	MeshKit.roof(self, 1.86, .635, .064, at + Vector3(0,1.50,.804), "wood_light")
+	for side: float in [-1.,1.]:
+		MeshKit.box(self, Vector3(1.29,.096,.13), at+Vector3(side*.52,1.548,.843), "cloth_cream").rotation.z = -side*.608
+		MeshKit.box(self, Vector3(.115,1.24,.11), at+Vector3(side*.735,.62,.58), "wood_dark")
+		MeshKit.box(self, Vector3(.29,.62,.045), at+Vector3(side*.475,.666,.637), "pine")
+		for y: float in [.46,.86]:
+			MeshKit.box(self, Vector3(.30,.06,.05), at+Vector3(side*.475,y,.673), "leaf")
+	MeshKit.box(self, Vector3(1.73,.11,.11), at+Vector3(0,1.16,.67), "wood_dark")
+	MeshKit.cylinder(self,.183,.183,.056,at+Vector3(0,1.437,.856),"wood_dark",12).rotation.x = PI/2
+	MeshKit.cylinder(self,.126,.126,.05,at+Vector3(0,1.437,.897),"gold",12).rotation.x = PI/2
+	for pin: float in [-.13,.13]:
+		MeshKit.box(self, Vector3(.056,.31,.046), at+Vector3(0,1.437,.944+pin*.02),"wood_dark").rotation.z = PI/4*signf(pin)
+	MeshKit.box(self, Vector3(.52,.57,.05), at+Vector3(0,.518,.614),"soil_dark")
+	MeshKit.cylinder(self,.258,.258,.057,at+Vector3(0,.791,.61),"soil_dark",14).rotation.x = PI/2
+	MeshKit.box(self, Vector3(.57,.065,.69), at+Vector3(0,.146,.931),"wood_light").rotation.x = .316
+	for i in 4:
+		MeshKit.box(self, Vector3(.55,.035,.057), at+Vector3(0,.266-i*.05,.72+i*.15),"wood_dark").rotation.x = .316
 	var hens: Array[Wanderer] = []
 	for i in 3:
 		var hen := Wanderer.new().setup(AnimalModel.make("chicken"), 20 + i)
@@ -317,6 +337,13 @@ func _sign_bench(at: Vector3) -> void:
 		MeshKit.box(self, Vector3(0.08, 0.6, 0.5), at + Vector3(x, 0.3, 0), "wood_dark")
 	MeshKit.solid(self, Vector3(1.2, 0.9, 0.6), at + Vector3(0, 0.45, 0))
 	MeshKit.box(self, Vector3(0.36, 0.08, 0.24), at + Vector3(0.3, 0.7, 0.05), "wood_dark")
+	# Wood letters and the little pot of paint stay with this bench.
+	for i in 3:
+		MeshKit.box(self,Vector3(.072,.048,.07),at+Vector3(.20+i*.084,.758,.045),["cloth_red","cloth_gold","cloth_blue"][i])
+	MeshKit.cylinder(self,.099,.083,.18,at+Vector3(.43,.753,-.142),"felt_blue",8)
+	for i in 2:
+		MeshKit.cylinder(self,.017,.014,.29,at+Vector3(.4+i*.069,.91,-.14),"wood_light",6).rotation.z = .25-i*.5
+		MeshKit.sphere(self,.033,at+Vector3(.365+i*.14,1.055,-.14),"cloth_red" if i else "cloth_gold",Vector3(1,1.6,1),6,3)
 	_blank_boards = group_node("BlankBoards")
 	for k in 3:
 		MeshKit.box(_blank_boards, Vector3(0.4, 0.03, 0.2), at + Vector3(-0.28, 0.68 + k * 0.03, -0.02 + k * 0.02), "wood_light").rotation.y = (k - 1) * 0.15
@@ -336,7 +363,7 @@ func sync_with_world() -> void:
 	var eggs_today := WorldState.matches([{"fact": "home.eggs_day", "is_today": true}])
 	_nest_eggs.visible = Days.current_day >= 15 and not eggs_today
 	_egg_baskets.visible = eggs_today
-	CraftedProps.sync_name_signs(_name_signs, {"hen": [Vector3(-5.3, 0, 9.5), 0.3], "cat": [Vector3(2.6, 0, 4.7), -0.2]})
+	CraftedProps.sync_name_signs(_name_signs, {"hen": [HomeSurprises.COOP + Vector3(1.27,0,1.), 0.3], "cat": [Vector3(2.6, 0, 4.7), -0.2]})
 	_letter.visible = Invitations.has_unread()
 	_letter_use.enabled = Invitations.has_unread()
 	var set_today := WorldState.matches([{"fact": "home.table_set_day", "is_today": true}])

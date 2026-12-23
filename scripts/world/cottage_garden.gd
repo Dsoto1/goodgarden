@@ -4,7 +4,10 @@ extends Node3D
 
 const Profile := preload("res://scripts/child_profile.gd")
 const THEME := "garden.sign_design"
-const SIGN := Vector3(1.53, 0, 7.61)
+# The bluebird badge sits on the outer flower post. Keep the plaque
+# outside the planting area and the lane back to the door.
+const SIGN := Vector3(4.21, 0, SeedGarden.FRONT + .16)
+const BOARD := Vector3(0, .82, 0)
 const DESIGNS := {
 	"sunflower": ["Sunflowers", "cloth_green", "flower_yellow"],
 	"bird": ["Bluebirds", "cloth_blue", "flower_blue"],
@@ -50,11 +53,11 @@ func build() -> void:
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	title.outline_size = 0
 	title.modulate = UiStyle.INK
-	title.position = SIGN + Vector3(0, 1.27, 0.158)
-	title.rotation.x = -0.16
+	title.position = SIGN + BOARD + Vector3(.166, 0, .145)
+	title.rotation.x = -.12
 	title.visibility_range_end = 19.0
 	add_child(title)
-	crest.position = SIGN + Vector3(0, 1.93, 0.13)
+	crest.position = SIGN + BOARD + Vector3(-.94, .025, .178)
 	crest.region_enabled = true
 	crest.visibility_range_end = 19.0
 	add_child(crest)
@@ -62,8 +65,8 @@ func build() -> void:
 	sign = Interactable.create(self, SIGN, "Decorate my garden", _decorate, 0.34, 1.9)
 	sign.icon = "paint"
 	sign.reach = 1.85
-	sign.round_thing(SIGN + Vector3.UP * 1.32, Vector2(2.65, 0.68), false)
-	sign.tap_box(SIGN + Vector3.UP * 1.33, Vector3(2.72, 0.74, 0.31))
+	sign.round_thing(SIGN + BOARD, Vector2(2.23, .6), false)
+	sign.tap_box(SIGN + BOARD, Vector3(2.24, .74, .34))
 	sign.tap_box(crest.position, Vector3(0.64, 0.64, 0.22))
 	WorldState.fact_changed.connect(_changed)
 	_rename()
@@ -91,7 +94,7 @@ static func _through_board(eye: Vector3, target: Vector3) -> bool:
 	if t < .05 or t > .90:
 		return false
 	var hit := eye + t * ray - SIGN
-	var gap := Vector2(maxf(0.,absf(hit.x)-1.2), hit.y-1.39)
+	var gap := Vector2(maxf(0.,absf(hit.x)-1.1), hit.y-BOARD.y)
 	return gap.length() < .27 + .94*t
 
 
@@ -105,7 +108,7 @@ func _changed(key: String, _value: Variant) -> void:
 func _rename() -> void:
 	title.text = garden_name()
 	var width := title.font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_CENTER, -1, title.font_size).x
-	title.pixel_size = minf(0.0034, 2.36 / maxf(width, 1.0))
+	title.pixel_size = minf(0.00305, 1.50 / maxf(width, 1.0))
 
 
 func _design() -> String:
@@ -150,11 +153,12 @@ func _repaint() -> void:
 	var picture := Icon.stamp(choice) as AtlasTexture
 	crest.texture = picture.atlas
 	crest.region_rect = picture.region
-	crest.pixel_size = 0.52 / picture.region.size.x
+	crest.pixel_size = 0.425 / picture.region.size.x
 	var trim: String = DESIGNS[choice][1]
 	var flower: String = DESIGNS[choice][2]
-	MeshKit.box(paint, Vector3(2.87, 0.65, 0.11), SIGN + Vector3(0, 1.26, 0.013), trim)
-	MeshKit.box(paint, Vector3(3.10, 0.09, 0.41), SIGN + Vector3(0, 1.66, 0), trim)
+	var badge := SIGN + BOARD + Vector3(-.94,.025,.09)
+	MeshKit.cylinder(paint, .30, .30, .09, badge, trim, 18).rotation.x = PI/2
+	MeshKit.box(paint, Vector3(2.04,.039,.13), SIGN + BOARD + Vector3(.015,-.204,.017), trim)
 	for side: float in [-1.0, 1.0]:
 		for z: float in [SeedGarden.BACK, SeedGarden.FRONT]:
 			var p := Vector3(SeedGarden.PATCH.x + 3.94 * side, 0, z)
@@ -162,8 +166,8 @@ func _repaint() -> void:
 			MeshKit.sphere(paint, 0.098, p + Vector3.UP * 0.86, "gold")
 			for i in 4:
 				_flower(paint, p + Vector3(-side * 0.035, 0.34 + (i % 2) * 0.16, (i - 1.5) * 0.34), flower, i)
-		for i in 3:
-			_flower(paint, SIGN + Vector3(side * (1.27 + 0.16 * sin(i * 2.0)), 0.38 + i * 0.18, 0.14), flower, i)
+	for i in 3:
+		_flower(paint, SIGN + Vector3(.81+.16*sin(i*2.),.19+.115*i,.13), flower,i)
 	for site: Vector2 in SeedGarden.PLOTS:
 		var center := Vector3(site.x, 0, site.y)
 		for side: float in [-1.0, 1.0]:
@@ -172,20 +176,17 @@ func _repaint() -> void:
 
 
 func _signboard(at: Node3D) -> void:
-	for side: float in [-1.0, 1.0]:
-		var base := SIGN + Vector3.RIGHT * side * 1.28
-		MeshKit.box(at, Vector3(0.13, 1.62, 0.13), base + Vector3.UP * 0.81, "wood_dark")
-		MeshKit.box(at, Vector3(0.2, 0.2, 0.2), base + Vector3.UP * 0.1, "wood")
-		MeshKit.sphere(at, 0.048, base + Vector3(0, 1.265, 0.118), "gold")
-		MeshKit.box(at, Vector3(0.1, 0.67, 0.11), base + Vector3(-side * 0.18, 0.72, 0), "wood").rotation.z = side * 0.68
-		for i in 5:
-			_leaf(at, base + Vector3(0, i * 0.16 + 0.12, 0.10), i)
-	MeshKit.box(at, Vector3(2.95, 0.72, 0.13), SIGN + Vector3.UP * 1.26, "wood_dark")
-	MeshKit.box(at, Vector3(2.70, 0.52, 0.058), SIGN + Vector3(0, 1.26, 0.073), "gold")
-	MeshKit.box(at, Vector3(2.61, 0.46, 0.031), SIGN + Vector3(0, 1.26, 0.098), "cloth_cream")
-	MeshKit.box(at, Vector3(3.0, 0.08, 0.33), SIGN + Vector3.UP * 1.60, "wood_light")
-	for ring: Array in [[0.334, 0.0, "wood_dark"], [0.303, 0.048, "gold"], [0.268, 0.083, "cloth_cream"]]:
-		MeshKit.cylinder(at, ring[0], ring[0], 0.065, SIGN + Vector3(0, 1.93, ring[1]), ring[2], 20).rotation.x = PI / 2
+	var centre := SIGN + BOARD
+	# Short stake, honey-coloured plank, brass pegs and a painted rim.
+	MeshKit.box(at, Vector3(.14,.84,.14), SIGN + Vector3(.81,.42,-.065), "wood_dark")
+	MeshKit.box(at, Vector3(2.11,.49,.106), centre, "wood_dark")
+	MeshKit.box(at, Vector3(2.04,.41,.034), centre + Vector3(0,.008,.058), "wood_light")
+	MeshKit.box(at, Vector3(1.7,.35,.036), centre + Vector3(.14,0,.067), "cloth_tan")
+	MeshKit.cylinder(at,.251,.251,.036,centre + Vector3(-.94,.025,.154),"cloth_cream",18).rotation.x = PI/2
+	for y: float in [-.145,.145]:
+		MeshKit.sphere(at,.029,centre+Vector3(.979,y,.087),"gold",Vector3.ONE,6,3)
+	for i in 3:
+		_leaf(at,SIGN+Vector3(.85+.08*sin(i*3.),.11+i*.16,0),i)
 
 
 func _planter(at: Node3D, p: Vector3) -> void:

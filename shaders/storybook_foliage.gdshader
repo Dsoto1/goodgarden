@@ -5,6 +5,8 @@ render_mode specular_disabled, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/storybook_common.gdshaderinc"
 
+uniform sampler2D pigment : filter_linear_mipmap, repeat_enable;
+uniform bool hedge_leaves = false;
 uniform float sway = 0.0; // relative strength; 1.0 suits a tree canopy
 uniform float alpha_cut = 0.5;
 // Grass and small plants: light them like the ground they grow from (normals
@@ -64,6 +66,19 @@ void fragment() {
 	}
 	if (use_vertex_color) {
 		c *= COLOR;
+	}
+	// Use the unswayed position so a gust carries the painted leaf with it.
+	if (crown_reach > 0. || hedge_leaves) {
+		vec2 uv = world_pos.xy + vec2(.56,-.48)*world_pos.z;
+		vec3 marks = texture(pigment,uv*.143).rgb;
+		float green = smoothstep(.015,.125,c.g-c.r);
+		vec3 leaves = canopy_wash(c.rgb,marks,world_normal.y);
+		vec3 bark = c.rgb * (.80+.21*marks.g+.21*marks.r);
+		c.rgb = mix(bark,leaves,green);
+		c.rgb = hill_wash(c.rgb,world_pos,length(VERTEX));
+		// Cool violet blossoms hold the last skylight at dusk.
+		float bells = smoothstep(.085,.25,c.b-c.g);
+		EMISSION = vec3(.19,.17,.32)*bells*gg_dusk*(1.-gg_rain);
 	}
 	ALBEDO = grade(c.rgb) * mix(root_shade, 1.0, height_frac);
 	ALBEDO = leaf_color(ALBEDO, world_pos, up_normals) * outdoor_light(world_pos, TIME);

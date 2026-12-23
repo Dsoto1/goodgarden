@@ -23,7 +23,7 @@ static var _converted := {}
 static func shader(kind: String) -> Shader:
 	if not _shaders.has(kind):
 		var surface := load(SHADERS[kind]) as Shader
-		if kind in ["solid", "ground", "cloth", "face"]:
+		if kind in ["solid", "ground", "cloth", "face", "foliage"]:
 			# Load on first use. On a fresh checkout Godot parses this script
 			# before it imports the PNG referenced by the shader.
 			surface.set_default_texture_parameter(&"pigment", load("res://assets/pigment.png") as Texture2D)

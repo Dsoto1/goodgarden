@@ -30,6 +30,19 @@ static func run(suite: Node, main: Main) -> void:
 					named.append(l.text)
 	suite.check(named.is_empty(), "nothing in the valley names a closed place (%s)" % [named])
 	suite.check(roads._mist == 1.0 and not world.regions["city"].visible and not waysides._waiting["city"].visible, "Bellhaven keeps to the mist")
+	var bluebells := waysides._waiting["city"].get_node("Bellflowers") as MultiMeshInstance3D
+	suite.check(not bluebells.is_visible_in_tree() and bluebells.multimesh.instance_count > 0, "the flower trail waits for the city road")
+	var hedge := roads._brambles
+	suite.check(hedge.size() == 2 and hedge[0].position.x == hedge[1].position.x, "the two banks of flowers meet over the hidden road")
+	var forest := world.get_node("Forest") as Forest
+	var north := forest.get_node("Bellflowers") as MultiMeshInstance3D
+	var bend := forest.get_node("BellhavenWood") as MultiMeshInstance3D
+	suite.check(north.multimesh.instance_count == 2 and north.multimesh.mesh.get_surface_count() == 1 and bend.multimesh.mesh.get_surface_count() == 1, "the entire wood uses two single-surface meshes")
+	suite.check(bend.multimesh.mesh.get_faces().size() < north.multimesh.mesh.get_faces().size() / 2, "trees beyond the gate cost less than half the triangles")
+	var room := INF
+	for tree: Vector4 in Forest.GLADES:
+		room = minf(room, Terrain.road_distance(tree.x,tree.y) - tree.z*.75)
+	suite.check(room > Roads.VERGE, "all woodland trunks stand beyond the walkable road")
 	suite.check(world.regions["bellhaven"].visible, "its far towers still show, faintly")
 	suite.check(not MapPanel.wider_world_open(), "and the map is only the valley")
 	var places: Array = JournalPanel.found_sections(true)[0][1]
@@ -61,6 +74,8 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(roadside.get_node("FirstSign").visible and not roadside.get_node("Signpost_coast").visible, "and its sign says the monastery, not yet the sea")
 	suite.check(roads._gates[4][0].visible and roads._gates[4][1].collision_layer != 0, "past the turning it is grown over")
 	suite.check(roadside.get_node("Traveller_coast").visible and not roadside.get_node("Wonder_frog").visible and not roadside.get_node("Bench_coast").visible, "with nothing showing beyond")
+	suite.check(bluebells.is_visible_in_tree(), "open road has its flowering verges")
+	suite.check(hedge[0].position.x < -Roads.VERGE and hedge[1].position.x > Roads.VERGE, "Less motion opens the whole path immediately")
 	suite.check(roads._mist == 0.0 and waysides._waiting["city"].visible and world.regions["city"].visible, "Bellhaven has come out of the mist")
 
 	_go(roads, 71)
@@ -77,7 +92,9 @@ static func run(suite: Node, main: Main) -> void:
 	GameState.reset(GameState.Mode.EXPLORE)
 	WorldState.set_fact("parade.road.city", 47)
 	suite.check(roads._reveal != null and roads.rolling_in > 0.0 and not waysides._waiting["city"].visible, "the watchtower waits until the mist can hide it")
-	roads._reveal.custom_step(roads.rolling_in)
+	roads._reveal.custom_step(roads.rolling_in*.5)
+	suite.check(hedge[1].position.x > 0. and hedge[1].position.x < Roads.VERGE, "the hedge eases apart in the mist")
+	roads._reveal.custom_step(roads.rolling_in*.5)
 	suite.check(roads._mist > 1.5, "the mist closes in first")
 	roads._reveal.custom_step(2.2)
 	suite.check(roads._mist < 1.6 and roads.painted()[Roadside.CITY] > 1.0 and roads.painted()[Roadside.CITY] < Roads.road_length(Roadside.CITY), "then lifts as the road draws itself out")

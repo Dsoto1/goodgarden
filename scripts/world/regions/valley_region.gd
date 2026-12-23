@@ -421,7 +421,7 @@ func _trees() -> void:
 	CraftedProps.grain_field(self, Vector3(29.5, 0, -0.5), Vector2(6.0, 4.4), -0.2, 4)
 	var rocks := ["rock", "rock_b", "rock_c"]
 	# Out in the open meadow, clear of buildings, pens and paths.
-	for r: Array in [[-9.5, 12.5], [17, -6], [-29, -38.5], [22, -8.5], [-33.0, 2.7], [2, -45]]:
+	for r: Array in [[-14.8, 12.6], [17, -6], [-29, -38.5], [22, -8.5], [-33.0, 2.7], [2, -45]]:
 		Props.place(self, rocks[rng.randi() % 3], Vector3(r[0], Terrain.height(r[0], r[1]), r[1]), rng.randf() * TAU, rng.randf_range(0.7, 1.2))
 	# Pebbles at the water's edge, lilies in the slow water, reeds on the banks.
 	for i in 14:
@@ -438,7 +438,7 @@ func _trees() -> void:
 			x += 6.0
 		Props.place(self, "waterlily", Vector3(x, Terrain.RIVER_LEVEL + 0.01, Terrain.river_z(x) + rng.randf_range(-1.2, 1.2)), rng.randf() * TAU)
 
-	for c: Array in [[-40, 34, -110, "cloud_big"], [10, 40, -150, "cloud_small"], [60, 30, -120, "cloud_big"], [-80, 38, -160, "cloud_small"]]:
+	for c: Array in [[-40, 34, -110, "cloud_big"], [-22, 43, -151, "cloud_small"], [60, 30, -120, "cloud_big"], [-80, 38, -160, "cloud_small"]]:
 		Props.place(self, c[3], Vector3(c[0], c[1], c[2]), 0.0, 2.5)
 
 

@@ -91,12 +91,22 @@ void fragment() {
 	float tufts = marks.r*.68 + marks.g*.48;
 	c *= mix(vec3(.67,.74,.95), vec3(1.12,1.035,.88), smoothstep(-.34,.34,tufts));
 	c *= vec3(.92,.96,1.07) + vec3(.54,.41,.16)*marks.b;
+	// A stipple of tiny clover tips, already filtered by the mip chain.
+	float clover = smoothstep(.24,.40,marks.b)*smoothstep(.02,.19,marks.r);
+	c = mix(c,vec3(.96,.87,.47),clover*.77);
 	c = mix(c, vec3(0.72,0.55,0.22), gg_autumn * smoothstep(0.3,0.84,n) * 0.44);
-	c = mix(c, forest_floor, smoothstep(2.0, 14.0, h) * 0.7);
+	// Slow strokes down the slope show shelves of light beyond the valley.
+	if (h > .6) {
+		vec2 ridge = vec2(p.x+.52*p.y,h*1.6-.27*p.x+.31*p.y);
+		vec2 bands = texture(pigment,ridge*.022).rg;
+		vec3 hill = mix(forest_floor * vec3(.8,1.,1.37),grass_warm*vec3(.92,.97,1.09),
+			smoothstep(.15,.91,bands.r*.61+bands.g*.39)*.60);
+		c = mix(c, hill, smoothstep(.6,12.,h)*.8);
+	}
 	if (steep > 0.22) {
-		float strata = noise(slope * vec2(0.60, 1.7));
+		float strata = .47 + .54*marks.r + .31*marks.g;
 		vec3 cliff = mix(rock * vec3(0.71,0.76,0.80), rock * vec3(1.07,0.96,0.85), strata);
-		c = mix(c, cliff, smoothstep(0.22, 0.68, steep) * (0.65 + 0.35 * noise(slope * 0.25)));
+		c = mix(c, cliff, smoothstep(0.22, 0.68, steep) * (0.82 + 0.35 * marks.r));
 	}
 	// Sandy shores where the land meets the sea and the lake.
 	if (h < 1.6 && p.x > 58.0) {
@@ -112,6 +122,18 @@ void fragment() {
 		vec3 clay = dirt * (vec3(.94,.90,.91) + vec3(.22,.26,.32)*tufts + .19*marks.b);
 		c = mix(c, clay, 1.0 - smoothstep(1.0, 1.9, road));
 	}
+	// The wood between the village and the watchtower. Give the trees
+	// mottled shade on both verges, even outside the short shadow range.
+	if (p.y < -45. && p.y > -105.) {
+		float bend = smoothstep(52.,96.,-p.y);
+		float side = abs(p.x - mix(6.,25.,bend));
+		float edge = smoothstep(.2,4.7,side+2.5*tufts);
+		float wood = smoothstep(45.,53.,-p.y)*(1.-smoothstep(84.,105.,-p.y));
+		wood *= 1.-smoothstep(11.,20.,side);
+		c *= mix(vec3(1.), mix(vec3(1.12,1.035,.92),vec3(.51,.69,.86),edge),wood);
+	}
+	// Let a hint of the sky settle into the distant valley.
+	c = hill_wash(c,world_pos,length(VERTEX));
 	// Seasonal snow and the permanent caps on the high peaks.
 	if (gg_snow > 0.0 && steep < 0.7) {
 		float drift = 0.85 + 0.3 * noise(p * 0.15);

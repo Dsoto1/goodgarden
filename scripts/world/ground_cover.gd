@@ -17,6 +17,8 @@ const LAYERS := [
 	["flowers_a", 0.4, 0.6, Vector2(0.7, 1.0)],
 ]
 
+# The valley and distant regions share the same two painted drifts.
+static var _drifts := {}
 var instance_count := 0
 
 
@@ -144,6 +146,8 @@ func _add_chunk(mesh: Mesh, transforms: Array[Transform3D]) -> void:
 ## The prop's mesh with storybook materials baked onto its surfaces, so one
 ## MultiMesh can draw every surface (stems and petals) with the right look.
 func _mesh_for(id: String) -> Dictionary:
+	if id in ["flower_a","flower_b"]:
+		return {"mesh": flower_drift(id), "local": Transform3D.IDENTITY}
 	if not Props.has(id):
 		return {}
 	var probe := Props.place(self, id, Vector3.ZERO)
@@ -155,6 +159,12 @@ func _mesh_for(id: String) -> Dictionary:
 	var result := {"mesh": mesh, "local": Props.relative_transform(source, probe)}
 	probe.free()
 	return result
+
+
+static func flower_drift(id: String) -> ArrayMesh:
+	if not _drifts.has(id):
+		_drifts[id] = preload("res://scripts/world/woodland.gd").new().flowers(0 if id == "flower_a" else 2, false)
+	return _drifts[id]
 
 
 ## The clearings that reach into `box`.

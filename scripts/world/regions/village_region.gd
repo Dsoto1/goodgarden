@@ -136,7 +136,13 @@ func build() -> void:
 	# the path stays open.
 	var west_cottage := CraftedProps.cottage(self, Vector3(-14.0, 0, 4.2), PI / 2.0 + 0.08, 5, Vector2(3.2, 3.2), "roof_thatch")
 	add_clearing(west_cottage.position, Vector2(4.6, 4.6))
-	_bunting(bakery.position + Vector3(3.0, 3.47, 2.27), workshop.position + Vector3(-2.43, 3.47, 2.42))
+	# Lift the string onto two short finials, above the view to Bellhaven.
+	var left := bakery.position + Vector3(3.0, 4.63, 2.27)
+	var right := workshop.position + Vector3(-2.43, 4.63, 2.42)
+	for top: Vector3 in [left,right]:
+		MeshKit.cylinder(self,.046,.069,1.38,top-Vector3.UP*.58,"wood_dark")
+		MeshKit.sphere(self,.101,top+Vector3.UP*.154,"gold")
+	_bunting(left,right)
 	for p: Array in [[-9.4, 3.4], [10.4, -4.3], [-10.6, -4.4], [8.9, -3.3]]:
 		_planter(Vector3(p[0], 0, p[1]))
 	Props.place(self, "lumber", Vector3(12.0, 0, -5.4), 0.4, 0.8)
@@ -180,7 +186,7 @@ func build() -> void:
 	_bellhaven_sign = group_node("BellhavenSign")
 	CraftedProps.signpost(_bellhaven_sign, Vector3(3.36, 0, -16.02), [["Bellhaven", 0.0]], -0.24)
 	StaticBatch.merge(_bellhaven_sign, INF) # some thirty pieces, drawn as one
-	add_camera_zone(Vector3(0, 1, -14.5), Vector3(11, 3, 4.5), {"pitch": 11.0, "distance": 8.8, "height": 1.25, "fov": 54.0})
+	add_camera_zone(Vector3(0, 1, -14.5), Vector3(11, 3, 4.5), {"pitch": 5.8, "distance": 7.38, "height": 1.40, "fov": 54.0})
 	add_anchor("village_overlook", Vector3(0, 0, -14.5), 0.0)
 
 	_villager("tobias", World.look_for("tobias"), Vector3(-8.4, 0, -8.2), 1.2)
