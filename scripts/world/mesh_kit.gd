@@ -21,6 +21,11 @@ const LAYER_INVISIBLE := 64
 ## arm stops here (CameraRig), so behind a house it never slips over the wall
 ## and in among the rafters.
 const LAYER_ROOF := 128
+## The front and roof of a house one can walk into, while they are shown: a
+## finger on them means the house, not the room behind (see Player._pointer_at).
+const LAYER_FRONT := 256
+## The leaves of a tree, for fingers only as well.
+const LAYER_LEAVES := 512
 
 static var _meshes := {}
 

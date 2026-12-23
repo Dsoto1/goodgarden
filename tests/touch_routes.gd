@@ -19,7 +19,7 @@ static func run(suite: Node, world: World) -> void:
 			world.rig.snap()
 			var start := child.global_position
 			var tap := child.camera.unproject_position(start - outward * 2.35)
-			child._pointer_at(tap.clamp(Vector2(64, 40), size * Vector2(0.91, 0.94)), true)
+			child._pointer_at(tap.clamp(Vector2(64, 40), size * Vector2(0.91, 0.94)))
 			for frame in 54:
 				await child.get_tree().physics_frame
 			suite.check((start - child.global_position).dot(outward) > 1.5, "retreat by tap at gate %d, side %d" % [i, side])

@@ -58,9 +58,10 @@ static func run(suite: Node) -> void:
 	var at_hens := camera.unproject_position(foot + Vector3(0, 0.6, 0))
 	var slack := Interaction.TAP_SLACK * camera.get_viewport().get_visible_rect().size.y
 	suite.eq(Interaction.near_tap(camera, at_hens + Vector2(slack * 0.6, 0), foot + Vector3(0.5, 0, 0)), hens, "a tap just beside the hens counts as a tap on them")
-	suite.eq(Interaction.near_tap(camera, at_hens + Vector2(slack * 3.0, 0), foot + Vector3(2.0, 0, 0)), null, "a tap well away walks instead")
+	suite.eq(Interaction.near_tap(camera, at_hens - Vector2(slack * 3.0, 0), foot - Vector3(3.5, 0, 0)), null, "a tap well away walks instead")
 	var at_door := camera.unproject_position(door.global_position + Vector3(0, 0.6, 0))
-	suite.eq(Interaction.near_tap(camera, at_door + Vector2(slack * 0.4, 0), door.global_position + Vector3(0.3, 0, 0)), null, "walking past a door never goes in by surprise")
+	suite.eq(Interaction.near_tap(camera, at_door + Vector2(slack * 0.7, 0), door.global_position + Vector3(0.8, 0, 0)), null, "walking past a door never goes in by surprise")
+	suite.eq(Interaction.near_tap(camera, camera.unproject_position(door.global_position + Vector3(0.1, 1.8, 0)), door.global_position + Vector3(0, 0, -3)), door, "a tap high up on the door itself does")
 	var leaves := Interactable.create(room, Vector3(-3, 0, 0), "Sort the fallen leaves", func() -> void: pass, 0.6, 1.2)
 	suite.check(door.is_door() and not leaves.is_door(), "a pile of leaves is no door to leave by (it once was, and needed an exact tap)")
 	leaves.prompt = "Go back out to the street"
@@ -69,7 +70,8 @@ static func run(suite: Node) -> void:
 	hens.enabled = false
 	suite.eq(Interaction.near_tap(camera, at_hens, foot), null, "something not on offer is left alone")
 	hens.enabled = true
-	suite.eq(Interaction.near_tap(camera, at_hens + Vector2(slack * 0.6, 0), foot + Vector3(0.5, 0, 0), foot + Vector3(0.8, 0, 0.8)), null, "standing beside it already, a tap on the grass walks on")
+	suite.eq(Interaction.near_tap(camera, at_hens + Vector2(slack * 0.9, 0), foot + Vector3(1.0, 0, 0), foot + Vector3(0.8, 0, 0.8)), null, "standing beside it already, a tap on the grass walks on")
+	suite.eq(Interaction.near_tap(camera, at_hens + Vector2(slack * 0.4, 0), foot + Vector3(0.4, 0, 0), foot + Vector3(0.8, 0, 0.8)), hens, "but one that just misses them still counts")
 
 	# --- A friend's hello once a day ----------------------------------------
 	var hellos := []

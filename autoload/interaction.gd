@@ -52,8 +52,9 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 		var facing_penalty := 0.0
 		if dist > 0.3 and facing.length() > 0.1:
 			facing_penalty = (1.0 - facing.normalized().dot(to / dist)) * 0.8
-		# What is still to do comes before a job already finished today.
-		var score := dist + facing_penalty + (1.0 if target.finished_today() else 0.0)
+		# What is still to do comes before a job already finished today, and
+		# today's own job before another at the same stall.
+		var score := dist + facing_penalty + (1.0 if target.finished_today() else 0.0) - (0.6 if target.is_next() else 0.0)
 		# A second animal can wander right underfoot between the pat
 		# and the invitation. Keep the invitation while facing it close
 		# up. Explicit taps on other animals bypass focus as usual.
@@ -65,45 +66,114 @@ func update_focus(from: Vector3, facing: Vector3) -> void:
 	_set_focus(best)
 
 
-## Small fingers and trackpads rarely land on the thing itself. A tap on the
-## ground counts as a tap on something usable when it lands close to it on
-## screen (within TAP_SLACK of the screen's height) and on the ground (within
-## TAP_GROUND metres). Doors are left out, so walking past a house never
-## takes the child inside by surprise.
-const TAP_SLACK := 0.075
-const TAP_GROUND := 1.6
+## Small fingers and trackpads rarely land on the thing itself, and things
+## stand close together. All lengths on the screen are parts of its height.
+const FINGER := 0.025 # how far a tap strays from where it was meant to go
+const TAP_LEAST := 0.07 # to a finger nothing is smaller than this
+const TAP_SLACK := 0.075 # so far beside a thing still counts, with the ground there within TAP_GROUND of it
+const TAP_FAR := 0.035 # and so far with the ground there somewhere else, as beside a friend's head
+const TAP_BESIDE := 0.02 # and so far for a child who already stands by it
+const TAP_GROUND := 1.6 # metres
+const TAP_METRES := 45.0 # nothing farther off is worth a look
 
+
+## What a tap at `screen_pos` was most likely meant for, null for the ground.
+## A finger that lands between a small thing and a big one, or on a hen before
+## a sign, may mean either: the likelier one covers more of the finger for its
+## size. What today's letter asks for is likelier than anything else, and
+## something still to do than something done today; a thing close by than one
+## far off, or one half hidden behind another.
+## `ground` is the ground under the finger, `from` where the child stands.
+## Doors need a tap on the door itself, so walking past a house never takes
+## the child inside by surprise.
 func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Vector3.INF) -> Interactable:
 	if camera == null:
 		return null
-	var slack := TAP_SLACK * camera.get_viewport().get_visible_rect().size.y
-	var best: Interactable = null
-	var best_px := slack
+	var tall := camera.get_viewport().get_visible_rect().size.y
+	var here := from if from != Vector3.INF else camera.global_position
+	var likely := []
 	for target in _all:
-		var flat := target.global_position - ground
-		flat.y = 0.0
-		if flat.length() > TAP_GROUND + target.reach * 0.25:
+		var away := _flat(target.global_position - here)
+		if away > TAP_METRES:
 			continue
-		# Already standing beside it: a tap on the grass means "walk on".
-		if from != Vector3.INF:
-			var here := target.global_position - from
-			here.y = 0.0
-			if here.length() <= target.reach + 0.5:
-				continue
-		var top := target.global_position + Vector3.UP * target.tap_height()
-		if camera.is_position_behind(target.global_position) or camera.is_position_behind(top):
+		var beside := from != Vector3.INF and away <= target.reach + 0.5
+		var gap := INF
+		var cover := 0.0
+		for patch in target.patches(camera):
+			var wide := _at_least(patch, TAP_LEAST * tall)
+			var edge := wide if beside else patch
+			gap = minf(gap, screen_pos.distance_to(screen_pos.clamp(edge.position, edge.end)))
+			cover = maxf(cover, _covers(screen_pos.x, wide.position.x, wide.end.x, FINGER * tall) * _covers(screen_pos.y, wide.position.y, wide.end.y, FINGER * tall) / wide.get_area())
+		var slack := TAP_FAR
+		if target.is_door():
+			slack = 0.0
+		elif beside:
+			slack = TAP_BESIDE # a tap on the grass means "walk on"
+		elif _flat(target.global_position - ground) <= TAP_GROUND + target.reach * 0.25:
+			slack = TAP_SLACK
+		if gap > slack * tall or not target.is_available():
 			continue
-		# Distance on screen to the thing, from its foot to its marker.
-		var px := Geometry2D.get_closest_point_to_segment(screen_pos, camera.unproject_position(target.global_position), camera.unproject_position(top)).distance_to(screen_pos)
-		# Something already done today needs a closer tap than something new:
-		# a flower for one friend at the picnic must not sit the child down again.
-		if px < best_px and target.done_today():
-			px *= 2.0
-		if px >= best_px or not target.is_available() or target.is_door():
-			continue
-		best_px = px
-		best = target
-	return best
+		if target.is_next():
+			cover *= 3.0
+		elif not target.is_offered():
+			cover *= 0.3
+		likely.append([cover / (1.0 + away * away / 144.0), target, gap == 0.0, camera.global_position.distance_to(target.middle())])
+	for back: Array in likely:
+		for front: Array in likely:
+			if front[2] and front[3] < back[3] - 0.5:
+				back[0] *= 0.5
+	likely.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	for pair: Array in likely:
+		if in_view(camera, pair[1], from):
+			return pair[1]
+	return null
+
+
+static func _at_least(patch: Rect2, across: float) -> Rect2:
+	var more := (Vector2.ONE * across - patch.size).max(Vector2.ZERO) / 2.0
+	return patch.grow_individual(more.x, more.y, more.x, more.y)
+
+
+## How much of a finger aimed at `at` falls between `a` and `b` (the usual
+## bell curve, near enough).
+static func _covers(at: float, a: float, b: float, spread: float) -> float:
+	return 1.0 / (1.0 + exp(1.7 * (at - b) / spread)) - 1.0 / (1.0 + exp(1.7 * (at - a) / spread))
+
+
+static func _flat(v: Vector3) -> float:
+	return Vector2(v.x, v.z).length()
+
+
+## Whether one sees `target` from the camera, or a house or a wall hides it.
+func in_view(camera: Camera3D, target: Interactable, from: Vector3) -> bool:
+	for at: Vector3 in [target.middle(), target.marker_position()]:
+		var hit := solid_beyond(camera, at - camera.global_position, from, MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_ROOF | MeshKit.LAYER_FRONT)
+		# A thing's own table or stall doesn't hide it.
+		if hit.is_empty() or camera.global_position.distance_to(hit.position) > camera.global_position.distance_to(at) - 1.2:
+			return true
+	return false
+
+
+## The first solid thing one sees along `look`, on `layers`. What stands right
+## between the camera and the child doesn't count, as one sees through it
+## (see_through.gdshaderinc), nor does the open front of a room.
+func solid_beyond(camera: Camera3D, look: Vector3, from: Vector3, layers: int) -> Dictionary:
+	var eye := camera.global_position
+	var ray := PhysicsRayQueryParameters3D.create(eye, eye + look.normalized() * 200.0, layers)
+	var space := camera.get_world_3d().direct_space_state
+	var rig := camera.get_parent() as CameraRig
+	var ahead := -camera.global_basis.z * Vector3(1, 0, 1)
+	var skipped: Array[RID] = []
+	while true:
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or from == Vector3.INF or (hit.position - from).dot(ahead.normalized()) > -0.5:
+			return hit
+		var sight := Geometry3D.get_closest_point_to_segment(hit.position, eye, from + Vector3.UP * 0.85)
+		if not (rig and rig.indoors()) and sight.distance_to(hit.position) > 1.4:
+			return hit
+		skipped.append(hit.rid)
+		ray.exclude = skipped
+	return {}
 
 
 func clear_focus() -> void:

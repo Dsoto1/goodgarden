@@ -13,7 +13,7 @@ static func run(suite: Node, world: World) -> void:
 		child.stop()
 		world.rig.snap()
 		var from := child.global_position
-		child._pointer_at(screen * Vector2(0.49, 0.94), true)
+		child._pointer_at(screen * Vector2(0.49, 0.94))
 		for i in 50:
 			await child.get_tree().physics_frame
 		suite.check(child.global_position.z > from.z + 1.5, "one ground tap retreats from Bellhaven at x=%s" % x)

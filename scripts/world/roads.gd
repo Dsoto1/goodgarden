@@ -4,7 +4,7 @@ extends Node3D
 ## ground built from the very triangles of the visible land (so the child
 ## walks on what they see), an invisible verge either side to keep to the
 ## road, a gap that stays grown over until the place it leads to has opened,
-## and walking ground for tap-to-walk, linked to the valley's and each
+## and walking ground for tap-to-walk, joined to the valley's and each
 ## place's. The valley's edge and each place's edge leave a gap where a road
 ## comes through (`edge`).
 ##
@@ -46,9 +46,15 @@ var _mist := -1.0
 var _reveal: Tween
 
 
+## The ground beyond the valley that a child can walk on, in one piece with the
+## valley and the places (see outline).
+var land: Array[PackedVector2Array] = []
+
+
 ## Builds the roads; `areas` are the places' walkable areas in world x/z.
 func build(areas: Array[Rect2]) -> void:
 	_areas = areas
+	land = outline(areas)
 	var ground := StaticBody3D.new()
 	ground.name = "RoadGround"
 	ground.collision_layer = MeshKit.LAYER_GROUND
@@ -61,8 +67,8 @@ func build(areas: Array[Rect2]) -> void:
 	add_child(verges)
 	var source := NavigationMeshSourceGeometryData3D.new()
 	# Ground: every cell of the land near a road. Walking ground: the same,
-	# beyond the valley and the places (which have their own), joined to
-	# theirs by links where each road comes in.
+	# beyond the valley and the places. They have their own, and it meets this
+	# where each road comes in (_bake).
 	var all := SurfaceTool.new()
 	all.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var nav := SurfaceTool.new()
@@ -85,7 +91,7 @@ func build(areas: Array[Rect2]) -> void:
 					continue
 				cells[key] = true
 				Terrain.cell_faces(all, ci, cj, GRID_SIZE, GRID_STEP)
-				if not ValleyRegion.BOUNDS.grow(1.0).has_point(c) and not _in_area(c, 1.0) and Terrain.river_bank_distance(c.x, c.y) > -1.0:
+				if Terrain.river_bank_distance(c.x, c.y) > -1.0:
 					Terrain.cell_faces(nav, ci, cj, GRID_SIZE, GRID_STEP)
 	_bridge_decks(source)
 	var faces: PackedVector3Array = all.commit_to_arrays()[Mesh.ARRAY_VERTEX]
@@ -97,9 +103,8 @@ func build(areas: Array[Rect2]) -> void:
 	ground.add_child(cs)
 	var nav_faces: PackedVector3Array = nav.commit_to_arrays()[Mesh.ARRAY_VERTEX]
 	source.add_faces(nav_faces, Transform3D.IDENTITY)
+	_verges(verges, source)
 	for i in Terrain.ROADS.size():
-		_verges(i, verges, source)
-		_links(i)
 		_name_zone(i)
 	for g: Array in GATES:
 		_gate(g[0], g[1], g[2])
@@ -319,84 +324,133 @@ func _in_area(p: Vector2, grow: float) -> bool:
 	return false
 
 
-## A verge stays open where the road is in the valley or a place, where it
-## meets another road, and on the bridge (whose parapets keep the child on).
-func _verge_open(p: Vector2, i: int) -> bool:
-	if ValleyRegion.BOUNDS.has_point(p) or _in_area(p, 0.0):
-		return true
-	for j in Terrain.ROADS.size():
-		if j != i and _line_distance(walk_line(j), p) < VERGE + 0.4:
-			return true
+## How far in from the valley's or a place's edge its invisible wall reaches
+## (1 m thick, along the edge), less half of a verge's own thickness.
+const EDGE_IN := 0.35
+const ROOMS_FROM := 1000.0
+
+
+## The outline of everywhere a child can walk: the valley, the places (`areas`,
+## in world x/z) and the roads between them, joined into one shape. The verges
+## stand along it, so they always meet the valley's edge, each other at a fork
+## and the parapets of the bridge. (Built each on their own they left gaps as
+## wide as a child, with no way back in from the hills.)
+static func outline(areas: Array[Rect2]) -> Array[PackedVector2Array]:
+	var shapes: Array[PackedVector2Array] = [_corners(ValleyRegion.BOUNDS.grow(-EDGE_IN))]
+	for a in areas:
+		shapes.append(_corners(a.grow(-EDGE_IN)))
+	for i in Terrain.ROADS.size():
+		shapes.append_array(_strip(i))
+	var out: Array[PackedVector2Array] = []
 	for w: Array in Terrain.WAYSIDES:
-		if w[1] == "bridge" and absf(p.x - w[0].x) < 3.0 and absf(p.y - w[0].y) < StoneBridge.LENGTH * 0.75:
-			return true
-	return false
+		if w[1] == "bridge":
+			shapes.append(_across_bridge(w, StoneBridge.WIDTH / 2.0 - 0.3 + 0.1, 0.1))
+	for shape in shapes:
+		var whole := shape
+		var apart: Array[PackedVector2Array] = []
+		for other in out:
+			var joined := Geometry2D.merge_polygons(whole, other)
+			if joined.size() == 1:
+				whole = joined[0]
+			else:
+				apart.append(other)
+		apart.append(whole)
+		out = apart
+	return out
 
 
-## Both verges of road `i`: short invisible walls along each side, mitred at
-## the bends, skipped where the verge is open.
-func _verges(i: int, body: StaticBody3D, source: NavigationMeshSourceGeometryData3D) -> void:
+## Whether a spot is inside the outline (or in one of the rooms, which stand
+## far off the map).
+func within(at: Vector3) -> bool:
+	return at.x > ROOMS_FROM or land.any(func(shape: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(Vector2(at.x, at.z), shape))
+
+
+## `at`, or the nearest spot inside the outline when it lies out in the hills.
+func back_from_the_hills(at: Vector3) -> Vector3:
+	if within(at):
+		return at
+	var from := Vector2(at.x, at.z)
+	var nearest := Vector2.INF
+	for shape in land:
+		for k in shape.size():
+			var p := Geometry2D.get_closest_point_to_segment(from, shape[k], shape[(k + 1) % shape.size()])
+			if p.distance_to(from) < nearest.distance_to(from):
+				nearest = p
+	nearest += (nearest - from).normalized() * 0.6
+	return Vector3(nearest.x, Terrain.height(nearest.x, nearest.y) + 0.1, nearest.y)
+
+
+## The ground of road `i` between its verges, reaching well into what it joins
+## at either end, without the stretch on a bridge (which has its own width).
+static func _strip(i: int) -> Array[PackedVector2Array]:
 	var line := walk_line(i)
-	for side: float in [-1.0, 1.0]:
-		var offset := PackedVector2Array()
-		for k in line.size():
-			var n_in := Vector2.ZERO if k == 0 else (line[k] - line[k - 1]).normalized().orthogonal()
-			var n_out := Vector2.ZERO if k == line.size() - 1 else (line[k + 1] - line[k]).normalized().orthogonal()
-			var n := (n_in + n_out).normalized()
-			var seg := n_out if k < line.size() - 1 else n_in
-			offset.append(line[k] + n * side * VERGE / maxf(n.dot(seg), 0.5))
-		var pts: Array[Vector2] = []
-		for k in range(1, offset.size()):
-			var steps := maxi(1, int(ceil(offset[k - 1].distance_to(offset[k]))))
+	if is_branch(i):
+		line.insert(0, _nearest_on_road(line[0], i))
+	var end := line[line.size() - 1]
+	line.append(end + (end - line[line.size() - 2]).normalized() * 3.0)
+	var out := Geometry2D.offset_polyline(line, VERGE, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT)
+	for w: Array in Terrain.WAYSIDES:
+		if w[1] == "bridge":
+			var cut: Array[PackedVector2Array] = []
+			for piece in out:
+				cut.append_array(Geometry2D.clip_polygons(piece, _across_bridge(w, VERGE * 2.0, 0.0)))
+			out = cut
+	return out
+
+
+## The rectangle over bridge `w`: `half` its width either side of the middle
+## (in the bridge's own scale) and `over` metres past both ends.
+static func _across_bridge(w: Array, half: float, over: float) -> PackedVector2Array:
+	var xform := Waysides.bridge_transform(w)
+	var out := PackedVector2Array()
+	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var p := xform * Vector3(c.x * half, 0, c.y * (StoneBridge.LENGTH / 2.0 + over))
+		out.append(Vector2(p.x, p.z))
+	return out
+
+
+static func _corners(r: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+
+
+## The point nearest to `p` on the middle of the roads before road `i`.
+static func _nearest_on_road(p: Vector2, i: int) -> Vector2:
+	var best := p
+	var least := INF
+	for j in i:
+		for k in range(1, Terrain.ROADS[j].size()):
+			var q := Geometry2D.get_closest_point_to_segment(p, Terrain.ROADS[j][k - 1], Terrain.ROADS[j][k])
+			if q.distance_to(p) < least:
+				least = q.distance_to(p)
+				best = q
+	return best
+
+
+## The verges: short invisible walls along the outline wherever a road runs by.
+## Elsewhere the outline is the valley's or a place's own edge (`edge`).
+func _verges(body: StaticBody3D, source: NavigationMeshSourceGeometryData3D) -> void:
+	var lines: Array[PackedVector2Array] = []
+	for i in Terrain.ROADS.size():
+		lines.append(walk_line(i))
+	for shape in land:
+		for k in shape.size():
+			var from := shape[k]
+			var to := shape[(k + 1) % shape.size()]
+			var steps := maxi(1, ceili(from.distance_to(to)))
 			for s in steps:
-				pts.append(offset[k - 1].lerp(offset[k], float(s) / steps))
-		pts.append(offset[offset.size() - 1])
-		for k in range(1, pts.size()):
-			var a := pts[k - 1]
-			var b := pts[k]
-			if _verge_open(a, i) or _verge_open(b, i):
-				continue
-			var mid := (a + b) / 2.0
-			var length := a.distance_to(b) + 0.15
-			var xform := Transform3D(Basis(Vector3.UP, atan2(b.x - a.x, b.y - a.y)), Vector3(mid.x, Terrain.height(mid.x, mid.y) + 1.0, mid.y))
-			var box := BoxShape3D.new()
-			box.size = Vector3(0.3, 3.0, length)
-			var cs := CollisionShape3D.new()
-			cs.shape = box
-			cs.transform = xform
-			body.add_child(cs)
-			source.add_faces(_box_faces(box.size), xform)
-
-
-## Links the road's walking ground to the valley's and its place's where it
-## comes through their edges, so tap-to-walk finds the way along it.
-func _links(i: int) -> void:
-	var line := walk_line(i)
-	var inside_before := false
-	var first := true
-	for k in range(1, line.size()):
-		var a := line[k - 1]
-		var b := line[k]
-		var steps := maxi(1, int(ceil(a.distance_to(b) / 0.25)))
-		var dir := (b - a).normalized()
-		for s in steps + 1:
-			var p := a.lerp(b, float(s) / steps)
-			var inside := ValleyRegion.BOUNDS.has_point(p) or _in_area(p, 0.0)
-			if not first and inside != inside_before:
-				# Crossing an edge: in = 2 m inside, out = 5 m outside.
-				var into := dir if inside else -dir
-				_link(p + into * 2.0, p - into * 5.0)
-			inside_before = inside
-			first = false
-
-
-func _link(inner: Vector2, outer: Vector2) -> void:
-	var l := NavigationLink3D.new()
-	l.add_to_group("road_crossings")
-	l.bidirectional = true
-	l.start_position = Vector3(inner.x, Terrain.height(inner.x, inner.y), inner.y)
-	l.end_position = Vector3(outer.x, Terrain.height(outer.x, outer.y), outer.y)
-	add_child(l)
+				var a := from.lerp(to, float(s) / steps)
+				var b := from.lerp(to, float(s + 1) / steps)
+				var mid := (a + b) / 2.0
+				if not lines.any(func(line: PackedVector2Array) -> bool: return _line_distance(line, mid) < VERGE + 2.0):
+					continue
+				var xform := Transform3D(Basis(Vector3.UP, atan2(b.x - a.x, b.y - a.y)), Vector3(mid.x, Terrain.height(mid.x, mid.y) + 1.0, mid.y))
+				var box := BoxShape3D.new()
+				box.size = Vector3(0.3, 3.0, a.distance_to(b) + 0.15)
+				var cs := CollisionShape3D.new()
+				cs.shape = box
+				cs.transform = xform
+				body.add_child(cs)
+				source.add_faces(_box_faces(box.size), xform)
 
 
 ## The road's name on the HUD while the child walks it ("The Coast Road").
@@ -445,8 +499,6 @@ func _gate(i: int, at: float, places: Array) -> void:
 	right.y = Terrain.height(right.x, right.z)
 	_thicket(node, p, dir, hash(PLACES[i]) + int(at))
 	var blocker := MeshKit.solid(self, Vector3(0.4, 3.0, left.distance_to(right) + 0.4), (left + right) / 2.0 + Vector3(0, 1.5, 0), atan2(right.x - left.x, right.z - left.z), MeshKit.LAYER_INVISIBLE)
-	blocker.add_to_group("road_gates")
-	blocker.set_meta("outward", Vector3(dir.x, 0, dir.y))
 	_gates.append([node, blocker, places])
 
 
@@ -510,11 +562,23 @@ func _bridge_decks(source: NavigationMeshSourceGeometryData3D) -> void:
 func _bake(source: NavigationMeshSourceGeometryData3D) -> void:
 	var nav := NavigationMesh.new()
 	nav.agent_radius = 0.25
-	nav.agent_height = 1.25
-	nav.agent_max_climb = 0.25
+	nav.agent_height = 1.3
+	nav.agent_max_climb = 0.2
 	nav.cell_size = 0.25
-	nav.cell_height = 0.25
+	nav.cell_height = 0.1
+	# A wall round the valley and each place ends it right where theirs begins
+	# (the bake keeps a quarter of a metre off every wall).
+	var rooms: Array[Rect2] = [ValleyRegion.BOUNDS.grow(-0.25)]
+	for a in _areas:
+		rooms.append(a.grow(-0.25))
+	for r in rooms:
+		var c := r.get_center()
+		source.add_faces(_box_faces(Vector3(r.size.x, 12.0, r.size.y)), Transform3D(Basis.IDENTITY, Vector3(c.x, Terrain.height(c.x, c.y), c.y)))
 	NavigationServer3D.bake_from_source_geometry_data(nav, source)
+	# The land's cells reach into those, and past the verges to where nobody goes.
+	WalkMesh.tidy(nav, 20.0, func(at: Vector3) -> bool:
+		var p := Vector2(at.x, at.z)
+		return rooms.any(func(r: Rect2) -> bool: return r.has_point(p)) or not land.any(func(shape: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, shape)))
 	var region := NavigationRegion3D.new()
 	region.name = "RoadNavigation"
 	region.navigation_mesh = nav

@@ -43,12 +43,16 @@ var _marker_height := 1.6
 var _radius := 0.8
 var _highlighted := false
 var _nearby := false
+var _touched := false
 ## The glow: overlay on an animal's own meshes, or a halo behind anything else.
 var _glowing := false
+var _bright := false # answering a finger (see answer)
 ## Untyped on purpose: an animal may be rebuilt (and its meshes freed)
 ## while it glows, and a freed object must never be cast to a type.
 var _glow_meshes: Array = []
 var _halo: MeshInstance3D
+var _halo_size := Vector3.ONE
+var _opening: Tween
 ## The thing this spot is for, when the child stands beside it (see
 ## round_thing): its middle, seen from the spot, and its width and height.
 var _thing := Vector3.ZERO
@@ -57,6 +61,11 @@ var _thing_size := Vector2.ZERO
 ## of the soft light, which would stand on the floor by the child.
 var own_glow: Node3D
 var _wall_light: ShaderMaterial
+var _wall_size := Vector2.ZERO
+## Parts of it to tap, beside or instead of the thing itself (see tap_box), and
+## an animal's body. Both are boxes in their own space.
+var _parts: Array[AABB] = []
+var _body := AABB()
 ## Each prompt and the day it was last used (see done_today). An animal says
 ## something else for a moment when it may come home (PetInvite), and must
 ## still remember its pat afterwards.
@@ -73,10 +82,10 @@ var done_from_jobs := true
 const GLOW_MESHES_MAX := 6
 const _GLOW_SHADER := preload("res://shaders/offer_glow.gdshader")
 const _HALO_SHADER := preload("res://shaders/offer_halo.gdshader")
-static var _glow_mats := {} # [pulse, whole] -> ShaderMaterial
+static var _glow_mats := {} # [pulse, whole, bright] -> ShaderMaterial
 ## How far the soft light reaches past the edges of a thing, in metres.
 const HALO_REACH := 0.4
-static var _halo_mats := {} # [pulse, behind furniture] -> ShaderMaterial
+static var _halo_mats := {} # [pulse, behind furniture, bright] -> ShaderMaterial
 static var _halo_quad: QuadMesh
 
 
@@ -131,6 +140,11 @@ func set_shape(radius: float, marker_height: float) -> void:
 ## Keep the walking destination in the aisle while the tap volume
 ## follows the visible object. The empty floor stays available for walking.
 func tap_box(center_in_parent: Vector3, size: Vector3) -> void:
+	_parts.append(AABB(center_in_parent - position - size / 2.0, size))
+	_solid(center_in_parent, size)
+
+
+func _solid(center_in_parent: Vector3, size: Vector3) -> void:
 	var box := BoxShape3D.new()
 	box.size = size
 	var shape := CollisionShape3D.new()
@@ -161,6 +175,7 @@ func on_wall(middle: Vector3, size: Vector2, yaw := 0.0) -> void:
 	glow.add_to_group(DrawAhead.GROUP)
 	add_child(glow)
 	own_glow = glow
+	_wall_size = size
 	_marker.position = middle - position + Vector3(0, size.y / 2.0 + 0.05, 0)
 
 
@@ -175,7 +190,7 @@ func round_thing(middle: Vector3, size: Vector2, tappable := true) -> void:
 	_thing_size = size
 	_marker.position = Vector3(_thing.x, maxf(_thing.y + size.y / 2.0 + 0.2, 1.05), _thing.z)
 	if tappable:
-		tap_box(middle, Vector3(size.x + 0.2, size.y + 0.2, 0.3))
+		_solid(middle, Vector3(size.x + 0.2, size.y + 0.2, 0.3))
 
 
 ## What the prompt button says now ("Give the flowers" while carrying some).
@@ -250,10 +265,11 @@ static func _key_done(key: String, today: int) -> bool:
 ## Worth pointing out now: usable, and either not done today or the next
 ## step of today's letter (a friend already greeted may still have a job).
 func is_offered() -> bool:
-	if not is_available():
-		return false
-	if not done_today():
-		return true
+	return is_available() and (not done_today() or is_next())
+
+
+## What today's letter asks for next.
+func is_next() -> bool:
 	var frame := Engine.get_process_frames()
 	if frame != _step_frame:
 		_step_frame = frame
@@ -300,6 +316,14 @@ func set_nearby(on: bool) -> void:
 	_show_marker()
 
 
+## The child's finger is on it, or the child is on the way: it lights up at
+## once and brighter, whether or not it is done for today.
+func answer(on: bool) -> void:
+	if on != _touched:
+		_touched = on
+		_show_marker()
+
+
 func has_marker() -> bool:
 	return _marker != null
 
@@ -317,7 +341,10 @@ func marker_position() -> Vector3:
 func _show_marker() -> void:
 	if _marker == null:
 		return
-	_set_glow((_highlighted or _nearby) and not _leaving and is_inside_tree() and is_offered())
+	_set_glow((_touched or (_highlighted or _nearby) and is_offered()) and not _leaving and is_inside_tree())
+	if _glowing and _touched != _bright:
+		_bright = _touched
+		_brighten()
 
 
 ## An animal glows along its own outline; a person or anything else gets a
@@ -326,6 +353,7 @@ func _set_glow(on: bool) -> void:
 	if on == _glowing:
 		return
 	_glowing = on
+	_bright = false
 	if is_instance_valid(own_glow):
 		own_glow.visible = on
 		_wall_light.set_shader_parameter("pulse", 0.0 if Settings.get_value("reduced_motion") else 1.0)
@@ -357,7 +385,7 @@ func _set_glow(on: bool) -> void:
 		for pair: Array in found.slice(0, GLOW_MESHES_MAX):
 			var mi: GeometryInstance3D = pair[1]
 			mi.set_meta(&"glow_refs", int(mi.get_meta(&"glow_refs", 0)) + 1)
-			mi.material_overlay = _glow_material(pulse, Style.stays_whole(mi))
+			mi.material_overlay = _glow_material(pulse, Style.stays_whole(mi), false)
 			_glow_meshes.append(mi)
 		if not _glow_meshes.is_empty():
 			return
@@ -374,11 +402,33 @@ func _set_glow(on: bool) -> void:
 		else:
 			_halo.position = Vector3(_thing.x, 0, _thing.z)
 			_halo.scale = Vector3(_thing_size.x + HALO_REACH * 2.0, _thing_size.y + HALO_REACH * 2.0, maxf(_thing.y, 0.05))
+		_halo_size = _halo.scale
 		_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_halo.extra_cull_margin = 2.0
 		add_child(_halo)
-	_halo.material_override = _halo_material(pulse, _thing_size != Vector2.ZERO)
+	_halo.material_override = _halo_material(pulse, _thing_size != Vector2.ZERO, false)
 	_halo.visible = true
+
+
+## The light answers a finger: stronger and steady, and the one behind a
+## thing opens a little. Back to its quiet self afterwards.
+func _brighten() -> void:
+	var pulse: bool = not _bright and not Settings.get_value("reduced_motion")
+	if is_instance_valid(own_glow):
+		_wall_light.set_shader_parameter("pulse", 1.0 if pulse else 0.0)
+		_wall_light.set_shader_parameter("strength", 1.15 if _bright else 0.6)
+		return
+	for v: Variant in _glow_meshes:
+		if is_instance_valid(v):
+			(v as GeometryInstance3D).material_overlay = _glow_material(pulse, Style.stays_whole(v), _bright)
+	if is_instance_valid(_halo) and _halo.visible:
+		_halo.material_override = _halo_material(pulse, _thing_size != Vector2.ZERO, _bright)
+		if _bright and not Settings.get_value("reduced_motion"):
+			if _opening:
+				_opening.kill()
+			_opening = create_tween().set_trans(Tween.TRANS_SINE)
+			_opening.tween_property(_halo, "scale", _halo_size * Vector3(1.2, 1.12, 1.0), 0.12).set_ease(Tween.EASE_OUT)
+			_opening.tween_property(_halo, "scale", _halo_size, 0.3)
 
 
 ## The animal this belongs to (null for people and scenery). An animal is a
@@ -396,17 +446,20 @@ func _animal() -> Node3D:
 static func glow_sample() -> MeshInstance3D:
 	var sample := MeshInstance3D.new()
 	sample.mesh = BoxMesh.new()
-	sample.material_override = _glow_material(true, false)
+	sample.material_override = _glow_material(true, false, false)
 	return sample
 
 
-static func _glow_material(pulse: bool, whole: bool) -> ShaderMaterial:
-	var key := [pulse, whole]
+static func _glow_material(pulse: bool, whole: bool, bright: bool) -> ShaderMaterial:
+	var key := [pulse, whole, bright]
 	if not _glow_mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = _GLOW_SHADER
 		m.set_shader_parameter("pulse", 1.0 if pulse else 0.0)
 		m.set_shader_parameter("stays_whole", whole)
+		if bright:
+			m.set_shader_parameter("strength", 1.15)
+			m.set_shader_parameter("edge", 0.85)
 		_glow_mats[key] = m
 	return _glow_mats[key]
 
@@ -414,8 +467,8 @@ static func _glow_material(pulse: bool, whole: bool) -> ShaderMaterial:
 ## Behind a piece of furniture the light stands a little further back, or
 ## it would lie across the table top, and it is a little stronger: from above,
 ## the thing itself hides most of it.
-static func _halo_material(pulse: bool, behind: bool) -> ShaderMaterial:
-	var key := [pulse, behind]
+static func _halo_material(pulse: bool, behind: bool, bright: bool) -> ShaderMaterial:
+	var key := [pulse, behind, bright]
 	if not _halo_mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = _HALO_SHADER
@@ -427,13 +480,85 @@ static func _halo_material(pulse: bool, behind: bool) -> ShaderMaterial:
 			m.set_shader_parameter("edge_color", Color(1.0, 0.8, 0.38))
 			m.set_shader_parameter("strength", 0.85)
 			m.set_shader_parameter("falloff", 1.2)
+		if bright:
+			m.set_shader_parameter("strength", 1.5)
+			m.set_shader_parameter("falloff", 1.0)
 		_halo_mats[key] = m
 	return _halo_mats[key]
 
 
-## How tall the thing looks, for taps near it (Interaction.near_tap).
-func tap_height() -> float:
-	return _marker_height
+## The middle of what one sees of it, in world space.
+func middle() -> Vector3:
+	if is_instance_valid(own_glow):
+		return own_glow.global_position
+	if _thing_size != Vector2.ZERO:
+		return to_global(_thing)
+	return global_position + Vector3.UP * _tall() / 2.0
+
+
+## How tall a person or anything else right here looks. The marker floats
+## over their head, but halfway up a door.
+func _tall() -> float:
+	return 2.1 if is_door() else clampf(_marker_height - 0.35, 0.4, 2.0)
+
+
+## Where one sees it on the screen, a patch for each of its parts: what a
+## finger can aim at (Interaction.near_tap).
+func patches(camera: Camera3D) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if is_instance_valid(own_glow):
+		var half := _wall_size / 2.0
+		_patch(found, camera, own_glow.global_transform * AABB(Vector3(-half.x, -half.y, 0), Vector3(_wall_size.x, _wall_size.y, 0.0)))
+	elif _thing_size != Vector2.ZERO:
+		_upright(found, camera, _thing_size)
+	for part in _parts:
+		_patch(found, camera, global_transform * part)
+	if own_glow == null and _thing_size == Vector2.ZERO and _parts.is_empty():
+		var body := _animal()
+		if body:
+			_patch(found, camera, body.global_transform * _body_box(body))
+		else: # a person, or something right here
+			_upright(found, camera, Vector2(_radius * 1.3, _tall()))
+	if _highlighted and _glowing and not camera.is_position_behind(marker_position()): # the picture over it
+		var picture := camera.unproject_position(marker_position() + Vector3.UP * FocusBadge.RISE)
+		found.append(Rect2(picture, Vector2.ZERO).grow(FocusBadge.EDGE * UiStyle.text_scale() / 2.0))
+	return found
+
+
+static func _patch(found: Array[Rect2], camera: Camera3D, box: AABB) -> void:
+	var corners := PackedVector3Array()
+	for k in 8:
+		corners.append(box.get_endpoint(k))
+	_around(found, camera, corners)
+
+
+## Something that looks the same from every side.
+func _upright(found: Array[Rect2], camera: Camera3D, size: Vector2) -> void:
+	var at := middle()
+	var side := camera.global_basis.x * size.x / 2.0
+	var up := Vector3.UP * size.y / 2.0
+	_around(found, camera, [at - side - up, at + side - up, at - side + up, at + side + up])
+
+
+static func _around(found: Array[Rect2], camera: Camera3D, corners: PackedVector3Array) -> void:
+	var patch := Rect2()
+	for k in corners.size():
+		if camera.is_position_behind(corners[k]):
+			return
+		var p := camera.unproject_position(corners[k])
+		patch = Rect2(p, Vector2.ZERO) if k == 0 else patch.expand(p)
+	found.append(patch)
+
+
+## An animal's body in its own space, worked out once.
+func _body_box(body: Node3D) -> AABB:
+	if _body.size == Vector3.ZERO:
+		var back := body.global_transform.affine_inverse()
+		for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh and mi.is_visible_in_tree() and not is_ancestor_of(mi):
+				var part := back * mi.global_transform * mi.get_aabb()
+				_body = part if _body.size == Vector3.ZERO else _body.merge(part)
+	return _body
 
 
 ## Doors need a tap on the door itself (see Interaction.near_tap), so that

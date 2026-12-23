@@ -41,6 +41,8 @@ func build() -> void:
 	for x: float in [-2.2, 2.2]:
 		MeshKit.box(cutaway, Vector3(2.6, 3.4, 0.25), Vector3(x, 1.7, 5), "stone")
 		MeshKit.solid(self, Vector3(2.6, 3.4, 0.25), Vector3(x, 1.7, 5), 0, MeshKit.LAYER_INVISIBLE)
+		MeshKit.solid(cutaway, Vector3(2.6, 3.4, 0.25), Vector3(x, 1.7, 5), 0, MeshKit.LAYER_FRONT)
+	MeshKit.solid(cutaway, Vector3(5.6, 2.4, 10.8), Vector3(0, 4.6, 0), 0, MeshKit.LAYER_FRONT)
 	ChapelArt.entrance(cutaway)
 	ChapelArt.roof(cutaway, Vector3(0, 3.4, 0), 7.8, 2.6, 10.8)
 	ChapelArt.rose(cutaway, Vector3(0, 4.5, 5.47), 0.88, _rose)
@@ -153,6 +155,7 @@ func _wing(cutaway: Node3D, side: float, width: float) -> void:
 	MeshKit.box(self, Vector3(width, 3.0, 0.25), Vector3(cx, 1.5, -2.4), "stone", true)
 	MeshKit.box(cutaway, Vector3(width, 3.0, 0.25), Vector3(cx, 1.5, 2.4), "stone")
 	MeshKit.solid(self, Vector3(width, 3.0, 0.25), Vector3(cx, 1.5, 2.4), 0, MeshKit.LAYER_INVISIBLE)
+	MeshKit.solid(cutaway, Vector3(width, 4.2, 0.25), Vector3(cx, 2.1, 2.4), 0, MeshKit.LAYER_FRONT)
 	MeshKit.box(self, Vector3(0.4, 0.45, 5.0), Vector3(outer + side * 0.1, 0.22, 0), "stone_dark")
 	ChapelArt.window(self, Vector3(outer + side * 0.14, 0.78, 0), side * PI / 2)
 	ChapelArt.roof(cutaway, Vector3(cx, 3, 0), width + 0.5, 1.3, 5.4)

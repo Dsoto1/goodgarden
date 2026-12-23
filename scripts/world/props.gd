@@ -70,7 +70,10 @@ static func place(parent: Node3D, id: String, pos: Vector3, rot_y := 0.0, scale_
 		# "solid_height" leaves out a chimney, which would stop the camera.
 		var h := maxf(float(p.get("solid_height", box.size.y)), 0.8)
 		var size := Vector3(box.size.x * f, h, box.size.z * f)
-		MeshKit.solid(root, size, Vector3(box.get_center().x, box.position.y + h / 2.0, box.get_center().z))
+		var at := Vector3(box.get_center().x, box.position.y + h / 2.0, box.get_center().z)
+		MeshKit.solid(root, size, at)
+		if f < 0.2: # a tree: feet go round its trunk, a finger on its leaves means it too
+			MeshKit.solid(root, box.size * 0.72, at + Vector3.UP * box.size.y * 0.1, 0.0, MeshKit.LAYER_LEAVES)
 	return root
 
 

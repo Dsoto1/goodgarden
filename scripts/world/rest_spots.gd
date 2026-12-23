@@ -15,15 +15,17 @@ static func offer(parent: Node3D, surface: Vector3, facing: float, prompt: Strin
 
 
 ## The wooden chair prop faces +Z. Stools have no back and face the desk.
-static func furniture(parent: Node3D, id: String, at: Vector3, turn: float) -> void:
+static func furniture(parent: Node3D, id: String, at: Vector3, turn: float) -> Interactable:
 	Props.place(parent, id, at, turn)
 	var chair := id == "chair"
 	var facing := turn + PI if chair else turn
 	var forward := Vector3.FORWARD.rotated(Vector3.UP, facing)
 	var surface := at + Vector3.UP * (0.375 if chair else 0.35)
 	var tall := 0.85 if chair else 0.38
-	offer(parent, surface, facing, "Sit at the table" if chair else "Sit on the stool",
-		at + forward * 0.38 + Vector3.UP * 0.71, 3.6, 27.0, 16.0 * forward.x).round_thing(at + Vector3.UP * tall / 2.0, Vector2(0.5, tall))
+	var use := offer(parent, surface, facing, "Sit at the table" if chair else "Sit on the stool",
+		at + forward * 0.38 + Vector3.UP * 0.71, 3.6, 27.0, 16.0 * forward.x)
+	use.round_thing(at + Vector3.UP * tall / 2.0, Vector2(0.5, tall))
+	return use
 
 
 static func garden_bench(parent: Node3D, at: Vector3, facing: float) -> void:

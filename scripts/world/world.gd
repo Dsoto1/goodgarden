@@ -435,29 +435,35 @@ func _bake_navigation() -> void:
 	nav.geometry_source_group_name = &"navigation_source"
 	add_to_group("navigation_source")
 	nav.agent_radius = 0.25
-	nav.agent_height = 1.25
-	nav.agent_max_climb = 0.25
+	nav.agent_height = 1.3
+	nav.agent_max_climb = 0.2 # (a bench or a step is something to walk round)
 	nav.cell_size = 0.25
-	nav.cell_height = 0.25
-	var b := ValleyRegion.BOUNDS
+	nav.cell_height = 0.1
+	# Everything solid is read once, for all the places.
+	var solids := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(nav, solids, self)
+	# Each reaches half a metre out, to meet the roads' (Roads._bake).
+	var b := ValleyRegion.BOUNDS.grow(0.5)
 	nav.filter_baking_aabb = AABB(Vector3(b.position.x, -1, b.position.y), Vector3(b.size.x, 4, b.size.y))
-	var region := NavigationRegion3D.new()
-	region.name = "Navigation"
-	region.navigation_mesh = nav
-	add_child(region)
-	region.bake_navigation_mesh(false)
+	NavigationServer3D.map_set_edge_connection_margin(get_world_3d().navigation_map, 0.75)
+	_add_walking_ground("Navigation", nav, solids)
 	# Each place in the wider world gets walking ground of its own.
 	for far: Region in regions.values():
 		if not far is FarRegion:
 			continue
-		var a := (far as FarRegion).area
+		var a := (far as FarRegion).area.grow(0.5)
 		var far_nav: NavigationMesh = nav.duplicate()
 		far_nav.filter_baking_aabb = AABB(far.position + Vector3(a.position.x, -1, a.position.y), Vector3(a.size.x, 5, a.size.y))
-		var far_region := NavigationRegion3D.new()
-		far_region.name = "Navigation_" + far.region_id
-		far_region.navigation_mesh = far_nav
-		add_child(far_region)
-		far_region.bake_navigation_mesh(false)
+		_add_walking_ground("Navigation_" + far.region_id, far_nav, solids)
+
+
+func _add_walking_ground(id: String, nav: NavigationMesh, solids: NavigationMeshSourceGeometryData3D) -> void:
+	NavigationServer3D.bake_from_source_geometry_data(nav, solids)
+	WalkMesh.tidy(nav)
+	var region := NavigationRegion3D.new()
+	region.name = id
+	region.navigation_mesh = nav
+	add_child(region)
 
 
 func _load_region(entry: Dictionary) -> void:
@@ -499,14 +505,17 @@ func _place_player() -> void:
 		var old_start := Days.current_day == 1 and Invitations.pending_id == "inv_day_001" \
 			and Journal.entries().is_empty() and Vector2(here.x, here.z).is_equal_approx(Vector2(-2, -0.6))
 		if not old_start:
-			player.teleport(_open_spot(here), float(saved.get("facing", 0.0)))
+			player.teleport(open_spot(here), float(saved.get("facing", 0.0)))
 			return
 	move_player_to_anchor("home_spawn")
 
 
 ## The nearest spot the child fits: a windmill or a flower bed may have moved
-## since the game was saved, and nobody wakes up inside it, unable to walk.
-func _open_spot(here: Vector3) -> Vector3:
+## since the game was saved, and nobody wakes up inside it, unable to walk. Nor
+## out in the hills, where the roads' verges once had gaps to slip through.
+func open_spot(here: Vector3) -> Vector3:
+	var roads := get_node("Roads") as Roads
+	here = roads.back_from_the_hills(here)
 	var body := CapsuleShape3D.new()
 	body.radius = 0.18
 	body.height = 0.9
@@ -517,7 +526,7 @@ func _open_spot(here: Vector3) -> Vector3:
 		for k in maxi(ring * 6, 1):
 			var at := here + Vector3(ring * 0.25, 0, 0).rotated(Vector3.UP, TAU * k / maxi(ring * 6, 1))
 			query.transform.origin = at + Vector3(0, 0.62, 0)
-			if get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+			if get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty() and roads.within(at):
 				return at
 	return here
 

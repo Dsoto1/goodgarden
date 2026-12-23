@@ -23,7 +23,8 @@ func build() -> void:
 	MeshKit.box(self, Vector3(1.1, 0.02, 0.8), Vector3(0, 0.95, -1.4), "cloth_cream")
 	for k in 4:
 		MeshKit.box(self, Vector3(0.9, 0.025, 0.012), Vector3(0, 0.965, -1.7 + k * 0.2), "wood_dark")
-	RestSpots.furniture(self, "chair", Vector3(0, 0, -2.4), 0.0)
+	# There is only room to stand at the end of the table.
+	RestSpots.furniture(self, "chair", Vector3(0, 0, -2.4), 0.0).reach = 1.45
 	Props.place(self, "wall_lantern", Vector3(0, 2.6, -3.2), 0.0)
 	# A sailor's bedroll by the hull, sea chests, barrels and rope.
 	Props.place(self, "bedroll", Vector3(-3.6, 0, 1.4), 0.2)

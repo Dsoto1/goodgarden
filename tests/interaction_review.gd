@@ -68,14 +68,14 @@ static func run(suite: Node) -> void:
 		await suite.get_tree().physics_frame
 		await suite.get_tree().physics_frame
 		var tap := player.camera.unproject_position(at)
-		player._pointer_at(tap, true)
+		player._pointer_at(tap)
 		suite.eq(player._pending_use, pools, "tap through an inactive hit area to the rock pools")
 		WorldState.set_fact("season2.coast_rock_pools_day", 148)
 		Interaction.update_focus(at, Vector3.FORWARD)
 		suite.check(Interaction.focused != null and Interaction.focused.get_meta(&"activity") == "coast_supplies", "free work returns once the letter's job is done")
 		WorldState.set_fact("places.coast_supplies_day", 148)
 		player.stop()
-		player._pointer_at(tap, true)
+		player._pointer_at(tap)
 		suite.check(player.walk_goal() != null and player._pending_use == null, "tap through inactive hit areas to walk")
 	# A cabin is a separate indoor floor. Follow the ship's door from
 	# outside, the chart once inside and the exit to return to the coast.

@@ -26,6 +26,7 @@ static func build(home: Node3D, cutaway: Node3D) -> void:
 		MeshKit.box(cutaway, Vector3(3.3, 2.6, 0.2), wall, "plaster_warm")
 		# Blocks feet and tap navigation, never the camera's spring arm.
 		MeshKit.solid(home, Vector3(3.3, 2.6, 0.2), wall, 0, MeshKit.LAYER_INVISIBLE)
+		MeshKit.solid(cutaway, Vector3(3.3, 2.6, 0.2), wall, 0, MeshKit.LAYER_FRONT)
 		MeshKit.box(home, Vector3(3.26, 0.35, 0.28), Vector3(wall.x, 0.175, 3), "stone")
 		MeshKit.box(home, Vector3(3.22, 0.08, 0.34), Vector3(wall.x, 0.38, 3), "wood_dark")
 		# Run the rail below the sill. Sharing its top plane made the two
@@ -37,6 +38,7 @@ static func build(home: Node3D, cutaway: Node3D) -> void:
 			MeshKit.box(home, Vector3(0.09, 1.62, 0.14), Vector3(side * 4.12, 1.72, z), "wood_dark").rotation.x = 0.45 * signf(z)
 	window(home, Vector3(1.25, 1.54, -3.12), PI, true)
 	_roof(cutaway)
+	MeshKit.solid(cutaway, Vector3(9.0, 2.34, 7.0), Vector3(0, 3.77, 0), 0, MeshKit.LAYER_FRONT)
 	# Behind the house the camera's arm stops at the roof's back edge.
 	MeshKit.solid(home, Vector3(9.2, 2.34, 1.2), Vector3(0, 3.77, -3.0), 0.0, MeshKit.LAYER_ROOF)
 	_porch(home, cutaway)

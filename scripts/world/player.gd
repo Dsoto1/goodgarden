@@ -8,6 +8,10 @@ const SPEED := 3.4
 const ACCEL := 14.0
 const STEERING_ACCEL := 24.0
 const ARRIVE_DISTANCE := 0.25
+## Over a fence or a table one sees the ground behind it: a tap there means that
+## ground, up to this far behind. A tap on a wall or a tree means the tree.
+const SEE_PAST := 2.5
+const TOUCHED := MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_ROOF | MeshKit.LAYER_FRONT | MeshKit.LAYER_LEAVES | MeshKit.LAYER_CHARACTER # what a finger can mean by its side
 ## Distance between footstep sounds, in metres.
 const STRIDE := 0.85
 const SnowPrints := preload("res://scripts/world/snow_prints.gd")
@@ -16,7 +20,17 @@ var model: CharacterModel
 var camera: Camera3D
 var _walk_target: Variant = null # Vector3 or null: the current waypoint
 var _path: PackedVector3Array = [] # remaining waypoints after the current one
-var _pending_use: Interactable
+## What the child is on the way to. It stays lit until then.
+var _pending_use: Interactable:
+	set(value):
+		if is_instance_valid(_pending_use) and _pending_use != value:
+			_pending_use.answer(false)
+		_pending_use = value
+		if value:
+			value.answer(true)
+var _under: Interactable # what the finger is on now, lit from the moment it lands
+var _use_at := Vector3.ZERO # where that was when the child set out
+var _chases := 0
 var _pointer_held := false
 var _press_at := Vector2.ZERO
 var _steering := false
@@ -24,7 +38,10 @@ var on_parade := false
 var finished_parade := false
 var _stick := Vector2.ZERO
 var _pad := preload("res://scripts/world/walking_pad.gd").new()
-var _stuck_time := 0.0
+var _stuck_time := 0.0 # standing still although on the way
+var _slow_time := 0.0 # since the last look at how far the child has come
+var _slow_from := Vector3.ZERO
+var _detours := 0 # ways found round something on this walk
 var _walls: PackedVector3Array = [] # which way each wall, post or person the child touches is facing
 var _passing: Array[Node] = [] # who stands in the way and is being walked round now
 var _way := Vector3.ZERO # to which side
@@ -189,21 +206,31 @@ func stop(cancel_pointer := true) -> void:
 
 
 ## Walks around obstacles using the world's navigation mesh when it's ready,
-## otherwise straight toward the point.
+## otherwise straight toward the point. A light shows where the child is going,
+## or as near as there is room to stand.
 func walk_to(point: Vector3, use: Interactable = null) -> void:
 	on_parade = false
-	_path = _navigation_path(point)
+	_path = _navigation_path(point, use == null)
 	if _path.is_empty():
 		_path = PackedVector3Array([point])
+	var end := _path[_path.size() - 1]
+	var length := _level(_path[0] - global_position).length() + _way_length(_path)
 	_walk_target = _next_waypoint()
 	_pending_use = use
 	_stuck_time = 0.0
+	_slow_time = 0.0
+	_slow_from = global_position
+	_detours = 0
+	_chases = 0
 	_passing.clear()
 	_sidesteps = 0
 	_no_spot()
-	if use == null:
-		_spots.reverse()
-		_spots[0].show_at(point)
+	_spots.reverse()
+	_spots[0].show_at(point if _level(end - point).length() < 0.6 else _foot_of(end + Vector3.UP * 0.5))
+	if use:
+		_use_at = use.global_position
+		if use.get_parent() is Wanderer: # it looks up, and waits for the child
+			(use.get_parent() as Wanderer).pause_for(length / SPEED + 1.5)
 
 
 ## Two lights take turns: one melts away while the next comes up.
@@ -238,6 +265,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# finger starting over a person can steer without starting a chat.
 		_pointer_held = true
 		_press_at = event.position
+		_touch(_thing_at(_press_at))
 		set_process_input(true)
 		get_viewport().set_input_as_handled()
 
@@ -250,6 +278,7 @@ func _input(event: InputEvent) -> void:
 		if not _steering and shift.length() >= 24.0:
 			on_parade = false
 			_steering = true
+			_touch(null)
 			_walk_target = null
 			_path.clear()
 			_pending_use = null
@@ -260,13 +289,24 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		var tap: bool = not _steering and not event.canceled
+		var meant: Interactable = _under if is_instance_valid(_under) else null
 		_release_pointer()
 		if tap and GameState.is_exploring():
-			_pointer_at(_press_at, true)
+			_pointer_at(_press_at, meant)
 		get_viewport().set_input_as_handled()
 
 
+## Lights up what the finger lands on, before it is lifted again.
+func _touch(target: Interactable) -> void:
+	if is_instance_valid(_under) and _under != target and _under != _pending_use:
+		_under.answer(false)
+	_under = target
+	if target:
+		target.answer(true)
+
+
 func _release_pointer() -> void:
+	_touch(null)
 	_stick = Vector2.ZERO
 	_steering = false
 	_pointer_held = false
@@ -279,43 +319,90 @@ func _notification(what: int) -> void:
 		_release_pointer()
 
 
-## Taps on things walk over and use them; taps or drags on ground walk there.
-func _pointer_at(screen_pos: Vector2, is_press: bool) -> void:
+## The thing a finger there means, null for the ground.
+func _thing_at(screen_pos: Vector2) -> Interactable:
+	if camera == null:
+		return null
+	var ground := _ground_at(screen_pos)
+	var target := Interaction.near_tap(camera, screen_pos, ground, global_position)
+	return target if target else _spot_under(camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos), ground)
+
+
+func _ground_at(screen_pos: Vector2) -> Vector3:
+	var from := camera.project_ray_origin(screen_pos)
+	var ray := PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(screen_pos) * 200.0, MeshKit.LAYER_GROUND)
+	return get_world_3d().direct_space_state.intersect_ray(ray).get("position", Vector3.INF)
+
+
+## A tap on a thing walks over and uses it. Any other tap walks there.
+## `meant` is what lit up when the finger landed: it may have moved on since.
+func _pointer_at(screen_pos: Vector2, meant: Interactable = null) -> void:
 	if camera == null:
 		return
 	var from := camera.project_ray_origin(screen_pos)
 	var direction := camera.project_ray_normal(screen_pos)
-	if is_press:
-		var parade := get_tree().get_first_node_in_group("leading_parade")
-		if parade and parade.tap_picture(from, direction):
-			return
-	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 200.0)
-	# Dragging steers on the ground. A tap can also use an object, but an
-	# unavailable one (a read letter, for example) must not swallow the tap.
-	query.collide_with_areas = is_press
-	query.collision_mask = MeshKit.LAYER_GROUND | MeshKit.LAYER_INTERACTABLE
-	var space := get_world_3d().direct_space_state
-	var hit := space.intersect_ray(query)
-	var skipped: Array[RID] = []
-	while not hit.is_empty() and hit.collider is Interactable and not hit.collider.is_available():
-		skipped.append(hit.rid)
-		query.exclude = skipped
-		hit = space.intersect_ray(query)
-	if hit.is_empty():
+	var parade := get_tree().get_first_node_in_group("leading_parade")
+	if parade and parade.tap_picture(from, direction):
 		return
-	var target: Interactable = hit.collider as Interactable
-	if target == null and is_press:
-		target = Interaction.near_tap(camera, screen_pos, hit.position, global_position)
+	var target := meant if meant and meant.is_available() else _thing_at(screen_pos)
 	if target:
-		var dist := Vector2(target.global_position.x - global_position.x, target.global_position.z - global_position.z).length()
-		if dist <= target.reach:
+		if _level(target.global_position - global_position).length() <= target.reach:
 			stop()
+			_turn_to(target)
 			Interaction.interact(target)
 		else:
 			walk_to(target.approach_point(global_position), target)
 		_pointer_held = false
-	else:
-		walk_to(hit.position)
+		return
+	var ground := _ground_at(screen_pos)
+	var solid := Interaction.solid_beyond(camera, direction, global_position, TOUCHED)
+	if not solid.is_empty() and from.distance_to(solid.position) < from.distance_to(ground):
+		if _level(ground - solid.position).length() > (SEE_PAST if _low(solid) else 0.3):
+			ground = _foot_of(solid.position)
+	if ground != Vector3.INF:
+		walk_to(ground)
+
+
+## The ground round something to use, where the child would stand for it. A tap
+## there means that thing too, except for a child who stands there already.
+func _spot_under(from: Vector3, direction: Vector3, ground: Vector3) -> Interactable:
+	var end := ground if ground != Vector3.INF else from + direction * 200.0
+	var ray := PhysicsRayQueryParameters3D.create(from, end, MeshKit.LAYER_INTERACTABLE)
+	ray.collide_with_areas = true
+	ray.collide_with_bodies = false
+	var skipped: Array[RID] = []
+	while true:
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.is_empty():
+			return null
+		var target := hit.collider as Interactable
+		if target and target.is_available() and Interaction.in_view(camera, target, global_position):
+			if target.is_door() or _level(target.global_position - global_position).length() > target.reach + 0.5:
+				return target
+		skipped.append(hit.rid)
+		ray.exclude = skipped
+	return null
+
+
+## Not a wall, a tree or a person: no taller than a fence.
+static func _low(hit: Dictionary) -> bool:
+	var body := hit.collider as CollisionObject3D
+	var holder := body.shape_owner_get_owner(body.shape_find_owner(hit.shape)) as CollisionShape3D
+	var box := holder.shape as BoxShape3D if holder else null
+	return box != null and box.size.y * holder.global_basis.get_scale().y < 1.45
+
+
+## A house, a tree or a friend, touched somewhere up its side: the ground
+## before it. (The ground the finger points at lies behind it.)
+func _foot_of(point: Vector3) -> Vector3:
+	var ray := PhysicsRayQueryParameters3D.create(point, point + Vector3.DOWN * 30.0, MeshKit.LAYER_GROUND)
+	return get_world_3d().direct_space_state.intersect_ray(ray).get("position", point)
+
+
+func _turn_to(target: Node3D) -> void:
+	var to := target.global_position - global_position
+	if _level(to).length() > 0.1:
+		rotation.y = atan2(-to.x, -to.z)
 
 
 func _physics_process(delta: float) -> void:
@@ -383,73 +470,49 @@ func _physics_process(delta: float) -> void:
 		Interaction.clear_focus()
 
 
-func _navigation_path(point: Vector3) -> PackedVector3Array:
+## With `nearby`, a spot close to `point` is as good (see _this_side).
+func _navigation_path(point: Vector3, nearby := false) -> PackedVector3Array:
 	var map := get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return PackedVector3Array()
-	# A gate may sit on a slope outside the baked road link. A short
-	# retreat down the verge must never start with a walk into the fence.
-	var wish := point - global_position
-	wish.y = 0
-	if wish.length_squared() < 36.0:
-		for gate: StaticBody3D in get_tree().get_nodes_in_group("road_gates"):
-			if gate.collision_layer == 0 or gate.global_position.distance_squared_to(global_position) > 15.0:
-				continue
-			var outward: Vector3 = gate.get_meta("outward")
-			if wish.dot(outward) < -0.15 and (global_position - gate.global_position).dot(outward) <= 0:
-				var start := global_position + Vector3.UP * 0.5
-				var ray := PhysicsRayQueryParameters3D.create(start, start + wish, MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_INVISIBLE)
-				if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-					return PackedVector3Array([point])
-				# At the end of a rail a tap can land beyond the verge.
-				# Step back into the lane instead of following the fence.
-				var lane := gate.global_position - outward * 2.5
-				lane.y = global_position.y
-				ray.to = lane + Vector3.UP * 0.5
-				if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-					return PackedVector3Array([lane])
 	var path := NavigationServer3D.map_get_path(map, global_position, point, true)
+	if nearby:
+		path = _this_side(map, point, path)
 	if path.size() > 0:
 		path.remove_at(0) # our own position
-		_trim_road_detour(path, point)
 		# Finish exactly at the requested point (e.g. in front of a shelf) when it is reachable.
 		if path.size() > 0 and path[path.size() - 1].distance_to(point) < 0.6:
 			path[path.size() - 1] = point
 	return path
 
 
-## At the seam between the road and valley meshes the path can double
-## back to enter a link beyond a closed gate. Join the crossing in place,
-## only when the walking capsule has a clear route on this stretch of road.
-func _trim_road_detour(path: PackedVector3Array, point: Vector3) -> void:
+## A tap on a fence, a hedge or the water means "over there", not "right round
+## to the far side of it". If the nearest standing room to such a tap is a long
+## way off and other room close to it is not, that is where to go.
+func _this_side(map: RID, point: Vector3, path: PackedVector3Array) -> PackedVector3Array:
 	if path.size() < 2:
-		return
-	var back := path[0] - global_position
-	var wish := point - global_position
-	back.y = 0.0
-	wish.y = 0.0
-	if back.dot(wish) >= 0.0:
-		return
-	for node in get_tree().get_nodes_in_group("road_crossings"):
-		var link := node as NavigationLink3D
-		var a := link.get_global_start_position()
-		var b := link.get_global_end_position()
-		var near := Geometry3D.get_closest_point_to_segment(global_position, a, b)
-		if near.distance_to(global_position) > Roads.VERGE:
+		return path
+	var off := _level(path[path.size() - 1] - point).length()
+	var least := _way_length(path)
+	if off < 0.15 or least < _level(point - global_position).length() * 2.0 + 3.0:
+		return path
+	least /= 2.0
+	for k in 12:
+		var spot := NavigationServer3D.map_get_closest_point(map, point + Vector3(off + 1.5, 0, 0).rotated(Vector3.UP, TAU * k / 12))
+		if _level(spot - point).length() > off + 2.5:
 			continue
-		if wish.length() <= a.distance_to(b) and not test_move(global_transform, wish):
-			path.clear()
-			path.append(point)
-			return
-		# A distant destination still needs the rest of its route.
-		var exit_point := a if wish.dot(a - b) > 0 else b
-		for i in mini(path.size(), 5):
-			var across := path[i] - global_position
-			across.y = 0.0
-			if path[i].distance_to(exit_point) < 0.9 and across.dot(wish) > 0 and not test_move(global_transform, across):
-				for j in i:
-					path.remove_at(0)
-				return
+		var other := NavigationServer3D.map_get_path(map, global_position, spot, true)
+		if other.size() > 1 and _way_length(other) < least:
+			least = _way_length(other)
+			path = other
+	return path
+
+
+func _way_length(path: PackedVector3Array) -> float:
+	var length := 0.0
+	for k in range(1, path.size()):
+		length += _level(path[k] - path[k - 1]).length()
+	return length
 
 
 func _next_waypoint() -> Vector3:
@@ -462,11 +525,16 @@ func _next_waypoint() -> Vector3:
 func _arrive() -> void:
 	finished_parade = on_parade
 	var use := _pending_use
+	# It has gone on meanwhile (somebody on an errand, a hen after grain): follow.
+	if use and _chases < 3 and use.is_available() and _level(use.global_position - _use_at).length() > 0.7 and _level(use.global_position - global_position).length() > use.reach:
+		var again := _chases + 1
+		walk_to(use.approach_point(global_position), use)
+		_chases = again
+		return
 	# A new tap can begin just as the previous walk finishes.
 	stop(false)
 	if use and use.is_available():
-		var to := use.global_position - global_position
-		rotation.y = atan2(-to.x, -to.z)
+		_turn_to(use)
 		Interaction.interact(use)
 
 
@@ -525,20 +593,52 @@ func _level(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0, v.z)
 
 
-## Tap-to-walk into a wall should not leave the avatar pushing forever.
+## Something the walking map doesn't show is in the way when the child stands
+## still, or has hardly come on in a second and a half. Look for a way round
+## it, and come to rest when there is none.
 func _check_stuck(delta: float, desired: Vector3) -> void:
-	if _walk_target == null or desired.length() < 0.1:
+	if desired.length() < 0.1:
 		_stuck_time = 0.0
+		_slow_time = 0.0
 		return
-	if get_real_velocity().length() < SPEED * 0.15:
-		_stuck_time += delta
-		if _stuck_time > 0.6:
-			if _pending_use and global_position.distance_to(_pending_use.global_position) <= _pending_use.reach + 0.6:
-				_arrive()
-			else:
-				stop()
-	else:
-		_stuck_time = 0.0
+	_stuck_time = _stuck_time + delta if get_real_velocity().length() < SPEED * 0.15 else 0.0
+	if _walk_target == null: # steering
+		if _stuck_time > 0.8:
+			_stuck_time = 0.0
+			_step_free()
+		return
+	_slow_time += delta
+	if _slow_time > 1.5:
+		var on := _level(global_position - _slow_from).length()
+		_slow_time = 0.0
+		_slow_from = global_position
+		if on < 0.5:
+			_stuck_time = 1.0
+	if _stuck_time < 0.4:
+		return
+	_stuck_time = 0.0
+	if _pending_use and global_position.distance_to(_pending_use.global_position) <= _pending_use.reach + 0.6:
+		_arrive()
+		return
+	_step_free()
+	var path := _path.duplicate()
+	path.insert(0, _walk_target)
+	var way := WayRound.find(self, path, _pending_use) if _detours < 4 and not on_parade else PackedVector3Array()
+	if way.is_empty():
+		stop()
+		return
+	# There's no way on when it ends somewhere else. Then this was the last try.
+	_detours = _detours + 1 if way[way.size() - 1].is_equal_approx(path[path.size() - 1]) else 4
+	_path = way
+	_walk_target = _next_waypoint()
+
+
+## Out of something solid that has come up round the child (a snowman, a stall
+## on a new morning). Leaves a child who only leans on a wall where they are.
+func _step_free() -> void:
+	var world := get_parent() as World
+	if world:
+		global_position = world.open_spot(global_position)
 
 
 func save_state() -> Dictionary:

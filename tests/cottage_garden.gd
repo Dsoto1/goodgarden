@@ -14,7 +14,7 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(patch.yard.title.text == "Fern’s Garden", "changing the nickname repaints the sign")
 	var lawn := patch._plots[0].global_position
 	lawn.y = 0.0
-	suite.check(world._open_spot(lawn).distance_to(lawn) > 0.5, "a child saved on the old lawn resumes clear of the planter")
+	suite.check(world.open_spot(lawn).distance_to(lawn) > 0.5, "a child saved on the old lawn resumes clear of the planter")
 	for plot in patch._plots:
 		var target := plot.find_children("*", "Interactable", false, false)[0] as Interactable
 		var reached := []
@@ -65,7 +65,7 @@ static func _tap(suite: Node, world: World, spot: Vector3) -> void:
 	world.travel_to("my_garden")
 	await suite.frames(4)
 	world.rig.snap()
-	world.player._pointer_at(world.player.camera.unproject_position(spot), true)
+	world.player._pointer_at(world.player.camera.unproject_position(spot))
 	for i in 150:
 		if not GameState.is_exploring():
 			break

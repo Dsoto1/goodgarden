@@ -75,7 +75,7 @@ static func run(suite: Node, main: Main) -> void:
 	for i in range(1, game.count):
 		var picture := game.to_global(game.spots[i])
 		main.world.rig.snap()
-		player._pointer_at(player.camera.unproject_position(picture), true)
+		player._pointer_at(player.camera.unproject_position(picture))
 		suite.check(player.walk_goal() != null and player.walk_goal().distance_to(picture) < 0.2, "tap picture %d through the crowd" % i)
 		player.teleport(picture, 0)
 		await _settle(suite)

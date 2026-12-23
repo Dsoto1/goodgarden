@@ -119,7 +119,7 @@ static func _strays(suite: Node, main: Main, bird: GuideBird, player: Player) ->
 	suite.check(line.mesh == way, "a step to the side keeps the same way")
 	var farthest := 0.0
 	var turned := 0.0
-	player.global_position = aside + across * 3.0
+	player.global_position = main.world.open_spot(aside + across * 3.0) # beside the bed, not in it
 	for i in 60:
 		var was := bird.global_position
 		var facing := bird.rotation.y
