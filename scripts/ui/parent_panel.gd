@@ -23,6 +23,7 @@ const TALK := [
 ]
 
 var tab := "week"
+var family_first := false
 var _body: VBoxContainer
 var _tab_buttons := {}
 var _hold: HoldButton
@@ -291,7 +292,9 @@ func _show_page() -> void:
 	resized.connect(_fit_paper)
 	_fit_paper()
 	# The first time, say what the game is.
-	if not Settings.get_value("parents_intro_seen"):
+	if family_first:
+		show_tab("family")
+	elif not Settings.get_value("parents_intro_seen"):
 		Settings.set_value("parents_intro_seen", true)
 		show_tab("about")
 	else:
@@ -324,6 +327,8 @@ func show_tab(id: String) -> void:
 		"family":
 			var family := preload("res://scripts/ui/family_setup.gd").new()
 			family.panel = self
+			family.house_first = family_first
+			family_first = false
 			_body.add_child(family)
 		"talk":
 			_talk_tab()

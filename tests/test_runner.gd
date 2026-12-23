@@ -2598,7 +2598,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(home_place.keepsakes.shown() > kept_before, "and the found egg is kept in the bowl at home")
 	WorldState.set_fact("home.guest_day", Days.current_day)
 	extras.sync()
-	check(extras._guest.visible and extras._guest_talk != null, "on a surprise day someone comes to supper")
+	check(world.household.guests.is_empty(), "a saved supper day cannot invite a stranger")
 	# Collections: a whole section found earns a star, once.
 	for egg_kind: String in HomeSurprises.EGGS:
 		WorldState.set_fact("eggs.found." + egg_kind, Days.current_day)

@@ -31,6 +31,11 @@ func open(width := 680.0, fill := UiStyle.PAPER) -> VBoxContainer:
 ## scroll area and focus order stay the same as on any other card.
 func painted_page(width: float, piece: String, fill := UiStyle.PAPER) -> void:
 	open(width, fill)
+	# Keep opaque paper behind the artwork, even during a texture reload.
+	# With the 3D view asleep, a transparent dimmer shows the grey clear colour.
+	var paper := get_child(0) as ColorRect
+	if paper:
+		paper.color = Color("fff1d4")
 	var story := preload("res://scripts/ui/storybook.gd")
 	var backdrop := story.Board.new()
 	backdrop.texture = story.art(piece)
@@ -83,6 +88,14 @@ func _fit_to_screen() -> void:
 	scroll.name = "FitScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
+	if _desk:
+		var rail := scroll.get_v_scroll_bar()
+		for state in ["scroll","scroll_focus","grabber","grabber_highlight","grabber_pressed"]:
+			var paint := StyleBoxFlat.new()
+			paint.bg_color = Color("eed8b3") if state.begins_with("scroll") else Color("aa692f")
+			paint.set_corner_radius_all(6)
+			paint.set_content_margin_all(6)
+			rail.add_theme_stylebox_override(state,paint)
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", content.get_theme_constant("separation"))
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -1,61 +1,74 @@
 extends RefCounted
-## A single visit, from setting the last plate until the cottage door closes.
+## A garden controls who is at the table. Old supper facts may still
+## contribute to yesterday's memories but never summon a villager.
+const Family := preload("res://scripts/family.gd")
 
 
 static func run(suite: Node, main: Main) -> void:
+	var tree: Array = Settings.device_value("family_tree")
+	var places: Dictionary = Settings.device_value("households")
+	var readers: Dictionary = Settings.device_value("tree_readers")
 	var before := SaveService.snapshot()
 	var path := SaveService.path
-	SaveService.path += ".guest"
-	var extras: HomeSurprises = main.world.regions.home.surprises
+	SaveService.path += ".household"
+	var family := main.world.household
 	var player := main.world.player
 	var start := player.global_transform
-	var miriam: NPC = main.world.npcs.miriam
 	main.world.move_player_to_anchor("home_spawn")
-	Days.start_day(2)
-	await suite.frames(4)
-	WorldState.set_fact("home.guest_day", 2)
-	var guest := extras._guest_talk
-	suite.check(guest and guest.is_available() and guest.gift_name == "Miss Miriam", "Miriam sits down for supper")
-	suite.check(not miriam.visible and not miriam.talk.is_available() and not miriam.can_process(), "no second Miriam works in the garden")
-	var who := extras._guest.get_child(0) as CharacterModel
-	suite.check(who._seat > 0.0 and not who._carrying and who.rotation.y > 0.0, "Miriam sits facing the child without her basket")
-	suite.eq(GuideBird.find_spot({"fact": "npc.miriam.greeted_day"}, player.global_position), guest, "the bird can find a guest at supper")
-	guest.trigger()
-	suite.eq(WorldState.get_fact("npc.miriam.greeted_day"), 2, "a greeting at home counts too")
-	main.world.move_player_to_anchor("home_door")
+	Settings.set_value("family_tree",[])
+	Settings.set_value("households",{})
+	WorldState.clear_fact("home.table_set_day")
+	WorldState.set_fact("home.guest_day", Days.current_day)
+	suite.check(family.guests.is_empty(), "an old supper save never adds a stranger")
+	Family.store_person("", "Nana", "Grandparent", "", "", false)
+	Family.store_person("", "Pop", "Guardian", "", "", false)
+	Family.store_person("", "Nan", "Grandparent", "", "", true)
+	Family.store_person("", "Pip", "Sibling", "", "", false)
+	var people := Family.tree()
+	Family.share_tree(true)
+	suite.check(family.guests.is_empty(), "reading the family album is independent of living in the village")
+	suite.check(not Family.place(people[2].id, {"place":"home"}), "someone remembered stays in the album")
+	Family.place(people[0].id, {"hair":"hair_grey","glasses":true,"place":"home"})
+	Family.place(people[1].id, {"place":"bakery"})
+	Family.place(people[3].id, {"place":"market"})
 	await suite.frames(5)
-	suite.check(not extras._guest.visible and miriam.visible and miriam.talk.is_available() and miriam.can_process(), "leaving the cottage returns Miriam to her round")
-	suite.check(WorldState.get_fact("home.guest_day") == 2 and WorldState.get_fact("home.guest_left_day") == 2, "the visit and goodbye survive separately")
-	main.world.move_player_to_anchor("home_spawn")
-	await suite.frames(4)
-	extras.sync()
-	suite.check(not extras._guest.visible, "walking through the door again does not summon a second guest")
-	for day in [4, 6, 9, 12, 13, 42, 87, 157]:
-		Days.start_day(day)
-		await suite.frames()
-		WorldState.set_fact("home.guest_day", day)
-		var absent := extras._away
-		suite.check(absent and not absent.is_visible_in_tree() and extras._guest_talk.is_available(), "%s leaves their other appointment" % HomeSurprises.guest_name(day))
-		if day in [87, 157]:
-			var next := {"fact": "play.hide_seek_day"} if day == 87 else {"activity": "bakery_baskets"}
-			var spot := GuideBird.find_spot(next, player.global_position)
-			suite.check(spot and spot.get_parent() == absent and not spot.is_available(), "the bird can show the way to an outdoor job during supper")
-		extras.end_visit()
-		suite.check(absent and absent.is_visible_in_tree() and absent.can_process(), "the original actor can return")
-	Days.start_day(12)
-	WorldState.set_fact("home.guest_day", 12)
-	Days.start_day(13)
-	var kids := suite.get_tree().get_first_node_in_group("hide_and_seek") as HideAndSeek
-	suite.check(kids.away and not kids.friends[1].visible, "sleeping after supper preserves Rosie's Saturday outing")
-	Days.start_day(before.days.current_day)
-	for key: String in ["home.guest_day", "home.guest_left_day", "npc.miriam.greeted_day"]:
+	suite.check(family.guests.size()==3 and family.guests.has("home") and family.guests.has("bakery"), "a family member at home, another at work and a sibling at the market")
+	suite.check(family.guests.market.get_child(0)._is_child(), "siblings can have child proportions")
+	suite.check(family.guests.home.get_child(0)._seat > 0 and family.guests.home.get_child(0)._look.hair == "hair_grey", "Nana sits at the far stool with her chosen look")
+	for spot in ["home","bakery","market"]:
+		var actor: Node3D = family.guests[spot]
+		if spot=="bakery":
+			main.world.move_player_to_anchor("village_bakery_arrive")
+		if spot=="market":
+			player.teleport(actor.global_position + Vector3.BACK*2.6,0)
+		await suite.frames(8)
+		main.world.rig.snap()
+		player._pointer_at(player.camera.unproject_position(actor.global_position+Vector3.UP*.96),true)
+		await preload("res://tests/tablet_play.gd")._walk(player)
+		suite.check(family._last.get(spot)==1, "tap to greet a relative at "+spot)
+	WorldState.set_fact("home.table_set_day",Days.current_day)
+	suite.check(family.guests.has("hearth") and not family.guests.has("bakery") and family.guests.size()==3, "one Pop, now home for supper")
+	Family.store_person(people[0].id,"Nana","Grandparent","","",true)
+	suite.check(Family.household().size()==2 and not family.guests.has("hearth"), "changing a relative to a memory removes their visits")
+	Family.place(people[1].id,{})
+	suite.check(family.guests.size()==1 and family.guests.has("market"), "returning to album only takes effect immediately")
+	# Both test paths map to test slot 0. A new garden also changes the
+	# branch token, even when the same slot is reused.
+	WorldState.set_fact("family.branch","replacement-garden")
+	family.sync()
+	suite.check(family.guests.is_empty(),"a different branch has separate permissions")
+	SaveService.path = path
+	if before.world.has("family.branch"):
+		WorldState.set_fact("family.branch",before.world["family.branch"])
+	else:
+		WorldState.clear_fact("family.branch")
+	Settings.set_value("family_tree",tree)
+	Settings.set_value("tree_readers",readers)
+	Settings.set_value("households",places)
+	for key: String in ["home.guest_day","home.table_set_day"]:
 		if before.world.has(key):
-			WorldState.set_fact(key, before.world[key])
+			WorldState.set_fact(key,before.world[key])
 		else:
 			WorldState.clear_fact(key)
-	Invitations.from_save(before.invitations)
-	player.teleport(start.origin, start.basis.get_euler().y)
-	main.hud._bubbles._process(15.0)
+	player.teleport(start.origin,start.basis.get_euler().y)
 	await suite.frames(3)
-	SaveService.delete_save()
-	SaveService.path = path

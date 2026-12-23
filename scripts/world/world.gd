@@ -15,6 +15,7 @@ const MOODS := {
 signal build_progress(fraction: float)
 
 var visits := preload("res://scripts/world/visits.gd").new()
+var household := preload("res://scripts/world/household.gd").new()
 var regions: Dictionary = {} # id -> Region
 var player: Player
 var rig: CameraRig
@@ -74,7 +75,7 @@ func _ready() -> void:
 	wildflowers.build()
 	var piano := FloorPiano.new()
 	piano.name = "FloorPiano"
-	piano.position = Vector3(-18.0, 0.0, 2.0)
+	piano.position = FloorPiano.PLACE
 	add_child(piano)
 	piano.build()
 	var seeds := SeedGarden.new()
@@ -97,6 +98,8 @@ func _ready() -> void:
 	_spawn_npcs()
 	add_child(visits)
 	visits.build(self)
+	add_child(household)
+	household.build(self)
 	_place_player()
 	rig.snap()
 	_build_snowfall()
@@ -375,7 +378,12 @@ func _grow_ground_cover() -> void:
 	var area := ValleyRegion.BOUNDS.grow(10.0)
 	var density: float = Quality.value("cover_density")
 	var reserved := preload("res://scripts/world/story_discoveries.gd").clearings()
+	# Keep tufts from breaking through the key faces in spring.
+	var piano_size := Vector2(FloorPiano.KEY_W * FloorPiano.WHITE.size(), FloorPiano.KEY_L)
+	var keys := {"rect": Rect2(Vector2(FloorPiano.PLACE.x, FloorPiano.PLACE.z) - piano_size*.5, piano_size).grow(.44)}
+	reserved.append(keys)
 	cover.build(area, clearings, density, 2024, reserved)
+	clearings.append(keys)
 	cover.fringe_paths(clearings, density, 2025)
 	for far: Region in regions.values():
 		if far is FarRegion and not far is RoomRegion:
@@ -634,12 +642,16 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 	var direct: float = m.sun
 	var bounce: float = m.ambient
 	var sky_fill: Color = m.ambient_color
+	var snow_dusk := Days.snow() * evening if outside else 0.0
 	if outside:
 		# Keep an amber rim on the roofs while the shaded grass cools.
 		var twilight := smoothstep(0.4, 1.0, evening) * (0.35 if rain else 1.0)
-		direct *= Weather.sun_factor() * (1.0 - 0.20 * evening - 0.20 * Days.snow() - 0.36 * twilight)
+		direct *= Weather.sun_factor() * (1.0 - 0.20 * evening - 0.20 * Days.snow() - 0.36 * twilight + 0.115 * snow_dusk)
 		bounce += (0.16 if rain else 0.0) - 0.045 * twilight
-		sky_fill = sky_fill.lerp(Color("aaacf6"), evening)
+		# A snowfield reflects the remaining light back into the shade.
+		# Ease out of winter's noon sun reduction as the sun sets.
+		bounce += .087 * snow_dusk
+		sky_fill = sky_fill.lerp(Color("aaacf6"), evening).lerp(Color("dae5ff"), snow_dusk)
 	RenderingServer.global_shader_parameter_set(&"gg_dusk", evening)
 	var sunlight := SUN_DAY.lerp(SUN_EVENING, evening)
 	if not sun.shadow_enabled:
@@ -650,6 +662,9 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 		sky_fill = (same[1] / bounce).linear_to_srgb()
 	environment.fog_density = 0.008 if rain else lerpf(0.0042, 0.0051, evening)
 	environment.fog_light_color = Color("a5c3d4") if rain else Color("a2c6e5").lerp(Color("c79dcc"), evening)
+	if snow_dusk > 0.0:
+		environment.fog_light_color = environment.fog_light_color.lerp(Color("ffd5bb"), .48 * snow_dusk)
+		environment.fog_density *= 1.0 - .18 * snow_dusk
 	sun.light_color = sunlight
 	sun.rotation_degrees = Vector3(lerpf(-41.0, -16.5, evening), lerpf(-42.0, -153.0, evening), 0.0)
 	if _light_transition and _light_transition.is_running():

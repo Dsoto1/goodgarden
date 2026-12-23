@@ -35,6 +35,7 @@ const BOBBLE_PICTURE := 21 # came later than the rest
 var draft: Dictionary
 var preview := Portrait.new()
 var _new := false
+var _setup := CheckButton.new()
 var _changed := {}
 var _page := 0
 var _mirror := Control.new()
@@ -222,6 +223,11 @@ func _build_me(page: VBoxContainer) -> void:
 		_name_input.text = draft.name
 		_next.grab_focus())
 	page.add_child(_name_input)
+	_setup.name = "FamilySetup"
+	_setup.text = tr("Set up family with a grown-up")
+	_setup.custom_minimum_size.y = 55
+	_setup.add_theme_font_size_override("font_size", _font(24))
+	page.add_child(_setup)
 	var hint := _label(tr("Choose a pretend name or leave it blank."), 22)
 	hint.add_theme_color_override("font_color", Color("705439"))
 	page.add_child(hint)
@@ -380,7 +386,10 @@ func _accept() -> void:
 		return
 	draft.name = Profile.clean(_name_input.text)
 	close()
-	accepted.emit(draft.duplicate())
+	var choices := draft.duplicate()
+	if _setup.button_pressed:
+		choices.setup_family = true
+	accepted.emit(choices)
 
 
 func close() -> void:

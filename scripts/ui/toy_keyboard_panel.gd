@@ -30,6 +30,13 @@ var _board: Control
 var _fingers := {} # pointer id -> last local position
 var _held := {} # pointer id -> sounding note
 
+const SHARPS := {61: "C♯", 63: "D♯", 66: "F♯", 68: "G♯", 70: "A♯"}
+const NOTES_PER_LINE := 8
+var _beat := -1
+var _line := 0
+var _ball: Control
+var _hop: Tween
+
 var _voice := "piano"
 var _keys := {} # note -> Button
 var _song: Array = []
@@ -79,6 +86,8 @@ func show_keyboard() -> void:
 	_free.pressed.connect(_free_play)
 	_free.hide()
 	tools.add_child(_free)
+	for tool: Button in tools.get_children():
+		tool.add_theme_font_size_override("font_size", mini(tool.get_theme_font_size("font_size"), 27))
 	_preview = Timer.new()
 	_preview.one_shot = true
 	_preview.timeout.connect(_sample)
@@ -91,9 +100,20 @@ func show_keyboard() -> void:
 	_hint = UiStyle.label("Slide across the keys or pick a song!", "PromptLabel")
 	_hint.size_flags_horizontal = SIZE_EXPAND_FILL
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size", mini(35, roundi(30 * UiStyle.text_scale())))
 	header.add_child(_hint)
 	_staff = Control.new()
-	_staff.custom_minimum_size.y = 44
+	_staff.custom_minimum_size.y = 104
+	_staff.mouse_filter = MOUSE_FILTER_IGNORE
+	_ball = Control.new()
+	_ball.mouse_filter = MOUSE_FILTER_IGNORE
+	_ball.draw.connect(func() -> void:
+		_ball.draw_circle(Vector2.ZERO, 12, Color("673619"), true, -1, true)
+		_ball.draw_circle(Vector2.ZERO, 9, Color("ffb62e"), true, -1, true)
+		_ball.draw_circle(Vector2(-2,-3), 3.7, Color("fff6bf")))
+	_ball.hide()
+	_staff.add_child(_ball)
+	_staff.resized.connect(func() -> void: _follow(true))
 	_staff.draw.connect(_draw_staff)
 	_page.add_child(_staff)
 	_board = _keyboard()
@@ -113,27 +133,100 @@ func show_keyboard() -> void:
 	_book.hide()
 	content.add_child(_book)
 	var done := UiStyle.story_button(tr("All done"), true, "yes")
+	done.add_theme_font_size_override("font_size", mini(30, roundi(26 * UiStyle.text_scale())))
 	done.pressed.connect(close)
 	add_buttons([done], 0)
 	AudioService.narrate(tr("Play a tune! Tap or slide across the keys, or choose a song and follow the glowing key."))
 
 
+# Keep the paper artwork. The music sits on its own band, eight big
+# notes at a time even for a long carol. The letter matches the key.
+func _letter(note: int) -> String:
+	return SHARPS.get(note, ToyPiano.NAMES.get(note, ""))
+
+
+# The web build has no system music font. Draw the same four strokes on
+# the key and score so the sharp is present even on a fresh tablet.
+func _draw_sharp(surface: Control, note: int, at: Vector2) -> void:
+	var font := UiStyle.font()
+	var base := at + Vector2(-20, font.get_ascent(27) - font.get_height(27)*.5)
+	surface.draw_string(font, base, _letter(note).left(1), HORIZONTAL_ALIGNMENT_CENTER, 22, 27, Color.WHITE)
+	var mark := at + Vector2(10, 0)
+	for side in [-1, 1]:
+		var line := mark + Vector2(3*side, -side)
+		surface.draw_line(line + Vector2(0,-10), line + Vector2(0,10), Color.WHITE, 2, true)
+		var bar := mark + Vector2(0,4*side)
+		surface.draw_line(bar + Vector2(-6,2), bar + Vector2(6,-2), Color.WHITE, 3, true)
+
+
+func _centre(i: int) -> float:
+	return (_staff.size.x - 56) * (i - _line + .5) / NOTES_PER_LINE + 28
+
+
 func _draw_staff() -> void:
-	var width := _staff.size.x
-	for y in [12,22,32]:
-		_staff.draw_line(Vector2(12,y), Vector2(width-12,y), Color("d9bb88"), 1.5)
+	var w := _staff.size.x
+	var band := UiStyle.card(Color("fffaf0"), 19)
+	band.border_color = Color("ba8748")
+	band.set_border_width_all(3)
+	_staff.draw_style_box(band, Rect2(0, 3, w, 99))
+	for y in [42, 55, 68, 81]:
+		_staff.draw_line(Vector2(14,y), Vector2(w-14,y), Color("d4bc94"), 2)
 	var notes: Array = WHITE if _song.is_empty() else _song
-	var gap := minf(63.0, (width-32)/notes.size())
-	for i in notes.size():
-		var note: int = notes[i]
-		var pos := Vector2(width/2 + (i - (notes.size()-1)*0.5)*gap, 31-(note-60)*1.4)
-		var active := not _song.is_empty() and i == (_step if _preview.is_stopped() else _index - 1)
-		if active:
-			_staff.draw_circle(pos, 15, Color("f6b83b"))
-		var ink := Color("397357") if i < _step else Color("67412e")
-		_staff.draw_line(pos+Vector2(7,0),pos+Vector2(7,-15),ink,3,true)
-		_staff.draw_circle(pos,9,ink)
-		_staff.draw_circle(pos,6,ToyPiano.KEY_COLORS.get(note, Color("31283c")) if i >= _step else Color("397357"))
+	var font := _staff.get_theme_font("font", "Label")
+	for i in range(_line, mini(notes.size(), _line + NOTES_PER_LINE)):
+		var n: int = notes[i]
+		var at := Vector2(_centre(i), 63)
+		var next := i == _beat
+		var passed := i < _beat
+		var ink := Color("342432")
+		if next:
+			_staff.draw_circle(at, 37, Color("a35417"), true, -1, true)
+			_staff.draw_circle(at, 34, Color("ffcc40"), true, -1, true)
+		_staff.draw_circle(at, 29, ink, true, -1, true)
+		_staff.draw_circle(at, 26, ToyPiano.KEY_COLORS.get(n, Color("342432")), true, -1, true)
+		if n in BLACK:
+			_draw_sharp(_staff, n, at)
+		else:
+			var base := at + Vector2(-30, font.get_ascent(34) - font.get_height(34)/2)
+			_staff.draw_string(font, base, _letter(n), HORIZONTAL_ALIGNMENT_CENTER, 60, 34, ink)
+		if n == 72:
+			_staff.draw_circle(at + Vector2(0,-19), 3.5, ink)
+		if passed:
+			var p := at + Vector2(21,-19)
+			_staff.draw_circle(p, 13, Color("226649"))
+			_staff.draw_polyline(PackedVector2Array([p+Vector2(-7,0),p+Vector2(-2,5),p+Vector2(7,-6)]), Color.WHITE, 4, true)
+	if notes.size() > _line + NOTES_PER_LINE:
+		_staff.draw_polyline(PackedVector2Array([Vector2(w-24,52),Vector2(w-14,63),Vector2(w-24,74)]),Color("76442a"),4,true)
+
+
+func _follow(snap := false) -> void:
+	if not _staff or not _preview:
+		return
+	var previous := _beat
+	var old_line := _line
+	_beat = -1 if _song.is_empty() else (_step if _preview.is_stopped() else _index - 1)
+	_line = maxi(0, _beat / NOTES_PER_LINE) * NOTES_PER_LINE
+	_staff.queue_redraw()
+	_ball.visible = _beat >= 0
+	if previous == _beat and not snap:
+		return
+	if _hop:
+		_hop.kill()
+	if _beat < 0:
+		return
+	var target := Vector2(_centre(_beat), 18)
+	if snap or Settings.get_value("reduced_motion") or previous < 0:
+		_ball.position = target
+		return
+	# The marker only advances on the child's own note or the preview
+	# clock. A fast swipe replaces the old hop instead of queuing tweens.
+	if old_line != _line or previous > _beat:
+		_ball.position = target - Vector2(26,0)
+	var duration := .17 if _preview.is_stopped() else minf(.17, _preview.wait_time * .65)
+	_hop = create_tween()
+	_hop.tween_property(_ball, "position:x", target.x, duration)
+	_hop.parallel().tween_property(_ball, "position:y", 9., duration*.5).set_trans(Tween.TRANS_SINE)
+	_hop.tween_property(_ball, "position:y", target.y, duration*.5).set_trans(Tween.TRANS_SINE)
 
 
 func _show_book() -> void:
@@ -250,11 +343,14 @@ func _keyboard() -> Control:
 	for i in WHITE.size():
 		var note: int = WHITE[i]
 		var b := _key(ToyPiano.KEY_COLORS[note], Vector2(KEY_W - 4, KEY_H), ToyPiano.NAMES[note])
+		if note == 72:
+			b.draw.connect(func() -> void: b.draw_circle(Vector2(b.size.x/2, b.size.y-66), 3.5, Color("342432")))
 		b.position = Vector2(14 + i * KEY_W, 39)
 		board.add_child(b)
 		_bind(b, note)
 	for note: int in BLACK:
 		var b := _key(Color("3b3430"), Vector2(KEY_W * 0.58, KEY_H * 0.6), "")
+		b.draw.connect(func() -> void: _draw_sharp(b, note, b.size*.5))
 		b.position = Vector2((BLACK[note] + 1) * KEY_W - KEY_W * 0.29 + 12, 39)
 		board.add_child(b)
 		_bind(b, note)
@@ -370,7 +466,7 @@ func _played(note: int) -> void:
 ## The next key of the song glows gold, with an arrow over it; the others
 ## are as they were.
 func _glow() -> void:
-	_staff.queue_redraw()
+	_follow()
 	var at := _step if _preview.is_stopped() else _index - 1
 	_arrow.visible = not _song.is_empty()
 	if _arrow.visible:

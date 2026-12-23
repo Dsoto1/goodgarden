@@ -2,6 +2,22 @@ extends RefCounted
 
 
 static func keys(suite: Node) -> void:
+	var floor_keys := FloorPiano.new()
+	suite.add_child(floor_keys)
+	floor_keys.build()
+	var notes := []
+	for i in 8:
+		notes.append(floor_keys._note_at(Vector3((i-3.5)*floor_keys.KEY_W,0,.79)))
+	suite.eq(notes, FloorPiano.WHITE, "stepping on the inlaid letters plays the octave")
+	for sharp: int in FloorPiano.BLACK:
+		var at: Vector3 = floor_keys._keys[sharp].position
+		suite.eq(floor_keys._note_at(at), sharp, "a raised key sounds alone")
+	floor_keys._sound(65)
+	floor_keys._sound(65)
+	floor_keys._sound(66)
+	suite.check(is_equal_approx(floor_keys._keys[65].position.y,.1) and is_equal_approx(floor_keys._keys[66].position.y,.11), "a step releases the old key and lights just one new note")
+	floor_keys._sound(-1)
+	floor_keys.free()
 	var was := Christmas.on()
 	Settings.set_value(Christmas.KEY, true)
 	var panel := ToyKeyboardPanel.new()
@@ -11,6 +27,8 @@ static func keys(suite: Node) -> void:
 	await suite.frames(6)
 	panel._show_book()
 	await suite.frames(4)
+	var paper := panel.get_child(0) as ColorRect
+	suite.check(paper != null and paper.color.a == 1.0 and paper.color.get_luminance() > .8, "opaque cream paper behind the songbook even if the artwork is missing")
 	suite.check(panel._christmas and panel._book.find_children("*","Button",true,false).size() >= 10, "Christmas opens eight songs, with the usual book and keyboard within reach")
 	for scale in [1.0, UiStyle.MAX_TEXT]:
 		panel.theme = UiStyle.build_theme(scale)
@@ -30,6 +48,7 @@ static func keys(suite: Node) -> void:
 		panel._start_song(title)
 		suite.check(panel._song.size() == panel._beats.size() and panel._song.size() == panel.CAROLS[title][2] and panel._song.all(func(n: int) -> bool: return panel._keys.has(n)), "each note has a key and beat in "+title)
 		panel._demo()
+		suite.check(panel._beat == 0 and panel._ball.visible and panel._step == 0, "the gold ball marks the preview only")
 		panel._stop_demo()
 		suite.check(not WorldState.has_fact(panel._learn_key), "listening to "+title+" leaves it for the child")
 		for note: int in panel._song:
@@ -56,6 +75,7 @@ static func keys(suite: Node) -> void:
 	_touch(panel, 0, Vector2(799,180))
 	_touch(panel, 0, Vector2(53,180), "move")
 	suite.check(panel._step == 8 and played.size() == 8, "a descending slide plays the opening scale")
+	suite.check(panel._line == 8 and panel._beat == 8 and panel._ball.visible and panel._letter(66) == "F♯", "the next row is legible after a whole scale")
 	panel._show_book()
 	suite.check(panel._held.is_empty(), "turning the page lets go of every note")
 	panel.close()
@@ -88,6 +108,15 @@ static func _touch(panel: ToyKeyboardPanel, finger: int, local: Vector2, what :=
 
 
 static func homes(suite: Node, world: World) -> void:
+	var garden: SeedGarden = world.get_node("SeedGarden")
+	for kind: String in SeedGarden.HOME_FLOWERS.keys() + SeedGarden.KINDS.keys():
+		var sprout := Node3D.new()
+		var copy := Node3D.new()
+		garden._draw_plant(sprout,kind,0)
+		garden._draw_plant(copy,kind,0)
+		suite.check(sprout.get_child_count()==1 and sprout.get_child(0) is MeshInstance3D and sprout.get_child(0).mesh==copy.get_child(0).mesh, "a shared 3D sculpture marks freshly sown "+kind)
+		sprout.free()
+		copy.free()
 	var child := world.player
 	var visits := world.visits
 	var roads: Roads = world.get_node("Roads")

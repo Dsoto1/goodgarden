@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Family at home, sculpted seeds and two pianos** — [Captures and tablet checks](review/AT_HOME.md). Built on `eab3a62`. Keep household invitations per garden on this device and separate from album access. No automatic supper guests. Preserve the ten seed markers, touch targets and per-plot mesh reuse. Verify the cottage tap routes, eight-note guide, letter visibility at snowy dusk and single-note footsteps when integrating performance changes. Physical tablet checks remain open.
+
 **Open doors and Christmas songs** — [Game captures, room guide and tablet checks](review/OPEN_DOORS.md). Built on `03fd2d1`. Preserve the numbered doorways, per-garden discoveries and separate carol progress. Keep the additional interiors on demand. When bringing in Claude's performance work, retest the view from each door, the camera inside, returning to a saved room, and two fingers on the keyboard with audio on a physical tablet.
 
 **Painted countryside** — [Overlook, yard and rendering comparisons](review/PAINTED_COUNTRYSIDE.md). The new hedge follows the existing Bellhaven unlock. The sign sits on the outer garden post and the bench and hens have moved west. Test the return tap at the hedge and sustained walking on a physical tablet. Claude's branch also changes the hen sign, valley trees and particles. Keep a single hen sign beside the new ramp, with room to collect eggs and scatter grain.

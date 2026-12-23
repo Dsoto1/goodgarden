@@ -3,12 +3,16 @@ extends VBoxContainer
 const Family := preload("res://scripts/family.gd")
 const Mail := preload("res://scripts/family_letters.gd")
 var panel: ModalPanel
+var house_first := false
 var _anchors: Array[String] = []
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 10)
-	_home()
+	if house_first:
+		_house()
+	else:
+		_home()
 
 
 func _clear() -> void:
@@ -32,6 +36,7 @@ func _home(message := "") -> void:
 	_clear()
 	if message:
 		add_child(UiStyle.label(message, "PromptLabel"))
+	_button(self, "Our family in the village", "home", _house, true)
 	add_child(UiStyle.label("Connect this garden", "PromptLabel"))
 	add_child(UiStyle.label("Allow one picture gift with a preset note per sibling each game day, both ways. Only the latest stays on display. Disconnecting hides both cards. Anyone here can open any garden.", "SmallLabel"))
 	var count := 0
@@ -100,7 +105,7 @@ func _assign(text: String) -> void:
 	_home("Added to Letters." if Mail.write(text) else "No space for another letter. Check Letters.")
 
 
-func _edit(person: Dictionary) -> void:
+func _edit(person: Dictionary, from_house := false) -> void:
 	_clear()
 	var id: String = person.get("id", "")
 	add_child(UiStyle.label("Someone in our family", "PromptLabel"))
@@ -154,10 +159,13 @@ func _edit(person: Dictionary) -> void:
 	add_child(actions)
 	var save := _button(actions, "Save to tree", "tree", func() -> void:
 		if Family.store_person(id, nickname.text, Family.RELATIONS[role.selected], _anchors[anchor.selected], memory.text, remembered.button_pressed, origin.text):
-			_home("Saved to the family tree."), true)
+			if from_house:
+				_house()
+			else:
+				_home("Saved to the family tree."), true)
 	save.disabled = nickname.text.strip_edges().is_empty()
 	nickname.text_changed.connect(func(v: String) -> void: save.disabled = v.strip_edges().is_empty())
-	_button(actions, "Cancel", "back", _home)
+	_button(actions, "Cancel", "back", _house if from_house else _home)
 	if not id.is_empty():
 		if blocked.size() > 1:
 			add_child(UiStyle.label("Move the relatives connected to this person before removing them.", "SmallLabel"))
@@ -172,3 +180,90 @@ func _confirm(person: Dictionary) -> void:
 	_button(self, "Remove", "door", func() -> void:
 		Family.remove_person(person.id)
 		_home())
+
+
+func _house() -> void:
+	_clear()
+	add_child(UiStyle.label("Our family in the village", "PromptLabel"))
+	add_child(UiStyle.label("Choose together who appears in this garden. Only people you place can come home. Those who share a spot take turns each day.", "SmallLabel"))
+	var controls := HFlowContainer.new()
+	add_child(controls)
+	_button(controls, "Add to family tree", "tree", _edit.bind({}, true), true)
+	_button(controls, "Family settings", "back", _home)
+	var saved := {}
+	for member in Family.household():
+		saved[member.id] = member.style
+	for person in Family.tree():
+		if person.get("remembered",true) != false:
+			continue
+		var style: Dictionary = saved.get(person.id, {})
+		var row := HFlowContainer.new()
+		add_child(row)
+		var title := UiStyle.label(person.name + "  ·  " + (Family.PLACES[style.place] if style else person.role), "SmallLabel")
+		title.auto_translate = false
+		title.custom_minimum_size = Vector2(312,54)
+		row.add_child(title)
+		_button(row, "Change" if style else "Choose look", "paint", _portrait.bind(person,style),style.is_empty())
+		if style:
+			_button(row,"Stay in album","book",_save_role.bind(person.id,{}))
+	add_child(UiStyle.label("These choices stay on this device. A grown-up can come home from work when the child sets the table. People in loving memory stay in the album.", "SmallLabel"))
+
+
+func _save_role(id: String, style: Dictionary) -> void:
+	Family.place(id, style)
+	_house()
+
+
+func _portrait(person: Dictionary, old: Dictionary) -> void:
+	_clear()
+	var draft := Family.outfit(person,old)
+	var title := UiStyle.label(person.name + "  ·  " + person.role, "PromptLabel")
+	title.auto_translate = false
+	add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	add_child(row)
+	var mirror := preload("res://scripts/ui/gardener_portrait.gd").new()
+	mirror.custom_minimum_size = Vector2(180,225)
+	mirror.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(mirror)
+	mirror.show_relative(Family.portrait(draft))
+	var choices := HFlowContainer.new()
+	choices.size_flags_horizontal = SIZE_EXPAND_FILL
+	choices.add_theme_constant_override("h_separation", 6)
+	choices.add_theme_constant_override("v_separation", 6)
+	row.add_child(choices)
+	for field: Array in [["size","Age","child"],["skin","Skin","sun"],["hair_style","Style","flower"],["hair","Hair","paint"],["shirt","Shirt","heart"],["outfit","Outfit","star"],["glasses","Glasses","book"],["beard","Beard","leaf"]]:
+		var key: String = field[0]
+		if key == "size" and person.role in ["Parent", "Guardian", "Grandparent", "Great-grandparent"]:
+			continue
+		var b := UiStyle.story_button(field[1],false,field[2])
+		b.add_theme_font_size_override("font_size",24)
+		choices.add_child(b)
+		b.pressed.connect(func() -> void:
+			var variants: Array = Family.OPTIONS[key]
+			draft[key] = variants[(variants.find(draft[key])+1) % variants.size()]
+			mirror.show_relative(Family.portrait(draft))
+			choices.get_node("Beard").visible = draft.size != "Child")
+		if key == "beard":
+			b.name = "Beard"
+			b.visible = draft.size != "Child"
+	var places := HFlowContainer.new()
+	add_child(places)
+	var group := ButtonGroup.new()
+	var symbols := ["home","village","bread","hammer","flower"]
+	for location: String in Family.PLACES:
+		var b := UiStyle.story_button(Family.PLACES[location],false,symbols.pop_front())
+		b.add_theme_font_size_override("font_size",23)
+		b.toggle_mode = true
+		b.button_group = group
+		places.add_child(b)
+		b.toggled.connect(func(on: bool) -> void:
+			b.theme_type_variation = "PrimaryButton" if on else "StoryButton"
+			if on:
+				draft.place = location)
+		b.button_pressed = draft.place == location
+	var actions := HFlowContainer.new()
+	add_child(actions)
+	_button(actions,"Save in this garden","yes",_save_role.bind(person.id,draft),true)
+	_button(actions,"Cancel","back",_house)

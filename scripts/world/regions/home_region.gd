@@ -5,6 +5,7 @@ extends Region
 
 const Cottage := preload("res://scripts/world/regions/cottage.gd")
 const Room := preload("res://scripts/world/regions/cottage_room.gd")
+const MEAL := Room.MEAL
 const BedroomMirror := preload("res://scripts/world/bedroom_mirror.gd")
 const ChildProfile := preload("res://scripts/child_profile.gd")
 const Supper := preload("res://scripts/world/regions/supper.gd")
@@ -26,7 +27,7 @@ var _poured: Node3D # glasses of water on the table, on a day the water is poure
 var _shopping: Node3D # what the child bought at the market today, on the table
 var _nest_eggs: Node3D # eggs waiting in the nest box, until collected today
 var _egg_baskets: Node3D # the baskets of eggs, on a day they are collected
-## The little surprises in the jobs at home (a hidden egg, a supper guest).
+## The little surprises in the jobs at home (a hidden egg, a thirsty cat).
 var surprises: HomeSurprises
 ## What the child has grown, found and caught, kept by the west wall.
 var keepsakes: HomeKeepsakes
@@ -46,18 +47,18 @@ func build() -> void:
 		get_tree().call_group("main", "request_rest"), 0.6, 1.4)
 	bed.round_thing(Vector3(-3.0, 0.5, -1.9), Vector2(1.2, 0.8))
 	bed.reach = 1.6
-	BedroomMirror.build(self, Vector3(-1.16, 0.1, -1.76))
+	BedroomMirror.build(self, Vector3(-1.52, 0.1, -1.04))
 	# The calendar hangs over the bed, the first thing to see on waking.
 	WallCalendar.make(self, Vector3(-2.66, 1.72, -2.895))
 
 	# Supper table (practical life) with two stools.
-	Props.place(self, "table", Vector3(1.6, 0.1, -1.2))
+	Props.place(self, "table", MEAL + Vector3(1.6, 0.1, -1.2))
 	for dx: float in [-1.05, 1.05]:
-		Props.place(self, "stool", Vector3(1.6 + dx, 0.1, -1.2))
-	# The other stool is for tonight's guest. Keep the table job itself
+		Props.place(self, "stool", MEAL + Vector3(1.6 + dx, 0.1, -1.2))
+	# The other stool is for a family member. Keep the table job itself
 	# on the open side, separate from the child's place.
-	RestSpots.offer(self, Vector3(0.55, 0.45, -1.2), -PI / 2.0, "Sit at the table",
-		Vector3(1.53, 0.85, -1.2), 4.05, 22.0, -9.0, 0.42)
+	RestSpots.offer(self, MEAL + Vector3(0.55, 0.45, -1.2), -PI / 2.0, "Sit at the table",
+		MEAL + Vector3(1.53, 0.85, -1.2), 4.05, 22.0, -9.0, 0.37).round_thing(MEAL + Vector3(.55,.34,-1.2), Vector2(.46,.41))
 	_shopping = group_node("Shopping")
 	MeshKit.sphere(_shopping, 0.09, Vector3(2.04, 0.92, -1.76), "bread", Vector3(1.35, 0.7, 1), 8, 4)
 	MeshKit.sphere(_shopping, 0.05, Vector3(2.22, 0.92, -1.76), "white", Vector3(1, 1.3, 1), 6, 4)
@@ -67,12 +68,13 @@ func build() -> void:
 	_dress_up_peg(Vector3(3.86, 0, 1.4))
 	var pour := Interactable.create(self, Vector3(2.75, 0, -1.6), "Pour water for supper", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_pour_water", Vector3(2.75, 1.0, -2.4) + position), 0.6, 1.5)
-	pour.round_thing(Vector3(2.75, 0.55, -2.4), Vector2(1.1, 1.1))
+	pour.round_thing(Vector3(2.75, .84, -2.4), Vector2(1.16, 1.16))
 	pour.conditions = [{"not": {"fact": "home.poured_day", "is_today": true}}]
 	pour.guide_jobs.append("home_pour_water")
-	var table := Interactable.create(self, Vector3(1.6, 0, -0.4), "Set the table", func() -> void:
-		get_tree().call_group("main", "start_activity_here", "home_set_table", Vector3(1.6, 0.8, -1.2) + position), 0.7, 1.5)
-	table.round_thing(Vector3(1.6, 0.45, -1.2), Vector2(1.5, 0.8))
+	var table := Interactable.create(self, MEAL + Vector3(1.6, 0, -0.4), "Set the table", func() -> void:
+		get_tree().call_group("main", "start_activity_here", "home_set_table", MEAL + Vector3(1.6, 0.8, -1.2) + position), 0.7, 1.5)
+	table.round_thing(MEAL + Vector3(1.6, 0.7, -1.2), Vector2(1.22, 0.8))
+	table.tap_box(MEAL + Vector3(1.6,.88,-1.2), Vector3(1.39,.32,1.44))
 	table.conditions = [{"not": {"fact": "home.table_set_day", "is_today": true}}]
 	table.guide_jobs.assign(["home_set_table", "home.table_set_day"])
 	table.reach = 1.8
@@ -85,6 +87,10 @@ func build() -> void:
 	_vase = group_node("Vase")
 	MeshKit.cylinder(_vase, 0.06, 0.08, 0.2, Vector3(1.6, 0.96, -1.18), "cloth_blue", 8)
 	MeshKit.flowers(_vase, Vector3(1.6, 0.76, -1.18), 0.05, 4, 3)
+
+	# Plates, groceries, flowers and finished meals travel with the table.
+	for part: Node3D in [_table_settings,_vase,_supper,_shopping,_poured]:
+		part.position += MEAL
 
 	_letter = group_node("Letter")
 	Room.letter_stand(self, _letter)
@@ -127,7 +133,7 @@ func build() -> void:
 	add_child(cat)
 	_cat = cat
 	PetMoments.pettable(cat, "cat")
-	_cat_basket(Vector3(3.15, 0.1, -0.45))
+	_cat_basket(Vector3(1.28, 0.1, 2.32))
 	SoundSpot.calling(cat, "meow", Vector3(0, 0.3, 0), 10.0, Vector2(30, 70), -10.0)
 	_sign_bench(HomeSurprises.WORKBENCH)
 	keepsakes = HomeKeepsakes.new()
@@ -152,8 +158,7 @@ func build() -> void:
 	# The see-through walls and roof hide and show as one, so their pieces can
 	# be drawn as a few merged meshes.
 	StaticBatch.merge(cutaway, 40.0)
-	var room := add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
-	room.player_exited.connect(surprises.end_visit, CONNECT_DEFERRED)
+	add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
 	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 48.0, "distance": 10.5, "height": 0.91, "fov": 42.0})
 
 

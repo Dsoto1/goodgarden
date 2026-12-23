@@ -156,6 +156,8 @@ static func store_person(id: String, nickname: String, role: String, parent: Str
 				placed[p.id] = true
 		if sorted.size() == before:
 			return false
+	if remembered:
+		_forget_places(id)
 	Settings.set_value("family_tree", sorted)
 	return true
 
@@ -164,5 +166,77 @@ static func remove_person(id: String) -> bool:
 	if id.is_empty() or branch(id).size() > 1:
 		return false
 	var people := tree()
+	_forget_places(id)
 	Settings.set_value("family_tree", people.filter(func(p): return p.id != id))
 	return true
+
+
+# A separate opt-in for each garden. Reading the album never places
+# anyone in the world. These local approvals do not travel in a save.
+const PLACES := {"home":"At home", "market":"Market", "bakery":"Bakery", "shop":"Workshop", "flowers":"Garden"}
+const OPTIONS := {
+	"place": ["home", "market", "bakery", "shop", "flowers"],
+	"size": ["Grown-up", "Child"],
+	"hair_style": ["long", "tousled", "bun", "cropped", "braid", "curly", "bald"],
+	"hair": ["hair_brown","hair_dark","hair_black","hair_blond","hair_dirty_blond","hair_red","hair_grey"],
+	"skin": Profile.CHOICES.skin, "shirt": Profile.CHOICES.shirt,
+	"outfit": ["Trousers", "Skirt"], "glasses": [false, true], "beard": [false, true]
+}
+
+
+static func outfit(person: Dictionary, choices: Dictionary) -> Dictionary:
+	var style := {}
+	for key: String in OPTIONS:
+		var list: Array = OPTIONS[key]
+		style[key] = choices[key] if choices.get(key) in list else list[0]
+	if person.role in ["Parent","Grandparent","Great-grandparent","Guardian"]:
+		style.size = "Grown-up"
+	elif person.role == "Sibling" and not choices.has("size"):
+		style.size = "Child"
+	return style
+
+
+static func portrait(style: Dictionary) -> Dictionary:
+	var child: bool = style.size == "Child"
+	var look := {"skin":style.skin, "shirt":style.shirt, "hair_style":style.hair_style, "hair":style.hair,
+		"eyes":"iris_brown", "glasses":style.glasses, "pants":"cloth_blue", "shoes":"shoe",
+		"height":.77 if child else 1.0, "collar":"cloth_cream"}
+	if style.outfit == "Skirt":
+		look.skirt = "cloth_blue"
+	if style.beard and not child:
+		look.beard = style.hair
+	return look
+
+
+static func household() -> Array:
+	var out := []
+	var saved: Variant = Settings.device_value("households").get(me())
+	if saved is Dictionary:
+		for p in tree():
+			if p.get("remembered",true) == false and saved.get(p.id) is Dictionary:
+				out.append({"id":p.id, "name":p.name, "style":outfit(p,saved[p.id])})
+	return out
+
+
+static func place(id: String, choices: Dictionary) -> bool:
+	for p in tree():
+		if p.id != id or p.get("remembered",true) != false:
+			continue
+		var spots: Dictionary = Settings.device_value("households").duplicate(true)
+		var people: Dictionary = spots[me()] if spots.get(me()) is Dictionary else {}
+		if choices.is_empty():
+			people.erase(id)
+		else:
+			people[id] = outfit(p, choices)
+		spots[me()] = people
+		Settings.set_value("households",spots)
+		return true
+	return false
+
+
+static func _forget_places(id: String) -> void:
+	var spots: Dictionary = Settings.device_value("households").duplicate(true)
+	for people in spots.values():
+		if people is Dictionary:
+			people.erase(id)
+	Settings.set_value("households",spots)

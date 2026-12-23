@@ -15,6 +15,7 @@ var _drag := false
 var _moved := 0.0
 var _still := false
 var _pending := {}
+var _relative := false
 
 
 func _ready() -> void:
@@ -64,10 +65,18 @@ func show_child(choices: Dictionary, wave := false) -> void:
 		_build()
 
 
+func show_relative(look: Dictionary) -> void:
+	_pending = look
+	_relative = true
+	_wave = 0 if _still else 1.35
+	if not model:
+		_build()
+
+
 func _build() -> void:
 	if model:
 		model.free()
-	model = CharacterModel.new().build(Profile.look(_pending))
+	model = CharacterModel.new().build(_pending if _relative else Profile.look(_pending))
 	_pending = {}
 	_stage.add_child(model)
 	model.position.x = 1000.0
@@ -94,6 +103,9 @@ func _compose() -> void:
 	_camera.size = lerpf(1.76, 0.94, _zoom)
 	var eyes := model.eye_height() if model else 1.04
 	_camera.position = Vector3(1000, lerpf(0.765, eyes - 0.105, _zoom), 3.2)
+	if _relative and eyes > 1.26:
+		_camera.size = 2.18
+		_camera.position.y = .96
 
 
 func _process(delta: float) -> void:

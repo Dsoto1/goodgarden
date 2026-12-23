@@ -34,6 +34,7 @@ const PLOTS := [
 ]
 var yard := preload("res://scripts/world/cottage_garden.gd").new()
 var _plots: Array[Node3D] = []
+var _sculptures := {} # per garden, shared by repeated crops and growth stages
 var _visits := preload("res://scripts/world/bloom_visits.gd").new()
 
 
@@ -121,6 +122,8 @@ func _plot(k: int) -> void:
 	var it := Interactable.create(root, Vector3.ZERO, "Plant a seed", Callable(), 0.42, 0.9)
 	it.round_thing(Vector3(0, 0.14, 0), Vector2(1.38, 0.3), false)
 	it.tap_box(Vector3(0, 0.13, 0), Vector3(1.46, 0.34, 1.22))
+	it.tap_box(Vector3(0,.48,-.12),Vector3(.79,.86,.72))
+	it.get_child(-1).name = "PlantTap"
 	it.reach = 1.64
 	it.approach_axis = Vector3.BACK
 	it.action = func() -> void:
@@ -203,6 +206,11 @@ func sync() -> void:
 		var kind := _planted(k)
 		var s := stage(k)
 		var wet := not kind.is_empty() and int(WorldState.get_fact(_fact(k, "watered_day"), -1)) == Days.current_day
+		var target := it.get_node("PlantTap") as CollisionShape3D
+		target.set_deferred("disabled",kind.is_empty())
+		var top := 1.77 if s==3 and kind=="sunflower" else (1.27 if s==3 else (.49 if s==1 else .97))
+		target.position.y = top*.5
+		(target.shape as BoxShape3D).size.y = top
 		if kind.is_empty():
 			it.prompt = "Plant a seed"
 			it.icon = "seedling"
@@ -226,6 +234,16 @@ func sync() -> void:
 
 
 func _draw_plant(at: Node3D, kind: String, s: int) -> void:
+	var key := kind + str(s)
+	if _sculptures.has(key):
+		var saved: Array = _sculptures[key]
+		var copy := MeshInstance3D.new()
+		copy.name = "Batched"
+		copy.mesh = saved[0]
+		copy.material_override = saved[1]
+		at.add_child(copy)
+		at.set_meta("nectar", saved[2])
+		return
 	var color: String = HOME_FLOWERS[kind][2] if kind in HOME_FLOWERS else KINDS[kind][4]
 	match s:
 		0:
@@ -233,18 +251,21 @@ func _draw_plant(at: Node3D, kind: String, s: int) -> void:
 				var spot := Vector3(-0.36 + i * 0.36, 0.077, 0)
 				MeshKit.sphere(at, 0.128, spot, "soil_dark", Vector3(1, 0.47, 0.88), 7, 3)
 				MeshKit.sphere(at, 0.055, spot + Vector3.UP * 0.053, "bread", Vector3(1, 0.56, 0.8), 7, 3)
-			# A tiny illustrated seed marker stays until the first leaves appear.
-			MeshKit.box(at, Vector3(0.055, 0.38, 0.055), Vector3(0, 0.23, -0.29), "wood_light")
-			MeshKit.box(at, Vector3(0.39, 0.32, 0.06), Vector3(0, 0.51, -0.29), "cloth_cream")
-		1:
-			MeshKit.cylinder(at, 0.012, 0.012, 0.14, Vector3(0, 0.07, 0), "leaf", 5)
-			for side: float in [-1.0, 1.0]:
-				MeshKit.sphere(at, 0.05, Vector3(side * 0.05, 0.15, 0), "leaf_light", Vector3(1.2, 0.4, 0.7), 6, 3)
-		2:
-			MeshKit.cylinder(at, 0.02, 0.02, 0.4, Vector3(0, 0.2, 0), "leaf", 5)
-			for i in 4:
-				var a := i * TAU / 4.0
-				MeshKit.sphere(at, 0.09, Vector3(cos(a) * 0.12, 0.18 + i * 0.05, sin(a) * 0.12), "leaf", Vector3(1.2, 0.4, 0.8), 6, 3)
+			_seed_sculpture(at,kind,color)
+		1, 2:
+			# Fresh paired seed leaves, then taller folded leaves and a bud.
+			var tall := s == 2
+			for i in 3:
+				var x := (i-1)*.37
+				var h := (.49 if tall else .24) * (1.14 if i==1 else .87)
+				var z := -.07 if i==1 else .091
+				MeshKit.cylinder(at,.018,.024,h,Vector3(x,.07+h*.5,z),"leaf",6)
+				for side in [-1,1]:
+					_leaf(at,Vector3(x,h,z),side,.96 if tall else .76)
+					if tall:
+						_leaf(at,Vector3(x,h*.56,z+.01),side,.86)
+				if tall:
+					MeshKit.sphere(at,.067,Vector3(x,h+.078,z),color if produce(kind)=="flowers" else "leaf_light",Vector3(1,1.53,1),7,3)
 		_:
 			match kind:
 				"sunflower":
@@ -304,15 +325,70 @@ func _draw_plant(at: Node3D, kind: String, s: int) -> void:
 	# Bake only the plant that changed. The pumpkin is an imported prop.
 	if s != 3 or kind != "pumpkin":
 		StaticBatch.bake_accessories(at)
-	if s == 0:
-		var stamp := Icon.stamp(icon(kind)) as AtlasTexture
-		var marker := Sprite3D.new()
-		marker.texture = stamp.atlas
-		marker.region_enabled = true
-		marker.region_rect = stamp.region
-		marker.pixel_size = 0.29 / stamp.region.size.x
-		marker.position = Vector3(0, 0.51, -0.25)
-		at.add_child(marker)
+		var model := at.get_node("Batched") as MeshInstance3D
+		_sculptures[key] = [model.mesh, model.material_override, at.get_meta("nectar",Vector3.ZERO)]
+
+
+func _leaf(host: Node3D, p: Vector3, side: int, scale_by: float) -> void:
+	var centre := p + Vector3(side*.108,.054,.008)*scale_by
+	var leaf := MeshKit.sphere(host,.11*scale_by, centre, "leaf_light" if side==1 else "leaf", Vector3(1.31,.35,.71),7,3)
+	leaf.rotation.z = .5*side
+	MeshKit.sphere(host,.081*scale_by,centre+Vector3.UP*.031*scale_by,"leaf_light",Vector3(1,.12,.1),5,2).rotation.z=.5*side
+
+
+# A carved miniature of what will grow, fixed above the three seed mounds.
+# No square label, camera-facing sprite, or illustration atlas in the soil.
+func _seed_sculpture(at: Node3D, kind: String, color: String) -> void:
+	MeshKit.cylinder(at,.035,.046,.46,Vector3(0,.305,-.19),"wood_light",8)
+	MeshKit.cylinder(at,.061,.059,.055,Vector3(0,.378,-.19),"cloth_gold",9)
+	for side in [-1,1]:
+		_leaf(at,Vector3(0,.29,-.19),side,1.08)
+	var head := Node3D.new()
+	at.add_child(head)
+	head.position = Vector3(0,.626,-.183)
+	head.rotation.x = -.57
+	match kind:
+		"pumpkin":
+			for i in 9:
+				var a := i*TAU/9
+				MeshKit.sphere(head,.122,Vector3(cos(a)*.123,0,sin(a)*.123),"cloth_gold" if i%2 else "bread",Vector3(1,1.49,1),7,4)
+			MeshKit.cylinder(head,.036,.047,.12,Vector3.UP*.211,"pine",7).rotation.z=-.28
+		"bean":
+			for side in [-1,1]:
+				for j in 5:
+					var p := Vector3(side*(.061+.039*j),.156-j*.086,0)
+					MeshKit.sphere(head,.068,p,"leaf_light" if side==1 else "leaf",Vector3(1,1.36,1),7,3)
+					MeshKit.sphere(head,.036,p+Vector3.BACK*.049,"leaf_light",Vector3.ONE,6,3)
+		"strawberry":
+			MeshKit.sphere(head,.204,Vector3.UP*.067,"cloth_red",Vector3(1,.86,.88),10,5)
+			MeshKit.cone(head,.201,.304,Vector3.DOWN*.108,"cloth_red",10).rotation.x=PI
+			for i in 5:
+				MeshKit.sphere(head,.084,Vector3((i-2)*.064,.211,0),"leaf",Vector3(.61,1.23,1),6,3).rotation.z=(2-i)*.53
+			for j in 3:
+				for side in [-1,0,1]:
+					MeshKit.sphere(head,.016,Vector3(side*(.107-j*.025),.111-j*.097,.175-abs(side)*.029-j*j*.015),"cloth_cream",Vector3.ONE,5,2)
+		"lavender":
+			for i in [-1,0,1]:
+				for j in 5:
+					var spot := Vector3(i*(.085+.021*j), j*.081-.158-abs(i)*.089,0)
+					MeshKit.sphere(head,.077-.007*j,spot,"cloth_purple" if j%2 else "flower_pink",Vector3(1,1.27,1),7,3)
+		"sunflower":
+			for i in 13:
+				var a := i*TAU/13
+				MeshKit.sphere(head,.124,Vector3(cos(a),sin(a),0)*.167,"flower_yellow" if i%2 else "cloth_gold",Vector3(1,.49,.31),7,3).rotation.z=a
+			MeshKit.sphere(head,.142,Vector3.BACK*.044,"wood_dark",Vector3(1,1,.61),10,4)
+			for i in 8:
+				MeshKit.sphere(head,.019,Vector3(.085,0,.113).rotated(Vector3.BACK,i*TAU/8),"bread",Vector3.ONE,6,2)
+		"sweetpea","thrift":
+			for i in 3:
+				var bud := Node3D.new()
+				head.add_child(bud)
+				bud.position = Vector3((i-1)*.153,.061 if i==1 else -.08,0)
+				bud.rotation.z = (1-i)*.43
+				_flower_head(bud,kind,"flower_white" if i==1 and kind=="sweetpea" else color)
+		_:
+			head.scale = Vector3.ONE * 1.78
+			_flower_head(head, kind, color)
 
 
 ## A ring of slim white petals, a pink cup with a curled centre, or a
