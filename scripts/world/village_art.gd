@@ -3,6 +3,7 @@ extends RefCounted
 ## doors and roof shapes giving each house a distinct silhouette. Local +Z
 ## faces the street. The region batches all the fixed pieces together.
 
+const Cloth := preload("res://scripts/world/market_cloth.gd")
 const Vine := preload("res://scripts/world/flowering_vine.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
 const WindowLight := preload("res://scripts/world/window_light.gd")
@@ -85,10 +86,7 @@ static func _window(parent: Node3D, at: Vector3, w: float, h: float, shutters :=
 static func _window_box(parent: Node3D, at: Vector3, flower: String) -> void:
 	MeshKit.box(parent, Vector3(1.06, 0.22, 0.31), at, OAK)
 	MeshKit.box(parent, Vector3(1.18, 0.075, 0.35), at + Vector3.UP * 0.09, TIMBER)
-	for k in 5:
-		var p := at + Vector3(k * 0.21 - 0.42, 0.19 + 0.055 * (k % 2), 0.065)
-		MeshKit.sphere(parent, 0.16, p, "leaf" if k % 2 else "leaf_light", Vector3(1, 0.76, 1), 5, 3)
-		MeshKit.sphere(parent, 0.088, p + Vector3(0, 0.07, 0.11), flower if k % 2 == 0 else "flower_white", Vector3.ONE, 6, 3)
+	Vine.new().window_box(parent, at, Palette.color(flower))
 
 
 ## A painted plank door recessed into a round-headed frame. Shop doors have
@@ -130,14 +128,10 @@ static func lantern(parent: Node3D, center: Vector3, ground_y := 0.045) -> void:
 ## A row of stitched, rounded fabric tabs. Splitting the fabric by colour
 ## keeps the scallops lined up with the stripes, even on a rotated stall.
 static func _awning(parent: Node3D, at: Vector3, width: float, reach: float, slope: float, paint: String) -> void:
+	# Leave room for the cloth to sag between the two rails.
+	at.y += 0.035
 	var edge := at + Vector3(0, -sin(slope) * reach, cos(slope) * reach)
-	var breadth := width / 9.0
-	for i in 9:
-		var shade := paint if i % 2 == 0 else "cloth_cream"
-		var across := Vector3((i - 4) * breadth, 0, 0)
-		MeshKit.box(parent, Vector3(breadth, 0.051, reach), (at + edge) / 2 + across, shade).rotation.x = slope
-		MeshKit.box(parent, Vector3(breadth, 0.14, 0.05), edge + across - Vector3.UP * 0.05, shade)
-		_disc(parent, edge + across - Vector3.UP * 0.1, breadth * 0.5, 0.04, shade, 12)
+	Cloth.new().hang(parent, at, width, reach, slope, paint)
 	MeshKit.box(parent, Vector3(width + 0.09, 0.072, 0.08), edge + Vector3(0, -0.055, -0.08), TIMBER)
 
 
@@ -149,7 +143,7 @@ static func stall(root: Node3D, colour: String) -> void:
 	for x: float in [-0.87, 0.87]:
 		MeshKit.box(root, Vector3(0.09, 2.38, 0.09), Vector3(x, 1.19, -0.36), TIMBER)
 		MeshKit.box(root, Vector3(0.09, 2.08, 0.09), Vector3(x, 1.04, 0.49), TIMBER)
-		MeshKit.box(root, Vector3(0.12, 0.1, 1.16), Vector3(x, 2.18, 0.065), OAK).rotation.x = 0.33
+		MeshKit.box(root, Vector3(0.12, 0.1, 1.16), Vector3(x, 2.13, 0.065), OAK).rotation.x = 0.33
 		MeshKit.sphere(root, 0.09, Vector3(x, 2.49, -0.36), "gold", Vector3.ONE, 6, 3)
 		_brace(root, Vector3(x, 1.57, 0.48), Vector3(x * 0.53, 1.98, 0.48), 0.07)
 		_brace(root, Vector3(0, 0.14, 0.34), Vector3(x, 0.59, 0.34), 0.085, "wood_light")
@@ -219,7 +213,7 @@ static func _shop(front: Node3D, bakery: bool) -> void:
 		MeshKit.box(front, Vector3(2.45, 0.13, 0.62), Vector3(1.62, 0.7, 0.22), TIMBER)
 		_awning(front, Vector3(1.62, 2.65, 0), 2.51, 0.84, 0.42, "cloth_red")
 		for x in [0.49, 2.75]:
-			MeshKit.box(front, Vector3(0.08, 0.085, 0.86), Vector3(x, 2.38, 0.39), TIMBER).rotation.x = 0.42
+			MeshKit.box(front, Vector3(0.08, 0.085, 0.74), Vector3(x, 2.38, 0.36), TIMBER).rotation.x = 0.42
 		for x in [-1.5, 1.5]:
 			_window(front, Vector3(x, 3.99, 0), 0.52, 0.6)
 	else:

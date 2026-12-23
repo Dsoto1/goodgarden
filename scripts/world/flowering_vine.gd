@@ -33,8 +33,68 @@ func grow(wall: Node3D, path: PackedVector3Array, petals: Color, variety: int) -
 				_flower(p+offset+Vector3.BACK*.135, _rng.randf_range(.092,.16), petals)
 			last = p
 			twig += 1
+	_attach(wall, "Climber")
+
+
+## A loose spray above the sill, with the two outer sprigs falling over
+## the lip. All positions are local to the planter, facing the street.
+func window_box(wall: Node3D, at: Vector3, petals: Color) -> void:
+	_rng.seed = petals.to_rgba32()
+	_brush.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side in [-1, 1]:
+		var lip := Vector3(side * 0.41, 0.16, 0.20)
+		_leaf(lip, Vector3(side * 0.22, -0.14, 0.07))
+		_leaf(lip, Vector3(-side * 0.09, -0.23, 0.06))
+	for i in 5:
+		var x := (i - 2) * 0.225
+		var base := Vector3(x, 0.14, 0.11)
+		var tall := i % 2 == 1
+		for side in [-1, 1]:
+			_leaf(base, Vector3(side * 0.19, _rng.randf_range(0.15, 0.28), 0.09))
+		var y := (0.31 if tall else 0.20) + _rng.randf_range(-0.035, 0.035)
+		var center := Vector3(x, y, 0.24 if tall else 0.29)
+		_daisy(center, 0.108 if tall else _rng.randf_range(0.134, 0.155), Color("fff6d8") if tall else petals)
+	_brush.index()
+	_attach(wall, "WindowGarden", at)
+
+
+func _daisy(center: Vector3, r: float, dye: Color) -> void:
+	var phase := _rng.randf_range(0.0, TAU)
+	var core := center + Vector3.BACK * 0.035
+	var rim := PackedVector3Array()
+	var dark := dye.darkened(0.24)
+	var light := dye.lightened(0.18)
+	for i in 5:
+		var angle := phase + TAU * i / 5.0
+		var ray := Vector3(cos(angle), sin(angle), 0)
+		var wing := Vector3(-ray.y, ray.x, 0)
+		rim.append(center + (ray + wing * 0.73) * r * 0.31 + Vector3.BACK * 0.005)
+		# Fan three triangles from the throat to the rounded petal rim.
+		var normal := (Vector3.BACK - ray * 0.22).normalized()
+		var prev := center + r * (ray * 0.58 + wing * 0.39)
+		for point: Vector3 in [ray * 0.96 + wing * 0.24, ray * 0.96 - wing * 0.24, ray * 0.58 - wing * 0.39]:
+			var tip := center + r * point + Vector3.BACK * 0.02
+			_brush.set_normal(Vector3.BACK)
+			_brush.set_color(dark)
+			_brush.add_vertex(center)
+			_brush.set_normal(normal)
+			_brush.set_color(light)
+			_brush.add_vertex(prev)
+			_brush.add_vertex(tip)
+			prev = tip
+	_brush.set_normal(Vector3.BACK)
+	for i in 5:
+		_brush.set_color(Color("ffde67"))
+		_brush.add_vertex(core)
+		_brush.set_color(Color("dc690c"))
+		_brush.add_vertex(rim[i])
+		_brush.add_vertex(rim[i-1])
+
+
+func _attach(wall: Node3D, label: String, at := Vector3.ZERO) -> void:
 	var vine := MeshInstance3D.new()
-	vine.name = "Climber"
+	vine.name = label
+	vine.position = at
 	vine.mesh = _brush.commit()
 	vine.material_override = Style.material("solid", {"use_vertex_color":true})
 	wall.add_child(vine)
