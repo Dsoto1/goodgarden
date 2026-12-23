@@ -27,8 +27,7 @@ static func _cover(suite: Node) -> void:
 	suite.eq(valley.texture, load("res://assets/storybook/welcome.webp"), "opening a garden keeps the illustrated title")
 	cover.show_caption()
 	suite.check(cover._caption.visible and cover._bloom.texture != null, "native loading has the illustrated flower")
-	suite.eq(TitleScreen.picture_size(Vector2(1024, 768)), Vector2(1152, 768), "4:3 keeps the left edge and kitten in view")
-	suite.eq(TitleScreen.picture_size(Vector2(720, 1280)), Vector2(720, 432), "portrait layout fits the entire lettering")
+	_resize_pages(suite)
 	suite.eq(cover.mouse_filter, Control.MOUSE_FILTER_STOP, "the cover keeps taps off the half-built world")
 	var first := cover.line.text
 	var seen := {first: true}
@@ -41,6 +40,30 @@ static func _cover(suite: Node) -> void:
 	suite.eq(cover.progress, 1.0, "the seedling never shrinks back")
 	suite.check(cover.lines().size() == LoadingCover.LINES.size() and first == cover.lines()[0], "the page gets the same lines in order")
 	cover.free()
+
+
+## Both the live painting and the illustrated buttons must survive a change
+## of orientation while open. Compare their actual rectangles after each turn.
+static func _resize_pages(suite: Node) -> void:
+	const Story := preload("res://scripts/ui/storybook.gd")
+	var screen := Control.new()
+	suite.add_child(screen)
+	var cover := LoadingCover.new()
+	screen.add_child(cover)
+	var page := Story.Board.new()
+	page.texture = Story.art("book")
+	page.mount(screen)
+	var close := Story.hit("Close")
+	Story.place(page, close, 0.925, 0, 0.075, 0.14)
+	var titles := []
+	var corners := []
+	for view: Vector2 in [Vector2(1280, 960), Vector2(1680, 720), Vector2(1280, 1706), Vector2(1280, 720)]:
+		screen.size = view
+		titles.append(cover.get_node("Valley").get_rect())
+		corners.append(page.position + close.position)
+	suite.eq(titles, [Rect2(0, 120, 1280, 720), Rect2(200, 0, 1280, 720), Rect2(0, 0, 1280, 720), Rect2(0, 0, 1280, 720)], "tablet, ultrawide, portrait and landscape keep the complete title painting")
+	suite.eq(corners, [Vector2(1184, 120), Vector2(1384, 0), Vector2(1184, 493), Vector2(1184, 0)], "the touch target follows the journal's painted corner after each resize")
+	screen.free()
 
 
 static func _web_page(suite: Node) -> void:

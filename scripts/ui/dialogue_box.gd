@@ -112,6 +112,7 @@ func _on_line(line: Dictionary) -> void:
 			var arrow := TextureRect.new()
 			arrow.texture = Story.art("arrow")
 			arrow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			arrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			Story.place(next, arrow, 0, 0, 1, 1)
 		next.pressed.connect(Dialogue.advance)

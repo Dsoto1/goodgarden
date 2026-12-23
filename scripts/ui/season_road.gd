@@ -6,6 +6,7 @@ extends Control
 ## in softer colours. Petals, bees' dots, leaves or snowflakes drift over the
 ## current season (never with "Less motion").
 
+const Fit := preload("res://scripts/ui/painting_fit.gd")
 const SEASONS := 4
 const PAPER := Color("fbf3dc")
 var _seasons := preload("res://scripts/ui/storybook.gd").art("seasons")
@@ -61,7 +62,8 @@ func _draw() -> void:
 	var tile := _seasons.get_size() / 2.0
 	for i in SEASONS:
 		var source := Rect2(Vector2(i % 2, i / 2) * tile, tile).grow(-2)
-		draw_texture_rect_region(_seasons, Rect2(i * _span(), 0, _span(), size.y), source)
+		var panel := Rect2(i * _span(), 0, _span(), size.y)
+		draw_texture_rect_region(_seasons, panel, Fit.crop(source, panel.size))
 	_road()
 	_soften()
 	_names()

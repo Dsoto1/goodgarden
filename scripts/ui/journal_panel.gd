@@ -31,7 +31,7 @@ func show_journal() -> void:
 	open_surface()
 	var book := Story.Board.new()
 	book.texture = Story.art("book")
-	Story.place(self, book, 0, 0, 1, 1)
+	book.mount(self)
 	_heading = UiStyle.label("", "HeadingLabel")
 	_heading.add_theme_font_size_override("font_size", mini(37, roundi(34 * UiStyle.text_scale())))
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

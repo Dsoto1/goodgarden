@@ -3,6 +3,7 @@ extends Control
 ## Keep the title painting in place while a garden opens. On Web the page
 ## animates just the caption so it can move while the main thread is busy.
 
+const Fit := preload("res://scripts/ui/painting_fit.gd")
 const LINES := [
 	"Waking the hens…",
 	"Watering the beans…",
@@ -26,6 +27,7 @@ func _init() -> void:
 		_lines.append(tr(l))
 	_picture.name = "Valley"
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_picture.texture = TitleScreen.picture()
 	add_child(_picture)
@@ -53,13 +55,19 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), TitleScreen.PAPER)
+	if size.x <= size.y:
+		draw_rect(Rect2(Vector2.ZERO, size), TitleScreen.PAPER)
+	else:
+		Fit.margins(self, Rect2(Vector2.ZERO, size), Fit.title(size))
 
 
 func _layout() -> void:
-	_picture.size = TitleScreen.picture_size(size)
+	var frame := Fit.title(size)
+	_picture.size = frame.size
+	_picture.position = frame.position
+	queue_redraw()
 	var portrait := size.x <= size.y
-	var middle := Vector2(_picture.size.x * 0.20, size.y * 0.62)
+	var middle := frame.position + frame.size * Vector2(0.20, 0.62)
 	if portrait:
 		middle = Vector2(size.x / 2, (_picture.size.y + size.y) / 2)
 	_caption.scale = Vector2.ONE * (1.8 if portrait else 1.0)

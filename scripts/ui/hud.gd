@@ -23,7 +23,7 @@ var _map_tile: Button
 var _family: Button
 var _pack: Icon.Tile
 const Story := preload("res://scripts/ui/storybook.gd")
-var _pocket: TextureRect
+var _pocket: Story.Board
 var _pack_title: Label
 var _caption: PanelContainer
 var _caption_label: Label
@@ -141,7 +141,7 @@ func _ready() -> void:
 	_tiles.add_child(_pack)
 	_pocket = Story.Board.new()
 	_pocket.name = "Pocket"
-	Story.place(self, _pocket, 0, 0, 1, 1)
+	_pocket.mount(self)
 	var tools := Control.new()
 	Story.place(_pocket, tools, 0, 0, 1, 1)
 	# Centers on the six embroidered labels, in fractions of the painting.
@@ -297,6 +297,7 @@ func _pack_item(row: Control, id: String, label: String, action: String, center:
 		var flap := TextureRect.new()
 		flap.name = id + "_flap"
 		flap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		flap.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		flap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Story.place(_pocket, flap, center - 0.074, 0.258, 0.148, 0.634)
 		var update_flap := func() -> void:
@@ -348,7 +349,7 @@ func _input(event: InputEvent) -> void:
 		_show_pack(false)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var point := get_global_transform_with_canvas().affine_inverse() * (event as InputEventMouseButton).position
+		var point := _pocket.get_global_transform_with_canvas().affine_inverse() * (event as InputEventMouseButton).position
 		var uv := point / _pocket.size
 		var on_tools := Rect2(0.10, 0.24, 0.84, 0.62).has_point(uv)
 		var on_close := uv.x >= 0.87 and uv.y <= 0.22
