@@ -2313,7 +2313,7 @@ func test_vertical_slice_end_to_end() -> void:
 		check(ready, "all 13 keys play without runtime synthesis for " + voice)
 	var c4 := ToyPiano._note(60, "piano")
 	check(c4 is AudioStreamWAV and c4.data.size() > 1000 and ToyPiano._note(60, "bells") != c4, "the toy piano has notes in two voices")
-	check(ToyPiano._fun("drum") is AudioStreamWAV, "and fun sounds")
+	check(ToyPiano.FUN.keys().all(func(f: String) -> bool: return ToyPiano._load_note(f) and absf(ToyPiano._fun(f).get_length() - ToyPiano.FUN[f]) < 0.05), "and fun sounds, ready made (tools/bake_sounds.tscn)")
 	var home_patch := world.get_node("SeedGarden") as SeedGarden
 	WorldState.set_fact("seeds.poppy", 1)
 	check("poppy" in SeedGarden.found_kinds(), "found seeds can be planted")

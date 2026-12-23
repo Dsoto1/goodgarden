@@ -1,11 +1,13 @@
 extends RefCounted
-## Pages and boards for small fingers: a tap just beside a button counts, and
-## between two small pieces the nearer one is picked up.
+## Pages and boards for small fingers: a tap just beside a button counts,
+## between two small pieces the nearer one is picked up, and the toy piano
+## plays for every finger.
 
 
 static func run(suite: Node) -> void:
 	await _buttons(suite)
 	await _pieces(suite)
+	await _piano(suite)
 
 
 static func _finger(at: Vector2, pressed: bool, device := InputEvent.DEVICE_ID_EMULATION) -> InputEventMouseButton:
@@ -22,6 +24,7 @@ static func _buttons(suite: Node) -> void:
 	var help: Node = preload("res://scripts/ui/near_buttons.gd").new()
 	suite.add_child(help)
 	var page := ModalPanel.new()
+	page.theme = UiStyle.build_theme(1.0)
 	suite.add_child(page)
 	page.open()
 	var said: Array[String] = []
@@ -96,3 +99,76 @@ static func _pieces(suite: Node) -> void:
 	suite.check(right, "of seeds that lie close together the one under the finger is picked up")
 	step.free()
 	await suite.frames()
+
+
+## Fingers on the glass, passed on by the engine the way a tablet's are: it
+## makes a mouse of the first one only.
+static func _touch(suite: Node, finger: int, at: Vector2, down := true, slide := false) -> void:
+	var event: InputEvent = InputEventScreenDrag.new() if slide else InputEventScreenTouch.new()
+	event.index = finger
+	event.position = suite.get_viewport().get_screen_transform() * at
+	if not slide:
+		event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+static func _piano(suite: Node) -> void:
+	var page := ToyKeyboardPanel.new()
+	page.theme = UiStyle.build_theme(1.0)
+	suite.add_child(page)
+	page.show_keyboard()
+	await suite.frames(3)
+	page._free_play()
+	var middle := func(note: int) -> Vector2:
+		var key: Button = page._keys[note]
+		return key.get_global_transform_with_canvas() * Vector2(key.size.x / 2.0, key.size.y * 0.8)
+	# What has sounded since the last look: the players take turns.
+	var last := [ToyPiano._next]
+	var heard := func() -> Array:
+		var out := []
+		while last[0] != ToyPiano._next:
+			out.append(ToyPiano._players[last[0]].stream)
+			last[0] = (last[0] + 1) % ToyPiano.VOICES
+		return out
+	var notes := func(list: Array) -> Array: return list.map(func(n: int) -> AudioStream: return ToyPiano._note(n, "piano"))
+	_touch(suite, 0, middle.call(60))
+	suite.eq(heard.call(), notes.call([60]), "a finger on a key plays it at once, and once only")
+	_touch(suite, 1, middle.call(64))
+	_touch(suite, 2, middle.call(67))
+	suite.eq(heard.call(), notes.call([64, 67]), "other fingers play while the first one rests on its key")
+	suite.check(page._keys[64].self_modulate != Color.WHITE and page._keys[62].self_modulate == Color.WHITE, "and each key looks pressed")
+	_touch(suite, 1, middle.call(64), false)
+	_touch(suite, 1, middle.call(64))
+	suite.eq(heard.call(), notes.call([64]), "again and again")
+	for finger in 3:
+		_touch(suite, finger, middle.call([60, 64, 67][finger]), false)
+	suite.check(page._keys.values().all(func(b: Button) -> bool: return b.self_modulate == Color.WHITE) and heard.call().is_empty(), "and no key when the fingers are gone")
+	_touch(suite, 0, middle.call(60))
+	for k in 21:
+		_touch(suite, 0, middle.call(60).lerp(middle.call(67), k / 20.0), true, true)
+	_touch(suite, 0, middle.call(67), false)
+	suite.eq(heard.call(), notes.call([60, 62, 64, 65, 67]), "a finger that slides along plays each key once")
+	var black: Button = page._keys[61]
+	_touch(suite, 0, black.get_global_transform_with_canvas() * (black.size / 2.0))
+	_touch(suite, 0, Vector2.ZERO, false)
+	suite.eq(heard.call(), notes.call([61]), "the black keys lie on top of the white ones")
+	var wood: Vector2 = page._keys[72].get_global_transform_with_canvas() * Vector2(60, -9)
+	_touch(suite, 0, wood)
+	_touch(suite, 0, wood, false)
+	suite.eq(heard.call(), notes.call([72]), "the wood just above a key counts as the key")
+	var mouse := _finger(middle.call(65), true, 0)
+	page.get_viewport().push_input(mouse, true)
+	page.get_viewport().push_input(_finger(middle.call(65), false, 0), true)
+	suite.eq(heard.call(), notes.call([65]), "a mouse plays too")
+	var tiles := page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b is Icon.Tile and b.caption == "Drum")
+	suite.check(tiles.size() == 1, "there is a drum")
+	var drum: Vector2 = tiles[0].get_global_transform_with_canvas() * (tiles[0].size / 2.0)
+	for finger in 2:
+		_touch(suite, finger, drum)
+	suite.eq(heard.call(), [ToyPiano._fun("drum"), ToyPiano._fun("drum")], "the drum sounds when it is touched, not when the finger lifts, and with two fingers")
+	for finger in 2:
+		_touch(suite, finger, drum, false)
+	suite.check(heard.call().is_empty(), "and once for each touch")
+	page.close()
+	await suite.frames(2)

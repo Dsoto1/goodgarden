@@ -3,7 +3,8 @@ extends ModalPanel
 ## A children's keyboard to play anywhere (the music tile on the HUD): eight
 ## rainbow keys and five black ones, a piano or a bells voice, a row of fun
 ## sounds (a drum, a clap, a whistle, and the animals), and a few simple
-## songs to follow: the next key to play glows. Nothing is scored.
+## songs to follow: the next key to play glows. Nothing is scored. Every finger
+## plays, and a finger that slides plays each key it comes to.
 
 const WHITE := [60, 62, 64, 65, 67, 69, 71, 72]
 const BLACK := {61: 0, 63: 1, 66: 3, 68: 4, 70: 5} # note -> white key it sits after
@@ -15,6 +16,8 @@ const FUN := [["drum", "Drum"], ["clap", "Clap"], ["whistle", "Whistle"], ["dog"
 
 var _voice := "piano"
 var _keys := {} # note -> Button
+var _fingers := {} # finger (-1 is the mouse) -> the note of the key it is on, or 0
+var _drummed := -1 # the frame in which a button played a fun sound
 var _song: Array = []
 var _song_name := ""
 var _step := 0
@@ -48,7 +51,9 @@ func show_keyboard() -> void:
 		b.button_group = group
 		b.button_pressed = v[0] == _voice
 		var voice: String = v[0]
-		b.pressed.connect(func() -> void: _voice = voice)
+		b.pressed.connect(func() -> void:
+			_voice = voice
+			_make_ready())
 		tools.add_child(b)
 	var songs := UiStyle.story_button("Songs", false, "book")
 	songs.pressed.connect(_show_book)
@@ -87,7 +92,16 @@ func show_keyboard() -> void:
 		var b := Icon.Tile.new({"meow":"cat", "hens":"hen"}.get(sound, sound), tr(f[1]))
 		b.custom_minimum_size = Vector2(102, 94)
 		b.set_meta(&"spoken", tr(f[1]))
-		b.pressed.connect(func() -> void: ToyPiano.play_fun(get_tree(), sound))
+		# At the touch, like a real drum, and with as many fingers as one likes:
+		# the engine makes a mouse, and so a press, of the first one only.
+		b.button_down.connect(func() -> void:
+			_drummed = Engine.get_process_frames()
+			ToyPiano.play_fun(get_tree(), sound))
+		b.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventScreenTouch and event.pressed:
+				if _drummed != Engine.get_process_frames():
+					ToyPiano.play_fun(get_tree(), sound)
+				_drummed = -1)
 		fun.add_child(b)
 	_page.add_child(fun)
 	_book = VBoxContainer.new()
@@ -96,7 +110,21 @@ func show_keyboard() -> void:
 	var done := UiStyle.story_button(tr("All done"), true, "yes")
 	done.pressed.connect(close)
 	add_buttons([done], 0)
+	_make_ready()
 	AudioService.narrate(tr("Play a tune! Tap the keys, or choose a song and follow the glowing key."))
+
+
+## Unpacks whatever the page can play, a little each frame, so that the first
+## touch of a key sounds as quickly as the next ones.
+func _make_ready() -> void:
+	var sounds := (WHITE + BLACK.keys()).map(func(note: int) -> AudioStream: return ToyPiano._note(note, _voice))
+	for f: Array in FUN:
+		sounds.append_array([ToyPiano._fun(f[0])] if ToyPiano.FUN.has(f[0]) else AudioService._recorded(f[0]))
+	for sound: AudioStream in sounds:
+		if AudioService.unpack(sound):
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 
 
 ## The song on a stave of five lines, each note where music puts it: middle C
@@ -222,6 +250,7 @@ func _keyboard() -> Control:
 		for x in [19, board.size.x - 19]:
 			board.draw_circle(Vector2(x,16),5,Color("ffd36d")))
 	board.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	board.gui_input.connect(_touched.bind(Vector2.ZERO))
 	for i in WHITE.size():
 		var note: int = WHITE[i]
 		var b := _key(ToyPiano.KEY_COLORS[note], Vector2(KEY_W - 4, KEY_H), ToyPiano.NAMES[note])
@@ -255,7 +284,7 @@ func _key(color: Color, size: Vector2, text: String) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		var box := StyleBoxFlat.new()
-		box.bg_color = color.darkened(0.25) if state == "pressed" else (color.lightened(0.1) if state == "hover" else color)
+		box.bg_color = color.lightened(0.1) if state == "hover" else color
 		box.set_corner_radius_all(10)
 		box.corner_radius_top_left = 2
 		box.corner_radius_top_right = 2
@@ -270,15 +299,60 @@ func _key(color: Color, size: Vector2, text: String) -> Button:
 
 func _bind(b: Button, note: int) -> void:
 	_keys[note] = b
-	b.button_down.connect(func() -> void:
-		ToyPiano.play_note(get_tree(), note, _voice)
-		if not _preview.is_stopped():
-			_stop_demo()
-		_played(note)
-		# Listening to a preview doesn't count as the child's own music.
-		if Days.weekday() == "saturday" and not SaturdayPlan.done(SaturdayPlan.MUSIC):
-			WorldState.set_fact(SaturdayPlan.MUSIC, Days.current_day)
-			SaveService.autosave())
+	b.gui_input.connect(_touched.bind(b.position))
+
+
+## A finger or the mouse on the keys. The engine makes a mouse of the first
+## finger only, and a button never lets go of the finger that pressed it, so
+## the keys are played from the touches themselves.
+func _touched(event: InputEvent, from: Vector2) -> void:
+	var finger := -1
+	var down := false
+	if event is InputEventScreenTouch:
+		finger = event.index
+		down = event.pressed
+	elif event is InputEventScreenDrag:
+		finger = event.index
+		down = _fingers.has(finger)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
+		down = event.pressed
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		down = _fingers.has(finger)
+	else:
+		return
+	var was: int = _fingers.get(finger, 0)
+	var note := _key_at(from + event.position) if down else 0
+	if down:
+		_fingers[finger] = note
+	else:
+		_fingers.erase(finger)
+	if note != was:
+		for n: int in [was, note]:
+			if n > 0:
+				_keys[n].self_modulate = Color(0.75, 0.75, 0.75) if n in _fingers.values() else Color.WHITE
+		if note > 0:
+			_play(note)
+
+
+## The key at a place on the board, or 0. The black ones lie on top, and a
+## finger that comes down on the wood just beside a key means that key.
+func _key_at(at: Vector2) -> int:
+	for note: int in BLACK.keys() + WHITE:
+		var b: Button = _keys[note]
+		if Rect2(b.position, b.size).grow_individual(2, 0 if BLACK.has(note) else 16, 2, 0 if BLACK.has(note) else 16).has_point(at):
+			return note
+	return 0
+
+
+func _play(note: int) -> void:
+	ToyPiano.play_note(get_tree(), note, _voice)
+	if not _preview.is_stopped():
+		_stop_demo()
+	_played(note)
+	# Listening to a preview doesn't count as the child's own music.
+	if Days.weekday() == "saturday" and not SaturdayPlan.done(SaturdayPlan.MUSIC):
+		WorldState.set_fact(SaturdayPlan.MUSIC, Days.current_day)
+		SaveService.autosave()
 
 
 func _start_song(name: String) -> void:

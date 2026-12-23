@@ -57,9 +57,9 @@ const VOICE_RECHECK_MSEC := 2000
 const LANDSCAPES := ["wind", "shore", "boughs", "rain", "crickets", "square"]
 ## Sounds of the game's own that take a while to work out (half a second for
 ## the Sunday bells), kept ready beside the landscapes: the chapel's pad used
-## to stop the game at the door. Run tools/bake_sounds.tscn after changing
-## how one of them is made.
-const KEPT := ["bells", "chapel", "bell_pull", "celebrate"]
+## to stop the game at the door, and the first animal a child petted held it
+## up too. Run tools/bake_sounds.tscn after changing how one of them is made.
+const KEPT := ["bells", "chapel", "bell_pull", "celebrate", "complete", "pet"]
 ## The longest sounds that are first heard on the first walk (unpack_ahead).
 const LONG := ["boughs", "square", "hens"]
 var _crossfade: Tween
@@ -224,10 +224,18 @@ func world_stream(sound: String) -> AudioStream:
 ## longest ones that is long enough to see, so Main has it done while the
 ## loading picture is up.
 func unpack_ahead() -> void:
-	for sound: String in LONG if OS.has_feature("web") else []:
+	for sound: String in LONG:
 		for stream: AudioStream in _recorded(sound):
-			if not AudioServer.is_stream_registered_as_sample(stream):
-				AudioServer.register_stream_as_sample(stream)
+			unpack(stream)
+
+
+## Unpacks a sound for the browser, so that its first note is as quick as the
+## others. True if there was something to do.
+static func unpack(stream: AudioStream) -> bool:
+	if not OS.has_feature("web") or AudioServer.is_stream_registered_as_sample(stream):
+		return false
+	AudioServer.register_stream_as_sample(stream)
+	return true
 
 
 # --- Narration ------------------------------------------------------------

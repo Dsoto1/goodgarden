@@ -4,6 +4,7 @@ extends RefCounted
 ## in code (no recordings), in two voices, "piano" (a bright, quickly fading
 ## tone) and "bells" (a pure ring that lasts), plus a few fun sounds: a drum,
 ## a clap and a whistle, and the animals' own voices from AudioService.
+## Every one a child can play is kept ready made (tools/bake_sounds.tscn).
 ## Songs are traditional tunes and original village melodies, given as note numbers (MIDI).
 
 const RATE := 22050
@@ -59,6 +60,11 @@ const NAMES := {60: "C", 62: "D", 64: "E", 65: "F", 67: "G", 69: "A", 71: "B", 7
 ## Each white key's colour, like a toy rainbow keyboard.
 const KEY_COLORS := {60: Color("f28b82"), 62: Color("fbbc6a"), 64: Color("fde68a"), 65: Color("a8e6a3"), 67: Color("8fd3f4"), 69: Color("a8b8f8"), 71: Color("d7a6f2"), 72: Color("f28b82")}
 
+## The fun sounds made here, and how long each one lasts.
+const FUN := {"drum": 0.5, "clap": 0.25, "whistle": 0.7, "giggle": 0.8, "plop": 0.3, "splash": 0.7}
+## So many notes can ring at once: a child drums with both hands.
+const VOICES := 16
+
 const KEYS := preload("res://assets/instruments/keys.res")
 static var _cache := {}
 static var _players: Array[AudioStreamPlayer] = []
@@ -73,7 +79,7 @@ static func play_note(tree: SceneTree, midi: int, voice := "piano") -> void:
 ## Plays one of the fun sounds: "drum", "clap", "whistle", or an animal
 ## ("dog", "meow", "sheep", "cow", "hens", "pig").
 static func play_fun(tree: SceneTree, sound: String) -> void:
-	if sound in ["drum", "clap", "whistle", "giggle", "plop", "splash"]:
+	if FUN.has(sound):
 		_play(tree, _fun(sound))
 	else:
 		AudioService.play(sound)
@@ -93,7 +99,7 @@ static func play_at(where: Node3D, sound: String, unit_size := 6.0) -> void:
 static func _play(tree: SceneTree, stream: AudioStream) -> void:
 	if _players.is_empty() or not is_instance_valid(_players[0]):
 		_players.clear()
-		for i in 8:
+		for i in VOICES:
 			var p := AudioStreamPlayer.new()
 			p.bus = "Effects"
 			p.volume_db = -6.0
@@ -185,13 +191,14 @@ static func _store(key: String, data: PackedByteArray) -> AudioStreamWAV:
 	return s
 
 
-static func _fun(sound: String) -> AudioStreamWAV:
-	if _cache.has(sound):
-		return _cache[sound]
+static func _fun(sound: String) -> AudioStream:
+	return _cache[sound] if _load_note(sound) else _make_fun(sound)
+
+
+static func _make_fun(sound: String) -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sound.hash()
-	var seconds: float = {"drum": 0.5, "clap": 0.25, "whistle": 0.7, "giggle": 0.8, "plop": 0.3, "splash": 0.7}[sound]
-	var n := int(RATE * seconds)
+	var n := int(RATE * float(FUN[sound]))
 	var data := PackedByteArray()
 	data.resize(n * 2)
 	for i in n:
@@ -220,9 +227,4 @@ static func _fun(sound: String) -> AudioStreamWAV:
 			"splash":
 				v = rng.randf_range(-1, 1) * minf(t * 40.0, 1.0) * exp(-t * 6.0) * 0.35 + sin(TAU * (300.0 + 900.0 * t) * t) * exp(-t * 14.0) * 0.3
 		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 32000.0))
-	var s := AudioStreamWAV.new()
-	s.format = AudioStreamWAV.FORMAT_16_BITS
-	s.mix_rate = RATE
-	s.data = data
-	_cache[sound] = s
-	return s
+	return _store(sound, data)
