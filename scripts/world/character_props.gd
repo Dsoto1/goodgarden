@@ -255,17 +255,31 @@ static func basket(hand: Node3D) -> void:
 		MeshKit.sphere(trug, 0.035, at + Vector3(0.019,0.052,0), "pine", Vector3(1, 0.43, 0.67)).rotation.z = 0.51
 
 
-## The first pink flower is the centrepiece even if the player only picks one.
+## Match the stems in a child's hand and the pin the neighbour wears.
+## The model owns the attachment bones, which can vary with the outfit.
+static func _stems(parent: Node, n: int, pin: bool) -> Array:
+	if not pin:
+		return Gifts.carried()
+	var actor := parent
+	while actor != null:
+		if actor.has_meta(&"flower_recipient"):
+			return Gifts.worn(actor.get_meta(&"flower_recipient"), n)
+		actor = actor.get_parent()
+	return []
+
+
 static func flowers(parent: Node3D, n: int, pin: bool) -> void:
 	var stem := 0.043 if pin else 0.179
 	MeshKit.cylinder(parent, 0.012, 0.015, stem+0.064, Vector3(0, stem*0.5-0.032, 0), "pine", 6)
 	for s: int in [-1, 1]:
 		var at := Vector3(s*0.032, stem-0.047, 0)
 		MeshKit.sphere(parent, 0.054, at, "leaf_light" if s < 0 else "pine", Vector3(0.43,1,0.31), 7, 4).rotation.z = -s*0.97
+	var kinds := _stems(parent, n, pin)
 	for i in mini(n, FLOWERS.size()):
 		var a := i * 2.4
 		var offset := Vector3.ZERO if i == 0 else Vector3(sin(a)*0.064, cos(a)*0.044, 0.026)
-		_blossom(parent, Vector3(0, stem, -0.024) + offset, FLOWERS[i], 0.056 if i == 0 else 0.042, -offset.x * 7.0)
+		var dye: String = Gifts.COLOURS[kinds[i]] if i < kinds.size() else FLOWERS[i]
+		_blossom(parent, Vector3(0, stem, -0.024) + offset, dye, 0.056 if i == 0 else 0.042, -offset.x * 7.0)
 	StaticBatch.bake_accessories(parent)
 	for part in parent.get_children():
 		if part is MeshInstance3D and part.mesh:

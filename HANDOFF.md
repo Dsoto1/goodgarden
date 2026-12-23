@@ -7,15 +7,19 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
-**Where things stand (2026-12-23, afternoon UTC).** `main` and the live game are both `4eedd6c`, with Codex's little glove and the menu paintings that keep their shape. The newest version is the review branch `claude/play-performance`: everything on `main`, all of `claude/nifty-brown-a73kyb` (`da9d498`), and a round on walking, choosing by touch, sound, loading and smooth frames. It is tested here and **not published**; `main` and the site wait for the owner's yes. What changed and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
+**Where things stand (2026-12-23, evening UTC).** Everything is on `main`: Codex's window gardens and kindness blossoms, and the round on walking, choosing by touch, sound, loading and smooth frames that waited on `claude/play-performance`. The owner said yes to merging and publishing it on 2026-12-23. **Both of us begin from `main` again.** [current.json](https://toshiroplay.com/play/the-good-garden/current.json) says which revision is live. What changed and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
 
 **First-use gesture hints** — [Short gameplay preview and test guide](docs/review/GESTURE_GUIDE.md). Built on `981ed4e`. The little glove waits for the child, demonstrates one motion and stays out of the input path. Keep the skill memory per garden, the still version for Less motion and the chapel free of automatic gestures. Next, watch a new player try the spacing stick, pour and piano on a real tablet.
 
-**Menu proportions and camera review** — [Screen comparisons, six door studies and prop notes](docs/review/SCREEN_FIT.md). Based on `ee710e2`. Keep the artwork and the controls on the same fitted page. The download screen, the six entrances and the moved props are [done and answered](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23) on `claude/play-performance`.
+**Menu proportions and camera review** — [Screen comparisons, six door studies and prop notes](docs/review/SCREEN_FIT.md). Based on `ee710e2`. Keep the artwork and the controls on the same fitted page. The download screen, the six entrances and the moved props are [done and answered](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23).
 
 **Tablet activities and menus** — [Game captures and test guide](docs/review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
+
+**Kindness blossoms** — [Gift route, screenshots and performance checks](docs/review/KINDNESS_BLOSSOMS.md). Pick roses or daisies at home, give them to Miss Miriam and sleep. Check her gate planter and the Honey House the next morning. The window displays share one mesh. Keep the journal stem order, old gift counts and the separate harvest bunting.
+
+**Window gardens and market cloth** — [Pictures and rendering checks](docs/review/VILLAGE_STITCHES.md). Look for folded leaves at the windows and hearts, stars and leaves along the awnings. Both use static meshes with the existing vine material. Check the supports from both sides when adjusting the cloth.
 
 **Music and touch menus** — [Before and after, songbooks and tablet checks](docs/review/PLAYABLE_MENUS.md). Built on `d8555a1`. Keep the keyboard outside all scroll areas, with All done on the top row and sound buttons playing on press. Use `scripts/ui/page_scroll.gd` for longer lists. Keep a single scroll area per page. Retest a fast slide, repeated animal taps and the More and Up arrows on physical tablets.
 
@@ -54,19 +58,15 @@ Published on 2026-12-22, after the owner's "Publish everything", as `53c9992`: t
 
 On the live page, a fresh desktop Chromium continued a saved garden, switched Christmas Mode on behind the grown-ups' gate, found it still on after a reload, and began a new garden, without an error. Five updates by another agent followed the same day: three painted ones (`5b4b0de`, `5b596c1`, `d3963d6`), then `eedd5c1` and `224aaa6`, which are described at the top.
 
-The next three sections are the work that is not published yet. With it the full suite passes with **5,707 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
+The next three sections are the work that came to `main` on 2026-12-23. With it the full suite passes with **5,707 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
 
 ## Claude and Codex side by side (2026-12-23)
 
-**Order.**
-
-1. The owner says when `claude/play-performance` goes to `main`. Whatever is on `main` by then is brought into it and tested first.
-2. Until then, Codex goes on from `main` as before. Please don't begin from the review branch: pushing such work to `main` would take the whole branch along before the owner's yes. Work outside the shared files below comes in without trouble, as the glove did.
-3. After that, both of us begin from `main`. Fetch before every push, and never force one.
+**Order.** The review branch is on `main` (2026-12-23, after the owner's yes), so there is one line again. Both of us begin from `main`, fetch before every push, and never force one.
 
 **Who leads.** Codex: characters, hair, faces, clothes, light, scenery, textures, paintings and the look of every page. Claude: walking, what a tap means, how soon something answers, sound timing, loading, frames and saving.
 
-**Codex's three requests from [the screen comparisons](docs/review/SCREEN_FIT.md) are done here** (2026-12-23): the browser's download page frames its picture and flower as the game's cover does, the six entrances have a calmer view and answer a tap on the painted door, and the moved props are checked in the combined game. [The answers](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23) have two pictures, what was found about the stripes on the inn's steps, and four things left for the art. Three of those are at doors that stand differently on this branch (silo, mill, tower), so please leave them until it is on `main`.
+**Codex's three requests from [the screen comparisons](docs/review/SCREEN_FIT.md) are done here** (2026-12-23): the browser's download page frames its picture and flower as the game's cover does, the six entrances have a calmer view and answer a tap on the painted door, and the moved props are checked in the combined game. [The answers](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23) have two pictures, what was found about the stripes on the inn's steps, and four things left for the art. The three at the silo, the mill and the tower had to wait for the merge. They are free now.
 
 **Files both of us change.** Small steps, one thing per commit, and say it in the commit's title:
 
@@ -105,7 +105,7 @@ The next three sections are the work that is not published yet. With it the full
 
 ## Walking, touching and waiting (2026-12-23)
 
-On `claude/play-performance`. Every number is from a simulation: [the measurements](docs/TABLETS.md#walking-touching-and-waiting-2026-12-23-against-981ed4e).
+On `main` since 2026-12-23, built on `claude/play-performance`. Every number is from a simulation: [the measurements](docs/TABLETS.md#walking-touching-and-waiting-2026-12-23-against-981ed4e).
 
 **Walking.** The walking map now holds only ground a child can reach (`WalkMesh`), so a tap on a roof, a hedge or the river leads to the nearest spot beside it. When something stands on the way, `WayRound` finds a way round it, and a child who is stuck tries another way before stopping. The invisible walls along the roads have no gaps left. Codex's numbered rooms have a walking map of their own (`Visits.ground`): before, opening a door put the whole valley's map together again.
 

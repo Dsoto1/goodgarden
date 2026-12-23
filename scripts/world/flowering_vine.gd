@@ -33,8 +33,121 @@ func grow(wall: Node3D, path: PackedVector3Array, petals: Color, variety: int) -
 				_flower(p+offset+Vector3.BACK*.135, _rng.randf_range(.092,.16), petals)
 			last = p
 			twig += 1
+	_attach(wall, "Climber")
+
+
+## A loose spray above the sill, with the two outer sprigs falling over
+## the lip. All positions are local to the planter, facing the street.
+func spray(petals: Color, stems: Array, season: String, flags: int) -> ArrayMesh:
+	_rng.seed = petals.to_rgba32()
+	# Keep the central positions for the child's flowers. Seasonal colour
+	# fills only the spaces left over, even in the snow.
+	var order := [4, 2, 0, 1, 3]
+	var accent := Color("fff6d8")
+	match season:
+		"Summer":
+			accent = Color("ffbb37")
+		"Autumn":
+			petals = Color("db582c")
+			accent = Color("ffc042")
+		"Winter":
+			petals = Color("919cef")
+		"Christmas":
+			petals = Color("d5293f")
+	_brush.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: int in [-1, 1]:
+		var lip := Vector3(side * 0.41, 0.16, 0.20)
+		_leaf(lip, Vector3(side * 0.22, -0.14, 0.07))
+		_leaf(lip, Vector3(-side * 0.09, -0.23, 0.06))
+	for i in 5:
+		var x := (i - 2) * 0.225
+		var base := Vector3(x, 0.14, 0.11)
+		var tall := i % 2 == 1
+		for side: int in [-1, 1]:
+			_leaf(base, Vector3(side * 0.19, _rng.randf_range(0.15, 0.28), 0.09))
+		var y := (0.31 if tall else 0.20) + _rng.randf_range(-0.035, 0.035)
+		var center := Vector3(x, y, 0.24 if tall else 0.29)
+		var r := 0.108 if tall else _rng.randf_range(0.134, 0.155)
+		var kind: String = stems[order[i]] if order[i] < stems.size() else ""
+		var tint := accent if tall else petals
+		if not kind.is_empty():
+			tint = Palette.color(Gifts.COLOURS[kind])
+		if kind == "lavender":
+			_lavender(center, r, tint)
+		else:
+			_daisy(center, r, tint, kind)
+	for i in flags:
+		var x := (i - (flags - 1) * 0.5) * 0.255
+		var at := Vector3(x, 0.04, 0.19)
+		var cloth := Palette.color(Gifts.COLOURS[stems[i]]) if i < stems.size() else Color("be3843")
+		var bottom := at + Vector3(0, -0.24, 0.024)
+		for side: int in [-1, 1]:
+			var corner := at + Vector3.RIGHT * side * 0.117
+			_tri(corner, at, bottom, Color("f8bb50"))
+			_tri(corner + Vector3(-side * 0.018, 0, 0.008), at + Vector3.BACK * 0.008,
+				bottom + Vector3(0, 0.041, 0.008), cloth.darkened(0.18 if side < 0 else 0.02))
+	_brush.index()
+	return _brush.commit()
+
+
+func _lavender(at: Vector3, r: float, dye: Color) -> void:
+	for side in [-1, 0, 1]:
+		var axis := Vector3(side * 0.58, 1.8 - absf(side) * 0.4, 0.13) * r
+		var base := at - Vector3.UP * r * 0.65
+		_quad(base, base + Vector3.RIGHT * 0.012, base + axis, base + axis + Vector3.RIGHT * 0.012, GREENS[0])
+		for j in 4:
+			var point := base + axis * (0.38 + 0.20 * j)
+			var wing := Vector3.RIGHT * (0.26 - j * 0.028) * r
+			var ink := dye.lightened(0.13 * j)
+			_quad(point - Vector3.UP * r * 0.32, point - wing, point + wing, point + Vector3.UP * r * 0.32, ink)
+
+
+func _daisy(center: Vector3, r: float, dye: Color, kind: String) -> void:
+	var petals := 5
+	match kind:
+		"sunflower": petals = 9
+		"poppy": petals = 4
+		"daisy", "thrift": petals = 7
+	var dark_eye := kind in ["sunflower", "poppy"]
+	var phase := _rng.randf_range(0.0, TAU)
+	var core := center + Vector3.BACK * 0.035
+	var rim := PackedVector3Array()
+	var dark := dye.darkened(0.24)
+	var light := dye.lightened(0.18)
+	if kind == "rose":
+		dark = Color("b62247")
+	if kind == "sweetpea":
+		light = Color("ffe6f4")
+	for i in petals:
+		var angle := phase + TAU * i / petals
+		var ray := Vector3(cos(angle), sin(angle), 0)
+		var wing := Vector3(-ray.y, ray.x, 0) * (5.0 / petals)
+		rim.append(center + (ray + wing * 0.73) * r * (0.39 if dark_eye else 0.31) + Vector3.BACK * 0.005)
+		# Fan three triangles from the throat to the rounded petal rim.
+		var normal := (Vector3.BACK - ray * 0.22).normalized()
+		var prev := center + r * (ray * 0.58 + wing * 0.39)
+		for point: Vector3 in [ray * 0.96 + wing * 0.24, ray * 0.96 - wing * 0.24, ray * 0.58 - wing * 0.39]:
+			var tip := center + r * point + Vector3.BACK * 0.02
+			_brush.set_normal(Vector3.BACK)
+			_brush.set_color(dark)
+			_brush.add_vertex(center)
+			_brush.set_normal(normal)
+			_brush.set_color(light)
+			_brush.add_vertex(prev)
+			_brush.add_vertex(tip)
+			prev = tip
+	_brush.set_normal(Vector3.BACK)
+	for i in petals:
+		_brush.set_color(Color("884423") if dark_eye else (Color("ee5f83") if kind == "rose" else Color("ffde67")))
+		_brush.add_vertex(core)
+		_brush.set_color(Color("442133") if dark_eye else (dark if kind == "rose" else Color("dc690c")))
+		_brush.add_vertex(rim[i])
+		_brush.add_vertex(rim[i-1])
+
+
+func _attach(wall: Node3D, label: String) -> void:
 	var vine := MeshInstance3D.new()
-	vine.name = "Climber"
+	vine.name = label
 	vine.mesh = _brush.commit()
 	vine.material_override = Style.material("solid", {"use_vertex_color":true})
 	wall.add_child(vine)

@@ -3,6 +3,9 @@ extends RefCounted
 ## doors and roof shapes giving each house a distinct silhouette. Local +Z
 ## faces the street. The region batches all the fixed pieces together.
 
+const Paint := preload("res://scripts/world/window_paint.gd")
+const Windows := preload("res://scripts/world/kindness_windows.gd")
+const Cloth := preload("res://scripts/world/market_cloth.gd")
 const Vine := preload("res://scripts/world/flowering_vine.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
 const WindowLight := preload("res://scripts/world/window_light.gd")
@@ -76,19 +79,16 @@ static func _window(parent: Node3D, at: Vector3, w: float, h: float, shutters :=
 	MeshKit.box(parent, Vector3(w + 0.31, 0.11, 0.24), at + Vector3(0, -h * 0.5 - 0.1, 0.11), "wood_light")
 	if not shutters.is_empty():
 		for side: float in SIDES:
-			var p := at + Vector3(side * (w * 0.5 + 0.235), 0, 0.08)
-			MeshKit.box(parent, Vector3(0.29, h + 0.11, 0.075), p, shutters)
+			var p := at + Vector3(side * (w * 0.5 + 0.210), 0, 0.08)
+			MeshKit.box(parent, Vector3(0.244, h + 0.11, 0.075), p, shutters)
 			for y: float in SIDES:
-				MeshKit.box(parent, Vector3(0.275, 0.06, 0.05), p + Vector3(0, y * h * 0.36, 0.055), TIMBER)
+				MeshKit.box(parent, Vector3(0.236, 0.06, 0.05), p + Vector3(0, y * h * 0.36, 0.055), TIMBER)
 
 
-static func _window_box(parent: Node3D, at: Vector3, flower: String) -> void:
+static func _window_box(parent: Node3D, at: Vector3, flower: String, place := "") -> void:
 	MeshKit.box(parent, Vector3(1.06, 0.22, 0.31), at, OAK)
 	MeshKit.box(parent, Vector3(1.18, 0.075, 0.35), at + Vector3.UP * 0.09, TIMBER)
-	for k in 5:
-		var p := at + Vector3(k * 0.21 - 0.42, 0.19 + 0.055 * (k % 2), 0.065)
-		MeshKit.sphere(parent, 0.16, p, "leaf" if k % 2 else "leaf_light", Vector3(1, 0.76, 1), 5, 3)
-		MeshKit.sphere(parent, 0.088, p + Vector3(0, 0.07, 0.11), flower if k % 2 == 0 else "flower_white", Vector3.ONE, 6, 3)
+	Windows.mark(parent, at, place, flower)
 
 
 ## A painted plank door recessed into a round-headed frame. Shop doors have
@@ -130,14 +130,10 @@ static func lantern(parent: Node3D, center: Vector3, ground_y := 0.045) -> void:
 ## A row of stitched, rounded fabric tabs. Splitting the fabric by colour
 ## keeps the scallops lined up with the stripes, even on a rotated stall.
 static func _awning(parent: Node3D, at: Vector3, width: float, reach: float, slope: float, paint: String) -> void:
+	# Leave room for the cloth to sag between the two rails.
+	at.y += 0.035
 	var edge := at + Vector3(0, -sin(slope) * reach, cos(slope) * reach)
-	var breadth := width / 9.0
-	for i in 9:
-		var shade := paint if i % 2 == 0 else "cloth_cream"
-		var across := Vector3((i - 4) * breadth, 0, 0)
-		MeshKit.box(parent, Vector3(breadth, 0.051, reach), (at + edge) / 2 + across, shade).rotation.x = slope
-		MeshKit.box(parent, Vector3(breadth, 0.14, 0.05), edge + across - Vector3.UP * 0.05, shade)
-		_disc(parent, edge + across - Vector3.UP * 0.1, breadth * 0.5, 0.04, shade, 12)
+	Cloth.new().hang(parent, at, width, reach, slope, paint)
 	MeshKit.box(parent, Vector3(width + 0.09, 0.072, 0.08), edge + Vector3(0, -0.055, -0.08), TIMBER)
 
 
@@ -149,7 +145,7 @@ static func stall(root: Node3D, colour: String) -> void:
 	for x: float in [-0.87, 0.87]:
 		MeshKit.box(root, Vector3(0.09, 2.38, 0.09), Vector3(x, 1.19, -0.36), TIMBER)
 		MeshKit.box(root, Vector3(0.09, 2.08, 0.09), Vector3(x, 1.04, 0.49), TIMBER)
-		MeshKit.box(root, Vector3(0.12, 0.1, 1.16), Vector3(x, 2.18, 0.065), OAK).rotation.x = 0.33
+		MeshKit.box(root, Vector3(0.12, 0.1, 1.16), Vector3(x, 2.13, 0.065), OAK).rotation.x = 0.33
 		MeshKit.sphere(root, 0.09, Vector3(x, 2.49, -0.36), "gold", Vector3.ONE, 6, 3)
 		_brace(root, Vector3(x, 1.57, 0.48), Vector3(x * 0.53, 1.98, 0.48), 0.07)
 		_brace(root, Vector3(0, 0.14, 0.34), Vector3(x, 0.59, 0.34), 0.085, "wood_light")
@@ -208,7 +204,9 @@ static func _shop(front: Node3D, bakery: bool) -> void:
 		]), Color("8466d8"), 85)
 	if bakery:
 		_window(front, Vector3(-2.16, 1.41, 0), 0.84, 1.04, "cloth_green")
-		_window_box(front, Vector3(-2.16, 0.64, 0.13), "flower_pink")
+		Paint.new().shutters(front, Vector3(-2.16, 1.41, 0), 0.63, Cloth.HEART)
+		Paint.new().bakery(front, Vector3(1.62, 1.35, 0.07))
+		_window_box(front, Vector3(-1.50, 3.59, 0.29), "flower_pink", "bakery")
 		# A shallow bow window with a shelf of loaves below the striped blind.
 		for i in 3:
 			var p := Vector3(0.92 + 0.7 * i, 1.35, 0.07)
@@ -219,11 +217,13 @@ static func _shop(front: Node3D, bakery: bool) -> void:
 		MeshKit.box(front, Vector3(2.45, 0.13, 0.62), Vector3(1.62, 0.7, 0.22), TIMBER)
 		_awning(front, Vector3(1.62, 2.65, 0), 2.51, 0.84, 0.42, "cloth_red")
 		for x in [0.49, 2.75]:
-			MeshKit.box(front, Vector3(0.08, 0.085, 0.86), Vector3(x, 2.38, 0.39), TIMBER).rotation.x = 0.42
+			MeshKit.box(front, Vector3(0.08, 0.085, 0.74), Vector3(x, 2.38, 0.36), TIMBER).rotation.x = 0.42
 		for x in [-1.5, 1.5]:
 			_window(front, Vector3(x, 3.99, 0), 0.52, 0.6)
 	else:
 		_window(front, Vector3(1.19, 1.45, 0), 1.41, 1.33)
+		Paint.new().workshop(front, Vector3(1.19, 1.45, 0))
+		_window_box(front, Vector3(1.06, 3.59, 0.29), "flower_blue", "workshop")
 		# The workshop's projecting loft has tall mullioned windows.
 		for side: float in SIDES:
 			_window(front, Vector3(side * 1.06, 3.96, 0), 1.27, 0.72)
@@ -350,8 +350,10 @@ static func building(region: Region, kind: String, at: Vector3, yaw: float) -> N
 		var entry := _at(root, Vector3(door_x, 0, d / 2 + 0.95))
 		entry.name = "Entrance"
 	else:
-		_window(front, Vector3(-door_x, 1.52, 0), 0.81, 0.98)
-		_window_box(front, Vector3(-door_x, 0.83, 0.13), "flower_pink" if blue else "flower_yellow")
+		var pane := Vector3(-door_x, 1.52, 0)
+		_window(front, pane, 0.81, 0.98, paint)
+		Paint.new().shutters(front, pane, 0.615, Cloth.STAR if blue or corner else (Cloth.HEART if tall else Cloth.LEAF))
+		_window_box(front, Vector3(-door_x, 0.83, 0.13), "flower_pink" if blue else "flower_yellow", kind)
 		if tall:
 			for side: float in SIDES:
 				_window(front, Vector3(side * 0.78, 3.58, 0), 0.88, 1.1)

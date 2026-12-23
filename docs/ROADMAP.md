@@ -4,13 +4,17 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
-**Walking, touching and waiting** — [What changed and what is open](../HANDOFF.md#walking-touching-and-waiting-2026-12-23), [measurements](TABLETS.md#walking-touching-and-waiting-2026-12-23-against-981ed4e). On the review branch `claude/play-performance`, which holds `main` up to `4eedd6c`; not merged and not published. [Who works where until then](../HANDOFF.md#claude-and-codex-side-by-side-2026-12-23). Next: try it on the family's iPad and MacBook, then decide about merging.
+**Walking, touching and waiting** — [What changed and what is open](../HANDOFF.md#walking-touching-and-waiting-2026-12-23), [measurements](TABLETS.md#walking-touching-and-waiting-2026-12-23-against-981ed4e). On `main` since 2026-12-23. [Who leads what, and the files both of us change](../HANDOFF.md#claude-and-codex-side-by-side-2026-12-23). Next: try it on the family's iPad and MacBook.
 
 **First-use gesture hints** — [Short gameplay preview and test guide](review/GESTURE_GUIDE.md). Built on `981ed4e`. The little glove waits for the child, demonstrates one motion and stays out of the input path. Keep the skill memory per garden, the still version for Less motion and the chapel free of automatic gestures. Next, watch a new player try the spacing stick, pour and piano on a real tablet.
 
-**Menu proportions and camera review** — [Screen comparisons, six door studies and prop notes](review/SCREEN_FIT.md). Based on `ee710e2`. Keep the artwork and the controls on the same fitted page. The download screen, the six entrances and the moved props are [done and answered](review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23) on `claude/play-performance`. Left for the art: a hatch for the silo and a full-height arch at the East Tower.
+**Menu proportions and camera review** — [Screen comparisons, six door studies and prop notes](review/SCREEN_FIT.md). Based on `ee710e2`. Keep the artwork and the controls on the same fitted page. The download screen, the six entrances and the moved props are [done and answered](review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23). Left for the art: a hatch for the silo and a full-height arch at the East Tower.
 
 **Tablet activities and menus** — [Game captures and test guide](review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
+
+**Kindness blossoms** — [Gift route, screenshots and performance checks](review/KINDNESS_BLOSSOMS.md). Pick roses or daisies at home, give them to Miss Miriam and sleep. Check her gate planter and the Honey House the next morning. The window displays share one mesh. Keep the journal stem order, old gift counts and the separate harvest bunting.
+
+**Window gardens and market cloth** — [Pictures and rendering checks](review/VILLAGE_STITCHES.md). Look for folded leaves at the windows and hearts, stars and leaves along the awnings. Both use static meshes with the existing vine material. Check the supports from both sides when adjusting the cloth.
 
 **Music and touch menus** — [Before and after, songbooks and tablet checks](review/PLAYABLE_MENUS.md). Built on `d8555a1`. Keep the keyboard outside all scroll areas, with All done on the top row and sound buttons playing on press. Use `scripts/ui/page_scroll.gd` for longer lists. Keep a single scroll area per page. Retest a fast slide, repeated animal taps and the More and Up arrows on physical tablets.
 
@@ -38,7 +42,7 @@ Baseline on 2026-12-19 is [90153ea](https://github.com/Dsoto1/goodgarden/commit/
 
 | Order | Work still open | Evidence to record |
 |---|---|---|
-| 1 | The review branch on a real iPad and MacBook: walking, choosing, the first minutes after loading. Camera jumps on the garden path were fixed on 2026-12-20 (`cb5a6c4`, `8e820a6`), and the sky reflection test is done: small instead of off. | Model, browser, seconds from the button to the garden, stops while walking, taps that chose the wrong thing. |
+| 1 | The game on a real iPad and MacBook: walking, choosing, the first minutes after loading. Camera jumps on the garden path were fixed on 2026-12-20 (`cb5a6c4`, `8e820a6`), and the sky reflection test is done: small instead of off. | Model, browser, seconds from the button to the garden, stops while walking, taps that chose the wrong thing. |
 | 2 | Opening a garden still builds every region at once. In a simulated browser it takes 17 s from the button instead of 32, or 12 s when the title was up for 8 s. What is left: the roads' walking map (about 0.5 s) and the ground cover (0.7 s) are made anew for each garden, and the scripts take over 4 s before the title. | Seconds to the first step, longest pause when approaching a new area, and a Continue away from home. |
 | 3 | Verify piano, bookcases, story covers and tap-to-place on a physical tablet. Reproduce any remaining misses before tuning. | Model, OS, browser, settings, missed notes or taps and the exact scene. Use browser simulation where hardware is unavailable and label it. |
 | 4 | Recheck save safety and travel after any loading change. Done for this round in the suite, with ten gardens of the live game and in a browser. | Immediate close and reopen, two separate gardens, map and room travel, road gates and a full festival return. |
@@ -47,13 +51,13 @@ Physical testing can run as soon as hardware is available. Keep season four, mor
 
 ## Recently delivered
 
-- **Walking, touching and waiting** (2026-12-23, on `claude/play-performance`, not published yet). See [the handoff](../HANDOFF.md#walking-touching-and-waiting-2026-12-23):
+- **Walking, touching and waiting** (2026-12-23). See [the handoff](../HANDOFF.md#walking-touching-and-waiting-2026-12-23):
   - *Walking:* a child goes round things left on the way, 118 of 120 times instead of 42, and a tap on something nobody can stand on leads beside it.
   - *Choosing:* the thing that was meant is chosen in 93 of 100 taps instead of 85, and it answers at once.
   - *Loading* takes about half as long, and the longest stop on a visit is a tenth of what it was.
   - *Opening a numbered door* no longer rebuilds the valley's walking map.
 
-- **The iPad in the browser, saving, loading, and the pauses after it** (built on 2026-12-22, not published yet). See [the handoff](../HANDOFF.md):
+- **The iPad in the browser, saving, loading, and the pauses after it** (built on 2026-12-22, on `main` since 2026-12-23). See [the handoff](../HANDOFF.md):
   - *A garden opens in two thirds of the time* in a browser: 21 seconds instead of 32 on a slow computer. [How](TABLETS.md#opening-a-garden-2026-12-21-on-27a60d8).
   - *Everything a walk needs is drawn while the loading picture is still up*, so the game no longer stands still after leaving the house. *Sounds are no longer copied* again and again in the browser, which had cost a small stop about every second. [Numbers](TABLETS.md#the-first-minutes-in-a-browser-2026-12-22).
   - *Saving* also happens on a walk and when the page is put away, and shows. *Save or bring in a garden* takes a copy along to another device.

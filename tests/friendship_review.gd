@@ -5,7 +5,7 @@ extends RefCounted
 
 static func run(suite: Node, main: Main) -> void:
 	Journal.reset()
-	for key: String in [Gifts.FACT, Gifts.GIVEN, "play.gift_day", "friendship.watered", "friendship.shared_day"]:
+	for key: String in [Gifts.FACT, Gifts.STEMS, Gifts.GIVEN, "play.gift_day", "friendship.watered", "friendship.shared_day"]:
 		WorldState.clear_fact(key)
 	var friends := main.world.friendships
 	Days.start_day(6)
@@ -15,7 +15,8 @@ static func run(suite: Node, main: Main) -> void:
 	# Old saves have only a journal reference, with no bunch size.
 	Journal.add("work", "I gave a flower to Miss Miriam.", Gifts.journal_key("Miss Miriam") + "_6")
 	Days.end_day()
-	suite.check(friends.count == 1 and friends.stage == 1 and not is_instance_valid(friends.bread), "a legacy gift grows one flower without a loaf")
+	suite.check(friends.count == 1 and friends.stage == 1 and not is_instance_valid(friends.bread)
+			and friends._blooms[Gifts.journal_key("Miss Miriam")] == ["wild_pink"], "a legacy gift grows one pink flower without a loaf")
 	if not await _open(suite, main, friends.flowers):
 		return
 	suite.check(Days.raining() and not friends.note._later.visible and friends.note._action.text == "Done", "rain waters the flowers without asking the child")
@@ -34,17 +35,28 @@ static func run(suite: Node, main: Main) -> void:
 	# Start again on the last Saturday, with a dry Sunday still ahead.
 	Journal.reset()
 	Days.start_day(251)
-	_give(suite, "Miss Miriam", 2)
-	_give(suite, "Miss Miriam", 1)
-	_give(suite, "Mr. Tobias", 1)
+	var ordinary := friends._windows.mesh
+	var gift := ["rose", "rose", "lavender"]
+	var key := Gifts.journal_key("Miss Miriam")
+	_give(suite, "Miss Miriam", 2, "rose")
+	_give(suite, "Miss Miriam", 1, "lavender")
+	_give(suite, "Mr. Tobias", 1, "sunflower")
 	var gift_ref := Gifts.journal_key("Miss Miriam") + "_251"
 	var entries := Journal.entries_for_day(251).filter(func(e: Dictionary) -> bool: return e.ref == gift_ref)
-	suite.check(entries.size() == 1 and Gifts.bunch_size(entries[0]) == 3, "two bunches make one memory of three flowers")
-	suite.eq(Gifts.received("Miss Miriam"), 1, "Miriam wears the latest bunch")
-	suite.check(friends.stage == 0 and not is_instance_valid(friends.bread), "the neighbours wait until morning")
+	suite.check(entries.size() == 1 and Gifts.bunch_size(entries[0]) == 3 and Gifts.blooms(entries[0]) == gift,
+			"two bunches make one memory with the three stems in picking order")
+	var baker := Journal.find_entry("work", Gifts.journal_key("Mr. Tobias") + "_251")
+	suite.check(Gifts.received("Miss Miriam") == 1 and Gifts.worn("Miss Miriam", 1) == ["lavender"]
+			and baker.text.contains("sunflowers"), "Miriam wears only her latest bunch and the baker's entry names his own flowers")
+	friends._morning(Days.current_day)
+	suite.check(friends.stage == 0 and not is_instance_valid(friends.bread) and friends._windows.mesh == ordinary,
+			"the neighbours wait until morning, even after rebuilding on the day of the gift")
 	Days.end_day()
 	suite.check(Days.is_sunday() and Invitations.pending_id == "inv_day_252" and TodaysWork.today().is_empty(), "the Sunday letter is still waiting with no jobs")
-	suite.check(friends.count == 3 and friends.stage == 1 and is_instance_valid(friends.bread), "only Miriam's gifts fill the box and Tobias sends bread")
+	suite.check(friends.count == 3 and friends.stage == 1 and is_instance_valid(friends.bread)
+			and friends._blooms[key] == gift and friends._blooms[Gifts.journal_key("Mr. Tobias")] == ["sunflower"]
+			and friends._windows.mesh != ordinary and friends._windows.mesh.get_surface_count() == 1,
+			"the two gifts grow separately, all the windows draw together and Tobias sends bread")
 
 	var scale: float = Settings.get_value("text_scale")
 	Settings.set_value("text_scale", 1.6)
@@ -80,13 +92,16 @@ static func run(suite: Node, main: Main) -> void:
 	if main.world == null:
 		return
 	friends = main.world.friendships
-	suite.check(friends.stage == 3 and friends.count == 3 and WorldState.get_fact("friendship.watered", false), "Continue rebuilds the grown flowers and remembers watering")
+	suite.check(friends.stage == 3 and friends.count == 3 and friends._blooms[key] == gift
+			and WorldState.get_fact("friendship.watered", false), "Continue restores the gift varieties and watering")
 	suite.check(is_instance_valid(friends.plate) and not is_instance_valid(friends.bread), "Continue restores today's plate without another basket")
-	_give(suite, "Miss Miriam", 4)
+	_give(suite, "Miss Miriam", 4, "poppy")
 	_give(suite, "Mr. Tobias", 1)
 	_give(suite, "Mr. Tobias", 1)
 	Days.end_day()
-	suite.check(friends.count == Gifts.MAX and friends.stage == 3, "another bunch fills the box without restarting growth")
+	suite.check(friends.count == Gifts.MAX and friends.stage == 3
+			and friends._blooms[key] == ["lavender", "poppy", "poppy", "poppy", "poppy"],
+			"another bunch fills the five spaces with the latest flowers without restarting growth")
 	suite.check(not is_instance_valid(friends.plate) and is_instance_valid(friends.bread), "a gift on sharing day earns fresh bread the next morning")
 	if is_instance_valid(friends.bread):
 		var baskets := Interaction._all.filter(func(it: Interactable) -> bool: return it.prompt == friends.bread.prompt)
@@ -108,11 +123,10 @@ static func run(suite: Node, main: Main) -> void:
 	Dialogue.end()
 
 
-static func _give(suite: Node, who: String, amount: int) -> void:
+static func _give(suite: Node, who: String, amount: int, kind := "") -> void:
 	for it: Interactable in Interaction._all:
 		if it.gift_name == who and it.is_available():
-			for i in amount:
-				Gifts.pick(suite.get_tree())
+			Gifts.pick(suite.get_tree(), kind, amount)
 			Interaction.interact(it)
 			suite.eq(Gifts.count(), 0, "%s receives the bunch" % who)
 			return

@@ -49,7 +49,7 @@ These are placement studies using main's models at the proposed coordinates, bas
 
 ## Answers from the walking and loading branch (2026-12-23)
 
-This is on `claude/play-performance`, with `main` up to `4eedd6c` in it. It is not on `main` yet; the owner decides when. All numbers are simulated.
+This was built on `claude/play-performance` with `main` up to `4eedd6c` in it, and is on `main` since 2026-12-23. All numbers are simulated.
 
 ### The download page
 
@@ -72,7 +72,7 @@ Three of the angles differ from the study. The place's own view stays as it is f
 - **The tap back.** What is drawn answers at all six: both wings of the barn door, the silo and its ladder, the steps and door at the mill, the inn and the Map Maker’s, and the tower's sign.
 - **When you move one of these doors,** change `Visits.HOMES`, look at `Visits.VIEWS` and run `tests/door_views.gd`. It checks the room for the camera, that the door is in the picture, and that a tap on it opens it.
 
-Two faults came up on the way. Both are also in the live game:
+Two faults came up on the way, both older than this work. They are fixed:
 
 - Coming out of any room, the view stood nearly 2 km away for three frames, then flew to the door for about a second and spun by up to 280°. It is right from the first frame now (`World.settle`, `CameraRig.arrive`).
 - A finger or arrow key held on the way into the farm or to the coast led out again, over and over, because the view turns there: 3.8 m in five seconds, with seven turns. A push keeps its way now until it points somewhere else (`Player._pushed`): 16.8 m, no turns.
@@ -95,7 +95,7 @@ They don't show here, in the same view and size, on `7cb7f3e` or on this branch,
 
 ### Left for the art, when there is time
 
-**Please leave 1 to 3 until this branch is on `main`.** The silo is turned round, and the doors of the barn, the silo and the mill have moved, only here. On `main` a hatch would end up on the wrong side.
+1 to 3 had to wait for the merge, because the silo is turned round and the doors of the barn, the silo and the mill have moved. They are free now.
 
 1. The silo has no hatch. A small door at the foot of the ladder would make the way in plain. The ladder faces −z now, and the way in is at (20, −20.9) in the farm's own numbers.
 2. The East Tower's full-height arch, as you wrote. The sign is all that marks it.

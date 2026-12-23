@@ -52,6 +52,9 @@ func _on_day(_day: int) -> void:
 
 
 func wear(n: int) -> void:
+	# The same character can be present as a guest or a market trader.
+	# Tell the prop builder whose journal entry belongs to this model.
+	model.set_meta(&"flower_recipient", (get_parent() as Interactable).gift_name)
 	model.hold_gift(n)
 
 

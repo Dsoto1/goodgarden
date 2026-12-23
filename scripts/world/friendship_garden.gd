@@ -10,7 +10,7 @@ const PLACES := [
 ]
 
 
-static func plant(parent: Node3D, stage: int, count: int, watering := false) -> void:
+static func plant(parent: Node3D, stage: int, count: int, watering := false, stems := []) -> void:
 	var root := Node3D.new()
 	root.name = "FriendshipGarden"
 	parent.add_child(root)
@@ -18,14 +18,17 @@ static func plant(parent: Node3D, stage: int, count: int, watering := false) -> 
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_trough(root, st)
 	var growth := (stage - 1) * 0.5
-	var pink := Vector3.ZERO
+	var tallest := Vector3.ZERO
 	for i in PLACES.size():
 		var p: Vector3 = PLACES[i]
 		p.y = lerpf(0.346, p.y, 0.75 + growth * 0.25)
 		if i == 0:
-			pink = p
+			tallest = p
 		if i < count:
-			_daisy(root, st, p, FLOWERS[i], (0.161 if i == 0 else 0.11) * (0.84 + 0.16 * growth))
+			var kind: String = stems[i] if i < stems.size() else ""
+			var dye: String = Gifts.COLOURS.get(kind, FLOWERS[i])
+			var r := (0.161 if i == 0 else 0.11) * (0.84 + 0.16 * growth)
+			_daisy(root, st, p, dye, r, kind)
 		else:
 			_bud(root, st, p, FLOWERS[i], growth)
 	for row in range(2, stage + 1):
@@ -54,7 +57,7 @@ static func plant(parent: Node3D, stage: int, count: int, watering := false) -> 
 		t.tween_property(opening, "scale:y", 1.0, 0.78).set_delay(0.64)
 		t.tween_property(opening, "position:y", 0.0, 0.78).set_delay(0.64)
 	if stage == 3 and Days.snow() <= 0.0 and not Days.raining():
-		add_bee(root, pink + Vector3(0.157, 0.108, 0.125))
+		add_bee(root, tallest + Vector3(0.157, 0.108, 0.125))
 
 
 static func _new_blooms(root: Node3D, st: SurfaceTool, row: int) -> void:
@@ -135,15 +138,27 @@ static func _bud(root: Node3D, st: SurfaceTool, at: Vector3, color: String, grow
 		MeshKit.sphere(root, 0.041, at - Vector3.UP * 0.022, "pine", Vector3(1, 0.76, 1), 7, 4)
 
 
-static func _daisy(root: Node3D, st: SurfaceTool, at: Vector3, color: String, radius: float) -> void:
+static func _daisy(root: Node3D, st: SurfaceTool, at: Vector3, color: String, radius: float, kind := "") -> void:
 	_stem(root, st, at)
 	var normal := Vector3(at.x * 1.17, 0.75 + at.z * 1.8, 1.0).normalized()
 	var up := normal.cross(Vector3.RIGHT).normalized()
+	if kind == "lavender":
+		for j in 6:
+			var offset := Vector3(0.13 if j % 2 else -0.13, j * 0.23 - 0.54, 0) * radius
+			MeshKit.sphere(root, radius * (0.33 - j * 0.02), at + offset, color, Vector3(1, 1.4, 1), 6, 3)
+		return
 	var petals := 5 if color == "flower_pink" else 7
+	if kind == "sunflower":
+		petals = 10
+	elif kind == "poppy":
+		petals = 4
 	for k in petals:
 		var dir := up.rotated(normal, TAU * k / petals + 0.23 + at.x)
 		_blade(st, at, dir * radius, normal, color, true)
-	var disc := MeshKit.sphere(root, radius * 0.32, at + normal * radius * 0.11, "bread" if color == "flower_yellow" else "gold", Vector3(1, 1, 0.68), 9, 4)
+	var heart := "bread" if color == "flower_yellow" else "gold"
+	if kind in ["sunflower", "poppy"]:
+		heart = "wood_dark"
+	var disc := MeshKit.sphere(root, radius * 0.32, at + normal * radius * 0.11, heart, Vector3(1, 1, 0.68), 9, 4)
 	disc.quaternion = Quaternion(Vector3.BACK, normal)
 	if radius > 0.12:
 		for i in 6:
