@@ -246,6 +246,27 @@ about the same in every weather (2.0 to 2.3 ms).
 
 Still long, each once: the pets' page (65 to 67 ms) and the calendar (55 to 59).
 
+Doors and a held finger, Godot without a window at 60 frames a second. "Before"
+is this branch at `477e24f`; the live game does much the same at the doors and
+with a held finger. "Now" is the branch with the six doors done:
+
+| | Before | Now |
+| --- | --- | --- |
+| Coming out of a room: time until the view is at the door | 3 frames nearly 2 km away, then about 1 s of flight | at once |
+| How far the view spins meanwhile, in the farmlands | 181 to 282° | 0° |
+| Camera behind the child on the step of doors 12, 23, 27, 39 | 2.0 to 3.1 m | 6.7 m |
+| Finger held for 5 s, into the farm | 3.8 m, 7 turns on the spot | 16.8 m, none |
+| Out of the farm | 4.7 m, 8 turns | 13.9 m, none |
+| Into the coast | 4.8 m, 8 turns | 11.6 m, none |
+| Out of the coast | 4.6 m, 5 turns | 13.0 m, none |
+| Small finger finds the crate for the coop's roof | 55% | 93% |
+
+Walking away from those four doors, the view comes round by at most 59° a
+second, or in one cut with Less motion. On the way in it does not turn at all:
+191 of 191 taps on the six doors that were looked at led in. The held finger
+was also tried by touch in Chromium: 20.1 m into the farm and 14.7 m into the
+coast in 5 s, without turning back.
+
 ### Device checklist
 
 - Compare the live game with this branch on the same iPad: seconds from the button to the garden, then the first walk from the cottage to the village. Tap a roof, the river and a hedge. Put a friend or a wagon in the way. Tap two things that stand close together, and the grass right beside them.

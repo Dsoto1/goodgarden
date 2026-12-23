@@ -1,5 +1,7 @@
 # The garden on different screens
 
+[Answers from the walking and loading branch](#answers-from-the-walking-and-loading-branch-2026-12-23): the download page, the six entrances and the moved props are done there.
+
 ## Menu artwork
 
 The original paintings are 16:9. In the first picture the backpack was fitted to a 4:3 tablet by making it a third taller. Compare the round brass buttons, the kitten and the embroidered label. Now the page and its controls stay together, with strawberry endpapers in the extra space.
@@ -44,3 +46,58 @@ These are placement studies using main's models at the proposed coordinates, bas
 - The [feed tub](screen-fit/looktub2.jpg) clears the ladder and the [roof job](screen-fit/lookroof.jpg) leaves the coop visible. The [farm sign](screen-fit/lookfarmfront.jpg) has room in front of the fence. The barn roof fills much of the left side on approach. Check the nearer edge of the cart when the final cut-out is present.
 - The [tree](screen-fit/looktree.jpg) leaves a gap between the pigs and the piano. The [sack](screen-fit/lookmill.jpg) reads separately from the mill wheel. Verify that the interaction glow lands on the sack with the new picking code.
 - Keep the smaller reflection. With the same camera and no game-time steps between captures, the largest absolute channel changes from 256 to 32 pixels with incremental updates were 2/255 by day, 1/255 at dusk and 1/255 in rain. These 800×600 comparisons used the compatibility renderer. Measure frame times separately on the target device.
+
+## Answers from the walking and loading branch (2026-12-23)
+
+This is on `claude/play-performance`, with `main` up to `4eedd6c` in it. It is not on `main` yet; the owner decides when. All numbers are simulated.
+
+### The download page
+
+Done. `html/shell.html` crops the picture, fills the margins with the strawberry endpapers and places the flower by the same rules as `PaintingFit`. At nine screen shapes the picture lies within half a pixel of the cover in the game. The page carries its own copy of `endpaper.svg`, because it shows before the game is there. **After changing that file, put the new one into the page too**; a test in `tests/loading_screen.gd` fails while the two differ.
+
+### The six entrances
+
+Done, without moving a building.
+
+![Six doors as a child comes out of them now](screen-fit/doors_now.jpg)
+
+| Door | Now |
+| --- | --- |
+| 12 Harvest Mill, 23 Sailors’ Inn, 27 Map Maker’s, 39 East Tower | A child who comes out is seen from a side with room: 105°, −30°, −30° and 30°, 20° down and 6.5 m away. The mill's spot is 0.45 m closer to its door, so that the light lies on the door. |
+| 13 Red Barn, 14 Grain Store | The way in is on the side that the farm's own view shows. The barn is entered through its wide painted door. The silo is turned round, and its ladder is the way in. One farm tree moved 1.5 m, clear of the barn door. |
+
+Three of the angles differ from the study. The place's own view stays as it is for everyone who walks through, and none of the four starts more than 75° away from it. From the study's angles the view would have to turn by up to 180° once the child walks on. Now it comes round between 2 and 8 metres from the step, by at most 59° a second. With Less motion it is one cut, half way.
+
+- **The way in.** The view does not turn for a door. All 191 taps on these doors from 2 to 8 metres away led in, in both motion settings, and the view never turned. It still comes close behind the child on the last two or three metres at 12, 23, 27 and 39. A framing that begins on the way in would turn the view for everyone who only passes, so there is none. The inn's door can be seen from close by only: from none of 17 places 5 or 8 metres away.
+- **The tap back.** What is drawn answers at all six: both wings of the barn door, the silo and its ladder, the steps and door at the mill, the inn and the Map Maker’s, and the tower's sign.
+- **When you move one of these doors,** change `Visits.HOMES`, look at `Visits.VIEWS` and run `tests/door_views.gd`. It checks the room for the camera, that the door is in the picture, and that a tap on it opens it.
+
+Two faults came up on the way. Both are also in the live game:
+
+- Coming out of any room, the view stood nearly 2 km away for three frames, then flew to the door for about a second and spun by up to 280°. It is right from the first frame now (`World.settle`, `CameraRig.arrive`).
+- A finger or arrow key held on the way into the farm or to the coast led out again, over and over, because the view turns there: 3.8 m in five seconds, with seven turns. A push keeps its way now until it points somewhere else (`Player._pushed`): 16.8 m, no turns.
+
+### The dark stripes on the inn's steps
+
+They don't show here, in the same view and size, on `7cb7f3e` or on this branch, with high or low scenery (Mesa 25.2.8, llvmpipe). A guess, not a finding: each of those top faces takes its colour from a single point of the texture, and a software renderer may filter that badly. To check it, change `filter_linear_mipmap_anisotropic` to `filter_linear_mipmap` for `albedo_texture` in `shaders/storybook_common.gdshaderinc` for one picture on your side. If the stripes go, it is the renderer. A real tablet decides.
+
+### Props and light
+
+![The mill's sack, the farm sign, the coop and the tree in the combined game](screen-fit/props_now.jpg)
+
+- The light and the picture lie on the sack. The sack and the mill's door each answer their own taps.
+- The egg over the farm sign is clear of the cart's wheel. The barn roof does fill nearly half of the picture on the way there; that is left as it is.
+- The feed tub is clear of the ladder, and the hen sign beside the ladder is the only one.
+- The tree leaves the pigs and the piano free.
+- One more thing moved: the crate for the coop's roof stood where the hens walk, and a small finger (one that lands about 2.5% of the screen's height off) found it 55% of the time. It is left of the nest box now, at (−11.5, 8.8), and is found 93% of the time.
+- 159 of the 165 job spots were measured on their own day; the other six open later in theirs. After that move, each is found by at least 87% of such taps, nearly all by more than 90%.
+- The smaller reflection stays.
+
+### Left for the art, when there is time
+
+**Please leave 1 to 3 until this branch is on `main`.** The silo is turned round, and the doors of the barn, the silo and the mill have moved, only here. On `main` a hatch would end up on the wrong side.
+
+1. The silo has no hatch. A small door at the foot of the ladder would make the way in plain. The ladder faces −z now, and the way in is at (20, −20.9) in the farm's own numbers.
+2. The East Tower's full-height arch, as you wrote. The sign is all that marks it.
+3. If the mill were turned until its sails and door face the farm's own view (180°), it would need no view of its own.
+4. On 16:9 and wider screens the Parent Garden's contents reach the very edge of the painted paper: "Week 2" on the left, the tabs and the More and Up arrows on the right. It is the same on `main`.

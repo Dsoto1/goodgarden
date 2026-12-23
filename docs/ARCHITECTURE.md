@@ -71,6 +71,7 @@ While the title is up, `head_start.gd` reads the models a garden needs, a little
 ## Walking and tapping
 
 - `walk_mesh.gd` keeps only ground that joins up with where the child walks. `way_round.gd` finds a way round something the map doesn't know. `World.walking_map(at)` gives the map for a place: the numbered rooms have their own, so opening one leaves the valley's alone. Ask it instead of the world's `navigation_map`.
+- A held finger or arrow key keeps the way it was given while the view turns, until it points somewhere else (`Player._pushed`).
 - `Interaction.near_tap` compares a tap with the `patches` each thing covers on the screen. A new thing needs nothing, as long as it is an `Interactable` with a model.
 
 ## Listening and sitting
@@ -114,7 +115,7 @@ Every step runs on a 1000×560 design-unit board that the workspace scales to fi
 - **Christmas Mode:** `Christmas.on()` is the one question (a device setting, so nothing about it is in a garden's days). `Days.snow()`, `raining()` and `snowing()` answer for it, while `Days.winter_snow()` stays the day's own. `ChristmasTown` hangs every decoration after the regions are built and takes it all down again when the switch is turned off. `Trimmings` puts a place's garlands, bows and presents into one mesh, and `FairyLights` draws all its bulbs at once. A house offers itself with `Christmas.house(root, shape)`. The navigation mesh is baked once without them, so new solids go on `MeshKit.LAYER_CHARACTER` where no path runs.
 - **The guide bird's way:** `GuideBird` asks the navigation map for a route, evens it out and flies along it at its own pace. A new route never moves the bird: what is left of the old place and speed is carried over and eased away. `GuideRibbon` draws the light on the ground and cross-fades from one route to the next.
 - **Navigation:** `World` bakes a navigation mesh at runtime from the static colliders (about half a second), so tap-to-walk goes through doors and gates. Characters use their own physics layer and are left out of the bake. They move about, so `Player._step_round` walks round whoever stands on the way. `Player._feel` notes what the body touches, and the next step turns along it: left alone, the engine stops a body that heads almost straight at a post.
-- **Camera:** `CameraRig` follows at a fixed elevated three-quarter angle. Zones and focus requests reframe it (conversation, activity close-up, chapel, vista); with reduced motion it cuts instead of gliding.
+- **Camera:** `CameraRig` follows at a fixed elevated three-quarter angle. Zones and focus requests reframe it (conversation, activity close-up, chapel, vista); with reduced motion it cuts instead of gliding. `World.move_player_to_anchor` puts the child down somewhere else (a door, the map, bed): `World.settle` then crosses the zones at once, where the engine would take three frames, and `CameraRig.arrive` cuts to the new framing. A door behind its house brings a side of its own to look from (`Visits.VIEWS`), which gives way to the place's own view 2 to 8 m from the step.
 - **Mood:** `World.set_mood()` tweens light and ambience between outdoor, home and chapel, and quiets the HUD in the chapel.
 
 ## Look: one style for every source

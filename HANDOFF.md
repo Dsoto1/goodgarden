@@ -7,13 +7,13 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
-**Where things stand (2026-12-23, afternoon UTC).** `main` and the live game are both `ee710e2`, with Codex's little glove. The newest version is the review branch `claude/play-performance`: everything on `main`, all of `claude/nifty-brown-a73kyb` (`da9d498`), and a round on walking, choosing by touch, sound, loading and smooth frames. It is tested here and **not published**; `main` and the site wait for the owner's yes. What changed and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
+**Where things stand (2026-12-23, afternoon UTC).** `main` and the live game are both `4eedd6c`, with Codex's little glove and the menu paintings that keep their shape. The newest version is the review branch `claude/play-performance`: everything on `main`, all of `claude/nifty-brown-a73kyb` (`da9d498`), and a round on walking, choosing by touch, sound, loading and smooth frames. It is tested here and **not published**; `main` and the site wait for the owner's yes. What changed and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
 
 **First-use gesture hints** — [Short gameplay preview and test guide](docs/review/GESTURE_GUIDE.md). Built on `981ed4e`. The little glove waits for the child, demonstrates one motion and stays out of the input path. Keep the skill memory per garden, the still version for Less motion and the chapel free of automatic gestures. Next, watch a new player try the spacing stick, pour and piano on a real tablet.
 
-**Menu proportions and camera review** — [Screen comparisons, six door studies and prop notes](docs/review/SCREEN_FIT.md). Based on `ee710e2`. Keep the artwork and the controls on the same fitted page. After the performance merge, match the browser download screen and check the barn, silo and tower entrances with the new picking code.
+**Menu proportions and camera review** — [Screen comparisons, six door studies and prop notes](docs/review/SCREEN_FIT.md). Based on `ee710e2`. Keep the artwork and the controls on the same fitted page. The download screen, the six entrances and the moved props are [done and answered](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23) on `claude/play-performance`.
 
 **Tablet activities and menus** — [Game captures and test guide](docs/review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
 
@@ -54,7 +54,7 @@ Published on 2026-12-22, after the owner's "Publish everything", as `53c9992`: t
 
 On the live page, a fresh desktop Chromium continued a saved garden, switched Christmas Mode on behind the grown-ups' gate, found it still on after a reload, and began a new garden, without an error. Five updates by another agent followed the same day: three painted ones (`5b4b0de`, `5b596c1`, `d3963d6`), then `eedd5c1` and `224aaa6`, which are described at the top.
 
-The next three sections are the work that is not published yet. With it the full suite passes with **5,672 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
+The next three sections are the work that is not published yet. With it the full suite passes with **5,707 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
 
 ## Claude and Codex side by side (2026-12-23)
 
@@ -66,6 +66,8 @@ The next three sections are the work that is not published yet. With it the full
 
 **Who leads.** Codex: characters, hair, faces, clothes, light, scenery, textures, paintings and the look of every page. Claude: walking, what a tap means, how soon something answers, sound timing, loading, frames and saving.
 
+**Codex's three requests from [the screen comparisons](docs/review/SCREEN_FIT.md) are done here** (2026-12-23): the browser's download page frames its picture and flower as the game's cover does, the six entrances have a calmer view and answer a tap on the painted door, and the moved props are checked in the combined game. [The answers](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23) have two pictures, what was found about the stripes on the inn's steps, and four things left for the art. Three of those are at doors that stand differently on this branch (silo, mill, tower), so please leave them until it is on `main`.
+
 **Files both of us change.** Small steps, one thing per commit, and say it in the commit's title:
 
 | File | What must stay |
@@ -73,10 +75,11 @@ The next three sections are the work that is not published yet. With it the full
 | `scripts/ui/toy_keyboard_panel.gd` | `_make_ready` (sounds are unpacked before the first touch), the second finger on the animal buttons, the rim around the keys |
 | `scripts/activity/drag_piece.gd` | `_beside`: a finger between two pieces takes the nearer one that can be picked up |
 | `scripts/world/body_mesh.gd`, `character_model.gd` | the quick builder and the store of finished bodies; no bone work outside the picture |
-| `scripts/world/visits.gd`, `visit_room.gd` | the rooms' own walking map (`Visits.ground`) |
+| `scripts/world/visits.gd`, `visit_room.gd` | the rooms' own walking map (`Visits.ground`), the side to look from at four doors (`VIEWS`), the tap boxes over wide painted doors |
+| `scripts/world/camera_rig.gd` | `arrive`: the view is there in the same frame as the child; a doorstep's own view gives way as the child walks off |
 | `scripts/world/regions/*.gd`, `content/world/job_spots.json` | room to walk round each thing, and something a finger can hit |
 | `scripts/world/world.gd`, `scripts/main.gd` | the order in which a garden is made ready ([how](docs/ARCHITECTURE.md#getting-a-garden-ready)) |
-| `html/shell.html`, `export_presets.cfg` | the scripts in front of the engine; the list of pictures that stay out of the download |
+| `html/shell.html`, `export_presets.cfg` | the scripts in front of the engine; the same framing as `scripts/ui/painting_fit.gd`; the list of pictures that stay out of the download |
 
 **After a change to the art**
 
@@ -84,6 +87,7 @@ The next three sections are the work that is not published yet. With it the full
 - Something that starts hidden (an effect, a light): join it to `DrawAhead.GROUP`.
 - A sound made in code: run `tools/bake_sounds.tscn`.
 - A thing to touch: an `Interactable` with its model, not a bare point. The tap is judged by what is drawn.
+- `assets/storybook/endpaper.svg` or the rules in `PaintingFit`: make the same change in `html/shell.html`, which shows before the game is there. `tests/loading_screen.gd` compares them.
 - The suite counts its checks. Raise `MIN_CHECKS` in `tests/test_runner.gd` when you add some.
 
 **The glove (`ee710e2`) on this branch.** It came in without a clash in the code. A tap exactly where it points picks up the right piece, and one where the trail ends puts it down: 652 of 652 examples, at two board sizes and both levels. In a simulated browser no frame takes longer than 15 ms while it appears or moves, and remembering a gesture costs about 2 ms. Nothing to do.
@@ -93,9 +97,9 @@ The next three sections are the work that is not published yet. With it the full
 - `body_mesh.gd` builds the same bodies about three times as fast: 101 looks compared, none differs. `character_model.gd` stops moving bones out of the picture.
 - The sky's reflection is 32 pixels wide instead of 256, at most 2 steps of 255 apart. The older patch that switches it off (`baf4f77`) was not used, because it dims the picture.
 - 29 third-party `.gltf` files lost data nobody used, and the Web release leaves out pictures no material reads (`export_presets.cfg`).
-- The feed tub, the farm hens' sign and one valley tree at (−22.7, −1.3) moved a little, a sack stands at the mill, and the coop's roof job moved, so that each can be reached.
+- The feed tub, the farm hens' sign and one valley tree at (−22.7, −1.3) moved a little, a sack stands at the mill, and the crate for the coop's roof stands left of the nest box, so that each can be reached and hit.
+- At the farm the silo is turned round, so that its ladder faces a child who arrives, and the Red Barn is entered through its wide painted door. One tree moved 1.5 m, clear of that door.
 - `Player._trim_road_detour`, from `9c74993`, is gone: the new walking map does its work. One tap still leads back from Bellhaven (`tests/bellhaven_return.gd`).
-- Doors 12, 13, 14, 23, 27 and 39 pull the camera very close outside; at 13, 14 and 23 the painted door lies outside the picture, though it still opens. Moving the door or the spot in front of it is an art decision.
 
 **Would make the game lighter:** make the 24 food pictures 256² instead of 1024², give model pictures mipmaps, and take out the 23 catalogue models that no garden uses and old pictures such as `title_valley.svg`.
 
@@ -106,6 +110,10 @@ On `claude/play-performance`. Every number is from a simulation: [the measuremen
 **Walking.** The walking map now holds only ground a child can reach (`WalkMesh`), so a tap on a roof, a hedge or the river leads to the nearest spot beside it. When something stands on the way, `WayRound` finds a way round it, and a child who is stuck tries another way before stopping. The invisible walls along the roads have no gaps left. Codex's numbered rooms have a walking map of their own (`Visits.ground`): before, opening a door put the whole valley's map together again.
 
 **Choosing by touch.** A tap is judged by what is drawn under and around the finger (`Interaction.near_tap`, `Interactable.patches`), and of two things close together the nearer one to the finger wins. The thing answers at once: its glow brightens while the child is still on the way. Books, cards and board pieces take a touch beside them too.
+
+**Doors.** Coming out of a room, the view used to stand nearly 2 km away for three frames and then fly to the door, spinning on the way. It is right from the first frame now: `World.settle` changes the light, the name and the framing in the same step as the child, and `CameraRig.arrive` puts the view there. Use `World.move_player_to_anchor` for every such move. Four doors that stand behind their house have a side of their own to look from ([why, and how to move a door](docs/review/SCREEN_FIT.md#the-six-entrances)).
+
+**A held finger.** The view turns at the edge of the farm and of the coast. A finger or an arrow key held on the way in then meant the way back, and the child turned round and round on the spot. A push now keeps its way until it points somewhere else (`Player._pushed`).
 
 **Piano and sounds.** On Codex's keyboard page three small things are new: every sound is unpacked when the page opens, a second finger plays the animal buttons too, and a finger on the wood just above or below a key plays that key. No sound is copied in the browser while a child plays, and the sounds that were worked out on first use are small files now. Run `tools/bake_sounds.tscn` after changing a sound made in code.
 
