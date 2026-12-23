@@ -64,7 +64,7 @@ func _turn(page: int) -> void:
 			picture.region.size.y = height
 		art.texture = picture
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_SCALE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		art.position = Vector2(13, 11)
 		art.size = Vector2(370, 149)

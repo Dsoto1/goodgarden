@@ -72,11 +72,34 @@ static func caption(parent: Control, words: String, points: int) -> Label:
 ## viewport synchronously when switching from the bag to another activity.
 class Board:
 	extends TextureRect
+	const Fit := preload("res://scripts/ui/painting_fit.gd")
+	var _card: Control
 	var _holding := false
 
 	func _init() -> void:
 		expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		visibility_changed.connect(_sync)
+
+	## Unlike a scenic backdrop, a page has information right to the edges.
+	## Resize the whole page, never the image independently of its controls.
+	func mount(parent: Control, card: Control = null) -> void:
+		_card = card
+		parent.add_child(self)
+		parent.resized.connect(_fit)
+		if _card:
+			_card.resized.connect(_fit)
+		_fit()
+
+	func _fit() -> void:
+		var view := get_parent_control().size
+		var frame := Fit.page(view, _card.size.y / 0.90 if _card else 0.0)
+		position = frame.position
+		size = frame.size
+		queue_redraw()
+
+	func _draw() -> void:
+		Fit.margins(self, Rect2(-position, get_parent_control().size), Rect2(Vector2.ZERO, size))
 
 	func _ready() -> void:
 		_sync()

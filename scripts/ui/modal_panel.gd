@@ -39,13 +39,15 @@ func painted_page(width: float, piece: String, fill := UiStyle.PAPER) -> void:
 	var story := preload("res://scripts/ui/storybook.gd")
 	var backdrop := story.Board.new()
 	backdrop.texture = story.art(piece)
-	story.place(self, backdrop, 0, 0, 1, 1)
-	move_child(backdrop, 1)
 	_desk = piece == "desk"
 	if _desk or piece == "letter":
+		backdrop.mount(self, content.get_parent())
 		var border := StyleBoxEmpty.new()
 		border.set_content_margin_all(12)
 		content.get_parent().add_theme_stylebox_override("panel", border)
+	else:
+		story.place(self, backdrop, 0, 0, 1, 1)
+	move_child(backdrop, 1)
 
 
 ## Combine a heading and its painted stamp in a single centered line.

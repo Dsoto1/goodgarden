@@ -31,6 +31,7 @@ func _ready() -> void:
 	add_child(_stage)
 	var picture := TextureRect.new()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = MOUSE_FILTER_IGNORE
 	picture.texture = _stage.get_texture()
 	add_child(picture)

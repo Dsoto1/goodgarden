@@ -32,6 +32,7 @@ var _scale := 1.0
 var _layout := {}
 var _medallions := {} # id -> Medallion
 var _portrait: Control
+const Fit := preload("res://scripts/ui/painting_fit.gd")
 const Story := preload("res://scripts/ui/storybook.gd")
 var _meadow := Story.art("meadow")
 var _wreath := Story.cell("leaves", 0, 2, 1)
@@ -359,7 +360,10 @@ func _draw() -> void:
 	# Keep a tall family readable: let the sky extend above the meadow.
 	var painted_height := minf(h, w * 1.1)
 	draw_rect(Rect2(0, 0, w, h), Color("cfe9f9"))
-	draw_texture_rect(_meadow, Rect2(0, h - painted_height, w, painted_height), false)
+	var meadow := Rect2(0, h - painted_height, w, painted_height)
+	var source := Fit.crop(Rect2(Vector2.ZERO, _meadow.get_size()), meadow.size)
+	source.position.y = _meadow.get_height() - source.size.y
+	draw_texture_rect_region(_meadow, meadow, source)
 	var by_id := {}
 	for p in people:
 		by_id[p.id] = p
