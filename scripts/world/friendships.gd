@@ -2,6 +2,7 @@ extends Node
 ## The morning after a gift. Rebuild from the child's journal, including on
 ## Continue (no day_started signal). Nothing here is on the jobs list.
 
+const Windows := preload("res://scripts/world/kindness_windows.gd")
 const Kindness := preload("res://scripts/world/kindness_words.gd")
 const Garden := preload("res://scripts/world/friendship_garden.gd")
 const Baker := preload("res://scripts/world/friendship_bread.gd")
@@ -22,6 +23,8 @@ var note: Note
 var stage := 0
 var count := 0
 var _first := 0
+var _windows := Windows.new()
+var _blooms := {}
 var _latest := {}
 var _yesterday := {}
 var _bed: Node3D
@@ -30,6 +33,7 @@ var _delay := Timer.new()
 
 func _ready() -> void:
 	Gifts.restore_sizes()
+	world.regions.village.add_child(_windows)
 	_delay.one_shot = true
 	add_child(_delay)
 	_delay.timeout.connect(_remember)
@@ -42,7 +46,13 @@ func _ready() -> void:
 func _morning(day: int) -> void:
 	_delay.stop()
 	_latest.clear()
+	_blooms.clear()
 	_yesterday.clear()
+	var jobs := {}
+	var work := {}
+	var locals := {}
+	for who: String in Windows.FRIENDS.values():
+		locals[Gifts.journal_key(who)] = true
 	_first = 0
 	count = 0
 	var garden_key := Gifts.journal_key(MIRIAM)
@@ -52,15 +62,27 @@ func _morning(day: int) -> void:
 			continue
 		# Use the same journal pass that rebuilds the flower box. A later
 		# good turn takes the place of an earlier one, never a queue.
-		if when == day - 1 and Kindness.WORK.has(e.ref):
-			_yesterday[Kindness.WORK[e.ref][0]] = e.ref
+		if Kindness.WORK.has(e.ref):
+			var who: String = Kindness.WORK[e.ref][0]
+			if when == day - 1:
+				_yesterday[who] = e.ref
+			if not jobs.has(e.ref):
+				jobs[e.ref] = true
+				work[who] = int(work.get(who, 0)) + 1
 		if not str(e.ref).begins_with("gift_"):
 			continue
 		var key := str(e.ref).trim_suffix("_%d" % when)
 		_latest[key] = maxi(when, int(_latest.get(key, 0)))
+		# The five spaces remember the most recent stems, in journal order.
+		# Today's gifts stay on the lapel, even on Continue.
+		var display := key if locals.has(key) else Gifts.journal_key(Windows.RIVER)
+		var stems: Array = _blooms.get(display, [])
+		stems.append_array(Gifts.blooms(e))
+		_blooms[display] = stems.slice(-Gifts.MAX)
 		if key == garden_key:
 			_first = when if _first == 0 else mini(when, _first)
-			count = mini(Gifts.MAX, count + Gifts.bunch_size(e))
+			count = _blooms[garden_key].size()
+	_windows.dress(_blooms, work)
 	Kindness.add_visits(_yesterday, day - 1)
 	_grow()
 	_deliver()
@@ -90,7 +112,7 @@ func _grow() -> void:
 	_bed.position = BOX - flowers.position
 	_bed.rotation.y = PI / 2
 	MeshKit.solid(_bed, Vector3(0.96, 0.34, 0.46), Vector3.UP * 0.17)
-	Garden.plant(_bed, stage, count)
+	Garden.plant(_bed, stage, count, false, _blooms[Gifts.journal_key(MIRIAM)])
 
 
 ## One basket can wait through any number of missed mornings. A gift made
@@ -153,7 +175,7 @@ func _open_flowers() -> void:
 	if stage == 3:
 		words = tr("Look how our flowers grew! Can you find the little bee?")
 		if Days.snow() > 0.0 or Days.raining():
-			words = tr("Our flowers are all snug together. Can you find two pink ones?")
+			words = tr("Our flowers are all snug together. Which colour do you like best?")
 	elif Days.raining():
 		words = tr("The rain is watering our flowers. I love the sound it makes!")
 	elif WorldState.get_fact(WATERED, false):
@@ -171,13 +193,13 @@ func _water() -> void:
 	stage += 1
 	_bed.get_node("FriendshipGarden").free()
 	var animate: bool = not Settings.get_value("reduced_motion")
-	Garden.plant(_bed, stage, count, animate)
+	Garden.plant(_bed, stage, count, animate, _blooms[Gifts.journal_key(MIRIAM)])
 	if animate:
 		Garden.sprinkle(_bed, note.closed)
 	AudioService.play("pet")
 	var words := tr("Two more flowers opened! One is blue and one is white.")
 	if stage == 3:
-		words = tr("A bee found our flowers! Look by the tall pink one.") if Days.snow() <= 0.0 else tr("Look how tall our pink flower grew!")
+		words = tr("A bee found our flowers! Look by the tallest one.") if Days.snow() <= 0.0 else tr("Look how tall our flower grew!")
 	note.read(tr("Our little garden"), words)
 	SaveService.autosave()
 

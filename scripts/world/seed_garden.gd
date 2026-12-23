@@ -182,8 +182,10 @@ func _use(k: int) -> void:
 func _harvest(k: int, kind: String) -> void:
 	var gives := produce(kind)
 	if gives == "flowers":
-		for i in 3:
-			Gifts.pick(get_tree())
+		if Gifts.count() >= Gifts.MAX:
+			_say(tr("Your hands are full of flowers! Give them to someone you love."))
+			return
+		Gifts.pick(get_tree(), kind, 3)
 		_visits.follow_bunch()
 		_say(tr("You picked a bunch of %s! Who will you give them to?") % tr(crop_name(kind)))
 	else:

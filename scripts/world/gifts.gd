@@ -9,6 +9,17 @@ extends RefCounted
 const MAX := 5
 const FACT := "player.flowers"
 const GIVEN := "play.gift_counts"
+const STEMS := "player.flower_kinds"
+# Old gardens only stored a number. Use the original bouquet for missing
+# stems, including a child returning with a half-full hand.
+const DEFAULT := ["wild_pink", "wild_gold", "wild_white", "wild_blue", "wild_red"]
+const COLOURS := {
+	"wild_pink": "flower_pink", "wild_gold": "flower_yellow", "wild_white": "flower_white",
+	"wild_blue": "flower_blue", "wild_red": "cloth_red",
+	"daisy": "flower_white", "rose": "flower_pink", "sunflower": "flower_yellow",
+	"poppy": "cloth_red", "lavender": "cloth_purple", "sweetpea": "flower_pink", "thrift": "flower_pink",
+}
+
 ## A flower can come from a seed bed, even in winter. Each friend notices
 ## something different, whether the child brought one flower or five.
 const THANKS := {
@@ -37,15 +48,45 @@ const PROMPT := "Give the flowers"
 
 
 static func count() -> int:
-	return int(WorldState.get_fact(FACT, 0))
+	return clampi(int(WorldState.get_fact(FACT, 0)), 0, MAX)
+
+
+static func _stems(raw: Variant, n: int) -> Array:
+	var result := []
+	for i in clampi(n, 0, MAX):
+		var kind: Variant = raw[i] if raw is Array and i < raw.size() else null
+		result.append(kind if kind is String and COLOURS.has(kind) else DEFAULT[i])
+	return result
+
+
+static func carried() -> Array:
+	return _stems(WorldState.get_fact(STEMS), count())
+
+
+static func blooms(entry: Dictionary) -> Array:
+	if entry.is_empty():
+		return []
+	var details: Variant = entry.get("details")
+	return _stems(details.get("blooms") if details is Dictionary else null, bunch_size(entry))
+
+
+static func worn(who: String, n: int) -> Array:
+	var today := blooms(Journal.find_entry("work", _journal_ref(who)))
+	return today.slice(-n) if n > 0 and today.size() >= n else _stems([], n)
 
 
 ## Picks one flower (if the child's hands aren't full). Returns how many now.
-static func pick(tree: SceneTree) -> int:
-	var n := mini(count() + 1, MAX)
-	WorldState.set_fact(FACT, n)
+static func pick(tree: SceneTree, kind := "", amount := 1) -> int:
+	var stems := carried()
+	var take := clampi(amount, 0, MAX - stems.size())
+	if take == 0:
+		return stems.size()
+	for i in take:
+		stems.append(kind if COLOURS.has(kind) else DEFAULT[stems.size()])
+	WorldState.set_fact(STEMS, stems)
+	WorldState.set_fact(FACT, stems.size())
 	_show_bunch(tree)
-	return n
+	return stems.size()
 
 
 static func speaker(who: String) -> String:
@@ -91,20 +132,31 @@ static func give(target: Interactable) -> void:
 	var words := TranslationServer.translate(line)
 	var gifts := _todays_gifts().duplicate()
 	gifts[who] = n
+	# Keep the most recent five stems in picking order. The buttonhole
+	# takes the last n of these, even after a second gift on the same day.
+	var stems := blooms(earlier)
+	stems.append_array(carried())
+	stems = stems.slice(-MAX)
+	WorldState.clear_fact(STEMS)
 	WorldState.set_fact(FACT, 0)
 	WorldState.set_fact(GIVEN, gifts)
 	WorldState.set_fact("play.gift_day", Days.current_day)
 	_show_bunch(tree)
 	# Keep one memory per friend per day. The pin shows the latest bunch,
 	# while the flower box can remember them all, up to its five spaces.
-	var total := n if earlier.is_empty() else mini(MAX, bunch_size(earlier) + n)
-	var note := "I gave a flower to %s." if total == 1 else "I gave a bunch of wildflowers to %s."
+	var total := stems.size()
+	var details := {"flowers": total, "blooms": stems}
+	var note := "I gave a flower to %s." if total == 1 else "I gave a bunch of flowers to %s."
 	var text := TranslationServer.translate(note) % who
+	var first: String = stems[0]
+	if not first.begins_with("wild_") and stems.count(first) == total:
+		var flowers := TranslationServer.translate(SeedGarden.crop_name(first))
+		text = TranslationServer.translate("I gave %s from my garden to %s.") % [flowers, who]
 	if earlier.is_empty():
-		Journal.add("work", text, ref, {"flowers": total})
+		Journal.add("work", text, ref, details)
 	else:
 		earlier["text"] = text
-		earlier["details"] = {"flowers": total}
+		earlier["details"] = details
 		Journal.changed.emit()
 	# A friend can also appear as a supper guest or at the Saturday picnic.
 	tree.call_group("recipient_" + who.to_snake_case(), "wear", n)

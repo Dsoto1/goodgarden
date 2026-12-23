@@ -597,11 +597,20 @@ static func cottage(parent: Node3D, pos: Vector3, rot_y: float, seed: int, size 
 		var at: Vector3 = win[0]
 		var yaw: float = win[1]
 		var face := Basis(Vector3.UP, yaw)
+		var village_front: bool = yaw == 0.0 and parent is Region and parent.region_id == "village"
+		if village_front:
+			shutter = "cloth_red" if seed == 2 else "felt_blue"
 		MeshKit.box(r, Vector3(0.7, 0.75, 0.05), at, "glass_blue", false, yaw)
 		MeshKit.box(r, Vector3(0.78, 0.08, 0.08), at + face * Vector3(0, 0.42, 0.02), "wood_dark", false, yaw)
 		for side: float in [-1.0, 1.0]:
 			MeshKit.box(r, Vector3(0.3, 0.78, 0.04), at + face * Vector3(side * 0.52, 0, 0.03), shutter, false, yaw)
 		MeshKit.box(r, Vector3(0.8, 0.18, 0.22), at + face * Vector3(0, -0.5, 0.12), "wood", false, yaw)
+		if village_front:
+			var place := "wool" if seed == 2 else "river"
+			const Cloth := preload("res://scripts/world/market_cloth.gd")
+			preload("res://scripts/world/window_paint.gd").new().shutters(r, at - Vector3.BACK * 0.068, 0.52, Cloth.HEART if seed == 2 else Cloth.STAR)
+			preload("res://scripts/world/kindness_windows.gd").mark(r, at + Vector3(0, -0.5, 0.12), place, "flower_pink", 0.74)
+			continue
 		for k in 4:
 			MeshKit.sphere(r, 0.09, at + face * Vector3(-0.27 + k * 0.18, -0.36, 0.14), ["flower_pink", "flower_yellow", "flower_white", "flower_pink"][(k + seed) % 4], Vector3.ONE, 6, 3)
 	Christmas.house(r, {"half": w * 0.5 + 0.4, "low": 0.3 + h, "ridge": 0.3 + h + rh, "edge": d * 0.5 + 0.35, "front": d * 0.5 + 0.04,

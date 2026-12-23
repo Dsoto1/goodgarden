@@ -39,7 +39,9 @@ func build() -> void:
 			if Gifts.count() >= Gifts.MAX:
 				get_tree().call_group("main", "show_caption", tr("Your hands are full of flowers! Give them to someone you love."), 4.0)
 				return
-			var n := Gifts.pick(get_tree())
+			# Dominant colours of Woodland.PETALS, in clump order.
+			var kind: String = ["wild_white", "wild_red", "wild_blue", "wild_gold"][k % 4]
+			var n := Gifts.pick(get_tree(), kind)
 			WorldState.set_fact(key, Days.current_day)
 			AudioService.play("place")
 			HeartPuffs.burst(self, root.global_position + Vector3(0, 0.45, 0), "sparkle", 3)
