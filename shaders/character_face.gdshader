@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode specular_disabled, cull_back;
 #include "res://shaders/storybook_common.gdshaderinc"
 #include "res://shaders/daylight.gdshaderinc"
+uniform sampler2D pigment : filter_linear_mipmap, repeat_enable;
 
 uniform vec3 iris : source_color;
 uniform vec3 brow : source_color;
@@ -32,6 +33,10 @@ void vertex() {
 	float cheek = 1.0 - smoothstep(0.,113.,abs(local.y+45.));
 	float jaw = smoothstep(25.,168.,-local.y);
 	float scale_x = mix(mix(1.,silhouette.x,cheek),silhouette.y,jaw);
+	// Let the cheeks project a little in three-quarter view, while
+	// keeping the bridge at the nose and the temples under the hair.
+	float apple = cheek * smoothstep(25.,80.,abs(local.x)) * smoothstep(0.,95.,-local.z);
+	VERTEX.z -= 0.009 * apple;
 	VERTEX.x *= scale_x;
 	VERTEX.y -= 0.001 * silhouette.z * smoothstep(70.,170.,-local.y);
 	NORMAL.x /= scale_x;
@@ -160,6 +165,9 @@ void fragment() {
 	float aa = clamp(0.6*length(fwidth(local.xy)),0.9,13.);
 	if (local.z < -57. && length(VERTEX) < face_range) {
 		paint = portrait(local.xy, paint, aa);
+		// A translucent wash in head space follows the expression.
+		float paper = texture(pigment, local.xy * .0022).g;
+		paint *= 0.95 + 0.10 * paper;
 	}
-	ALBEDO = paint * outdoor_light(world_pos,TIME);
+	ALBEDO = paint * outdoor_light(world_pos,TIME) * vec3(.97,.96,.93);
 }

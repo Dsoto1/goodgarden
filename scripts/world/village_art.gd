@@ -3,6 +3,7 @@ extends RefCounted
 ## doors and roof shapes giving each house a distinct silhouette. Local +Z
 ## faces the street. The region batches all the fixed pieces together.
 
+const Vine := preload("res://scripts/world/flowering_vine.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
 const WindowLight := preload("res://scripts/world/window_light.gd")
 const TIMBER := "leather"
@@ -193,6 +194,18 @@ static func _trade_sign(front: Node3D, bakery: bool) -> void:
 
 static func _shop(front: Node3D, bakery: bool) -> void:
 	_trade_sign(front, bakery)
+	if bakery:
+		# Apricot roses over Tobias's side window.
+		Vine.new().grow(front, PackedVector3Array([
+			Vector3(-3.04,.24,.18), Vector3(-2.88,1.52,.22), Vector3(-3.05,2.03,.21),
+			Vector3(-2.53,2.49,.22), Vector3(-1.85,2.32,.23), Vector3(-1.5,2.47,.24)
+		]), Color("ff8843"), 42)
+	else:
+		# Blue morning glories reach up to the projecting loft.
+		Vine.new().grow(front, PackedVector3Array([
+			Vector3(2.38,.32,.16), Vector3(2.22,1.31,.24), Vector3(2.43,2.41,.18),
+			Vector3(2.21,3.40,.24), Vector3(1.43,3.32,.25), Vector3(.75,3.48,.24)
+		]), Color("8466d8"), 85)
 	if bakery:
 		_window(front, Vector3(-2.16, 1.41, 0), 0.84, 1.04, "cloth_green")
 		_window_box(front, Vector3(-2.16, 0.64, 0.13), "flower_pink")

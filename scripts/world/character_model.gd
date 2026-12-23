@@ -9,7 +9,7 @@ extends Node3D
 ## A "look" is plain data (see content/world/characters.json):
 ##   skin, hair, hair_style (short|tousled|curly|bun|braid|long|bald|cropped),
 ##   beard (color), eyes (iris colour), shirt, sleeves (long|short), pants,
-##   skirt, apron, vest, belt, collar, shoes, hat (straw|cap|scarf|hood|bobble),
+##   skirt, apron, vest, belt, collar, shoes, hat (straw|cap|scarf|hood|bobble|kerchief),
 ##   hat_color, hat_band, scarf, backpack, carry (basket), height (1.0 = adult),
 ##   head_scale, build (width), age (child|adult|elder), freckles, glasses
 ##
@@ -93,10 +93,9 @@ func build(look: Dictionary) -> CharacterModel:
 	var mesh := MeshInstance3D.new()
 	mesh.name = "Body"
 	mesh.mesh = BodyMesh.build(look, w)
-	mesh.material_override = Style.material("solid", {"use_vertex_color": true, "wrap": 0.45, "rim_strength": 0.1, "snow_cover": 0.0})
+	mesh.material_override = Style.material("cloth", {"wrap": 0.4, "rim_strength": 0.12, "snow_cover": 0.0})
 	if look.has("skirt") or look.has("apron") or look.get("shirt") == "monk_brown":
 		_hem = mesh.material_override
-		_hem.shader = load("res://shaders/seated_cloth.gdshader")
 	_skeleton.add_child(mesh)
 	mesh.skeleton = NodePath("..")
 	mesh.skin = _skeleton.create_skin_from_rest_transforms()
@@ -174,6 +173,9 @@ func dress() -> void:
 	_perch = _head_top() if look.get("own_clothes", false) else -1.0
 	for holder: Node3D in [_crown, _wear]:
 		StaticBatch.bake_accessories(holder)
+		var painted := holder.get_node_or_null("Batched") as MeshInstance3D
+		if painted:
+			painted.material_override.set_shader_parameter("tailored", true)
 	# Far off, a whole person is a few pixels: on tablets, skip drawing them there.
 	var far: float = Quality.value("character_range")
 	if far > 0.0:
@@ -248,7 +250,7 @@ func _face(look: Dictionary, skin: String, child: bool, portrait: Dictionary) ->
 		"lash_sweep": portrait.get("lashes", look.get("gender", "") == "girl"),
 		"freckles": look.get("freckles", false), "glasses": glasses,
 		"bearded": beard, "face_range": Quality.value("face_range"),
-		"silhouette": portrait.get("face", Vector3(1, 1, 0)),
+		"silhouette": portrait.get("face", Vector3(1.055, 0.92, -4) if child else Vector3(1, 1, 0)),
 		"eye_shape": portrait.get("eyes", Vector4(60, 35, 30, 2) if child else Vector4(64, 30, 32, 0)),
 		"brow_shape": portrait.get("brows", Vector4(64 if glasses else 53, 8, 5.5, 1)),
 		"smile_shape": portrait.get("smile", Vector4(33 if beard else 40, 12, 0, 0)),
@@ -544,7 +546,7 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	_head_yaw = lerp_angle(_head_yaw, yaw, minf(delta * 4.0, 1.0))
 	_head_pitch = lerpf(_head_pitch, pitch, minf(delta * 4.0, 1.0))
 	_pose(B.NECK, Vector3(_head_pitch * 0.4, _head_yaw * 0.4, 0))
-	var tilt := (float(_expr["tilt"]) * 0.32 + 0.035 * breath) * motion
+	var tilt := (float(_expr["tilt"]) * 0.32 + 0.035 * breath + 0.065 * _conversation_turn * (1.0 - _talk)) * motion
 	if manner:
 		tilt += manner.tilt
 	_pose(B.HEAD, Vector3(_head_pitch * 0.6, _head_yaw * 0.6, tilt))

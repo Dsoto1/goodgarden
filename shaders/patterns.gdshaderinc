@@ -83,10 +83,9 @@ float pat_thatch(vec3 wp, vec3 wn) {
 }
 
 // Plaster: soft mottling, darker near the ground, a few bricks showing through.
-float pat_plaster(vec3 wp, vec3 wn, float footprint) {
+float pat_plaster(vec3 wp, vec3 wn, float footprint, float mottle) {
 	vec3 c = p_plane(wp, wn);
-	float mottle = p_noise(c.xy * 1.6) * 0.6 + p_noise(c.xy * 6.0) * 0.4;
-	float tone = 0.89 + 0.14 * mottle;
+	float tone = 0.75 + 0.17 * mottle;
 	vec2 uv = c.xy / vec2(0.24, 0.1);
 	uv.x += mod(floor(uv.y), 2.0) * 0.5;
 	vec2 cell = floor(uv);
@@ -96,15 +95,15 @@ float pat_plaster(vec3 wp, vec3 wn, float footprint) {
 	patch *= 1.0 - smoothstep(0.015, 0.05, footprint);
 	vec2 f = fract(uv);
 	float brick_edge = 1.0 - smoothstep(0.03, 0.1, min(min(f.x, 1.0 - f.x) * 0.4, min(f.y, 1.0 - f.y)));
-	float brick = 0.82 - 0.2 * brick_edge;
+	float brick = 0.72 - 0.17 * brick_edge;
 	float grime = mix(0.65, 1.0, smoothstep(0.0, 1.1, wp.y + mottle * 0.18));
 	return mix(tone, brick, patch * 0.85) * grime;
 }
 
 // Packed earth path: worn ruts, mottling, and scattered pebbles with shadows.
-float pat_path(vec3 wp, vec3 wn) {
+float pat_path(vec3 wp, vec3 wn, float mottle) {
 	vec2 p = wp.xz;
-	float earth = 0.77 + 0.22 * p_noise(p * 1.5) + 0.11 * p_noise(p * 7.0);
+	float earth = 0.77 + 0.21 * mottle;
 	vec2 cell = floor(p * 4.0);
 	vec2 f = fract(p * 4.0) - 0.5;
 	vec2 jitter = vec2(p_hash(cell), p_hash(cell + 9.0)) - 0.5;
@@ -163,13 +162,13 @@ float pat_cloth(vec3 wp, vec3 wn, float footprint) {
 	return 0.97 + 0.04 * weave + 0.05 * p_noise(c.xy * 4.0);
 }
 
-float pattern_value(int pattern, vec3 wp, vec3 wn, float footprint) {
+float pattern_value(int pattern, vec3 wp, vec3 wn, float footprint, float mottle) {
 	if (pattern == 1) return pat_wood(wp, wn, footprint);
 	if (pattern == 2) return pat_stone(wp, wn);
 	if (pattern == 3) return pat_shingles(wp, wn);
 	if (pattern == 4) return pat_thatch(wp, wn);
-	if (pattern == 5) return pat_plaster(wp, wn, footprint);
-	if (pattern == 6) return pat_path(wp, wn);
+	if (pattern == 5) return pat_plaster(wp, wn, footprint, mottle);
+	if (pattern == 6) return pat_path(wp, wn, mottle);
 	if (pattern == 7) return pat_soil(wp, wn);
 	if (pattern == 8) return pat_cloth(wp, wn, footprint);
 	if (pattern == 9) return pat_cobble(wp, wn);

@@ -16,6 +16,11 @@ static func hat(head: Node3D, look: Dictionary) -> void:
 		pencil.rotation = Vector3(0.58,0,0.42)
 		MeshKit.cone(pencil, 0.011, 0.029, Vector3(0,0.108,0), "wood_light", 6)
 		MeshKit.cone(pencil, 0.005, 0.013, Vector3(0,0.119,0), "hair_black", 6)
+	elif person == "ruth":
+		# A pair of drop earrings to echo the beads on her gold collar.
+		for side: int in [-1,1]:
+			MeshKit.sphere(head, .014, Vector3(side*.194,.091,-.028), "gold", Vector3.ONE, 6,3)
+			MeshKit.sphere(head, .018, Vector3(side*.195,.068,-.029), "cloth_purple", Vector3(.86,1.24,.88),6,3)
 	elif person == "market_basket":
 		_blossom(head, Vector3(0.132,0.25,-0.142), "flower_blue", 0.041, -0.84)
 	match look.get("hat", ""):
@@ -209,8 +214,19 @@ static func backpack(chest: Node3D, color: String) -> void:
 	MeshKit.capsule(chest, 0.154, 0.387, Vector3(0, -0.018, 0.185), "leather").scale.z = 0.61
 	MeshKit.capsule(chest, 0.145, 0.365, Vector3(0, -0.021, 0.201), color).scale.z = 0.62
 	MeshKit.sphere(chest, 0.157, Vector3(0, 0.062, 0.227), "leather", Vector3(1, 0.52, 0.53), 14, 7)
-	MeshKit.sphere(chest, 0.148, Vector3(0, 0.071, 0.238), "cloth_red", Vector3(1, 0.5, 0.53), 14, 7)
-	MeshKit.capsule(chest, 0.067, 0.188, Vector3(0, -0.087, 0.282), "cloth_green", Vector3(0,0,PI/2)).scale.z = 0.52
+	# Let the child's colour choice cover the flap. The first satchel
+	# keeps its familiar red lid and green pocket.
+	var classic := color == "cloth_tan"
+	MeshKit.sphere(chest, 0.148, Vector3(0, 0.071, 0.238), "cloth_red" if classic else color, Vector3(1, 0.5, 0.53), 14, 7)
+	MeshKit.capsule(chest, 0.067, 0.211, Vector3(0, -0.087, 0.282), "cloth_green" if classic else "cloth_tan", Vector3(0,0,PI/2)).scale.z = 0.52
+	for side: int in [-1,1]:
+		# A curved line of running stitch and two little leaves.
+		for i in 4:
+			var x := .035 + i*.023
+			var seam := MeshKit.box(chest, Vector3(.014,.005,.005), Vector3(side*x,.036+x*x*1.5,.308-1.92*x*x), "cloth_cream")
+			seam.rotation = Vector3(0,side*x*3.8,side*x*3.0)
+		var leaf := MeshKit.sphere(chest,.027,Vector3(side*.058,-.095,.317), "cloth_gold" if classic else "cloth_green",Vector3(.96,.47,.19),6,2)
+		leaf.rotation.z = .52*side
 	MeshKit.box(chest, Vector3(0.044, 0.083, 0.015), Vector3(0, 0.035, 0.318), "leather")
 	MeshKit.sphere(chest, 0.023, Vector3(0, 0.015, 0.332), "gold", Vector3(1, 1, 0.46))
 	_blossom(chest, Vector3(0, -0.087, 0.32), "flower_white", 0.048, PI)

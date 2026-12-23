@@ -259,7 +259,8 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 		var hand_rings: Array = []
 		for i in 11:
 			var t := i / 10.0
-			var p := wrist + Vector3(side * 0.004, 0.01 - 0.14 * t, -0.01 * t)
+			var curl := smoothstep(0.45, 1.0, t)
+			var p := wrist + Vector3(side * (0.004 - 0.018 * curl), 0.01 - 0.14 * t, -0.013 * t)
 			var r := 0.038 + sin(PI * clampf(t * 1.1, 0.0, 1.0)) * 0.016
 			if t > 0.85:
 				r *= 1.0 - (t - 0.85) / 0.15 * 0.8
@@ -269,7 +270,7 @@ static func build(look: Dictionary, w: float) -> ArrayMesh:
 		var thumb_rings: Array = []
 		for i in 6:
 			var t := i / 5.0
-			var p := wrist + Vector3(-side * 0.004 * t, -0.035 - 0.06 * t, -0.03 - 0.03 * t)
+			var p := wrist + Vector3(-side * 0.012 * t, -0.024 - 0.063 * t, -0.029 - 0.039 * sin(t * 1.98))
 			var r := lerpf(0.017, 0.012, t)
 			thumb_rings.append({"c": p, "rx": r, "rz": r, "bones": [[arm + 2, 1.0]], "color": skin})
 		_tube(st, thumb_rings, true, true)
@@ -650,8 +651,8 @@ static func _tube(st: SurfaceTool, rings: Array, cap_start: bool, cap_end: bool)
 			# Paint the folds before skinning. Each sleeve has a shaded seam
 			# and warm highlights that follow the cloth when the arms swing.
 			var cloth: Color = ring["color"]
-			var wash := clampf(0.13 + 0.11 * cos(a*2.) + 0.045*cos(a*7.), 0., 0.3)
-			var tint := cloth.lerp(cloth * Color("916386"), wash)
+			var wash := clampf(0.18 + 0.15 * cos(a * 2.) + 0.08 * cos(a * 7.), 0., 0.4)
+			var tint := cloth.lerp(cloth * Color("845773"), wash)
 			row.append({"p": ring["c"] + off, "color": tint, "bones": ring["bones"]})
 		verts.append(row)
 	for r in verts.size() - 1:
@@ -699,6 +700,8 @@ static func _add(st: SurfaceTool, v: Dictionary) -> void:
 		weights[k] = list[k][1]
 	# Same colour space as palette uniforms in this renderer, so skin on the
 	# body matches the face exactly.
+	var at: Vector3 = v["p"]
+	st.set_uv(Vector2(at.x + 0.57 * at.z, at.y - 0.23 * at.z) * 1.78)
 	st.set_color(v["color"])
 	st.set_bones(bones)
 	st.set_weights(weights)

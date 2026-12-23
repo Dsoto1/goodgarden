@@ -8,6 +8,7 @@ extends RefCounted
 
 const SHADERS := {
 	"solid": "res://shaders/storybook.gdshader",
+	"cloth": "res://shaders/seated_cloth.gdshader",
 	"face": "res://shaders/character_face.gdshader",
 	"foliage": "res://shaders/storybook_foliage.gdshader",
 	"ground": "res://shaders/ground.gdshader",
@@ -21,7 +22,11 @@ static var _converted := {}
 
 static func shader(kind: String) -> Shader:
 	if not _shaders.has(kind):
-		_shaders[kind] = load(SHADERS[kind])
+		var surface := load(SHADERS[kind]) as Shader
+		if kind in ["solid", "ground", "cloth", "face"]:
+			# All materials use the same small, mipmapped pigment sheet.
+			surface.set_default_texture_parameter(&"pigment", preload("res://assets/pigment.png"))
+		_shaders[kind] = surface
 	return _shaders[kind]
 
 

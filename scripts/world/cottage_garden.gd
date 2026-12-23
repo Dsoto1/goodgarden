@@ -70,6 +70,31 @@ func build() -> void:
 	_repaint()
 
 
+# Label3D and Sprite3D bypass the wood's see-through shader. Clear their
+# ink too when the camera opens a hole through the board to see the child.
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var rig := camera.get_parent() as CameraRig if camera else null
+	var clear := false
+	if rig and CameraRig.see_through_on and camera.global_position.distance_squared_to(title.global_position) < 400.0:
+		clear = _through_board(to_local(camera.global_position), to_local(rig.see_through_target))
+	if title.visible == clear:
+		title.visible = not clear
+		crest.visible = not clear
+
+
+static func _through_board(eye: Vector3, target: Vector3) -> bool:
+	var ray := target - eye
+	if absf(ray.z) < .001:
+		return false
+	var t := (SIGN.z - eye.z) / ray.z
+	if t < .05 or t > .90:
+		return false
+	var hit := eye + t * ray - SIGN
+	var gap := Vector2(maxf(0.,absf(hit.x)-1.2), hit.y-1.39)
+	return gap.length() < .27 + .94*t
+
+
 func _changed(key: String, _value: Variant) -> void:
 	if key == "player.name":
 		_rename()

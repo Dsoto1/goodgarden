@@ -6,6 +6,7 @@ render_mode specular_disabled;
 
 #include "res://shaders/storybook_common.gdshaderinc"
 #include "res://shaders/daylight.gdshaderinc"
+uniform sampler2D pigment : filter_linear_mipmap, repeat_enable;
 
 uniform vec3 grass_light : source_color = vec3(0.38, 0.62, 0.22);
 uniform vec3 grass_deep : source_color = vec3(0.21, 0.44, 0.17);
@@ -84,8 +85,12 @@ void fragment() {
 	float steep = 1.0 - world_normal.y;
 	vec2 slope = vec2(p.x + p.y, h + p.y * 0.32 - p.x * 0.14);
 	vec2 brush = steep > 0.4 ? slope : p;
-	float tufts = noise(brush * vec2(2.6, 4.8)) * 0.6 + noise(brush * 1.35) * 0.4;
-	c *= mix(vec3(0.79,0.84,0.92), vec3(1.11,1.06,0.98), smoothstep(0.19,0.81,tufts));
+	// A few broken blades per dab. One filtered sheet replaces two
+	// layers of procedural noise and softens into the distant hillside.
+	vec3 marks = texture(pigment, brush * .137).rgb - vec3(.5);
+	float tufts = marks.r*.68 + marks.g*.48;
+	c *= mix(vec3(.67,.74,.95), vec3(1.12,1.035,.88), smoothstep(-.34,.34,tufts));
+	c *= vec3(.92,.96,1.07) + vec3(.54,.41,.16)*marks.b;
 	c = mix(c, vec3(0.72,0.55,0.22), gg_autumn * smoothstep(0.3,0.84,n) * 0.44);
 	c = mix(c, forest_floor, smoothstep(2.0, 14.0, h) * 0.7);
 	if (steep > 0.22) {
@@ -103,7 +108,9 @@ void fragment() {
 	float road = road_distance;
 	if (road < 3.0) {
 		road += (noise(p * 0.25) - 0.5) * 1.2;
-		c = mix(c, dirt * (0.9 + 0.15 * noise(p * 2.3)), 1.0 - smoothstep(1.0, 1.9, road));
+		road += .32*tufts + .15*marks.b;
+		vec3 clay = dirt * (vec3(.94,.90,.91) + vec3(.22,.26,.32)*tufts + .19*marks.b);
+		c = mix(c, clay, 1.0 - smoothstep(1.0, 1.9, road));
 	}
 	// Seasonal snow and the permanent caps on the high peaks.
 	if (gg_snow > 0.0 && steep < 0.7) {

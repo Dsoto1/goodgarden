@@ -12,6 +12,9 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(patch._plots.size() == 8 and patch.yard.title.text == "My garden", "eight cottage beds welcome even a gardener without a name")
 	WorldState.set_fact("player.name", "Fern")
 	suite.check(patch.yard.title.text == "Fern’s Garden", "changing the nickname repaints the sign")
+	var eye := Vector3(2.1,4.,14.)
+	suite.check(patch.yard._through_board(eye, Vector3(2.1,.91,6.5)), "the name and crest clear with the board when walking behind it")
+	suite.check(not patch.yard._through_board(eye, Vector3(2.1,.91,9.)) and not patch.yard._through_board(eye, Vector3(-3.,.91,6.5)), "keep the lettering when in front or beside the sign")
 	var lawn := patch._plots[0].global_position
 	lawn.y = 0.0
 	suite.check(world._open_spot(lawn).distance_to(lawn) > 0.5, "a child saved on the old lawn resumes clear of the planter")

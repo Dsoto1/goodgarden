@@ -1,10 +1,11 @@
-// Same opaque vertex colours and light as the other characters. Only
+// Garment and skin colours travel with the body. Only
 // garments marked by BodyMesh fold out when they touch the seat.
 shader_type spatial;
 render_mode specular_disabled, cull_back;
 
 #include "res://shaders/storybook_common.gdshaderinc"
 #include "res://shaders/daylight.gdshaderinc"
+uniform sampler2D pigment : filter_linear_mipmap, repeat_enable;
 
 uniform float support = -1.0;
 varying vec3 world_pos;
@@ -22,5 +23,12 @@ void fragment() {
 	if (see_through_cut(world_pos, FRAGCOORD.xy)) {
 		discard;
 	}
-	ALBEDO = grade(COLOR.rgb) * outdoor_light(world_pos, TIME);
+	// UV is laid down in the rest pose, so the pigment moves with
+	// each sleeve. Grade the linen before the sun washes it to white.
+	vec3 dye = COLOR.rgb;
+	float linen = smoothstep(.62,.95,min(dye.r,dye.g));
+	vec2 dab = texture(pigment, UV).rg - vec2(.5);
+	dye *= mix(vec3(1.0), vec3(.88,.85,.83), linen);
+	dye *= vec3(1.) + dab.x * vec3(.19,.15,.09) + .12 * dab.y;
+	ALBEDO = dye * outdoor_light(world_pos, TIME);
 }
