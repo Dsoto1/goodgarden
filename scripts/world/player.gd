@@ -290,9 +290,12 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		var tap: bool = not _steering and not event.canceled
 		var meant: Interactable = _under if is_instance_valid(_under) else null
+		_under = null # it stays lit if the child goes there now
 		_release_pointer()
 		if tap and GameState.is_exploring():
 			_pointer_at(_press_at, meant)
+		if is_instance_valid(meant) and meant != _pending_use:
+			meant.answer(false)
 		get_viewport().set_input_as_handled()
 
 
@@ -323,9 +326,16 @@ func _notification(what: int) -> void:
 func _thing_at(screen_pos: Vector2) -> Interactable:
 	if camera == null:
 		return null
-	var ground := _ground_at(screen_pos)
-	var target := Interaction.near_tap(camera, screen_pos, ground, global_position)
-	return target if target else _spot_under(camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos), ground)
+	var from := camera.project_ray_origin(screen_pos)
+	var direction := camera.project_ray_normal(screen_pos)
+	var parade := get_tree().get_first_node_in_group("leading_parade")
+	var target: Interactable = parade.picture_at(from, direction) if parade else null
+	if target == null:
+		var ground := _ground_at(screen_pos)
+		target = Interaction.near_tap(camera, screen_pos, ground, global_position)
+		if target == null:
+			target = _spot_under(from, direction, ground)
+	return target
 
 
 func _ground_at(screen_pos: Vector2) -> Vector3:

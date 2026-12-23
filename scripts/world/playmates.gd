@@ -141,15 +141,22 @@ func _interacted(it: Interactable) -> void:
 		_rest = 7.0
 
 
-## A passing friend should never intercept a tap on a chalk picture.
-func tap_picture(origin: Vector3, direction: Vector3) -> bool:
+## The chalk picture a finger means, null for none. A passing friend should
+## never intercept a tap on one.
+func picture_at(origin: Vector3, direction: Vector3) -> Interactable:
 	var point = Plane(Vector3.UP, global_position.y + 0.069).intersects_ray(origin, direction)
 	if point != null:
 		for i in count:
 			if steps[i].is_available() and steps[i].global_position.distance_to(point) < 0.85:
-				_step(i)
-				return true
-	return false
+				return steps[i]
+	return null
+
+
+func tap_picture(origin: Vector3, direction: Vector3) -> bool:
+	var picture := picture_at(origin, direction)
+	if picture:
+		_step(steps.find(picture))
+	return picture != null
 
 
 func _step(i: int) -> void:

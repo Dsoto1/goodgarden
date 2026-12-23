@@ -389,6 +389,10 @@ func _set_glow(on: bool) -> void:
 			_glow_meshes.append(mi)
 		if not _glow_meshes.is_empty():
 			return
+	_light_behind()
+
+
+func _light_behind() -> void:
 	if not is_instance_valid(_halo):
 		# One shared square; the node's scale sizes the glow (see the shader).
 		if _halo_quad == null:
@@ -396,7 +400,11 @@ func _set_glow(on: bool) -> void:
 		_halo = MeshInstance3D.new()
 		_halo.name = "Glow"
 		_halo.mesh = _halo_quad
-		if _thing_size == Vector2.ZERO: # a person, or something right here
+		var body := _animal()
+		if body:
+			var size := _body_box(body).size * body.global_basis.get_scale()
+			_halo.scale = Vector3((size.x + size.z) / 2.0 + 0.8, size.y + 0.6, size.y * 0.55)
+		elif _thing_size == Vector2.ZERO: # a person, or something right here
 			var tall := clampf(_marker_height - 0.35, 0.4, 2.0)
 			_halo.scale = Vector3(maxf(_radius * 2.2, tall * 0.9) + 0.4, tall + 0.45, tall / 2.0 + 0.225)
 		else:
@@ -406,29 +414,31 @@ func _set_glow(on: bool) -> void:
 		_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_halo.extra_cull_margin = 2.0
 		add_child(_halo)
-	_halo.material_override = _halo_material(pulse, _thing_size != Vector2.ZERO, false)
+	_halo.material_override = _halo_material(not _bright and not Settings.get_value("reduced_motion"), _thing_size != Vector2.ZERO, _bright)
 	_halo.visible = true
 
 
-## The light answers a finger: stronger and steady, and the one behind a
-## thing opens a little. Back to its quiet self afterwards.
+## The light answers a finger: stronger and steady, and behind an animal as
+## well, opening a little. Back to its quiet self afterwards.
 func _brighten() -> void:
-	var pulse: bool = not _bright and not Settings.get_value("reduced_motion")
+	var calm: bool = Settings.get_value("reduced_motion")
 	if is_instance_valid(own_glow):
-		_wall_light.set_shader_parameter("pulse", 1.0 if pulse else 0.0)
+		_wall_light.set_shader_parameter("pulse", 0.0 if _bright or calm else 1.0)
 		_wall_light.set_shader_parameter("strength", 1.15 if _bright else 0.6)
 		return
 	for v: Variant in _glow_meshes:
 		if is_instance_valid(v):
-			(v as GeometryInstance3D).material_overlay = _glow_material(pulse, Style.stays_whole(v), _bright)
-	if is_instance_valid(_halo) and _halo.visible:
-		_halo.material_override = _halo_material(pulse, _thing_size != Vector2.ZERO, _bright)
-		if _bright and not Settings.get_value("reduced_motion"):
-			if _opening:
-				_opening.kill()
-			_opening = create_tween().set_trans(Tween.TRANS_SINE)
-			_opening.tween_property(_halo, "scale", _halo_size * Vector3(1.2, 1.12, 1.0), 0.12).set_ease(Tween.EASE_OUT)
-			_opening.tween_property(_halo, "scale", _halo_size, 0.3)
+			(v as GeometryInstance3D).material_overlay = _glow_material(not _bright and not calm, Style.stays_whole(v), _bright)
+	if _bright or _glow_meshes.is_empty():
+		_light_behind()
+	elif is_instance_valid(_halo):
+		_halo.visible = false
+	if _bright and not calm:
+		if _opening:
+			_opening.kill()
+		_opening = create_tween().set_trans(Tween.TRANS_SINE)
+		_opening.tween_property(_halo, "scale", _halo_size * Vector3(1.2, 1.12, 1.0), 0.12).set_ease(Tween.EASE_OUT)
+		_opening.tween_property(_halo, "scale", _halo_size, 0.3)
 
 
 ## The animal this belongs to (null for people and scenery). An animal is a
@@ -481,8 +491,8 @@ static func _halo_material(pulse: bool, behind: bool, bright: bool) -> ShaderMat
 			m.set_shader_parameter("strength", 0.85)
 			m.set_shader_parameter("falloff", 1.2)
 		if bright:
-			m.set_shader_parameter("strength", 1.5)
-			m.set_shader_parameter("falloff", 1.0)
+			m.set_shader_parameter("strength", 1.2)
+			m.set_shader_parameter("falloff", 1.2)
 		_halo_mats[key] = m
 	return _halo_mats[key]
 
@@ -557,6 +567,14 @@ func _body_box(body: Node3D) -> AABB:
 		for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 			if mi.mesh and mi.is_visible_in_tree() and not is_ancestor_of(mi):
 				var part := back * mi.global_transform * mi.get_aabb()
+				# A mesh that hangs on bones may lie anywhere: its bones tell.
+				var bones := mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi.skin else null
+				if bones and bones.get_bone_count() > 0:
+					var to := back * bones.global_transform
+					part = AABB(to * bones.get_bone_global_pose(0).origin, Vector3.ZERO)
+					for k in bones.get_bone_count():
+						part = part.expand(to * bones.get_bone_global_pose(k).origin)
+					part = part.grow(0.08)
 				_body = part if _body.size == Vector3.ZERO else _body.merge(part)
 	return _body
 

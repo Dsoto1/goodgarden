@@ -132,7 +132,15 @@ static func _answer(suite: Node, world: World) -> void:
 	child.teleport(here, 0)
 	world.rig.snap()
 	await tree.physics_frame
+	var body := pat._body_box(sheep.model)
+	suite.check(body.position.y > -0.1 and body.end.y > 0.6 and body.end.y < 1.3, "a finger finds a sheep where one sees it (%s)" % body)
 	child.walk_to(pat.approach_point(child.global_position), pat)
+	suite.check(not pat._glow_meshes.is_empty() and pat._halo.visible, "chosen, it shines along its outline and from behind")
+	pat.set_nearby(true)
+	pat.answer(false)
+	suite.check(pat.is_marked() and not pat._halo.visible, "and only along its outline when it is just near")
+	pat.set_nearby(false)
+	pat.answer(true)
 	var stood := sheep.position
 	for i in 200:
 		await tree.physics_frame

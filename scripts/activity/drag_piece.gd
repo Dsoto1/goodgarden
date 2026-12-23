@@ -71,8 +71,23 @@ func set_lying(value: bool) -> void:
 func _has_point(point: Vector2) -> bool:
 	if illustrated_hit.is_valid():
 		return illustrated_hit.call(get_transform() * point)
+	var mine := _beside(point)
+	if mine == 0.0:
+		return true
 	var grow := (Vector2(MIN_TOUCH, MIN_TOUCH) - size).max(Vector2.ZERO) / 2.0
-	return Rect2(-grow, size + grow * 2.0).has_point(point)
+	if not Rect2(-grow, size + grow * 2.0).has_point(point):
+		return false
+	# Between two small pieces the nearer one is meant, not the one drawn last.
+	for other in get_parent().get_children() if get_parent() else []:
+		if other is DragPiece and other != self and other.visible and other.mouse_filter != MOUSE_FILTER_IGNORE \
+				and not other.illustrated_hit.is_valid() and other._beside(other.get_transform().affine_inverse() * (get_transform() * point)) < mine:
+			return false
+	return true
+
+
+## How far `point` (in the piece's own space) lies beside the piece; 0 on it.
+func _beside(point: Vector2) -> float:
+	return point.distance_to(point.clamp(Vector2.ZERO, size))
 
 
 func _draw() -> void:

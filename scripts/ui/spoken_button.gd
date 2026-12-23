@@ -17,6 +17,7 @@ static func attach(b: BaseButton) -> void:
 	if b.has_meta(&"spoken_button"):
 		return
 	b.set_meta(&"spoken_button", true)
+	b.add_to_group(&"buttons") # for NearButtons
 	var helper := SpokenButton.new()
 	helper._button = b
 	b.add_child.call_deferred(helper, false, Node.INTERNAL_MODE_BACK)

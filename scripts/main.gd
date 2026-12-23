@@ -73,6 +73,7 @@ func _ready() -> void:
 	const Typing := preload("res://scripts/web_typing.gd")
 	if Typing.wanted():
 		add_child(Typing.new())
+	add_child(preload("res://scripts/ui/near_buttons.gd").new())
 	_playtime = PlaytimeGuard.new()
 	_playtime.name = "PlaytimeGuard"
 	add_child(_playtime)

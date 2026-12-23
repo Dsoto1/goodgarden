@@ -942,6 +942,7 @@ func test_story_moments() -> void:
 func test_scripture_review() -> void:
 	await preload("res://tests/scripture_review.gd").run(self)
 	await preload("res://tests/glass_selection.gd").run(self)
+	await preload("res://tests/finger_pages.gd").run(self)
 	await preload("res://tests/rose_window_review.gd").run(self)
 
 
