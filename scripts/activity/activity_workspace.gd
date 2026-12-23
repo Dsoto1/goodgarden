@@ -20,6 +20,7 @@ const SURFACES := {
 	"atrium_felt": "res://assets/boards/felt.svg",
 }
 
+const StepExamples := preload("res://scripts/activity/step_examples.gd")
 const ScriptureLeaf := preload("res://scripts/ui/scripture_leaf.gd")
 const StoryFigures := preload("res://scripts/activity/primitives/story_figures.gd")
 const StoryCover := preload("res://scripts/activity/story_cover.gd")
@@ -324,10 +325,14 @@ func _next_step() -> void:
 	step.speaker_changed.connect(func(name: String) -> void: _speaker.text = name if not name.is_empty() else own_speaker)
 	_set_prompt_buttons([])
 	step.begin(cfg, ctx)
+	if not definition.is_reflection() and not WorldState.has_fact("activity.%s.last_day" % definition.id):
+		StepExamples.offer(step)
 	_update_controls()
 
 
 func _on_step_completed(result: Dictionary) -> void:
+	if not definition.is_reflection():
+		StepExamples.complete(step)
 	if _verse:
 		_verse.hide()
 	results[str(definition.steps[step_index].get("id", step_index))] = result
@@ -465,6 +470,8 @@ func _on_hint_pressed() -> void:
 		observed.emit("help_requested", {"step": step.config.get("id", "")})
 		step.clear_pick()
 		step.show_hint()
+		if not definition.is_reflection():
+			StepExamples.offer(step, true)
 
 
 func _on_restart_pressed() -> void:

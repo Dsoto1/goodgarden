@@ -4,7 +4,9 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
-**Walking, touching and waiting** — [What changed and what is open](../HANDOFF.md#walking-touching-and-waiting-2026-12-23), [measurements](TABLETS.md#walking-touching-and-waiting-2026-12-23-against-981ed4e). On the review branch `claude/play-performance`, built on `981ed4e`, not merged and not published. Next: try it on the family's iPad and MacBook, then decide about merging.
+**Walking, touching and waiting** — [What changed and what is open](../HANDOFF.md#walking-touching-and-waiting-2026-12-23), [measurements](TABLETS.md#walking-touching-and-waiting-2026-12-23-against-981ed4e). On the review branch `claude/play-performance`, which holds `main` up to `ee710e2`; not merged and not published. [Who works where until then](../HANDOFF.md#claude-and-codex-side-by-side-2026-12-23). Next: try it on the family's iPad and MacBook, then decide about merging.
+
+**First-use gesture hints** — [Short gameplay preview and test guide](review/GESTURE_GUIDE.md). Built on `981ed4e`. The little glove waits for the child, demonstrates one motion and stays out of the input path. Keep the skill memory per garden, the still version for Less motion and the chapel free of automatic gestures. Next, watch a new player try the spacing stick, pour and piano on a real tablet.
 
 **Tablet activities and menus** — [Game captures and test guide](review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
 

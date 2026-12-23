@@ -7,7 +7,11 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
-**Where things stand (2026-12-23).** `main` and the live game are both `981ed4e`, with Codex's art up to the numbered doors and the tablet activities. The newest version is the review branch `claude/play-performance`: all of `claude/nifty-brown-a73kyb` (`da9d498`), all of `981ed4e`, and a round on walking, choosing by touch, the piano, loading and smooth frames. It is tested here and **not published**; `main` and the site wait for the owner's yes. Start new work from that branch, or from `main` once it is merged. What changed, what to watch for in the art and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
+**Where things stand (2026-12-23, noon UTC).** `main` is `ee710e2` (Codex's little glove); the live game is still `981ed4e`. The newest version is the review branch `claude/play-performance`: everything on `main`, all of `claude/nifty-brown-a73kyb` (`da9d498`), and a round on walking, choosing by touch, sound, loading and smooth frames. It is tested here and **not published**; `main` and the site wait for the owner's yes. What changed and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
+
+**Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
+
+**First-use gesture hints** — [Short gameplay preview and test guide](docs/review/GESTURE_GUIDE.md). Built on `981ed4e`. The little glove waits for the child, demonstrates one motion and stays out of the input path. Keep the skill memory per garden, the still version for Less motion and the chapel free of automatic gestures. Next, watch a new player try the spacing stick, pour and piano on a real tablet.
 
 **Tablet activities and menus** — [Game captures and test guide](docs/review/TABLET_REACH.md). Built on `7f9c664`. Keep the destination visible in long letters, the option to decline in long dialogues, and both tap and drag on activity boards. Fit names between backpack studs without narrowing pocket buttons. Run `tools/tablet_layout.tscn` on a display when adding new boards or changing text. Next check the busiest coin trays and long family notes on a physical tablet.
 
@@ -48,7 +52,50 @@ Published on 2026-12-22, after the owner's "Publish everything", as `53c9992`: t
 
 On the live page, a fresh desktop Chromium continued a saved garden, switched Christmas Mode on behind the grown-ups' gate, found it still on after a reload, and began a new garden, without an error. Five updates by another agent followed the same day: three painted ones (`5b4b0de`, `5b596c1`, `d3963d6`), then `eedd5c1` and `224aaa6`, which are described at the top.
 
-The next three sections are the work that is not published yet. With it the full suite passes with **5,652 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
+The next three sections are the work that is not published yet. With it the full suite passes with **5,672 checks**, and 225 activities, 253 days and 10 dialogues validate. Nothing in any of these rounds has been tried on a physical tablet or a MacBook.
+
+## Claude and Codex side by side (2026-12-23)
+
+**Order.**
+
+1. The owner says when `claude/play-performance` goes to `main`. Whatever is on `main` by then is brought into it and tested first.
+2. Until then, Codex goes on from `main` as before. Please don't begin from the review branch: pushing such work to `main` would take the whole branch along before the owner's yes. Work outside the shared files below comes in without trouble, as the glove did.
+3. After that, both of us begin from `main`. Fetch before every push, and never force one.
+
+**Who leads.** Codex: characters, hair, faces, clothes, light, scenery, textures, paintings and the look of every page. Claude: walking, what a tap means, how soon something answers, sound timing, loading, frames and saving.
+
+**Files both of us change.** Small steps, one thing per commit, and say it in the commit's title:
+
+| File | What must stay |
+|---|---|
+| `scripts/ui/toy_keyboard_panel.gd` | `_make_ready` (sounds are unpacked before the first touch), the second finger on the animal buttons, the rim around the keys |
+| `scripts/activity/drag_piece.gd` | `_beside`: a finger between two pieces takes the nearer one that can be picked up |
+| `scripts/world/body_mesh.gd`, `character_model.gd` | the quick builder and the store of finished bodies; no bone work outside the picture |
+| `scripts/world/visits.gd`, `visit_room.gd` | the rooms' own walking map (`Visits.ground`) |
+| `scripts/world/regions/*.gd`, `content/world/job_spots.json` | room to walk round each thing, and something a finger can hit |
+| `scripts/world/world.gd`, `scripts/main.gd` | the order in which a garden is made ready ([how](docs/ARCHITECTURE.md#getting-a-garden-ready)) |
+| `html/shell.html`, `export_presets.cfg` | the scripts in front of the engine; the list of pictures that stay out of the download |
+
+**After a change to the art**
+
+- A new or changed shader or material: run `tools/bake_rehearsal.tscn` and commit `assets/rehearsal.tres`.
+- Something that starts hidden (an effect, a light): join it to `DrawAhead.GROUP`.
+- A sound made in code: run `tools/bake_sounds.tscn`.
+- A thing to touch: an `Interactable` with its model, not a bare point. The tap is judged by what is drawn.
+- The suite counts its checks. Raise `MIN_CHECKS` in `tests/test_runner.gd` when you add some.
+
+**The glove (`ee710e2`) on this branch.** It came in without a clash in the code. A tap exactly where it points picks up the right piece, and one where the trail ends puts it down: 652 of 652 examples, at two board sizes and both levels. In a simulated browser no frame takes longer than 15 ms while it appears or moves, and remembering a gesture costs about 2 ms. Nothing to do.
+
+**Please look at these.** Nothing was redrawn, but this branch changes how some of the art is made or where it stands:
+
+- `body_mesh.gd` builds the same bodies about three times as fast: 101 looks compared, none differs. `character_model.gd` stops moving bones out of the picture.
+- The sky's reflection is 32 pixels wide instead of 256, at most 2 steps of 255 apart. The older patch that switches it off (`baf4f77`) was not used, because it dims the picture.
+- 29 third-party `.gltf` files lost data nobody used, and the Web release leaves out pictures no material reads (`export_presets.cfg`).
+- The feed tub, the farm hens' sign and one valley tree at (−22.7, −1.3) moved a little, a sack stands at the mill, and the coop's roof job moved, so that each can be reached.
+- `Player._trim_road_detour`, from `9c74993`, is gone: the new walking map does its work. One tap still leads back from Bellhaven (`tests/bellhaven_return.gd`).
+- Doors 12, 13, 14, 23, 27 and 39 pull the camera very close outside; at 13, 14 and 23 the painted door lies outside the picture, though it still opens. Moving the door or the spot in front of it is an art decision.
+
+**Would make the game lighter:** make the 24 food pictures 256² instead of 1024², give model pictures mipmaps, and take out the 23 catalogue models that no garden uses and old pictures such as `title_valley.svg`.
 
 ## Walking, touching and waiting (2026-12-23)
 
@@ -58,30 +105,21 @@ On `claude/play-performance`. Every number is from a simulation: [the measuremen
 
 **Choosing by touch.** A tap is judged by what is drawn under and around the finger (`Interaction.near_tap`, `Interactable.patches`), and of two things close together the nearer one to the finger wins. The thing answers at once: its glow brightens while the child is still on the way. Books, cards and board pieces take a touch beside them too.
 
-**Piano and sounds.** The keyboard is Codex's and stays as it is. Its notes no longer copy sounds in the browser while a child plays, and the sounds that were worked out on first use are small files now. Run `tools/bake_sounds.tscn` after changing a sound made in code.
+**Piano and sounds.** On Codex's keyboard page three small things are new: every sound is unpacked when the page opens, a second finger plays the animal buttons too, and a finger on the wood just above or below a key plays that key. No sound is copied in the browser while a child plays, and the sounds that were worked out on first use are small files now. Run `tools/bake_sounds.tscn` after changing a sound made in code.
 
 **Loading.** While the title is up, `HeadStart` reads the models, a piece at a time and never right after a touch, and `Rehearsal` draws one sample of every material behind the picture, so the wait after the button is shorter. **After adding or changing a shader or a material, run `tools/bake_rehearsal.tscn`**; without it the game still works, but the new material stops a frame when it is first seen.
 
 **Every frame.** People, animals and sounds that are far away or out of the picture do much less. Weather and effects needed no change.
 
+What this means for the art is in [the section above](#claude-and-codex-side-by-side-2026-12-23).
+
 **Saving** is as it was: the same file, six separate gardens, the PIN and the grown-ups' gate. Ten gardens saved by the live game, from day 1 to day 253, open without a problem. When a garden cannot be read, *Save a copy* now says that it was left out.
-
-**Where this touches Codex's areas.** Nothing was redrawn. Please look at these when the next art pass starts:
-
-- `body_mesh.gd` builds the same bodies about three times as fast: 101 looks compared, none differs. `character_model.gd` stops moving bones out of the picture.
-- The sky's reflection is 32 pixels wide instead of 256, at most 2 steps of 255 apart. The older patch that switches it off (`baf4f77`) was not used, because it dims the picture.
-- 29 third-party `.gltf` files lost data nobody used, and the Web release leaves out pictures no material reads (`export_presets.cfg`).
-- The feed tub, the farm hens' sign and one valley tree at (−22.7, −1.3) moved a little, a sack stands at the mill, and the coop's roof job moved, so that each can be reached.
-- `visits.gd`, `visit_room.gd`, `toy_keyboard_panel.gd`, `guide_ribbon.gd` and `pet_follower.gd` follow the walking and sound changes. `Player._trim_road_detour` is gone: the new walking map does its work.
 
 **Open.**
 
 - A real iPad and the MacBook. Nobody has listened to the horse's nicker or the newly made sound files.
 - One walking simulation of this branch broke off inside the engine (`free(): invalid pointer`). It did not come back in 29 repeats of the same walks on this branch, nor in 16 on the live version; most of them ran under load with memory checks or in a debugger. The cause is unknown. If a test run ends that way, keep its log.
-- Doors 12, 13, 14, 23, 27 and 39 pull the camera very close outside; at 13, 14 and 23 the painted door lies outside the picture, though it still opens.
 - A tap on grass right beside a thing (3–6% of the screen) chooses the thing more often than before, 34% instead of 21%. That is the price of fewer missed things; watch for it with a child.
-
-**Suggested for the art pass:** make the 24 food pictures 256² instead of 1024², give model pictures mipmaps, and take out the 23 catalogue models that no garden uses and old pictures such as `title_valley.svg`.
 
 ## An iPad in the browser, saving, and no more long pauses (owner's requests, 2026-12-22)
 

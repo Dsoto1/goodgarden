@@ -6,6 +6,7 @@ extends ModalPanel
 ## songs to follow: the next key to play glows. Nothing is scored. Every finger
 ## plays, and a finger that slides plays each key it comes to.
 
+const GestureGuide := preload("res://scripts/ui/gesture_guide.gd")
 const WHITE := [60, 62, 64, 65, 67, 69, 71, 72]
 const BLACK := {61: 0, 63: 1, 66: 3, 68: 4, 70: 5} # note -> white key it sits after
 const KEY_W := 104.0
@@ -139,6 +140,7 @@ func show_keyboard() -> void:
 	_page.add_child(_staff)
 	_board = _keyboard()
 	_page.add_child(_board)
+	GestureGuide.offer(_board, "slide", _slide_path)
 	var fun := HBoxContainer.new()
 	fun.name = "Sounds"
 	fun.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -400,6 +402,14 @@ func _stop_demo() -> void:
 	_glow()
 
 
+# Below the sharps, a short silent sweep along the rainbow keys.
+func _slide_path() -> PackedVector2Array:
+	if not _song.is_empty() or not _page.visible or not _fingers.is_empty():
+		return []
+	var y := 39.0 + KEY_H * .68
+	return [Vector2(_keys[62].get_rect().get_center().x, y), Vector2(_keys[69].get_rect().get_center().x, y)]
+
+
 func _keyboard() -> Control:
 	var board := Control.new()
 	board.custom_minimum_size = Vector2(KEY_W * WHITE.size() + 24, KEY_H + 62)
@@ -618,6 +628,8 @@ func _strike(id: int, note: int) -> void:
 	var previous: int = _held.get(id, -1)
 	if note == previous:
 		return
+	if previous >= 0 and note >= 0:
+		GestureGuide.learned("slide")
 	_held[id] = note
 	if previous >= 0 and previous not in _held.values():
 		_keys[previous].set_pressed_no_signal(false)
