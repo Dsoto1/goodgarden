@@ -96,7 +96,8 @@ static func play_at(where: Node3D, sound: String, unit_size := 6.0) -> void:
 	p.play()
 
 
-static func _play(tree: SceneTree, stream: AudioStream, level := -6.0) -> void:
+## Both keyboards use the same ready voices, even when the garden changes.
+static func prepare_players(tree: SceneTree) -> void:
 	if _players.is_empty() or not is_instance_valid(_players[0]):
 		_players.clear()
 		for i in VOICES:
@@ -105,6 +106,10 @@ static func _play(tree: SceneTree, stream: AudioStream, level := -6.0) -> void:
 			p.process_mode = Node.PROCESS_MODE_ALWAYS
 			tree.root.add_child(p)
 			_players.append(p)
+
+
+static func _play(tree: SceneTree, stream: AudioStream, level := -6.0) -> void:
+	prepare_players(tree)
 	var p := _players[_next]
 	_next = (_next + 1) % _players.size()
 	p.volume_db = level

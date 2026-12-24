@@ -58,6 +58,11 @@ static func run(suite: Node, main: Main) -> void:
 			and friends._windows.mesh != ordinary and friends._windows.mesh.get_surface_count() == 1,
 			"the two gifts grow separately, all the windows draw together and Tobias sends bread")
 
+	var room := preload("res://scripts/world/regions/cottage_room.gd")
+	var home: Region = main.world.regions.home
+	var cat := home.get_node("CatBasket") as Node3D
+	suite.check(cat.position.distance_to(room.DELIVERY) > 2.0 and cat.position.distance_to(room.LETTER) > 1.4,
+			"the cat has a separate nook clear of both deliveries")
 	var scale: float = Settings.get_value("text_scale")
 	Settings.set_value("text_scale", 1.6)
 	var opened := await _open(suite, main, friends.bread)
@@ -85,6 +90,9 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(WorldState.get_fact("friendship.shared_day") == 253 and Journal.has_entry("found", "friendship_bread", 253), "the postponed basket can be shared on a free day")
 	suite.check(is_instance_valid(friends.plate) and not is_instance_valid(friends.bread), "the bread moves from the door to the table")
 
+	var offset: Vector3 = friends.plate.position - room.TABLE
+	suite.check(absf(offset.x) < .02 and offset.z > .3 and offset.z < .59 and is_equal_approx(offset.y, .766),
+			"the whole bread saucer rests on the front of the runner between the place settings")
 	main.quit_to_title()
 	await suite.frames()
 	suite.check(main.world == null and main.continue_game(), "the friendship garden reopens")
@@ -95,6 +103,7 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(friends.stage == 3 and friends.count == 3 and friends._blooms[key] == gift
 			and WorldState.get_fact("friendship.watered", false), "Continue restores the gift varieties and watering")
 	suite.check(is_instance_valid(friends.plate) and not is_instance_valid(friends.bread), "Continue restores today's plate without another basket")
+	suite.eq(friends.plate.position - room.TABLE, offset, "the restored loaf still sits on the runner")
 	_give(suite, "Miss Miriam", 4, "poppy")
 	_give(suite, "Mr. Tobias", 1)
 	_give(suite, "Mr. Tobias", 1)

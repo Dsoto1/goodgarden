@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Cottage, spelling and both pianos** — [Cottage layout and picture clues](review/COTTAGE_CARDS.md). The two bread locations, the cat’s corner and 32 illustrations are in place. Check the [two pianos on a tablet](TABLETS.md#playing-the-two-pianos) with built-in speakers before drawing conclusions about audible delay. Record the device and browser along with the result.
+
 **Walking, touching and waiting** — [What changed and what is open](../HANDOFF.md#walking-touching-and-waiting-2026-12-23), [measurements](TABLETS.md#walking-touching-and-waiting-2026-12-23-against-981ed4e). On `main` since 2026-12-23. [Who leads what, and the files both of us change](../HANDOFF.md#claude-and-codex-side-by-side-2026-12-23). Next: try it on the family's iPad and MacBook.
 
 **First-use gesture hints** — [Short gameplay preview and test guide](review/GESTURE_GUIDE.md). Built on `981ed4e`. The little glove waits for the child, demonstrates one motion and stays out of the input path. Keep the skill memory per garden, the still version for Less motion and the chapel free of automatic gestures. Next, watch a new player try the spacing stick, pour and piano on a real tablet.

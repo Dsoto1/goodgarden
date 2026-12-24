@@ -32,10 +32,10 @@ func _ready() -> void:
 	reed.finish(self,"Wicker")
 	tag = _label("CatName",front+tilt.z*.055,reed.CREAM)
 	tag.rotation.x = -.71
-	pillow = _label("StitchedWord",back+Vector3(0,.108,.211),reed.DEEP_RED)
+	pillow = _label("StitchedWord",back+Vector3(0,.168,.239),reed.PINE_DARK)
 	pillow.text = "cat"
-	pillow.rotation.x = -.39
-	pillow.pixel_size = .0035
+	pillow.rotation.x = -.59
+	pillow.pixel_size = .0042
 	var cotton := Trimmings.new()
 	cotton.ball(Vector3.ZERO,.535,Color.WHITE,Vector3(1,.261,1))
 	quilt = cotton.finish(self,"Cushion")
@@ -49,7 +49,7 @@ func _ready() -> void:
 		seam.ball(Vector3((i-1)*.119,.141,-.091+.05*abs(i-1)),.051,seam.CREAM,Vector3(1,.28,1.28))
 	seam.finish(quilt)
 	StaticBatch.mark_live(quilt)
-	var bed := Interactable.create(get_parent(),position+Vector3(0,0,-.66),"Choose a blanket",_tuck,.32,1.0)
+	var bed := Interactable.create(get_parent(),position+Vector3(.7,0,-.61),"Choose a blanket",_tuck,.32,1.0)
 	bed.name = "TuckIn"
 	bed.icon = "cat"
 	bed.tap_box(position+Vector3.UP*.32,Vector3(1.29,.73,1.19))

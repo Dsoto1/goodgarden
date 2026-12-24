@@ -11,6 +11,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
 
+**Cottage, cards and piano, 24 December** — [Captures and playtest](docs/review/COTTAGE_CARDS.md). The cottage owns the delivery, plate, letter and basket locations. Keep the cat's wake-up route clear of the letter. Literacy cards use two on-demand art sheets. Both pianos share prepared voices. Only the keyboard page changes input batching. The player sounds meadow keys immediately after moving. Keep the browser sound patch in the build and check [timing on hardware](docs/TABLETS.md#playing-the-two-pianos).
+
 **First-use gesture hints** — [Short gameplay preview and test guide](docs/review/GESTURE_GUIDE.md). Built on `981ed4e`. The little glove waits for the child, demonstrates one motion and stays out of the input path. Keep the skill memory per garden, the still version for Less motion and the chapel free of automatic gestures. Next, watch a new player try the spacing stick, pour and piano on a real tablet.
 
 **Menu proportions and camera review** — [Screen comparisons, six door studies and prop notes](docs/review/SCREEN_FIT.md). Based on `ee710e2`. Keep the artwork and the controls on the same fitted page. The download screen, the six entrances and the moved props are [done and answered](docs/review/SCREEN_FIT.md#answers-from-the-walking-and-loading-branch-2026-12-23).

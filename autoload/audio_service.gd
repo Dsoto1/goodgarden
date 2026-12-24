@@ -233,6 +233,13 @@ func unpack_ahead() -> void:
 
 ## Unpacks one of them. True once there is nothing left to unpack.
 func unpack_next() -> bool:
+	# Both sets are already in keys.res. Register one at a time during
+	# HeadStart, finishing under the cover if the child goes straight in.
+	if OS.has_feature("web"):
+		for voice: String in ["piano", "bells"]:
+			for note in range(60, 73):
+				if unpack(ToyPiano._note(note, voice)):
+					return false
 	for sound: String in LONG:
 		for stream: AudioStream in _recorded(sound):
 			if unpack(stream):

@@ -15,7 +15,7 @@ const CLOSE := 1.7
 const LOST := 18.0
 const REPATH := 0.4
 ## In the home region: the cat’s basket and the doorstep outside.
-const BASKET := Vector3(1.62, .1, 1.92)
+const BASKET := preload("res://scripts/world/regions/cottage_room.gd").CAT
 const DOORSTEP := Vector3(0.6, 0.0, 3.7)
 
 var kind := ""
@@ -322,17 +322,19 @@ func _morning_walk(cat: Node3D, bed: Vector3, door: Vector3) -> void:
 	var home_spot: Vector3 = (cat as Wanderer).home if cat is Wanderer and cat != self else Vector3.ZERO
 	cat.set_process(false)
 	cat.global_position = bed
-	cat.rotation.y = atan2(-(door - bed).x, -(door - bed).z)
+	# Bound around the letter desk, then pass through the middle of the door.
+	var rug := door + Vector3(-1.3, .12, -2.19)
+	cat.rotation.y = atan2(-(rug - bed).x, -(rug - bed).z)
 	var tw := cat.create_tween()
 	if cat == self:
 		_morning = tw
 	var stretch := PetMoments.stretch(cat_model)
 	tw.tween_interval(2.3 if stretch else 0.3)
-	# Hop down on the inside of the opening, then out onto the step.
-	var middle := door + Vector3(-.36, .12, -.95)
 	var still: bool = Settings.get_value("reduced_motion")
-	tw.tween_property(cat, "global_position", middle, 0.1 if still else 2.4)
-	tw.tween_property(cat, "global_position", door, 0.1 if still else 2.2)
+	if not still:
+		tw.tween_property(cat, "global_position", rug, 2.3)
+		tw.tween_property(cat, "rotation:y", atan2(-(door - rug).x, -(door - rug).z), .17)
+	tw.tween_property(cat, "global_position", door, 0.0 if still else 2.13)
 	tw.tween_callback(func() -> void:
 		cat.set_process(true)
 		if cat == self:

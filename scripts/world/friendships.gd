@@ -10,8 +10,8 @@ const Note := preload("res://scripts/ui/friendship_note.gd")
 const MIRIAM := "Miss Miriam"
 const TOBIAS := "Mr. Tobias"
 const BOX := GardenRegion.FLOWER_BOX
-const STAND := Vector3(1.3, 0.1, 2.45)
-const TABLE := Vector3(1.6, 0.867, -0.76)
+const Room := preload("res://scripts/world/regions/cottage_room.gd")
+const STAND := Room.DELIVERY
 const WATERED := "friendship.watered"
 const SHARED := "friendship.shared_day"
 
@@ -130,12 +130,13 @@ func _deliver() -> void:
 	if shared == Days.current_day:
 		plate = Node3D.new()
 		plate.name = "BreadForSupper"
-		plate.position = TABLE
+		plate.position = Room.BREAD_PLATE
 		world.regions.home.add_child(plate)
 		Baker.share(plate)
 	elif _last(TOBIAS) > 0 and _last(TOBIAS) >= shared:
-		bread = Interactable.create(world.regions.home, STAND + Vector3(0, 0.32, -0.27),
+		bread = Interactable.create(world.regions.home, STAND + Vector3(-.28, 0, -.56),
 				"Read the baker's note", _open_bread, 0.5, 0.86)
+		bread.tap_box(STAND + Vector3.UP * .68, Vector3(.91, .62, .72))
 		bread.reach = 1.36
 		bread.icon = "bread"
 		var stool := Node3D.new()

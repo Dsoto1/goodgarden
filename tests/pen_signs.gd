@@ -57,6 +57,22 @@ static func _straight(sign: PenSign) -> bool:
 
 ## Every pen's own small job: its word, its sounds, its cut-out for a picture.
 static func _jobs(suite: Node) -> void:
+	var art := preload("res://scripts/activity/literacy_art.gd")
+	var cat := art.illustration("cat") as AtlasTexture
+	suite.check(cat != null and cat.get_width() >= 180 and cat.get_width() == cat.get_height(), "spelling uses a full square kitten illustration")
+	var cells := []
+	for sheet: String in art.PICTURES:
+		for kind: String in art.PICTURES[sheet]:
+			var image := art.illustration(kind) as AtlasTexture
+			if image and image.filter_clip and Rect2(Vector2.ZERO, image.atlas.get_size()).encloses(image.region):
+				var key := [image.atlas, image.region]
+				if not cells.has(key):
+					cells.append(key)
+	suite.eq(cells.size(), 32, "every picture has its own bounded region, including the last row")
+	suite.check(PenSign.PENS.values().all(func(pen: Dictionary) -> bool:
+		var kind: String = pen.shape
+		return art.illustration(kind) != null and art.illustration("sign_" + kind) == art.illustration(kind)),
+		"every pen sign shares the same illustration with matching and spelling")
 	var wrong: Array[String] = []
 	for pen: String in PenSign.PENS:
 		var def := Content.get_activity("pen_sign_" + pen)

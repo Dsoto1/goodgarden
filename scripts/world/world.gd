@@ -90,6 +90,7 @@ func _ready() -> void:
 	forest.build(77, Quality.value("forest_density"))
 	build_progress.emit(1.0)
 	player = Player.new()
+	player.floor_piano = piano
 	player.name = "Player"
 	add_child(player)
 	rig = CameraRig.new()

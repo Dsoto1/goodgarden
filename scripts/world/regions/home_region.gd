@@ -52,7 +52,7 @@ func build() -> void:
 	WallCalendar.make(self, Vector3(-2.66, 1.72, -2.895))
 
 	# Supper table (practical life) with two stools.
-	Props.place(self, "table", MEAL + Vector3(1.6, 0.1, -1.2))
+	Props.place(self, "table", Room.TABLE)
 	for dx: float in [-1.05, 1.05]:
 		Props.place(self, "stool", MEAL + Vector3(1.6 + dx, 0.1, -1.2))
 	# The other stool is for a family member. Keep the table job itself
@@ -95,9 +95,10 @@ func build() -> void:
 	_letter = group_node("Letter")
 	Room.letter_stand(self, _letter)
 	StaticBatch.merge(_letter, 40.0)
-	_letter_use = Interactable.create(self, Vector3(-1.3, 0, 2.2), "Read the letter", func() -> void:
+	_letter_use = Interactable.create(self, Room.LETTER + Vector3(0, -.69, -.44), "Read the letter", func() -> void:
 		get_tree().call_group("main", "open_invitation", Invitations.pending_id), 0.6, 1.1)
-	_letter_use.round_thing(Vector3(-1.3, 0.38, 2.5), Vector2(0.85, 0.75))
+	_letter_use.round_thing(Room.LETTER - Vector3.UP * .31, Vector2(.85, .75))
+	_letter_use.tap_box(Room.LETTER, Vector3(.87, .21, .59))
 	_letter_use.reach = 1.6
 	_letter_use.add_to_group("letter_stand")
 

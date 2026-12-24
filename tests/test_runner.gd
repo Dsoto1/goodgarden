@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 5832 # excludes the check of this count itself
+const MIN_CHECKS := 5847 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -2299,6 +2299,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(Days.raining(27) and not Days.raining(28) and not Days.raining(2), "some days are rainy (never the first few)")
 	check(Weather.sun_factor() == (0.42 if Days.raining() else 1.0), "the sun is dimmer on a rainy day")
 	check(world.get_node_or_null("Wildflowers") != null and world.get_node_or_null("FloorPiano") != null and world.get_node_or_null("SeedGarden") != null, "meadow flowers, the floor piano and the home garden are built")
+	check(world.player.floor_piano == world.get_node("FloorPiano"), "the child tests the actual meadow keys on each move")
 	WorldState.set_fact(Gifts.FACT, 0)
 	for i in Gifts.MAX + 2:
 		Gifts.pick(get_tree())

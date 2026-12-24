@@ -6,7 +6,7 @@ extends Node3D
 ## caught (and the old boot!) on the wall. Each appears the first time.
 ## Built by the home region, by the west wall; positions are the home's own.
 
-const TABLE := Vector3(-3.45, 0.1, 1.3)
+const TABLE := Vector3(-3.45, 0.1, .61)
 ## Picture frames on the west wall, one per catch, in Fishing.FISH order.
 const FRAME_Z := [0.15, 0.6, 1.05, 1.5, 1.95, 2.4]
 

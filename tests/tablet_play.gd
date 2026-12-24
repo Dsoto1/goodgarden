@@ -12,20 +12,26 @@ static func keys(suite: Node) -> void:
 	for sharp: int in FloorPiano.BLACK:
 		var at: Vector3 = floor_keys._keys[sharp].position
 		suite.eq(floor_keys._note_at(at), sharp, "a raised key sounds alone")
-	floor_keys._sound(65)
-	floor_keys._sound(65)
-	floor_keys._sound(66)
+	floor_keys.position = FloorPiano.PLACE
+	var first := ToyPiano._next
+	var foot := floor_keys.to_global(Vector3(-.45, 0, .79))
+	suite.check(floor_keys.step_at(foot) and floor_keys._sounding == 65, "the landing step sounds before another physics tick")
+	floor_keys.step_at(foot)
+	suite.eq(ToyPiano._next, (first + 1) % ToyPiano.VOICES, "standing on a key never repeats it")
+	floor_keys.step_at(floor_keys._keys[66].global_position)
 	suite.check(is_equal_approx(floor_keys._keys[65].position.y,.1) and is_equal_approx(floor_keys._keys[66].position.y,.11), "a step releases the old key and lights just one new note")
 	var voice := ToyPiano._players[posmod(ToyPiano._next-1,ToyPiano.VOICES)]
 	suite.check(voice.stream==ToyPiano._note(66,"piano") and voice.bus=="Effects" and is_zero_approx(voice.volume_db), "the pressed floor note plays at full strength on the family's effects bus")
-	floor_keys._sound(-1)
+	suite.check(not floor_keys.step_at(foot + Vector3.BACK) and floor_keys._sounding == -1, "the first step off the keys releases the piano")
 	floor_keys.free()
 	var was := Christmas.on()
 	Settings.set_value(Christmas.KEY, true)
+	var accumulated := Input.use_accumulated_input
 	var panel := ToyKeyboardPanel.new()
 	panel.theme = UiStyle.build_theme(1.0)
 	suite.add_child(panel)
 	panel.show_keyboard()
+	suite.check(not Input.use_accumulated_input, "keyboard receives slides without frame batching")
 	var level: float = Settings.get_value("volume_ambience")
 	var air := AudioServer.get_bus_index("Ambience")
 	AudioService.piano_focus(suite,true)
@@ -52,6 +58,7 @@ static func keys(suite: Node) -> void:
 		suite.check(heard.size() == 1 and tile.get_global_rect() == at, "release keeps "+tile.caption+" in place without a second sound")
 		heard.clear()
 	panel._show_book()
+	suite.eq(Input.use_accumulated_input, accumulated, "scrolling the songbook uses the usual input mode")
 	await suite.frames(4)
 	var paper := panel.get_child(0) as ColorRect
 	suite.check(paper != null and paper.color.a == 1.0 and paper.color.get_luminance() > .8, "opaque cream paper behind the songbook even if the artwork is missing")
@@ -97,6 +104,9 @@ static func keys(suite: Node) -> void:
 	suite.check(panel._keys[61].button_pressed and not panel._keys[72].button_pressed, "lifting one finger leaves the other down")
 	_touch(panel, 5, Vector2(116,60), "cancel")
 	suite.check(panel._fingers.is_empty() and panel._held.is_empty(), "a cancelled gesture releases the key")
+	suite.check(panel._afterglow.has(72) and not panel._keys[72].button_pressed, "a quick tap leaves a visible light without holding the note")
+	await suite.wait(.18)
+	suite.check(panel._afterglow.is_empty() and not panel.is_processing(), "the keyboard rests between touches")
 	played.clear()
 	panel._start_song("Joy to the World")
 	_touch(panel, 0, Vector2(799,180))
@@ -105,9 +115,11 @@ static func keys(suite: Node) -> void:
 	suite.check(panel._line == 8 and panel._beat == 8 and panel._ball.visible and panel._letter(66) == "F♯", "the next row is legible after a whole scale")
 	panel._show_book()
 	suite.check(panel._held.is_empty(), "turning the page lets go of every note")
+	panel._show_keys()
 	panel.close()
 	Settings.set_value(Christmas.KEY, was)
 	await suite.frames(2)
+	suite.eq(Input.use_accumulated_input, accumulated, "leaving the keyboard restores walking input")
 	await suite.wait(1.3)
 	suite.check(AudioService._pianos.is_empty() and is_equal_approx(AudioService._air_gain,1.) and Settings.get_value("volume_ambience")==level,"the family's landscape returns on closing the keyboard")
 

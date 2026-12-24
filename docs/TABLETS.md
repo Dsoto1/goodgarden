@@ -4,6 +4,16 @@ Three ways to get The Good Garden onto a tablet for playtesting. All of them
 play the same game as the desktop builds; touch works everywhere (tap to walk
 and use, drag pieces, hold a button to hear it).
 
+## Playing the two pianos
+
+Open **Backpack → Music**. Tap a key quickly, then play with two fingers and slide along the row. The little light shows even a tap that starts and ends within one frame. Try the raised keys, switch voices, open the songbook and leave. The game restores the previous input setting for scrolling and walking.
+
+In the meadow, walk from the low end to the high end in the rain, stop, then turn around. Listen for a single attack per key with no boot sound over it. The player now checks the center of the step immediately after movement. The wider area around the instrument still handles the rain and background music.
+
+The web build registers the two sets of key samples while loading. Keep `tools/web_sound.gd` in the release path. A raw Godot 4.3 export copies each buffer during playback and handles ambient loops differently. For a useful comparison measure touch dispatch, the browser's source start and actual speaker output separately. A screen capture and a microphone on a real device can catch the last interval. Try built-in speakers first, then Bluetooth if relevant.
+
+A Chromium check on the published `fe95c3a` build recorded one new piano buffer on landing, six more during a timed walk, then six when the music panel opened. The updated packaged web build created all 13 piano buffers ahead of the first note and none during walking, opening, tapping or sliding. Sixteen touches started 16 notes and a slide started eight. The timing here uses software rendering, and a timed walk covers a different distance at different frame rates. Measure a complete crossing separately. Browser event dispatch to source start was already fast in this setup, with more variation before dispatch. It does not measure the child's speaker latency.
+
 ## Current baseline and next run
 
 The live build verified on 2026-12-19 was `90153ea`. On 2026-12-20, `2c811fe` (the camera fixes below) replaced it on the site; its download is 70,800,264 bytes. The download grew by 1,075,552 bytes to 70,799,352 bytes. Local Godot 4.3 headless measurements on Balanced gave the following single-run comparisons. Repeat before making performance claims on a device.

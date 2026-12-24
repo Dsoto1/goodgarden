@@ -11,7 +11,6 @@ const KEY_W := 0.9
 const KEY_L := 2.6
 
 var _keys := {} # note -> key mesh
-var _player: Player
 var _sounding := -1
 
 
@@ -34,7 +33,6 @@ func build() -> void:
 		_keys[note].add_child(letter)
 	for note: int in BLACK:
 		_key(note, Vector3(left + (BLACK[note] + 1) * KEY_W, 0.14, -KEY_L * 0.2), Vector3(KEY_W * 0.55, 0.06, KEY_L * 0.6), Color("344360"))
-	_listen()
 
 
 # A walnut surround, gilded rails and two little star lanterns. The
@@ -88,34 +86,16 @@ func _key(note: int, at: Vector3, size: Vector3, color: Color) -> void:
 	_keys[note] = mesh
 
 
-# The child's collision capsule can overlap two or three keys at once.
-# Listen to the centre of their step, only while they are on the piano.
-func _listen() -> void:
-	set_physics_process(false)
-	var area := Area3D.new()
-	area.collision_layer = MeshKit.LAYER_TRIGGER
-	area.collision_mask = MeshKit.LAYER_PLAYER
-	area.monitorable = false
-	var cs := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(KEY_W * WHITE.size(), 1.0, KEY_L)
-	cs.shape = shape
-	cs.position.y = 0.5
-	area.add_child(cs)
-	add_child(area)
-	area.body_entered.connect(func(body: Node3D) -> void:
-		if body is Player:
-			_player = body
-			set_physics_process(true))
-	area.body_exited.connect(func(body: Node3D) -> void:
-		if body == _player:
-			set_physics_process(false)
-			_player = null
-			_sound(-1))
-
-
-func _physics_process(_delta: float) -> void:
-	_sound(_note_at(to_local(_player.global_position)))
+## The player calls this immediately after motion. An Area3D signal and a
+## separate physics callback both used the previous step on a busy frame.
+func step_at(feet: Vector3) -> bool:
+	var local := feet - global_position # level, world-aligned meadow
+	if absf(local.z) > KEY_L * .5 or absf(local.y) > .65:
+		if _sounding >= 0:
+			_sound(-1)
+		return false
+	_sound(_note_at(local))
+	return _sounding >= 0
 
 
 func _note_at(local: Vector3) -> int:

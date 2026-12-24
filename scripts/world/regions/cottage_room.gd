@@ -3,6 +3,12 @@ extends RefCounted
 ## open so the child can see the letter, the work table and the way outside.
 
 const MEAL := Vector3(.4, 0, 1.28)
+const TABLE := MEAL + Vector3(1.6, .1, -1.2)
+# The front of the runner is kept clear between the two place settings.
+const BREAD_PLATE := TABLE + Vector3(0, .766, .49)
+const DELIVERY := Vector3(1.52, .1, 2.35)
+const LETTER := Vector3(-1.43, .69, 2.44)
+const CAT := Vector3(-3.06, .1, 2.05)
 const Shell := preload("res://scripts/world/regions/cottage.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
 
@@ -20,9 +26,7 @@ static func build(room: Node3D) -> void:
 	_bedroom(room)
 	_rug(room)
 	_kitchen(room)
-	# The vase of discovered flowers and framed catches occupy the west
-	# wall; keep the permanent houseplants tucked into the corners.
-	_fern(room, Vector3(-3.46, 0.1, 2.38), 0.83)
+	# The opposite corner is the cat's nook beneath the framed catches.
 	_fern(room, Vector3(3.38, 0.1, 2.34), 1.0)
 
 
@@ -107,7 +111,7 @@ static func _rug(room: Node3D) -> void:
 
 static func _kitchen(room: Node3D) -> void:
 	# A runner between the two place settings, clear of the plates and jug.
-	MeshKit.box(room, Vector3(0.29, 0.01, 1.5), MEAL + Vector3(1.6, 0.856, -1.2), "cloth_cream")
+	MeshKit.box(room, Vector3(0.29, 0.01, 1.5), TABLE + Vector3.UP * .756, "cloth_cream")
 	MeshKit.box(room, Vector3(0.29, 0.29, 0.015), MEAL + Vector3(1.6, 0.713, -0.444), "cloth_cream")
 	for x: float in [1.5, 1.7]:
 		MeshKit.box(room, Vector3(0.025, 0.01, 1.51), MEAL + Vector3(x, 0.861, -1.2), "cloth_red")
@@ -149,7 +153,7 @@ static func place_settings(parent: Node3D) -> void:
 
 ## The envelope uses the cream paper and wax seal of the HUD picture.
 static func letter_stand(room: Node3D, letter: Node3D) -> void:
-	var at := Vector3(-1.3, 0.69, 2.5)
+	var at := LETTER
 	for x: float in [-0.31, 0.31]:
 		MeshKit.box(room, Vector3(0.08, 0.6, 0.36), at + Vector3(x, -0.34, 0), "wood_dark")
 	MeshKit.box(room, Vector3(0.57, 0.16, 0.37), at + Vector3(0, -0.16, 0), "wood")

@@ -18,6 +18,7 @@ const SnowPrints := preload("res://scripts/world/snow_prints.gd")
 
 var model: CharacterModel
 var camera: Camera3D
+var floor_piano: FloorPiano
 var _walk_target: Variant = null # Vector3 or null: the current waypoint
 var _path: PackedVector3Array = [] # remaining waypoints after the current one
 ## What the child is on the way to. It stays lit until then.
@@ -468,10 +469,11 @@ func _physics_process(delta: float) -> void:
 			along = along.slide(wall) + wall * 0.02 # a hair off it, or it still counts as a bump
 	velocity = Vector3(along.x, velocity.y - 20.0 * delta, along.z)
 	move_and_slide()
+	var on_keys := floor_piano != null and floor_piano.step_at(global_position)
 	_feel()
 	if is_on_floor():
 		velocity.y = 0.0
-		_footsteps(get_real_velocity().length() * delta)
+		_footsteps(get_real_velocity().length() * delta, on_keys)
 	if horizontal.length() > 0.2:
 		if _rest > 0.0:
 			_end_rest()
@@ -674,12 +676,13 @@ func save_state() -> Dictionary:
 
 ## Soft footsteps that match the ground: wooden floors at home, stone in the
 ## Chapel and the village square, grass everywhere else.
-func _footsteps(moved: float) -> void:
+func _footsteps(moved: float, on_keys: bool) -> void:
 	_stride += moved
 	if _stride < STRIDE:
 		return
 	_stride = 0.0
-	AudioService.play("foot_" + surface())
+	if not on_keys:
+		AudioService.play("foot_" + surface())
 	if Days.snow() < 0.5 or Settings.get_value("reduced_motion"):
 		return
 	var world := get_parent() as World

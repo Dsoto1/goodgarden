@@ -31,6 +31,9 @@ var _beats: Array[float] = []
 var _learn_key := ""
 var _board: Control
 var _fingers := {} # pointer id -> last local position
+var _sharp_hits := {}
+var _afterglow := {}
+var _restore_accumulation := false
 var _held := {} # pointer id -> sounding note
 var _drummed := -1 # the frame in which a button played a fun sound
 
@@ -63,7 +66,10 @@ var _badge: Icon.Glyph
 
 
 func show_keyboard() -> void:
+	set_process(false)
 	AudioService.piano_focus(self, true)
+	_restore_accumulation = Input.use_accumulated_input
+	Input.use_accumulated_input = false
 	painted_page(930, "desk")
 	content.add_theme_constant_override("separation", 5)
 	# Reserve one row for navigation. A second, fixed footer was pushing
@@ -298,7 +304,15 @@ func _fit_to_screen() -> void:
 		_book_scroll.custom_minimum_size.y = clampf(get_viewport_rect().size.y * .85 - 110, 500, 710)
 
 
+# Do not coalesce a quick slide into one burst at the end of a frame.
+# Keep the usual input behaviour for scrolling the book and walking.
+func _exit_tree() -> void:
+	if _restore_accumulation:
+		Input.use_accumulated_input = true
+
+
 func _show_book() -> void:
+	Input.use_accumulated_input = _restore_accumulation
 	_release_all()
 	_stop_demo()
 	_page.hide()
@@ -358,6 +372,7 @@ func _show_book() -> void:
 
 
 func _show_keys() -> void:
+	Input.use_accumulated_input = false
 	_book_title.hide()
 	_tools.show()
 	_book_scroll.hide()
@@ -436,6 +451,7 @@ func _keyboard() -> Control:
 		b.position = Vector2((BLACK[note] + 1) * KEY_W - KEY_W * 0.29 + 12, 39)
 		board.add_child(b)
 		_bind(b, note)
+		_sharp_hits[note] = b.get_rect().grow_individual(2, RIM, 2, 0)
 	# The gold arrow over the next key of a song.
 	_arrow = Control.new()
 	_arrow.mouse_filter = MOUSE_FILTER_IGNORE
@@ -476,10 +492,31 @@ func _key(color: Color, size: Vector2, text: String) -> Button:
 	return b
 
 
+# Touch-down and release can arrive before the same paint. Keep a small
+# light above the finger for a moment without holding or delaying the sound.
+func _process(delta: float) -> void:
+	for note: int in _afterglow.keys():
+		_afterglow[note] -= minf(delta, .04)
+		if _afterglow[note] <= 0:
+			_afterglow.erase(note)
+			_keys[note].queue_redraw()
+	if _afterglow.is_empty():
+		set_process(false)
+
+
 func _bind(b: Button, note: int) -> void:
 	_keys[note] = b
+	b.draw.connect(func() -> void:
+		if _afterglow.has(note) or b.button_pressed:
+			var at := Vector2(b.size.x * .5, 15)
+			b.draw_circle(at, 10, Color("994b21"), true, -1, true)
+			b.draw_circle(at, 8, Color("ffcd44"), true, -1, true)
+			b.draw_circle(at, 5, Color("ffffdf"), true, -1, true))
 	b.button_down.connect(func() -> void:
 		ToyPiano.play_note(get_tree(), note, _voice)
+		_afterglow[note] = .11
+		b.queue_redraw()
+		set_process(true)
 		if not _preview.is_stopped():
 			_stop_demo()
 		_played(note)
@@ -597,9 +634,13 @@ func _input(event: InputEvent) -> void:
 		return
 	var pos: Vector2 = _board.get_global_transform_with_canvas().affine_inverse() * event.position
 	if down:
-		if _note_at(pos) < 0:
+		var note := _note_at(pos)
+		if note < 0:
 			return
 		_fingers[id] = pos
+		get_viewport().set_input_as_handled()
+		_strike(id, note)
+		return
 	elif not _fingers.has(id):
 		return
 	get_viewport().set_input_as_handled()
@@ -620,7 +661,7 @@ func _note_at(pos: Vector2) -> int:
 	if not Rect2(12, 39 - RIM, KEY_W * WHITE.size(), KEY_H + 2 * RIM).has_point(pos):
 		return -1
 	for note: int in BLACK:
-		if _keys[note].get_rect().grow_individual(2, RIM, 2, 0).has_point(pos):
+		if _sharp_hits[note].has_point(pos):
 			return note
 	return WHITE[floori((pos.x - 12) / KEY_W)]
 
@@ -629,14 +670,14 @@ func _strike(id: int, note: int) -> void:
 	var previous: int = _held.get(id, -1)
 	if note == previous:
 		return
-	if previous >= 0 and note >= 0:
-		GestureGuide.learned("slide")
 	_held[id] = note
 	if previous >= 0 and previous not in _held.values():
 		_keys[previous].set_pressed_no_signal(false)
 	if note >= 0:
 		_keys[note].set_pressed_no_signal(true)
 		_keys[note].button_down.emit()
+		if previous >= 0:
+			GestureGuide.learned("slide")
 
 
 func _lift(id: int) -> void:
@@ -646,6 +687,10 @@ func _lift(id: int) -> void:
 
 
 func _release_all() -> void:
+	for note: int in _afterglow:
+		_keys[note].queue_redraw()
+	_afterglow.clear()
+	set_process(false)
 	for id: int in _fingers.keys():
 		_lift(id)
 

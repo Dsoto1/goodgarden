@@ -307,6 +307,7 @@ func _with_loading(work: Callable) -> void:
 	if is_instance_valid(_cover):
 		_cover.set_progress(1.0)
 	if is_instance_valid(world) and world.rig and world.player:
+		ToyPiano.prepare_players(get_tree())
 		AudioService.unpack_ahead()
 		preload("res://scripts/ui/storybook.gd").read_ahead()
 		await DrawAhead.run(world)
