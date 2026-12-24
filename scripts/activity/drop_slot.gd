@@ -50,6 +50,12 @@ func near(point: Vector2, tolerance: float) -> bool:
 	return Rect2(position, size).grow(tolerance).has_point(point) or label_area.has_point(point)
 
 
+## On the middle of it, or on its label. Near the edge a small finger may
+## just as well mean the place next door.
+func well_on(point: Vector2) -> bool:
+	return Rect2(position + size * 0.2, size * 0.6).has_point(point) or label_area.has_point(point)
+
+
 func put(piece: DragPiece) -> void:
 	if piece.placed_in is DropSlot and piece.placed_in != self:
 		(piece.placed_in as DropSlot).take(piece)

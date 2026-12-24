@@ -100,18 +100,37 @@ func _say_step(asked := false) -> void:
 	AudioService.narrate(text, asked)
 
 
+func free_hands(_at: Vector2) -> bool:
+	return false # a tap on the board moves the child there
+
+
 func _gui_input(event: InputEvent) -> void:
+	# A finger anywhere on the walker's own square takes hold of the walker.
+	if walker.dragging:
+		walker._gui_input(event)
+		accept_event()
+		return
 	if is_done or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
 		return
 	if Rect2(origin, Vector2(grid) * CELL).has_point(event.position):
-		walker.stop_move()
-		walker.set_center(cell_center(cell_at(event.position)))
-		_on_dropped(walker)
+		var c := _meant_square(event.position)
+		if c == at:
+			walker._gui_input(event)
+		else:
+			walker.stop_move()
+			walker.set_center(cell_center(c))
+			_on_dropped(walker)
 		accept_event()
 
 
+## The square a finger means. On the line between two it is the right one.
+func _meant_square(point: Vector2) -> Vector2i:
+	var goal := Rect2(origin + Vector2(target()) * CELL, Vector2.ONE * CELL)
+	return target() if goal.grow(CELL * 0.2).has_point(point) else cell_at(point)
+
+
 func _on_dropped(p: DragPiece) -> void:
-	var c := cell_at(p.center())
+	var c := _meant_square(p.center())
 	var goal := target()
 	if c == goal:
 		at = c

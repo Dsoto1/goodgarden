@@ -130,7 +130,8 @@ func claim(id: String, center: Vector2, extent: Vector2) -> bool:
 	if not staged(id):
 		return false
 	var p: DragPiece = figures[id]
-	var touch := extent.max(Vector2.ONE * DragPiece.MIN_TOUCH)
+	# With room for a finger beside it: _hit gives a touch to the nearest.
+	var touch := extent.max(Vector2.ONE * DragPiece.MIN_TOUCH) + Vector2.ONE * 36.0
 	_hits[id] = Rect2(center - touch * 0.5, touch)
 	if not p.illustrated_hit.is_valid():
 		p.illustrated_hit = _hit.bind(id)

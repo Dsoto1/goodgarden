@@ -119,13 +119,7 @@ func _on_grabbed(p: DragPiece) -> void:
 
 
 func _on_dropped(p: DragPiece) -> void:
-	var best: DropSlot = null
-	var best_d := INF
-	for slot in slots:
-		var d := slot.center().distance_to(p.center())
-		if slot.near(p.center(), snap_tolerance * 0.5) and d < best_d and slot.contents.is_empty():
-			best = slot
-			best_d = d
+	var best := _meant(p.center(), p, DROP_REACH)
 	if best == null:
 		p.home = p.position # set it down where the child left it
 		return

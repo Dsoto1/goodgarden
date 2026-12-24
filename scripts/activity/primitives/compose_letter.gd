@@ -145,8 +145,13 @@ func letter_text() -> String:
 	return "\n".join(parts)
 
 
+## A finger on a line of the note has that line read.
+func free_hands(at: Vector2) -> bool:
+	return super(at) and not _line_rects.any(func(line: Rect2) -> bool: return line.has_point(at))
+
+
 func _gui_input(event: InputEvent) -> void:
-	if _picked:
+	if _places(event):
 		super(event)
 		return
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
@@ -165,16 +170,21 @@ func _on_grabbed(p: DragPiece) -> void:
 	queue_redraw()
 
 
+# A second word may replace the one already in a blank.
+func _can_place(_blank: DropSlot) -> bool:
+	return true
+
+
+func _suits(p: DragPiece, blank: DropSlot) -> bool:
+	return str(p.data["key"]) == blank.accepts
+
+
 func _on_dropped(p: DragPiece) -> void:
-	var target: DropSlot = null
-	for slot in blanks:
-		if slot.near(p.center(), snap_tolerance * 0.5):
-			target = slot
-			break
+	var target := _meant(p.center(), p, DROP_REACH)
 	if target == null:
 		tween_to(p, p.home)
 		return
-	if str(p.data["key"]) != target.accepts:
+	if not _suits(p, target):
 		observed.emit("mismatch", {"step": config.get("id", "")})
 		say("wrong_place", "That word goes in a space of its own colour.")
 		reject(p, p.home)

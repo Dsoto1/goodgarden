@@ -35,6 +35,10 @@ var _picked: DragPiece
 const TAP_BOARDS := ["match_to_outline", "sort_into_bins", "count_into_slots", "share_equally",
 	"sequence_cards", "continue_pattern", "label_pictures", "build_word",
 	"compose_letter", "measure_with_units", "balance_scale", "pay_with_coins", "give_change", "fill_order", "space_along_line"]
+## How far beside a place still counts, in shares of the snap distance: first
+## well on it, then ever further off.
+const TAP_REACH := [0.0, 0.5, 1.0]
+const DROP_REACH := [0.0, 0.6]
 # On a board with just one destination, a tap can also take an item back.
 const RETURN_BOARDS := ["balance_scale", "pay_with_coins", "give_change", "fill_order"]
 
@@ -52,12 +56,13 @@ func _process(_delta: float) -> void:
 		if c is DragPiece and (c as DragPiece).dragging:
 			held = c
 			break
+	var under := _meant(held.center(), held, DROP_REACH) if held else null
 	for c in get_children():
 		if c is DropSlot:
 			var slot: DropSlot = c
 			# After a tap, outline the possible destinations without giving
-			# away which one is correct. Dragging still lights just the nearest.
-			slot.glow = not slot.is_full() and (_picked != null or (held != null and slot.near(held.center(), snap_tolerance * 0.5)))
+			# away which one is correct. Dragging lights the one it would land in.
+			slot.glow = not slot.is_full() and (_picked != null or slot == under)
 
 
 ## Build the step's pieces. Called once after the node is in the tree.
@@ -125,29 +130,59 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _can_place(slot: DropSlot) -> bool:
-	# A second word may replace an occupied blank in a letter.
-	return not slot.is_full() or config.get("primitive", "") == "compose_letter"
+	return not slot.is_full()
 
 
 func _place_at(point: Vector2) -> void:
 	var piece := _picked
-	clear_pick()
 	if is_done or not piece or not piece.draggable:
+		clear_pick()
 		return
-	var best: DropSlot
-	var distance := INF
-	for child in get_children():
-		if child is DropSlot and child.visible and _can_place(child) and child.near(point, snap_tolerance * 0.5):
-			var d := point.distance_squared_to(child.center())
+	var best := _meant(point, piece)
+	if best == null:
+		return # nowhere near a place: the piece stays picked up for the next try
+	clear_pick()
+	# Use the usual drop validation, including mistakes and feedback.
+	piece.stop_move()
+	piece.grabbed.emit(piece)
+	piece.set_center(best.center())
+	piece.dropped.emit(piece)
+
+
+## The place a finger or a dropped piece means: the one it is well on, or the
+## nearest around. Between two, it is the one where the piece belongs.
+func _meant(point: Vector2, piece: DragPiece, reach := TAP_REACH) -> DropSlot:
+	for tolerance: float in reach:
+		var best: DropSlot
+		var distance := INF
+		for child in get_children():
+			var slot := child as DropSlot
+			if slot == null or not slot.visible or not _can_place(slot) or not (slot.well_on(point) if tolerance == 0.0 else slot.near(point, snap_tolerance * tolerance)):
+				continue
+			var d := point.distance_squared_to(slot.center()) + (0.0 if tolerance == 0.0 or _suits(piece, slot) else 1e9)
 			if d < distance:
-				best = child
+				best = slot
 				distance = d
-	if best:
-		# Use the usual drop validation, including mistakes and feedback.
-		piece.stop_move()
-		piece.grabbed.emit(piece)
-		piece.set_center(best.center())
-		piece.dropped.emit(piece)
+		if best:
+			return best
+	return null
+
+
+## True for a tap that sets the picked piece down. Any other tap on a note
+## reads the line it is on, also while the child is holding something.
+func _places(event: InputEvent) -> bool:
+	return _picked != null and event is InputEventMouseButton and _meant((event as InputEventMouseButton).position, _picked) != null
+
+
+## Whether the piece belongs there.
+func _suits(piece: DragPiece, slot: DropSlot) -> bool:
+	return slot.fits(piece)
+
+
+## True while a finger there on the bare table can only be after a piece. Where
+## a tap on the table itself does something, the board says no.
+func free_hands(_at: Vector2) -> bool:
+	return _picked == null
 
 
 ## A step may use a visual instruction when a reading voice is off or absent.

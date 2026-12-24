@@ -84,8 +84,13 @@ func count_in_basket(kind: String) -> int:
 	return n
 
 
+## A finger on a line of the note has that line read.
+func free_hands(at: Vector2) -> bool:
+	return super(at) and not _lines.any(func(line: Rect2) -> bool: return line.has_point(at))
+
+
 func _gui_input(event: InputEvent) -> void:
-	if _picked:
+	if _places(event):
 		super(event)
 		return
 	# Tapping a line of the note reads it aloud.

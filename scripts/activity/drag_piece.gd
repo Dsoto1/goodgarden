@@ -39,6 +39,9 @@ var _moved := false
 ## Small pieces (a seed, a fork) can be picked up from a little around them:
 ## at least this many board units across, for small fingers.
 const MIN_TOUCH := 64.0
+## A finger that comes down on the table this close to a loose piece (in
+## pixels, about 6 mm on a small tablet) means that piece.
+const BESIDE := 34.0
 ## A press that moves less than this (in pixels) is a tap, not a drag.
 const TAP_SLOP := 16.0
 
@@ -92,14 +95,24 @@ func _has_point(point: Vector2) -> bool:
 func _beside(at: Vector2) -> float:
 	var point := get_transform().affine_inverse() * at
 	# Keep a small piece easy to catch as the board scales down.
-	var least := maxf(MIN_TOUCH, 64.0 / maxf(0.5, get_global_transform().x.length()))
+	var zoom := maxf(0.5, get_global_transform().x.length())
+	var least := maxf(MIN_TOUCH, 64.0 / zoom)
 	var grow := (Vector2.ONE * least - size).max(Vector2.ZERO) / 2.0
+	if _wanted(at):
+		grow = grow.max(Vector2.ONE * BESIDE / zoom)
 	if not Rect2(-grow, size + grow * 2.0).has_point(point):
 		return INF
 	var off := point.distance_to(point.clamp(Vector2.ZERO, size))
 	if draggable:
 		return off
 	return 0.001 if off == 0.0 else off + 1000.0
+
+
+## Loose on a table where nothing is picked up yet, so a finger beside it can
+## hardly mean anything else. A mouse needs no help.
+func _wanted(at: Vector2) -> bool:
+	var board := get_parent() as ActivityStep
+	return draggable and placed_in == null and board != null and board.free_hands(at) and not AudioService.pointer_is_mouse()
 
 
 func _draw() -> void:
@@ -180,7 +193,10 @@ func _gui_input(event: InputEvent) -> void:
 			dragging = true
 			_moved = false
 			_press_pos = event.global_position
-			_grab_offset = size / 2.0 if illustrated_hit.is_valid() else _to_parent(event.global_position) - position
+			# A finger that came down beside it soon has the piece under it.
+			_grab_offset = size / 2.0
+			if not illustrated_hit.is_valid():
+				_grab_offset += (_to_parent(event.global_position) - center()).limit_length(size.length() / 2.0)
 			z_index = 10
 			move_to_front()
 			_lift(true)

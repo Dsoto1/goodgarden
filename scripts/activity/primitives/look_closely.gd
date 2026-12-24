@@ -49,6 +49,10 @@ func _build() -> void:
 	_next_question()
 
 
+func free_hands(_at: Vector2) -> bool:
+	return false # a tap on the board moves the glass there
+
+
 # A child can point straight at the little thing they want to examine.
 func _gui_input(event: InputEvent) -> void:
 	if not is_done and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and PICTURE.has_point(event.position):

@@ -158,11 +158,7 @@ func _on_grabbed(p: DragPiece) -> void:
 
 
 func _on_dropped(p: DragPiece) -> void:
-	var target: DropSlot = null
-	for place in places:
-		if place.near(p.center(), snap_tolerance * 0.6) and place.contents.is_empty():
-			target = place
-			break
+	var target := _meant(p.center(), p, DROP_REACH)
 	if target == null:
 		tween_to(p, p.home)
 		return

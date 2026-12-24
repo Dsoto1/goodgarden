@@ -92,11 +92,7 @@ func _on_grabbed(p: DragPiece) -> void:
 
 
 func _on_dropped(p: DragPiece) -> void:
-	var target: DropSlot = null
-	for b in bins:
-		if b.near(p.center(), snap_tolerance * 0.5):
-			target = b
-			break
+	var target := _meant(p.center(), p, DROP_REACH)
 	if target == null:
 		return # set down on the table: fine, it can be picked up again
 	if belongs_in(p) != target.accepts:
@@ -117,12 +113,16 @@ func _on_dropped(p: DragPiece) -> void:
 	_check()
 
 
-## Lays the pieces in a bin out in tidy rows.
 ## The bin a piece belongs in: its group when sorting by groups, else its kind.
 func belongs_in(p: DragPiece) -> String:
 	return str(config.get("groups", {}).get(p.kind, p.kind))
 
 
+func _suits(p: DragPiece, bin: DropSlot) -> bool:
+	return belongs_in(p) == bin.accepts
+
+
+## Lays the pieces in a bin out in tidy rows.
 func _layout(bin: Variant) -> void:
 	if not bin is DropSlot:
 		return
