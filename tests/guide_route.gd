@@ -119,6 +119,8 @@ static func _strays(suite: Node, main: Main, bird: GuideBird, player: Player) ->
 	suite.check(line.mesh == way, "a step to the side keeps the same way")
 	var farthest := 0.0
 	var turned := 0.0
+	var fresh := -1
+	var melting := false
 	player.global_position = main.world.open_spot(aside + across * 3.0) # beside the bed, not in it
 	for i in 60:
 		var was := bird.global_position
@@ -126,8 +128,11 @@ static func _strays(suite: Node, main: Main, bird: GuideBird, player: Player) ->
 		bird._process(dt)
 		farthest = maxf(farthest, was.distance_to(bird.global_position))
 		turned = maxf(turned, absf(wrapf(bird.rotation.y - facing, -PI, PI)))
-		if i == 1:
-			suite.check(line.mesh != way and line._old.visible and line._old_strength > 0.8, "somewhere else, a new way comes up while the old one melts away")
+		# At once when the child is far off, after half a second when nearer.
+		if fresh < 0 and line.mesh != way:
+			fresh = i
+			melting = line._old.visible and line._old_strength > 0.8
+	suite.check(fresh >= 0 and fresh < 20 and melting, "somewhere else, a new way comes up while the old one melts away (after %d frames)" % fresh)
 	suite.check(farthest < 0.3 and turned < 0.2, "and the bird glides over to it without a jump (%.2f m, %.0f degrees)" % [farthest, rad_to_deg(turned)])
 	suite.check(line.path.sample_baked(0.0).distance_to(player.global_position) < 0.5 and not line._old.visible, "the new way starts at the child")
 	bird.hide_now()

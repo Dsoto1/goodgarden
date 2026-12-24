@@ -154,6 +154,7 @@ Two open points of the round above and a wish of the owner, built on `8c44193`. 
 - **The cottage, spread out** (the owner's wish: calendar, mirror and bed stood in one clump). Every thing to do has a part of the room to itself now: the bed corner is only for the bed, the calendar hangs in the middle of the back wall, and the mirror stands by the hat pegs near the door. The places are `CALENDAR`, `MIRROR` and `PEGS` in `cottage_room.gd`. The little bookshelf went over the bed, the fern beside the stove, and the pegs half a metre back. Bed, letter, cat basket, rug, table, stove, delivery and windows stand where they stood. The family member at the hearth (`household.gd`) moved half a metre, to stand clear of the mirror. `tests/calendar.gd` checks that nothing crowds anything else.
   ![The cottage before (left) and now (right)](docs/screenshots/cottage_spread_out.jpg)
 - **For the merge:** thirteen checks more than `main`. `MIN_CHECKS` is left as it was, as in the cottage and pinwheel branches, so that one number can be set at the end. `assets/rehearsal.tres` is unchanged.
+- **Together with `claude/garden-pinwheel`** (`e1ef48b`, merged in a throwaway copy): no conflicts, 6,223 checks, 0 failures, `MIN_CHECKS` and the rehearsal untouched. The two together shift the walking map a little, so the bird may leave the front garden by another gap between the beds. `tests/guide_route.gd` expected one gap and now accepts the bird's own rule (at once when the child is far off, after half a second when nearer).
 
 ## Walking, touching and waiting (2026-12-23)
 
