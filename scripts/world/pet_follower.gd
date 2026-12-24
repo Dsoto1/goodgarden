@@ -17,6 +17,7 @@ const REPATH := 0.4
 ## In the home region: the cat’s basket and the doorstep outside.
 const BASKET := preload("res://scripts/world/regions/cottage_room.gd").CAT
 const DOORSTEP := Vector3(0.6, 0.0, 3.7)
+const PAST_DESK := Vector3(-1.3, 0.12, -2.19) # from there: the way round the letter desk
 
 var kind := ""
 var _look := {}
@@ -29,6 +30,8 @@ var _curled := false
 var _waiting_at_door := false
 var _morning_pending := 0.0
 var _morning: Tween
+var _way_out: Tween # the cat's walk to the door, whichever cat it is
+var _walker: Node3D
 var _home_cat_spot := Vector3.ZERO
 
 
@@ -318,23 +321,65 @@ func _home_cat() -> Node3D:
 
 
 func _morning_walk(cat: Node3D, bed: Vector3, door: Vector3) -> void:
-	var cat_model: Node3D = model if cat == self else (cat as Wanderer).model
-	var home_spot: Vector3 = (cat as Wanderer).home if cat is Wanderer and cat != self else Vector3.ZERO
 	cat.set_process(false)
 	cat.global_position = bed
-	# Bound around the letter desk, then pass through the middle of the door.
-	var rug := door + Vector3(-1.3, .12, -2.19)
-	cat.rotation.y = atan2(-(rug - bed).x, -(rug - bed).z)
+	var way := door + PAST_DESK - bed
+	cat.rotation.y = atan2(-way.x, -way.z)
+	# By the window with the sun catcher the cat has joints to stretch with.
+	var sunspot := get_tree().get_first_node_in_group("sunspot")
+	var stretches: bool = sunspot != null and sunspot.wake_cat(cat)
+	if not stretches:
+		stretches = PetMoments.stretch(model if cat == self else (cat as Wanderer).model) != null
+	_walk_out(cat, door, 2.3 if stretches else 0.3, 2.3, 2.13)
+
+
+## Stops the cat on its way to the door, for a game (SunspotKitten). True if it
+## was going out; go_out then takes the walk up again.
+func hold_morning(cat: Node3D) -> bool:
+	if cat != _walker or _way_out == null or not _way_out.is_running():
+		return false
+	_way_out.kill()
+	return true
+
+
+## On to the door from wherever the cat is, no faster than it walks in the
+## morning.
+func go_out(cat: Node3D) -> void:
+	var door: Vector3 = (_world.regions["home"] as Region).to_global(DOORSTEP)
+	var here := cat.global_position
+	var past := here.z > (door + PAST_DESK).z - 0.1
+	cat.set_process(false)
+	_walk_out(cat, door, 0.0, 0.0 if past else here.distance_to(door + PAST_DESK) / 1.05, here.distance_to(door) / 1.2 if past else 2.13)
+
+
+## Bound around the letter desk, then pass through the middle of the door.
+## The three times are how long the cat rests first, and takes for each part.
+func _walk_out(cat: Node3D, door: Vector3, rest: float, to_rug: float, to_door: float) -> void:
+	var home_spot: Vector3 = (cat as Wanderer).home if cat is Wanderer and cat != self else Vector3.ZERO
+	var start := cat.global_position
+	var rug := door + PAST_DESK
+	var facing := cat.rotation.y
+	if _way_out:
+		_way_out.kill()
 	var tw := cat.create_tween()
+	_way_out = tw
+	_walker = cat
 	if cat == self:
 		_morning = tw
-	var stretch := PetMoments.stretch(cat_model)
-	tw.tween_interval(2.3 if stretch else 0.3)
+	if rest > 0.0:
+		tw.tween_interval(rest)
 	var still: bool = Settings.get_value("reduced_motion")
 	if not still:
-		tw.tween_property(cat, "global_position", rug, 2.3)
-		tw.tween_property(cat, "rotation:y", atan2(-(door - rug).x, -(door - rug).z), .17)
-	tw.tween_property(cat, "global_position", door, 0.0 if still else 2.13)
+		if to_rug > 0.0:
+			facing = _turn_on_the_way(cat, tw, facing, rug - start)
+			tw.tween_method(func(part: float) -> void:
+				cat.global_position = start.lerp(rug, part)
+				if start.y > rug.y + 0.2: # out of the basket in one hop, over the rim
+					var hop := clampf((part - 0.1) / 0.22, 0.0, 1.0)
+					cat.global_position.y = lerpf(start.y, rug.y, hop * hop) + 0.32 * hop * (1.0 - hop), 0.0, 1.0, to_rug)
+			start = rug
+		_turn_on_the_way(cat, tw, facing, door - start)
+	tw.tween_property(cat, "global_position", door, 0.0 if still else to_door)
 	tw.tween_callback(func() -> void:
 		cat.set_process(true)
 		if cat == self:
@@ -344,6 +389,15 @@ func _morning_walk(cat: Node3D, bed: Vector3, door: Vector3) -> void:
 			# Back to pottering about the yard from the doorstep.
 			(cat as Wanderer).home = home_spot
 			(cat as Wanderer)._target = cat.position)
+
+
+## Turns the cat the shorter way round, unless it faces there already. Returns
+## which way it faces then.
+static func _turn_on_the_way(cat: Node3D, tw: Tween, facing: float, way: Vector3) -> float:
+	var turn := angle_difference(facing, atan2(-way.x, -way.z))
+	if absf(turn) > 0.02:
+		tw.tween_property(cat, "rotation:y", facing + turn, maxf(0.17, absf(turn) / 8.0))
+	return facing + turn
 
 
 static func _flat(v: Vector3) -> Vector2:

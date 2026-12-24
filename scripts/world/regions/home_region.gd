@@ -10,6 +10,7 @@ const MEAL := Room.MEAL
 const BedroomMirror := preload("res://scripts/world/bedroom_mirror.gd")
 const ChildProfile := preload("res://scripts/child_profile.gd")
 const Supper := preload("res://scripts/world/regions/supper.gd")
+const Sunspot := preload("res://scripts/world/sunspot.gd")
 ## The pets' pen (PetPen): in front of the big tree, well north of the fig tree
 ## story spot (Zacchaeus, (-9.2, 0, 2.7)) so the two never share a tap and the
 ## play camera, following a child at the gate, looks over the fig tree's crown
@@ -31,6 +32,7 @@ var _egg_baskets: Node3D # the baskets of eggs, on a day they are collected
 var surprises: HomeSurprises
 ## What the child has grown, found and caught, kept by the west wall.
 var keepsakes: HomeKeepsakes
+var sunspot: Sunspot
 var _cat: Wanderer
 var _cat_look := {}
 var _bed: CatBed
@@ -151,6 +153,11 @@ func build() -> void:
 	surprises.name = "Surprises"
 	add_child(surprises)
 	surprises.build(self, cat)
+	# The sun catcher at the window, and its light on the rug.
+	sunspot = Sunspot.new()
+	sunspot.name = "Sunspot"
+	add_child(sunspot)
+	sunspot.build(self, cat)
 
 	add_clearing(Vector3(0, 0, 0.3), Vector2(8.8, 7.4))
 	add_clearing(HomeSurprises.COOP + Vector3(.2,0,.25), Vector2(4.1,2.96))
@@ -165,7 +172,9 @@ func build() -> void:
 	# The see-through walls and roof hide and show as one, so their pieces can
 	# be drawn as a few merged meshes.
 	StaticBatch.merge(cutaway, 40.0)
-	add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
+	var indoors := add_interior("home", Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), [cutaway])
+	indoors.player_entered.connect(sunspot.come_in)
+	indoors.player_exited.connect(sunspot.leave)
 	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 48.0, "distance": 10.5, "height": 0.91, "fov": 42.0})
 
 
