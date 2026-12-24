@@ -47,9 +47,11 @@ func build() -> void:
 		get_tree().call_group("main", "request_rest"), 0.6, 1.4)
 	bed.round_thing(Vector3(-3.0, 0.5, -1.9), Vector2(1.2, 0.8))
 	bed.reach = 1.6
-	BedroomMirror.build(self, Vector3(-1.52, 0.1, -1.04))
-	# The calendar hangs over the bed, the first thing to see on waking.
-	WallCalendar.make(self, Vector3(-2.66, 1.72, -2.895))
+	# Each thing to do has a part of the room to itself. The calendar hangs in
+	# the middle of the back wall, straight ahead on waking and from the door.
+	WallCalendar.make(self, Room.CALENDAR)
+	# The mirror stands by the hat pegs, for a look before going out.
+	BedroomMirror.build(self, Room.MIRROR, -0.36)
 
 	# Supper table (practical life) with two stools.
 	Props.place(self, "table", Room.TABLE)
@@ -65,7 +67,7 @@ func build() -> void:
 	_poured = group_node("PouredGlasses")
 	for k in 3:
 		MeshKit.cylinder(_poured, 0.065, 0.05, 0.16, Vector3(1.25 + k * 0.35, 0.94, -1.51), "glass_blue", 8)
-	_dress_up_peg(Vector3(3.86, 0, 1.4))
+	_dress_up_peg(Room.PEGS)
 	var pour := Interactable.create(self, Vector3(2.75, 0, -1.6), "Pour water for supper", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "home_pour_water", Vector3(2.75, 1.0, -2.4) + position), 0.6, 1.5)
 	pour.round_thing(Vector3(2.75, .84, -2.4), Vector2(1.16, 1.16))

@@ -8,7 +8,7 @@ const SPOTS := {
 	"flowers": ["home", Vector3(2.15,0,6.95), PI],
 	"bakery": ["village_bakery", Vector3(-2.11,0,-1.43), PI],
 	"shop": ["village_workshop", Vector3(-2.93,0,-.96), -2.56],
-	"hearth": ["home", Vector3(2.56,.1,1.86), .69]
+	"hearth": ["home", Vector3(2.04,.1,1.88), .5]
 }
 const MOMENTS := {
 	"home": ["%s saves a seat for you.", "%s smiles. What made you smile today?"],

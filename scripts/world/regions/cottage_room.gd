@@ -9,6 +9,9 @@ const BREAD_PLATE := TABLE + Vector3(0, .766, .49)
 const DELIVERY := Vector3(1.52, .1, 2.35)
 const LETTER := Vector3(-1.43, .69, 2.44)
 const CAT := Vector3(-3.06, .1, 2.05)
+const CALENDAR := Vector3(-.75, 1.67, -2.895)
+const MIRROR := Vector3(3.02, .1, 2.2)
+const PEGS := Vector3(3.86, 0, .88)
 const Shell := preload("res://scripts/world/regions/cottage.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
 
@@ -26,8 +29,7 @@ static func build(room: Node3D) -> void:
 	_bedroom(room)
 	_rug(room)
 	_kitchen(room)
-	# The opposite corner is the cat's nook beneath the framed catches.
-	_fern(room, Vector3(3.38, 0.1, 2.34), 1.0)
+	_fern(room, Vector3(2.13, 0.1, -2.42), 0.86)
 
 
 static func _fern(room: Node3D, at: Vector3, s: float) -> void:
@@ -41,17 +43,23 @@ static func _fern(room: Node3D, at: Vector3, s: float) -> void:
 static func _book_nook(room: Node3D) -> void:
 	# Keep the shelf clear of the back wall so the pot sits inside the room.
 	Props.place(room, "bookshelf", Vector3(-0.6, 0.1, -2.57))
-	MeshKit.box(room, Vector3(1.38, 0.085, 0.38), Vector3(-0.6, 1.54, -2.68), "wood_dark")
+
+
+## Bedtime books over the headboard. Nothing here asks to be touched, so the
+## bed has its corner to itself.
+static func _bed_shelf(room: Node3D) -> void:
+	MeshKit.box(room, Vector3(1.38, 0.085, 0.38), Vector3(-3, 1.54, -2.68), "wood_dark")
 	var spines := ["felt_blue", "cloth_red", "cloth_gold", "pine", "cloth_cream", "cloth_blue"]
 	for i in spines.size():
-		var x := -1.14 + i * 0.11
+		var x := -3.54 + i * 0.11
 		var h := 0.37 + 0.06 * sin(2.4 * i)
 		MeshKit.box(room, Vector3(0.103, h, 0.24), Vector3(x, 1.58 + h / 2, -2.66), spines[i])
 		MeshKit.box(room, Vector3(0.1, 0.025, 0.013), Vector3(x, 1.65, -2.537), "gold")
-	_fern(room, Vector3(-0.16, 1.58, -2.65), 0.48)
+	_fern(room, Vector3(-2.56, 1.58, -2.65), 0.48)
 
 
 static func _bedroom(room: Node3D) -> void:
+	_bed_shelf(room)
 	# Patchwork on the blue blanket. Keep the pillow and headboard visible.
 	for row in 4:
 		for col in 4:

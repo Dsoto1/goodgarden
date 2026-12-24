@@ -1,13 +1,13 @@
 extends RefCounted
-## A cheval mirror beside the patchwork bed. Its painted glints and glass
+## A cheval mirror by the hat pegs. Its painted glints and glass
 ## batch with the room, so there is no second camera to render on tablets.
 
 
-static func build(home: Node3D, at: Vector3) -> void:
+static func build(home: Node3D, at: Vector3, turn: float) -> void:
 	var mirror := Node3D.new()
 	mirror.name = "BedroomMirror"
 	mirror.position = at
-	mirror.rotation.y = 0.2
+	mirror.rotation.y = turn
 	home.add_child(mirror)
 	MeshKit.solid(mirror, Vector3(1.16, 1.62, 0.39), Vector3(0, 0.81, 0))
 	# Turned uprights with a brass pivot on each side and little bun feet.
@@ -27,9 +27,9 @@ static func build(home: Node3D, at: Vector3) -> void:
 	_glass(mirror)
 	# The child walks to the open space in front. A tap on the oval itself
 	# should work even from the higher, cutaway view of the whole room.
-	var spot := Interactable.create(mirror, Vector3(0, 0, .52), "Look in the mirror", func() -> void:
-		home.get_tree().call_group("main", "open_mirror"), 0.39, 1.98)
-	spot.tap_box(Vector3(0, .96, 0), Vector3(1.24, 1.85, .46))
+	var spot := Interactable.create(mirror, Vector3(-.1, 0, .5), "Look in the mirror", func() -> void:
+		home.get_tree().call_group("main", "open_mirror"), 0.3, 1.5)
+	spot.tap_box(Vector3(0, 1.0, 0), Vector3(1.0, 1.6, .2))
 	spot.reach = 1.65
 	spot.icon = "child"
 	spot.add_to_group("bedroom_mirror")

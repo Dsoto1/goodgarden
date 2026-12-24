@@ -94,6 +94,17 @@ Simulated, like the numbers above. Not yet tried on a real tablet.
 
 The page was drawn three times over while it found its size, and now once. It looks the same to the pixel on days 4, 40 and 97 and with large text. What is left is putting the page together and drawing it that once. Laying the page out during loading costs less than the loading time varies by here from run to run.
 
+**The cottage, spread out.** Distance on the screen from each thing to its nearest neighbour, iPad mini, seen from the letter in the morning:
+
+| | Before | After |
+|---|---:|---:|
+| Bed | 125 pt (the mirror) | 204 pt (the calendar) |
+| Mirror | 125 pt (the bed) | 165 pt (the hat pegs) |
+| Calendar | 165 pt (the bed) | 204 pt (the bed) |
+| Hat pegs | 178 pt (the table) | 165 pt (the mirror) |
+
+From the letter an imprecise finger found all four before (99% and more) and still does. From the door the hat pegs are a little harder now (99.8% before, 97.2% after, 94.8% with visitors in the room, where the version before was not measured); most of those misses reach the floor, and the child simply walks there. The distances and shares are simulated. The child is at each of them within about a second, from the letter and from the door, with Christmas things and visitors in the room as well.
+
 ## Playing the two pianos
 
 In **Pause → Settings**, leave **All sound** and **Piano & pads** up. Turn **Little sounds** and **Music** down to zero. The floor keys, Backpack piano, Bells, Listen and all eight sound buttons should still play. Village cues and background music should stay quiet. Switch **Piano & pads** off and reopen the keyboard. The hint should name the muted setting. Repeat with **All sound** off. Restore the family's choices afterwards.

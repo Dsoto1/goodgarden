@@ -1,16 +1,16 @@
 class_name WallCalendar
 extends Node3D
-## The calendar page that hangs over the bed, where the child sees it on
-## waking. It shows this week the way the open calendar does (CalendarPanel):
+## The calendar page in the middle of the back wall, where the child sees it
+## on waking and from the door. It shows this week the way the open calendar does (CalendarPanel):
 ## green squares for days gone by, a golden one today, pale ones ahead with a
 ## red flag on a treat, and next week paler still under a picture of the
 ## season. Turning to it opens the calendar. Everything on the page is drawn
 ## as one mesh, made again each morning.
 
 const SIZE := Vector2(1.42, 1.12)
-## Where the child stands to look, from the page's own middle: in the gap
-## between the bed and the mirror.
-const STAND := Vector3(0.5, 0, 1.2)
+## Where the child stands to look, from the page's own middle: before the low
+## bookshelf, and beside the present under the Christmas tree.
+const STAND := Vector3(-0.2, 0, 1.25)
 
 var look: Interactable
 var _page: Node3D

@@ -201,7 +201,8 @@ static func run_world(suite: Node, main: Main) -> void:
 	var query := PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(camera.unproject_position(wall.global_position)) * 60.0, MeshKit.LAYER_INTERACTABLE)
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
-	suite.eq(world.get_world_3d().direct_space_state.intersect_ray(query).get("collider"), wall.look, "a tap on the page reaches it, not the bed below")
+	suite.eq(world.get_world_3d().direct_space_state.intersect_ray(query).get("collider"), wall.look, "a tap on the page reaches it, not what stands below")
+	_apart(suite, world, home)
 	wall.look._used.clear()
 	wall.look.set_nearby(true)
 	suite.check(wall.look.is_marked() and wall.look.own_glow.visible and wall.look._halo == null, "the page itself glows softly until it is looked at")
@@ -234,3 +235,23 @@ static func run_world(suite: Node, main: Main) -> void:
 	suite.eq(wall.shown_day(), was + 1, "each morning the page moves on a day")
 	Days.start_day(was)
 	await suite.frames(2)
+
+
+## Each thing to do at home has a part of the room to itself.
+static func _apart(suite: Node, world: World, home: Region) -> void:
+	var things := home.find_children("*", "Interactable", true, false).filter(func(it: Interactable) -> bool:
+		return it.prompt in ["Rest until morning", "Look at the calendar", "Look in the mirror", "Dress up", "Set the table", "Choose a blanket"])
+	suite.eq(things.size(), 6, "bed, calendar, mirror, hats, table and the cat's blanket are in the room")
+	var close := []
+	var missed := []
+	for it: Interactable in things:
+		for other: Interactable in things:
+			if it != other and it.middle().distance_to(other.middle()) < 1.5:
+				close.append("%s and %s" % [it.prompt, other.prompt])
+		var at := world.player.camera.unproject_position(it.middle())
+		for k in 8:
+			var near := world.player._thing_at(at + Vector2.from_angle(TAU * k / 8.0) * 24.0)
+			if it.is_available() and near != it:
+				missed.append("%s for %s" % [near.prompt if near else "the floor", it.prompt])
+	suite.check(close.is_empty(), "none crowds another: %s" % ", ".join(close))
+	suite.check(missed.is_empty(), "and from the letter a finger finds each of them: %s" % ", ".join(missed))

@@ -10,7 +10,7 @@ This is the master work list. Update the active queue and the handoff after each
 
 **Living scrapbook, 24 December** — [Gallery, controls and performance notes](review/SCRAPBOOK.md). On an iPad, compare opening a short book and a year's worth of pages. Try swiping from a postcard, a favourite saved just before closing, switching siblings, and pausing in the middle of a job. Keep the portrait still and the six pictures per sheet.
 
-**Word cards and the calendar, 24 December** — [What changed](../HANDOFF.md#word-cards-and-the-calendar-2026-12-24-on-claudeplay-performance), [numbers](TABLETS.md#word-cards-and-the-calendar-2026-12-24-against-8c44193). Ready on `claude/play-performance`, not on `main` yet. Next, let an older child fill in the Ship's Log or the spring thank-you on a tablet, and open the calendar as the first thing after loading.
+**Word cards and the calendar, 24 December** — [What changed](../HANDOFF.md#word-cards-and-the-calendar-2026-12-24-on-claudeplay-performance), [numbers](TABLETS.md#word-cards-and-the-calendar-2026-12-24-against-8c44193). The cottage is spread out as well: calendar in the middle of the back wall, mirror by the hat pegs. Ready on `claude/play-performance`, not on `main` yet. Next, let an older child fill in the Ship's Log or the spring thank-you on a tablet, and open the calendar as the first thing after loading.
 
 **Sound, small fingers and saving, 24 December** — [What changed and what is open](../HANDOFF.md#sound-small-fingers-and-saving-2026-12-24), [measurements and five things to try](TABLETS.md#sound-small-fingers-and-first-openings-2026-12-24-against-be4af82). Built on `be4af82`, measured in simulated browsers. Next: the five steps on the family's iPad and MacBook.
 

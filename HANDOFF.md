@@ -147,11 +147,13 @@ Built on `be4af82`. [Every number, and what to try on the iPad](docs/TABLETS.md#
 
 ## Word cards and the calendar (2026-12-24, on `claude/play-performance`)
 
-Two open points of the round above, built on `8c44193`. Not on `main` yet. [Numbers and a picture](docs/TABLETS.md#word-cards-and-the-calendar-2026-12-24-against-8c44193).
+Two open points of the round above and a wish of the owner, built on `8c44193`. Not on `main` yet. [Numbers and a picture](docs/TABLETS.md#word-cards-and-the-calendar-2026-12-24-against-8c44193).
 
 - **The word cards of a letter** (`compose_letter.gd`) share out the whole tray: wider gaps, taller rows, long phrases on two lines instead of in tiny print. The paper gives up a little height for it. A sixth colour keeps two kinds of words from sharing the green. Every letter is checked at both levels in `tests/small_fingers.gd`. A card changes its shape between tray and paper with `DragPiece.reshape`.
 - **The calendar** is laid out once beside the screen while the loading picture is up (`CalendarPanel.sample`, called in `draw_ahead.gd`). When it opens, everything drawn on it waits (`waits`) until the page has its size. Something new that is drawn on this page belongs in `_drawn` too. It looks the same as before, pixel for pixel.
-- **For the merge:** ten checks more than `main`. `MIN_CHECKS` is left as it was, as in the cottage and pinwheel branches, so that one number can be set at the end. `assets/rehearsal.tres` is unchanged.
+- **The cottage, spread out** (the owner's wish: calendar, mirror and bed stood in one clump). Every thing to do has a part of the room to itself now: the bed corner is only for the bed, the calendar hangs in the middle of the back wall, and the mirror stands by the hat pegs near the door. The places are `CALENDAR`, `MIRROR` and `PEGS` in `cottage_room.gd`. The little bookshelf went over the bed, the fern beside the stove, and the pegs half a metre back. Bed, letter, cat basket, rug, table, stove, delivery and windows stand where they stood. The family member at the hearth (`household.gd`) moved half a metre, to stand clear of the mirror. `tests/calendar.gd` checks that nothing crowds anything else.
+  ![The cottage before (left) and now (right)](docs/screenshots/cottage_spread_out.jpg)
+- **For the merge:** thirteen checks more than `main`. `MIN_CHECKS` is left as it was, as in the cottage and pinwheel branches, so that one number can be set at the end. `assets/rehearsal.tres` is unchanged.
 
 ## Walking, touching and waiting (2026-12-23)
 
@@ -259,7 +261,7 @@ The flat yellow disc where the child taps to walk is now a small pool of the sam
 
 A five-year-old kept asking about places they couldn't go to. Two changes answer that.
 
-**The calendar** (`scripts/ui/calendar_panel.gd`, words and rules in `scripts/almanac.gd`) opens from the page over the bed (`scripts/world/wall_calendar.gd`), the backpack, and the day in the corner of the screen. Across the top a little road runs through four seasons with the child standing where the garden is now. This week is seven squares: days gone by keep their journal stamps, today is golden, days ahead are fainter with a moon for each sleep. Next week is fainter still. Nothing past next week shows, and a day is never called missed. Festivals, Saturday fun, parades and new roads get bunting, and **Coming up** shows the next one. A tap on a day tells about it, and reading aloud says the same words. A new road is "A new road opens!" the week before, and has its name only in the week it opens. Try days 1, 19, 22, 47, 82 and 89, a Sunday, text size 1.6 and **Less motion**. Name a new big day with `"event"` in its day file (see the content guide). Checks are in `tests/calendar.gd`.
+**The calendar** (`scripts/ui/calendar_panel.gd`, words and rules in `scripts/almanac.gd`) opens from the page on the cottage's back wall (`scripts/world/wall_calendar.gd`), the backpack, and the day in the corner of the screen. Across the top a little road runs through four seasons with the child standing where the garden is now. This week is seven squares: days gone by keep their journal stamps, today is golden, days ahead are fainter with a moon for each sleep. Next week is fainter still. Nothing past next week shows, and a day is never called missed. Festivals, Saturday fun, parades and new roads get bunting, and **Coming up** shows the next one. A tap on a day tells about it, and reading aloud says the same words. A new road is "A new road opens!" the week before, and has its name only in the week it opens. Try days 1, 19, 22, 47, 82 and 89, a Sunday, text size 1.6 and **Less motion**. Name a new big day with `"event"` in its day file (see the content guide). Checks are in `tests/calendar.gd`.
 
 **Closed ways look like the rest of the valley's edge.** Before its day a road isn't painted, its signpost isn't up, nobody walks along it, and flowering bushes grow across the gap where a fence used to stand (`Roads`, `Roadside`). Bellhaven is a pale shape in a mist (`gg_mist`), and the watchtower and cottages on its road wait too. The wide map names only open places, plus one faintly when its road is on the calendar. On the morning a road opens it is simply there, and once the day's work is done a small picture points to the new sign. When Friday's parade opens the road to Bellhaven, stay in the square: the mist rolls close, then lifts from the city as the road draws itself out. Days 57–63 matter: the coast road is open only as far as the monastery's turning, and its first sign says so. See `tests/quiet_edges.gd`. Pictures are `docs/screenshots/calendar_*.jpg` and `edges_*.jpg`. Not yet seen on a real tablet: whether the faint squares are easy enough to read in bright light, and the mist's cost on a slow one.
 
@@ -377,7 +379,7 @@ Claude’s `954a82b` was integrated with adjustments in `8804e02`. Do not reappl
 - Begin a new garden. Choose a look, tap the child to wave, drag to turn,
   and try a nickname or leave the field empty. Walk to the mailbox and
   read the first letter. Say hello to Miss Miriam and open the journal.
-- In an existing garden, use the standing mirror beside the bed. Go back
+- In an existing garden, use the standing mirror by the hat pegs. Go back
   to discard changes or keep the look and reload. Old saves keep the
   shirt and hat from the peg. Clearing the name restores ordinary greetings.
 - `scripts/child_profile.gd` owns the saved fields. Use the nickname for
