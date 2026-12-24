@@ -35,9 +35,10 @@ There is no prompt, picture or glow pointing at it. The brass flashes once as th
 
 ## Checks
 
-- Full suite: 6,209 checks, 0 failures (6,172 on `8c44193`, the counting check included in both). The 37 new ones are in `tests/cottage_garden.gd` and `tests/bloom_visits.gd`. They press and lift a finger on the pinwheel through the player's own touch code with empty beds, and cover drumming taps, steering past it, a flower picked in mid-flight, changing trim in mid-turn, rain, snow, Less motion and an unchanged save.
+- Full suite: 6,211 checks, 0 failures (6,172 on `8c44193`, the counting check included in both). The 39 new ones are in `tests/cottage_garden.gd` and `tests/bloom_visits.gd`. They press and lift a finger on the pinwheel through the player's own touch code with empty beds, and cover drumming taps, steering past it, a flower picked in mid-flight, changing trim in mid-turn, rain, snow, Less motion and an unchanged save.
+- The corner is a busy one, so the screen was also sampled from eight standing places with the pinwheel's touch on and off. Taps on the grain bin, the beds and the flowers to pick still reach them, apart from a few pixels against the paper's rim. The open grass between the bin and the wheel now goes to whichever is likelier. A hen beside the wheel is petted; one directly behind the paper may not be.
 - Content validation: 0 problems.
-- **`MIN_CHECKS` is still 6171.** Raise it in the joint review, by 37 for this branch, once all three are together.
+- **`MIN_CHECKS` is still 6171.** Raise it in the joint review, by 39 for this branch, once all three are together.
 - **`assets/rehearsal.tres` is unchanged.** A fresh bake finds the same kinds of material with and without the pinwheel (24, 14, 13 and 13). Bake it once for the combined branches.
 
 Cost in the garden with eight plots in flower, 1024 × 768 on a software renderer, medians of 45 frames, two rounds each:

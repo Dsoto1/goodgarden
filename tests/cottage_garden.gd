@@ -195,6 +195,29 @@ static func _pinwheel(suite: Node, main: Main, patch: SeedGarden) -> void:
 	var picked: Interactable = child._thing_at(child.camera.unproject_position(clump.global_position + Vector3.UP * .3))
 	suite.check(not clump.is_visible_in_tree() or picked != null and picked.get_parent() == clump, "the flowers to pick keep their own touch")
 	suite.check(child._thing_at(child.camera.unproject_position(toy.to_global(Vector3(1.0, 0, 2.4)))) == null, "the grass in front of it is for walking")
+	# It stands in a busy corner: whatever is plainly beside it keeps its own taps.
+	var bin: Interactable
+	var hen: Interactable
+	for thing in Interaction._all:
+		if thing.prompt == "Scatter grain for the hens" and thing.global_position.distance_to(toy.global_position) < 5.0:
+			bin = thing
+		elif thing.prompt == "Pet Pearl":
+			hen = thing
+	var body := hen.get_parent() as Node3D
+	var roost := body.global_position
+	for from: Vector3 in [world.anchor("my_garden").global_position, Vector3(-3.4, 0, 12.2)]:
+		await _stand(suite, world, from)
+		var lost := []
+		for thing: Interactable in [bin, patch._plots[0].find_children("*", "Interactable", true, false)[0], patch._plots[2].find_children("*", "Interactable", true, false)[0]]:
+			if child._thing_at(thing.patches(child.camera)[0].get_center()) != thing:
+				lost.append(thing.prompt)
+		for beside: Vector3 in [Vector3(-.9, 0, .2), Vector3(-.5, 0, .9), Vector3(.4, 0, 1)]:
+			body.global_position = toy.to_global(beside)
+			if child._thing_at(hen.patches(child.camera)[0].get_center()) != hen:
+				lost.append(beside)
+		body.global_position = roost
+		suite.check(lost.is_empty(), "the grain, the nearest beds and a hen beside it keep their taps %s" % [lost])
+	await _stand(suite, world, world.anchor("my_garden").global_position)
 	var way := child._navigation_path(HomeSurprises.COOP + Vector3(1.9, 0, 1.3))
 	suite.check(child._way_length(way) < child.global_position.distance_to(HomeSurprises.COOP + Vector3(1.9, 0, 1.3)) * 1.35, "the way to the hens stays open")
 	suite.check(toy.use.global_position.distance_to(world.open_spot(toy.global_position)) > .25, "nobody stands inside the stick")
