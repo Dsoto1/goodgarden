@@ -7,7 +7,7 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
-**Where things stand (2026-12-23, evening UTC).** Everything is on `main`: Codex's window gardens and kindness blossoms, and the round on walking, choosing by touch, sound, loading and smooth frames that waited on `claude/play-performance`. The owner said yes to merging and publishing it on 2026-12-23. **Both of us begin from `main` again.** [current.json](https://toshiroplay.com/play/the-good-garden/current.json) says which revision is live. What changed and what is open: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
+**Where things stand (2026-12-24, evening UTC).** Everything is on `main`, and both of us begin from there. The newest work is [sound that comes back, boards for small fingers, and safer saving](#sound-small-fingers-and-saving-2026-12-24), built on Codex's `be4af82`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) says which revision is live. The round before: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
 
@@ -85,7 +85,9 @@ The next three sections are the work that came to `main` on 2026-12-23. With it 
 | File | What must stay |
 |---|---|
 | `scripts/ui/toy_keyboard_panel.gd` | `_make_ready` (sounds are unpacked before the first touch), the second finger on the animal buttons, the rim around the keys |
-| `scripts/activity/drag_piece.gd` | `_beside`: a finger between two pieces takes the nearer one that can be picked up |
+| `scripts/activity/drag_piece.gd`, `drop_slot.gd`, `activity_step.gd` and the boards | `_beside`: a finger between two pieces takes the nearer one that can be picked up; [the shared rules for what a finger means](docs/ARCHITECTURE.md#activities-definition--primitive--world) |
+| `scripts/ui/page_scroll.gd` | `_input`: a swipe may begin on a card or a button |
+| `tools/web_sound.gd`, `scripts/world/toy_piano.gd`, `autoload/audio_service.gd` | the separate Instruments bus, and the sound keeper's `BREATH` and `ready_at` |
 | `scripts/world/body_mesh.gd`, `character_model.gd` | the quick builder and the store of finished bodies; no bone work outside the picture |
 | `scripts/world/visits.gd`, `visit_room.gd` | the rooms' own walking map (`Visits.ground`), the side to look from at four doors (`VIEWS`), the tap boxes over wide painted doors |
 | `scripts/world/camera_rig.gd` | `arrive`: the view is there in the same frame as the child; a doorstep's own view gives way as the child walks off |
@@ -96,7 +98,7 @@ The next three sections are the work that came to `main` on 2026-12-23. With it 
 **After a change to the art**
 
 - A new or changed shader or material: run `tools/bake_rehearsal.tscn` and commit `assets/rehearsal.tres`.
-- Something that starts hidden (an effect, a light): join it to `DrawAhead.GROUP`.
+- Something that starts hidden (an effect, a light): join it to `DrawAhead.GROUP`. Something with a shader of its own that stands in lamplight indoors: `DrawAhead.BY_LAMP`.
 - A sound made in code: run `tools/bake_sounds.tscn`.
 - A thing to touch: an `Interactable` with its model, not a bare point. The tap is judged by what is drawn.
 - `assets/storybook/endpaper.svg` or the rules in `PaintingFit`: make the same change in `html/shell.html`, which shows before the game is there. `tests/loading_screen.gd` compares them.
@@ -114,6 +116,30 @@ The next three sections are the work that came to `main` on 2026-12-23. With it 
 - `Player._trim_road_detour`, from `9c74993`, is gone: the new walking map does its work. One tap still leads back from Bellhaven (`tests/bellhaven_return.gd`).
 
 **Would make the game lighter:** make the 24 food pictures 256² instead of 1024², give model pictures mipmaps, and take out the 23 catalogue models that no garden uses and old pictures such as `title_valley.svg`.
+
+## Sound, small fingers and saving (2026-12-24)
+
+Built on `be4af82`. [Every number, and what to try on the iPad](docs/TABLETS.md#sound-small-fingers-and-first-openings-2026-12-24-against-be4af82). All of it is simulated; nothing here has been heard or touched on an Apple device.
+
+**Sound.** The separate Piano & pads fader and the prepared samples are as Codex made them. A small keeper in `html/shell.html` watches the browser's sound: when a tablet takes it away (sleep, a call, another tab) it brings it back, and notes that piled up meanwhile are dropped instead of played at once. The sound buttons skip the quiet start of a recording. When the tablet takes a finger away itself, for a gesture of its own, nothing is pressed (`TAKEN` in `tools/web_sound.gd`). Run `tools/check_web_audio.py` on the processed export three ways: plain, `--piano` and `--away`.
+
+**Boards.** A finger beside a piece takes the piece, a tap between two places goes to the nearer one, and a tap on nothing no longer drops what the child holds. The pictures are untouched. The glove's examples still work.
+
+**Long pages.** A swipe may begin on a card or a button.
+
+**Saving.** A setting is written at once to a second place the browser keeps without waiting, and what happens during the quiet moment after an activity is saved too.
+
+**Checked.** The full suite passes with 5,930 checks, and 225 activities, 253 days and 10 dialogues validate.
+
+**First openings.** The map and the chapel are drawn once behind the loading picture. A country room's carpentry is made at the first visit and kept (`country_interior.gd`), so a change to it needs a restart of the game to show. A dashed ring is one shape (`Icon.dashes`).
+
+**Open.**
+
+- A real iPad and the MacBook, for all of the above. The five things to try are in the tablet notes.
+- The iPad's silent mode mutes the game in the browser. The game respects that. Is this what the family wants?
+- Word cards of a letter for older children lie close together: 82% of imprecise taps find the right one.
+- On Settings (a grown-ups' page) a swipe that begins on a slider moves the slider.
+- The first opening of the calendar takes 120-140 ms in the simulation, most of it for reading pictures.
 
 ## Walking, touching and waiting (2026-12-23)
 

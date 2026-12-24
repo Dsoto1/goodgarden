@@ -4,9 +4,11 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
-**Piano sound, 24 December** — [Independent volume and test steps](TABLETS.md#playing-the-two-pianos). Walk the meadow keys in the rain and try the backpack keys and animal buttons on Mac Safari and iPad. Include a return from a background tab. Preserve the quick response of the prepared samples and the family's master mute.
+**Sound, small fingers and saving, 24 December** — [What changed and what is open](../HANDOFF.md#sound-small-fingers-and-saving-2026-12-24), [measurements and five things to try](TABLETS.md#sound-small-fingers-and-first-openings-2026-12-24-against-be4af82). Built on `be4af82`, measured in simulated browsers. Next: the five steps on the family's iPad and MacBook.
 
-**Storybook activity tables, 24 December** — [Eight tablet captures and checks](review/ACTIVITY_ART.md). The shared pieces, picture tags, nature scenes, growth cards, work surfaces and bakery oven are in place. Next device check is to sort the older mill and harbor boards on a small tablet, including a tap on the label itself.
+**Piano sound, 24 December** — [Independent volume and test steps](TABLETS.md#playing-the-two-pianos). Walk the meadow keys in the rain and try the backpack keys and animal buttons on Mac Safari and iPad. Include a return from a background tab: in simulated browsers the sound now comes back by itself. Preserve the quick response of the prepared samples and the family's master mute.
+
+**Storybook activity tables, 24 December** — [Eight tablet captures and checks](review/ACTIVITY_ART.md). The shared pieces, picture tags, nature scenes, growth cards, work surfaces and bakery oven are in place. The older mill and harbor boards are sorted by a simulated small finger, taps on the label included: 95% go right on average, where the weakest three were at 56-69%. Next, watch a child do it on a small tablet.
 
 **Cottage, spelling and both pianos** — [Cottage layout and picture clues](review/COTTAGE_CARDS.md). The two bread locations, the cat’s corner and 32 illustrations are in place. Check the [two pianos on a tablet](TABLETS.md#playing-the-two-pianos) with built-in speakers before drawing conclusions about audible delay. Record the device and browser along with the result.
 

@@ -36,7 +36,7 @@ tests/               Headless test runner (unit + end-to-end)
 | JournalService | `Journal` | Letters, work, optional real-world invitations (a "We tried it" tick that costs nothing when left blank). |
 | Map/DiscoveryService | `Discovery` | Places walked to; the map unlocks after three and offers travel only there. |
 | AudioService | `AudioService` | Ambient sounds, soft cues, instruments, captions and optional on-device narration. Reading starts off. Settings format 2 records the family’s choice. The mixer grows via `bus_count` to preserve the Master output on Godot 4.3 Web. Only the two centered keyboards, song previews and sound pads use the Instruments bus and its stereo route in `tools/web_sound.gd`. |
-| AccessibilitySettings | `Settings` | Per-device JSON in `user://settings.json`, kept separate from the save. |
+| AccessibilitySettings | `Settings` | Per-device JSON in `user://settings.json`, kept separate from the save. In a browser also written at once to the localStorage key `the-good-garden:settings`; the newer of the two counts. |
 | — | `Content` | Loads every JSON under `content/` once at boot. |
 | — | `InputSetup` | Input actions registered in code (keys, gamepad buttons and axes). |
 
@@ -66,7 +66,7 @@ Automatic starts at Balanced on mobile and Web. `frame_budget.gd` samples active
 
 ## Getting a garden ready
 
-While the title is up, `head_start.gd` reads the models a garden needs, a little in each frame, and rests for 0.4 s after a touch. `rehearsal.gd` then draws one sample of each material (`assets/rehearsal.tres`) behind the picture, with the same light and sky settings as the garden, because a browser builds a program for each material and setting. Run `godot --headless res://tools/bake_rehearsal.tscn` after adding or changing a shader or material. `DrawAhead` does the same for the places nearest home behind the loading picture. Both only save time: a garden opens without them.
+While the title is up, `head_start.gd` reads the models a garden needs, a little in each frame, and rests for 0.4 s after a touch. `rehearsal.gd` then draws one sample of each material (`assets/rehearsal.tres`) behind the picture, with the same light and sky settings as the garden, because a browser builds a program for each material and setting. Run `godot --headless res://tools/bake_rehearsal.tscn` after adding or changing a shader or material. `DrawAhead` does the same for the places nearest home behind the loading picture. Both only save time: a garden opens without them. `DrawAhead` also draws the valley once as the map shows it, and by lamplight the child, the glow and whatever joins `DrawAhead.BY_LAMP` (for things that stand in a lamp's light indoors).
 
 ## Walking and tapping
 
@@ -103,6 +103,8 @@ An activity JSON lists **steps**. Each step names a **primitive**, a reusable ma
 Steps never write world state. They emit `completed(result)`, and the runner turns results into facts through the definition's `world_effects`, e.g. `"positions": "$space_holes.positions"`. Regions read facts back and rebuild themselves in `sync_with_world()`, which is how the planted row survives reloads and grows over days.
 
 Every step runs on a 1000×560 design-unit board that the workspace scales to fit the screen, so primitives never deal with resolution. Snap tolerance comes from settings ("Easier dragging") in screen pixels and is converted to board units.
+
+**What a finger means on a board** is decided once, in `ActivityStep`. A tap first goes to what lies well under the finger, then to the nearest thing around it, and among places that are equally near to the one where the held piece belongs (`_meant`, `_suits`). A tap that lands nowhere keeps the piece in hand. `DragPiece.BESIDE` lets a loose piece catch a finger just beside it, only while nothing is held and never with a mouse, and `free_hands(at)` says where that must not happen (lines to read, the looking glass). A primitive with a rule of its own overrides `_can_place` and `_suits`. `tests/small_fingers.gd` holds these.
 
 ## World
 

@@ -8,6 +8,60 @@ and use, drag pieces, hold a button to hear it).
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
 
+## Sound, small fingers and first openings (2026-12-24, against `be4af82`)
+
+Everything here is a **simulation** on a Linux computer without a graphics chip: Chromium for the pictures, WebKitGTK (the engine Safari is built on, but not Safari) for the sound, a scripted finger for the touches. Compare the two columns with each other, not with a tablet.
+
+**Sound coming back.** `python3 tools/check_web_audio.py --away build/web` takes the sound away in the four ways an iPad does it, and measures the signal that leaves the browser afterwards.
+
+| What happened | Before | After |
+|---|---|---|
+| Says "running", but its clock stands still (after sleep) | silent for good, ten more touches don't help | back by itself in about 3 s |
+| Suspended by the browser | silent until the next touch | back without a touch |
+| Interrupted (a call, Siri) | back at the first touch | back at the first touch |
+| Another page in front | the garden goes on sounding behind it | quiet, and back with the page, without a touch |
+
+The notes that had piled up meanwhile came out all at once, at 2.8 times full level. They are dropped now. In rain at two pictures a second, all the keys a child walks over still sound. From the touch to the start of the sound: 0-1 ms waiting, 1-5 ms in the game, at most 3 ms in the browser. What the loudspeaker adds can't be measured here.
+
+**The iPad's silent mode** also mutes a game in the browser. The game respects that switch. If a tablet has no sound at all, look there first.
+
+**A small, imprecise finger** (22 pt spread, iPad mini, 1133×744). How often it picked up the piece it was aimed at, and how often two taps put a piece where it was meant to go:
+
+| Board | Piece, before | Piece, after | Two taps, before | Two taps, after |
+|---|---:|---:|---:|---:|
+| Sorting into bins | 71.5% | 94.7% | 72.6% | 96.4% |
+| Sharing equally | 72.7% | 99.2% | 72.7% | 99.0% |
+| Matching outlines | 76.4% | 93.5% | 61.8% | 86.6% |
+| Going on with a pattern | 76.9% | 97.4% | 72.5% | 96.4% |
+| Building a word | 84.6% | 97.8% | 85.1% | 98.7% |
+| Labelling pictures | 83.9% | 98.5% | 89.3% | 94.6% |
+| Paying with coins | 75.6% | 98.5% | | |
+| Giving change | 79.3% | 98.4% | | |
+
+By two taps the two sorting boards at the harbor were at 56% and the flour board of the mill at 69%; the older sorting boards are at 95% now, on average. Weakest now: the word cards of a letter for older children (82%), which lie close together.
+
+**Swiping a long page.** On "Things I've Found", 19 of 40 places to begin a swipe moved the page. All 40 do now, and none of them presses anything.
+
+**First openings**, simulated Chromium, longest frame:
+
+| | Before | After |
+|---|---:|---:|
+| The map, first time | 321-366 ms | 105 ms |
+| Into the chapel, right after loading | 126-193 ms | 65-89 ms |
+| Shapes drawn for the calendar | 674 | 216 |
+
+Script time without a browser: the calendar opens again in 19 ms instead of 29-33; a painted country room (7, 8, 9, 10, 12, 16) is built in 39-50 ms instead of 55-96, and in 33-41 ms on a later visit. Making the map and the chapel ready adds about 0.2-0.3 s to a loading time of over 20 s here. Not better: the first opening of the calendar still takes 120-140 ms, most of it reading its pictures; the time to load a garden is as it was.
+
+**Closing the page at once** (the browser's process killed, as an iPad drops a page): a setting changed up to 300 ms before was lost and is kept now; so is what happens during the quiet moment after an activity. A finished activity, a planted seed, a gift and a letter are kept. So is everything after a reload, a spell in the background and a page dropped while a garden was opening. Only throwaway gardens were used.
+
+**Try on the iPad and the MacBook:**
+
+1. Lock the screen for a minute in the middle of a tune, come back and touch a key. Then the same with another tab in front.
+2. Walk along the meadow keys in the rain. Does each key sound as the foot lands?
+3. Let the child sort the flour at the mill, and the rock pool and the boat's load at the harbor. Which pieces take a second try?
+4. Swipe through "Things I've Found", beginning on the pictures.
+5. Open the map as the first thing after loading, then walk into the chapel.
+
 ## Playing the two pianos
 
 In **Pause → Settings**, leave **All sound** and **Piano & pads** up. Turn **Little sounds** and **Music** down to zero. The floor keys, Backpack piano, Bells, Listen and all eight sound buttons should still play. Village cues and background music should stay quiet. Switch **Piano & pads** off and reopen the keyboard. The hint should name the muted setting. Repeat with **All sound** off. Restore the family's choices afterwards.
