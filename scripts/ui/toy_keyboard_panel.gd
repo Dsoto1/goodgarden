@@ -629,6 +629,7 @@ func _input(event: InputEvent) -> void:
 		up = not down
 	elif event is InputEventScreenDrag:
 		id = event.index
+		up = event.position.x < -1000.0 # taken by the tablet (tools/web_sound.gd)
 	elif event is InputEventMouseButton:
 		if event.device == InputEvent.DEVICE_ID_EMULATION or event.button_index != MOUSE_BUTTON_LEFT:
 			return

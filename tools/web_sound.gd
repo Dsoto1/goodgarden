@@ -1,5 +1,5 @@
 extends SceneTree
-## Adapts Godot 4.3's sound code for browsers in an exported
+## Adapts Godot 4.3's sound code, and one thing about touch, in an exported
 ## index.js. tools/build_web.sh runs it after every export:
 ##   godot --headless --path . --script res://tools/web_sound.gd -- index.js
 ##
@@ -28,12 +28,26 @@ const INSTRUMENT_ROUTE := """static create(bus){
 	};
 }"""
 
+
+## A tablet takes a finger away from the page for its own gestures: four or
+## five fingers at once, a swipe from the edge, the notifications. The engine
+## took that for a finger lifted on purpose and pressed whatever was under it.
+## Now the finger leaves far to the side first, so nothing is pressed, and at
+## its own height, so no page scrolls.
+const TAKEN := """GodotEventListeners.add(canvas,"touchcancel",function(evt){
+	const away = Array.from(evt.changedTouches, (t) => ({ identifier: t.identifier, clientX: -10000, clientY: t.clientY }));
+	const taken = { changedTouches: away, cancelable: false };
+	touch_cb(2, taken);
+	touch_cb(1, taken);
+},false)"""
+
 const CHANGES := [
 	["static create(bus){return new GodotAudio.SampleNodeBus(bus)}", 1, INSTRUMENT_ROUTE],
 	["getAudioBuffer(){return this._duplicateAudioBuffer()}", 1,
 		"getAudioBuffer(){return this._audioBuffer}"],
 	["this._source.buffer=this.getSample().getAudioBuffer();", 2,
 		"this._source.buffer=this.getSample().getAudioBuffer();this._source.loop=this.getSample().loopMode===\"forward\";"],
+	["GodotEventListeners.add(canvas,\"touchcancel\",touch_cb.bind(null,1),false)", 1, TAKEN],
 	# After a pause: a loop may have gone round many times by then.
 	["this._source.start(this.startTime,this.offset+pauseTime)", 1,
 		"const at=this.offset+pauseTime;this._source.start(this.startTime,this._source.loop?at%this._source.buffer.duration:at)"],
@@ -52,5 +66,5 @@ func _initialize() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
-	print("Sounds share one copy and loop by themselves in ", path)
+	print("Sounds share one copy and loop by themselves, and a finger the tablet takes presses nothing, in ", path)
 	quit()
