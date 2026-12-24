@@ -14,7 +14,7 @@ var _book: Button
 
 func _memories() -> void:
 	# Keep the game paused, even halfway through an activity. Return
-	# directly to the new favourite without building another portrait.
+	# directly to this page without building another portrait.
 	hide()
 	set_process_unhandled_input(false)
 	var journal := JournalPanel.new()
@@ -28,13 +28,11 @@ func _memories() -> void:
 
 
 func _update_print() -> void:
-	var i := Album.favourite()
-	var e := Journal.entries()[i] if not Journal.entries().is_empty() else {"kind":"invitation"}
+	var e: Dictionary = Journal.entries().back() if not Journal.entries().is_empty() else {"kind":"invitation"}
 	_keepsake.design = e.get("details",{}).get("design",[])
-	_keepsake.motif = Album.Pages.motif(e)
+	_keepsake.sewn = Album.Pages.sewn(e)
 	_keepsake.photo = Album.picture(e)
 	_keepsake.seal = Album.token(e)
-	_keepsake.chosen = i >= 0
 	_keepsake.queue_redraw()
 
 

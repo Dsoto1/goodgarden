@@ -14,6 +14,7 @@ const MIRROR := Vector3(3.02, .1, 2.2)
 const PEGS := Vector3(3.86, 0, .88)
 const Shell := preload("res://scripts/world/regions/cottage.gd")
 const Hearth := preload("res://scripts/world/hearth.gd")
+const Sewn := preload("res://scripts/world/sewn_thing.gd")
 
 
 static func build(room: Node3D) -> void:
@@ -68,6 +69,9 @@ static func _bedroom(room: Node3D) -> void:
 			MeshKit.box(room, Vector3(0.236, 0.034, 0.227), p, cloth)
 			if (row + col) % 2:
 				MeshKit.box(room, Vector3(0.096, 0.009, 0.096), p + Vector3.UP * 0.02, "cloth_gold", false, PI / 4)
+	# The child's own quilt and pillow, once they are sewn (room games 3, 52).
+	Sewn.place(room, 3, Transform3D(Basis(Vector3.RIGHT, -PI / 2) * Basis.from_scale(Vector3(1, 1.25, 1)), Vector3(-3, .49, -1.39)), 1.0)
+	Sewn.place(room, 52, Transform3D(Basis(Vector3.RIGHT, -.85), Vector3(-3, .68, -2.17)), .64)
 	MeshKit.box(room, Vector3(0.99, 0.056, 0.16), Vector3(-3, 0.45, -1.965), "felt_blue")
 	MeshKit.box(room, Vector3(0.96, 0.01, 0.035), Vector3(-3, 0.48, -1.943), "cloth_cream")
 	var lamp := Vector3(-1.96, 0.69, -2.47)

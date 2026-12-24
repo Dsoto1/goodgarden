@@ -28,7 +28,6 @@ const Leaf := preload("res://scripts/ui/scripture_leaf.gd")
 var _illustration: Album.Print
 var _print_button: Button
 var _album_button: Button
-var _pin: Button
 var _album := false
 var _index := -1
 var _return_day := 1
@@ -41,7 +40,9 @@ const Guide := preload("res://scripts/ui/gesture_guide.gd")
 var _choosing := false
 
 
-func show_journal(through_pin := false, entry := {}, pictures := false) -> void:
+## `album` opens on the newest picture, `entry` on that one, and `pictures` on
+## the sheet of all of them.
+func show_journal(album := false, entry := {}, pictures := false) -> void:
 	open_surface()
 	Guide.learned("where_scrapbook")
 	var book := Story.Board.new()
@@ -62,10 +63,6 @@ func show_journal(through_pin := false, entry := {}, pictures := false) -> void:
 	_album_button.add_theme_font_size_override("font_size", 27)
 	_album_button.pressed.connect(_toggle_album)
 	Story.place(book, _album_button, .154, .748, .263, .1)
-	_pin = UiStyle.story_button(tr("Pin it"), false, "heart")
-	_pin.add_theme_font_size_override("font_size", 26)
-	_pin.pressed.connect(_pin_picture)
-	Story.place(book, _pin, .602, .748, .23, .1)
 	_prev = Story.hit(tr("Earlier"))
 	_prev.pressed.connect(_turn.bind(-1))
 	Story.place(book, _prev, 0, 0.81, 0.13, 0.18)
@@ -106,16 +103,14 @@ func show_journal(through_pin := false, entry := {}, pictures := false) -> void:
 			details.erase("new")
 			_fresh.append(e)
 	_return_day = _day
-	_choosing = (pictures or through_pin) and Journal.entries().is_empty()
+	_choosing = (pictures or album) and Journal.entries().is_empty()
 	if not entry.is_empty() or (pictures and not _choosing):
 		_album = true
 		_index = Journal.entries().find(entry) if not entry.is_empty() else Journal.entries().size()-1
 		_shelf = entry.is_empty() and _index > 0
-	elif through_pin and not Journal.entries().is_empty():
+	elif album and not _choosing:
 		_album = true
-		_index = Album.favourite()
-		if _index < 0:
-			_index = Journal.entries().size() - 1
+		_index = Journal.entries().size() - 1
 	_render()
 	AudioService.narrate(_spoken_page())
 
@@ -143,22 +138,6 @@ func _toggle_album() -> void:
 func _toggle_shelf() -> void:
 	_shelf = not _shelf
 	_refresh()
-
-
-func _pin_picture() -> void:
-	if Album.favourite() == _index:
-		WorldState.clear_fact(Album.PIN)
-	else:
-		WorldState.set_fact(Album.PIN, _index)
-	SaveService.autosave()
-	Guide.learned("album_heart")
-	_render()
-	AudioService.play("place")
-
-
-func _set_pin() -> void:
-	_pin.text = tr("Remove heart") if _index == Album.favourite() else tr("My favorite")
-	_pin.tooltip_text = tr("Show this picture when I pause") if _index != Album.favourite() else tr("Take this picture off my pause page")
 
 
 func _refresh() -> void:
@@ -254,11 +233,10 @@ func _date() -> String:
 
 func _show_print(entry: Dictionary) -> void:
 	_illustration.design = entry.get("details",{}).get("design",[])
-	_illustration.motif = Album.Pages.motif(entry)
+	_illustration.sewn = Album.Pages.sewn(entry)
 	_illustration.photo = Album.picture(entry)
 	_illustration.friend = Album.cameo(entry)
 	_illustration.seal = Album.token(entry)
-	_illustration.chosen = _index >= 0 and Album.favourite() == _index
 	_illustration.queue_redraw()
 
 
@@ -272,8 +250,6 @@ func _render() -> void:
 	_album = _album and not all.is_empty()
 	_album_button.visible = not _found and not all.is_empty()
 	_album_button.text = tr("My daily journal") if _album else tr("My scrapbook")
-	_pin.visible = _album and not _shelf
-	_scroll.anchor_bottom = .724 if _pin.visible else .843
 	_print_button.visible = _album_button.visible
 	_print_button.tooltip_text = tr("Pick a picture") if _album else tr("Open my scrapbook")
 	if _choosing:
@@ -373,7 +349,7 @@ func _starter() -> void:
 		grid.add_child(card)
 		var picture := Album.Print.new()
 		picture.photo = Album.Pages.painting(n)
-		picture.seal = "heart"
+		picture.seal = "star"
 		Story.place(card,picture,0,0,1,1)
 		card.pressed.connect(_choose_cover.bind(n),CONNECT_DEFERRED)
 	_hint(grid.get_child(0),"first_picture")
@@ -404,9 +380,6 @@ func _memory() -> void:
 	if _shelf:
 		_shelf_page(items)
 		return
-	_set_pin()
-	if Album.favourite() < 0:
-		_hint(_pin, "album_heart")
 	var title := Album.label(e) if e.kind != "invitation" else _letter_heading(e).trim_suffix(":")
 	var head := UiStyle.label(title, "PromptLabel")
 	head.add_theme_color_override("font_color", Color("883c20"))
@@ -447,10 +420,6 @@ func _memory() -> void:
 				frame.custom_minimum_size.x = 96
 				photos.add_child(frame)
 				Album.portrait(frame, relative)
-	var info := tr("Tap the heart to put this picture on your pause page.") if _index != Album.favourite() else tr("This picture is on your pause page.")
-	var count := UiStyle.label(info, "SmallLabel")
-	count.add_theme_color_override("font_color",Color("785128"))
-	_page.add_child(count)
 
 
 func _shelf_page(items: Array) -> void:
@@ -467,10 +436,9 @@ func _shelf_page(items: Array) -> void:
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(tile)
 		var printout := Album.Print.new()
-		printout.motif = Album.Pages.motif(items[i])
+		printout.sewn = Album.Pages.sewn(items[i])
 		printout.photo = Album.picture(items[i])
 		printout.design = items[i].get("details",{}).get("design",[])
-		printout.chosen = i == Album.favourite()
 		printout.seal = Album.token(items[i])
 		printout.tilt = .043 if i % 2 else -.043
 		Story.place(tile, printout, .03, 0, .94, .78)

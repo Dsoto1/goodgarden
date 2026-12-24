@@ -285,7 +285,10 @@ static func homes(suite: Node, world: World) -> void:
 				WorldState.set_fact("discovery.potting.flower", old_flower)
 		if i in [8,9,12]:
 			suite.check(toy._flour.visible and 75 in WorldState.get_fact("discovery.flour.deliveries",[]),"grinding sends flour from "+inside.display_name)
-		if i <= 6:
+		if toy.has_node("Stand"):
+			var made := toy.get_node("Sewn%d" % i) as MeshInstance3D
+			suite.check(made.is_visible_in_tree() and made.mesh != null and not (toy.keepsake if toy.keepsake else toy.moving).visible, "what the child sewed stands in "+inside.display_name)
+		elif i <= 6:
 			_keepsake(suite, inside, toy.keepsake)
 		world.rig.snap()
 		child._pointer_at(child.camera.unproject_position(inside.way_out.global_position+Vector3.UP*.31))

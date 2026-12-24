@@ -72,9 +72,10 @@ static func number(entry: Dictionary) -> int:
 	return int(ref.trim_prefix(REF)) if ref.begins_with(REF) else 0
 
 
-static func motif(entry: Dictionary) -> String:
+## The room whose sewing this page shows, or 0 (see needlework.gd).
+static func sewn(entry: Dictionary) -> int:
 	var n := number(entry)
-	return ROOMS[n][4] if n in ROOMS and ROOMS[n][0]=="sew" else "heart"
+	return n if n in ROOMS and ROOMS[n][0] == "sew" and (entry.get("details", {}).get("design", []) as Array).size() == 6 else 0
 
 
 static func painting(n: int) -> AtlasTexture:
@@ -94,18 +95,3 @@ static func remember(n: int, design: Array) -> Dictionary:
 		page.details = {"design":design.duplicate()}
 		Journal.changed.emit()
 	return page
-
-
-## Six choices are enough to keep the child's actual patchwork.
-const THREAD := [Color("c54343"), Color("347893"), Color("e7aa3c"), Color("46815a")]
-
-
-static func stitches(canvas: Control, design: Array, r: Rect2, motif: String) -> void:
-	if design.size() != 6:
-		return
-	var unit := r.size.x / 6
-	for i in 6:
-		var swatch := Rect2(r.position+Vector2(i*unit,0),Vector2(unit,r.size.y))
-		canvas.draw_rect(swatch,THREAD[clampi(int(design[i]),0,3)])
-		canvas.draw_rect(swatch.grow(-3),Color("ffe5aa"),false,2)
-		Icon.draw(canvas,motif,swatch.grow(-unit*.21))

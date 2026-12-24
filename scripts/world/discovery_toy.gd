@@ -4,6 +4,7 @@ extends Node3D
 const Play := preload("res://scripts/ui/visit_play.gd")
 const Pages := preload("res://scripts/ui/visit_pages.gd")
 const Keepsake := preload("res://scripts/world/village_keepsake.gd")
+const Sewn := preload("res://scripts/world/sewn_thing.gd")
 var keepsake: Keepsake
 var kind: String
 var key: String
@@ -26,7 +27,7 @@ static func make(parent: Node3D, at: Vector3, what: String, room_id: String, see
 	toy.accent = ["cloth_red","pine","felt_blue","hair_red"][seed_value % 4]
 	parent.add_child(toy)
 	toy._build(village)
-	toy._show_stitches()
+	toy._show_sewing()
 	return toy
 
 
@@ -208,12 +209,12 @@ func _check_sack(day: int) -> void:
 
 
 func _play() -> void:
-	Play.start(self,_room,_complete)
+	Play.start(self,_room,_complete,global_position + Vector3.UP*1.3)
 
 
 func _complete() -> void:
 	step = 2
-	_show_stitches()
+	_show_sewing()
 	WorldState.set_fact(key, step)
 	var first_grind := _flour != null and not _flour.visible
 	if first_grind:
@@ -226,30 +227,28 @@ func _complete() -> void:
 		_pose()
 
 
-## Hang the child's six colours on the front of the real work table.
-## The scrapbook is the only copy in the save. Bake once on return or edit.
-func _show_stitches() -> void:
-	if Pages.ROOMS[_room][0] != "sew":
+## What the child sewed stands on the table in place of the pattern piece,
+## in its own colours. The scrapbook page is the only copy in the save.
+func _show_sewing() -> void:
+	if Pages.ROOMS[_room][0] != "sew" or Sewn.design(_room).is_empty() or has_node("Stand"):
 		return
-	var entry := Journal.find_entry("found",Pages.REF+str(_room))
-	var design: Array = entry.get("details",{}).get("design",[])
-	if design.size() != 6:
-		return
-	var old := get_node_or_null("Stitches")
-	if old:
-		old.free()
-	var strip := Node3D.new()
-	strip.name = "Stitches"
-	add_child(strip)
-	var colours := ["awning_red", "way_blue", "cloth_gold", "pine"]
-	for i in 6:
-		var at := Vector3((i-2.5)*.23,-.076,.586)
-		if _room == 5:
-			at.z = .607 - .443 * at.x * at.x
-		var y := atan(.886 * at.x) if _room==5 else 0.
-		MeshKit.box(strip,Vector3(.239,.269,.047),at,colours[clampi(int(design[i]),0,3)],false,y)
-		MeshKit.box(strip,Vector3(.101,.101,.031),at+Vector3.BACK*.028,"cloth_cream",false,y).rotation.z=PI/4
-	StaticBatch.bake_accessories(strip)
+	if keepsake:
+		keepsake.hide()
+	else:
+		moving.hide()
+	var stand := Node3D.new()
+	stand.name = "Stand"
+	add_child(stand)
+	var wide: float = {"pocket": .98, "pillow": 1.2}.get(Sewn.Needlework.KINDS[_room], 1.34)
+	var unit: float = wide / Sewn.Needlework.pattern(_room).size.x
+	var tall: float = Sewn.Needlework.pattern(_room).size.y * unit
+	var middle := Vector3(0, .1 + tall * .5, .06)
+	for s: int in [-1, 1]:
+		MeshKit.box(stand, Vector3(.07, .06, .62), Vector3(s * wide * .36, .03, 0), "wood_dark")
+		MeshKit.box(stand, Vector3(.055, tall + .12, .05), middle + Vector3(s * wide * .36, 0, -.075), "wood").rotation.x = -.24
+	MeshKit.box(stand, Vector3(wide * .9, .05, .13), Vector3(0, .085, .16), "wood_dark")
+	StaticBatch.bake_accessories(stand)
+	Sewn.place(self, _room, Transform3D(Basis(Vector3.RIGHT, -.24), middle), wide)
 
 
 func _pose() -> void:

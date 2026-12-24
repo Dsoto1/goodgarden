@@ -6,6 +6,7 @@ extends FarRegion
 
 
 const Fronts := preload("res://scripts/world/doorfronts.gd")
+const Sewn := preload("res://scripts/world/sewn_thing.gd")
 
 
 func build() -> void:
@@ -56,6 +57,12 @@ func build() -> void:
 	CraftedProps.net_rack(self, Vector3(q + 3.0, 0, 9.5), -0.2)
 	CraftedProps.creel_and_rope(self, Vector3(q + 3.0, 0, 6.8), 0.5)
 	Props.place(self, "flag_blue", Vector3(shore - 2.5, 0, -1.4), 0.0)
+	# A flagpole for the flag the child sews in the Sail Loft (room game 24).
+	var pole := Vector3(shore - 2.9, 0, -3.1)
+	MeshKit.cylinder(self, 0.05, 0.075, 3.3, pole + Vector3.UP * 1.65, "wood_light", 8)
+	MeshKit.cylinder(self, 0.2, 0.26, 0.16, pole + Vector3.UP * 0.08, "stone", 8)
+	MeshKit.sphere(self, 0.1, pole + Vector3.UP * 3.34, "gold")
+	Sewn.place(self, 24, Transform3D(Basis(Vector3.UP, -PI / 2.0), pole + Vector3(0, 2.62, 0.86)), 1.75)
 	for k in 7:
 		Props.place(self, "rock_b" if k % 2 == 0 else "rock_c", Vector3(shore + 1.5 + (k % 2) * 0.6, -0.6, -13.0 + k * 3.2 if k < 4 else 4.5 + (k - 4) * 3.4), k * 1.3, 1.2)
 	var sailor := {"person": "deckhand", "sleeves": "rolled", "hat": "scarf", "hat_color": "cloth_cream", "eyes": "iris_green", "skin": "skin_3", "hair": "hair_dark", "hair_style": "short", "shirt": "cloth_blue", "pants": "cloth_tan", "height": 1.02}

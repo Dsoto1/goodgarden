@@ -1,12 +1,12 @@
 extends RefCounted
-## An album is a view of this garden's journal. Keep only the number of a
-## favourite in the save. Never copy notes, names, portraits or image data.
+## An album is a view of this garden's journal. It keeps nothing of its own
+## in the save. Never copy notes, names, portraits or image data.
 const Story := preload("res://scripts/ui/storybook.gd")
 const Family := preload("res://scripts/family.gd")
 const Portrait := preload("res://scripts/ui/gardener_portrait.gd")
 const Profile := preload("res://scripts/child_profile.gd")
+const Needlework := preload("res://scripts/ui/needlework.gd")
 const Pages := preload("res://scripts/ui/visit_pages.gd")
-const PIN := "scrapbook.favourite"
 const THANKS := {
 	"Miss Miriam": "I put your flowers by my window. A bee found them before I could sit down!",
 	"Mr. Tobias": "Your flowers made my bakery smell like a garden, even with the bread in the oven.",
@@ -15,12 +15,6 @@ const THANKS := {
 	"Mrs. Greta": "I found a sunny spot for your flowers by my spice jars.",
 	"Brother Elias": "I smiled each time I passed your flowers today. Thank you."
 }
-
-
-static func favourite() -> int:
-	var value: Variant = WorldState.get_fact(PIN, -1)
-	var i := int(value) if value is int or value is float else -1
-	return i if i >= 0 and i < Journal.entries().size() else -1
 
 
 static func sender(e: Dictionary) -> String:
@@ -212,11 +206,10 @@ class Bloom:
 class Print:
 	extends Control
 	var design := []
-	var motif := "heart"
+	var sewn := 0 # the room this was sewn in: then the page shows the real thing
 	var photo: Texture2D
 	var friend: Texture2D
 	var seal := "letter"
-	var chosen := false
 	var tilt := -0.046
 
 
@@ -240,16 +233,17 @@ class Print:
 		var area := r.grow(-side * .035)
 		draw_rect(area,Color("faebce"))
 		var fitted := photo.get_size() * (area.size.x / maxf(photo.get_width(), photo.get_height()))
-		draw_texture_rect(photo, Rect2(-fitted/2.0, fitted), false)
+		if sewn:
+			draw_rect(area, Color("cfe3d2"))
+			Needlework.paint(self, sewn, design, area.grow(-side * .07), side > 170)
+		else:
+			draw_texture_rect(photo, Rect2(-fitted/2.0, fitted), false)
 		for sign_x: float in [-1., 1.]:
 			draw_set_transform(mid + (Vector2(sign_x, -1) * side * .432).rotated(tilt), tilt + sign_x * .68)
 			var tape := Rect2(-side*.143,-side*.039,side*.286,side*.078)
 			draw_rect(tape, Color("e4af55c4"))
 			for k in 6:
 				draw_circle(Vector2((k-2.5)*side*.046,0),side*.009,Color("fffbdae0"))
-		if design.size() == 6:
-			draw_set_transform(mid, tilt)
-			Pages.stitches(self,design,Rect2(-side*.47,side*.29,side*.74,side*.16),motif)
 		if friend and side > 170:
 			draw_set_transform(mid + Vector2(-.40, .366) * side, -.13)
 			draw_circle(Vector2.ZERO, side * .179, Color("ae7841"))
@@ -258,7 +252,7 @@ class Print:
 			var dims := friend.get_size() * scale
 			draw_texture_rect(friend, Rect2(-dims / 2, dims), false)
 		var radius := side * .139
-		var dye := Color("a74338") if chosen else Color("21645a")
+		var dye := Color("21645a")
 		for sign_x: float in [-1.,1.]:
 			draw_set_transform(mid + Vector2(.43, .365)*side, sign_x * .28, Vector2.ONE * radius)
 			draw_colored_polygon(PackedVector2Array([Vector2(-.38,.4),Vector2(.38,.4),Vector2(.38,1.65),Vector2(0,1.39),Vector2(-.38,1.65)]),dye)
@@ -266,4 +260,4 @@ class Print:
 		draw_circle(Vector2.ZERO,radius,Color("b17d3d"))
 		draw_circle(Vector2.ZERO,radius*.93,Color("fff3ce"))
 		draw_arc(Vector2.ZERO,radius*.84,0,TAU,42,Color("c99749"),2.,true)
-		Icon.draw(self,"heart" if chosen else seal,Rect2(-Vector2.ONE*radius*.68,Vector2.ONE*radius*1.36))
+		Icon.draw(self,seal,Rect2(-Vector2.ONE*radius*.68,Vector2.ONE*radius*1.36))

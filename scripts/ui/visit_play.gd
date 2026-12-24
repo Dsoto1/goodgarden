@@ -1,6 +1,13 @@
 extends ModalPanel
 ## A room's own optional game. Only the open desk exists. No mark, timer
 ## or lesson credit. Mount everything in one co-ordinate system on the paper.
+##
+## It ends where it began: the finished thing goes into the room (and, for
+## sewing and flour, out into the valley). The scrapbook keeps a page quietly
+## and is one small button. `turn` makes the same game new: 0 is the first
+## and gentlest, 1 and 2 ask for a little counting, order or memory. Bigger
+## children start at 1, a room played before starts one further on, and
+## "Another one" goes one further still.
 const Pages := preload("res://scripts/ui/visit_pages.gd")
 const Story := preload("res://scripts/ui/storybook.gd")
 const Art := preload("res://scripts/activity/literacy_art.gd")
@@ -8,7 +15,8 @@ const Guide := preload("res://scripts/ui/gesture_guide.gd")
 const INK := Color("164d47")
 const HONEY := Color("d09443")
 const PAPER := Color("fff6df")
-const THREAD := Pages.THREAD
+const Needlework := preload("res://scripts/ui/needlework.gd")
+const THREAD := Needlework.THREAD
 const PATH := [Vector2(284,453), Vector2(430,332), Vector2(578,455), Vector2(720,346), Vector2(864,447), Vector2(1004,308)]
 var number: int
 var mode: String
@@ -27,18 +35,42 @@ var _origin: Callable
 var _turns := 0.
 var _angle := 0.
 var _held := false
+var _seen := -1
 var _first := -1
 var _second := -1
 var _reset: Timer
 var _page: Dictionary
 var _showing := false
 var _prayer := ""
+var turn := 0
+var brush := 0 # the thread in the needle
+var counts := [] # how many of each thing the list asks for
+var _goal := 3
+var _stops: Array[Vector2] = []
+var _step := 1 # the trail counts on by this
+var _undo: Button
+var _back: Button
+var _spools: Array[Button] = []
+var _undos := []
+var _at := Vector3.INF
+var _room: Node
 
 
-static func start(room: Node, n: int, complete: Callable) -> void:
+## One coloured part of the thing on the table, touched in its own shape.
+class Part extends Button:
+	var shapes: Array[PackedVector2Array] = []
+
+	func _has_point(at: Vector2) -> bool:
+		return shapes.any(func(s: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(at, s))
+
+
+## `at` is where the thing stands in the world, for a last sparkle.
+static func start(room: Node, n: int, complete: Callable, at := Vector3.INF) -> void:
 	if not GameState.is_exploring():
 		return
 	var panel := new()
+	panel._room = room
+	panel._at = at
 	room.get_tree().call_group("main", "add_overlay", panel)
 	if panel.is_inside_tree():
 		panel.begin(n, complete)
@@ -65,12 +97,18 @@ func begin(n: int, complete: Callable) -> void:
 	field.draw.connect(_paint)
 	_heading = _label(tr(spec[2]), Rect2(190,69,900,66), 43, INK)
 	_words = _label("", Rect2(180,144,920,61), 34, Color("84401e"))
-	var back := UiStyle.story_button(tr("Back"), false, "back")
-	back.pressed.connect(close)
-	_place(back, Rect2(184,563,204,74))
+	_back = UiStyle.story_button(tr("Back"), false, "back")
+	_back.pressed.connect(close)
+	_place(_back, Rect2(184,563,204,74))
 	_done = UiStyle.story_button(tr("All done"), true, "yes")
 	_done.pressed.connect(_finish)
 	_place(_done, Rect2(831,563,267,74))
+	_undo = UiStyle.story_button(tr("Undo"), false, "restart")
+	_undo.pressed.connect(_step_back)
+	_place(_undo, Rect2(520,563,204,74))
+	turn = 1 if Settings.get_value("work_level") == "older" else 0
+	if not Journal.find_entry("found", Pages.REF + str(n)).is_empty():
+		turn = mini(2, turn + 1)
 	_reset = Timer.new()
 	_reset.one_shot = true
 	_reset.wait_time = 1.25
@@ -111,32 +149,79 @@ func _caption(label: Label, words: String, points := 34) -> void:
 func _setup() -> void:
 	_showing = false
 	finished = false
+	_back.show()
 	_done.hide()
+	_undo.hide()
 	targets = Array(str(spec[4]).split(" "))
+	counts = [1, 1, 1]
+	_goal = 3
+	_step = 1
+	_stops.clear()
 	var hint := ""
 	match mode:
 		"basket":
-			hint = tr("Find the three pictures on the little list.")
-			pieces = targets + Array(str(spec[5]).split(" "))
+			hint = tr("Find the three pictures on the little list.") if turn == 0 else tr("The number tells you how many.")
+			var others := Array(str(spec[5]).split(" "))
+			pieces = targets + others
+			if turn > 0:
+				counts = [[1,2,2],[2,3,4]][turn-1]
+				counts.shuffle()
+				_goal = [5,9][turn-1]
+				pieces = []
+				for i in 3:
+					for k in counts[i]:
+						pieces.append(targets[i])
+				# One too many of something, so the list has to be read.
+				pieces.append(targets[randi() % 3])
+				pieces.append(others[0])
+				pieces.append(others[1])
 			pieces.shuffle()
-			_grid(579,232,169,151)
+			_grid(579,232,[169,127,127][turn],[151,151,101][turn],[3,4,4][turn])
 		"pairs":
 			hint = tr("Turn over two. Can you find a pair?")
+			var more := []
+			for n: int in Pages.ROOMS:
+				if Pages.ROOMS[n][0] == "pairs":
+					for thing: String in str(Pages.ROOMS[n][4]).split(" "):
+						if thing not in targets and thing not in more:
+							more.append(thing)
+			more.shuffle()
+			targets += more.slice(0, [0,1,3][turn])
 			pieces = targets + targets
 			pieces.shuffle()
-			_grid(266,222,251,157)
+			_goal = pieces.size()
+			_grid(266,222,[251,188,188][turn],[157,157,105][turn],[3,4,4][turn])
 		"peek":
+			_goal = 3 + turn
 			hint = tr("Who’s peeking out? Tap to see!") if targets[0] in ["chick","bee","bunny","sheep"] else tr("Look for three little glimmers.")
-			pieces = [targets[0],targets[0],targets[0],"","",""]
+			if turn > 0:
+				hint = tr("%d are hiding. How many more?") % _goal
+				if number == 10:
+					_caption(_heading, tr("Find all the chicks"), 43)
+			pieces = []
+			for i in [6,8,12][turn]:
+				pieces.append(targets[0] if i < _goal else "")
 			pieces.shuffle()
-			_grid(247,224,264,157)
+			_grid(247,224,[264,198,198][turn],[157,157,105][turn],[3,4,4][turn])
 		"sew":
-			hint = tr("Tap each patch. Tap again to change its colour.")
-			design = [-1,-1,-1,-1,-1,-1]
-			_grid(561,236,170,142)
+			hint = tr("Choose a color, then tap a part.")
+			var kept: Array = Journal.find_entry("found", Pages.REF + str(number)).get("details", {}).get("design", [])
+			design = kept.map(func(c: Variant) -> int: return int(c)) if kept.size() == 6 else [-1,-1,-1,-1,-1,-1]
+			_undos.clear()
+			_sewing_table()
+			_done.visible = -1 not in design
 		"trail":
 			hint = tr("Follow the golden lights. Tap or slide.")
-			for p: Vector2 in PATH:
+			_goal = 6 if turn == 0 else 8
+			if turn > 0:
+				_step = 1 if turn == 1 else [2,5,10][number % 3]
+				hint = {1: tr("Find 1, then 2, then 3!"), 2: tr("Count by twos: 2, 4, 6!"), 5: tr("Count by fives: 5, 10, 15!"), 10: tr("Count by tens: 10, 20, 30!")}[_step]
+				for i in 8:
+					_stops.append(Vector2(308+(i%4)*221+randf_range(-26,26), 305+(i/4)*152+randf_range(-15,15)))
+				_stops.shuffle()
+				for p in _stops:
+					_piece(Rect2(p-Vector2(62,62), Vector2(124,124)))
+			for p: Vector2 in PATH if turn == 0 else []:
 				var center := p
 				if number == 37:
 					center.y = 460 if buttons.size() in [1,4] else 298
@@ -147,9 +232,16 @@ func _setup() -> void:
 			hint = tr("Turn the wheel with your finger, or tap it.")
 			_piece(Rect2(304,207,346,346))
 		"bells":
-			hint = tr("Ring the bell that matches the picture.")
+			hint = tr("Ring the bell that matches the picture.") if turn < 2 else tr("Look well! The song hides after your first bell.")
 			pieces = targets.duplicate()
 			pieces.shuffle()
+			if turn == 1:
+				hint = tr("Ring the whole song, one bell at a time.")
+			if turn > 0:
+				# Never the same bell twice running, so each ring moves on.
+				while targets.size() < 6 - turn:
+					targets.append(pieces.filter(func(t: String) -> bool: return t != targets.back()).pick_random())
+			_goal = targets.size()
 			for i in 3:
 				_piece(Rect2(256+i*263,324,236,212))
 		"quiet":
@@ -163,9 +255,76 @@ func _setup() -> void:
 	Guide.offer(field,"room_" + mode, _example)
 
 
-func _grid(x: float, y: float, w: float, h: float) -> void:
-	for i in 6:
-		_piece(Rect2(x + (i%3)*w, y + (i/3)*h, w-12, h-10))
+func _grid(x: float, y: float, w: float, h: float, columns: int) -> void:
+	for i in pieces.size():
+		_piece(Rect2(x + (i%columns)*w, y + (i/columns)*h, w-12, h-10))
+
+
+const CLOTH := Rect2(438,214,640,328)
+
+
+## The thing itself lies on the table, large, and six threads beside it.
+func _sewing_table() -> void:
+	var to := Needlework.fit(number, CLOTH.grow(-22))
+	var parts: Dictionary = Needlework.pattern(number)
+	var order := range(6)
+	order.sort_custom(func(a: int, b: int) -> bool: return parts.layer[a] < parts.layer[b])
+	buttons.resize(6)
+	for i: int in order:
+		var b := Part.new()
+		b.name = "Piece%d" % i
+		b.flat = true
+		b.tooltip_text = tr("Tap to sew this part")
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		var box := Rect2()
+		for shape: PackedVector2Array in parts.parts[i]:
+			b.shapes.append(to * shape)
+			for p: Vector2 in b.shapes.back():
+				box = Rect2(p, Vector2.ZERO) if not box.has_area() and box.position == Vector2.ZERO else box.expand(p)
+		for k in b.shapes.size():
+			b.shapes[k] = Transform2D(0, -box.position) * b.shapes[k]
+		b.pressed.connect(choose.bind(i))
+		b.focus_entered.connect(field.queue_redraw)
+		b.focus_exited.connect(field.queue_redraw)
+		buttons[i] = b
+		_place(b, box)
+	for i in THREAD.size():
+		var spool := Story.hit(tr(Needlework.NAMES[i]))
+		spool.name = "Thread%d" % i
+		spool.draw.connect(_draw_spool.bind(spool, i))
+		spool.pressed.connect(_thread.bind(i))
+		_spools.append(spool)
+		_place(spool, Rect2(204+(i%2)*112, 214+(i/2)*111, 106, 105))
+
+
+func _thread(i: int) -> void:
+	brush = i
+	AudioService.play("place")
+	for s in _spools:
+		s.queue_redraw()
+
+
+func _draw_spool(b: Button, i: int) -> void:
+	var mid := b.size * .5
+	var on := i == brush
+	_paper(b, Rect2(Vector2.ZERO, b.size).grow(-4), Color("fffbea") if on else Color("f6e3bb"), INK if on else HONEY, 18)
+	if on:
+		b.draw_arc(mid, 41, 0, TAU, 40, INK, 4, true)
+	for y in [-30, 24]:
+		b.draw_rect(Rect2(mid.x-25, mid.y+y, 50, 7), Color("a8672f"))
+	b.draw_rect(Rect2(mid.x-21, mid.y-23, 42, 47), THREAD[i])
+	for k in 5:
+		b.draw_line(mid+Vector2(-21,-15+k*9), mid+Vector2(21,-19+k*9), THREAD[i].darkened(.22), 2, true)
+
+
+func _step_back() -> void:
+	if finished or _undos.is_empty():
+		return
+	design = _undos.pop_back()
+	_undo.visible = not _undos.is_empty()
+	_done.visible = -1 not in design
+	AudioService.play("place")
+	_redraw()
 
 
 func _piece(area: Rect2) -> void:
@@ -188,14 +347,27 @@ func _example() -> PackedVector2Array:
 		"bells": i = pieces.find(targets[picked.size()])
 		"basket","peek":
 			for k in pieces.size():
-				if k not in picked and pieces[k] in targets:
+				if k not in picked and pieces[k] in targets and (mode == "peek" or _missing(pieces[k]) > 0):
 					i = k
 					break
 		"trail": i = picked.size()
-		"sew": i = design.find(-1)
+		"sew": i = maxi(0, design.find(-1))
 	if i < 0 or i >= buttons.size():
 		return []
-	return PackedVector2Array([buttons[i].get_rect().get_center()])
+	var middle := buttons[i].get_rect().get_center()
+	if mode == "sew":
+		var shape: PackedVector2Array = (buttons[i] as Part).shapes[0]
+		middle = Vector2.ZERO
+		for p in shape:
+			middle += p / shape.size()
+		middle += buttons[i].position
+	return PackedVector2Array([middle])
+
+
+## How many of this the list still asks for.
+func _missing(thing: String) -> int:
+	var i := targets.find(thing)
+	return counts[i] - picked.filter(func(k: int) -> bool: return pieces[k] == thing).size() if i >= 0 else 0
 
 
 func _gesture(event: InputEvent, b: Button) -> void:
@@ -234,11 +406,13 @@ func _spin(amount: float) -> void:
 
 
 func choose(i: int) -> void:
-	if finished or i in picked:
+	if finished or (i in picked and mode != "bells"):
 		return
 	match mode:
 		"basket":
-			if pieces[i] not in targets:
+			if _missing(pieces[i]) <= 0:
+				if pieces[i] in targets:
+					_caption(_words, tr("That is enough of those. Look at the numbers."))
 				_nudge(i)
 				return
 		"peek":
@@ -260,10 +434,13 @@ func choose(i: int) -> void:
 				_second = i
 				_reset.start()
 		"sew":
-			design[i] = (i + number) % 4 if design[i] == -1 else (int(design[i])+1)%4
-			_done.visible = -1 not in design
-			if _done.visible:
-				_caption(_words,tr("Keep decorating or tap All done."))
+			# A second tap with the same thread tries the next colour.
+			_undos.append(design.duplicate())
+			design[i] = brush if design[i] != brush else (brush + 1) % THREAD.size()
+			_undo.show()
+			if -1 not in design and not _done.visible:
+				_done.show()
+				_caption(_words, tr("Keep decorating or tap All done."))
 		"trail":
 			if i != picked.size():
 				_nudge(i)
@@ -275,8 +452,11 @@ func choose(i: int) -> void:
 			# An individual press uses the same instrument as the backpack.
 			ToyPiano.play_note(get_tree(), ToyKeyboardPanel.WHITE[i * 2], "bells")
 			if pieces[i] != targets[picked.size()]:
+				_seen = picked.size() # a look at the hidden picture
 				_nudge(i)
+				field.queue_redraw()
 				return
+			_seen = -1
 		"quiet":
 			_prayer = tr(["God, please watch over our families.", "God, please comfort a lonely friend.", "God, help us look after our animals."][i] if number==20 else ["God, please keep our neighbours safe.", "God, give us bread to share.", "God, bless the people at our church."][i])
 			_finish()
@@ -285,8 +465,10 @@ func choose(i: int) -> void:
 		picked.append(i)
 	if mode != "bells":
 		AudioService.play("place" if mode != "pairs" else "page")
+	if mode == "peek" and turn > 0 and picked.size() < _goal:
+		_caption(_words, tr("You found %d. How many more?") % picked.size())
 	_redraw()
-	if picked.size() == (6 if mode in ["pairs","trail"] else 3):
+	if mode != "sew" and picked.size() == _goal:
 		_finish()
 
 
@@ -319,6 +501,7 @@ func _finish() -> void:
 	Guide.learned("room_" + mode)
 	_held = false
 	_done.hide()
+	_undo.hide()
 	_page = Pages.remember(number,design)
 	if _origin.is_valid():
 		_origin.call()
@@ -328,34 +511,63 @@ func _finish() -> void:
 	get_tree().create_timer(.50).timeout.connect(_result)
 
 
+## What was made, where it goes now, and one more turn for who wants it.
 func _result() -> void:
-	if not is_inside_tree() or is_queued_for_deletion():
+	if not finished or _showing or not is_inside_tree() or is_queued_for_deletion():
 		return
 	_showing = true
-	for b in buttons:
+	_back.hide()
+	for b in buttons + _spools:
 		b.hide()
-	_caption(_heading, tr("A picture for my scrapbook"), 43)
-	var line := _prayer if mode == "quiet" else tr(spec[3])
-	if number in [8,9,12]:
-		line = tr("Look for your flour in the bakery tomorrow!")
-	_caption(_words,line)
-	var picture := Story.hit(tr("See my picture"))
-	picture.name = "Picture"
-	picture.pressed.connect(_open_page, CONNECT_DEFERRED)
-	_place(picture,Rect2(225,208,333,340))
-	var book := UiStyle.story_button(tr("See my picture"),true,"journal")
-	book.add_theme_font_size_override("font_size", 32)
-	book.name = "SeePicture"
-	book.pressed.connect(_open_page, CONNECT_DEFERRED)
-	_place(book, Rect2(599,383,434,85))
-	var again := UiStyle.story_button(tr("Play again"),false,"next")
+	_caption(_heading, tr("It’s finished!") if mode != "quiet" else tr("Amen."), 43)
+	_caption(_words, _story())
+	var home := UiStyle.story_button(tr("Put it in its place") if mode == "sew" else tr("Back to the room"), true, "yes")
+	home.add_theme_font_size_override("font_size", 32)
+	home.name = "Home"
+	home.pressed.connect(close, CONNECT_DEFERRED)
+	_place(home, Rect2(629,383,434,85))
+	var again := UiStyle.story_button({"sew": tr("Change the colors"), "quiet": tr("Pray for someone else"), "mill": tr("Turn it again")}.get(mode, tr("Another one!")), false, "paint" if mode == "sew" else "next")
 	again.name = "Again"
 	again.pressed.connect(_again, CONNECT_DEFERRED)
-	_place(again, Rect2(637,480,359,75))
-	_focus_button.call_deferred(book)
+	_place(again, Rect2(667,480,359,75))
+	var book := Story.hit(tr("See it in my scrapbook"))
+	book.name = "Scrapbook"
+	book.draw.connect(func() -> void:
+		_paper(book, Rect2(Vector2.ZERO, book.size).grow(-4), PAPER)
+		_symbol(book, "journal", book.size * .5, 56))
+	book.pressed.connect(_open_page, CONNECT_DEFERRED)
+	_place(book, Rect2(993,557,88,82))
+	_focus_button.call_deferred(home)
 	field.queue_redraw()
-	AudioService.narrate(_words.text + " " + tr("Tap the picture to see your scrapbook."))
-	Guide.offer(field,"see_scrapbook",func() -> PackedVector2Array: return PackedVector2Array([Vector2(389,366)]))
+	Celebrate.burst(field, Vector2(400,372))
+	AudioService.narrate(_words.text)
+
+
+## One sentence: what the child did, or where to look for it now.
+func _story() -> String:
+	if mode == "quiet":
+		return _prayer
+	if number in [8,9,12]:
+		return tr("Look for your flour in the bakery tomorrow!")
+	if number in WHERE:
+		return tr(WHERE[number])
+	return tr(spec[3])
+
+
+const WHERE := {
+	3: "There’s one like it on your own bed now!",
+	24: "Look for your flag by the harbour!",
+	52: "It’s on your own bed now!",
+}
+
+
+func close() -> void:
+	if finished and is_inside_tree() and is_instance_valid(_room):
+		var said := _story()
+		if _at.is_finite():
+			HeartPuffs.burst(_room, _at, "sparkle", 4)
+		get_tree().call_group("main", "show_caption", said, 4.0)
+	super()
 
 
 func _open_page() -> void:
@@ -369,16 +581,19 @@ func _open_page() -> void:
 
 
 func _again() -> void:
-	for b in buttons:
+	for b in buttons + _spools:
 		b.queue_free()
 	buttons.clear()
-	field.get_node("Picture").queue_free()
-	field.get_node("Again").queue_free()
-	field.get_node("SeePicture").queue_free()
+	_spools.clear()
+	for old in ["Home", "Again", "Scrapbook"]:
+		var b := field.get_node(old)
+		b.name = "Old" + old
+		b.queue_free()
 	picked.clear()
 	_turns = 0.
 	_first = -1
 	_second = -1
+	turn = mini(2, turn + 1)
 	_caption(_heading, tr(spec[2]), 43)
 	_setup()
 
@@ -421,14 +636,25 @@ func _art(at: Vector2, edge: float) -> void:
 
 func _paint() -> void:
 	if _showing:
-		_art(Vector2(395,378),302)
-		if not design.is_empty():
-			Pages.stitches(field,design,Rect2(603,243,412,92),targets[0])
-		elif mode == "quiet":
-			_symbol(field,"cross",Vector2(818,284),122)
+		if mode == "sew":
+			_paper(field,Rect2(204,212,400,336),Color("cfe3d2"),Color("bd8657"),12)
+			Needlework.paint(field,number,design,Rect2(224,232,360,296))
 		else:
-			_symbol(field,"journal",Vector2(812,281),130)
-			_symbol(field,"yes",Vector2(871,317),58)
+			_art(Vector2(395,378),302)
+		var made := targets.slice(0,3) if mode in ["basket","pairs","bells"] else [targets[0],targets[0],targets[0]]
+		match mode:
+			"sew": made = []
+			"quiet": made = ["cross"]
+			"mill": made = ["sheaf","sheaf","sheaf"]
+			"trail": made = [targets[0],targets[-1]]
+		for i in made.size():
+			var at := Vector2(846+(i-(made.size()-1)*.5)*126,296)
+			field.draw_circle(at,58,Color("ffe9ae"))
+			_symbol(field,made[i],at,92)
+		if mode == "sew":
+			for i in 6:
+				field.draw_circle(Vector2(846+(i-2.5)*62,300),25,HONEY)
+				field.draw_circle(Vector2(846+(i-2.5)*62,300),21,THREAD[design[i]])
 		return
 	match mode:
 		"basket":
@@ -436,30 +662,70 @@ func _paint() -> void:
 			_paper(field,Rect2(208,451,347,91),PAPER)
 			for i in 3:
 				var pos := Vector2(268+i*112,496)
-				_symbol(field,targets[i],pos,68)
-				if pieces.find(targets[i]) in picked:
-					_symbol(field, "yes", pos+Vector2(22,10), 50)
+				var left := _missing(targets[i])
+				if turn > 0:
+					_symbol(field,targets[i],pos-Vector2(20,0),60)
+					if left > 0:
+						_number(field,str(counts[i]),pos+Vector2(31,0),46)
+				else:
+					_symbol(field,targets[i],pos,68)
+				if left <= 0:
+					_symbol(field, "yes", pos+Vector2(31 if turn else 22,10), 50)
 		"pairs","peek","bells","trail":
 			if mode == "trail":
 				_route()
 			if mode == "bells":
-				var n := mini(picked.size(),2)
-				_paper(field,Rect2(566,209,148,102),PAPER)
-				_symbol(field,targets[n],Vector2(640,259),85)
-			var count := 6 if mode=="trail" else 3
+				_song()
+			var count := _goal if mode != "pairs" else _goal/2
 			for i in count:
-				var dot := Vector2(640 + (i-(count-1)*.5)*50,598)
+				var dot := Vector2(640 + (i-(count-1)*.5)*46,598)
 				field.draw_circle(dot,17,HONEY)
 				field.draw_circle(dot,14,INK if i < (picked.size()/2 if mode=="pairs" else picked.size()) else PAPER)
 		"sew":
-			_art(Vector2(369,371),276)
-			_paper(field,Rect2(541,217,538,312),Color("935036"),Color("703f2b"))
+			_paper(field,CLOTH,Color("935036"),Color("703f2b"))
+			for i in 5:
+				field.draw_line(Vector2(CLOTH.position.x+14,CLOTH.position.y+54*(i+1)),Vector2(CLOTH.end.x-14,CLOTH.position.y+54*(i+1)),Color("7d4229"),2,true)
+			Needlework.paint(field,number,design,CLOTH.grow(-22))
+			for b in buttons:
+				if b.has_focus():
+					for shape: PackedVector2Array in (b as Part).shapes:
+						var ring := Transform2D(0,b.position) * shape
+						ring.append(ring[0])
+						field.draw_polyline(ring,INK,7,true)
+						field.draw_polyline(ring,Color("ffdf7a"),3,true)
 		"quiet":
 			_art(Vector2(371,376),288)
 		"mill":
 			_art(Vector2(850,346),229)
 			for i in 4:
 				_symbol(field, "yes" if _turns >= (i+1)*TAU/4.0-.001 else "sheaf",Vector2(728+i*81,512),66)
+
+
+## The song to ring: one picture at first, then the whole row.
+func _song() -> void:
+	if turn == 0:
+		_paper(field,Rect2(566,209,148,102),PAPER)
+		_symbol(field,targets[mini(picked.size(),2)],Vector2(640,259),85)
+		return
+	var wide := targets.size()*96+28
+	_paper(field,Rect2(640-wide*.5,209,wide,102),PAPER)
+	for i in targets.size():
+		var at := Vector2(640+(i-(targets.size()-1)*.5)*96,260)
+		if i == picked.size():
+			field.draw_circle(at,45,Color("ffe08a"))
+		if turn == 2 and i >= picked.size() and not picked.is_empty() and i != _seen:
+			field.draw_circle(at,34,INK)
+			_symbol(field,"leaf",at,46)
+		else:
+			_symbol(field,targets[i],at,76 if i >= picked.size() else 56)
+		if i < picked.size():
+			_symbol(field,"yes",at+Vector2(24,24),34)
+
+
+func _number(c: Control, words: String, at: Vector2, points: int) -> void:
+	var font := UiStyle.font()
+	var wide := font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x
+	c.draw_string(font,at+Vector2(-wide*.5,points*.33),words,HORIZONTAL_ALIGNMENT_LEFT,-1,points,INK)
 
 
 func _route() -> void:
@@ -479,14 +745,14 @@ func _route() -> void:
 		var b := buttons[i].get_rect().get_center()
 		if i < picked.size():
 			field.draw_line(a,b,Color("fff19d"),11,true)
-		else:
+		elif turn == 0:
 			field.draw_dashed_line(a,b,Color("fff8de"),5,11,true)
 
 
 func _draw_piece(b: Button, i: int) -> void:
 	var mid := b.size*.5
 	var rect := Rect2(Vector2.ZERO,b.size).grow(-4)
-	var got := i in picked
+	var got := i in picked and mode != "bells"
 	var side := minf(rect.size.x,rect.size.y)
 	match mode:
 		"pairs","basket","bells","quiet":
@@ -515,18 +781,15 @@ func _draw_piece(b: Button, i: int) -> void:
 				_symbol(b,targets[1],mid+shift,side*.89 if not b.disabled else side*.52)
 				if b.disabled:
 					b.modulate = Color(1,1,1,.52)
-		"sew":
-			var swatch: int = design[i]
-			_paper(b,rect,PAPER if swatch < 0 else THREAD[swatch],Color("f9d99f"),10)
-			var edge := rect.grow(-10)
-			for v in [Vector2.ZERO,edge.size]:
-				var p: Vector2 = edge.position + v
-				b.draw_dashed_line(p,Vector2(edge.position.x,p.y),Color("fff1be"),2,7)
-				b.draw_dashed_line(p,Vector2(edge.end.x,p.y),Color("fff1be"),2,7)
-				b.draw_dashed_line(p,Vector2(p.x,edge.position.y),Color("fff1be"),2,7)
-				b.draw_dashed_line(p,Vector2(p.x,edge.end.y),Color("fff1be"),2,7)
-			_symbol(b,"paint" if swatch < 0 else targets[0],mid,side*.62)
 		"trail":
+			if turn > 0:
+				b.draw_circle(mid,50,HONEY)
+				b.draw_circle(mid,46,Color("ffdb6a") if got else PAPER)
+				if i == picked.size()-1:
+					_symbol(b,targets[0],mid,82)
+				else:
+					_number(b,str((i+1)*_step),mid,50)
+				return
 			var next := i == picked.size()
 			b.draw_circle(mid,46 if next else 33,Color("ffdb6a") if next or got else Color("fff6d5"))
 			if next:

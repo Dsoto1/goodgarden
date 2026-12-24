@@ -3,6 +3,7 @@ extends RefCounted
 ## Keep the object centre and the clear approach separate.
 const Play := preload("res://scripts/ui/visit_play.gd")
 const Pages := preload("res://scripts/ui/visit_pages.gd")
+const Sewn := preload("res://scripts/world/sewn_thing.gd")
 const Keepsake := preload("res://scripts/world/village_keepsake.gd")
 const SPOTS := {
 	"village_bakery": [Vector3(1.6,1,-2.04), Vector3(1.6,0,-1.05)],
@@ -19,7 +20,7 @@ static func build(world: World) -> void:
 		var room: Region = world.regions[id]
 		var row: Array = SPOTS[id]
 		var n := 53 + Pages.SPECIAL.find(id)
-		var play := Play.start.bind(room,n,_complete.bind(room))
+		var play := func() -> void: Play.start(room, n, _complete.bind(room), room.to_global(row[0]) + Vector3.UP*.6)
 		var it := Interactable.create(room, row[1], Pages.ROOMS[n][2], play, .39, 1.4)
 		it.name = "SoundStory"
 		it.icon = Pages.ICON[Pages.ROOMS[n][0]]
@@ -31,6 +32,12 @@ static func build(world: World) -> void:
 			var step := posmod(int(WorldState.get_fact("discovery.room." + id, 0)), 3)
 			Keepsake.place(it, at - it.position, "bakery" if bakery else "workshop", step)
 			it.tap_box(at+Vector3.UP*(.26 if bakery else .664),Vector3(1.62,.83 if bakery else 1.42,1.07))
+
+
+		if Pages.ROOMS[n][0] == "sew":
+			# The bookmark lies on the sloping reading stand once it is made.
+			var slope := Basis(Vector3.UP, -.4) * Basis(Vector3.RIGHT, -.72)
+			Sewn.place(room, n, Transform3D(slope, row[0] + Vector3(0, .31, -.03) + slope.z*.02), .45)
 
 
 static func _complete(room: Region) -> void:
