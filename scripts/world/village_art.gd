@@ -267,6 +267,29 @@ static func _balcony(front: Node3D) -> void:
 		MeshKit.sphere(front, 0.105, Vector3(side * 1.55, 3.49, 0.58), "wood_light", Vector3.ONE, 6, 4)
 
 
+## Hand-cut gable trim. Small half-rounds sit under the projecting roof
+## boards and pick up the colours of the shop on the other side of the square.
+static func _bargeboards(front: Node3D, width: float, eaves: float, rise: float, bakery: bool) -> void:
+	var shade := "cloth_cream" if bakery else "wood_light"
+	var ridge := Vector3(0, eaves + rise - .028, .435)
+	for side: float in SIDES:
+		var end := ridge + Vector3(side * width * .5, -rise, 0)
+		var run := (end - ridge).normalized()
+		_brace(front, ridge, end + run * .39, .074, shade)
+		if bakery:
+			for k in 11:
+				_disc(front, ridge.lerp(end, .12 + k * .084) + Vector3(0, -.124, -.055), .149, .04, shade, 10)
+		else:
+			# The woodcarver fits a pair of pierced wooden diamonds.
+			var top := ridge.lerp(end, .54) + Vector3.DOWN * .05
+			for dx: float in SIDES:
+				var mid := top + Vector3(dx * .155, -.218, 0)
+				_brace(front, top, mid, .05, shade)
+				_brace(front, mid, top + Vector3.DOWN * .436, .05, shade)
+			_disc(front, top + Vector3.DOWN * .218, .052, .057, "gold", 8)
+	_disc(front, ridge, .11, .13, "gold", 10)
+
+
 ## The shops and homes retain their street footprints, including the small
 ## offsets between each building's siting point and its foundations.
 static func building(region: Region, kind: String, at: Vector3, yaw: float) -> Node3D:
@@ -347,6 +370,7 @@ static func building(region: Region, kind: String, at: Vector3, yaw: float) -> N
 	door(front, door_x, paint, shop)
 	if shop:
 		_shop(front, bakery)
+		_bargeboards(front, w, eaves, rise, bakery)
 		var entry := _at(root, Vector3(door_x, 0, d / 2 + 0.95))
 		entry.name = "Entrance"
 	else:

@@ -34,6 +34,16 @@ func clear_trail() -> void:
 	_next = 0
 
 
+## Use the same sixteen impressions and the same multiply pass on wet
+## ground and sand. Match the two shores in ground.gdshader. No idle work.
+static func soft_ground(at: Vector3) -> bool:
+	if Days.snow() >= 0.5:
+		return true
+	if at.y < 1.48 and (at.x >= 165.0 or Vector2(at.x, at.z).distance_squared_to(Vector2(82, 46)) < 441.0):
+		return true
+	return Days.raining() or Days.after_rain()
+
+
 func step(at: Vector3, motion: Vector3, normal: Vector3) -> void:
 	# The separate indoor rooms are off-map. Leave the river decks, ford,
 	# steep slopes and raised surfaces (such as jetties) unmarked as well.

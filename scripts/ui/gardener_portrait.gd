@@ -4,6 +4,8 @@ extends Control
 
 const Profile := preload("res://scripts/child_profile.gd")
 var model: CharacterModel
+## A scrapbook portrait gets one small frame. The mirror remains interactive.
+var snapshot := false
 var _stage := SubViewport.new()
 var _camera := Camera3D.new()
 var _angle := PI
@@ -19,14 +21,19 @@ var _relative := false
 
 
 func _ready() -> void:
-	mouse_default_cursor_shape = CURSOR_DRAG
-	_still = Settings.get_value("reduced_motion")
+	if snapshot:
+		mouse_filter = MOUSE_FILTER_IGNORE
+		set_process(false)
+		_zoom = 1.0
+	else:
+		mouse_default_cursor_shape = CURSOR_DRAG
+	_still = snapshot or Settings.get_value("reduced_motion")
 	_stage.transparent_bg = true
 	_stage.own_world_3d = true
-	_stage.size = Vector2i(480, 600)
+	_stage.size = Vector2i(160, 200) if snapshot else Vector2i(480, 600)
 	_stage.handle_input_locally = false
-	_stage.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	if Settings.get_value("scenery_quality") != "low":
+	_stage.render_target_update_mode = SubViewport.UPDATE_ONCE if snapshot else SubViewport.UPDATE_WHEN_VISIBLE
+	if not snapshot and Settings.get_value("scenery_quality") != "low":
 		_stage.msaa_3d = Viewport.MSAA_2X
 	add_child(_stage)
 	var picture := TextureRect.new()
@@ -83,6 +90,8 @@ func _build() -> void:
 	model.position.x = 1000.0
 	model.rotation.y = _angle
 	model.animate(0.0, 0.0, _still)
+	if snapshot:
+		_compose()
 
 
 func turn() -> void:
@@ -104,7 +113,7 @@ func _compose() -> void:
 	_camera.size = lerpf(1.76, 0.94, _zoom)
 	var eyes := model.eye_height() if model else 1.04
 	_camera.position = Vector3(1000, lerpf(0.765, eyes - 0.105, _zoom), 3.2)
-	if _relative and eyes > 1.26:
+	if _relative and not snapshot and eyes > 1.26:
 		_camera.size = 2.18
 		_camera.position.y = .96
 

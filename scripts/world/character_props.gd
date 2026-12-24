@@ -204,7 +204,9 @@ static func _anchor(head: Node3D) -> void:
 		MeshKit.box(crest, Vector3(0.038,0.009,0.021), Vector3(0.015*s,-0.017,-0.05), "gold").rotation.z = s*0.49
 
 
-static func backpack(chest: Node3D, color: String) -> void:
+## Seasonal embroidery and a rolled blanket. Use the same geometry in
+## every season so the bag still joins the single chest mesh.
+static func backpack(chest: Node3D, color: String, season := "Spring") -> void:
 	for s: int in [-1, 1]:
 		var strap := MeshKit.capsule(chest, 0.02, 0.34, Vector3(s * 0.110, 0.023, -0.123), "leather")
 		strap.rotation.x = -0.08
@@ -229,9 +231,16 @@ static func backpack(chest: Node3D, color: String) -> void:
 		leaf.rotation.z = .52*side
 	MeshKit.box(chest, Vector3(0.044, 0.083, 0.015), Vector3(0, 0.035, 0.318), "leather")
 	MeshKit.sphere(chest, 0.023, Vector3(0, 0.015, 0.332), "gold", Vector3(1, 1, 0.46))
-	_blossom(chest, Vector3(0, -0.087, 0.32), "flower_white", 0.048, PI)
+	var thread: Array = {
+		"Summer": ["flower_yellow", "cloth_green"],
+		"Autumn": ["cloth_gold", "hair_red"],
+		"Winter": ["flower_white", "cloth_purple"],
+		"Christmas": ["cloth_red", "pine"],
+		"Rain": ["flower_blue", "cloth_gold"]
+	}.get(season, ["flower_white", "felt_blue"])
+	_blossom(chest, Vector3(0, -0.087, 0.32), thread[0], 0.048, PI)
 	# A picnic blanket, tied down on both sides.
-	MeshKit.cylinder(chest, 0.057, 0.057, 0.375, Vector3(0, 0.146, 0.208), "felt_blue", 14).rotation.z = PI/2
+	MeshKit.cylinder(chest, 0.057, 0.057, 0.375, Vector3(0, 0.146, 0.208), thread[1], 14).rotation.z = PI/2
 	for s: int in [-1, 1]:
 		for part in [[0.154, "cloth_cream", 0.012], [0.099, "leather", 0.029]]:
 			MeshKit.cylinder(chest, 0.06, 0.06, part[2], Vector3(s * part[0], 0.146, 0.208), part[1], 14).rotation.z = PI/2

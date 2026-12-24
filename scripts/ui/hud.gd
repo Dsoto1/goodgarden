@@ -9,6 +9,16 @@ extends Control
 var _prompt_panel: PanelContainer
 var _prompt_button: Button
 var _place_left := 4.0
+const PLACES := {
+	"home":"home", "garden":"seedling", "my_garden":"sunflower", "village":"village",
+	"chapel":"chapel", "chapel_hall":"chapel", "atrium":"bible", "monastery":"cross",
+	"valley":"butterfly", "wilderness":"tree", "farmlands":"mill", "farmhouse":"hen",
+	"coast":"boat", "ship_cabin":"boat", "mountains":"sheep", "lake":"fish",
+	"river":"bridge", "fishing_spot":"fish", "grove":"leaf", "city":"flag",
+	"city_library":"book", "library":"book", "scriptorium":"letter",
+	"village_bakery":"bread", "village_workshop":"hammer", "shepherd_hut":"sheep"
+}
+var _place_art := Icon.Glyph.new("map", 46)
 var _place: Label
 var _place_chip: PanelContainer
 var _day: Label
@@ -70,7 +80,14 @@ func _ready() -> void:
 	add_child(_place_chip)
 	_place = UiStyle.label("", "HeadingLabel")
 	_place.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_place_chip.add_child(_place)
+	var arrival := HBoxContainer.new()
+	arrival.add_theme_constant_override("separation", 10)
+	arrival.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place_chip.add_child(arrival)
+	_place_art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	arrival.add_child(_place_art)
+	_place.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	arrival.add_child(_place)
 	_place_chip.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 
 	_right = VBoxContainer.new()
@@ -394,6 +411,10 @@ func refresh() -> void:
 	var saturday := SaturdayPlan.available()
 	_hints.visible = _badge.visible and not saturday
 	_place.text = _place_name()
+	var mark: String = PLACES.get(Discovery.current.trim_prefix("road_"), "door" if Discovery.current.begins_with("visit_") else "map")
+	if mark != _place_art.kind:
+		_place_art.kind = mark
+		_place_art.queue_redraw()
 	_place_chip.visible = _right.visible and _place_left > 0.0 and not _place.text.is_empty()
 	_day.text = "%s  •  %s" % [Days.weekday_name(), tr(Christmas.season())]
 	_day_button.custom_minimum_size = _day_chip.get_combined_minimum_size()

@@ -1,38 +1,38 @@
 [gd_resource type="Resource" load_steps=96 format=3]
 
-[ext_resource type="Shader" path="res://assets/third_party/binbun/skies/sky.gdshader" id="1_bbsjt"]
-[ext_resource type="Shader" path="res://shaders/water.gdshader" id="2_wcg5y"]
-[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="3_qn7yk"]
-[ext_resource type="Shader" path="res://shaders/storybook.gdshader" id="4_tgrlf"]
-[ext_resource type="Shader" path="res://shaders/falls.gdshader" id="5_aflx1"]
-[ext_resource type="Shader" path="res://shaders/storybook_foliage.gdshader" id="6_4cd10"]
-[ext_resource type="Shader" path="res://shaders/falls_spray.gdshader" id="7_e8u7m"]
-[ext_resource type="Shader" path="res://shaders/lantern.gdshader" id="8_xonos"]
-[ext_resource type="Shader" path="res://shaders/offer_halo.gdshader" id="9_rbjqv"]
-[ext_resource type="Shader" path="res://shaders/wall_glow.gdshader" id="10_2b57k"]
-[ext_resource type="Shader" path="res://shaders/fountain.gdshader" id="11_3qx0g"]
-[ext_resource type="Shader" path="res://shaders/seated_cloth.gdshader" id="12_1ygl3"]
-[ext_resource type="Shader" path="res://shaders/character_face.gdshader" id="13_oaoxl"]
-[ext_resource type="Shader" path="res://shaders/wake.gdshader" id="14_jae3k"]
-[ext_resource type="Shader" path="res://shaders/piano_key.gdshader" id="15_w7yn3"]
-[ext_resource type="Shader" path="res://shaders/tap_light.gdshader" id="16_dmyrv"]
-[ext_resource type="Shader" path="res://shaders/puddle.gdshader" id="17_nddeu"]
-[ext_resource type="Shader" path="res://shaders/contact_shade.gdshader" id="18_ydwik"]
-[ext_resource type="Shader" path="res://shaders/offer_glow.gdshader" id="19_l4p27"]
-[ext_resource type="Shader" path="res://shaders/guide_ribbon.gdshader" id="20_mjeci"]
-[ext_resource type="Shader" path="res://shaders/fairy_lights.gdshader" id="21_pq6l1"]
-[ext_resource type="Shader" path="res://shaders/snow_print.gdshader" id="22_7ftfq"]
-[ext_resource type="Shader" path="res://shaders/roof_rain.gdshader" id="23_qr2ur"]
-[ext_resource type="Shader" path="res://shaders/valley_air.gdshader" id="24_agvwq"]
-[ext_resource type="Shader" path="res://shaders/firefly_clearings.gdshader" id="25_n0da6"]
-[ext_resource type="Shader" path="res://shaders/sunbeam.gdshader" id="26_n6717"]
-[ext_resource type="Shader" path="res://shaders/window_bloom.gdshader" id="27_5h1kc"]
-[ext_resource type="Shader" path="res://shaders/guide_seeds.gdshader" id="28_sdtl7"]
-[ext_resource type="Shader" path="res://shaders/rose_glass.gdshader" id="29_oa7jj"]
-[ext_resource type="Shader" path="res://shaders/stained_light.gdshader" id="30_k3bup"]
+[ext_resource type="Shader" path="res://assets/third_party/binbun/skies/sky.gdshader" id="1_cxg4y"]
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="2_gm1e8"]
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="3_fgpre"]
+[ext_resource type="Shader" path="res://shaders/storybook.gdshader" id="4_iqoxg"]
+[ext_resource type="Shader" path="res://shaders/falls.gdshader" id="5_o7t4i"]
+[ext_resource type="Shader" path="res://shaders/storybook_foliage.gdshader" id="6_n7jei"]
+[ext_resource type="Shader" path="res://shaders/falls_spray.gdshader" id="7_s85uo"]
+[ext_resource type="Shader" path="res://shaders/lantern.gdshader" id="8_cqn4y"]
+[ext_resource type="Shader" path="res://shaders/offer_halo.gdshader" id="9_bbwwe"]
+[ext_resource type="Shader" path="res://shaders/wall_glow.gdshader" id="10_lf2gm"]
+[ext_resource type="Shader" path="res://shaders/fountain.gdshader" id="11_51ixf"]
+[ext_resource type="Shader" path="res://shaders/seated_cloth.gdshader" id="12_2cpb3"]
+[ext_resource type="Shader" path="res://shaders/character_face.gdshader" id="13_vuehy"]
+[ext_resource type="Shader" path="res://shaders/wake.gdshader" id="14_mf2ac"]
+[ext_resource type="Shader" path="res://shaders/piano_key.gdshader" id="15_ek74b"]
+[ext_resource type="Shader" path="res://shaders/tap_light.gdshader" id="16_t6jxj"]
+[ext_resource type="Shader" path="res://shaders/puddle.gdshader" id="17_g4fcp"]
+[ext_resource type="Shader" path="res://shaders/contact_shade.gdshader" id="18_ddygu"]
+[ext_resource type="Shader" path="res://shaders/offer_glow.gdshader" id="19_c8m4c"]
+[ext_resource type="Shader" path="res://shaders/guide_ribbon.gdshader" id="20_dme21"]
+[ext_resource type="Shader" path="res://shaders/fairy_lights.gdshader" id="21_srxvs"]
+[ext_resource type="Shader" path="res://shaders/snow_print.gdshader" id="22_yhs0e"]
+[ext_resource type="Shader" path="res://shaders/roof_rain.gdshader" id="23_061bt"]
+[ext_resource type="Shader" path="res://shaders/valley_air.gdshader" id="24_s2dbi"]
+[ext_resource type="Shader" path="res://shaders/firefly_clearings.gdshader" id="25_stbdc"]
+[ext_resource type="Shader" path="res://shaders/sunbeam.gdshader" id="26_8djl6"]
+[ext_resource type="Shader" path="res://shaders/window_bloom.gdshader" id="27_7tv0r"]
+[ext_resource type="Shader" path="res://shaders/guide_seeds.gdshader" id="28_5fl07"]
+[ext_resource type="Shader" path="res://shaders/rose_glass.gdshader" id="29_jcq0o"]
+[ext_resource type="Shader" path="res://shaders/stained_light.gdshader" id="30_b6eei"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3muq3"]
-shader = ExtResource("1_bbsjt")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1027n"]
+shader = ExtResource("1_cxg4y")
 shader_parameter/evening_stars = null
 shader_parameter/sitting_time = null
 shader_parameter/sky_day = null
@@ -61,9 +61,9 @@ shader_parameter/moon_scale = null
 shader_parameter/moon_strength = null
 shader_parameter/moon_color = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jhpj2"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rl87l"]
 render_priority = 0
-shader = ExtResource("2_wcg5y")
+shader = ExtResource("2_gm1e8")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -80,9 +80,9 @@ shader_parameter/impact = null
 shader_parameter/lake_radius = null
 shader_parameter/sea_x = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rx1x2"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ag536"]
 render_priority = 0
-shader = ExtResource("3_qn7yk")
+shader = ExtResource("3_fgpre")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -103,9 +103,9 @@ shader_parameter/dirt = null
 shader_parameter/roads = null
 shader_parameter/road_count = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wxwkt"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jejb7"]
 render_priority = 0
-shader = ExtResource("4_tgrlf")
+shader = ExtResource("4_iqoxg")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -126,9 +126,9 @@ shader_parameter/snow_in_alpha = null
 shader_parameter/far_tree = null
 shader_parameter/tailored = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_8wnwm"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_03kof"]
 render_priority = 0
-shader = ExtResource("5_aflx1")
+shader = ExtResource("5_o7t4i")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -141,9 +141,9 @@ shader_parameter/snow_cover = null
 shader_parameter/water = null
 shader_parameter/foam = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6mio7"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vessa"]
 render_priority = 0
-shader = ExtResource("6_4cd10")
+shader = ExtResource("6_n7jei")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -160,18 +160,18 @@ shader_parameter/up_normals = null
 shader_parameter/root_shade = null
 shader_parameter/crown_reach = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_njy1m"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_81ews"]
 render_priority = 0
-shader = ExtResource("7_e8u7m")
+shader = ExtResource("7_s85uo")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_nsbsp"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vwgun"]
 render_priority = 0
-shader = ExtResource("8_xonos")
+shader = ExtResource("8_cqn4y")
 shader_parameter/ground = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_s1oj1"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ain3t"]
 render_priority = 0
-shader = ExtResource("9_rbjqv")
+shader = ExtResource("9_bbwwe")
 shader_parameter/glow_color = null
 shader_parameter/edge_color = null
 shader_parameter/strength = null
@@ -180,18 +180,18 @@ shader_parameter/reach = null
 shader_parameter/falloff = null
 shader_parameter/pulse = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kigkm"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ocsw4"]
 render_priority = 0
-shader = ExtResource("10_2b57k")
+shader = ExtResource("10_lf2gm")
 shader_parameter/glow_color = null
 shader_parameter/strength = null
 shader_parameter/page = null
 shader_parameter/reach = null
 shader_parameter/pulse = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ptl3t"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wavnk"]
 render_priority = 0
-shader = ExtResource("11_3qx0g")
+shader = ExtResource("11_51ixf")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -202,9 +202,9 @@ shader_parameter/rim_strength = null
 shader_parameter/emission_color = null
 shader_parameter/snow_cover = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sjdbl"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dqh8v"]
 render_priority = 0
-shader = ExtResource("12_1ygl3")
+shader = ExtResource("12_2cpb3")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -216,9 +216,9 @@ shader_parameter/emission_color = null
 shader_parameter/snow_cover = null
 shader_parameter/support = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5w0w8"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hvgbn"]
 render_priority = 0
-shader = ExtResource("13_oaoxl")
+shader = ExtResource("13_vuehy")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -246,32 +246,32 @@ shader_parameter/face_range = null
 shader_parameter/mood = null
 shader_parameter/eyes = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3xpcy"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pc0cq"]
 render_priority = 0
-shader = ExtResource("14_jae3k")
+shader = ExtResource("14_mf2ac")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ae1yy"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rx10o"]
 render_priority = 0
-shader = ExtResource("15_w7yn3")
+shader = ExtResource("15_ek74b")
 shader_parameter/enamel = null
 shader_parameter/half_size = null
 shader_parameter/sharp = null
 shader_parameter/pressed = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_fvpku"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4h08l"]
 render_priority = 0
-shader = ExtResource("16_dmyrv")
+shader = ExtResource("16_t6jxj")
 shader_parameter/strength = null
 shader_parameter/opened = null
 shader_parameter/warm = null
 shader_parameter/pale = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cuu06"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1kxau"]
 render_priority = 0
-shader = ExtResource("17_nddeu")
+shader = ExtResource("17_g4fcp")
 shader_parameter/splash = null
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_padvi"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fmdxc"]
 transparency = 1
 cull_mode = 2
 shading_mode = 0
@@ -279,23 +279,23 @@ disable_fog = true
 vertex_color_use_as_albedo = true
 albedo_color = Color(1, 1, 1, 0.55)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_milij"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7dnsj"]
 transparency = 1
 shading_mode = 0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_y03ah"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4a26y"]
 render_priority = 0
-shader = ExtResource("18_ydwik")
+shader = ExtResource("18_ddygu")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r4v5u"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qlqvy"]
 cull_mode = 2
 shading_mode = 0
 vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_nd1ln"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bs0yh"]
 render_priority = 0
-shader = ExtResource("19_l4p27")
+shader = ExtResource("19_c8m4c")
 shader_parameter/glow_color = null
 shader_parameter/strength = null
 shader_parameter/grow = null
@@ -303,7 +303,7 @@ shader_parameter/edge = null
 shader_parameter/pulse = null
 shader_parameter/stays_whole = null
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hc62y"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wf7pm"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_color = Color(1, 0.478431, 0.658824, 1)
@@ -311,15 +311,15 @@ roughness = 0.55
 emission_enabled = true
 emission = Color(0.35, 0.167451, 0.230588, 0.35)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4styq"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r4l2y"]
 cull_mode = 2
 shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_color = Color(1, 0.8, 0.278431, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2mce8"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_neb3a"]
 render_priority = 0
-shader = ExtResource("20_mjeci")
+shader = ExtResource("20_dme21")
 shader_parameter/shown = null
 shader_parameter/tip = null
 shader_parameter/strength = null
@@ -329,9 +329,9 @@ shader_parameter/warm = null
 shader_parameter/pale = null
 shader_parameter/cool = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5j6ki"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tciif"]
 render_priority = 0
-shader = ExtResource("6_4cd10")
+shader = ExtResource("6_n7jei")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -348,16 +348,16 @@ shader_parameter/up_normals = null
 shader_parameter/root_shade = null
 shader_parameter/crown_reach = null
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sbqkn"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bdvlg"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
 billboard_mode = 1
 billboard_keep_scale = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_u8lvd"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sfx11"]
 render_priority = 0
-shader = ExtResource("4_tgrlf")
+shader = ExtResource("4_iqoxg")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -378,63 +378,63 @@ shader_parameter/snow_in_alpha = null
 shader_parameter/far_tree = null
 shader_parameter/tailored = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_nlufa"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r1ehm"]
 render_priority = 0
-shader = ExtResource("21_pq6l1")
+shader = ExtResource("21_srxvs")
 shader_parameter/dance = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_32yv3"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o26jv"]
 render_priority = 0
-shader = ExtResource("22_7ftfq")
+shader = ExtResource("22_yhs0e")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o5yu7"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lr04h"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(1, 1, 1, 0.95)
 billboard_mode = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rug7w"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jcel3"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.83, 0.91, 1, 0.79)
 billboard_mode = 2
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mvqgv"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kua4o"]
 render_priority = 0
-shader = ExtResource("23_qr2ur")
+shader = ExtResource("23_061bt")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hwiuy"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4melj"]
 render_priority = 0
-shader = ExtResource("24_agvwq")
+shader = ExtResource("24_s2dbi")
 shader_parameter/summer = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_coggo"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u2iq7"]
 render_priority = 0
-shader = ExtResource("25_n0da6")
+shader = ExtResource("25_stbdc")
 shader_parameter/gather = null
 shader_parameter/still = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_u4us8"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ne3cs"]
 render_priority = 0
-shader = ExtResource("26_n6717")
+shader = ExtResource("26_8djl6")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lo08m"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_085gj"]
 render_priority = 0
-shader = ExtResource("27_5h1kc")
+shader = ExtResource("27_7tv0r")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yl7q7"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_n5piq"]
 render_priority = 0
-shader = ExtResource("28_sdtl7")
+shader = ExtResource("28_5fl07")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xbrnm"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ypfls"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
 billboard_mode = 1
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_8tlkk"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_po21y"]
 render_priority = 0
-shader = ExtResource("3_qn7yk")
+shader = ExtResource("3_fgpre")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -455,9 +455,9 @@ shader_parameter/dirt = null
 shader_parameter/roads = null
 shader_parameter/road_count = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rt12m"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3ofgc"]
 render_priority = 0
-shader = ExtResource("2_wcg5y")
+shader = ExtResource("2_gm1e8")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -474,9 +474,9 @@ shader_parameter/impact = null
 shader_parameter/lake_radius = null
 shader_parameter/sea_x = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_qc85s"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hwyxp"]
 render_priority = 0
-shader = ExtResource("6_4cd10")
+shader = ExtResource("6_n7jei")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -493,9 +493,9 @@ shader_parameter/up_normals = null
 shader_parameter/root_shade = null
 shader_parameter/crown_reach = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_k66i6"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cmwxk"]
 render_priority = 0
-shader = ExtResource("4_tgrlf")
+shader = ExtResource("4_iqoxg")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -516,25 +516,25 @@ shader_parameter/snow_in_alpha = null
 shader_parameter/far_tree = null
 shader_parameter/tailored = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_m1h1m"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dhyad"]
 render_priority = 0
-shader = ExtResource("8_xonos")
+shader = ExtResource("8_cqn4y")
 shader_parameter/ground = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jiait"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3eetu"]
 render_priority = 0
-shader = ExtResource("29_oa7jj")
+shader = ExtResource("29_jcq0o")
 shader_parameter/petals = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_uhurb"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p1rb3"]
 render_priority = 0
-shader = ExtResource("30_k3bup")
+shader = ExtResource("30_b6eei")
 shader_parameter/petals = null
 shader_parameter/show_rose = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_d2slm"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v6a85"]
 render_priority = 0
-shader = ExtResource("12_1ygl3")
+shader = ExtResource("12_2cpb3")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -546,9 +546,9 @@ shader_parameter/emission_color = null
 shader_parameter/snow_cover = null
 shader_parameter/support = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lvsun"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xmwfh"]
 render_priority = 0
-shader = ExtResource("13_oaoxl")
+shader = ExtResource("13_vuehy")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -576,18 +576,18 @@ shader_parameter/face_range = null
 shader_parameter/mood = null
 shader_parameter/eyes = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sl5ar"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d0jwq"]
 render_priority = 0
-shader = ExtResource("18_ydwik")
+shader = ExtResource("18_ddygu")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rvyjq"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p72y7"]
 render_priority = 0
-shader = ExtResource("17_nddeu")
+shader = ExtResource("17_g4fcp")
 shader_parameter/splash = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_c8l73"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_prlmp"]
 render_priority = 0
-shader = ExtResource("19_l4p27")
+shader = ExtResource("19_c8m4c")
 shader_parameter/glow_color = null
 shader_parameter/strength = null
 shader_parameter/grow = null
@@ -595,9 +595,9 @@ shader_parameter/edge = null
 shader_parameter/pulse = null
 shader_parameter/stays_whole = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_o3ihx"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0f3cm"]
 render_priority = 0
-shader = ExtResource("9_rbjqv")
+shader = ExtResource("9_bbwwe")
 shader_parameter/glow_color = null
 shader_parameter/edge_color = null
 shader_parameter/strength = null
@@ -606,9 +606,9 @@ shader_parameter/reach = null
 shader_parameter/falloff = null
 shader_parameter/pulse = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_b608t"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vs4i5"]
 render_priority = 0
-shader = ExtResource("6_4cd10")
+shader = ExtResource("6_n7jei")
 shader_parameter/albedo_color = null
 shader_parameter/use_texture = null
 shader_parameter/use_vertex_color = null
@@ -625,72 +625,72 @@ shader_parameter/up_normals = null
 shader_parameter/root_shade = null
 shader_parameter/crown_reach = null
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gswx5"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dlslv"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
 billboard_mode = 1
 billboard_keep_scale = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_n7a4u"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6otiy"]
 render_priority = 0
-shader = ExtResource("22_7ftfq")
+shader = ExtResource("22_yhs0e")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3u7eo"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pyhur"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(1, 1, 1, 0.95)
 billboard_mode = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edydi"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bo7ax"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.83, 0.91, 1, 0.79)
 billboard_mode = 2
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_b1g58"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4hje0"]
 render_priority = 0
-shader = ExtResource("23_qr2ur")
+shader = ExtResource("23_061bt")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ifigc"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_86tki"]
 render_priority = 0
-shader = ExtResource("24_agvwq")
+shader = ExtResource("24_s2dbi")
 shader_parameter/summer = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mhi73"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r5bjy"]
 render_priority = 0
-shader = ExtResource("25_n0da6")
+shader = ExtResource("25_stbdc")
 shader_parameter/gather = null
 shader_parameter/still = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_f8mhb"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5052n"]
 render_priority = 0
-shader = ExtResource("26_n6717")
+shader = ExtResource("26_8djl6")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_vvttr"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qshbc"]
 render_priority = 0
-shader = ExtResource("27_5h1kc")
+shader = ExtResource("27_7tv0r")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xgu54"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ojkwe"]
 render_priority = 0
-shader = ExtResource("28_sdtl7")
+shader = ExtResource("28_5fl07")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qcu6j"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xlym2"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
 billboard_mode = 1
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_55y4b"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cccjo"]
 render_priority = 0
-shader = ExtResource("21_pq6l1")
+shader = ExtResource("21_srxvs")
 shader_parameter/dance = null
 
 [resource]
 metadata/looks = {
-"many": [SubResource("ShaderMaterial_5j6ki"), SubResource("StandardMaterial3D_sbqkn"), SubResource("ShaderMaterial_u8lvd"), SubResource("ShaderMaterial_nlufa"), SubResource("ShaderMaterial_32yv3"), SubResource("StandardMaterial3D_o5yu7"), SubResource("StandardMaterial3D_rug7w"), SubResource("ShaderMaterial_mvqgv"), SubResource("ShaderMaterial_hwiuy"), SubResource("ShaderMaterial_coggo"), SubResource("ShaderMaterial_u4us8"), SubResource("ShaderMaterial_lo08m"), SubResource("ShaderMaterial_yl7q7"), SubResource("StandardMaterial3D_xbrnm")],
-"many by a lamp": [SubResource("ShaderMaterial_b608t"), SubResource("StandardMaterial3D_gswx5"), SubResource("ShaderMaterial_n7a4u"), SubResource("StandardMaterial3D_3u7eo"), SubResource("StandardMaterial3D_edydi"), SubResource("ShaderMaterial_b1g58"), SubResource("ShaderMaterial_ifigc"), SubResource("ShaderMaterial_mhi73"), SubResource("ShaderMaterial_f8mhb"), SubResource("ShaderMaterial_vvttr"), SubResource("ShaderMaterial_xgu54"), SubResource("StandardMaterial3D_qcu6j"), SubResource("ShaderMaterial_55y4b")],
-"one": [SubResource("ShaderMaterial_jhpj2"), SubResource("ShaderMaterial_rx1x2"), SubResource("ShaderMaterial_wxwkt"), SubResource("ShaderMaterial_8wnwm"), SubResource("ShaderMaterial_6mio7"), SubResource("ShaderMaterial_njy1m"), SubResource("ShaderMaterial_nsbsp"), SubResource("ShaderMaterial_s1oj1"), SubResource("ShaderMaterial_kigkm"), SubResource("ShaderMaterial_ptl3t"), SubResource("ShaderMaterial_sjdbl"), SubResource("ShaderMaterial_5w0w8"), SubResource("ShaderMaterial_3xpcy"), SubResource("ShaderMaterial_ae1yy"), SubResource("ShaderMaterial_fvpku"), SubResource("ShaderMaterial_cuu06"), SubResource("StandardMaterial3D_padvi"), SubResource("StandardMaterial3D_milij"), SubResource("ShaderMaterial_y03ah"), SubResource("StandardMaterial3D_r4v5u"), SubResource("ShaderMaterial_nd1ln"), SubResource("StandardMaterial3D_hc62y"), SubResource("StandardMaterial3D_4styq"), SubResource("ShaderMaterial_2mce8")],
-"one by a lamp": [SubResource("ShaderMaterial_8tlkk"), SubResource("ShaderMaterial_rt12m"), SubResource("ShaderMaterial_qc85s"), SubResource("ShaderMaterial_k66i6"), SubResource("ShaderMaterial_m1h1m"), SubResource("ShaderMaterial_jiait"), SubResource("ShaderMaterial_uhurb"), SubResource("ShaderMaterial_d2slm"), SubResource("ShaderMaterial_lvsun"), SubResource("ShaderMaterial_sl5ar"), SubResource("ShaderMaterial_rvyjq"), SubResource("ShaderMaterial_c8l73"), SubResource("ShaderMaterial_o3ihx")],
-"sky": SubResource("ShaderMaterial_3muq3")
+"many": [SubResource("ShaderMaterial_tciif"), SubResource("StandardMaterial3D_bdvlg"), SubResource("ShaderMaterial_sfx11"), SubResource("ShaderMaterial_r1ehm"), SubResource("ShaderMaterial_o26jv"), SubResource("StandardMaterial3D_lr04h"), SubResource("StandardMaterial3D_jcel3"), SubResource("ShaderMaterial_kua4o"), SubResource("ShaderMaterial_4melj"), SubResource("ShaderMaterial_u2iq7"), SubResource("ShaderMaterial_ne3cs"), SubResource("ShaderMaterial_085gj"), SubResource("ShaderMaterial_n5piq"), SubResource("StandardMaterial3D_ypfls")],
+"many by a lamp": [SubResource("ShaderMaterial_vs4i5"), SubResource("StandardMaterial3D_dlslv"), SubResource("ShaderMaterial_6otiy"), SubResource("StandardMaterial3D_pyhur"), SubResource("StandardMaterial3D_bo7ax"), SubResource("ShaderMaterial_4hje0"), SubResource("ShaderMaterial_86tki"), SubResource("ShaderMaterial_r5bjy"), SubResource("ShaderMaterial_5052n"), SubResource("ShaderMaterial_qshbc"), SubResource("ShaderMaterial_ojkwe"), SubResource("StandardMaterial3D_xlym2"), SubResource("ShaderMaterial_cccjo")],
+"one": [SubResource("ShaderMaterial_rl87l"), SubResource("ShaderMaterial_ag536"), SubResource("ShaderMaterial_jejb7"), SubResource("ShaderMaterial_03kof"), SubResource("ShaderMaterial_vessa"), SubResource("ShaderMaterial_81ews"), SubResource("ShaderMaterial_vwgun"), SubResource("ShaderMaterial_ain3t"), SubResource("ShaderMaterial_ocsw4"), SubResource("ShaderMaterial_wavnk"), SubResource("ShaderMaterial_dqh8v"), SubResource("ShaderMaterial_hvgbn"), SubResource("ShaderMaterial_pc0cq"), SubResource("ShaderMaterial_rx10o"), SubResource("ShaderMaterial_4h08l"), SubResource("ShaderMaterial_1kxau"), SubResource("StandardMaterial3D_fmdxc"), SubResource("StandardMaterial3D_7dnsj"), SubResource("ShaderMaterial_4a26y"), SubResource("StandardMaterial3D_qlqvy"), SubResource("ShaderMaterial_bs0yh"), SubResource("StandardMaterial3D_wf7pm"), SubResource("StandardMaterial3D_r4l2y"), SubResource("ShaderMaterial_neb3a")],
+"one by a lamp": [SubResource("ShaderMaterial_po21y"), SubResource("ShaderMaterial_3ofgc"), SubResource("ShaderMaterial_hwyxp"), SubResource("ShaderMaterial_cmwxk"), SubResource("ShaderMaterial_dhyad"), SubResource("ShaderMaterial_3eetu"), SubResource("ShaderMaterial_p1rb3"), SubResource("ShaderMaterial_v6a85"), SubResource("ShaderMaterial_xmwfh"), SubResource("ShaderMaterial_d0jwq"), SubResource("ShaderMaterial_p72y7"), SubResource("ShaderMaterial_prlmp"), SubResource("ShaderMaterial_0f3cm")],
+"sky": SubResource("ShaderMaterial_1027n")
 }

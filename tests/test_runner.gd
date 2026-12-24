@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 5929 # excludes the check of this count itself
+const MIN_CHECKS := 5960 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -31,7 +31,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits,
 		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_calendar, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -480,6 +480,11 @@ func test_sit_and_hold_rod() -> void:
 	model.animate(0.1, 0.0)
 	check(absf(model._skeleton.get_bone_pose_position(BodyMesh.Bone.HIPS).y - standing) < 0.05, "standing up again")
 	model.queue_free()
+
+
+## Pictures and a favourite travel with their own garden.
+func test_scrapbook() -> void:
+	await preload("res://tests/scrapbook.gd").run(self)
 
 
 ## Finishing work: the card names it, shows what's next and leaves a stamp.
@@ -1204,13 +1209,15 @@ func test_animal_moments() -> void:
 	# Petting it: it stops, turns to the child, hops, and hearts float up.
 	var pet := AnimalMoments.pettable(lamb, "Pet the lamb", ["The lamb hops."], "sheep")
 	pet.trigger()
+	check(not model.is_hopping(), "a child using less motion pets the lamb without a jump")
+	Settings.set_value("reduced_motion", false)
+	pet.action.call()
 	await frames(2)
 	check(lamb._face_player > 0.0 and model.is_hopping(), "a petted lamb stands still and hops for joy")
 	eq(model.anim.current_animation, FarmAnimal.JUMP, "the hop is the model's own jump")
 	HeartPuffs._prune()
 	check(HeartPuffs._pool.any(func(h: MeshInstance3D) -> bool: return h.visible and Vector2(h.global_position.x - lamb.global_position.x, h.global_position.z - lamb.global_position.z).length() < 0.6), "hearts float up from the lamb")
 	# A cat (no hop) gives a happy wriggle instead, and every animal has a voice but the horse.
-	Settings.set_value("reduced_motion", false)
 	var cat := Wanderer.new().setup(AnimalModel.make("cat"), 2)
 	parent.add_child(cat)
 	var rest := cat.model.scale

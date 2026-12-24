@@ -23,11 +23,21 @@ const FOUND_WONDERS := {"nest": ["Bird's nest", "egg"], "ladybird": ["Ladybird",
 
 
 const Story := preload("res://scripts/ui/storybook.gd")
-var _illustration: TextureRect
+const Album := preload("res://scripts/ui/scrapbook.gd")
+const Leaf := preload("res://scripts/ui/scripture_leaf.gd")
+var _illustration: Album.Print
+var _print_button: Button
+var _album_button: Button
+var _pin: Button
+var _album := false
+var _index := -1
+var _return_day := 1
+var _shelf := false
+const PER_PAGE := 6
 var _scroll: ScrollContainer
 
 
-func show_journal() -> void:
+func show_journal(through_pin := false) -> void:
 	open_surface()
 	var book := Story.Board.new()
 	book.texture = Story.art("book")
@@ -37,11 +47,20 @@ func show_journal() -> void:
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_heading.add_theme_color_override("font_color", Color("134740"))
-	Story.place(book, _heading, 0.106, 0.177, 0.36, 0.14)
-	_illustration = TextureRect.new()
-	_illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	Story.place(book, _illustration, 0.098, 0.33, 0.37, 0.505)
+	Story.place(book, _heading, 0.107, 0.15, 0.364, 0.134)
+	_illustration = Album.Print.new()
+	Story.place(book, _illustration, .112, .29, .348, .426)
+	_print_button = Story.hit(tr("Open my scrapbook"))
+	_print_button.pressed.connect(_press_picture)
+	Story.place(book, _print_button, .115, .29, .34, .426)
+	_album_button = UiStyle.story_button(tr("My scrapbook"), true, "book")
+	_album_button.add_theme_font_size_override("font_size", 27)
+	_album_button.pressed.connect(_toggle_album)
+	Story.place(book, _album_button, .154, .748, .263, .1)
+	_pin = UiStyle.story_button(tr("Pin it"), false, "heart")
+	_pin.add_theme_font_size_override("font_size", 26)
+	_pin.pressed.connect(_pin_picture)
+	Story.place(book, _pin, .602, .748, .23, .1)
 	_prev = Story.hit(tr("Earlier"))
 	_prev.pressed.connect(_turn.bind(-1))
 	Story.place(book, _prev, 0, 0.81, 0.13, 0.18)
@@ -54,7 +73,7 @@ func show_journal() -> void:
 	_focus_button.call_deferred(done)
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	Story.place(book, top, 0.525, 0.16, 0.37, 0.10)
+	Story.place(book, top, 0.517, 0.135, 0.39, 0.10)
 	_found_button = UiStyle.story_button(tr("Things I've Found"), false, "lens")
 	_found_button.add_theme_font_size_override("font_size", mini(32, roundi(26 * UiStyle.text_scale())))
 	_found_button.pressed.connect(_toggle_found)
@@ -65,7 +84,7 @@ func show_journal() -> void:
 	hear.pressed.connect(func() -> void: AudioService.narrate(_spoken_page(), true))
 	top.add_child(hear)
 	_scroll = preload("res://scripts/ui/page_scroll.gd").new()
-	Story.place(book, _scroll, 0.532, 0.29, 0.367, 0.525)
+	Story.place(book, _scroll, 0.529, 0.253, 0.38, 0.588)
 	_page = VBoxContainer.new()
 	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_page.add_theme_constant_override("separation", 14)
@@ -81,11 +100,69 @@ func show_journal() -> void:
 		if details is Dictionary and details.get("new", false):
 			details.erase("new")
 			_fresh.append(e)
+	_return_day = _day
+	if through_pin and not Journal.entries().is_empty():
+		_album = true
+		_index = Album.favourite()
+		if _index < 0:
+			_index = Journal.entries().size() - 1
+	_render()
+	AudioService.narrate(_spoken_page())
+
+
+func _press_picture() -> void:
+	if _album:
+		_toggle_shelf()
+	else:
+		_toggle_album()
+
+
+func _toggle_album() -> void:
+	if _album:
+		_day = _return_day
+		_album = false
+		_shelf = false
+	else:
+		_return_day = _day
+		_album = true
+		if _index < 0:
+			_index = Journal.entries().size() - 1
+	_refresh()
+
+
+func _toggle_shelf() -> void:
+	_shelf = not _shelf
+	_refresh()
+
+
+func _pin_picture() -> void:
+	if Album.favourite() == _index:
+		WorldState.clear_fact(Album.PIN)
+	else:
+		WorldState.set_fact(Album.PIN, _index)
+	SaveService.autosave()
+	_set_pin()
+	_show_print(Journal.entries()[_index])
+	AudioService.play("place")
+
+
+func _set_pin() -> void:
+	_pin.text = tr("Unpin") if _index == Album.favourite() else tr("Pin to pause")
+	_pin.tooltip_text = tr("Show this picture when I pause") if _index != Album.favourite() else tr("Take this picture off my pause page")
+
+
+func _refresh() -> void:
+	AudioService.play("page")
 	_render()
 	AudioService.narrate(_spoken_page())
 
 
 func _turn(delta: int) -> void:
+	if _album:
+		var step := PER_PAGE if _shelf else 1
+		_index = clampi(_index + step * delta, 0, Journal.entries().size() - 1)
+		_refresh()
+		return
 	var days := Journal.days_with_entries()
 	if not days.has(Days.current_day):
 		days.append(Days.current_day)
@@ -98,6 +175,9 @@ func _turn(delta: int) -> void:
 
 
 func _toggle_found() -> void:
+	if _album:
+		_toggle_shelf()
+		return
 	_found = not _found
 	_found_button.text = tr("Back to my days") if _found else tr("Things I've Found")
 	AudioService.play("page")
@@ -107,6 +187,12 @@ func _toggle_found() -> void:
 
 ## Everything on the page, in order, for reading aloud.
 func _spoken_page() -> String:
+	if _album:
+		if _shelf:
+			return tr("Pick a memory.")
+		var e := Journal.entries()[_index]
+		var verse := Album.excerpt(e)
+		return " ".join([_date(), Album.label(e), str(e.text), Album.note(e), str(verse.get("text", ""))])
 	if _found:
 		var said: Array[String] = [tr("Things I've Found.")]
 		for section: Array in found_sections(true):
@@ -154,31 +240,47 @@ func _date() -> String:
 	return tr("%s, week %d") % [Days.weekday_name(_day), (_day - 1) / 7 + 1]
 
 
-func _picture() -> int:
-	if _found:
-		return 1
-	var picture := 2
-	for entry in Journal.entries_for_day(_day):
-		if entry.kind == "family":
-			picture = 2
-		elif entry.kind in ["work", "found"]:
-			var words := str(entry.text).to_lower()
-			if "lamb" in words or "sheep" in words:
-				return 1
-			if "chapel" in words or "prayer" in words:
-				return 3
-			picture = 0
-	return picture
+func _show_print(entry: Dictionary) -> void:
+	_illustration.photo = Album.picture(entry)
+	_illustration.friend = Album.cameo(entry)
+	_illustration.seal = Album.token(entry)
+	_illustration.chosen = _index >= 0 and Album.favourite() == _index
+	_illustration.queue_redraw()
 
 
 func _render() -> void:
 	_scroll.scroll_vertical = 0
-	_illustration.texture = Story.art("memory%d" % _picture())
 	for c in _page.get_children():
+		_page.remove_child(c)
 		c.queue_free()
+	var all := Journal.entries()
+	_album = _album and not all.is_empty()
+	_album_button.visible = not _found and not all.is_empty()
+	_album_button.text = tr("Back to my days") if _album else tr("My scrapbook")
+	_pin.visible = _album and not _shelf
+	_scroll.anchor_bottom = .724 if _pin.visible else .843
+	_print_button.visible = _album_button.visible
+	_print_button.tooltip_text = tr("Pick a picture") if _album else tr("Open my scrapbook")
+	if _album:
+		_memory()
+		return
+	_found_button.text = tr("Back to my days") if _found else tr("Things I've Found")
+	_index = -1
 	if _found:
+		_show_print({"ref":"pet_lamb"})
 		_render_found()
 		return
+	# The newest keepsake on this day takes the left page. A suggested
+	# home task shouldn't hide a painting of something the child did.
+	for i in range(all.size() - 1, -1, -1):
+		if int(all[i].day) != _day:
+			continue
+		if _index < 0:
+			_index = i
+		if all[i].kind in ["work", "found", "family"]:
+			_index = i
+			break
+	_show_print(all[_index] if _index >= 0 else {"kind":"invitation"})
 	var child := preload("res://scripts/child_profile.gd").nickname()
 	_heading.text = _date() if child.is_empty() else tr("%s’s journal\n%s") % [child, _date()]
 	var days := Journal.days_with_entries()
@@ -204,11 +306,118 @@ func _render() -> void:
 					cards.add_theme_constant_override("h_separation", 18)
 					cards.add_theme_constant_override("v_separation", 16)
 					_page.add_child(cards)
-				cards.add_child(postcard(e, true))
+				var card := postcard(e, true)
+				var open := Story.hit(Album.label(e))
+				open.name = "OpenMemory"
+				open.pressed.connect(_open_entry.bind(e))
+				card.add_child(open)
+				cards.add_child(card)
 			"family":
 				_page.add_child(preload("res://scripts/family_letters.gd").keepsake(e))
 			"real_world":
 				_add_real_world(e)
+
+
+## Repeat visits can have identical words. Use the actual page the child
+## tapped, not the first card with the same text. PageScroll owns swipes.
+func _open_entry(entry: Dictionary) -> void:
+	var entries := Journal.entries()
+	for i in entries.size():
+		if is_same(entries[i], entry):
+			_index = i
+			_toggle_album()
+			_found_button.grab_focus()
+			return
+
+
+func _memory() -> void:
+	var items := Journal.entries()
+	_index = clampi(_index, 0, items.size() - 1)
+	var e := items[_index]
+	_day = int(e.day)
+	_show_print(e)
+	_heading.text = tr("My scrapbook") + "\n" + _date()
+	_found_button.text = tr("This picture") if _shelf else tr("Pick a picture")
+	_prev.disabled = _index < (PER_PAGE if _shelf else 1)
+	_next.disabled = (_index / PER_PAGE + 1) * PER_PAGE >= items.size() if _shelf else _index == items.size() - 1
+	if _shelf:
+		_shelf_page(items)
+		return
+	_set_pin()
+	var title := Album.label(e) if e.kind != "invitation" else _letter_heading(e).trim_suffix(":")
+	var head := UiStyle.label(title, "PromptLabel")
+	head.add_theme_color_override("font_color", Color("883c20"))
+	_page.add_child(head)
+	var text := str(e.text)
+	if e.kind == "invitation":
+		text = preload("res://scripts/ui/greeting_words.gd").opening(text)
+	var words := UiStyle.label(text)
+	_page.add_child(words)
+	var from := Album.sender(e)
+	if not from.is_empty():
+		var bunch := HBoxContainer.new()
+		for stem: String in Gifts.blooms(e):
+			bunch.add_child(Album.Bloom.new(stem))
+		_page.add_child(bunch)
+		var note := UiStyle.label(Album.note(e), "SmallLabel")
+		note.add_theme_color_override("font_color", Color("19554c"))
+		_page.add_child(note)
+	var verse := Album.excerpt(e)
+	if not verse.is_empty():
+		var quote := UiStyle.label(str(verse.text))
+		quote.add_theme_color_override("font_color", Color("91382c"))
+		_page.add_child(quote)
+		var read := UiStyle.story_button(str(verse.reference) + " · CSB", false, "bible")
+		_page.add_child(read)
+		read.pressed.connect(Leaf.show_verse.bind(self,verse,read))
+	elif e.kind == "family":
+		var family := Album.Family.household()
+		if not family.is_empty():
+			var photos := HBoxContainer.new()
+			photos.custom_minimum_size.y = 112
+			photos.alignment = BoxContainer.ALIGNMENT_CENTER
+			_page.add_child(photos)
+			for relative: Dictionary in [{}, family[(_day - 1) % family.size()]]:
+				var frame := Control.new()
+				frame.custom_minimum_size.x = 96
+				photos.add_child(frame)
+				Album.portrait(frame, relative)
+	var count := UiStyle.label(tr("Memory %d of %d") % [_index + 1, items.size()], "SmallLabel")
+	count.add_theme_color_override("font_color",Color("785128"))
+	_page.add_child(count)
+
+
+func _shelf_page(items: Array) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 8)
+	_page.add_child(grid)
+	var first := (_index / PER_PAGE) * PER_PAGE
+	for i in range(first, mini(first + PER_PAGE, items.size())):
+		var tile := Story.hit(Album.label(items[i]))
+		tile.custom_minimum_size = Vector2(116, 158)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(tile)
+		var printout := Album.Print.new()
+		printout.photo = Album.picture(items[i])
+		printout.chosen = i == Album.favourite()
+		printout.seal = Album.token(items[i])
+		printout.tilt = .043 if i % 2 else -.043
+		Story.place(tile, printout, .03, 0, .94, .78)
+		var day := Story.caption(tile, tr("Day %d") % items[i].day, 23)
+		day.anchor_top = .78
+		day.anchor_bottom = 1.0
+		day.anchor_right = 1.0
+		tile.pressed.connect(_select.bind(i))
+	_page.add_child(UiStyle.label(tr("Page %d of %d") % [first / PER_PAGE + 1, ceili(items.size() / float(PER_PAGE))], "SmallLabel"))
+
+
+func _select(i: int) -> void:
+	_index = i
+	_shelf = false
+	_refresh()
+	_found_button.grab_focus()
 
 
 ## The picture on a journal postcard, chosen from its words.

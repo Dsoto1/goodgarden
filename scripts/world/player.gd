@@ -683,10 +683,10 @@ func _footsteps(moved: float, on_keys: bool) -> void:
 	_stride = 0.0
 	if not on_keys:
 		AudioService.play("foot_" + surface())
-	if Days.snow() < 0.5 or Settings.get_value("reduced_motion"):
+	if on_keys or Settings.get_value("reduced_motion"):
 		return
 	var world := get_parent() as World
-	if world and world.mood == "outdoor":
+	if world and world.mood == "outdoor" and _prints.soft_ground(global_position):
 		_prints.step(global_position, get_real_velocity(), get_floor_normal())
 
 

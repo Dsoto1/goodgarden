@@ -383,6 +383,17 @@ class Sticker:
 	func _draw() -> void:
 		var r := minf(size.x, size.y) / 2.0
 		var c := size / 2.0
+		if tick or fresh:
+			# A pair of folded grosgrain tails, sewn into the stamp.
+			for side: float in [-1., 1.]:
+				draw_set_transform(c, -side * .48, Vector2.ONE * r)
+				draw_colored_polygon(PackedVector2Array([Vector2(-.24,.33), Vector2(.24,.33),
+					Vector2(.24,1.03), Vector2(0,.9), Vector2(-.24,1.03)]), Color("af4232") if fresh else Color("226055"))
+				draw_line(Vector2(.17,.5), Vector2(.17,.93), Color("ffdc86"), .045)
+				draw_line(Vector2(-.17,.5), Vector2(-.17,.93), Color("ffdc86"), .045)
+			draw_set_transform(Vector2.ZERO)
+			r *= .85
+			c.y -= r * .145
 		var bumps := 18
 		var edge := PackedVector2Array()
 		for i in bumps * 6:

@@ -61,6 +61,18 @@ func shutters(wall: Node3D, pane: Vector3, span: float, motif: Array) -> void:
 	_finish(wall, pane + Vector3.BACK * 0.13)
 
 
+## A miniature coat of arms on a cloth banner. Both gold stitches and
+## the emblem are part of the same sheet as the deep-coloured background.
+func pennant(post: Node3D, at: Vector3, ink: Color, symbol: Array) -> void:
+	_shape(Vector3.ZERO, [Vector2(-.15,.16), Vector2(.15,.16), Vector2(.15,-.10), Vector2(0,-.25), Vector2(-.15,-.10)], ink)
+	for side: float in [-1.,1.]:
+		var elbow := Vector3(.126 * side, -.092, .005)
+		_line(Vector3(.126 * side, .14, .005), elbow, .011, HONEY)
+		_line(elbow, Vector3(0, -.216, .005), .011, HONEY)
+	_shape(Vector3.BACK * .008, symbol, CREAM, .012)
+	_finish(post, at)
+
+
 ## A pair of wheat sheaves framing the heart above Tobias's bread.
 func bakery(front: Node3D, middle: Vector3) -> void:
 	for side: int in [-1, 1]:

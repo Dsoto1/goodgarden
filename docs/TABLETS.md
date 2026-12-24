@@ -4,6 +4,10 @@ Three ways to get The Good Garden onto a tablet for playtesting. All of them
 play the same game as the desktop builds; touch works everywhere (tap to walk
 and use, drag pieces, hold a button to hear it).
 
+## The scrapbook and the pause menu
+
+Tap **Backpack → Journal → My scrapbook**. Touch **Pick a picture** to browse by sight. Try **Pin to pause**, close the journal and pause. Tap the picture on pause to open the book again. The game stays paused until **Keep playing**. [See the pages at two text sizes and the checks for a shared tablet](review/SCRAPBOOK.md).
+
 ## Activity pictures and labels
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.

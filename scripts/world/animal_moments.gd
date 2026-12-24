@@ -5,6 +5,28 @@ extends RefCounted
 ## Nothing is counted or required; they are there for a child who stops to
 ## look. Each moment says one short line, so a non-reader knows what happened.
 
+# A single page per kind, even when the same friend is visited every day.
+const KEEPSAKES := {
+	"cat": "I stroked a cat. I could feel the purr in my fingers!",
+	"dog": "I patted a little dog. What a waggy tail!",
+	"pig": "I made friends with a pig with a curly tail.",
+	"sheep": "I buried my fingers in a sheep’s thick wool.",
+	"horse": "I stroked a horse’s nose. It was as soft as velvet.",
+	"cow": "I gave a cow a good scratch. She looked at me with big, gentle eyes.",
+	"hen": "I stroked a hen’s soft feathers.",
+	"lamb": "I made friends with a lamb. Its wool felt warm and curly.",
+	"bunny": "I tickled a bunny’s nose and it twitched!",
+	"bird": "I made friends with a little bird. It fluffed up its feathers."
+}
+
+
+static func remember(kind: String) -> void:
+	var friend: String = {"puppy":"dog", "piglet":"pig", "rabbit":"bunny"}.get(kind, kind)
+	var key := "pet_" + friend
+	if KEEPSAKES.has(friend) and not Journal.has_entry("found", key):
+		Journal.add("found", tr_line(KEEPSAKES[friend]), key)
+
+
 ## Makes the animal walking about as `w` something the child can pet.
 ## `lines` are what the caption may say (one is picked each time); `sound`
 ## is a world sound name (see AudioService.FILES), played from the animal.
@@ -23,10 +45,12 @@ static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", lev
 	it.action = func() -> void:
 		w.pause_for(5.0)
 		WorldState.set_fact("animals.%s.petted_day" % kind_of(w), Days.current_day)
-		if w.model is FarmAnimal and (w.model as FarmAnimal).kind in ["lamb", "dog", "pig"]:
-			(w.model as FarmAnimal).hop()
-		else:
-			wiggle(w.model)
+		remember(kind_of(w))
+		if not Settings.get_value("reduced_motion"):
+			if w.model is FarmAnimal and (w.model as FarmAnimal).kind in ["lamb", "dog", "pig"]:
+				(w.model as FarmAnimal).hop()
+			else:
+				wiggle(w.model, kind_of(w))
 		# A soft little sparkle of notes says "that was nice", then the
 		# animal answers in its own voice.
 		AudioService.play("pet")
@@ -83,7 +107,7 @@ static func grain_bin(parent: Node3D, pos: Vector3, scatter_at: Vector3, hens: A
 
 ## A happy wriggle: the animal squashes down and springs back, like a
 ## pleased little shiver under the child's hand.
-static func wiggle(model: Node3D) -> void:
+static func wiggle(model: Node3D, kind := "") -> void:
 	if Settings.get_value("reduced_motion"):
 		return
 	if not model.has_meta(&"rest_scale"):
@@ -95,6 +119,20 @@ static func wiggle(model: Node3D) -> void:
 		(last as Tween).kill()
 	var tw := model.create_tween()
 	model.set_meta(&"wiggle", tw)
+	# A long, lazy arch for a cat, two soft nods from a horse or cow.
+	# Local scale keeps the feet planted and leaves the wanderer's yaw alone.
+	if kind in ["cat", "horse", "cow", "sheep", "rabbit"]:
+		tw.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if kind == "cat":
+			tw.tween_property(model, "scale", base * Vector3(.96,1.13,.95), .44)
+			tw.tween_property(model, "scale", base * Vector3(1.02,.94,1.05), .43)
+		else:
+			var beat := .145 if kind == "rabbit" else .36
+			for dip in [.94, .97]:
+				tw.tween_property(model, "scale", base * Vector3(1.01,dip,1.02), beat)
+				tw.tween_property(model, "scale", base, beat)
+		tw.tween_property(model, "scale", base, .31)
+		return
 	for k in 2:
 		tw.tween_property(model, "scale", base * Vector3(1.08, 0.9, 1.08), 0.12).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(model, "scale", base * Vector3(0.96, 1.06, 0.96), 0.14).set_trans(Tween.TRANS_SINE)

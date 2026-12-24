@@ -4,6 +4,8 @@ For whoever does the next art pass (the owner calls them Astra). The feeling to
 aim for: [Art direction](design/ART_DIRECTION.md). Ask the owner first: some of
 it they have talked over with the artist, and not all of that is written here.
 
+**24 December** — [The scrapbook and the village](review/SCRAPBOOK.md). The new watercolours in `assets/storybook/moments.webp` are original AI-generated illustrations. The positions in the 3 × 3 sheet are bluebirds, ladybirds, bread, bouquet, parade, chapel, fish, fireflies and pets. The journal also uses the four existing paintings and the activity cards.
+
 **Start from the newest version.** Five updates went straight to `main` on
 2026-12-22 while a round of playtest work was under way in the same files. All
 five are in this version, but fitting them together cost time. Take the branch

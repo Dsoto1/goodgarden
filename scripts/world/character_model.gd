@@ -40,6 +40,7 @@ var _skeleton: Skeleton3D
 var _head: Node3D
 var _chest: Node3D
 var _look := {}
+var _season := ""
 var _warm := false # dressed for Christmas Mode
 var _crown: Node3D # ears, hair and hat, in one mesh
 var _wear: Node3D # collar, buttons, bag and scarf, in one mesh
@@ -122,6 +123,8 @@ func build(look: Dictionary) -> CharacterModel:
 	# batches and shared material cache so everyone can smile independently.
 	_face(look, skin, child, preload("res://scripts/world/villager_faces.gd").FACES.get(look.get("person", ""), {}))
 	dress()
+	if look.get("own_clothes", false):
+		Days.day_started.connect(_morning)
 	add_to_group(&"wardrobe")
 	return self
 
@@ -129,8 +132,19 @@ func build(look: Dictionary) -> CharacterModel:
 ## Christmas Mode was switched on or off (ChristmasTown goes round): a warm hat
 ## and a scarf, or back to what they always wear.
 func change_clothes() -> void:
-	if _warm != Christmas.on() and not _look.get("own_clothes", false):
+	if _warm != Christmas.on():
 		dress()
+
+
+func _morning(_day: int) -> void:
+	if _season != accessory_season():
+		dress()
+
+
+static func accessory_season() -> String:
+	if Christmas.on():
+		return "Christmas"
+	return "Rain" if Days.raining() else Days.season()
 
 
 ## Puts on the clothes that ride on the bones: ears, hair and hat on the head,
@@ -138,6 +152,8 @@ func change_clothes() -> void:
 func dress() -> void:
 	_warm = Christmas.on()
 	var look := Christmas.dressed(_look)
+	if look.get("own_clothes", false):
+		_season = accessory_season()
 	for holder: Node3D in [_crown, _wear]:
 		for old in holder.get_children():
 			old.free()
@@ -149,7 +165,7 @@ func dress() -> void:
 	_wear.add_child(clothes)
 	preload("res://scripts/world/character_clothes.gd").dress(look, clothes)
 	if look.has("backpack"):
-		Props.backpack(clothes, look["backpack"])
+		Props.backpack(clothes, look["backpack"], _season)
 	if look.has("scarf"):
 		Props.scarf(clothes, look["scarf"], _build)
 

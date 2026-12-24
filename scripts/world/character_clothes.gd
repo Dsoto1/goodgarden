@@ -66,7 +66,8 @@ static func _child(parent: Node3D, look: Dictionary) -> void:
 	var fabric: String = look.get("pants", "cloth_blue")
 	match look.get("outfit", "explorer"):
 		"explorer":
-			_kerchief(parent, "roof_red")
+			var season := CharacterModel.accessory_season() if look.get("own_clothes", false) else ""
+			_kerchief(parent, {"Summer":"cloth_green", "Winter":"cloth_purple", "Rain":"cloth_gold", "Autumn":"hair_red"}.get(season, "roof_red"))
 			_buttons(parent, 0, -0.145, "leather", 2)
 			# A little enamel compass on the scarf, its red needle north.
 			_pad(parent, Vector3(0, 0.121, -0.183), Vector3(0.036, 0.036, 0.011), "gold")

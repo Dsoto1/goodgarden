@@ -19,6 +19,15 @@ var title := Label3D.new()
 var crest := Sprite3D.new()
 var paint := Node3D.new()
 var sign: Interactable
+const Cloth := preload("res://scripts/world/market_cloth.gd")
+const BANNERS := {
+	"grew_": [-1., SeedGarden.BACK, Color("25805e"), Cloth.LEAF],
+	"gift_": [1., SeedGarden.BACK, Color("be4442"), Cloth.HEART],
+	"pet_": [-1., SeedGarden.FRONT, Color("377092"), Cloth.STAR],
+	"parade_": [1., SeedGarden.FRONT, Color("865098"), Cloth.STAR]
+}
+var _hung := {}
+var _flags := Node3D.new()
 
 
 ## Build the approaches before the navigation bake. Leave an open cross
@@ -62,6 +71,13 @@ func build() -> void:
 	crest.visibility_range_end = 19.0
 	add_child(crest)
 	add_child(paint)
+	add_child(_flags)
+	for entry: Dictionary in Journal.entries():
+		_remember(entry)
+		if _hung.size() == BANNERS.size():
+			break
+	_hang_flags()
+	Journal.entry_added.connect(_new_page)
 	sign = Interactable.create(self, SIGN, "Decorate my garden", _decorate, 0.34, 1.9)
 	sign.icon = "paint"
 	sign.reach = 1.85
@@ -96,6 +112,35 @@ static func _through_board(eye: Vector3, target: Vector3) -> bool:
 	var hit := eye + t * ray - SIGN
 	var gap := Vector2(maxf(0.,absf(hit.x)-1.1), hit.y-BOARD.y)
 	return gap.length() < .27 + .94*t
+
+
+## The original four flower posts double as flagpoles. No navigation
+## surface, interaction, extra save state or processing between events.
+func _remember(entry: Dictionary) -> bool:
+	var ref := str(entry.get("ref", ""))
+	for prefix: String in BANNERS:
+		if not _hung.has(prefix) and ref.begins_with(prefix):
+			_hung[prefix] = true
+			return true
+	return false
+
+
+func _new_page(entry: Dictionary) -> void:
+	if _remember(entry):
+		_hang_flags()
+
+
+func _hang_flags() -> void:
+	for old in _flags.get_children():
+		old.free()
+	for prefix: String in _hung:
+		var item: Array = BANNERS[prefix]
+		var p := Vector3(SeedGarden.PATCH.x + 3.94 * item[0], 1.22, item[1])
+		MeshKit.cylinder(_flags, .035, .042, .72, p, "wood_dark", 7)
+		MeshKit.sphere(_flags, .077, p + Vector3.UP * .38, "gold", Vector3.ONE, 7, 4)
+		MeshKit.box(_flags, Vector3(.39,.045,.055), p + Vector3(0,.273,.035), "wood_light")
+		preload("res://scripts/world/window_paint.gd").new().pennant(_flags, p + Vector3(0,.1,.065), item[2], item[3])
+	StaticBatch.bake_accessories(_flags)
 
 
 func _changed(key: String, _value: Variant) -> void:
