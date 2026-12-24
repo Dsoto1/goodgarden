@@ -8,6 +8,7 @@ const Page := preload("res://scripts/ui/garden_safety.gd")
 
 static func run(suite: Node, main: Main) -> void:
 	_same_text(suite)
+	_family_choices(suite)
 	await _by_itself(suite, main)
 	await _copies(suite, main)
 	await _typing(suite, main)
@@ -33,6 +34,17 @@ static func _same_text(suite: Node) -> void:
 	suite.check(same.call(), "and an empty journal is written as one")
 	Journal.from_save(journal)
 	Observations.from_save(notes)
+
+
+## A choice in the settings is on the device before a page can close.
+static func _family_choices(suite: Node) -> void:
+	var newer := JSON.stringify({"format": Settings.FORMAT, "text_size": "large"})
+	var older := JSON.stringify({"format": Settings.FORMAT, "text_size": "normal"})
+	suite.eq(Settings.newest(newer, older).get("text_size"), "large", "the browser's quick copy of the settings counts")
+	suite.eq(Settings.newest("", older).get("text_size"), "normal", "without one the file does")
+	suite.eq(Settings.newest("{ cut off", older).get("text_size"), "normal", "and in place of a broken one")
+	suite.check(Settings.newest("", "[1]").is_empty(), "nothing readable is a fresh start")
+	suite.check("removeItem" in Settings.WEB, "a full browser drops the quick copy rather than keep an old one")
 
 
 static func _by_itself(suite: Node, main: Main) -> void:
@@ -78,6 +90,16 @@ static func _by_itself(suite: Node, main: Main) -> void:
 	main._save_before_sleep()
 	main._opening_garden = false
 	suite.eq(saves[0], 3, "but not a garden that is still opening")
+	# Work just finished: the view lingers on it a moment before the garden
+	# is back. A child may close the page right then.
+	var mode := GameState.mode()
+	GameState.reset(GameState.Mode.TRANSITION)
+	WorldState.set_fact("test.lingered", true)
+	await suite.frames(2)
+	suite.check(saves[0] == 4 and "test.lingered" in FileAccess.get_file_as_string(SaveService.path), "what changes while the view lingers is saved at once")
+	GameState.reset(mode)
+	WorldState.clear_fact("test.lingered")
+	await suite.frames(2)
 	# The sign.
 	GameState.reset(GameState.Mode.EXPLORE)
 	hud.refresh()

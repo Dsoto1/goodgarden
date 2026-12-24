@@ -123,8 +123,10 @@ func _exit_tree() -> void:
 ## A single interaction can change several facts, contribute an entry and
 ## unlock a place. Save once after those handlers, before the next draw.
 ## A direct save (letter, activity, etc.) supersedes the queued write.
+## Also while the screen fades or the view lingers on finished work: a new
+## day and a journey each change everything in one step.
 func _can_checkpoint() -> bool:
-	return not _opening_garden and is_instance_valid(world) and SaveService.player_provider.is_valid() and GameState.mode() != GameState.Mode.TRANSITION
+	return not _opening_garden and is_instance_valid(world) and SaveService.player_provider.is_valid()
 
 
 func _request_checkpoint() -> void:

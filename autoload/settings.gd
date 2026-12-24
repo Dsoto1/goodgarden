@@ -4,6 +4,11 @@ extends Node
 ## Stored per device in user://settings.json, separate from the save file, so a
 ## child's comfort settings (text size, read-aloud, reduced motion) survive
 ## starting a new garden.
+##
+## A browser copies user:// to its own storage a moment later, and Safari may
+## stop doing even that after a long time in the background. There a second
+## copy is written at once, beside the gardens' (web_checkpoint.gd), so a
+## choice made just before the page closes is still there next time.
 
 signal changed(key: String)
 
@@ -44,6 +49,23 @@ const PERSONAL := ["work_level", "guide_bird", "bedtime_prayer", "real_world_inv
 
 var _values: Dictionary = DEFAULTS.duplicate(true)
 
+## Like web_checkpoint.gd: only this constant goes to eval, the settings cross
+## as a string. A copy that can't be renewed is dropped, so that it never
+## hides newer choices in the file.
+const WEB := """
+window.goodGardenSettings = window.goodGardenSettings || (() => {
+  const key = 'the-good-garden:settings';
+  return {
+    read() { try { return localStorage.getItem(key) || ''; } catch { return ''; } },
+    write(text) {
+      try { localStorage.setItem(key, text); }
+      catch { try { localStorage.removeItem(key); } catch {} }
+    }
+  };
+})();
+"""
+var _quick: JavaScriptObject # the browser's own copy
+
 
 func _ready() -> void:
 	load_settings()
@@ -83,11 +105,25 @@ func reset_to_defaults() -> void:
 
 
 func load_settings() -> void:
-	if not persist or not FileAccess.file_exists(PATH):
+	if not persist:
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	if parsed is Dictionary:
-		apply_stored(parsed)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval(WEB, true)
+		_quick = JavaScriptBridge.get_interface("goodGardenSettings")
+	var file := FileAccess.get_file_as_string(PATH) if FileAccess.file_exists(PATH) else ""
+	var stored := newest(str(_quick.read()) if _quick else "", file)
+	if not stored.is_empty():
+		apply_stored(stored)
+
+
+## The quick copy is written with every change, so it is never older than the
+## file. The file still counts for a family who last played before there was one.
+static func newest(quick: String, file: String) -> Dictionary:
+	for text: String in [quick, file]:
+		var json := JSON.new()
+		if not text.is_empty() and json.parse(text) == OK and json.data is Dictionary:
+			return json.data
+	return {}
 
 
 ## Takes values from a stored settings dictionary, ignoring unknown or
@@ -113,6 +149,9 @@ func apply_stored(parsed: Dictionary) -> void:
 func save_settings() -> void:
 	if not persist:
 		return
+	var text := JSON.stringify(_values.merged({"format": FORMAT}), "\t")
+	if _quick:
+		_quick.write(text)
 	var file := FileAccess.open(PATH, FileAccess.WRITE)
 	if file:
-		file.store_string(JSON.stringify(_values.merged({"format": FORMAT}), "\t"))
+		file.store_string(text)
