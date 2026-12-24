@@ -44,7 +44,7 @@ The notes that had piled up meanwhile came out all at once, at 2.8 times full le
 | Paying with coins | 75.6% | 98.5% | | |
 | Giving change | 79.3% | 98.4% | | |
 
-By two taps the two sorting boards at the harbor were at 56% and the flour board of the mill at 69%; the older sorting boards are at 95% now, on average. Weakest now: the word cards of a letter for older children (82%), which lie close together.
+By two taps the two sorting boards at the harbor were at 56% and the flour board of the mill at 69%; the older sorting boards are at 95% now, on average. Weakest then: the word cards of a letter for older children (82%), [since given more room](#word-cards-and-the-calendar-2026-12-24-against-8c44193).
 
 **Swiping a long page.** On "Things I've Found", 19 of 40 places to begin a swipe moved the page. All 40 do now, and none of them presses anything.
 
@@ -56,7 +56,7 @@ By two taps the two sorting boards at the harbor were at 56% and the flour board
 | Into the chapel, right after loading | 126-193 ms | 65-89 ms |
 | Shapes drawn for the calendar | 674 | 216 |
 
-Script time without a browser: the calendar opens again in 19 ms instead of 29-33; a painted country room (7, 8, 9, 10, 12, 16) is built in 39-50 ms instead of 55-96, and in 33-41 ms on a later visit. Making the map and the chapel ready adds about 0.2-0.3 s to a loading time of over 20 s here. Not better: the first opening of the calendar still takes 120-140 ms, most of it reading its pictures; the time to load a garden is as it was.
+Script time without a browser: the calendar opens again in 19 ms instead of 29-33; a painted country room (7, 8, 9, 10, 12, 16) is built in 39-50 ms instead of 55-96, and in 33-41 ms on a later visit. Making the map and the chapel ready adds about 0.2-0.3 s to a loading time of over 20 s here. Not better: the time to load a garden. The first opening of the calendar still took 120-140 ms here; [that came next](#word-cards-and-the-calendar-2026-12-24-against-8c44193).
 
 **Closing the page at once** (the browser's process killed, as an iPad drops a page): a setting changed up to 300 ms before was lost and is kept now; so is what happens during the quiet moment after an activity. A finished activity, a planted seed, a gift and a letter are kept. So is everything after a reload, a spell in the background and a page dropped while a garden was opening. Only throwaway gardens were used.
 
@@ -67,6 +67,31 @@ Script time without a browser: the calendar opens again in 19 ms instead of 29-3
 3. Let the child sort the flour at the mill, and the rock pool and the boat's load at the harbor. Which pieces take a second try?
 4. Swipe through "Things I've Found", beginning on the pictures.
 5. Open the map as the first thing after loading, then walk into the chapel.
+
+## Word cards and the calendar (2026-12-24, against `8c44193`)
+
+Simulated, like the numbers above. Not yet tried on a real tablet.
+
+**The word cards of a letter**, all 18 letters, a small, imprecise finger (22 pt spread, iPad mini):
+
+| | Older children, before | after | Younger, before | after |
+|---|---:|---:|---:|---:|
+| The right card, first tap | 85.2% | 95.0% | 93.4% | 96.9% |
+| Card and place, two taps | 81.1% | 93.8% | 92.1% | 94.6% |
+| By dragging | 96.7% | 96.5% | 98.3% | 98.3% |
+| Weakest letter, two taps (the spring festival) | 80.6% | 87.0% | | |
+
+![The two longest letters, before (left) and after (right)](screenshots/letter_cards_before_after.jpg)
+
+**The calendar**, longest pause at each opening, middle of three runs (Chromium, a garden on day 97, old and new measured in turn):
+
+| | Before | After |
+|---|---:|---:|
+| First opening | 115 ms | 59 ms |
+| Second | 96 ms | 74 ms |
+| Third | 79 ms | 63 ms |
+
+The page was drawn three times over while it found its size, and now once. It looks the same to the pixel on days 4, 40 and 97 and with large text. What is left is making its fourteen squares. Laying the page out during loading costs less than the loading time varies by here from run to run.
 
 ## Playing the two pianos
 

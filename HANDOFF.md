@@ -143,9 +143,15 @@ Built on `be4af82`. [Every number, and what to try on the iPad](docs/TABLETS.md#
 
 - A real iPad and the MacBook, for all of the above. The five things to try are in the tablet notes.
 - The iPad's silent mode mutes the game in the browser. The game respects that. Is this what the family wants?
-- Word cards of a letter for older children lie close together: 82% of imprecise taps find the right one.
 - On Settings (a grown-ups' page) a swipe that begins on a slider moves the slider.
-- The first opening of the calendar takes 120-140 ms in the simulation, most of it for reading pictures.
+
+## Word cards and the calendar (2026-12-24, on `claude/play-performance`)
+
+Two open points of the round above, built on `8c44193`. Not on `main` yet. [Numbers and a picture](docs/TABLETS.md#word-cards-and-the-calendar-2026-12-24-against-8c44193).
+
+- **The word cards of a letter** (`compose_letter.gd`) share out the whole tray: wider gaps, taller rows, long phrases on two lines instead of in tiny print. The paper gives up a little height for it. A sixth colour keeps two kinds of words from sharing the green. Every letter is checked at both levels in `tests/small_fingers.gd`. A card changes its shape between tray and paper with `DragPiece.reshape`.
+- **The calendar** is laid out once beside the screen while the loading picture is up (`CalendarPanel.sample`, called in `draw_ahead.gd`). When it opens, everything drawn on it waits (`waits`) until the page has its size. Something new that is drawn on this page belongs in `_drawn` too. It looks the same as before, pixel for pixel.
+- **For the merge:** ten checks more than `main`. `MIN_CHECKS` is left as it was, as in the cottage and pinwheel branches, so that one number can be set at the end. `assets/rehearsal.tres` is unchanged.
 
 ## Walking, touching and waiting (2026-12-23)
 
