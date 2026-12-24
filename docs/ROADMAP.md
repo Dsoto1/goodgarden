@@ -4,11 +4,13 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Free time around the valley, 24 December** — [What changed](review/FREE_TIME.md), on `claude/nifty-brown-a73kyb`, not on `main` yet. Next: the owner's choices on [ages and levels](design/AGES.md) and on when free play opens during the day.
+
 **Design review · The kitten and the pinwheel.** [Leave room for curiosity](design/GAMEPLAY.md#curiosity-in-everyday-places) now guides optional play. The [cottage and garden scenes](design/CURIOSITY_AT_HOME.md) are proposed first examples. The [assignment prompts](design/CURIOSITY_BRIEFS.md) separate the two scenes and a joint playtest. Implementation awaits the owner's choice.
 
 **Play inside the village, 24 December** — [Room games and scrapbook](review/PLAYROOMS.md). The 52 extra rooms and six additional play spots share eight kinds of play. Try a first visit on a physical tablet. Can a child find the work, do something, open the resulting picture and find it again without help? Watch for accidental walks after leaving a picture, pauses on the first painting, and a slow second visit. Next art pass should follow what children actually replay. Start with the similar inns and the workshop if the games there still feel interchangeable.
 
-**Living scrapbook, 24 December** — [Gallery, controls and performance notes](review/SCRAPBOOK.md). On an iPad, compare opening a short book and a year's worth of pages. Try swiping from a postcard, a favourite saved just before closing, switching siblings, and pausing in the middle of a job. Keep the portrait still and the six pictures per sheet.
+**Living scrapbook, 24 December** — [Gallery, controls and performance notes](review/SCRAPBOOK.md). On an iPad, compare opening a short book and a year's worth of pages. Try swiping from a postcard, switching siblings, and pausing in the middle of a job. Keep the portrait still and the six pictures per sheet.
 
 **Word cards and the calendar, 24 December** — [What changed](../HANDOFF.md#word-cards-and-the-calendar-2026-12-24-on-claudeplay-performance), [numbers](TABLETS.md#word-cards-and-the-calendar-2026-12-24-against-8c44193). The cottage is spread out as well: calendar in the middle of the back wall, mirror by the hat pegs. Ready on `claude/play-performance`, not on `main` yet. Next, let an older child fill in the Ship's Log or the spring thank-you on a tablet, and open the calendar as the first thing after loading.
 

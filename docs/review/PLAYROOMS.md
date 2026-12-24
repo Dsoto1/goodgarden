@@ -35,7 +35,7 @@ Look through the red gates at the farm. The coast has a view across the water, a
 
 ## Finding a memory again
 
-**Backpack → Scrapbook** opens the pictures. A new book offers four pictures to start with. One page opens directly. A bigger book shows the newest six first. Touch a picture, then **My favorite** to put it on the pause page. Tap the picture on Pause to return. **My daily journal** still has the letters, earlier days and discoveries.
+**Backpack → Scrapbook** opens the pictures. A new book offers four pictures to start with. One page opens directly. A bigger book shows the newest six first. Touch a picture to see it large. Pause shows the newest one; tap it to open the book. (The heart was taken out on 24 December.) **My daily journal** still has the letters, earlier days and discoveries.
 
 | First picture | Pick a memory | A favourite |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Look through the red gates at the farm. The coast has a view across the water, a
 
 ## What is saved
 
-The 52 visit rooms and six optional activities in job rooms use the permanent numbers in `scripts/ui/visit_pages.gd`. A replay updates the same journal entry. Keeping entries in order protects older favourite indexes. Only finished games change the room. Existing partial displays still load. No lesson, score or daily requirement depends on these games.
+The 52 visit rooms and six optional activities in job rooms use the permanent numbers in `scripts/ui/visit_pages.gd`. A replay updates the same journal entry. Only finished games change the room. Existing partial displays still load. No lesson, score or daily requirement depends on these games.
 
 One shared 1024 × 1024 sheet provides sixteen paintings. The game mounts one activity at a time. A completed strip of patches in a visit room uses one baked surface. The gallery builds at most six choices at once. There is no second 3D scene running in the scrapbook.
 

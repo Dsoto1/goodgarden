@@ -1,8 +1,8 @@
 # My scrapbook
 
-These are the first album screens. See [room games and the picture book](PLAYROOMS.md) for the current controls.
+These are the first album screens. **The favourite was taken out again on 24 December** (the owner: it isn’t needed): Pause shows the newest picture, and pages and pictures have no heart. The pictures below that show one are from before. See [room games and the picture book](PLAYROOMS.md) for the current controls.
 
-Open **Backpack → Journal**. Touch a postcard to open that moment, or tap **My scrapbook** to start with the picture on the left. **Pick a picture** opens six at a time. **Pin to pause** keeps a favourite beside the child's portrait. Tap **Unpin** to follow the latest memory again.
+Open **Backpack → Journal**. Touch a postcard to open that moment, or tap **My scrapbook** to start with the picture on the left. **Pick a picture** opens six at a time.
 
 ![A watercolour bouquet, Miss Miriam’s portrait and her note about a bee](scrapbook/fgift.webp)
 
@@ -43,7 +43,7 @@ In a separate local browser run at 960 × 720, simulated Chromium touches select
 | ![A new friend, on the original day](scrapbook/touch-lamb.webp) | ![The lamb on the web pause page](scrapbook/touch-pause.webp) |
 
 - On a physical tablet, tap a postcard and then swipe starting on the same card. The swipe should turn into scrolling without opening a picture. Check **More** with large text and try the arrows on the last partial sheet.
-- Pin a favourite and close immediately. Reopen the same garden and pause. Switch gardens and check that the other child's page stays theirs. Open the scrapbook from pause during a job. On closing the book the job should still be paused.
+- Switch gardens and check that the other child's page stays theirs. Open the scrapbook from pause during a job. On closing the book the job should still be paused.
 - Try the first opening offline after the whole game loads. Check that turning through a long journal never makes more than six thumbnails at once. Try the same book after resizing and switching to portrait.
 - Try **Less motion** before petting a lamb and walking on wet ground. The page should still appear. Neither the jump nor new tracks should play.
 
@@ -51,4 +51,4 @@ In a separate local browser run at 960 × 720, simulated Chromium touches select
 
 The nine new illustrations share one 972 × 972 sheet. The imported texture is 363,126 bytes in the local Godot build and loads on first use. It is outside the startup art list. A portrait uses one frame at 160 × 200 without multisampling. Page decorations redraw on changes. The four pennants share one mesh. The gable trim joins the existing static buildings. Footprints reuse the sixteen snow slots and update only on a stride.
 
-The garden stores one optional number for the favourite, an index into the append-only journal. Preserve entry order when migrating a save. Out-of-range favourites fall back to the latest page. See [the automated checks](../../tests/scrapbook.gd).
+Preserve entry order in the append-only journal when migrating a save. A favourite left in an older save is ignored. See [the automated checks](../../tests/scrapbook.gd).
