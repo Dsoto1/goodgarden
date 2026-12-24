@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Piano sound, 24 December** — [Independent volume and test steps](TABLETS.md#playing-the-two-pianos). Walk the meadow keys in the rain and try the backpack keys and animal buttons on Mac Safari and iPad. Include a return from a background tab. Preserve the quick response of the prepared samples and the family's master mute.
+
 **Storybook activity tables, 24 December** — [Eight tablet captures and checks](review/ACTIVITY_ART.md). The shared pieces, picture tags, nature scenes, growth cards, work surfaces and bakery oven are in place. Next device check is to sort the older mill and harbor boards on a small tablet, including a tap on the label itself.
 
 **Cottage, spelling and both pianos** — [Cottage layout and picture clues](review/COTTAGE_CARDS.md). The two bread locations, the cat’s corner and 32 illustrations are in place. Check the [two pianos on a tablet](TABLETS.md#playing-the-two-pianos) with built-in speakers before drawing conclusions about audible delay. Record the device and browser along with the result.

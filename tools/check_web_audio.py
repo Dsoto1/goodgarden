@@ -1,10 +1,10 @@
 """Check the exported game's actual Web Audio output in an isolated browser."""
 
+import argparse
 import functools
 import http.server
 import os
 from pathlib import Path
-import sys
 import threading
 
 from playwright.sync_api import sync_playwright
@@ -19,6 +19,8 @@ AudioNode.prototype.connect = function (...args) {
     const result = connect.apply(this, args);
     if (args[0] === this.context.destination) {
         const meter = this.context.createAnalyser();
+        // Keep short attacks in view across a slow software-rendered frame.
+        meter.fftSize = 32768;
         connect.call(this, meter);
         const samples = new Float32Array(meter.fftSize);
         setInterval(() => {
@@ -33,14 +35,89 @@ AudioNode.prototype.connect = function (...args) {
 """
 
 
-def check(url):
+# A disposable browser starts on the low C. Silence everything except the
+# child's instruments in the real Godot 4.3 settings file. Otherwise the
+# weather alone can pass every output check, even with a broken piano.
+PIANO_GARDEN = """
+() => new Promise((resolve, reject) => {
+    localStorage.setItem("the-good-garden:garden_1", JSON.stringify({
+        schema_version: 2, revision: 1, days: {current_day: 77},
+        invitations: {pending_id: ""}, journal: [], observations: [],
+        discovery: {home: 1, garden: 2, village: 2},
+        player: {position: [-21.24, 0.2, 2.78], facing: 0},
+        world: {"player.name": "Fern", "player.gender": "girl"}
+    }));
+    const req = indexedDB.open("/userfs", 21);
+    req.onerror = () => reject(req.error);
+    req.onupgradeneeded = () => {
+        req.result.createObjectStore("FILE_DATA").createIndex("timestamp", "timestamp");
+    };
+    req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction("FILE_DATA", "readwrite");
+        const contents = new TextEncoder().encode(JSON.stringify({
+            volume_ambience: 0, volume_effects: 0, volume_music: 0
+        }));
+        const files = tx.objectStore("FILE_DATA");
+        let path = "/userfs";
+        for (const dir of ["godot", "app_userdata", "The Good Garden"]) {
+            path += "/" + dir;
+            files.put({timestamp: new Date(), mode: 16895}, path);
+        }
+        files.put({timestamp: new Date(), mode: 33206, contents}, path + "/settings.json");
+        tx.onabort = () => reject(tx.error);
+        tx.oncomplete = () => { db.close(); resolve(); };
+    };
+})
+"""
+
+
+def check_pianos(page):
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#gg-garden", state="visible", timeout=90000)
+    page.wait_for_selector("#gg-garden", state="hidden", timeout=240000)
+
+    def measure(label, action):
+        page.wait_for_timeout(2600)
+        page.evaluate("window.gardenPeak = 0")
+        page.wait_for_timeout(500)
+        if page.evaluate("window.gardenPeak") > 0.002:
+            raise SystemExit(f"Expected quiet before {label}")
+        action()
+        page.wait_for_function("window.gardenPeak > 0.02", timeout=30000)
+        print(f"{label} reached the browser output, peak {page.evaluate('window.gardenPeak'):.3f}")
+
+    try:
+        measure("Walking on a key", lambda: page.keyboard.down("d"))
+    finally:
+        page.keyboard.up("d")
+    page.touchscreen.tap(538, 328)  # Backpack
+    page.wait_for_timeout(1800)
+    page.touchscreen.tap(364, 199)  # Music
+    measure("Backpack key", lambda: page.touchscreen.tap(137, 230))
+    measure("Drum", lambda: page.touchscreen.tap(130, 297))
+    measure("Cat", lambda: page.touchscreen.tap(347, 297))
+
+
+def check(url, piano=False):
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-        page = browser.new_page(viewport={"width": 800, "height": 450}, has_touch=True)
+        browser = playwright.chromium.launch(
+            executable_path=os.getenv("CHROMIUM"), ignore_default_args=["--mute-audio"],
+            args=["--enable-gpu", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=gl"]
+            if os.getenv("DISPLAY") else [],
+        )
+        page = browser.new_page(viewport={"width": 640, "height": 360}, has_touch=True)
         page.add_init_script(METER)
+        if piano:
+            page.goto(url.replace("index.html", "index.png"))
+            page.evaluate(PIANO_GARDEN)
         page.goto(url)
         page.wait_for_selector("#canvas", timeout=90000)
         page.wait_for_selector("#status", state="detached", timeout=90000)
+        if piano:
+            check_pianos(page)
+            browser.close()
+            return
         # Unlock audio on browsers that require a gesture. Stay on the title,
         # where the only sound should be the meadow, with reading switched off.
         page.touchscreen.tap(15, 15)
@@ -55,13 +132,17 @@ def check(url):
 
 
 if __name__ == "__main__":
-    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/web")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path, nargs="?", default=Path("build/web"))
+    parser.add_argument("--piano", action="store_true", help="Isolate the two pianos and sound pads")
+    args = parser.parse_args()
+    folder = args.folder
     if not (folder / "index.html").is_file():
         raise SystemExit(f"Missing Web export in {folder}")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(folder))
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            check(f"http://127.0.0.1:{server.server_port}/index.html")
+            check(f"http://127.0.0.1:{server.server_port}/index.html", args.piano)
         finally:
             server.shutdown()

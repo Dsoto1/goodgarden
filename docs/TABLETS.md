@@ -10,6 +10,12 @@ and use, drag pieces, hold a button to hear it).
 
 ## Playing the two pianos
 
+In **Pause → Settings**, leave **All sound** and **Piano & pads** up. Turn **Little sounds** and **Music** down to zero. The floor keys, Backpack piano, Bells, Listen and all eight sound buttons should still play. Village cues and background music should stay quiet. Switch **Piano & pads** off and reopen the keyboard. The hint should name the muted setting. Repeat with **All sound** off. Restore the family's choices afterwards.
+
+With Playwright and Chromium installed, run `python3 tools/check_web_audio.py --piano build/web` on the processed export. This uses a fresh browser profile with the other faders down, checks for quiet before each action and measures the signal feeding the browser output after a step, a tap, the drum and the cat. Omit `--piano` for the original title ambience check. Both tests stop at the browser output. On Mac Safari and a physical tablet, listen on the speakers again after switching tabs and returning.
+
+On 24 December the WebKit comparison used the same rainy garden with Music and Little sounds muted. On `74d25aa` the effects signal stayed below 0.0002 during seven steps, 16 taps, an eight-key slide and the eight sound buttons. With the separate instrument fader, the signal exceeded 0.07 for each action. A bell also sounded after switching tabs. In Chromium the isolated test measured peaks of 0.412 for a step, 0.410 for a tap, 0.405 for the drum and 0.178 for the cat. These are digital signal levels in a Linux browser test. They cannot measure speaker latency on a Mac.
+
 Open **Backpack → Music**. Tap a key quickly, then play with two fingers and slide along the row. The little light shows even a tap that starts and ends within one frame. Try the raised keys, switch voices, open the songbook and leave. The game restores the previous input setting for scrolling and walking.
 
 In the meadow, walk from the low end to the high end in the rain, stop, then turn around. Listen for a single attack per key with no boot sound over it. The player now checks the center of the step immediately after movement. The wider area around the instrument still handles the rain and background music.

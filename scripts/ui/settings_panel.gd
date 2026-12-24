@@ -18,6 +18,7 @@ func show_settings() -> void:
 	_slider(tr("All sound"), "volume_master", 0.0, 1.0, 0.05)
 	_slider(tr("Nature sounds"), "volume_ambience", 0.0, 1.0, 0.05)
 	_slider(tr("Music"), "volume_music", 0.0, 1.0, 0.05)
+	_slider(tr("Piano & pads"), "volume_instruments", 0.0, 1.0, 0.05)
 	_slider(tr("Little sounds"), "volume_effects", 0.0, 1.0, 0.05)
 	_slider(tr("Reading voice"), "volume_voice", 0.0, 1.0, 0.05)
 	var done := UiStyle.story_button(tr("Done"), true, "yes")

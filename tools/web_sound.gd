@@ -1,5 +1,5 @@
 extends SceneTree
-## Mends two faults of Godot 4.3's sound code for browsers in an exported
+## Adapts Godot 4.3's sound code for browsers in an exported
 ## index.js. tools/build_web.sh runs it after every export:
 ##   godot --headless --path . --script res://tools/web_sound.gd -- index.js
 ##
@@ -11,7 +11,25 @@ extends SceneTree
 ##
 ## A browser lets any number of players share one copy, and goes round a loop
 ## by itself, without a gap.
+##
+## The two pianos and sound pads are centered AudioStreamPlayers. Keep
+## their two channels together from the sample to the instrument fader.
+## This avoids a six-way surround split and recombination on every press.
+## Leave positioned village sounds on Godot's own multichannel mixer.
+const INSTRUMENT_ROUTE := """static create(bus){
+	if (bus.getId() !== globalThis.ggInstrumentBus) return new GodotAudio.SampleNodeBus(bus);
+	const gain = GodotAudio.ctx.createGain();
+	gain.connect(bus.getInputNode());
+	return {
+		getInputNode() { return gain; },
+		getOutputNode() { return gain; },
+		setVolume(volume) { gain.gain.value = volume[GodotAudio.GodotChannel.CHANNEL_L]; },
+		clear() { gain.disconnect(); }
+	};
+}"""
+
 const CHANGES := [
+	["static create(bus){return new GodotAudio.SampleNodeBus(bus)}", 1, INSTRUMENT_ROUTE],
 	["getAudioBuffer(){return this._duplicateAudioBuffer()}", 1,
 		"getAudioBuffer(){return this._audioBuffer}"],
 	["this._source.buffer=this.getSample().getAudioBuffer();", 2,

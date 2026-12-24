@@ -121,4 +121,4 @@ func _sound(note: int) -> void:
 		var key: MeshInstance3D = _keys[note]
 		key.position.y -= .03
 		key.material_override.set_shader_parameter("pressed", true)
-		ToyPiano.play_note(get_tree(), note)
+		ToyPiano.play_key(get_tree(), note)

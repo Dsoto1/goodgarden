@@ -126,7 +126,7 @@ func show_keyboard() -> void:
 	_page.add_child(header)
 	_badge = Icon.Glyph.new("bird", 50)
 	header.add_child(_badge)
-	_hint = UiStyle.label("Slide across the keys or pick a song!", "PromptLabel")
+	_hint = UiStyle.label(_play_hint("Slide across the keys or pick a song!"), "PromptLabel")
 	_hint.size_flags_horizontal = SIZE_EXPAND_FILL
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_theme_font_size_override("font_size", mini(35, roundi(30 * UiStyle.text_scale())))
@@ -161,12 +161,12 @@ func show_keyboard() -> void:
 		b.set_meta(&"spoken", tr(f[1]))
 		b.pressed.connect(func() -> void:
 			_drummed = Engine.get_process_frames()
-			ToyPiano.play_fun(get_tree(), sound))
+			ToyPiano.play_pad(get_tree(), sound))
 		# The engine makes a mouse, and so a press, of the first finger only.
 		b.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventScreenTouch and event.pressed:
 				if _drummed != Engine.get_process_frames():
-					ToyPiano.play_fun(get_tree(), sound)
+					ToyPiano.play_pad(get_tree(), sound)
 				_drummed = -1)
 		fun.add_child(b)
 	_page.add_child(fun)
@@ -379,11 +379,19 @@ func _show_keys() -> void:
 	_page.show()
 
 
+func _play_hint(prompt: String) -> String:
+	if Settings.get_value("volume_master") <= 0.0:
+		return tr("All sound is off in Settings.")
+	if Settings.get_value("volume_instruments") <= 0.0:
+		return tr("Piano & pads are off in Settings.")
+	return prompt
+
+
 func _free_play() -> void:
 	_stop_demo()
 	_song = []
 	_step = 0
-	_hint.text = "Play your own tune!"
+	_hint.text = _play_hint("Play your own tune!")
 	_badge.kind = "music"
 	_badge.queue_redraw()
 	_free.hide()
@@ -405,7 +413,7 @@ func _sample() -> void:
 	if _index >= _song.size():
 		_stop_demo()
 		return
-	ToyPiano.play_note(get_tree(), _song[_index], _voice)
+	ToyPiano.play_key(get_tree(), _song[_index], _voice)
 	_preview.start(_beats[_index])
 	_index += 1
 	_glow()
@@ -513,7 +521,7 @@ func _bind(b: Button, note: int) -> void:
 			b.draw_circle(at, 8, Color("ffcd44"), true, -1, true)
 			b.draw_circle(at, 5, Color("ffffdf"), true, -1, true))
 	b.button_down.connect(func() -> void:
-		ToyPiano.play_note(get_tree(), note, _voice)
+		ToyPiano.play_key(get_tree(), note, _voice)
 		_afterglow[note] = .11
 		b.queue_redraw()
 		set_process(true)

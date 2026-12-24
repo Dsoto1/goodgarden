@@ -72,8 +72,21 @@ static var _next := 0
 
 
 ## Plays note `midi` in `voice` ("piano" or "bells").
-static func play_note(tree: SceneTree, midi: int, voice := "piano") -> void:
-	_play(tree, _note(midi, voice), 0.0 if voice == "piano" else -6.0)
+static func play_note(tree: SceneTree, midi: int, voice := "piano", bus := "Effects") -> void:
+	_play(tree, _note(midi, voice), 0.0 if voice == "piano" else -6.0, bus)
+
+
+## A family can turn down footsteps, chimes and background music and
+## still play both keyboards. Keep the animal buttons on the same voices.
+static func play_key(tree: SceneTree, midi: int, voice := "piano") -> void:
+	play_note(tree, midi, voice, AudioService.INSTRUMENTS)
+
+
+static func play_pad(tree: SceneTree, sound: String) -> void:
+	if FUN.has(sound):
+		_play(tree, _fun(sound), -6.0, AudioService.INSTRUMENTS)
+	else:
+		_play(tree, AudioService.world_stream(sound), 0.0, AudioService.INSTRUMENTS)
 
 
 ## Plays one of the fun sounds: "drum", "clap", "whistle", or an animal
@@ -108,12 +121,13 @@ static func prepare_players(tree: SceneTree) -> void:
 			_players.append(p)
 
 
-static func _play(tree: SceneTree, stream: AudioStream, level := -6.0) -> void:
+static func _play(tree: SceneTree, stream: AudioStream, level := -6.0, bus := "Effects") -> void:
 	prepare_players(tree)
 	var p := _players[_next]
 	_next = (_next + 1) % _players.size()
-	p.volume_db = level
 	p.stream = stream
+	p.bus = bus
+	p.volume_db = level
 	p.play()
 
 

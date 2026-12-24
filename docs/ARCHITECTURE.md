@@ -35,7 +35,7 @@ tests/               Headless test runner (unit + end-to-end)
 | LearningObservationService | `Observations` | Local log; `summarize()` gives plain sentences. Reflection activities only report that a material was chosen and time spent retelling. |
 | JournalService | `Journal` | Letters, work, optional real-world invitations (a "We tried it" tick that costs nothing when left blank). |
 | Map/DiscoveryService | `Discovery` | Places walked to; the map unlocks after three and offers travel only there. |
-| AudioService | `AudioService` | Ambient sounds, soft cues, captions and optional on-device narration. Reading starts off. Settings format 2 records the family’s choice. The mixer grows via `bus_count` to preserve the Master output on Godot 4.3 Web. |
+| AudioService | `AudioService` | Ambient sounds, soft cues, instruments, captions and optional on-device narration. Reading starts off. Settings format 2 records the family’s choice. The mixer grows via `bus_count` to preserve the Master output on Godot 4.3 Web. Only the two centered keyboards, song previews and sound pads use the Instruments bus and its stereo route in `tools/web_sound.gd`. |
 | AccessibilitySettings | `Settings` | Per-device JSON in `user://settings.json`, kept separate from the save. |
 | — | `Content` | Loads every JSON under `content/` once at boot. |
 | — | `InputSetup` | Input actions registered in code (keys, gamepad buttons and axes). |

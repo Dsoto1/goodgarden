@@ -21,6 +21,7 @@ const DEFAULTS := {
 	"volume_master": 0.8,
 	"volume_ambience": 0.7,
 	"volume_effects": 0.7,
+	"volume_instruments": 0.7,
 	"volume_voice": 1.0,
 	"volume_music": 0.6,
 	"parents_intro_seen": false, # the grown-ups' page opens on "About" the first time

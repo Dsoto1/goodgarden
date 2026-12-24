@@ -17,7 +17,8 @@ signal reading_changed(enabled: bool)
 
 const VoiceRanking := preload("res://scripts/voice/voice_ranking.gd")
 const MIX_RATE := 22050
-const BUSES := ["Ambience", "Effects", "Voice", "Music"]
+const INSTRUMENTS := "Instruments"
+const BUSES := ["Ambience", "Effects", "Voice", "Music", INSTRUMENTS]
 const AUDIO_DIR := "res://assets/third_party/audio/"
 ## Recorded sounds by name. A name with several files picks one at random each
 ## time, so repeated sounds (placing pieces, footsteps) don't sound mechanical.
@@ -97,6 +98,10 @@ func _ready() -> void:
 			var idx := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(idx, bus_name)
 			AudioServer.set_bus_send(idx, "Master")
+	if OS.has_feature("web"):
+		# tools/web_sound.gd can use a single stereo gain for this bus.
+		# Only the two non-spatial keyboards and their sound pads use it.
+		JavaScriptBridge.get_interface("window").ggInstrumentBus = AudioServer.get_bus_index(INSTRUMENTS)
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Ambience"
@@ -421,7 +426,7 @@ func _mix_air(gain: float) -> void:
 func _apply_volumes() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.get_value("volume_master"), 0.0001)))
 	_mix_air(_air_gain)
-	for pair: Array in [["Effects", "volume_effects"], ["Voice", "volume_voice"], ["Music", "volume_music"]]:
+	for pair: Array in [["Effects", "volume_effects"], [INSTRUMENTS, "volume_instruments"], ["Voice", "volume_voice"], ["Music", "volume_music"]]:
 		var idx := AudioServer.get_bus_index(pair[0])
 		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(Settings.get_value(pair[1]), 0.0001)))
 
