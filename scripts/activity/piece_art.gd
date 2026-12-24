@@ -735,13 +735,37 @@ static func _word_card(ci: CanvasItem, word: String, size: Vector2, outline: boo
 	if not icon.is_empty():
 		var center := Vector2(size.y * 0.55, face.get_center().y)
 		ci.draw_circle(center, face.size.y * 0.43, Color(tint, 0.14), true, -1, true)
-		LiteracyArt.stamp(ci, icon, Rect2(center - Vector2.ONE * 17, Vector2.ONE * 34))
+		var edge := size.y * 0.74
+		LiteracyArt.stamp(ci, icon, Rect2(center - Vector2.ONE * edge / 2.0, Vector2.ONE * edge))
 		left = size.y - 4
-	var fsize := int(size.y * 0.57)
+	var fsize := int(data.get("print", size.y * 0.57))
 	var room := size.x - left - 16
+	var font := UiStyle.font()
+	if data.has("print") and size.y >= 50.0 and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > room and " " in word:
+		var two := halves(word)
+		fsize = mini(fsize, int((size.y - 9.0) / 2.05))
+		while fsize > 12 and two.any(func(s: String) -> bool: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > room):
+			fsize -= 1
+		for k in 2:
+			ci.draw_string(font, Vector2(left + 8, face.get_center().y + fsize * (0.31 + (k - 0.5) * 0.98)), two[k], HORIZONTAL_ALIGNMENT_CENTER, room, fsize, INK)
+		return
 	while fsize > 12 and UiStyle.font().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > room:
 		fsize -= 1
 	ci.draw_string(UiStyle.font(), Vector2(left + 8, face.get_center().y + fsize * 0.31), word, HORIZONTAL_ALIGNMENT_CENTER, room, fsize, INK)
+
+
+## A phrase as two lines of about the same length; a single word stays one.
+static func halves(phrase: String) -> Array[String]:
+	var words := phrase.split(" ")
+	var best: Array[String] = [phrase]
+	var least := INF
+	for k in range(1, words.size()):
+		var two: Array[String] = [" ".join(words.slice(0, k)), " ".join(words.slice(k))]
+		var wide := maxf(UiStyle.font().get_string_size(two[0]).x, UiStyle.font().get_string_size(two[1]).x)
+		if wide < least:
+			least = wide
+			best = two
+	return best
 
 
 static func _sheep(ci: CanvasItem, at: Vector2, r: float, outline: bool) -> void:

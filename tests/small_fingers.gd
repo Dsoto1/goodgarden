@@ -12,6 +12,7 @@ static func run(suite: Node) -> void:
 	await _holding(suite)
 	await _notes(suite)
 	await _squares(suite)
+	await _letters(suite)
 	AudioService._pointer_is_mouse = was
 
 
@@ -163,3 +164,62 @@ static func _squares(suite: Node) -> void:
 	suite.check(not step.walker.dragging and step.is_done, "and takes them along the way")
 	step.queue_free()
 	await suite.frames()
+
+
+## Every letter of the game, for younger and older children: room between the
+## word cards, the whole letter on its paper, and a colour for each space.
+static func _letters(suite: Node) -> void:
+	var crowded: Array[String] = []
+	var off_paper: Array[String] = []
+	var same_colour: Array[String] = []
+	var seen := 0
+	for work: ActivityDefinition in Content.activities.values():
+		for level: String in ["younger", "older"]:
+			for config: Dictionary in work.at_level(level).steps:
+				if config.get("primitive", "") != "compose_letter":
+					continue
+				seen += 1
+				var name := "%s (%s)" % [work.id, level]
+				var step := _board(suite, config)
+				if not _roomy(step):
+					crowded.append(name)
+				if step.paper.end.y > step.tray.position.y or step.tray.end.y > step.size.y or step.blanks.any(func(b: DropSlot) -> bool: return not step.paper.encloses(b.get_rect())):
+					off_paper.append(name)
+				var tints := {}
+				for b: DropSlot in step.blanks:
+					tints[step._tint(b.accepts)] = true
+				if tints.size() < step._keys.size():
+					same_colour.append(name)
+				step.free()
+	suite.check(seen > 30 and crowded.is_empty(), "word cards lie well apart in every letter %s" % [crowded])
+	suite.check(off_paper.is_empty(), "every space is on the paper, clear of the tray %s" % [off_paper])
+	suite.check(same_colour.is_empty(), "every space of a letter has a colour of its own %s" % [same_colour])
+
+	var step := _board(suite, {"primitive": "compose_letter", "id": "note", "lines": ["We saw {thing}."],
+		"choices": {"thing": ["the sea and the mountains", "a bun"]}})
+	var card: DragPiece = step.cards[0]
+	var big := card.size
+	step._pick(card)
+	step._place_at(step.blanks[0].center())
+	suite.check(card.placed_in == step.blanks[0] and step.blanks[0].size.x > card.size.x and step.blanks[0].size.y > card.size.y, "a word fits the space it is written in")
+	step._pick(step.cards[1])
+	step._place_at(step.blanks[0].center())
+	suite.check(card.placed_in == null and card.size == big, "a word taken out again is a full card in the tray")
+	step.free()
+	suite.eq(PieceArt.halves("the sea and the mountains"), ["the sea and", "the mountains"] as Array[String], "a long phrase breaks in the middle")
+	await suite.frames()
+
+
+static func _roomy(step: ActivityStep) -> bool:
+	for a: DragPiece in step.cards:
+		if not step.tray.encloses(a.get_rect()):
+			return false
+		for b: DragPiece in step.cards:
+			if a == b:
+				continue
+			if a.get_rect().grow(4).intersects(b.get_rect()):
+				return false
+			var down := absf(a.center().y - b.center().y)
+			if down > 1.0 and down < 62.0:
+				return false
+	return true

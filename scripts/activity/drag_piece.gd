@@ -65,6 +65,16 @@ func set_center(c: Vector2) -> void:
 	position = c - size / 2.0
 
 
+## A card may be bigger on the table than in its place. Its middle stays where
+## it is, also under a finger that holds it.
+func reshape(to: Vector2) -> void:
+	var middle := center()
+	_grab_offset += (to - size) / 2.0
+	size = to
+	pivot_offset = to / 2.0
+	set_center(middle)
+
+
 func set_lying(value: bool) -> void:
 	lying = value
 	rotation = PI / 2.0 if lying else 0.0
