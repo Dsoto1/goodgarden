@@ -78,6 +78,8 @@ static func place(region: Region, n: int, model: String) -> void:
 		frame.add_child(insert)
 		Art.door(insert,0,dye,false)
 		_light(frame,Vector3(-.751,1.421,.135))
+		if n==12:
+			harvest(frame)
 
 
 static func _light(frame: Node3D, at: Vector3) -> void:
@@ -136,3 +138,73 @@ static func _gatehouse(frame: Node3D) -> void:
 		var a := PI*(j+.5)/9
 		var key := j==4
 		MeshKit.box(frame,Vector3(.446 if key else .354,.321,.462),Vector3.UP*1.915+Vector3.RIGHT.rotated(Vector3.BACK,a)*.948,"cloth_gold" if key else "stone").rotation.z=a
+
+
+## Painted carpentry sits on the existing footprints. No new building
+## collider, moving weather vane, light or additional interaction layer.
+static func harvest(frame: Node3D) -> void:
+	# A cornice below the gallery and a carved sheaf on each gatepost.
+	MeshKit.box(frame,Vector3(2.28,.164,.45),Vector3(0,1.866,.012),"way_russet")
+	MeshKit.box(frame,Vector3(2.32,.05,.49),Vector3(0,1.953,.019),"gold")
+	for side: int in [-1,1]:
+		var at := Vector3(side*.826,0,.032)
+		MeshKit.box(frame,Vector3(.297,1.84,.296),at+Vector3.UP*.92,"wood_dark")
+		for y in [.29,1.11,1.69]:
+			MeshKit.box(frame,Vector3(.327,.087,.314),at+Vector3.UP*y,"way_honey")
+		for i in [-1,0,1]:
+			var root := at+Vector3(0,.68,.19)
+			MeshKit.box(frame,Vector3(.026,.53,.033),root,"cloth_gold").rotation.z=.32*i
+			MeshKit.sphere(frame,.059,root+Vector3(-i*.087,.248,0),"cloth_gold",Vector3(.7,2.24,.62),6,4).rotation.z=.32*i
+		MeshKit.box(frame,Vector3(.207,.067,.046),at+Vector3(0,.609,.199),"awning_red")
+	for i in 9:
+		MeshKit.box(frame,Vector3(.246,.209,.093),Vector3((i-4)*.248,1.805,.242),"cloth_cream" if i%2 else "way_russet").rotation.x=-.24
+
+
+static func hen_loft(coop: Node3D) -> void:
+	# The ladder points out of the gable towards the farmyard.
+	var panel := Node3D.new()
+	panel.position.z = .79
+	coop.add_child(panel)
+	MeshKit.box(panel,Vector3(1.37,1.12,.147),Vector3(0,.692,0),"way_plum")
+	MeshKit.box(panel,Vector3(.936,.421,.14),Vector3(0,1.358,0),"way_plum")
+	MeshKit.box(panel,Vector3(.664,.78,.09),Vector3(0,.568,.104),"wood_dark")
+	MeshKit.box(panel,Vector3(.538,.69,.083),Vector3(0,.568,.159),"way_pine")
+	MeshKit.sphere(panel,.052,Vector3(.137,.6,.222),"gold")
+	for side: int in [-1,1]:
+		MeshKit.box(panel,Vector3(.106,1.17,.105),Vector3(side*.64,.68,.114),"cloth_cream")
+		MeshKit.box(panel,Vector3(.12,.634,.22),Vector3(side*.563,1.34,.115),"cloth_cream").rotation.z=.392*side
+		MeshKit.box(panel,Vector3(.609,.136,.24),Vector3(side*.245,1.69,.124),"cloth_cream").rotation.z=-.365*side
+		MeshKit.box(panel,Vector3(.12,.674,.08),Vector3(side*.426,.564,.112),"wood_light")
+	MeshKit.box(panel,Vector3(1.44,.096,.16),Vector3(0,1.015,.145),"wood_light")
+	for i in 2:
+		MeshKit.cylinder(panel,.232-i*.074,.232-i*.074,.11,Vector3(0,1.35,.095+i*.069),"wood_dark" if i==0 else "lantern",14).rotation.x=PI/2
+	MeshKit.box(panel,Vector3(.66,.066,.66),Vector3(0,.119,.444),"wood").rotation.x=.314
+	for i in 3:
+		MeshKit.box(panel,Vector3(.66,.043,.078),Vector3(0,.206-.055*i,.328+.17*i),"wood_light")
+	MeshKit.cylinder(panel,.033,.041,.53,Vector3(0,1.969,0),"wood_dark")
+	MeshKit.sphere(panel,.146,Vector3(0,2.227,0),"cloth_gold",Vector3(1.32,.79,.46))
+	MeshKit.sphere(panel,.096,Vector3(.136,2.331,0),"cloth_gold")
+	MeshKit.sphere(panel,.048,Vector3(.139,2.425,0),"awning_red")
+	MeshKit.sphere(panel,.065,Vector3(.231,2.32,0),"hair_red",Vector3(1,.5,.5))
+	MeshKit.box(panel,Vector3(.17,.223,.076),Vector3(-.191,2.284,0),"way_pine").rotation.z=.56
+
+
+static func mill_porch(region: Region, mill: Vector3) -> void:
+	# The stone pier supporting the axle is the way inside. Keep the big
+	# wheel and the grain activity to the right individually tappable.
+	var pier := Node3D.new()
+	pier.name = "MillPorch"
+	pier.position = mill+Vector3(0,0,2.95)
+	region.add_child(pier)
+	MeshKit.box(pier,Vector3(1.42,1.57,.69),Vector3(0,.785,-.266),"stone")
+	var door := Node3D.new()
+	door.scale=Vector3.ONE*.72
+	door.position.z=.119
+	pier.add_child(door)
+	Art.door(door,0,"enamel_dark",false)
+	for s: int in [-1,1]:
+		MeshKit.box(pier,Vector3(.184,1.52,.213),Vector3(.619*s,.76,.144),"wood_dark")
+		MeshKit.box(pier,Vector3(1.122,.131,.808),Vector3(.415*s,1.762,.124),"roof_red").rotation.z=-s*.413
+		MeshKit.box(pier,Vector3(1.132,.105,.081),Vector3(.415*s,1.742,.558),"cloth_cream").rotation.z=-s*.413
+		MeshKit.box(pier,Vector3(.244,.104,.26),Vector3(.619*s,.24,.144),"way_honey")
+	MeshKit.box(pier,Vector3(1.41,.154,.143),Vector3(0,1.54,.15),"wood_dark")

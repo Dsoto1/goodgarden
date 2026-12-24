@@ -106,12 +106,17 @@ func build(outside: World) -> void:
 		var region: Region = world.regions[h[0]]
 		var pos := threshold(region, number)
 		var outward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(h[5]))
-		var d := _door(number, region, pos, h, pos + outward * 1.15, h[5])
+		var landing := pos + outward * 1.15
+		if number == 10:
+			landing += Vector3(-.66,0,.30) # see the hatch past the child's shoulder
+		var d := _door(number, region, pos, h, landing, h[5])
 		if Fronts.FRONTS.has(number):
 			Fronts.target(d,number)
 			continue
 		# Taller targets over the painted doors, with the ground in front free.
 		d.tap_box(pos - outward * 0.44 + Vector3.UP, Vector3(1.2, 1.9, 1.2))
+		if number == 16:
+			d.tap_box(pos + Vector3(0,1.11,.53),Vector3(1.34,1.44,.43))
 		if number == 10:
 			# The hens gather at the foot of the ramp. Keep the arched
 			# hatch above them tappable without competing for their pats.
@@ -196,7 +201,8 @@ func _prepare(number: int) -> bool:
 	if not doors.has(number) or not doors[number].is_available():
 		return false
 	if active and active.region_id == _id(number):
-		return true
+		if number != 7 or active.toy.flower == SeedGarden.last_flower():
+			return true
 	if active:
 		world.regions.erase(active.region_id)
 		world.remove_child(active)

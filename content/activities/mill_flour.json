@@ -59,7 +59,7 @@
 		}
 	],
 	"outro": [
-		{"speaker": "tobias", "text": "Just right! Thank you. This flour will become bread. Will you come and bake it with me?", "button": "Yes, please, Mr. Tobias!"}
+		{"speaker": "tobias", "text": "Just right! Thank you. Look for your flour in the bakery tomorrow. Will you come and bake with me?", "button": "Yes, please, Mr. Tobias!"}
 	],
 	"world_effects": [
 		{"op": "set", "fact": "village.flour_day", "value": "$day"}

@@ -215,23 +215,55 @@ static func watering_can(parent: Node3D, pos: Vector3, rot_y := 0.0) -> Node3D:
 	return r
 
 
-## A little painted name sign on a stake, the child's own lettering ("hen"),
-## readable from both sides.
+## Trail words face both directions. A carved clue sits above each
+## word so an early reader can match the picture, even from behind.
 static func name_sign(parent: Node3D, pos: Vector3, rot_y: float, word: String) -> Node3D:
 	var r := _root(parent, "NameSign_" + word, pos, rot_y)
-	MeshKit.box(r, Vector3(0.08, 0.9, 0.08), Vector3(0, 0.45, 0), "wood_dark")
-	MeshKit.box(r, Vector3(0.8, 0.36, 0.05), Vector3(0, 0.92, 0), "wood_light")
-	for side: float in [-1.0, 1.0]:
+	var t := Trimmings.new()
+	t.stick(Vector3.ZERO,Vector3.UP*1.36,.076,t.WOOD_DARK,.86)
+	t.stick(Vector3.ZERO,Vector3.UP*.226,.114,t.WOOD,.79)
+	t.box(Vector3.UP*.88,Vector3(1.16,.54,.131),t.PINE_DARK)
+	t.box(Vector3.UP*.88,Vector3(1.09,.477,.149),t.GOLD)
+	t.box(Vector3.UP*.88,Vector3(1.04,.422,.159),t.CREAM)
+	for s: int in [-1,1]:
+		t.ball(Vector3(s*.46,.88,0),.041,t.WOOD,Vector3(1,1,2.44))
+		t.ball(Vector3(s*.201,1.23,0),.144,t.PINE_LIGHT,Vector3(1.22,.48,.38),0,Basis(Vector3.BACK,.44*s))
 		var label := Label3D.new()
 		label.text = word
 		label.font = UiStyle.font()
 		label.font_size = 96
-		label.pixel_size = 0.0042
-		label.modulate = Color("8a2f26")
+		var width := label.font.get_string_size(word,HORIZONTAL_ALIGNMENT_CENTER,-1,96).x
+		label.pixel_size = minf(.00448,.79/maxf(1,width))
+		label.modulate = Color("47291c")
 		label.outline_size = 0
-		label.position = Vector3(0, 0.9, side * 0.03)
-		label.rotation.y = 0.0 if side > 0 else PI
+		label.position = Vector3(0,.875,s*.095)
+		label.rotation.y = 0.0 if s > 0 else PI
 		r.add_child(label)
+		var at := Vector3(0,1.35,.087*s)
+		t.stick(at-Vector3.BACK*.08*s,at,.203,t.WOOD_DARK,1.,0,14)
+		at.z += s*.012
+		match word:
+			"web":
+				for i in 6:
+					var a := Vector3.UP.rotated(Vector3.BACK,i*PI/3)
+					t.stick(at,at+a*.17,.011,t.CREAM)
+					t.stick(at+a*.116,at+a.rotated(Vector3.BACK,PI/3)*.116,.013,t.CREAM)
+			"log":
+				t.stick(at,at+Vector3.BACK*s*.026,.154,t.GOLD)
+				t.stick(at,at+Vector3.BACK*s*.031,.111,t.WOOD)
+				t.stick(at,at+Vector3.BACK*s*.036,.062,t.GOLD)
+			"bug":
+				t.ball(at,.157,t.RED,Vector3(.9,1,.34))
+				t.ball(at+Vector3.UP*.104,.071,t.COAL)
+				for x in [-1,1]:
+					for y in [-1,1]:
+						t.ball(at+Vector3(x*.061,y*.049-.017,.049*s),.028,t.COAL)
+			"fox":
+				t.stick(at-Vector3.UP*.144,at+Vector3.UP*.099,.041,t.CARROT,4.)
+				for x in [-1,1]:
+					t.stick(at+Vector3(.089*x,.081,0),at+Vector3(.133*x,.176,0),.064,t.CARROT,.1)
+					t.ball(at+Vector3(.065*x,.027,.098*s),.024,t.COAL)
+	t.finish(r,"TrailBadge")
 	return r
 
 

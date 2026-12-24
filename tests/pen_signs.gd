@@ -136,7 +136,7 @@ static func _new_garden(suite: Node, main: Main, signs: Dictionary) -> void:
 	await suite.wait(2.5)
 	suite.eq(WorldState.get_fact("home.signs_day"), 2, "the new boards are up that day")
 	suite.check(_straight(signs["hen"]) and _straight(signs["pig"]) and _in_pieces(signs["cow"]), "the hens and the pigs have a good sign; the cows' waits")
-	suite.check(home.get_node_or_null("NameSigns") == null or home.find_child("NameSign_cat", true, false) != null, "the cat has its small one")
+	suite.check(home.get_node("CatBasket/StitchedWord").visible and home.find_child("NameSign_cat", true, false) == null, "the cat word belongs indoors on the pillow")
 	suite.check(main.world.find_child("NameSign_hen", true, false) == null and main.world.find_child("NameSign_pig", true, false) == null, "and no pen has two")
 	WorldState.set_fact("home.signs", ["hen", "cat", "pig", "cow"])
 	await suite.frames(2)

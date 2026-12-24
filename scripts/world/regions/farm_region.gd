@@ -33,7 +33,7 @@ func build() -> void:
 		doorways.append(Vector3(12.0 + wing, 0, -21.1)) # its door is wide
 	Fronts.place(self, 14, "silo")
 	Props.place(self, "barn_small", Vector3(20.5, 0, -9.0), -PI / 2.0, 0.8)
-	Props.place(self, "chicken_coop", Vector3(6.0, 0, -7.0), PI)
+	Fronts.hen_loft(Props.place(self, "chicken_coop", Vector3(6.0, 0, -7.0), PI))
 	Props.place(self, "farm_well", Vector3(4.0, 0, -12.0), 0.4)
 	for c: Array in [["apple_crate", Vector3(3.4, 0, -4.4)], ["carrot_crate", Vector3(4.6, 0, -4.2)], ["apple_barrel", Vector3(2.4, 0, -4.8)], ["town_cart_high", Vector3(9.0, 0, -11.0)], ["firewood", Vector3(16.0, 0, -12.0)]]:
 		Props.place(self, str(c[0]), c[1], c[1].x)

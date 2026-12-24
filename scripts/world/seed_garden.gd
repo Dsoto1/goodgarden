@@ -179,12 +179,31 @@ func _use(k: int) -> void:
 	sync()
 
 
+## The potting shed borrows a bloom, never a flower from the child's hands.
+## Older journals recorded the first harvest of each variety.
+static func last_flower() -> String:
+	var recent := str(WorldState.get_fact("discovery.potting.flower",""))
+	if _flower(recent):
+		return recent
+	var logbook := Journal.entries()
+	for i in range(logbook.size()-1,-1,-1):
+		var ref := str(logbook[i].get("ref",""))
+		if ref.begins_with("grew_") and _flower(ref.trim_prefix("grew_")):
+			return ref.trim_prefix("grew_")
+	return ""
+
+
+static func _flower(kind: String) -> bool:
+	return kind in HOME_FLOWERS or (kind in KINDS and produce(kind)=="flowers")
+
+
 func _harvest(k: int, kind: String) -> void:
 	var gives := produce(kind)
 	if gives == "flowers":
 		if Gifts.count() >= Gifts.MAX:
 			_say(tr("Your hands are full of flowers! Give them to someone you love."))
 			return
+		WorldState.set_fact("discovery.potting.flower", kind)
 		Gifts.pick(get_tree(), kind, 3)
 		_visits.follow_bunch()
 		_say(tr("You picked a bunch of %s! Who will you give them to?") % tr(crop_name(kind)))

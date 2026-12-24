@@ -16,6 +16,8 @@ static func keys(suite: Node) -> void:
 	floor_keys._sound(65)
 	floor_keys._sound(66)
 	suite.check(is_equal_approx(floor_keys._keys[65].position.y,.1) and is_equal_approx(floor_keys._keys[66].position.y,.11), "a step releases the old key and lights just one new note")
+	var voice := ToyPiano._players[posmod(ToyPiano._next-1,ToyPiano.VOICES)]
+	suite.check(voice.stream==ToyPiano._note(66,"piano") and voice.bus=="Effects" and is_zero_approx(voice.volume_db), "the pressed floor note plays at full strength on the family's effects bus")
 	floor_keys._sound(-1)
 	floor_keys.free()
 	var was := Christmas.on()
@@ -24,7 +26,17 @@ static func keys(suite: Node) -> void:
 	panel.theme = UiStyle.build_theme(1.0)
 	suite.add_child(panel)
 	panel.show_keyboard()
+	var level: float = Settings.get_value("volume_ambience")
+	var air := AudioServer.get_bus_index("Ambience")
+	AudioService.piano_focus(suite,true)
+	await suite.wait(.24)
+	suite.check(AudioService._ambience_level("rain")<=-16. and AudioService._air_gain<.26,"rain and insects make room for the notes")
+	AudioService.piano_focus(suite,false)
 	await suite.frames(6)
+	suite.check(AudioService._pianos.has(panel) and AudioService._air_gain<.26, "the keyboard still holds the room quiet after leaving the meadow")
+	Settings.set_value("volume_ambience",0.)
+	suite.check(AudioServer.get_bus_volume_db(air)<-70., "a muted landscape stays muted")
+	Settings.set_value("volume_ambience",level)
 	var sounds := panel._page.get_node("Sounds") as HBoxContainer
 	suite.eq(sounds.get_child_count(), 8, "all three effects and five animals have buttons")
 	var heard := []
@@ -96,6 +108,8 @@ static func keys(suite: Node) -> void:
 	panel.close()
 	Settings.set_value(Christmas.KEY, was)
 	await suite.frames(2)
+	await suite.wait(1.3)
+	suite.check(AudioService._pianos.is_empty() and is_equal_approx(AudioService._air_gain,1.) and Settings.get_value("volume_ambience")==level,"the family's landscape returns on closing the keyboard")
 
 
 static func _mouse(suite: Node, point: Vector2, down: bool) -> void:
@@ -193,6 +207,9 @@ static func homes(suite: Node, world: World) -> void:
 			_keepsake(suite, room, room.get_node("SoundStory"), room.get_node("SoundStory/Keepsake"))
 	await preload("res://tests/door_views.gd").approaches(suite,world)
 	var save_at := Vector3.ZERO
+	var job_day: Variant = WorldState.get_fact("village.flour_day")
+	var old_flower: Variant = WorldState.get_fact("discovery.potting.flower")
+	WorldState.set_fact("discovery.potting.flower","sunflower")
 	for i: int in visits.doors:
 		var d: Interactable = visits.doors[i]
 		var outside := world.anchor("outside_%d" % i).global_position
@@ -213,6 +230,17 @@ static func homes(suite: Node, world: World) -> void:
 		child._pointer_at(child.camera.unproject_position(toy.global_position + aim))
 		await _walk(child)
 		suite.check(toy.step != old and WorldState.get_fact(toy.key) == toy.step, "tap the discovery in "+inside.display_name)
+		if i in [7,8,9,10,12,16]:
+			suite.check(inside.has_node("CountryJoinery") and inside.has_node("Room_country_views"), "one carved room and a painted view in "+inside.display_name)
+		if i==7:
+			var flower := toy.moving.get_node("Batched") as MeshInstance3D
+			suite.check(toy.flower=="sunflower" and flower.mesh==garden._sculptures["sunflower3"][0],"the pot displays the child's own garden sculpture")
+			if old_flower == null:
+				WorldState.clear_fact("discovery.potting.flower")
+			else:
+				WorldState.set_fact("discovery.potting.flower", old_flower)
+		if i in [8,9,12]:
+			suite.check(toy._flour.visible and 75 in WorldState.get_fact("discovery.flour.deliveries",[]),"grinding sends flour from "+inside.display_name)
 		if i <= 6:
 			_keepsake(suite, inside, toy.use, toy.keepsake)
 		world.rig.snap()
@@ -220,15 +248,60 @@ static func homes(suite: Node, world: World) -> void:
 		await _walk(child)
 		suite.check(child.global_position.distance_to(outside)<.64, "tap back outside "+inside.display_name)
 		await suite.frames(3)
+		if i==10:
+			world.rig.snap()
+			var hatch: Vector3 = world.regions.home.to_global(HomeSurprises.COOP+Vector3(0,.78,.65))
+			suite.check(child._thing_at(child.camera.unproject_position(hatch))==d,"a tap on the hatch on return enters the coop without petting Dot")
 	suite.check(visits.restore(save_at) and visits.active.number == 1 and visits.active.toy.step == 1, "a saved indoor position rebuilds the right room with its last discovery")
 	suite.check(visits.active.toy.keepsake.step == 1 and visits.active.toy.keepsake.poses.size() == 1, "return to the honey jars with just the remembered pose built")
 	suite.check(world.regions.keys().filter(func(key: String) -> bool: return key.begins_with("visit_")).size()==1, "only one extra furnished room in memory")
+	await _morning(suite,world,job_day)
 	child.teleport(pos,0)
 	Discovery.from_save(known)
 	Days.current_day = saved_day
 	roads.sync()
 	world._show_open_places()
 	Settings.set_value("reduced_motion",calm)
+
+
+static func _morning(suite: Node, world: World, job_day: Variant) -> void:
+	var baking_day: Variant = WorldState.get_fact("village.baked_day")
+	var bakery: BakeryRoom = world.regions.village_bakery
+	suite.check(not bakery._delivery.visible and WorldState.get_fact("village.flour_day")==job_day,"no early flour or lesson credit for a mill visit")
+	var deliveries: Array = WorldState.to_save()["discovery.flour.deliveries"]
+	suite.eq(deliveries,[75],"the three mills save one morning delivery")
+	WorldState.clear_fact("discovery.flour.deliveries")
+	WorldState.set_fact("discovery.flour.deliveries",JSON.parse_string(JSON.stringify(deliveries)))
+	Days.current_day=75
+	suite.check(BakeryRoom.has_delivery(),"a mill delivery survives JSON and a night of sleep")
+	bakery.sync_with_world()
+	suite.check(bakery._delivery.visible and bakery._bag.visible and not bakery._roll.visible,"the flour arrives in the morning")
+	BakeryRoom.send_flour()
+	suite.check(BakeryRoom.has_delivery() and 76 in WorldState.get_fact("discovery.flour.deliveries"), "grinding again keeps today's sack")
+	world.move_player_to_anchor("village_bakery_arrive")
+	await suite.frames(6)
+	world.rig.snap()
+	var child := world.player
+	child._pointer_at(child.camera.unproject_position(bakery._bag.global_position+Vector3.UP*.44))
+	await _walk(child)
+	suite.check(bakery._roll.visible and not bakery._bag.visible and WorldState.get_fact("village.baked_day")==baking_day,"tap the sack to share a loaf without completing the oven lesson")
+	bakery.sync_with_world()
+	suite.eq(WorldState.to_save()["discovery.flour.loaf"],75,"the loaf stays in this garden")
+	Days.current_day=76
+	bakery.sync_with_world()
+	suite.check(bakery._delivery.visible and bakery._bag.visible,"another day, another sack")
+	Days.current_day=77
+	bakery.sync_with_world()
+	suite.check(not bakery._delivery.visible and not bakery._delivery.is_available(),"without fresh flour the bench is clear")
+	for key in ["discovery.flour.loaf","discovery.flour.deliveries"]:
+		WorldState.clear_fact(key)
+	world.move_player_to_anchor("home_spawn")
+	await suite.frames(6)
+	world.rig.snap()
+	var bed := world.regions.home.get_node("CatBasket") as Node3D
+	child._pointer_at(child.camera.unproject_position(bed.global_position+Vector3.UP*.39))
+	await _walk(child)
+	suite.eq(WorldState.get_fact("discovery.cat.quilt"),1,"tap the cushion inside the cottage and remember the blanket")
 
 
 ## Called after the first real tap. Finish the cycle and leave the room

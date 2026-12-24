@@ -33,7 +33,7 @@
 		}
 	],
 	"outro": [
-		{"speaker": "narrator", "text": "The new signs are up, good and straight. Now everyone will know whose home is whose!", "button": "Done"}
+		{"speaker": "narrator", "text": "Every animal has a sign! Can you find the cat’s word on the little bed inside?", "button": "Done"}
 	],
 	"world_effects": [
 		{"op": "set", "fact": "home.signs", "value": "$signs.words"},

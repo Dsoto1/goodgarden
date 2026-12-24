@@ -217,6 +217,15 @@ func _potting_shed(at: Vector3) -> void:
 			MeshKit.box(shed, Vector3(0.25, 0.28, 0.035), window + Vector3(x, y, 0.05), "glass_blue")
 	MeshKit.box(shed, Vector3(0.87, 0.1, 0.32), window + Vector3(0, -0.41, 0.067), "wood")
 	CraftedProps.flower_pot(shed, Vector3(0.58, 0.82, 1.045), "flower_yellow", 0.73)
+	# A rose trained up the jamb and across the lintel.
+	for i in 14:
+		var where := Vector3(-1.08+.228*maxi(i-5,0),.65+.249*mini(i,5)+.05*cos(i*2.),1.063)
+		MeshKit.sphere(shed,.131,where,"leaf" if i%2 else "pine",Vector3(1.36,.8,.69),6,4).rotation.z=sin(i*2.)
+		if i%3==1:
+			for j in 5:
+				var offset := Vector3(.076,0,0).rotated(Vector3.BACK,j*TAU/5)
+				MeshKit.sphere(shed,.067,where+offset+Vector3.BACK*.091,"flower_pink",Vector3.ONE,6,4)
+			MeshKit.sphere(shed,.063,where+Vector3.BACK*.123,"gold",Vector3.ONE,6,4)
 
 
 func _bed_frame(z: float) -> void:

@@ -39,6 +39,7 @@ func refresh() -> void:
 	if not is_node_ready() or not is_inside_tree():
 		return
 	place = _location()
+	AudioService.piano_focus(self, place == "floor_piano")
 	var night := world.evening >= world.fireflies.DUSK
 	var base := _background(place, night)
 	# The first callers wake with the fireflies. Indoors the voices

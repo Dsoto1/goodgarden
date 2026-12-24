@@ -73,7 +73,7 @@ static var _next := 0
 
 ## Plays note `midi` in `voice` ("piano" or "bells").
 static func play_note(tree: SceneTree, midi: int, voice := "piano") -> void:
-	_play(tree, _note(midi, voice))
+	_play(tree, _note(midi, voice), 0.0 if voice == "piano" else -6.0)
 
 
 ## Plays one of the fun sounds: "drum", "clap", "whistle", or an animal
@@ -96,17 +96,18 @@ static func play_at(where: Node3D, sound: String, unit_size := 6.0) -> void:
 	p.play()
 
 
-static func _play(tree: SceneTree, stream: AudioStream) -> void:
+static func _play(tree: SceneTree, stream: AudioStream, level := -6.0) -> void:
 	if _players.is_empty() or not is_instance_valid(_players[0]):
 		_players.clear()
 		for i in VOICES:
 			var p := AudioStreamPlayer.new()
 			p.bus = "Effects"
-			p.volume_db = -6.0
+			p.process_mode = Node.PROCESS_MODE_ALWAYS
 			tree.root.add_child(p)
 			_players.append(p)
 	var p := _players[_next]
 	_next = (_next + 1) % _players.size()
+	p.volume_db = level
 	p.stream = stream
 	p.play()
 

@@ -14,8 +14,8 @@ const BEHIND := 1.4
 const CLOSE := 1.7
 const LOST := 18.0
 const REPATH := 0.4
-## In the home region: the foot of the bed and the doorstep outside.
-const BED_FOOT := Vector3(-2.95, 0.1, -0.7)
+## In the home region: the cat’s basket and the doorstep outside.
+const BASKET := Vector3(1.62, .1, 1.92)
 const DOORSTEP := Vector3(0.6, 0.0, 3.7)
 
 var kind := ""
@@ -291,7 +291,7 @@ func _rest_beside(player: Player, delta: float) -> void:
 
 
 ## Moment 5, once the child wakes in the cottage. The cat stretches at the
-## foot of the bed and pads to the door; a walking pet waits on the doorstep.
+## basket and pads to the door; a walking pet waits on the doorstep.
 func _wake_up() -> bool:
 	var home: Region = _world.regions.get("home")
 	if home == null or not GameState.is_exploring():
@@ -302,7 +302,7 @@ func _wake_up() -> bool:
 	var doorstep := home.to_global(DOORSTEP)
 	var cat: Node3D = self if kind == "cat" else _home_cat()
 	if cat != null:
-		_morning_walk(cat, home.to_global(BED_FOOT), doorstep)
+		_morning_walk(cat, home.to_global(BASKET + Vector3.UP*.366), doorstep)
 	if not kind.is_empty() and kind != "cat":
 		global_position = doorstep + Vector3(0.7, 0, 0.3)
 		rotation.y = PI
@@ -328,8 +328,8 @@ func _morning_walk(cat: Node3D, bed: Vector3, door: Vector3) -> void:
 		_morning = tw
 	var stretch := PetMoments.stretch(cat_model)
 	tw.tween_interval(2.3 if stretch else 0.3)
-	# Round the table's end, out of the door, onto the step.
-	var middle := door.lerp(bed, 0.5) + Vector3(0, 0, 0.8)
+	# Hop down on the inside of the opening, then out onto the step.
+	var middle := door + Vector3(-.36, .12, -.95)
 	var still: bool = Settings.get_value("reduced_motion")
 	tw.tween_property(cat, "global_position", middle, 0.1 if still else 2.4)
 	tw.tween_property(cat, "global_position", door, 0.1 if still else 2.2)

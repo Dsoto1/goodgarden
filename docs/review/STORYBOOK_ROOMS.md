@@ -61,8 +61,8 @@ The same arrival frame in each room, before and after, from commit `8dc84ad` as 
 
 ### Where to go next
 
-1. **From seed to supper.** Start with the potting shed, hen house and mills. A seed label could show the last flower the child grew. Turning a mill could leave a little flour sack in the bakery for tomorrow.
+1. **[From seed to supper](SEED_TO_SUPPER.md)** now covers the potting shed, both hen houses and all three mills.
 2. **From the hills to the harbour.** Give the farms, shepherd’s hut and waterside buildings their own working details. Let the child recognise a lamb they helped or a boat they rigged. Keep the chapel and monastery quieter.
 3. **Bellhaven and the farther roads.** Make regional workshops and homes remember the child’s work. Use one discovery and one clear route out per room. Review each group on a tablet before extending the pattern to the next group.
 
-These are proposals. This update covers the eight rooms above. The other 46 numbered visits, the family home, the chapel and other dedicated interiors keep their existing designs.
+The next two groups are proposals. Twelve of the 52 numbered visits now have individually illustrated interiors, alongside the bakery and workshop.

@@ -403,6 +403,7 @@ func _trees() -> void:
 	Props.place(self, "windmill", Vector3(31.2, 0, -42.4), -0.4)
 	var mill_at := Vector3(-21, 0, Terrain.river_z(-21) + Terrain.river_half_width(-21, false) + 0.1)
 	Props.place(self, "watermill", mill_at, PI)
+	preload("res://scripts/world/doorfronts.gd").mill_porch(self,mill_at)
 	# From day 8 the mill takes grain to clean and flour to weigh, from the
 	# sack beside its wheel; sacks of flour wait there once it has been made.
 	Props.place(self, "sack", mill_at + Vector3(1.95, 0, 2.5), 0.4)

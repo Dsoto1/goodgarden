@@ -69,6 +69,9 @@ var _cricket_level := -80.0
 var _ambience_players: Array[AudioStreamPlayer] = []
 var _active_ambience := 0
 var _ambience_name := ""
+var _pianos := {} # A child can open the keyboard while standing on the meadow keys.
+var _air_gain := 1.0
+var _air_fade: Tween
 var _effects: Array[AudioStreamPlayer] = []
 var _next_effect := 0
 var _cache := {}
@@ -187,7 +190,7 @@ func current_ambience() -> String:
 
 
 func _ambience_level(ambience: String) -> float:
-	return {"outdoor": -6.0, "interior": -6.0, "chapel": -8.0, "square": -7.0, "boughs": -7.5, "shore": -8.0, "rain": -9.0}.get(ambience, -12.0)
+	return {"outdoor": -6.0, "interior": -6.0, "chapel": -8.0, "square": -7.0, "boughs": -7.5, "shore": -8.0, "rain": -17.0}.get(ambience, -12.0)
 
 
 # --- Effects --------------------------------------------------------------
@@ -381,9 +384,37 @@ func _tts_supported() -> bool:
 	return DisplayServer.get_name() != "headless" and ProjectSettings.get_setting("audio/general/text_to_speech", false)
 
 
+## Keep the weather and insects behind the player's notes. Adjust the mix
+## after the landscape crossfade, without writing to the family's sliders.
+func piano_focus(owner: Node, playing: bool) -> void:
+	if playing == _pianos.has(owner):
+		return
+	var quiet := not _pianos.is_empty()
+	if playing:
+		_pianos[owner] = true
+		owner.tree_exiting.connect(piano_focus.bind(owner, false), CONNECT_ONE_SHOT)
+	else:
+		_pianos.erase(owner)
+		if owner.tree_exiting.is_connected(piano_focus.bind(owner, false)):
+			owner.tree_exiting.disconnect(piano_focus.bind(owner, false))
+	if quiet == (not _pianos.is_empty()):
+		return
+	if _air_fade:
+		_air_fade.kill()
+	_air_fade = create_tween()
+	_air_fade.tween_method(_mix_air, _air_gain, .22 if playing else 1.0, .16 if playing else 1.15)
+
+
+func _mix_air(gain: float) -> void:
+	_air_gain = gain
+	var level := float(Settings.get_value("volume_ambience")) * gain
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), linear_to_db(maxf(level, .0001)))
+
+
 func _apply_volumes() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.get_value("volume_master"), 0.0001)))
-	for pair: Array in [["Ambience", "volume_ambience"], ["Effects", "volume_effects"], ["Voice", "volume_voice"], ["Music", "volume_music"]]:
+	_mix_air(_air_gain)
+	for pair: Array in [["Effects", "volume_effects"], ["Voice", "volume_voice"], ["Music", "volume_music"]]:
 		var idx := AudioServer.get_bus_index(pair[0])
 		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(Settings.get_value(pair[1]), 0.0001)))
 

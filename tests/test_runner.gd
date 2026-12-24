@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 5803 # excludes the check of this count itself
+const MIN_CHECKS := 5832 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1787,7 +1787,7 @@ func test_vertical_slice_end_to_end() -> void:
 		check(builder.is_done, "every name is built")
 		await _finish_activity(signs_ws)
 	eq(WorldState.get_fact("home.signs", []), ["hen", "cat", "pig"], "the signs are remembered")
-	check(_find_named(main.world, "NameSign_cat") != null, "the cat's sign stands by its home")
+	check(_find_named(main.world, "StitchedWord").visible, "the cat word is stitched into its bed")
 	for pen: String in ["hen", "pig"]:
 		check((_find_named(main.world, "PenSign_" + pen) as PenSign)._whole.visible and _find_named(main.world, "NameSign_" + pen) == null, "the %s's pen has its one new sign" % pen)
 	check(not PenSign.mended("cow"), "the cows' sign, which wasn't made, is still to mend")
@@ -1952,6 +1952,7 @@ func test_vertical_slice_end_to_end() -> void:
 			check(scale.is_done, "a little scoop makes the beam level")
 		await _finish_activity(mill)
 	eq(int(WorldState.get_fact("village.flour_day", 0)), 8, "there is flour for tomorrow")
+	check(9 in WorldState.get_fact("discovery.flour.deliveries", []), "the full mill job sends a sack to the bakery before saving")
 	# Money: buying food for supper at Mr. Tobias's stall.
 	var shop_ws := ActivityRunner.workspace if await _start_from("Buy food for supper") else null
 	if shop_ws:
@@ -2345,6 +2346,9 @@ func test_vertical_slice_end_to_end() -> void:
 	WorldState.set_fact(Gifts.FACT, 0)
 	home_patch._use(0)
 	check(Gifts.count() == 3 and str(WorldState.get_fact("garden.plot0.kind", "")) == "" and Journal.has_entry("found", "grew_poppy"), "picking them gives a bunch of flowers and empties the bed")
+	eq(WorldState.get_fact("discovery.potting.flower"), "poppy", "the potting shed remembers a real harvest")
+	WorldState.clear_fact("discovery.potting.flower")
+	eq(SeedGarden.last_flower(), "poppy", "a journal from an older garden can seed the pot")
 	WorldState.set_fact(Gifts.FACT, 0)
 	Days.start_day(garden_day)
 	await frames(2)

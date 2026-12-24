@@ -3,6 +3,7 @@ extends Region
 ## life), and the bed where a day ends. Interior-lite: the roof and front wall
 ## lift away while the child is inside.
 
+const CatBed := preload("res://scripts/world/cat_bed.gd")
 const Cottage := preload("res://scripts/world/regions/cottage.gd")
 const Room := preload("res://scripts/world/regions/cottage_room.gd")
 const MEAL := Room.MEAL
@@ -22,7 +23,6 @@ var _table_settings: Node3D
 var _supper: Supper
 var _vase: Node3D
 var _blank_boards: Node3D # boards waiting on the sign bench
-var _name_signs: Node3D # the signs the child has made
 var _poured: Node3D # glasses of water on the table, on a day the water is poured
 var _shopping: Node3D # what the child bought at the market today, on the table
 var _nest_eggs: Node3D # eggs waiting in the nest box, until collected today
@@ -33,7 +33,7 @@ var surprises: HomeSurprises
 var keepsakes: HomeKeepsakes
 var _cat: Wanderer
 var _cat_look := {}
-var _cat_tag: Label3D
+var _bed: CatBed
 
 
 func build() -> void:
@@ -133,7 +133,13 @@ func build() -> void:
 	add_child(cat)
 	_cat = cat
 	PetMoments.pettable(cat, "cat")
-	_cat_basket(Vector3(1.28, 0.1, 2.32))
+	_bed = CatBed.new()
+	_bed.name = "CatBasket"
+	_bed.position = PetFollower.BASKET
+	add_child(_bed)
+	Settings.changed.connect(func(key: String) -> void:
+		if key == Christmas.KEY:
+			_sync_cat()) # a red ribbon
 	SoundSpot.calling(cat, "meow", Vector3(0, 0.3, 0), 10.0, Vector2(30, 70), -10.0)
 	_sign_bench(HomeSurprises.WORKBENCH)
 	keepsakes = HomeKeepsakes.new()
@@ -226,42 +232,13 @@ func _on_fact_changed(key: String, value: Variant) -> void:
 	super(key, value)
 	if key == "player.name":
 		_sync_nameplate()
-	if key.begins_with("pets.cat."):
+	if key.begins_with("pets.cat.") or key == "home.signs":
 		_sync_cat()
 
 
-## A wicker basket with a cushion by the stove, where the cat sleeps, and a
-## little tag with its name (display only, like the nameplate).
-func _cat_basket(at: Vector3) -> void:
-	var basket := Node3D.new()
-	basket.name = "CatBasket"
-	basket.position = at
-	add_child(basket)
-	MeshKit.cylinder(basket, 0.3, 0.24, 0.16, Vector3(0, 0.08, 0), "wood_light", 12)
-	MeshKit.cylinder(basket, 0.26, 0.26, 0.05, Vector3(0, 0.14, 0), "cloth_red", 12)
-	MeshKit.box(basket, Vector3(0.2, 0.12, 0.02), Vector3(0, 0.14, 0.3), "wood_dark")
-	_cat_tag = Label3D.new()
-	_cat_tag.name = "CatName"
-	_cat_tag.font = UiStyle.font()
-	_cat_tag.font_size = 64
-	_cat_tag.pixel_size = 0.0022
-	_cat_tag.outline_size = 0
-	_cat_tag.modulate = Color("f7ecd3")
-	_cat_tag.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_cat_tag.position = Vector3(0, 0.14, 0.315)
-	_cat_tag.visibility_range_end = 18.0
-	basket.add_child(_cat_tag)
-	_sync_cat()
-	Settings.changed.connect(func(key: String) -> void:
-		if key == Christmas.KEY:
-			_sync_cat()) # a red ribbon
-
-
 func _sync_cat() -> void:
-	if _cat_tag:
-		_cat_tag.text = Pets.display_name("cat") if Pets.is_named("cat") else ""
-		var width := _cat_tag.font.get_string_size(_cat_tag.text, HORIZONTAL_ALIGNMENT_CENTER, -1, _cat_tag.font_size).x
-		_cat_tag.pixel_size = minf(0.0016, 0.19 / maxf(width, 1.0))
+	if _bed:
+		_bed.sync()
 	var look := Pets.look("cat")
 	if not is_instance_valid(_cat) or look == _cat_look:
 		return
@@ -298,8 +275,10 @@ func _build_coop(at: Vector3) -> void:
 	var hens: Array[Wanderer] = []
 	for i in 3:
 		var hen := Wanderer.new().setup(AnimalModel.make("chicken"), 20 + i)
-		hen.position = at + Vector3(-1.0 + i * 1.0, 0, 1.6)
-		hen.radius = 2.0
+		# Leave the centre clear. A hen on the ramp wins taps meant
+		# for the door, especially on the way back from the roost.
+		hen.position = at + [Vector3(-1.53,0,1.97),Vector3(-2.77,0,1.44),Vector3(1.83,0,1.96)][i]
+		hen.radius = .80 if i==0 else 1.03
 		hen.speed = 0.5
 		add_child(hen)
 		hens.append(hen)
@@ -360,7 +339,6 @@ func _sign_bench(at: Vector3) -> void:
 	make.conditions = [{"day_at_least": 2}, {"fact": "home.signs", "exists": false}]
 	make.guide_jobs.append("home_animal_signs")
 	add_activity_focus(at + Vector3(0, 0.7, 0))
-	_name_signs = group_node("NameSigns")
 
 
 func sync_with_world() -> void:
@@ -370,7 +348,6 @@ func sync_with_world() -> void:
 	var eggs_today := WorldState.matches([{"fact": "home.eggs_day", "is_today": true}])
 	_nest_eggs.visible = Days.current_day >= 15 and not eggs_today
 	_egg_baskets.visible = eggs_today
-	CraftedProps.sync_name_signs(_name_signs, {"cat": [Vector3(2.6, 0, 4.7), -0.2]}) # the hens have their pen's sign (PenSign)
 	_letter.visible = Invitations.has_unread()
 	_letter_use.enabled = Invitations.has_unread()
 	var set_today := WorldState.matches([{"fact": "home.table_set_day", "is_today": true}])

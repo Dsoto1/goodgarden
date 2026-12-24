@@ -3,6 +3,7 @@ extends RoomRegion
 ## The child can leave the room changed and find it that way next time.
 const DiscoveryToy := preload("res://scripts/world/discovery_toy.gd")
 const Decor := preload("res://scripts/world/village_interior.gd")
+const Country := preload("res://scripts/world/country_interior.gd")
 const PAINT := ["cloth_red", "pine", "felt_blue", "cloth_blue", "hair_red", "cloth_green"]
 const AFTER := {
 	"sails": ["sack", "wood_bucket", "food_bread_round"], "wheel": ["sack", "barrel", "food_loaf"],
@@ -36,12 +37,17 @@ func add_camera_zone(center: Vector3, size: Vector3, framing: Dictionary) -> Zon
 
 
 func build() -> void:
-	var tint: String = PAINT[number % PAINT.size()]
+	var special := Country.TRIM.has(number)
+	var tint: String = Country.TRIM[number] if special else PAINT[number % PAINT.size()]
 	var side := 1.0 if number % 2 else -1.0
 	var church := kind == "candle"
 	var country := kind in ["wheat", "sails", "wheel", "chick", "lantern"]
 	wall_color = "stone" if church or kind == "crystal" else "wood" if country else "plaster_warm"
 	floor_color = "stone" if church or kind in ["boat", "pearl"] else "wood_light"
+	if special:
+		wall_color = "stone" if number == 9 else "wood" if number in [12,16] else "plaster_warm"
+		if number == 9:
+			floor_color = "stone"
 	room(Vector2(9, 7), "outside_%d" % number, "Go back outside")
 	for child in get_children():
 		if child.is_in_group("room_exits"):
@@ -57,20 +63,23 @@ func build() -> void:
 	if village:
 		tint = Decor.TRIM[number-1]
 		Decor.decorate(self, number)
+	elif special:
+		Country.new().decorate(self, number)
 	else:
 		_back_wall(tint, side, cavern, church)
 	var suite: Array = AFTER[kind]
-	Props.place(self, suite[0], Vector3(-3.32*side,0,-2.32), 0.0)
-	Props.place(self, suite[1], Vector3(3.35*side,0,-2.26), -.32*side)
+	if not special:
+		Props.place(self, suite[0], Vector3(-3.32*side,0,-2.32), 0.0)
+		Props.place(self, suite[1], Vector3(3.35*side,0,-2.26), -.32*side)
 	for s: int in [-1,1]:
-		if not village:
+		if not village and not special:
 			Props.place(self, "wall_lantern", Vector3(s*4.13,2.03,-.14), -s*PI/2)
 			preload("res://scripts/world/hearth.gd").lamp(self,Vector3(s*4.04,2.13,-.14),.66)
 		MeshKit.box(self,Vector3(.13,.74,6.9),Vector3(s*4.45,.38,0),"wood")
 		MeshKit.box(self,Vector3(.17,.11,6.96),Vector3(s*4.4,.8,0),"wood_dark")
 		for z in [-2.8,1.48,3.39]:
 			MeshKit.box(self,Vector3(.18,3.4,.18),Vector3(s*4.39,1.7,z),"wood_dark")
-		if church or cavern:
+		if church or cavern or special:
 			continue
 		Props.place(self, "wall_shelf_long", Vector3(s*4.26,1.16,-.08), -s*PI/2)
 		for j in 3:
@@ -84,6 +93,7 @@ func build() -> void:
 				RestSpots.garden_bench(self, Vector3(s*2.65,0,.22+row*1.38), PI)
 	else:
 		RestSpots.furniture(self,"chair",Vector3(-2.77*side,0,.1),side*PI/2)
+	if not church and not special:
 		Props.place(self,"table_low",Vector3(-3.28*side,0,1.54),.14)
 		CraftedProps.flower_pot(self,Vector3(-3.28*side,.45,1.54),"flower_yellow",1.42)
 		if country or cavern:
@@ -94,14 +104,14 @@ func build() -> void:
 				Decor.supply(self, number, Vector3(3.73*side,1.02,1.96), 0)
 			else:
 				Props.place(self,"book_stack",Vector3(3.73*side,1.02,1.96))
-	if not village:
+	if not village and not special:
 		_mat(Vector3(0,.024,.28), 4.25, 3.2, tint)
 	var desk := Vector3(0 if church else side*.55,0,-1.52 if church else -1.05)
 	Props.place(self,"long_table",desk)
 	MeshKit.box(self,Vector3(1.55,.044,.84),desk+Vector3.UP*.81,tint)
 	for s: int in [-1,1]:
 		MeshKit.box(self, Vector3(.063,.05,.84), desk+Vector3(s*.69,.812,0), "cloth_gold")
-		if not village:
+		if not village and not special:
 			Props.place(self, suite[2], desk+Vector3(1.16*s,.82,0), .4*s, .85)
 	toy = DiscoveryToy.make(self,desk+Vector3.UP*.84,kind,region_id,number,village)
 	toy.scale = Vector3(1.25,1.25,1.25)

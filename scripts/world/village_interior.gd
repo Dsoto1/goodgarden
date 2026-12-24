@@ -19,7 +19,7 @@ static func decorate(parent: RoomRegion, n: int) -> void:
 	var x: float = [-.5,.72,-.52,.58,.48,-.57,-2.47,-1.76][n-1]
 	var centre := Vector3(1.36 if n==7 else 0.,.025,.54)
 	var width := 3.24 if n==7 else 3.59
-	_picture(parent,n,centre,Vector3.RIGHT*width,Vector3.FORWARD*3.45,"rugs")
+	picture(parent,n,centre,Vector3.RIGHT*width,Vector3.FORWARD*3.45,"room_rugs")
 	for s in [-1,1]:
 		for j in 16:
 			MeshKit.box(room,Vector3(.087,.017,.116),centre+Vector3((j-7.5)*width/16,0,s*1.77),"cloth_cream")
@@ -33,7 +33,7 @@ static func decorate(parent: RoomRegion, n: int) -> void:
 	MeshKit.box(room,Vector3(half*2,.13,.24),Vector3(0,.814,-3.39),"wood_dark")
 	MeshKit.box(room,Vector3(half*2,.11,.16),Vector3(0,3.23,-3.42),"wood")
 	var window := Vector3(x,2.05,-3.34)
-	_picture(parent,n,window,Vector3.RIGHT*2.31,Vector3.UP*2.114,"views")
+	picture(parent,n,window,Vector3.RIGHT*2.31,Vector3.UP*2.114,"room_views")
 	_window(room,n,window)
 	var box := MeshInstance3D.new()
 	box.name = "WindowFlowers"
@@ -77,22 +77,22 @@ static func _sconce(room: Node3D, at: Vector3, side: int) -> void:
 		MeshKit.cylinder(room,.023,.023,.407,at+Vector3(.122*s,0,.119),"way_slate")
 
 
-static func _picture(room: RoomRegion, n: int, at: Vector3, across: Vector3, up: Vector3, sheet: String) -> void:
-	var tile := Vector2((n-1)%4, (n-1)/4)
+static func picture(room: RoomRegion, n: int, at: Vector3, across: Vector3, up: Vector3, sheet: String, columns := 4) -> void:
+	var tile := Vector2((n-1)%columns, (n-1)/columns)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var normal := across.cross(up).normalized()
 	for uv: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.DOWN,Vector2.DOWN,Vector2.RIGHT,Vector2.ONE]:
 		st.set_normal(normal)
 		# Inset two texels so mip filtering won't borrow a neighbour's trim.
-		st.set_uv((tile+Vector2(.01,.01)+uv*.98)/Vector2(4,2))
+		st.set_uv((tile+Vector2(.01,.01)+uv*.98)/Vector2(columns,2))
 		st.add_vertex(at+across*(uv.x-.5)+up*(.5-uv.y))
 	var picture := MeshInstance3D.new()
-	picture.name = "Room_" + sheet
+	picture.name = "Room_" + sheet.replace("room_", "")
 	picture.mesh = st.commit()
 	picture.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	picture.material_override = Style.flat(Color.WHITE, {
-		"use_texture": true, "albedo_texture": load("res://assets/storybook/room_"+sheet+".webp"), "wrap":.46,
+		"use_texture": true, "albedo_texture": load("res://assets/storybook/"+sheet+".webp"), "wrap":.46,
 	})
 	room.add_child(picture)
 

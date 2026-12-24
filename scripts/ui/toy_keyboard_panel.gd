@@ -63,6 +63,7 @@ var _badge: Icon.Glyph
 
 
 func show_keyboard() -> void:
+	AudioService.piano_focus(self, true)
 	painted_page(930, "desk")
 	content.add_theme_constant_override("separation", 5)
 	# Reserve one row for navigation. A second, fixed footer was pushing
