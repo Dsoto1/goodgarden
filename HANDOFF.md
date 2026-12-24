@@ -11,7 +11,7 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
 
-**Living scrapbook, 24 December** — [Pictures and tablet checks](docs/review/SCRAPBOOK.md). Built from Claude’s `6f3b8a0`. Keep the journal in append order. The favourite is a per-garden index and the four pennants come from existing entries. Returning from the book must leave a paused activity paused. The little portrait uses a single frame. Keep the mirror interactive. The full suite now has 5,961 checks including the counting check.
+**Living scrapbook, 24 December** — [Pictures and tablet checks](docs/review/SCRAPBOOK.md). Built from Claude’s `6f3b8a0`. Keep the journal in append order. The favourite is a per-garden index and the four pennants come from existing entries. Returning from the book must leave a paused activity paused. The little portrait uses a single frame. Keep the mirror interactive. The full suite now has 5,963 checks including the counting check. Defer both picture selections until the press has finished so Godot can finish delivering the touch before the button leaves the tree.
 
 **Piano output, 24 December** — [Speaker checks](docs/TABLETS.md#playing-the-two-pianos). Keep `ToyPiano.play_key` and `play_pad` on Instruments. Village chimes still use Effects. Both routes reuse the same players. The processed browser export needs the bus index from AudioService and the stereo route in `tools/web_sound.gd`. Check the output with `tools/check_web_audio.py --piano` after changing either. Listen on a physical Mac in Safari as well.
 

@@ -30,9 +30,15 @@ The explorer's neckerchief and the satchel's blanket and flower change with the 
 
 ## Tablet checks
 
-These are Godot 4.3 captures in disposable gardens with example pages and planted beds. The village views use low scenery detail and a camera placed for comparison. The menu views are 1280 × 720, with one 1024 × 768 check below at the largest text setting.
+The pictures above are Godot 4.3 captures in disposable gardens with example pages and planted beds. The village views use low scenery detail and a camera placed for comparison. The menu views are 1280 × 720, with one 1024 × 768 check below at the largest text setting.
 
 ![The More button on a longer note with larger type](scrapbook/hgift.webp)
+
+In a separate local browser run at 960 × 720, simulated Chromium touches selected the parade postcard, pinned it, opened the sheet, turned back a page, selected the lamb and changed the favourite. Both saved indices and the pause portrait were checked. The browser reported no game errors. Both the postcard and the picture stay mounted until Godot has finished handling the release.
+
+| Tapping the lamb | After changing the favourite |
+| --- | --- |
+| ![A new friend, on the original day](scrapbook/touch-lamb.webp) | ![The lamb on the web pause page](scrapbook/touch-pause.webp) |
 
 - On a physical tablet, tap a postcard and then swipe starting on the same card. The swipe should turn into scrolling without opening a picture. Check **More** with large text and try the arrows on the last partial sheet.
 - Pin a favourite and close immediately. Reopen the same garden and pause. Switch gardens and check that the other child's page stays theirs. Open the scrapbook from pause during a job. On closing the book the job should still be paused.

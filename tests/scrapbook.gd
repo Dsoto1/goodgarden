@@ -47,6 +47,8 @@ static func run(suite: Node) -> void:
 	suite.check(book._heading.text.contains("Rosie"), "the page belongs to the child")
 	var card := book._page.find_child("OpenMemory", true, false) as Button
 	card.pressed.emit()
+	suite.check(card.is_inside_tree(), "the postcard stays mounted through touch release")
+	await suite.frames(2)
 	suite.check(book._index == 3 and book._album, "a postcard goes directly to that event")
 	book._album_button.pressed.emit()
 	suite.check(book._illustration.friend == Album.Story.art("miriam"), "a gift carries the right little portrait")
@@ -58,6 +60,8 @@ static func run(suite: Node) -> void:
 	var grid := book._page.get_child(0)
 	suite.eq(grid.get_child_count(), 6, "one sheet never creates more than six choices")
 	(grid.get_child(3) as Button).pressed.emit()
+	suite.check(grid.is_inside_tree(), "the picture sheet stays mounted through touch release")
+	await suite.frames(2)
 	suite.check(not book._shelf and book._spoken_page().contains(verse.text), "a tapped picture opens the story and its reading")
 	book._pin.pressed.emit()
 	suite.check(Album.favourite() == 3 and book._illustration.chosen, "the chosen picture wears its heart")

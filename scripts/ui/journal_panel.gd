@@ -309,7 +309,8 @@ func _render() -> void:
 				var card := postcard(e, true)
 				var open := Story.hit(Album.label(e))
 				open.name = "OpenMemory"
-				open.pressed.connect(_open_entry.bind(e))
+				# Keep the button mounted until Godot finishes the touch.
+				open.pressed.connect(_open_entry.bind(e), CONNECT_DEFERRED)
 				card.add_child(open)
 				cards.add_child(card)
 			"family":
@@ -409,7 +410,7 @@ func _shelf_page(items: Array) -> void:
 		day.anchor_top = .78
 		day.anchor_bottom = 1.0
 		day.anchor_right = 1.0
-		tile.pressed.connect(_select.bind(i))
+		tile.pressed.connect(_select.bind(i), CONNECT_DEFERRED)
 	_page.add_child(UiStyle.label(tr("Page %d of %d") % [first / PER_PAGE + 1, ceili(items.size() / float(PER_PAGE))], "SmallLabel"))
 
 
