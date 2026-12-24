@@ -154,6 +154,20 @@ static func _on_blue(spot: Sunspot) -> bool:
 	return Vector2((spot._place.x + 0.94) / 0.95, (spot._place.z - 0.83) / 0.6).length() < 1.0
 
 
+## What the cat is walking through, if anything: its body is as long as this and
+## a hand wide.
+static func _furniture_at(cat: Node3D) -> String:
+	var body := PhysicsShapeQueryParameters3D.new()
+	body.shape = SphereShape3D.new()
+	body.shape.radius = 0.05
+	body.collision_mask = MeshKit.LAYER_OBSTACLE
+	for along: float in [-0.24, -0.1, 0.05, 0.2]:
+		body.transform.origin = cat.global_position + cat.global_basis.z * along + Vector3.UP * 0.15
+		for hit: Dictionary in cat.get_world_3d().direct_space_state.intersect_shape(body, 1):
+			return str((hit.collider as Node).get_parent().name)
+	return ""
+
+
 static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
@@ -234,7 +248,7 @@ static func _fingers(suite: Node, world: World) -> void:
 	_let(world, 4.0)
 	var lit := spot.light_now()
 	_tap(child, _on_screen(world, lit))
-	var goal: Vector3 = child._path[child._path.size() - 1] if child.walk_goal() != null else Vector3.INF
+	var goal: Vector3 = child.walk_goal() if child.walk_goal() != null else Vector3.INF
 	suite.check(_flat(goal, lit) < 0.3, "a tap on the light walks into it (%s, %s)" % [home.to_local(goal), home.to_local(lit)])
 	for i in 90:
 		await child.get_tree().physics_frame
@@ -459,8 +473,10 @@ static func _for_a_drink(suite: Node, world: World) -> void:
 	_let(world, 12.0, watch, func() -> bool: return spot.kitten.phase == "caught")
 	var played := spot.kitten.phase == "caught"
 	suite.check(gap.least > 0.4 and gap.front, "the cat goes round the child, on the side where they can see it (%.2f m)" % gap.least)
-	_let(world, 40.0, Callable(), func() -> bool: return spot.kitten.phase.is_empty())
-	suite.check(played and cat.position.distance_to(bowl) < 0.3 and cat.home == bowl and cat.radius == near, "the cat goes back to its bowl (%.2f m)" % cat.position.distance_to(bowl))
+	_until(world, "rise")
+	gap.least = INF
+	_let(world, 12.0, watch, func() -> bool: return spot.kitten.phase.is_empty())
+	suite.check(played and gap.least > 0.4 and cat.position.distance_to(bowl) < 0.3 and cat.home == bowl and cat.radius == near, "and round them again, back to its bowl (%.2f m, %.2f m)" % [gap.least, cat.position.distance_to(bowl)])
 	suite.check(_is_itself(cat) and WorldState.get_fact("home.cat_in_day") == Days.current_day, "and its visit is not over")
 	WorldState.clear_fact("home.cat_in_day")
 	world.regions.home.surprises.sync()
@@ -490,16 +506,49 @@ static func _at_the_heels(suite: Node, world: World) -> void:
 	spot.touch()
 	suite.check(flat < 0.8 and follower.model.scale.is_equal_approx(full), "a cat that lay curled up gets up for it")
 	_let(world, 40.0, Callable(), func() -> bool: return spot.kitten.phase.is_empty())
-	# From behind the supper table it comes round, not through.
-	child.teleport(home.to_global(Vector3(2.9, 0.1, 1.5)), 0.0)
-	follower.global_position = home.to_global(Vector3(3.2, 0.1, 0.1))
-	var map := world.walking_map(child.global_position)
-	var strayed := {"most": 0.0}
-	var watch := func() -> void:
-		strayed.most = maxf(strayed.most, _flat(NavigationServer3D.map_get_closest_point(map, follower.global_position), follower.global_position))
+	# From behind the supper table or the mirror it comes round, not through,
+	# and not through a child who stands in the only gap. Where it starts right
+	# beside the table it may brush it as it turns.
+	var bumped := PackedStringArray()
+	var trodden := PackedStringArray()
+	var late := PackedStringArray()
+	for places: Array in [[Vector3(2.9, 0.1, 1.5), Vector3(3.2, 0.1, 0.1)], [Vector3(2.1, 0.1, -0.96), Vector3(2.75, 0.1, -1.18)], [Vector3(2.6, 0.1, -0.96), Vector3(3.39, 0.1, -1.2)],
+			[Vector3(1.1, 0.1, -0.96), Vector3(1.66, 0.1, -1.21)], [Vector3(-0.4, 0.1, -0.96), Vector3(-0.8, 0.1, -1.73)], [Vector3(3.1, 0.1, 0.96), Vector3(3.18, 0.1, -0.04)],
+			[Vector3(3.1, 0.1, 0.48), Vector3(3.25, 0.1, -0.71)], [Vector3(2.6, 0.1, -0.96), Vector3(1.63, 0.1, -0.72)], [Vector3(1.04, 0.1, 0.96), Vector3(2.82, 0.1, 0.27)],
+			[Vector3(2.45, 0.1, 1.3), Vector3(3.41, 0.1, 0.13)]]:
+		_let(world, 40.0, Callable(), func() -> bool: return spot.kitten.phase.is_empty())
+		child.teleport(home.to_global(places[0]), 0.0)
+		follower.global_position = home.to_global(places[1])
+		await child.get_tree().physics_frame
+		var seen := {"in": "", "least": INF}
+		var watch := func() -> void:
+			seen.least = minf(seen.least, _flat(follower.global_position, child.global_position))
+			if seen["in"].is_empty() and _flat(follower.global_position, home.to_global(places[1])) > 0.3:
+				seen["in"] = _furniture_at(follower)
+		spot.touch()
+		_let(world, 5.5, watch, func() -> bool: return spot.kitten.phase == "crouch")
+		if spot.kitten.phase != "crouch":
+			late.append(str(places))
+		if not seen["in"].is_empty():
+			bumped.append("%s, %s" % [places, seen["in"]])
+		if seen.least < 0.3:
+			trodden.append("%s, %.2f m" % [places, seen.least])
+	suite.check(late.is_empty(), "it finds its way from anywhere in the room (%s)" % "; ".join(late))
+	suite.check(bumped.is_empty(), "round the furniture (%s)" % "; ".join(bumped))
+	suite.check(trodden.is_empty(), "and round the child (%s)" % "; ".join(trodden))
+	# A child who steps right in its way on purpose.
+	_let(world, 40.0, Callable(), func() -> bool: return spot.kitten.phase.is_empty())
+	child.teleport(home.to_global(Vector3(-2.4, 0.1, -0.4)), 0.0)
+	follower.global_position = home.to_global(Vector3(2.4, 0.1, 1.9))
+	await child.get_tree().physics_frame
 	spot.touch()
-	_let(world, 12.0, watch, func() -> bool: return spot.kitten.phase == "caught")
-	suite.check(spot.kitten.phase == "caught" and strayed.most < 0.2, "it walks round the furniture (%.2f m off the floor)" % strayed.most)
+	_let(world, 4.0, Callable(), func() -> bool: return _flat(follower.global_position, home.to_global(Vector3(2.4, 0.1, 1.9))) > 0.6)
+	var ahead := -follower.global_basis.z * 0.75
+	child.teleport(follower.global_position + ahead, 0.0)
+	await child.get_tree().physics_frame
+	var beside := {"least": INF}
+	_let(world, 5.5, func() -> void: beside.least = minf(beside.least, _flat(follower.global_position, child.global_position)), func() -> bool: return spot.kitten.phase == "crouch")
+	suite.check(spot.kitten.phase == "crouch" and beside.least > 0.45, "a child who steps in its way is walked round too (%.2f m)" % beside.least)
 	# The child walks out in the middle of it.
 	_let(world, 40.0, Callable(), func() -> bool: return spot.kitten.phase.is_empty())
 	spot.touch()

@@ -32,6 +32,7 @@ var _pace := 0.0
 var _aim := Vector3.INF # the light it is after
 var _lair := Vector3.ZERO # where it means to crouch
 var _way := PackedVector3Array() # the corners on the way there
+var _feet := Vector3.INF # and where the child stood when it chose that way
 var _from := Vector3.ZERO # a leap
 var _to := Vector3.ZERO
 var _high := 0.3
@@ -244,6 +245,7 @@ func step(delta: float) -> void:
 func _enter(next: String) -> void:
 	phase = next
 	_t = 0.0
+	_way.clear()
 	match next:
 		"notice":
 			joints.pose("alert")
@@ -344,7 +346,7 @@ func _play(delta: float) -> void:
 				_enter("amble")
 		"amble":
 			# Into the warm spot, then round to the child's side of the room.
-			joints.look_at(_spot.light_now() if _run(_warm(), 0.9, delta) > 0.4 else null)
+			joints.look_at(_spot.light_now() if _walk(_warm(), 0.9, delta) > 0.4 else null)
 			if _run(_warm(), 0.0, 0.0) < 0.06 and _turn(_to_camera(), delta, 4.5) < 0.2 or _t > 4.0:
 				_enter("rest")
 		"rest":
@@ -381,13 +383,8 @@ func _go_after(delta: float) -> void:
 	if light.distance_to(_aim) > 0.02:
 		_aim = light
 		_lair = _choose_lair(light)
-		_way = _way_to(_lair)
 	joints.look_at(_spot.light_now())
-	while _way.size() > 1 and (_run(_way[0], 0.0, 0.0) < 0.25 or _is_clear(_way[1])):
-		_way.remove_at(0)
-	var left := _run(_way[0], TROT, delta)
-	if _way.size() > 1:
-		left = INF
+	var left := _walk(_lair, TROT, delta)
 	joints.pose("stalk" if left < 0.5 else "stand")
 	if left < 0.07 or _t > 6.0:
 		if _turn(light - cat.global_position, delta, 7.0) < 0.22 or _t > 6.0:
@@ -397,33 +394,6 @@ func _go_after(delta: float) -> void:
 				_enter("dab")
 			else:
 				_enter("crouch")
-
-
-## The way to a place, round the table or the mirror if they stand between.
-func _way_to(place: Vector3) -> PackedVector3Array:
-	var way := PackedVector3Array()
-	var map: RID = cat.get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(map) > 0:
-		way = NavigationServer3D.map_get_path(map, cat.global_position, place, true)
-	if way.size() > 2: # without its first and last, which are here and there
-		way = way.slice(1, -1)
-	else:
-		way.clear()
-	way.append(place)
-	return way
-
-
-## Nothing to bump into between here and there. The walking map has corners
-## in the middle of the floor, and those would lead it into the child's legs.
-func _is_clear(to: Vector3) -> bool:
-	var from := cat.global_position
-	var width := (to - from).cross(Vector3.UP).normalized() * 0.17
-	for side: Vector3 in [width, -width]:
-		var up := side + Vector3.UP * 0.15
-		var ray := PhysicsRayQueryParameters3D.create(from + up, to + up, MeshKit.LAYER_OBSTACLE)
-		if not cat.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-			return false
-	return true
 
 
 ## Where to crouch: so that the child sees its face and its paws when it
@@ -441,7 +411,7 @@ func _choose_lair(light: Vector3) -> Vector3:
 		var at: Vector3 = _spot.home.to_local(place)
 		if not _spot.in_room(place) or at.x < -2.7:
 			continue # by the window it would be in the way
-		var cost := Vector2(place.x - here.x, place.z - here.z).length()
+		var cost := _apart(place, here)
 		cost += 3.0 * maxf(0.0, 0.3 - ahead.z) # its back to the child
 		cost += 0.4 * maxf(0.0, ahead.z - 0.75) # head on, a leap hardly shows
 		cost += 3.0 * maxf(0.0, 0.3 - at.z) # pale in the beam from the window
@@ -455,6 +425,11 @@ func _choose_lair(light: Vector3) -> Vector3:
 			least = cost
 			best = place
 	return best
+
+
+## How far apart two places are, as seen from above.
+static func _apart(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 ## How far a point is from the way between two others, as seen from above.
@@ -568,50 +543,103 @@ func _finish(delta: float) -> void:
 		if _on_its_way:
 			next = _spot.home.to_global(PetFollower.DOORSTEP + PetFollower.PAST_DESK)
 		var there := _on_its_way and cat.global_position.z > next.z - 0.1
-		if not there and _run(next, 1.0, delta) > 0.15 and _t < 7.0:
+		if not there and _walk(next, 1.0, delta) > 0.15 and _t < 7.0:
 			return
 	_hand_back()
 
 
 # --- Getting about ----------------------------------------------------------------
 
-## Trots towards `to`. Returns how many metres are left.
-func _run(to: Vector3, pace: float, delta: float) -> float:
+## Walks on towards a place, round the furniture and the child. Returns how
+## many metres are left once the last stretch has begun.
+func _walk(place: Vector3, pace: float, delta: float) -> float:
+	var child := _child()
+	var last := _way.size() - 1
+	if last < 0 or _way[last].distance_to(place) > 0.05 or child and child.global_position.distance_to(_feet) > 0.25:
+		_feet = child.global_position if child else Vector3.INF
+		_way = _way_to(place)
+	while _way.size() > 1 and (_run(_way[0], 0.0, 0.0) < 0.1 or _is_free(cat.global_position, _way[1], BERTH)):
+		_way.remove_at(0)
+	if _way.size() == 1:
+		return _run(place, pace, delta)
+	_run(_way[0], pace, delta, 1.0)
+	return INF
+
+
+## The shortest way to a place, as the corners to walk by. The walking map
+## knows the furniture but not the child, so there is a ring of stops round
+## them. It likes to go by in front, where they can see it, and passes close to
+## their legs only where there is no other way.
+func _way_to(place: Vector3) -> PackedVector3Array:
+	var here := cat.global_position
+	if _is_free(here, place, BERTH):
+		return PackedVector3Array([place])
+	var corners := PackedVector3Array()
+	var map: RID = cat.get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) > 0:
+		corners = NavigationServer3D.map_get_path(map, here, place, true)
+	corners = corners.slice(0, maxi(0, corners.size() - 1)) # the first is a step off if it stands right at the table
+	var child := _child()
+	for berth: float in [BERTH, 0.38, 0.22]:
+		var ways := AStar3D.new()
+		ways.add_point(0, here)
+		ways.add_point(1, place)
+		for corner in corners:
+			if child == null or _apart(corner, child.global_position) > berth:
+				ways.add_point(ways.get_point_count(), corner)
+		if child:
+			for k in 8:
+				var out := Vector3.BACK.rotated(Vector3.UP, TAU * k / 8.0) * berth * 1.09
+				ways.add_point(ways.get_point_count(), child.global_position + out, 1.3 if out.z < -0.01 else 1.0)
+		for to in ways.get_point_count():
+			for from in to:
+				if _is_free(ways.get_point_position(from), ways.get_point_position(to), berth):
+					ways.connect_points(from, to)
+		var way := ways.get_point_path(0, 1)
+		if not way.is_empty():
+			return way.slice(1)
+	corners.append(place)
+	return corners
+
+
+## Nothing to bump into between two places, and the child no nearer than this
+## unless it comes from their side or goes there.
+func _is_free(from: Vector3, to: Vector3, berth: float) -> bool:
+	var child := _child()
+	if child:
+		var feet := child.global_position
+		if _to_line(feet, from, to) < minf(berth, minf(_apart(feet, from), _apart(feet, to)) - 0.01):
+			return false
+	var half := Vector3(to.x - from.x, 0, to.z - from.z).normalized() * 0.17 # of a cat
+	var ray := PhysicsRayQueryParameters3D.new()
+	ray.collision_mask = MeshKit.LAYER_OBSTACLE
+	ray.hit_from_inside = true
+	var space := cat.get_world_3d().direct_space_state
+	for side: Vector3 in [half.cross(Vector3.UP), half.cross(Vector3.DOWN)]:
+		ray.from = from + side + Vector3.UP * 0.15
+		ray.to = to + half + side + Vector3.UP * 0.15
+		if not space.intersect_ray(ray).is_empty():
+			return false
+	return true
+
+
+## Trots straight towards `to`, without slowing down if it is to go `further`
+## from there. Returns how many metres are left.
+func _run(to: Vector3, pace: float, delta: float, further := 0.0) -> float:
 	var here := cat.global_position
 	var way := Vector3(to.x - here.x, 0, to.z - here.z)
 	var left := way.length()
 	if delta <= 0.0 or left < 0.015:
 		return left
-	var ahead := _past_the_child(way / left, left)
+	var ahead := way / left
 	var off := _turn(ahead, delta, 9.0)
-	var wanted := minf(pace, sqrt(9.0 * left) * 0.8 + 0.08) * (1.0 - smoothstep(0.5, 1.5, off))
+	var wanted := minf(pace, sqrt(9.0 * (left + further)) * 0.8 + 0.08) * (1.0 - smoothstep(0.5, 1.5, off))
 	_pace = move_toward(_pace, wanted, delta * 8.0)
 	var facing := -cat.global_basis.z
 	here += (facing + ahead).normalized() * minf(_pace * delta, left)
 	here.y = lerpf(here.y, _floor(here), minf(delta * 12.0, 1.0))
 	cat.global_position = here
 	return left
-
-
-## The way to go so as not to brush the child's legs: past them on the side
-## where its own way lies, or in front where they can see it if that is as
-## near, and straight on once it is by.
-func _past_the_child(ahead: Vector3, left: float) -> Vector3:
-	var child := _child()
-	if child == null:
-		return ahead
-	var by := child.global_position - cat.global_position
-	by.y = 0.0
-	var beside := by.dot(ahead) # how far on it would be next to them
-	if beside <= 0.0 or beside >= left:
-		return ahead
-	var room := minf(BERTH, (ahead * left - by).length())
-	var off := ahead * beside - by
-	if off.length() >= room:
-		return ahead
-	var side := Vector3(-ahead.z, 0, ahead.x)
-	side *= 1.0 if off.dot(side) + 0.3 * side.z >= 0.0 else -1.0
-	return (by + side * room).normalized()
 
 
 ## Turns towards `way`, and says how far there is still to turn.

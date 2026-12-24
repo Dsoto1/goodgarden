@@ -32,7 +32,7 @@ With the cat outside, the light hops over the rug twice and comes home by itself
 
 - One can walk away, read the letter or open the backpack at any moment. The cat straightens up and goes on with its morning from where it stands.
 - It is always the cat that is in the room already, in the coat and collar the child chose. A cat at the water bowl goes back to its bowl. One that walks along goes on walking along.
-- The cat goes round the child and the furniture on its way to the light.
+- The cat goes round the child and the furniture, there and back. In a narrow gap it slips past close to their legs, and if they step in its way it finds another.
 - Tapping the cat still pets it, and it leaves the light for that. Tapping the light walks into it. A drag that begins on the amber steers.
 - No new screen, reward, saved fact, sound file or lamp. Right beside the amber, the usual button offers "Swing the sun catcher". The drop's notes are the game's own bells, and everything can be seen with the sound off.
 
@@ -47,14 +47,18 @@ With the cat outside, the light hops over the rug twice and comes home by itself
 
 **The cat changes over unseen.** `kitten_joints.gd` hangs the same pieces of the same coat on a skeleton, in the same place. Springs move them, so one pose flows into the next. The plain mesh comes back once the cat stands square. When the cat's shape in `pet_model.gd` changes, `tests/cottage_sunspot.gd` says which piece has no joint.
 
+**Finding a way.** The walking map knows the furniture but not the child. `_way_to` in `sunspot_kitten.gd` adds a ring of stops round the child and takes the shortest way, once for each place the cat makes for, and again when the child moves. From most spots the way is clear and there is nothing to plan. Otherwise it takes about 1 ms here, now and then up to 5.
+
 **Keep the hook clear of the quilt.** The bed lies right behind the curtain on the screen. The drop hangs in front of bare boards so that both can be tapped. Its touch target is one point with the usual slack, about 1 cm all round on a 10-inch tablet.
 
 **Changing a pose.** Each is one line in `POSES`. The order of the game is in `_play`.
 
 ## How we checked
 
-- Godot 4.3 suite: 6,250 checks, 0 failures. The untouched game gave 6,172 in the same container. `tests/cottage_sunspot.gd` adds 78, called from `tests/pets.gd` in its disposable garden. Fingers there are real presses, drags and releases.
-- The tests cover real taps from four places, a normal morning (same route, same time), a second and a fortieth tap, the cat outside, at its bowl and at the child's heels, seven moments of the chase broken off in four ways, petting, rain, sunset, evening and Less motion. Breaking the code on purpose in 20 ways turned the matching check red each time.
+- Godot 4.3 suite: 6,253 checks, 0 failures. The untouched game gave 6,172 in the same container. `tests/cottage_sunspot.gd` adds 81, called from `tests/pets.gd` in its disposable garden. Fingers there are real presses, drags and releases.
+- The tests cover real taps from four places, a normal morning (same route, same time), a second and a fortieth tap, the cat outside, at its bowl and at the child's heels, seven moments of the chase broken off in four ways, petting, rain, sunset, evening and Less motion.
+- Breaking the code on purpose in 31 ways turned a check red in 30 of them. One of those shows only together with `claude/play-performance`, where the mirror narrows the way. The one no check notices is a precaution: the cat forgets its old way at each new step.
+- About 5,000 chases with cat and child in different places, half of them in the rearranged cottage of `claude/play-performance`. The cat always got to the light within 5.5 seconds, and never through the furniture or the child. A cat that starts right against the table can brush its edge as it turns, and one brushed the foot of the mirror in the narrow passage. This was tried by hand. The ten hardest places are in the suite.
 - Going back to the title and opening another garden, or the same one, at six moments of the chase: nothing is left behind and the next garden has its own cat. This was tried by hand and is not in the suite.
 - A browser build in Chromium at 960 × 720 with simulated touch: a cat at its bowl, a black cat with socks at the child's heels, and a rainy day. No errors, and no longer frame when the cat begins to play.
 - In the cottage it adds 4 draw calls to 736 and about 2,100 triangles to 810,000. At rest it sleeps. From outside it is neither drawn nor run. The cat's joints are sewn once for each coat, in about 5 ms, while the garden opens.
@@ -62,7 +66,8 @@ With the cat outside, the light hops over the rug twice and comes home by itself
 
 ## For the joint review
 
-- `MIN_CHECKS` in `tests/test_runner.gd` is left at 6171. This branch alone would make it 6249.
-- A trial merge with `claude/garden-pinwheel` at `e1ef48b` had no conflict and gave 6,289 checks, 0 failures. Both together would make it 6288.
+- `MIN_CHECKS` in `tests/test_runner.gd` is left at 6171. This branch alone would make it 6252.
+- A trial merge with `claude/garden-pinwheel` at `e1ef48b` and `claude/play-performance` at `6c6b323` had no conflict and gave 6,305 checks, 0 failures. All three together would make it 6304. The amber hangs well in the rearranged cottage.
+- **The cat joins in only while it is indoors.** That is the first six seconds or so of a morning, a visit to its bowl (about one day in three, once the child has poured water), or whenever it walks along. The rest of the day the light plays alone. The brief asks to keep that routine. If children hardly ever meet the game in the playtest, a longer morning indoors would be the simplest change.
 - Not tried yet: a physical tablet, Safari, the sound of the bells on a device, and a first visit by a child. Watch whether they find the amber without being told, and whether the letter still comes first for those who want it.
 - As before this branch, a child who stands right on the cat's way to the door is walked through. During the game the cat goes round them.
