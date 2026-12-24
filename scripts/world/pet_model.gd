@@ -14,6 +14,8 @@ static var _shapes := {} # kind and look -> its mesh
 
 
 static func make(kind: String, look := {}) -> Node3D:
+	if kind == Pets.GUIDE:
+		return GuideBird.shape(look)
 	if not kind in ["cat", "bunny", "bird"]:
 		var young: Array = YOUNG.get(kind, ["lamb", 1.0])
 		var animal := FarmAnimal.make(str(young[0]))

@@ -26,6 +26,7 @@ const STOP_WORDS := ["with", "the", "your", "some", "from", "into", "them", "the
 var target: Interactable
 var job: Dictionary = {}
 var _model: Node3D
+var _worn := {} # the look it has now (Pets.look)
 var _wings: Array[Node3D] = []
 var _trail: CPUParticles3D
 var _t := 0.0
@@ -78,11 +79,23 @@ func _ready() -> void:
 		_rest = 0.0
 		hide_now())
 	Settings.changed.connect(_on_setting)
+	WorldState.fact_changed.connect(_on_fact)
 
 
 ## Christmas Mode was switched on or off: a scarf, or none.
 func _on_setting(key: String) -> void:
-	if key != Christmas.KEY:
+	if key == Christmas.KEY:
+		_dress()
+
+
+func _on_fact(key: String, _value: Variant) -> void:
+	if key.begins_with("pets.guide."):
+		_dress.call_deferred()
+
+
+## The feathers and scarf the child chose, put on in mid-air.
+func _dress() -> void:
+	if Pets.look(Pets.GUIDE) == _worn:
 		return
 	var old := _model
 	_wings.clear()
@@ -92,16 +105,43 @@ func _on_setting(key: String) -> void:
 	old.queue_free()
 
 
+## Its feathers for each coat in Pets.LOOKS; the bluebird's are in the Palette.
+const COATS := {
+	"robin": {"blue": Color("93714f"), "breast": Color("dd6239"), "belly": Color("fbf1dc"), "wing": Color("735539"), "tip": Color("cdb48f")},
+	"canary": {"blue": Color("f3c83f"), "breast": Color("f8dd79"), "belly": Color("fdf3cf"), "wing": Color("dba02f"), "tip": Color("fdeeb0")},
+	"finch": {"blue": Color("76aa58"), "breast": Color("ecd05a"), "belly": Color("f8f1c8"), "wing": Color("4d8045"), "tip": Color("cfe59b")},
+	"rose": {"blue": Color("e98ba0"), "breast": Color("f9c1b4"), "belly": Color("fcf0e8"), "wing": Color("c4637f"), "tip": Color("fbd9dc")},
+	"violet": {"blue": Color("9674c8"), "breast": Color("d0aee2"), "belly": Color("f3ebf8"), "wing": Color("6f519f"), "tip": Color("dccbf0")},
+}
+static var _dyes := {}
+
+
+static func feathers(look: Dictionary) -> Dictionary:
+	if COATS.has(look.get("coat", "")):
+		return COATS[look.coat]
+	var out := {}
+	for part: String in ["blue", "breast", "belly", "wing", "tip"]:
+		out[part] = Palette.color("bird_" + part)
+	return out
+
+
 ## Rounder and finer than the little birds that hop about: this one is seen
 ## close by, and its wings move slowly enough to look at.
 func _build_bird() -> void:
-	_model = Node3D.new()
-	_model.name = "Bluebird"
+	_worn = Pets.look(Pets.GUIDE)
+	_model = shape(_worn)
 	_model.scale = Vector3.ONE * SIZE
 	add_child(_model)
+	_wings.assign([_model.get_node("WingL"), _model.get_node("WingR")])
+
+
+## The bird itself, life size, for the air and for the pets page.
+static func shape(look: Dictionary) -> Node3D:
+	var bird := Node3D.new()
+	bird.name = "Bluebird"
 	var body := Node3D.new()
 	body.name = "Body"
-	_model.add_child(body)
+	bird.add_child(body)
 	MeshKit.sphere(body, 0.07, Vector3(0, 0.08, 0.004), "bird_blue", Vector3(0.96, 0.93, 1.26), 16, 9)
 	MeshKit.sphere(body, 0.056, Vector3(0, 0.142, -0.05), "bird_blue", Vector3.ONE, 16, 9)
 	MeshKit.sphere(body, 0.057, Vector3(0, 0.072, -0.036), "bird_breast", Vector3(0.95, 0.97, 1.02), 14, 8)
@@ -117,7 +157,10 @@ func _build_bird() -> void:
 	for k: float in [-1.0, 0.0, 1.0]:
 		var feather := MeshKit.sphere(body, 0.026, Vector3(k * 0.018, 0.088 - absf(k) * 0.002, 0.104), "bird_wing" if k != 0.0 else "bird_blue", Vector3(0.62, 0.2, 1.75), 10, 5)
 		feather.rotation = Vector3(-0.3, k * 0.34, 0)
-	if Christmas.on():
+	var cloth := str(look.get("extra", ""))
+	if cloth.is_empty():
+		cloth = str(look.get("ribbon", "")) # everyone wears one at Christmas
+	if not cloth.is_empty():
 		# A little scarf against the cold, one end flying out behind.
 		var roll := TorusMesh.new()
 		roll.inner_radius = 0.037
@@ -126,32 +169,51 @@ func _build_bird() -> void:
 		roll.ring_segments = 8
 		var wound := MeshInstance3D.new()
 		wound.mesh = roll
-		wound.material_override = Palette.mat("cloth_red")
+		wound.material_override = Palette.mat(cloth)
 		wound.position = Vector3(0, 0.121, -0.0445)
 		wound.rotation.x = -0.416 # low at the throat, high at the nape
 		body.add_child(wound)
 		for k in 4:
-			var end := MeshKit.box(body, Vector3(0.026, 0.007, 0.031), Vector3(0.012 + k * 0.007, 0.152 + k * 0.0045 - k * k * 0.0012, 0.022 + k * 0.027), "cloth_cream" if k == 2 else "cloth_red")
+			var end := MeshKit.box(body, Vector3(0.026, 0.007, 0.031), Vector3(0.012 + k * 0.007, 0.152 + k * 0.0045 - k * k * 0.0012, 0.022 + k * 0.027), "cloth_cream" if k == 2 else cloth)
 			end.rotation = Vector3(-0.16 + k * 0.1, 0.24, 0.12)
+	_dye(body, look)
 	PetModel._one_finish(body)
 	StaticBatch.merge(body, INF)
 	for side: float in [-1.0, 1.0]:
 		var pivot := Node3D.new()
+		pivot.name = "WingL" if side < 0 else "WingR"
 		pivot.position = Vector3(0.05 * side, 0.106, -0.004)
-		_model.add_child(pivot)
+		pivot.rotation.z = side * 0.12
+		bird.add_child(pivot)
 		# Three feathers, the longest in front, paler at the tips.
 		for f: Array in [[0.052, 0.0, 1.0, "bird_wing"], [0.046, 0.021, 0.86, "bird_blue"], [0.036, 0.038, 0.68, "bird_wing"]]:
 			var feather := MeshKit.sphere(pivot, 0.03, Vector3(side * float(f[0]), 0, f[1]), f[3], Vector3(1.95 * float(f[2]), 0.2, 0.72), 12, 5)
 			feather.rotation.y = -side * (0.16 + float(f[1]) * 9.0)
 		var tip := MeshKit.sphere(pivot, 0.016, Vector3(side * 0.099, 0.001, 0.014), "bird_tip", Vector3(1.5, 0.3, 0.86), 10, 5)
 		tip.rotation.y = -side * 0.2
+		_dye(pivot, look)
 		PetModel._one_finish(pivot)
 		StaticBatch.merge(pivot, INF)
-		_wings.append(pivot)
-	Style.no_snow(_model, true)
-	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+	Style.no_snow(bird, true)
+	for mi: MeshInstance3D in bird.find_children("*", "MeshInstance3D", true, false):
 		if mi.get_parent() != body:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return bird
+
+
+## Every blue feather in the colour of its coat.
+static func _dye(part: Node3D, look: Dictionary) -> void:
+	var coat := str(look.get("coat", ""))
+	if not COATS.has(coat):
+		return
+	for name_of: String in COATS[coat]:
+		var plain := Palette.mat("bird_" + name_of)
+		var key := coat + name_of
+		if not _dyes.has(key):
+			_dyes[key] = Style.flat(COATS[coat][name_of])
+		for mi: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+			if mi.material_override == plain:
+				mi.material_override = _dyes[key]
 
 
 ## A few soft specks of light left behind in the air.
@@ -366,7 +428,9 @@ func show_way(requested := false) -> bool:
 		get_tree().create_timer(0.12).timeout.connect(func() -> void: ToyPiano.play_note(get_tree(), 88, "bells"))
 		# Keep the short caption above the action. An overhead bubble
 		# covered the line when facing back towards the cottage door.
-		get_tree().call_group("main", "show_caption", tr("Follow me!"), 2.5)
+		var named := Pets.is_named(Pets.GUIDE)
+		get_tree().call_group("main", "show_named_caption", tr("Follow %s!") % Pets.display_name(Pets.GUIDE) if named else tr("Follow me!"),
+			tr("Follow %s!") % Pets.spoken_name(Pets.GUIDE) if named else tr("Follow me!"), 2.5)
 	return true
 
 

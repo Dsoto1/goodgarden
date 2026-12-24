@@ -3,6 +3,7 @@ extends ModalPanel
 signal choose(slot: int)
 signal add_gardener(slot: int)
 signal restart
+signal any_day
 
 const MARKS := ["seedling", "flower", "bird", "sun", "sheep", "fish"]
 
@@ -39,6 +40,16 @@ func show_gardens() -> void:
 		content.add_child(add)
 	else:
 		content.add_child(UiStyle.label(tr("All six gardens are in use.")))
+	# A grown-up's trial garden (scripts/trial_garden.gd) comes after the
+	# children's own, once there is one.
+	var trial := SaveService.garden_info(SaveService.TRIAL)
+	if trial.has("day"):
+		var visit := UiStyle.story_button(tr("Trial garden   ·   Day %d") % trial.day, false, "calendar")
+		visit.name = "Trial"
+		visit.pressed.connect(func() -> void:
+			close()
+			choose.emit(SaveService.TRIAL))
+		content.add_child(visit)
 	if not active.is_empty():
 		var reset := UiStyle.story_button(tr("Restart %s’s garden…") % active, false, "lock")
 		reset.pressed.connect(func() -> void:
@@ -47,4 +58,9 @@ func show_gardens() -> void:
 		content.add_child(reset)
 	var back := UiStyle.story_button(tr("Back"), false, "back")
 	back.pressed.connect(close)
-	add_buttons([back])
+	var other := UiStyle.story_button(tr("Try any day…"), false, "lock")
+	other.name = "AnyDay"
+	other.pressed.connect(func() -> void:
+		close()
+		any_day.emit())
+	add_buttons([other, back])

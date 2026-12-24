@@ -16,6 +16,10 @@ extends RefCounted
 const KINDS := ["cat", "bunny", "bird", "lamb", "puppy", "piglet"]
 ## The kinds that live in the pen (the cat lives in the cottage).
 const PEN_KINDS := ["bunny", "bird", "lamb", "puppy", "piglet"]
+## The little bird that shows the way. It lives in nobody's pen and never
+## walks along, but the child names and dresses it on the same page (facts
+## pets.guide.name / .coat / .extra).
+const GUIDE := "guide"
 const MAX_NAME := 12
 ## Picture names, one set for every kind: [id, word]. Chosen to avoid the
 ## villagers' and the hens' names.
@@ -24,7 +28,7 @@ const PICTURE_NAMES := [
 	["sunny", "Sunny"], ["biscuit", "Biscuit"], ["snowdrop", "Snowdrop"], ["bramble", "Bramble"],
 ]
 ## The words for each kind, as a sign or a caption says them.
-const WORDS := {"cat": "cat", "bunny": "bunny", "bird": "bird", "lamb": "lamb", "puppy": "puppy", "piglet": "piglet"}
+const WORDS := {"cat": "cat", "bunny": "bunny", "bird": "bird", "lamb": "lamb", "puppy": "puppy", "piglet": "piglet", "guide": "guide bird"}
 ## Choices per kind and part: [id, words, Palette colour for the swatch]. The
 ## first is the default (today's look).
 const COLLARS := [["", "No collar", ""], ["cloth_red", "Red", "cloth_red"], ["cloth_blue", "Blue", "cloth_blue"], ["cloth_green", "Green", "cloth_green"], ["cloth_purple", "Purple", "cloth_purple"], ["flower_pink", "Pink", "flower_pink"]]
@@ -46,6 +50,10 @@ const LOOKS := {
 	"lamb": {"extra": COLLARS},
 	"puppy": {"extra": COLLARS},
 	"piglet": {"extra": COLLARS},
+	"guide": { # its feathers are in guide_bird.gd
+		"coat": [["bluebird", "Blue", "bird_blue"], ["robin", "Robin", "cloth_brown"], ["canary", "Yellow", "flower_yellow"], ["finch", "Green", "cloth_green"], ["rose", "Pink", "flower_pink"], ["violet", "Purple", "cloth_purple"]],
+		"extra": COLLARS,
+	},
 }
 ## Palette colours for each coat id.
 const COATS := {
@@ -56,12 +64,12 @@ const COATS := {
 
 
 static func is_kind(kind: Variant) -> bool:
-	return kind is String and kind in KINDS
+	return kind is String and (kind in KINDS or kind == GUIDE)
 
 
 ## The home cat is the child's from the start; the others once invited.
 static func is_home(kind: String) -> bool:
-	if kind == "cat":
+	if kind == "cat" or kind == GUIDE:
 		return true
 	if not kind in PEN_KINDS:
 		return false
@@ -217,7 +225,7 @@ static func may_walk() -> bool:
 ## walking switched off.
 static func chosen_walker() -> String:
 	var k: Variant = WorldState.get_fact("pets.walking", "")
-	return str(k) if is_kind(k) and is_home(k) else ""
+	return str(k) if k is String and k in KINDS and is_home(k) else ""
 
 
 ## The kind walking with the child now, or "" (none, or not allowed).
@@ -227,7 +235,7 @@ static func walking() -> String:
 
 ## One pet at a time: choosing another sends the first one home.
 static func set_walking(kind: String) -> void:
-	WorldState.set_fact("pets.walking", kind if is_kind(kind) and is_home(kind) else "")
+	WorldState.set_fact("pets.walking", kind if kind in KINDS and is_home(kind) else "")
 
 
 ## The card has been opened once, so a pat is only a pat from now on.
@@ -243,7 +251,7 @@ static func mark_met(kind: String) -> void:
 ## On load, a hand-edited or damaged save cannot break the pen: names are
 ## cleaned again and unknown ids are cleared.
 static func repair() -> void:
-	for kind: String in KINDS:
+	for kind: String in KINDS + [GUIDE]:
 		var raw: Variant = WorldState.get_fact("pets.%s.name" % kind)
 		if raw != null and _stored_name(kind) != str(raw):
 			if _stored_name(kind).is_empty():
@@ -251,7 +259,7 @@ static func repair() -> void:
 			else:
 				WorldState.set_fact("pets.%s.name" % kind, _stored_name(kind))
 		var since: Variant = WorldState.get_fact("pets.%s.since" % kind)
-		if since != null and (kind == "cat" or not (since is int or since is float)):
+		if since != null and (not kind in PEN_KINDS or not (since is int or since is float)):
 			WorldState.clear_fact("pets.%s.since" % kind)
 		var good := look(kind)
 		for part: String in ["coat", "marks", "extra"]:
@@ -259,5 +267,5 @@ static func repair() -> void:
 			if v != null and (not good.has(part) or v != good[part]):
 				WorldState.clear_fact("pets.%s.%s" % [kind, part])
 	var w: Variant = WorldState.get_fact("pets.walking")
-	if w != null and not (w is String and (w == "" or is_kind(w) and is_home(w))):
+	if w != null and not (w is String and (w == "" or w in KINDS and is_home(w))):
 		WorldState.set_fact("pets.walking", "")

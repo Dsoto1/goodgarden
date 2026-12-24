@@ -30,6 +30,7 @@ var _handles_close := false
 var _opening_garden := false
 var _garden_path := ""
 var _checkpoint_pending := false
+const TrialGarden := preload("res://scripts/trial_garden.gd")
 const WALK_SECONDS := 60.0
 var _unsaved_walk := 0.0 # seconds outdoors since the garden was last saved
 var _saved_at := Vector3.ZERO # where the child stood then
@@ -248,6 +249,10 @@ func _family_gardens() -> void:
 		add_overlay(gate)
 		gate.show_gate(tr("Give another child a separate garden. Everyone keeps their progress."), _new_gardener.bind(slot)))
 	page.restart.connect(func() -> void: title.new_pressed.emit())
+	page.any_day.connect(func() -> void:
+		var gate := ParentPanel.new()
+		add_overlay(gate)
+		gate.show_gate(tr("Open any day of the year in a trial garden. Every child’s own garden stays as it is."), open_trial))
 	page.show_gardens()
 
 
@@ -357,6 +362,32 @@ func start_new_game(choices: Dictionary = {}) -> void:
 	Days.start_day(1)
 	SaveService.autosave()
 	show_caption(tr("Good morning!"), 3.0)
+
+
+## Any day of the year, for a grown-up (or a small tester who has planted the
+## first beans often enough). The garden that is open is saved and put away
+## first; the trial garden never writes over it.
+func open_trial() -> void:
+	var page := preload("res://scripts/ui/trial_panel.gd").new()
+	add_overlay(page)
+	page.go.connect(start_trial)
+	page.show_chapters()
+
+
+func start_trial(day: int, after_work := false) -> void:
+	var kept := TrialGarden.kept_facts()
+	if is_instance_valid(world):
+		quit_to_title()
+		if is_instance_valid(world):
+			return # it could not be saved, and says so
+	_with_loading(func() -> void:
+		SaveService.path = TrialGarden.path()
+		SaveService.new_game()
+		TrialGarden.grow(day, after_work, kept)
+		if SaveService.save_game():
+			continue_game()
+		else:
+			_warn_save_failed(start_trial.bind(day, after_work)))
 
 
 func continue_game() -> bool:
@@ -648,6 +679,11 @@ func add_overlay(c: Control) -> void:
 func show_caption(text: String, seconds := 4.5) -> void:
 	if hud:
 		hud.show_caption(text, seconds)
+
+
+func show_named_caption(text: String, spoken: String, seconds := 4.5) -> void:
+	if hud:
+		hud.show_named_caption(text, spoken, seconds)
 
 
 ## The chapel library's book shelf.

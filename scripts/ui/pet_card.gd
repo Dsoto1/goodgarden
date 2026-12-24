@@ -255,6 +255,13 @@ func _all_page() -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(words)
+	if Settings.get_value("guide_bird"):
+		# The bird that shows the way is a friend too, though no pet of the pen.
+		var guide := Tiles.WideButton.new("guide_bird", Pets.display_name(Pets.GUIDE) if Pets.is_named(Pets.GUIDE) else tr("My guide bird"))
+		guide.name = "Guide"
+		guide.set_meta(&"spoken", Pets.spoken_name(Pets.GUIDE))
+		guide.pressed.connect(func() -> void: go("pet", Pets.GUIDE))
+		top.add_child(guide)
 	_right.add_child(top)
 	var grid := GridContainer.new()
 	grid.columns = 3
@@ -275,7 +282,7 @@ func _all_page() -> void:
 				_say_where(k))
 		grid.add_child(t)
 		_tiles[k] = t
-	_start = _tiles[kind if Pets.is_home(kind) else "cat"]
+	_start = _tiles[kind if _tiles.has(kind) and Pets.is_home(kind) else "cat"]
 	_strip([], tr("Tap a pet to see it.") if Pets.home_kinds().size() == Pets.KINDS.size() else tr("Tap a pet. The grey ones are friends to meet."))
 	AudioService.narrate(tr("Here are your pets. Tap one to see it."))
 	_draw_pictures()
@@ -343,7 +350,7 @@ func _pet_page(from: String) -> void:
 	box.add_theme_constant_override("separation", 16)
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_right.add_child(box)
-	if Pets.may_walk():
+	if Pets.may_walk() and kind != Pets.GUIDE:
 		var walk := Tiles.WalkButton.new(kind, Pets.walking() == kind)
 		walk.size_flags_stretch_ratio = 0.8
 		walk.set_meta(&"spoken", walk.words())
@@ -532,7 +539,7 @@ func _looks_page() -> void:
 		var current := str(Pets.look(kind).get(part, ""))
 		for o: Array in options:
 			var value := str(o[0])
-			var word := tr("No ribbon") if kind == "bunny" and value.is_empty() else tr(str(o[1]))
+			var word := tr(str({"bunny": "No ribbon", Pets.GUIDE: "No scarf"}.get(kind, o[1]))) if value.is_empty() else tr(str(o[1]))
 			var t := Tiles.Choice.new(_look_icon(part, value), word)
 			t.two_lines = parts.size() > 1
 			t.part = 0.9 if parts.size() == 1 else 0.8
@@ -559,7 +566,7 @@ func _look_icon(part: String, value: String) -> String:
 			return "coat_%s_%s" % [kind, value]
 		"marks":
 			return "mark_%s_%s_%s" % [kind, value, Pets.look(kind).coat]
-	return ("bow_" if kind == "bunny" else "collar_") + (value if not value.is_empty() else "none")
+	return str({"bunny": "bow_", Pets.GUIDE: "scarf_"}.get(kind, "collar_")) + (value if not value.is_empty() else "none")
 
 
 ## A new coat shows on the little pictures of the markings too.

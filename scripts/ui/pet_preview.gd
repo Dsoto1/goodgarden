@@ -6,10 +6,10 @@ extends Control
 const Figures := preload("res://scripts/ui/pet_figures.gd")
 const Paper := preload("res://scripts/ui/pet_paper.gd")
 ## How much larger than life each kind stands, so all six fill their picture.
-const FIT := {"cat": 1.32, "bunny": 1.55, "bird": 3.2, "lamb": 1.15, "puppy": 1.85, "piglet": 1.1}
+const FIT := {"cat": 1.32, "bunny": 1.55, "bird": 3.2, "lamb": 1.15, "puppy": 1.85, "piglet": 1.1, "guide": 3.1}
 ## The way each one faces at first: the child sees its face and its side.
-const TURN := {"cat": 2.66, "bunny": 2.66, "bird": 2.66, "lamb": 2.5, "puppy": 2.66, "piglet": 2.4}
-const LOW := {"bird": 0.017} # no feet to stand on: how far it hangs above the ground
+const TURN := {"cat": 2.66, "bunny": 2.66, "bird": 2.66, "lamb": 2.5, "puppy": 2.66, "piglet": 2.4, "guide": 2.66}
+const LOW := {"bird": 0.017, "guide": 0.012} # no feet to stand on: how far it hangs above the ground
 const FEET := 0.86 # how far down the picture it stands, on the painted grass
 
 ## Shows the footprints on the picture's corner: this one walks along.

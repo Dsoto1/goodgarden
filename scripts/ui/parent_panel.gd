@@ -430,6 +430,12 @@ func _settings_tab() -> void:
 		close()
 		get_tree().call_group("main", "show_safety"))
 	_body.add_child(safety)
+	var any_day := UiStyle.story_button(tr("Try any day or season (your child’s garden stays as it is)"), false, "calendar")
+	any_day.name = "AnyDay"
+	any_day.pressed.connect(func() -> void:
+		close()
+		get_tree().call_group("main", "open_trial"))
+	_body.add_child(any_day)
 	var christmas := _group(tr("Christmas"), tr("Snow, lights and carols all over the valley, in every garden on this device. The days, letters and jobs stay the same, and nothing is lost when you turn it off."))
 	_check(christmas, tr("Christmas Mode"), Christmas.KEY)
 	var play := _group(tr("Play"), tr("These choices apply to this garden. Sound and comfort are shared on this device."))

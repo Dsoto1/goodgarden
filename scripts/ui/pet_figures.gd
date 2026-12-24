@@ -20,6 +20,8 @@ static func pet(ci: CanvasItem, kind: String, c: Vector2, s: float, look := {}) 
 			_bunny(ci, c, s, look)
 		"bird":
 			_bird(ci, c, s, look)
+		"guide":
+			_guide(ci, c, s, look)
 		"lamb":
 			_lamb(ci, c, s)
 		"puppy":
@@ -98,6 +100,26 @@ static func _bird(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> voi
 		for k in 2:
 			ci.draw_line(c + Vector2(-0.16 + k * 0.1, 0.0 + k * 0.03) * s, c + Vector2(-0.19 + k * 0.1, 0.13 + k * 0.03) * s, Color.WHITE, 0.042 * s, true)
 	_eye(ci, c + Vector2(0.19, -0.2) * s, s, feathers)
+
+
+## The guide bird, one wing up as if to say "this way".
+static func _guide(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> void:
+	var f := GuideBird.feathers(look)
+	_shape(ci, PackedVector2Array([c + Vector2(-0.2, 0.08) * s, c + Vector2(-0.47, 0.02) * s, c + Vector2(-0.45, 0.14) * s, c + Vector2(-0.43, 0.23) * s, c + Vector2(-0.18, 0.23) * s]), f.wing, s)
+	_shape(ci, oval(c + Vector2(0, 0.16) * s, Vector2(0.26, 0.21) * s), f.blue, s)
+	_shape(ci, oval(c + Vector2(0.1, 0.21) * s, Vector2(0.15, 0.15) * s), f.breast, s)
+	_shape(ci, oval(c + Vector2(0.03, 0.3) * s, Vector2(0.14, 0.065) * s), f.belly, s)
+	_shape(ci, PackedVector2Array([c + Vector2(0.3, -0.15) * s, c + Vector2(0.45, -0.08) * s, c + Vector2(0.29, -0.03) * s]), Color("e0a73a"), s)
+	_shape(ci, oval(c + Vector2(0.15, -0.09) * s, Vector2(0.18, 0.17) * s), f.blue, s)
+	for k in 3:
+		_shape(ci, oval(c + Vector2(-0.13 - k * 0.075, -0.09 + k * 0.055) * s, Vector2(0.075, 0.23 - k * 0.03) * s, -0.5 - k * 0.3), f.wing if k % 2 == 0 else f.blue, s)
+	var scarf := str(look.get("extra", ""))
+	if scarf.is_empty():
+		scarf = str(look.get("ribbon", ""))
+	if not scarf.is_empty():
+		ci.draw_line(c + Vector2(0.0, 0.03) * s, c + Vector2(0.27, 0.075) * s, Palette.color(scarf), 0.075 * s, true)
+	ci.draw_circle(c + Vector2(0.25, 0.0) * s, 0.028 * s, Color("ee9a94"))
+	_eye(ci, c + Vector2(0.2, -0.1) * s, s, f.blue)
 
 
 ## A black face, black feet and white wool, like the one in the pen.

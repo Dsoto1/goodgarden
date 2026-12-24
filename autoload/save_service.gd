@@ -33,17 +33,20 @@ var _migrations := {
 
 
 const GARDENS := 6
+## A seventh place, for a grown-up's try at any day of the year (see
+## scripts/trial_garden.gd). It is never counted among the family's gardens.
+const TRIAL := 7
 
 
 func garden_path(slot: int) -> String:
-	assert(slot >= 1 and slot <= GARDENS)
+	assert(slot >= 1 and slot <= TRIAL)
 	return "user://saves/garden_%d.json" % slot
 
 
 func active_slot() -> int:
 	if path == DEFAULT_PATH:
 		return 1
-	for slot in range(2, GARDENS + 1):
+	for slot in range(2, TRIAL + 1):
 		if path == garden_path(slot):
 			return slot
 	return 0 # tools and isolated tests

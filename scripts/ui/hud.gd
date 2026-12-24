@@ -700,6 +700,11 @@ func show_caption(text: String, seconds := 4.5) -> void:
 	_caption_words(text, text, seconds)
 
 
+## `text` may hold a name the child typed; `spoken` never does.
+func show_named_caption(text: String, spoken: String, seconds := 4.5) -> void:
+	_caption_words(text, spoken, seconds)
+
+
 func finish_caption(text: String) -> void:
 	if _caption_label.text == text:
 		_caption.visible = false

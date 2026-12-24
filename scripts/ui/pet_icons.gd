@@ -20,6 +20,9 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, ink: Color) -> bool:
 			ci.draw_circle(c, 0.34 * s, Palette.color(name))
 			ci.draw_arc(c, 0.34 * s, 0, TAU, 24, ink, maxf(1.2, s * 0.04), true)
 		return true
+	if kind == "guide_bird":
+		Figures.pet(ci, Pets.GUIDE, c, s, Pets.look(Pets.GUIDE))
+		return true
 	# "coat_cat_grey", "mark_cat_socks_grey", "collar_cloth_red", "bow_none".
 	if kind.begins_with("coat_") or kind.begins_with("mark_"):
 		var bits := kind.split("_")
@@ -28,6 +31,19 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, ink: Color) -> bool:
 		return true
 	if kind.begins_with("collar_"):
 		Figures.collar(ci, c, s, kind.substr(7).replace("none", ""))
+		return true
+	if kind.begins_with("scarf_"):
+		var cloth := kind.substr(6)
+		var dye := Palette.color(cloth) if cloth != "none" else Color("d8c9a8")
+		for end: Array in [[Vector2(0.1, 0.17), 0.12], [Vector2(-0.04, 0.2), -0.16]]:
+			ci.draw_set_transform(c + (end[0] as Vector2) * s, end[1])
+			ci.draw_rect(Rect2(Vector2(-0.075, -0.17) * s, Vector2(0.15, 0.38) * s), dye.darkened(0.12))
+			ci.draw_rect(Rect2(Vector2(-0.075, 0.11) * s, Vector2(0.15, 0.045) * s), dye.lightened(0.55))
+		ci.draw_set_transform(Vector2.ZERO)
+		ci.draw_colored_polygon(Figures.oval(c + Vector2(0, -0.13) * s, Vector2(0.33, 0.17) * s), dye)
+		ci.draw_colored_polygon(Figures.oval(c + Vector2(0, -0.18) * s, Vector2(0.2, 0.075) * s), Color("fffaf0"))
+		if cloth == "none":
+			ci.draw_line(c + Vector2(-0.3, 0.32) * s, c + Vector2(0.3, -0.34) * s, Color("a5654f"), maxf(2.0, s * 0.045), true)
 		return true
 	if kind.begins_with("bow_"):
 		Figures.bow(ci, c, s, kind.substr(4).replace("none", ""))
