@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Leave room for curiosity.** Read the [play principle](docs/design/GAMEPLAY.md#curiosity-in-everyday-places) when planning new places and interactions. The [illustrated cottage and garden walkthrough](docs/design/CURIOSITY_AT_HOME.md) and [three session briefs](docs/design/CURIOSITY_BRIEFS.md) are proposals for review. Only take up an assignment when the owner requests it. The live room and scrapbook release is `0a16c7f` at the time of this design note.
+
 **Where things stand (2026-12-24, evening UTC).** Everything is on `main`, and both of us begin from there. The [room games and scrapbook](docs/review/PLAYROOMS.md) build on the [first album](docs/review/SCRAPBOOK.md) and [sound that comes back, boards for small fingers, and safer saving](#sound-small-fingers-and-saving-2026-12-24), built on Codex's `be4af82`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) says which revision is live. The round before: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.

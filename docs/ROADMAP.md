@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Design review · The kitten and the pinwheel.** [Leave room for curiosity](design/GAMEPLAY.md#curiosity-in-everyday-places) now guides optional play. The [cottage and garden scenes](design/CURIOSITY_AT_HOME.md) are proposed first examples. The [assignment prompts](design/CURIOSITY_BRIEFS.md) separate the two scenes and a joint playtest. Implementation awaits the owner's choice.
+
 **Play inside the village, 24 December** — [Room games and scrapbook](review/PLAYROOMS.md). The 52 extra rooms and six additional play spots share eight kinds of play. Try a first visit on a physical tablet. Can a child find the work, do something, open the resulting picture and find it again without help? Watch for accidental walks after leaving a picture, pauses on the first painting, and a slow second visit. Next art pass should follow what children actually replay. Start with the similar inns and the workshop if the games there still feel interchangeable.
 
 **Living scrapbook, 24 December** — [Gallery, controls and performance notes](review/SCRAPBOOK.md). On an iPad, compare opening a short book and a year's worth of pages. Try swiping from a postcard, a favourite saved just before closing, switching siblings, and pausing in the middle of a job. Keep the portrait still and the six pictures per sheet.

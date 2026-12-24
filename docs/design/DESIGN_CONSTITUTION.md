@@ -14,3 +14,4 @@
 12. **Respect the child.** Calm pacing, readable interfaces, no manipulative retention mechanics, no ads, no dark patterns.
 13. **Reuse systems, vary context.** Build robust manipulatives and activity primitives rather than dozens of one-off minigames.
 14. **Adults observe rather than hover.** Parent/teacher tools emphasize growth and observed work, not surveillance or constant grading.
+15. **Leave room for curiosity.** A child can stop just to see what happens. Give a few ordinary things a playful response in the world. Let the child notice, experiment, repeat or walk away freely. A small moment of delight is enough. See [Curiosity in everyday places](GAMEPLAY.md#curiosity-in-everyday-places).

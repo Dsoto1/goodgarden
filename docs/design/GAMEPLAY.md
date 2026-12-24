@@ -12,6 +12,22 @@ The pattern may be broken intentionally to avoid formulaic play.
 - Core verbs: move, interact, inspect, talk, pick/place when contextually appropriate.
 - No combat, stamina, jumping challenges, or action-game complexity.
 
+## Curiosity in everyday places
+
+Imagine a patch of sun moving across the cottage rug. The kitten's ears prick up. A child might follow its gaze and play with the light, or head straight for the garden. Both are good mornings.
+
+When adding a room, visitor or quiet stretch of path, consider what a child might try there just for fun.
+
+- **Let something invite a closer look.** An ear turns, a leaf dips or a bright reflection slips under a paw. Leave plenty of ordinary things still. Give the morning letter, people and work their space.
+- **Answer the child where they are.** A touch should produce a visible response at the object. Keep the child free to move. Prefer a tiny change in the scene to a new panel, spoken instruction or glowing marker.
+- **Let the child set the pace.** Offer a little variation on another try. No countdown, wrong choice, required order, missing-out message or completion quota. A child can leave halfway through without losing anything.
+- **Respect this particular garden.** Use the actual pet, planted flowers, weather and time of day. A later visit can echo an earlier choice when that feels natural. A passing moment can also stay private and leave no record. Never turn a curiosity into a lesson requirement, streak or collectible checklist.
+- **Keep it welcoming.** Make the cause and effect clear without reading or hearing. Give small fingers a generous target that leaves walking, exits, pet care and garden work easy to reach. Offer a still response with reduced motion. Let the effect sleep when it is out of view.
+
+During playtests, watch a first visit without coaching. Can the child ignore the surprise and do the ordinary thing? If they try it, do they see what changed, want to try something else and feel free to leave? If the surprise needs a tutorial, simplify it.
+
+See [The kitten and the pinwheel](CURIOSITY_AT_HOME.md) for a proposed first morning.
+
 ## Activity Mode
 Contextual close-up workspace for Montessori-inspired manipulation. Reusable primitives include:
 - drag/place
