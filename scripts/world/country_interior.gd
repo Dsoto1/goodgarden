@@ -1,12 +1,16 @@
 extends Trimmings
 ## The six cutaways share the doorway, work table and walking map. All
 ## architectural detail, right down to the seeds, goes into one static mesh.
+## Each is made at the first visit and kept, for it is most of the wait at the
+## door; StaticBatch leaves it as it is.
 const Frames := preload("res://scripts/world/village_interior.gd")
 const TRIM := {7:"pine", 8:"way_blue", 9:"enamel_dark", 10:"awning_red", 12:"way_russet", 16:"way_plum"}
 const PAINT := {7:Color("246451"), 8:Color("305583"), 9:Color("136368"), 10:Color("ae3e35"), 12:Color("974023"), 16:Color("693754")}
 const HONEY := Color("d18a3c")
 const SKY := Color("a8d6dc")
 const ROSE := Color("ec6580")
+static var _joinery := {} # room number -> its mesh
+
 var trim: Color
 
 
@@ -16,6 +20,21 @@ func decorate(room: RoomRegion, n: int) -> void:
 	var x := 0.0 if n in [7,10,16] else (-1.73 if n==9 else 1.73)
 	var light := Vector3(x,2.06,-3.30)
 	Frames.picture(room, tile, light, Vector3.RIGHT*2.52, Vector3.UP*2.32, "country_views", 3)
+	if not _joinery.has(n):
+		_build(n, light)
+		var made := finish(room, "CountryJoinery")
+		_joinery[n] = made.mesh
+		StaticBatch.mark_live(made)
+		return
+	var again := MeshInstance3D.new()
+	again.name = "CountryJoinery"
+	again.mesh = _joinery[n]
+	again.material_override = paint()
+	room.add_child(again)
+	StaticBatch.mark_live(again)
+
+
+func _build(n: int, light: Vector3) -> void:
 	box(Vector3(0,.45,-3.39), Vector3(8.92,.9,.16), trim)
 	box(Vector3(0,.88,-3.27), Vector3(8.95,.11,.22), WOOD_DARK)
 	for s: int in [-1,1]:
@@ -50,7 +69,6 @@ func decorate(room: RoomRegion, n: int) -> void:
 		10,16: _roost(n==16)
 		12: _granary()
 	_runner(n)
-	finish(room,"CountryJoinery")
 
 
 func _runner(n: int) -> void:
