@@ -23,33 +23,81 @@ var _picture: Picture
 var _heading: Label
 var _lines: VBoxContainer
 var _tall := 0.0 # spare height on a squarer screen, shared out to the squares
+## All that is drawn here. While the page finds its size each would be drawn
+## three times over, so they wait until it has.
+var _drawn: Array[Control] = []
 
 
 func show_calendar() -> void:
-	var width := minf(1000.0, get_viewport_rect().size.x - 40.0)
+	var width := _wide(get_viewport_rect().size)
 	painted_page(width, "meadow", PAPER)
+	_fill(get_viewport_rect().size)
+	var buttons := _buttons()
+	add_buttons(buttons)
+	_size(buttons)
+	choose(Days.current_day)
+	for picture in _drawn:
+		picture.waits = true
+	(content.get_parent() as Control).modulate.a = 0.0
+	AudioService.narrate(greeting())
+	_welcome.call_deferred()
+
+
+## The page as it will be, laid out beside the screen where nobody sees or
+## hears it (DrawAhead). Its painting and its letters, in all their sizes, are
+## then ready before the child opens it for the first time.
+static func sample(screen: Vector2) -> Control:
+	var page := CalendarPanel.new()
+	page.process_mode = Node.PROCESS_MODE_DISABLED
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.theme = UiStyle.build_theme(UiStyle.text_scale())
+	page.position.x = screen.x * 2.0
+	page.ready.connect(func() -> void:
+		page.content = VBoxContainer.new()
+		page.content.custom_minimum_size.x = _wide(screen)
+		page.add_child(page.content)
+		page._fill(screen)
+		var buttons := page._buttons()
+		for b in buttons:
+			page.content.add_child(b)
+		page._size(buttons)
+		page.choose(Days.current_day))
+	return page
+
+
+static func _wide(screen: Vector2) -> float:
+	return minf(1000.0, screen.x - 40.0)
+
+
+func _fill(screen: Vector2) -> void:
+	var width := _wide(screen)
 	# Keep both weeks in view while leaving day squares full size.
-	var compact := get_viewport_rect().size.y < 800
+	var compact := screen.y < 800
 	content.add_theme_constant_override("separation", 5 if compact else 9)
 	if UiStyle.text_scale() < 1.3: # large words need the height themselves
-		_tall = clampf((get_viewport_rect().size.y - 740.0) / 4.0, 0.0, 40.0)
+		_tall = clampf((screen.y - 740.0) / 4.0, 0.0, 40.0)
 	_road = SeasonRoad.new(Almanac.year_position(Days.current_day), 94.0 if compact else 126.0 + _tall)
 	content.add_child(_road)
+	_drawn.append(_road)
 	content.add_child(_row_title(tr("This week")))
 	content.add_child(_row(Almanac.this_week(), width))
 	content.add_child(_about_card())
 	content.add_child(_row_title(tr("Next week"), true))
 	content.add_child(_row(Almanac.next_week(), width))
+
+
+func _buttons() -> Array[Button]:
 	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(Almanac.spoken(selected), true))
 	var done := UiStyle.button(tr("Close the calendar"), true, "yes")
 	done.pressed.connect(close)
-	add_buttons([hear, done])
-	for b: Button in [hear, done]:
+	return [hear, done]
+
+
+## On the page already, for they take their size from it.
+func _size(buttons: Array[Button]) -> void:
+	for b in buttons:
 		b.add_theme_font_size_override("font_size", mini(30, b.get_theme_font_size("font_size")))
-	choose(Days.current_day)
-	AudioService.narrate(greeting())
-	_welcome.call_deferred()
 
 
 ## What the calendar says as it opens: the season, today, and the next treat.
@@ -70,8 +118,9 @@ func tile(day: int) -> DayTile:
 func choose(day: int) -> void:
 	selected = day
 	for t in _tiles:
-		t.chosen = t.day == day
-		t.queue_redraw()
+		if t.chosen != (t.day == day):
+			t.chosen = not t.chosen
+			t.queue_redraw()
 	_heading.text = Almanac.heading(day)
 	_picture.show_day(day)
 	for c in _lines.get_children():
@@ -113,6 +162,7 @@ func _row(days: Array[int], width: float) -> HBoxContainer:
 			AudioService.narrate(Almanac.spoken(day)))
 		row.add_child(t)
 		_tiles.append(t)
+		_drawn.append(t)
 	return row
 
 
@@ -128,6 +178,7 @@ func _about_card() -> Control:
 	row.add_theme_constant_override("separation", 18)
 	_about.add_child(row)
 	_picture = Picture.new()
+	_drawn.append(_picture)
 	row.add_child(_picture)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -149,14 +200,19 @@ func _about_card() -> Control:
 			choose(treat)
 			AudioService.narrate(Almanac.spoken(treat)))
 		row.add_child(soon)
+		_drawn.append(soon)
 	# Room for two lines, so the page doesn't jump from day to day.
 	_about.custom_minimum_size.y = 20.0 + 96.0 * minf(1.3, UiStyle.text_scale())
 	return _about
 
 
-## Today's square gives a little hop as the calendar opens.
+## The page has its size: here it is, and today's square gives a little hop.
 func _welcome() -> void:
 	await get_tree().process_frame
+	for picture in _drawn:
+		picture.waits = false
+		picture.queue_redraw()
+	(content.get_parent() as Control).modulate.a = 1.0
 	var today := tile(Days.current_day)
 	if is_instance_valid(today):
 		Celebrate.pop(today)
@@ -169,6 +225,7 @@ class DayTile:
 	var day := 0
 	var state := Almanac.AHEAD
 	var chosen := false
+	var waits := false
 	var _icons: Array[String] = []
 	var _big := false
 	var _sky := ""
@@ -225,6 +282,8 @@ class DayTile:
 		return box
 
 	func _draw() -> void:
+		if waits:
+			return
 		var faint := state == Almanac.NEXT_WEEK
 		var s := strength()
 		var font := get_theme_font("font", "Label")
@@ -338,6 +397,7 @@ class DayTile:
 class ComingUp:
 	extends Button
 	var day := 0
+	var waits := false
 
 	func _init(which: int) -> void:
 		day = which
@@ -352,6 +412,8 @@ class ComingUp:
 			add_theme_stylebox_override(mode, box)
 
 	func _draw() -> void:
+		if waits:
+			return
 		var font := get_theme_font("font", "Label")
 		var px := roundi(get_theme_font_size("font_size", "SmallLabel") * 0.86)
 		var r := minf(size.y * 0.36, size.x * 0.21)
@@ -378,6 +440,7 @@ class ComingUp:
 ## round a treat.
 class Picture:
 	extends Control
+	var waits := false
 	var _day := 0
 
 	func _init() -> void:
@@ -391,6 +454,8 @@ class Picture:
 		queue_redraw()
 
 	func _draw() -> void:
+		if waits:
+			return
 		var c := size / 2.0
 		var r := minf(size.x, size.y) / 2.0
 		var past := Almanac.when(_day) == Almanac.PAST

@@ -151,7 +151,11 @@ static func _page(suite: Node) -> void:
 	var page := CalendarPanel.new()
 	root.add_child(page)
 	page.show_calendar()
+	var sheet := page.content.get_parent() as Control
+	var drawings := page.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return "waits" in c)
+	suite.check(drawings.size() >= 16 and drawings.all(func(c: Node) -> bool: return c.waits) and sheet.modulate.a == 0.0, "the page finds its size before anything on it is drawn")
 	await suite.frames(3)
+	suite.check(drawings.all(func(c: Node) -> bool: return not c.waits) and sheet.modulate.a == 1.0, "and then it is all there")
 	suite.eq(page.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b is CalendarPanel.DayTile).size(), 14, "two weeks of days, each a square to tap")
 	suite.check(page.tile(14) != null and page.tile(15) == null, "nothing past next week")
 	suite.check(page.selected == 4 and page.tile(4).chosen and page._heading.text == "Today is Thursday", "it opens on today")

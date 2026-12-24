@@ -38,9 +38,13 @@ static func _shelf(suite: Node, world: World) -> void:
 		if not shown.has(look) and not ready.has(look):
 			missing.append("%s (%s)" % [hidden[look], look])
 	suite.check(ready.size() >= 12 and missing.is_empty(), "what is hidden at first is drawn behind the loading picture: %s" % ", ".join(missing))
+	var mode := GameState.mode()
 	var shelf := DrawAhead.new()
 	world.add_child(shelf)
 	shelf.fill()
+	var pages := shelf.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is CalendarPanel)
+	suite.check(pages.size() == 1 and pages[0].tile(Days.current_day) != null and preload("res://scripts/ui/storybook.gd")._kept.has("seasons"), "the calendar's page and its painting are ready before it is opened")
+	suite.check(GameState.mode() == mode and pages[0].position.x > world.get_viewport().get_visible_rect().size.x, "out of sight, and the garden goes on")
 	suite.check(MapPanel.parchment() == MapPanel.parchment(), "the map's paper is made once")
 	suite.check(shelf.find_children("*", "ColorRect", true, false).any(func(speck: ColorRect) -> bool: return speck.material == MapPanel.parchment()), "and is ready before the map is opened")
 	var stands := {}

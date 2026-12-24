@@ -14,6 +14,7 @@ const DRIFT := [Color("f6b7ca"), Color("fbe9a0"), Color("d9772b"), Color("ffffff
 
 ## How far round the year, 0 to 4 (see Almanac.year_position).
 var at := 0.5
+var waits := false # for the calendar to find its size
 var _marker: Marker
 var _drift: Drift
 
@@ -57,6 +58,8 @@ func road_y(x: float) -> float:
 
 
 func _draw() -> void:
+	if waits:
+		return
 	# Four paintings, one texture. The time marker and seasonal drift
 	# still follow the child's actual progress along the road.
 	var tile := _seasons.get_size() / 2.0

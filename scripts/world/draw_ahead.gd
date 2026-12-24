@@ -60,6 +60,7 @@ func fill() -> void:
 	var page := CanvasLayer.new()
 	add_child(page)
 	page.add_child(MapPanel.sample())
+	page.add_child(CalendarPanel.sample(get_viewport().get_visible_rect().size))
 	_stand([Interactable.glow_sample(), HeartPuffs.sample("heart"), HeartPuffs.sample("sparkle")], 0.0)
 	var alone: Array[GeometryInstance3D] = []
 	var crowds: Array[GeometryInstance3D] = []
