@@ -6,6 +6,7 @@ extends RefCounted
 
 static func run(suite: Node) -> void:
 	await _buttons(suite)
+	await _swipes(suite)
 	await _pieces(suite)
 	await _piano(suite)
 
@@ -73,6 +74,59 @@ static func _buttons(suite: Node) -> void:
 	page.close()
 	help.free()
 	await suite.frames()
+
+
+## A long page moves wherever the swipe begins, and a swipe presses nothing.
+static func _swipes(suite: Node) -> void:
+	var was := Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true # headless has no touch screen
+	var page: ScrollContainer = preload("res://scripts/ui/page_scroll.gd").new()
+	page.position = Vector2(20, 20)
+	page.size = Vector2(500, 300)
+	suite.add_child(page)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_child(col)
+	var card := PanelContainer.new()
+	var button := Button.new()
+	var slider := HSlider.new()
+	for thing: Control in [card, button, slider, Control.new()]:
+		thing.custom_minimum_size = Vector2(300, 90 if thing != slider else 60)
+		col.add_child(thing)
+	(col.get_child(3) as Control).custom_minimum_size.y = 900
+	var pressed := [0]
+	button.pressed.connect(func() -> void: pressed[0] += 1)
+	await suite.frames(3)
+	var view := page.get_viewport()
+	var swipe := func(thing: Control, by: float) -> int:
+		page.scroll_vertical = 0
+		await suite.frames(1)
+		var at := thing.get_global_rect().get_center()
+		var look := InputEventMouseMotion.new()
+		look.device = InputEvent.DEVICE_ID_EMULATION
+		look.position = at
+		look.global_position = at
+		view.push_input(look, true)
+		view.push_input(_finger(at, true), true)
+		for i in 6:
+			var move := InputEventMouseMotion.new()
+			move.device = InputEvent.DEVICE_ID_EMULATION
+			move.button_mask = MOUSE_BUTTON_MASK_LEFT
+			move.relative = Vector2(0, -by / 6)
+			at += move.relative
+			move.position = at
+			move.global_position = at
+			view.push_input(move, true)
+		var moved := page.scroll_vertical
+		view.push_input(_finger(at, false), true)
+		await suite.frames(1)
+		return moved
+	suite.check(await swipe.call(card, 90.0) > 40, "a swipe that begins on a card moves the page")
+	suite.check(await swipe.call(button, 90.0) > 40 and pressed[0] == 0, "one that begins on a button too, and doesn't press it")
+	suite.check(await swipe.call(button, 15.0) == 0 and pressed[0] == 1, "a press that wobbles is still a press")
+	suite.check(await swipe.call(slider, 90.0) == 0, "a slider keeps its finger")
+	page.free()
+	Input.emulate_touch_from_mouse = was
 
 
 static func _pieces(suite: Node) -> void:

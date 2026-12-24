@@ -2,9 +2,16 @@ extends ScrollContainer
 ## When a page overflows, the ends of the native scrollbar become big
 ## illustrated page buttons. The whole strip still takes drags and wheel
 ## events, without another focus stop or a layer over the page's items.
+##
+## A swipe may begin anywhere on the page, on a card or a button too. Only
+## what a finger moves itself (a slider, a line to type in) keeps it.
 
 const WIDTH := 80
 const END := 78
+## How far a finger moves before it is a swipe. A small one wobbles while it
+## presses a button, and that is still a tap.
+const SWIPE := 10
+const SWIPE_ON_BUTTON := 22
 static var _blanks := {}
 var _edge := 0
 var _rail: VScrollBar
@@ -13,7 +20,7 @@ var _rail: VScrollBar
 func _init() -> void:
 	horizontal_scroll_mode = SCROLL_MODE_DISABLED
 	follow_focus = true
-	scroll_deadzone = 10
+	scroll_deadzone = SWIPE
 	_rail = get_v_scroll_bar()
 	_rail.changed.connect(_set_step)
 	_rail.draw.connect(_draw_ends)
@@ -30,6 +37,25 @@ func _init() -> void:
 		paint.expand_margin_right = paint.expand_margin_left
 		_rail.add_theme_stylebox_override(state, paint)
 	_size_ends()
+
+
+## Before the page hears of the finger: whatever it is on lets the page
+## have it as well.
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and is_visible_in_tree()):
+		return
+	var over: Node = get_viewport().gui_get_hovered_control()
+	if over == null or not is_ancestor_of(over) or over == _rail:
+		return
+	scroll_deadzone = SWIPE
+	while over != self:
+		if over is Range or over is LineEdit or over is TextEdit or over is OptionButton or over.has_method(&"_gui_input"):
+			return
+		if over is BaseButton:
+			scroll_deadzone = SWIPE_ON_BUTTON
+		if over is Control and over.mouse_filter == MOUSE_FILTER_STOP:
+			over.mouse_filter = MOUSE_FILTER_PASS
+		over = over.get_parent()
 
 
 func _set_step() -> void:
