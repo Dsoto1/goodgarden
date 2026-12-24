@@ -44,10 +44,10 @@
 			"prompt": "Put each loaf in the place that fits its shape.",
 			"hint": "Watch: the long loaf goes in the long place. Can you find the next?",
 			"oven": [
-				200,
-				30,
-				600,
-				310
+				174,
+				8,
+				652,
+				332
 			],
 			"tray": [
 				80,
@@ -60,56 +60,56 @@
 					"kind": "bread_roll",
 					"pos": [
 						360,
-						245
+						280
 					]
 				},
 				{
 					"kind": "bread_roll",
 					"pos": [
 						430,
-						245
+						280
 					]
 				},
 				{
 					"kind": "bread_roll",
 					"pos": [
 						500,
-						245
+						280
 					]
 				},
 				{
 					"kind": "bread_roll",
 					"pos": [
 						570,
-						245
+						280
 					]
 				},
 				{
 					"kind": "bread_roll",
 					"pos": [
 						640,
-						245
+						280
 					]
 				},
 				{
 					"kind": "loaf_long",
 					"pos": [
 						500,
-						170
+						184
 					]
 				},
 				{
 					"kind": "loaf_round",
 					"pos": [
 						330,
-						160
+						202
 					]
 				},
 				{
 					"kind": "loaf_round",
 					"pos": [
 						670,
-						160
+						202
 					]
 				}
 			],
@@ -161,28 +161,28 @@
 						"kind": "loaf_long",
 						"pos": [
 							500,
-							215
+							246
 						]
 					},
 					{
 						"kind": "loaf_long",
 						"pos": [
 							500,
-							150
+							184
 						]
 					},
 					{
 						"kind": "loaf_round",
 						"pos": [
 							310,
-							190
+							202
 						]
 					},
 					{
 						"kind": "loaf_round",
 						"pos": [
 							690,
-							190
+							202
 						]
 					}
 				],

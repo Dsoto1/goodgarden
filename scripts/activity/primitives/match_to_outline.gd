@@ -169,28 +169,9 @@ func _draw() -> void:
 		draw_line(Vector2(r.get_center().x, r.position.y), Vector2(r.get_center().x, r.end.y), Color("d9cfb8"), 2.0)
 		draw_rect(r, Color("c8b48e"), false, 2.0)
 	if config.has("oven"):
-		# The inside of a bread oven seen through its arched mouth: brick
-		# around the edge, a warm glow, and a flat baking stone for the loaves.
 		var o: Array = config["oven"]
 		var r := Rect2(o[0], o[1], o[2], o[3])
-		var arch := PackedVector2Array()
-		for k in 25:
-			var a := PI + PI * k / 24.0
-			arch.append(Vector2(r.get_center().x + cos(a) * r.size.x / 2.0, r.position.y + r.size.y * 0.45 + sin(a) * r.size.y * 0.45))
-		arch.append(r.end)
-		arch.append(Vector2(r.position.x, r.end.y))
-		draw_colored_polygon(arch, Color("3a2620"))
-		BoardArt.brick_arch(self, Vector2(r.get_center().x, r.position.y + r.size.y * 0.45), Vector2(r.size.x / 2.0, r.size.y * 0.45), 26.0)
-		for side: float in [-1.0, 1.0]:
-			for k in 4:
-				var x := r.get_center().x + side * r.size.x / 2.0 + (0.0 if side > 0 else -26.0)
-				BoardArt._fill(self, PackedVector2Array([Vector2(x, r.position.y + r.size.y * 0.45 + k * 0.137 * r.size.y), Vector2(x + 26, r.position.y + r.size.y * 0.45 + k * 0.137 * r.size.y), Vector2(x + 26, r.position.y + r.size.y * 0.45 + (k + 1) * 0.137 * r.size.y), Vector2(x, r.position.y + r.size.y * 0.45 + (k + 1) * 0.137 * r.size.y)]), Color("b8584a") if k % 2 else Color("c46a55"), 1.5)
-		BoardArt.stone_floor(self, Rect2(r.position.x + 20, r.position.y + r.size.y * 0.45, r.size.x - 40, r.size.y * 0.55 - 10))
-		# Embers glowing along the back wall.
-		for k in 9:
-			var e := Vector2(r.position.x + r.size.x * (0.22 + k * 0.07), r.position.y + r.size.y * 0.42 + (k % 2) * 6)
-			draw_circle(e, 9.0, Color("e8843a"))
-			draw_circle(e + Vector2(0, -3), 4.0, Color("f6c35a"))
+		BoardArt.hearth(self, r)
 	if config.has("box"):
 		var b: Array = config["box"]
 		var r := Rect2(b[0], b[1], b[2], b[3])

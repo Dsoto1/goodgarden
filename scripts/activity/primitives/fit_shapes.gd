@@ -185,4 +185,4 @@ func _draw() -> void:
 			# A window frame: thick wood round a pale sky.
 			BoardArt._fill(self, BoardArt._round_rect(area.grow(14), 8), Color("8a5a3a"))
 			BoardArt._fill(self, BoardArt._round_rect(area, 4), Color("dbe9f2"))
-	BoardArt.basket(self, Rect2(40, TRAY_Y - 70, BOARD_SIZE.x - 80, 140))
+	BoardArt.wood_box(self, Rect2(40, TRAY_Y - 70, BOARD_SIZE.x - 80, 140))

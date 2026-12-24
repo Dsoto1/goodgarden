@@ -159,7 +159,7 @@ func _draw() -> void:
 			draw_line(Vector2(20, _row_y - 34), Vector2(BOARD_SIZE.x - 20, _row_y - 34), Color("8a6446"), 4.0)
 		_:
 			BoardArt.soil_row(self, Rect2(20, _row_y - 50, BOARD_SIZE.x - 40, 100))
-	BoardArt.basket(self, Rect2(60, 390, BOARD_SIZE.x - 120, 100))
+	BoardArt.wood_box(self, Rect2(60, 390, BOARD_SIZE.x - 120, 100))
 	for place in places:
 		if place.contents.is_empty():
 			draw_circle(place.center(), PLACE.x * 0.36, Color(1, 1, 1, 0.12))

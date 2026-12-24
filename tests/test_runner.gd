@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 5847 # excludes the check of this count itself
+const MIN_CHECKS := 5857 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -2713,6 +2713,7 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/pets_pen.gd").run(self, main)
 		await preload("res://tests/pets_page.gd").run(self, main)
 		await preload("res://tests/pen_signs.gd").run(self, main)
+		preload("res://tests/activity_art.gd").run(self)
 		await preload("res://tests/calendar.gd").run_world(self, main)
 		await preload("res://tests/quiet_edges.gd").run(self, main)
 		await preload("res://tests/christmas.gd").run(self, main)

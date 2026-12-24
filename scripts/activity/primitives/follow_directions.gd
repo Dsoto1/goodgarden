@@ -169,7 +169,7 @@ func _draw() -> void:
 	for p: Dictionary in config.get("places", []):
 		var c := Vector2i(int(p["at"][0]), int(p["at"][1]))
 		var r := Rect2(origin + Vector2(c) * CELL + Vector2(14, 4), Vector2(CELL - 28, CELL - 28))
-		Icon.draw(self, str(p["icon"]), r)
+		preload("res://scripts/activity/literacy_art.gd").stamp(self, str(p["icon"]), r)
 		draw_string(font, origin + Vector2(c) * CELL + Vector2(-6, CELL - 6), tr(str(p.get("name", ""))), HORIZONTAL_ALIGNMENT_CENTER, CELL + 12, 16, Color("5a3d28"))
 	# A compass rose: north is always up.
 	var rose := Vector2(map.end.x + 100, origin.y + 80)

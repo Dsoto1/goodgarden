@@ -15,6 +15,7 @@ extends ActivityStep
 ## "all_good".
 ## Result: {"notes": [{"about": String, "count": int}]}
 
+const Paint := preload("res://scripts/activity/activity_art.gd")
 const PICTURE := Rect2(40, 30, 560, 380)
 const LENS_R := 80.0
 const ZOOM := 3.2
@@ -162,32 +163,27 @@ func _draw_zoomed() -> void:
 ## the glass they are clear.
 func _draw_scene(ci: CanvasItem, at: Vector2, k: float) -> void:
 	var p := func(v: Vector2) -> Vector2: return at + v * k
+	var bounds := Rect2(at, PICTURE.size * k)
 	if k == 1.0:
-		BoardArt._fill(ci, BoardArt._round_rect(Rect2(at, PICTURE.size), 16), Color("e8f0d8"))
-	# The leaf: a broad heart shape with a midrib and veins.
-	var leaf := PackedVector2Array()
-	for i in 40:
-		var a := TAU * i / 40.0
-		var r := 1.0 - 0.35 * pow(maxf(0.0, -sin(a)), 3.0)
-		leaf.append(p.call(Vector2(280, 200) + Vector2(cos(a) * 230 * r, sin(a) * 160 * r)))
-	ci.draw_colored_polygon(leaf, Color("7fb04a"))
-	ci.draw_line(p.call(Vector2(60, 200)), p.call(Vector2(510, 200)), Color("5f8a3f"), 3.0 * k)
-	for v in 6:
-		var x := 120 + v * 65
-		ci.draw_line(p.call(Vector2(x, 200)), p.call(Vector2(x + 40, 110 + (v % 2) * 20)), Color("6a9a45"), 2.0 * k)
-		ci.draw_line(p.call(Vector2(x, 200)), p.call(Vector2(x + 40, 290 - (v % 2) * 20)), Color("6a9a45"), 2.0 * k)
-	# The ladybird: red shell, black head, tiny black spots.
-	ci.draw_circle(p.call(LADYBIRD), 11 * k, Color("c8322a"))
-	ci.draw_circle(p.call(LADYBIRD + Vector2(-11, 0)), 5 * k, Color("2a2420"))
-	ci.draw_line(p.call(LADYBIRD + Vector2(-7, 0)), p.call(LADYBIRD + Vector2(11, 0)), Color("2a2420"), maxf(0.5, 0.6 * k))
+		BoardArt._fill(ci, BoardArt._round_rect(bounds.grow(6), 10), Color("fff5d8"))
+	Paint.cover(ci, Paint.picture("bean_leaf"), bounds)
+	# Draw the insects in both views. A printed mark must never add a
+	# spot to count or hide a leg when the moving glass crosses the leaf.
+	var shell: Vector2 = p.call(LADYBIRD)
+	ci.draw_circle(shell + Vector2(1, 2) * k, 13 * k, Color("39270e52"))
+	ci.draw_circle(shell, 13 * k, Color("472124"))
+	ci.draw_circle(shell, 12 * k, Color("bf2016"))
+	ci.draw_circle(shell - Vector2(0, 1) * k, 11 * k, Color("fa4824"))
+	ci.draw_circle(p.call(LADYBIRD + Vector2(-12, 0)), 5 * k, Color("231619"))
+	ci.draw_line(p.call(LADYBIRD + Vector2(-8, 0)), p.call(LADYBIRD + Vector2(12, 0)), Color("95231a"), maxf(0.5, 0.7 * k))
 	var spots := int(config.get("spots", 5))
 	for i in spots:
 		var a := TAU * i / spots + 0.4
-		ci.draw_circle(p.call(LADYBIRD + Vector2(cos(a) * 6 + 1, sin(a) * 6)), 1.3 * k, Color("2a2420"))
+		ci.draw_circle(p.call(LADYBIRD + Vector2(cos(a) * 6 + 1, sin(a) * 6)), 1.9 * k, Color("21171a"))
 	# The ant: three body parts and six thin legs.
 	for part: Array in [[Vector2(-7, 0), 3.0], [Vector2(0, 0), 2.2], [Vector2(6, 0), 2.6]]:
 		ci.draw_circle(p.call(ANT + part[0]), float(part[1]) * k, Color("3a2a22"))
 	for leg in 3:
 		for side: float in [-1.0, 1.0]:
 			var from := ANT + Vector2(-2 + leg * 2, 0)
-			ci.draw_line(p.call(from), p.call(from + Vector2(-3 + leg * 3, side * 6)), Color("3a2a22"), maxf(0.4, 0.5 * k))
+			ci.draw_line(p.call(from), p.call(from + Vector2(-3 + leg * 3, side * 6)), Color("3a2a22"), maxf(0.8, 0.9 * k))

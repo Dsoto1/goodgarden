@@ -11,6 +11,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
 
+**Activity artwork, 24 December** — [Boards and tablet checks](docs/review/ACTIVITY_ART.md). Use `scripts/activity/activity_art.gd` for painted objects and `PieceArt.sprite` for matching pieces. Keep the same silhouette on both sides, the paper tag inside the sorting target and the countable marks separate. The exports skip the old `assets/pieces/` snapshots and the maple and garden SVGs.
+
 **Cottage, cards and piano, 24 December** — [Captures and playtest](docs/review/COTTAGE_CARDS.md). The cottage owns the delivery, plate, letter and basket locations. Keep the cat's wake-up route clear of the letter. Literacy cards use two on-demand art sheets. Both pianos share prepared voices. Only the keyboard page changes input batching. The player sounds meadow keys immediately after moving. Keep the browser sound patch in the build and check [timing on hardware](docs/TABLETS.md#playing-the-two-pianos).
 
 **First-use gesture hints** — [Short gameplay preview and test guide](docs/review/GESTURE_GUIDE.md). Built on `981ed4e`. The little glove waits for the child, demonstrates one motion and stays out of the input path. Keep the skill memory per garden, the still version for Less motion and the chapel free of automatic gestures. Next, watch a new player try the spacing stick, pour and piano on a real tablet.

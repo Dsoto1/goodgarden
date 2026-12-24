@@ -178,7 +178,7 @@ Positions are in **board units** (1000 × 560); the workspace scales the board t
 
 **Piece kinds:** use the kinds `PieceArt` draws as pieces (apple, egg, minnow, swallow, sheep, bird, coin, hay, shell, crab, pebble, flags, flowers, stones, leaves, loaves, bean_seed and so on). A few story-figure shapes (`seed`, `sprout`, `fish`, `flour`, `flock`...) draw only on story figures and show as grey squares on a board: use `bean_seed` and `minnow` instead. Check new boards with `tools/board_gallery.tscn -- --only=<ids>` (any ids, at both levels with `--older`).
 
-**Food pieces from the 3D models:** `apple`, `loaf_round`, `loaf_long`, `jam_jar` and `minnow` are pictures of the same food models that stand on the market stalls, and these kinds are available too: `pear`, `plum`, `grapes`, `carrot`, `potato`, `onion`, `turnip`, `cabbage`, `pumpkin`, `corn`, `melon`, `cheese`, `honey`, `cake`, `pretzel`, `baguette`, `salmon`, `mushroom`. Their outline is the piece's own soft shadow. To add another, map a kind to a prop in `tools/piece_sprites.gd` and run it (it writes `assets/pieces/<kind>.png`).
+**Painted pieces.** The [activity tables](review/ACTIVITY_ART.md) share illustrations from `scripts/activity/activity_art.gd` and `literacy_art.gd`. Pick a name in `SHEETS` or `PieceArt.SUBJECTS`. For a new picture, add one region to the shared set, check its size on the smallest board and update the sheet checks in `tests/activity_art.gd`. The matching space uses the same silhouette. Reserve `card_` for cards so the frame and caption still appear. The retired snapshots in `assets/pieces/` stay out of exports.
 
 ## Atrium shelf — `content/world/atrium_shelf.json`
 

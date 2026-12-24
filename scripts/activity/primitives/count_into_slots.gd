@@ -240,7 +240,10 @@ func _draw() -> void:
 			if config.get("show_dimples", true):
 				for i in _count_of(h):
 					var filled := i < h.contents.size()
-					draw_arc(c + _dimple(i, _count_of(h)), 11, 0, TAU, 14, Color("f3e6d2", 0.25 if filled else 0.8), 2.0)
+					if not filled:
+						var dip := c + _dimple(i, _count_of(h))
+						draw_circle(dip, 12, Color("50301d"))
+						draw_circle(dip, 9, Color("fff4d6"))
 			if config.has("counts"):
 				draw_circle(c + Vector2(0, 62), 20, Color("f3e6d2"))
 				draw_arc(c + Vector2(0, 62), 20, 0, TAU, 24, Color("8a5a3a"), 2.0)
@@ -369,8 +372,4 @@ func _watering_can() -> void:
 
 
 func _basket(c: Vector2) -> void:
-	# A woven bread basket with a handle arching over it.
-	draw_arc(c + Vector2(3, -14), 54, PI, TAU, 24, Color(0, 0, 0, 0.12), 6.0)
-	draw_arc(c + Vector2(0, -16), 54, PI, TAU, 24, Color("8a5a3a"), 7.0)
-	draw_arc(c + Vector2(0, -18), 54, PI * 1.1, PI * 1.5, 12, Color("b8875e"), 2.0)
-	BoardArt.basket(self, Rect2(c + Vector2(-66, -28), Vector2(132, 76)))
+	BoardArt.vessel(self, "handled_basket", Rect2(c + Vector2(-66, -70), Vector2(132, 118)))

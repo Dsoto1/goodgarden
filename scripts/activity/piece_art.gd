@@ -1,9 +1,9 @@
 class_name PieceArt
 extends RefCounted
-## Draws every manipulative and its matching outline ("shadow") from code, so
-## pieces and outlines always agree. Shapes are distinct in silhouette, not
-## only in colour, so matching never depends on colour vision alone.
+## A movable piece and its matching shadow always use the same silhouette.
+## Keep geometry for measurements, countable markings and precise fittings.
 
+const Paint := preload("res://scripts/activity/activity_art.gd")
 const OUTLINE := Color(0.25, 0.18, 0.12, 0.55)
 const INK := Color("3b3430")
 ## Every "shape" a story figure may have ("" is the plain peg figure). Keep in
@@ -19,28 +19,34 @@ static func draw_at(ci: CanvasItem, kind: String, r: Rect2, outline := false) ->
 	ci.draw_set_transform(Vector2.ZERO)
 
 
-## Pieces photographed from the 3D food models (tools/piece_sprites.tscn), so
-## the bread and fish on a board look like the ones on the market stall.
-const SPRITES := "res://assets/pieces/%s.png"
-static var _sprites := {}
+## Reuse the spelling pictures for identical subjects.
+const SUBJECTS := {
+	"bread_roll": "bun", "jam_jar": "jam", "egg": "egg", "ladybird": "bug",
+	"sheep": "sheep", "rabbit": "bunny", "baguette": "loaf_long",
+	"stone_big": "pebble", "stone_small": "pebble",
+}
+const STEPS := {
+	"hand": "rope", "plank": "saw", "note": "plan", "measure": "ruler",
+	"wheat": "sheaf", "bread": "loaf_long",
+}
 
 
 static func sprite(kind: String) -> Texture2D:
-	if not _sprites.has(kind):
-		var path := SPRITES % kind
-		_sprites[kind] = load(path) if ResourceLoader.exists(path) else null
-	return _sprites[kind]
+	if kind.contains(":") or kind.begins_with("card_"):
+		return null
+	if SUBJECTS.has(kind):
+		return LiteracyArt.illustration(SUBJECTS[kind])
+	return Paint.picture(kind)
 
 
 static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, data: Dictionary = {}) -> void:
 	var c := size / 2.0
 	var tex := sprite(kind)
 	if tex:
-		# The picture fills the piece's place, keeping its shape; as an outline
-		# it is the piece's own soft shadow, so piece and place always agree.
-		var fit := minf(size.x / tex.get_width(), size.y / tex.get_height()) * 1.2
-		var drawn := Vector2(tex.get_width(), tex.get_height()) * fit
-		ci.draw_texture_rect(tex, Rect2(c - drawn / 2.0, drawn), false, Color(0.36, 0.26, 0.17, 0.4) if outline else Color.WHITE)
+		# Keep both sizes distinct, including on the sorting tags.
+		var scale := 0.61 if kind == "stone_small" else 1.0
+		var rect := Rect2(c - size * scale * .5, size * scale)
+		Paint.paint(ci, tex, rect, OUTLINE if outline else Color.WHITE)
 		return
 	if kind.begins_with("figure:"):
 		_figure(ci, size, outline, data, kind.trim_prefix("figure:"))
@@ -57,7 +63,8 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 		if outline:
 			LiteracyArt.blank(ci, r)
 		else:
-			LiteracyArt.picture(ci, kind.substr(10), r, false, str(data.get("label", "")))
+			var step := kind.substr(10)
+			LiteracyArt.picture(ci, STEPS.get(step, step), r, false, str(data.get("label", "")))
 		return
 	if kind.begins_with("card_plank_"):
 		# A plank stood on end on a card; plank N is N steps tall (1 to 8).
@@ -81,63 +88,7 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 			ci.draw_arc(c, size.x * 0.36, 0, TAU, 20, metal.darkened(0.25), 2.0)
 			BoardArt.coin_stamp(ci, c, size.y, value)
 		return
-	# A robin or a sheep as a piece of its own, drawn like the story figures' ones.
-	if kind in ["bird", "sheep"]:
-		_parable_shape(ci, kind, size, size.y, outline, Color("9a6b4a"))
-		return
 	match kind:
-		"sheaf":
-			# A bundle of wheat stalks tied round the middle, ears at the top.
-			if outline:
-				ci.draw_rect(Rect2(c.x - size.x * 0.2, size.y * 0.1, size.x * 0.4, size.y * 0.8), OUTLINE, false, 2.0)
-			else:
-				for k in 7:
-					var dx := (k - 3) * size.x * 0.05
-					ci.draw_line(Vector2(c.x + dx * 0.5, size.y * 0.9), Vector2(c.x + dx * 1.6, size.y * 0.28), Color("c9a23a"), 2.5)
-					ci.draw_colored_polygon(_ellipse(Vector2(c.x + dx * 1.7, size.y * 0.2), Vector2(size.x * 0.05, size.y * 0.1), 8), Color("e0b64c"))
-				ci.draw_rect(Rect2(c.x - size.x * 0.16, size.y * 0.55, size.x * 0.32, size.y * 0.07), Color("8a5a3a"))
-		"shell":
-			# A scallop shell: a fan with ridges.
-			var fan := PackedVector2Array([Vector2(c.x, size.y * 0.85)])
-			for k in 13:
-				var a := PI + PI * k / 12.0
-				fan.append(Vector2(c.x + cos(a) * size.x * 0.4, size.y * 0.62 + sin(a) * size.y * 0.45))
-			_shape(ci, fan, Color("f1d3c0"), outline)
-			if not outline:
-				for k in 5:
-					var a := PI + PI * (k + 1) / 6.0
-					ci.draw_line(Vector2(c.x, size.y * 0.85), Vector2(c.x + cos(a) * size.x * 0.38, size.y * 0.62 + sin(a) * size.y * 0.42), Color("d9a48a"), 1.5)
-		"crab":
-			# A red crab: round body, eyes on stalks, claws and legs.
-			if not outline:
-				for side: float in [-1.0, 1.0]:
-					for k in 3:
-						ci.draw_line(c + Vector2(side * size.x * 0.2, size.y * (0.02 + k * 0.08)), c + Vector2(side * size.x * 0.44, size.y * (0.1 + k * 0.12)), Color("b8392f"), 2.5)
-					ci.draw_line(c + Vector2(side * size.x * 0.2, -size.y * 0.06), c + Vector2(side * size.x * 0.34, -size.y * 0.26), Color("b8392f"), 3.0)
-					ci.draw_circle(c + Vector2(side * size.x * 0.36, -size.y * 0.32), size.x * 0.09, Color("d9473c"))
-					ci.draw_line(c + Vector2(side * size.x * 0.08, -size.y * 0.1), c + Vector2(side * size.x * 0.1, -size.y * 0.24), Color("3a2a22"), 2.0)
-					ci.draw_circle(c + Vector2(side * size.x * 0.1, -size.y * 0.26), 3.0, Color("2a2420"))
-			_shape(ci, _ellipse(c + Vector2(0, size.y * 0.04), Vector2(size.x * 0.24, size.y * 0.17), 14), Color("d9473c"), outline)
-		"bean_pod":
-			# A green bean pod with the beans showing as bumps.
-			var pod := PackedVector2Array()
-			for k in 20:
-				var t := k / 19.0
-				pod.append(Vector2(size.x * (0.12 + 0.76 * t), size.y * (0.5 - 0.16 * sin(t * PI)) - size.y * 0.1 * sin(t * PI)))
-			for k in 20:
-				var t := 1.0 - k / 19.0
-				pod.append(Vector2(size.x * (0.12 + 0.76 * t), size.y * (0.5 + 0.12 * sin(t * PI)) - size.y * 0.1 * sin(t * PI)))
-			_shape(ci, pod, Color("7fb04a"), outline)
-			if not outline:
-				for k in 3:
-					ci.draw_circle(Vector2(size.x * (0.3 + k * 0.2), size.y * 0.42), size.y * 0.07, Color("9cc766"))
-		"pie_slice":
-			# A wedge of apple pie, crust edge at the back.
-			var tip := Vector2(size.x * 0.18, size.y * 0.78)
-			_shape(ci, PackedVector2Array([tip, Vector2(size.x * 0.86, size.y * 0.42), Vector2(size.x * 0.78, size.y * 0.2), Vector2(size.x * 0.6, size.y * 0.14)]), Color("e8c27a"), outline)
-			if not outline:
-				ci.draw_line(Vector2(size.x * 0.6, size.y * 0.14), Vector2(size.x * 0.86, size.y * 0.42), Color("b8863a"), 5.0)
-				ci.draw_line(tip, Vector2(size.x * 0.72, size.y * 0.3), Color("c99a4e"), 1.5)
 		"flag_red", "flag_yellow", "flag_blue", "flag_green":
 			# A bunting pennant hanging from its string.
 			var cloth: Color = {"flag_red": Color("d9473c"), "flag_yellow": Color("f2c14e"), "flag_blue": Color("5f8fd0"), "flag_green": Color("6fa84f")}[kind]
@@ -167,132 +118,6 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 					mid += q
 				mid /= pts.size()
 				ci.draw_circle(mid, minf(size.x, size.y) * 0.07, fill.darkened(0.35))
-		"nail":
-			if outline:
-				ci.draw_rect(Rect2(c.x - 3, size.y * 0.15, 6, size.y * 0.7), OUTLINE, false, 2.0)
-			else:
-				ci.draw_rect(Rect2(c.x - size.x * 0.2, size.y * 0.12, size.x * 0.4, size.y * 0.08), Color("8a8f96"))
-				ci.draw_colored_polygon(PackedVector2Array([Vector2(c.x - size.x * 0.05, size.y * 0.2), Vector2(c.x + size.x * 0.05, size.y * 0.2), Vector2(c.x, size.y * 0.9)]), Color("a3a8ae"))
-		"screw":
-			if outline:
-				ci.draw_rect(Rect2(c.x - 4, size.y * 0.15, 8, size.y * 0.7), OUTLINE, false, 2.0)
-			else:
-				ci.draw_circle(Vector2(c.x, size.y * 0.2), size.x * 0.16, Color("c9a23a"))
-				ci.draw_line(Vector2(c.x - size.x * 0.1, size.y * 0.2), Vector2(c.x + size.x * 0.1, size.y * 0.2), Color("7a6020"), 2.0)
-				ci.draw_colored_polygon(PackedVector2Array([Vector2(c.x - size.x * 0.08, size.y * 0.3), Vector2(c.x + size.x * 0.08, size.y * 0.3), Vector2(c.x, size.y * 0.9)]), Color("d9b44a"))
-				for k in 4:
-					var y := size.y * (0.38 + k * 0.12)
-					ci.draw_line(Vector2(c.x - size.x * 0.08 * (1.0 - k * 0.2), y), Vector2(c.x + size.x * 0.08 * (1.0 - k * 0.2), y + 3), Color("9a7a28"), 1.5)
-		"hook":
-			if outline:
-				ci.draw_arc(Vector2(c.x, size.y * 0.6), size.x * 0.22, 0, PI, 12, OUTLINE, 3.0)
-			else:
-				ci.draw_line(Vector2(c.x + size.x * 0.22, size.y * 0.12), Vector2(c.x + size.x * 0.22, size.y * 0.6), Color("5a5550"), 4.0)
-				ci.draw_arc(Vector2(c.x, size.y * 0.6), size.x * 0.22, 0, PI, 12, Color("5a5550"), 4.0)
-				ci.draw_circle(Vector2(c.x + size.x * 0.22, size.y * 0.12), 4, Color("5a5550"))
-		"apple":
-			_shape(ci, _ellipse(c + Vector2(0, size.y * 0.06), Vector2(size.x * 0.36, size.y * 0.34), 18), Color("c8322a"), outline)
-			if not outline:
-				ci.draw_line(c - Vector2(0, size.y * 0.24), c - Vector2(-size.x * 0.04, size.y * 0.4), Color("5a3d28"), 2.5)
-				ci.draw_colored_polygon(_ellipse(c + Vector2(size.x * 0.12, -size.y * 0.34), Vector2(size.x * 0.1, size.y * 0.05), 8), Color("6fa84f"))
-				ci.draw_circle(c + Vector2(-size.x * 0.12, -size.y * 0.04), size.x * 0.07, Color(1, 1, 1, 0.35))
-		"jam_jar":
-			_shape(ci, _rect(Rect2(size.x * 0.22, size.y * 0.3, size.x * 0.56, size.y * 0.6)), Color("b8392f"), outline)
-			if not outline:
-				ci.draw_rect(Rect2(size.x * 0.16, size.y * 0.16, size.x * 0.68, size.y * 0.16), Color("efe4cf"))
-				ci.draw_rect(Rect2(size.x * 0.32, size.y * 0.5, size.x * 0.36, size.y * 0.18), Color("fbf5e8"))
-		"flower_red", "flower_yellow", "flower_blue":
-			# A five-petalled flower; colour and a small difference in the
-			# centre, so the pattern can be told apart by more than colour.
-			var petal: Color = {"flower_red": Color("d9473c"), "flower_yellow": Color("f2c14e"), "flower_blue": Color("5f8fd0")}[kind]
-			for k in 5:
-				var a := TAU * k / 5.0 - PI / 2.0
-				var pc := c + Vector2(cos(a), sin(a)) * size.x * 0.24
-				if outline:
-					ci.draw_arc(pc, size.x * 0.16, 0, TAU, 12, OUTLINE, 2.0)
-				else:
-					ci.draw_circle(pc, size.x * 0.17, petal)
-			if not outline:
-				ci.draw_circle(c, size.x * 0.12, Color("8a5a3a") if kind == "flower_yellow" else Color("f6e3a0"))
-		"stone_big", "stone_small":
-			var rr := size * (0.46 if kind == "stone_big" else 0.28)
-			_shape(ci, _ellipse(c, Vector2(rr.x, rr.y * 0.8), 14), Color("b7aea0") if kind == "stone_big" else Color("9a9184"), outline)
-		"egg":
-			var shell := PackedVector2Array()
-			for k in 32:
-				var a := TAU * k / 32.0
-				shell.append(c + size * Vector2(cos(a) * (0.35 + 0.06 * sin(a)), sin(a) * 0.43))
-			_shape(ci, shell, Color("dbaf80"), outline)
-			if not outline:
-				ci.draw_colored_polygon(_ellipse(c - size * 0.035, size * Vector2(0.29, 0.36), 24), Color("f5dab5"))
-				ci.draw_colored_polygon(_ellipse(c - size * Vector2(0.12, 0.18), size * Vector2(0.075, 0.115), 16), Color("fff7d9"))
-				for p: Vector2 in [Vector2(0.14, 0.08), Vector2(0.22, 0.13), Vector2(0.09, 0.19)]:
-					ci.draw_circle(c + size * p, size.x * 0.026, Color("b37d53"))
-		"leaf_oak":
-			# Wavy edges with round lobes.
-			var oak := PackedVector2Array()
-			for k in 32:
-				var a := TAU * k / 32.0
-				var r := 0.4 + 0.06 * sin(a * 7.0)
-				oak.append(c + Vector2(cos(a) * size.x * r * 0.62, sin(a) * size.y * r))
-			_shape(ci, oak, Color("8a9a3a"), outline)
-			if not outline:
-				ci.draw_line(c + Vector2(0, size.y * 0.4), c - Vector2(0, size.y * 0.36), Color("5f6a2a"), 2.0)
-		"leaf_maple":
-			# Five pointed lobes, like a hand.
-			var maple := PackedVector2Array()
-			for k in 10:
-				var a := TAU * k / 10.0 - PI / 2.0
-				var r := 0.46 if k % 2 == 0 else 0.2
-				maple.append(c + Vector2(cos(a), sin(a)) * size.x * r)
-			_shape(ci, maple, Color("d9733a"), outline)
-			if not outline:
-				ci.draw_line(c, c + Vector2(0, size.y * 0.46), Color("8a4a2a"), 2.0)
-		"leaf_round":
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.36, size.y * 0.36), 18), Color("6fa84f"), outline)
-			if not outline:
-				ci.draw_line(c + Vector2(0, size.y * 0.46), c - Vector2(0, size.y * 0.3), Color("4f7a3a"), 2.0)
-		"leaf_sage", "leaf_mint", "leaf_bay":
-			# The real herb leaves: sage soft, long and grey-green with a
-			# crinkly edge; mint a toothed oval, bright green; bay long, smooth,
-			# dark and pointed at both ends.
-			var herb := PackedVector2Array()
-			var n := 40
-			for k in n:
-				var t := TAU * k / n
-				var across := sin(t)
-				var r := 1.0
-				match kind:
-					"leaf_sage": r = 1.0 + 0.04 * sin(t * 22.0)
-					"leaf_mint": r = 1.0 + 0.09 * absf(sin(t * 9.0))
-				var w := {"leaf_sage": 0.22, "leaf_mint": 0.3, "leaf_bay": 0.22}[kind] as float
-				var x := signf(across) * pow(absf(across), 1.6 if kind == "leaf_bay" else 1.0) * size.x * w * r
-				herb.append(c + Vector2(x, -cos(t) * size.y * 0.44 * r))
-			var green: Color = {"leaf_sage": Color("9aab8a"), "leaf_mint": Color("5fae4f"), "leaf_bay": Color("3f6b3a")}[kind]
-			_shape(ci, herb, green, outline)
-			if not outline:
-				var vein := green.darkened(0.35)
-				ci.draw_line(c + Vector2(0, size.y * 0.47), c - Vector2(0, size.y * 0.38), vein, 2.0)
-				if kind != "leaf_bay":
-					for k in 3:
-						var y := size.y * (0.22 - k * 0.18)
-						ci.draw_line(c + Vector2(0, y), c + Vector2(size.x * 0.14, y - size.y * 0.08), vein, 1.0)
-						ci.draw_line(c + Vector2(0, y), c + Vector2(-size.x * 0.14, y - size.y * 0.08), vein, 1.0)
-		"acorn":
-			_shape(ci, _ellipse(c + Vector2(0, size.y * 0.08), Vector2(size.x * 0.3, size.y * 0.34), 14), Color("a8733e"), outline)
-			if not outline:
-				ci.draw_rect(Rect2(c.x - size.x * 0.34, c.y - size.y * 0.3, size.x * 0.68, size.y * 0.2), Color("7b5338"))
-				ci.draw_line(c - Vector2(0, size.y * 0.3), c - Vector2(-size.x * 0.06, size.y * 0.46), Color("5a3d28"), 2.0)
-		"weed":
-			# A scruffy weed with its roots.
-			if outline:
-				ci.draw_arc(c, size.x * 0.4, 0, TAU, 16, OUTLINE, 2.0)
-			else:
-				for k in 5:
-					var a := -PI / 2.0 + (k - 2) * 0.45
-					ci.draw_line(c + Vector2(0, size.y * 0.1), c + Vector2(cos(a), sin(a)) * size.x * 0.42, Color("6a8a3a"), 4.0)
-				for k in 3:
-					ci.draw_line(c + Vector2(0, size.y * 0.1), c + Vector2((k - 1) * size.x * 0.14, size.y * 0.46), Color("c9a774"), 2.0)
 		"lens":
 			# A magnifying glass: a brass ring (the view inside is drawn by the
 			# step) and a wooden handle below.
@@ -316,95 +141,8 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 				ci.draw_rect(r, Color("e0b77a"))
 				ci.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.2)), Color("eccb95"))
 				ci.draw_rect(r, Color("9c7049"), false, 2.0)
-		"bread_roll":
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.46, size.y * 0.42), 24), Color("b45625"), outline)
-			if not outline:
-				ci.draw_colored_polygon(_ellipse(c - size * 0.035, size * Vector2(0.40, 0.33), 24), Color("eca040"))
-				ci.draw_colored_polygon(_ellipse(c - size * 0.10, size * Vector2(0.28, 0.22), 16), Color("ffc968"))
-			# Score the outline as well so it differs from a bowl on the same mat.
-			for k in range(-1, 2):
-				var at := c + size * Vector2(k * 0.19, -0.04)
-				var d := size * Vector2(0.08, -0.15)
-				ci.draw_line(at - d, at + d, OUTLINE if outline else Color("ab5628"), 2.5 if outline else 4.5, true)
-				if not outline:
-					ci.draw_line(at - d + Vector2.ONE, at + d + Vector2.ONE, Color("ffecb2"), 2.5, true)
 		"card_seed", "card_sprout", "card_sapling", "card_blossom", "card_apples":
 			_growth_card(ci, kind, size, outline, str(data.get("label", "")))
-		"tadpole":
-			_shape(ci, _ellipse(c + Vector2(-size.x * 0.12, 0), Vector2(size.x * 0.2, size.y * 0.24), 14), Color("4a4a3e"), outline)
-			_shape(ci, PackedVector2Array([c + Vector2(0, -size.y * 0.1), c + Vector2(size.x * 0.42, -size.y * 0.02), c + Vector2(size.x * 0.42, size.y * 0.06), c + Vector2(0, size.y * 0.1)]), Color("5e5e50"), outline)
-		"minnow":
-			_shape(ci, _ellipse(c + Vector2(-size.x * 0.05, 0), Vector2(size.x * 0.3, size.y * 0.18), 16), Color("8fa3ad"), outline)
-			_shape(ci, PackedVector2Array([c + Vector2(size.x * 0.22, 0), c + Vector2(size.x * 0.44, -size.y * 0.2), c + Vector2(size.x * 0.44, size.y * 0.2)]), Color("7a8f99"), outline)
-			if not outline:
-				ci.draw_circle(c + Vector2(-size.x * 0.22, -size.y * 0.04), 2.0, INK)
-		"water_snail":
-			_shape(ci, _ellipse(c + Vector2(size.x * 0.05, size.y * 0.18), Vector2(size.x * 0.36, size.y * 0.1), 12), Color("8a7a5a"), outline)
-			_shape(ci, _ellipse(c + Vector2(0, -size.y * 0.02), Vector2(size.x * 0.22, size.y * 0.26), 16), Color("6b5a3e"), outline)
-			if not outline:
-				ci.draw_arc(c + Vector2(0, -size.y * 0.02), size.y * 0.13, 0, TAU * 0.8, 10, Color("a8936a"), 2.0)
-		"duckling":
-			_shape(ci, _ellipse(c + Vector2(size.x * 0.06, size.y * 0.1), Vector2(size.x * 0.3, size.y * 0.24), 16), Color("f2d24e"), outline)
-			_shape(ci, _ellipse(c + Vector2(-size.x * 0.2, -size.y * 0.16), Vector2(size.x * 0.15, size.y * 0.17), 14), Color("f2d24e"), outline)
-			_shape(ci, PackedVector2Array([c + Vector2(-size.x * 0.33, -size.y * 0.16), c + Vector2(-size.x * 0.46, -size.y * 0.1), c + Vector2(-size.x * 0.33, -size.y * 0.06)]), Color("e08a2e"), outline)
-			if not outline:
-				ci.draw_circle(c + Vector2(-size.x * 0.22, -size.y * 0.2), 1.8, INK)
-		"rabbit":
-			_shape(ci, _ellipse(c + Vector2(size.x * 0.08, size.y * 0.12), Vector2(size.x * 0.3, size.y * 0.22), 16), Color("a8927a"), outline)
-			_shape(ci, _ellipse(c + Vector2(-size.x * 0.2, -size.y * 0.06), Vector2(size.x * 0.14, size.y * 0.15), 14), Color("a8927a"), outline)
-			for e: float in [-0.26, -0.16]:
-				_shape(ci, _ellipse(c + Vector2(size.x * e, -size.y * 0.32), Vector2(size.x * 0.04, size.y * 0.15), 10), Color("b8a28a"), outline)
-			if not outline:
-				ci.draw_circle(c + Vector2(size.x * 0.36, size.y * 0.08), 4.0, Color("f3ede4"))
-		"ladybird":
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.28, size.y * 0.26), 16), Color("d8442e"), outline)
-			_shape(ci, _ellipse(c + Vector2(-size.x * 0.28, 0), Vector2(size.x * 0.1, size.y * 0.12), 10), Color("2e2a28"), outline)
-			if not outline:
-				ci.draw_line(c + Vector2(-size.x * 0.18, 0), c + Vector2(size.x * 0.28, 0), Color("2e2a28"), 1.5)
-				for d: Vector2 in [Vector2(-0.06, -0.12), Vector2(0.12, 0.1), Vector2(0.12, -0.12), Vector2(-0.06, 0.12)]:
-					ci.draw_circle(c + d * size, 2.5, Color("2e2a28"))
-		"worm":
-			var pts := PackedVector2Array()
-			for i in 12:
-				var t := i / 11.0
-				pts.append(c + Vector2((t - 0.5) * size.x * 0.8, sin(t * TAU) * size.y * 0.14 - size.y * 0.04))
-			for i in range(11, -1, -1):
-				var t := i / 11.0
-				pts.append(c + Vector2((t - 0.5) * size.x * 0.8, sin(t * TAU) * size.y * 0.14 + size.y * 0.06))
-			_shape(ci, pts, Color("d58a7e"), outline)
-		"butterfly":
-			for side: float in [-1.0, 1.0]:
-				_shape(ci, _ellipse(c + Vector2(side * size.x * 0.18, -size.y * 0.1), Vector2(size.x * 0.17, size.y * 0.2), 12), Color("e8a33c"), outline)
-				_shape(ci, _ellipse(c + Vector2(side * size.x * 0.14, size.y * 0.16), Vector2(size.x * 0.12, size.y * 0.14), 12), Color("d0782a"), outline)
-			_shape(ci, _rect(Rect2(c.x - 2, c.y - size.y * 0.25, 4, size.y * 0.5)), Color("3b3430"), outline)
-		"bee":
-			_shape(ci, _ellipse(c + Vector2(0, size.y * 0.05), Vector2(size.x * 0.26, size.y * 0.2), 14), Color("f2c14e"), outline)
-			if not outline:
-				for x: float in [-0.08, 0.06]:
-					ci.draw_line(c + Vector2(size.x * x, -size.y * 0.12), c + Vector2(size.x * x, size.y * 0.24), Color("3b3430"), 3.0)
-				for side: float in [-1.0, 1.0]:
-					ci.draw_circle(c + Vector2(side * size.x * 0.1, -size.y * 0.2), size.y * 0.12, Color(1, 1, 1, 0.75))
-		"swallow":
-			_shape(ci, PackedVector2Array([c + Vector2(-size.x * 0.44, -size.y * 0.1), c + Vector2(0, size.y * 0.02), c + Vector2(size.x * 0.44, -size.y * 0.1), c + Vector2(size.x * 0.1, size.y * 0.12), c + Vector2(size.x * 0.06, size.y * 0.36), c + Vector2(0, size.y * 0.2), c + Vector2(-size.x * 0.06, size.y * 0.36), c + Vector2(-size.x * 0.1, size.y * 0.12)]), Color("2f4a6e"), outline)
-		"pressed_daisy":
-			for i in 8:
-				var a := TAU * i / 8.0
-				_shape(ci, _ellipse(c + Vector2(cos(a), sin(a)) * size.x * 0.22, Vector2(size.x * 0.13, size.x * 0.07), 10), Color("fbf8f0"), outline)
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.12, size.x * 0.12), 12), Color("f2c14e"), outline)
-		"pressed_violet":
-			for i in 5:
-				var a := TAU * i / 5.0 - PI / 2.0
-				_shape(ci, _ellipse(c + Vector2(cos(a), sin(a)) * size.x * 0.18, Vector2(size.x * 0.14, size.x * 0.14), 10), Color("8a6abf"), outline)
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.07, size.x * 0.07), 8), Color("f2c14e"), outline)
-		"pressed_leaf":
-			var leaf := PackedVector2Array()
-			for i in 13:
-				var t := i / 12.0
-				leaf.append(c + Vector2((t - 0.5) * size.x * 0.8, -sin(t * PI) * size.y * 0.3))
-			for i in range(11, 0, -1):
-				var t := i / 12.0
-				leaf.append(c + Vector2((t - 0.5) * size.x * 0.8, sin(t * PI) * size.y * 0.3))
-			_shape(ci, leaf, Color("6f9a52"), outline)
 		"heart":
 			var hp := PackedVector2Array()
 			for i in 24:
@@ -420,25 +158,6 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 			_shape(ci, drop, Color("5f9fd0"), outline)
 			if not outline:
 				ci.draw_circle(c + Vector2(-size.y * 0.1, size.y * 0.05), size.y * 0.08, Color("d6ecf8"))
-		"hay":
-			# A small bundle of hay tied in the middle.
-			for k in 5:
-				var y := c.y + (k - 2) * size.y * 0.13
-				_shape(ci, _rect(Rect2(size.x * 0.06, y - size.y * 0.08, size.x * 0.88, size.y * 0.16)), Color("e2c56f") if k % 2 else Color("d4b259"), outline)
-			if not outline:
-				ci.draw_rect(Rect2(c.x - 2, size.y * 0.15, 4, size.y * 0.7), Color("8a5a3a"))
-		"grain":
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.28, size.y * 0.36), 12), Color("c9a25a"), outline)
-			if not outline:
-				ci.draw_line(c + Vector2(0, -size.y * 0.28), c + Vector2(0, size.y * 0.28), Color("a8823f"), 1.5)
-		"pebble":
-			# A small grey stone, the kind that hides among grain.
-			_shape(ci, PackedVector2Array([c + Vector2(-size.x * 0.34, size.y * 0.1), c + Vector2(-size.x * 0.2, -size.y * 0.3), c + Vector2(size.x * 0.22, -size.y * 0.32), c + Vector2(size.x * 0.36, 0), c + Vector2(size.x * 0.18, size.y * 0.32), c + Vector2(-size.x * 0.22, size.y * 0.3)]), Color("8f8a82"), outline)
-		"chaff":
-			# Light, papery husks and bits of straw.
-			_shape(ci, PackedVector2Array([c + Vector2(-size.x * 0.42, size.y * 0.1), c + Vector2(-size.x * 0.1, -size.y * 0.3), c + Vector2(size.x * 0.42, -size.y * 0.1), c + Vector2(size.x * 0.1, size.y * 0.32)]), Color("e8ddc0"), outline)
-			if not outline:
-				ci.draw_line(c + Vector2(-size.x * 0.3, size.y * 0.05), c + Vector2(size.x * 0.3, -size.y * 0.08), Color("b9a07a"), 1.5)
 		"flour_scoop", "flour_scoop_big":
 			# A little wooden scoop heaped with flour.
 			_shape(ci, PackedVector2Array([c + Vector2(-size.x * 0.4, -size.y * 0.05), c + Vector2(size.x * 0.4, -size.y * 0.05), c + Vector2(size.x * 0.3, size.y * 0.4), c + Vector2(-size.x * 0.3, size.y * 0.4)]), Color("b07a4f"), outline)
@@ -448,30 +167,6 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 				var dots := 2 if kind == "flour_scoop_big" else 1
 				for i in dots:
 					ci.draw_circle(c + Vector2((i - (dots - 1) / 2.0) * size.x * 0.22, size.y * 0.2), size.y * 0.08, Color("f3e6d2"))
-		"loaf_round":
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.46, size.y * 0.44), 20), Color("c98a3e"), outline)
-			if not outline:
-				for k in 3:
-					var y := c.y + (k - 1) * size.y * 0.22
-					ci.draw_line(Vector2(c.x - size.x * 0.25, y), Vector2(c.x + size.x * 0.25, y - 4), Color("e8b874"), 3.0)
-		"loaf_long":
-			_shape(ci, _ellipse(c, Vector2(size.x * 0.48, size.y * 0.4), 20), Color("d09048"), outline)
-			if not outline:
-				for k in 4:
-					var x := c.x + (k - 1.5) * size.x * 0.2
-					ci.draw_line(Vector2(x - 6, c.y + size.y * 0.18), Vector2(x + 6, c.y - size.y * 0.18), Color("eebd72"), 3.0)
-		"bean_seed":
-			# A kidney bean, with a pale curved scar on the concave side.
-			var bean := PackedVector2Array()
-			for i in 28:
-				var a := TAU * i / 28.0
-				var x := cos(a)
-				var y := sin(a) - 0.42 * pow(maxf(0.0, sin(a)), 10)
-				bean.append(c + size * Vector2(x * 0.45, y * 0.45 - x * 0.09 + 0.03))
-			_shape(ci, bean, Color("bc4933"), outline)
-			if not outline:
-				ci.draw_polyline(bean.slice(16, 21), Color("ffaf73"), 2.0, true)
-				ci.draw_polyline(PackedVector2Array([c + size * Vector2(-0.13, 0.08), c + size * Vector2(-0.03, 0.03), c + size * Vector2(0.09, 0.03)]), Color("ffe1ad"), 2.5, true)
 		"marker_peg":
 			# A whittled stake, wrapped with a folded saffron pennant.
 			var peg := PackedVector2Array()
@@ -1040,7 +735,7 @@ static func _word_card(ci: CanvasItem, word: String, size: Vector2, outline: boo
 	if not icon.is_empty():
 		var center := Vector2(size.y * 0.55, face.get_center().y)
 		ci.draw_circle(center, face.size.y * 0.43, Color(tint, 0.14), true, -1, true)
-		Icon.draw(ci, icon, Rect2(center - Vector2.ONE * 17, Vector2.ONE * 34))
+		LiteracyArt.stamp(ci, icon, Rect2(center - Vector2.ONE * 17, Vector2.ONE * 34))
 		left = size.y - 4
 	var fsize := int(size.y * 0.57)
 	var room := size.x - left - 16
@@ -1075,35 +770,14 @@ static func _limb(a: Vector2, b: Vector2, width: float) -> PackedVector2Array:
 ## Picture cards for how an apple tree grows, from seed to apples.
 static func _growth_card(ci: CanvasItem, kind: String, size: Vector2, outline: bool, label: String) -> void:
 	var r := Rect2(Vector2(4, 4), size - Vector2(8, 8))
-	_shape(ci, _rect(r), Color("fbf3dc"), outline)
 	if outline:
+		LiteracyArt.blank(ci, r)
 		return
-	# The name sits on the card itself, dark on cream, so it reads anywhere.
+	var face := LiteracyArt.bevel(ci, r)
 	if not label.is_empty():
-		ci.draw_string(UiStyle.font(), Vector2(r.position.x, r.end.y - 8), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 16, Color("5a3d28"))
-	var c := Vector2(r.get_center().x, r.position.y + (r.size.y - 26) / 2.0)
-	var ground := r.end.y - 22 - (24 if not label.is_empty() else 0)
-	ci.draw_rect(Rect2(r.position.x + 6, ground, r.size.x - 12, 16), Color("8a6446"))
-	match kind:
-		"card_seed":
-			ci.draw_colored_polygon(_ellipse(Vector2(c.x, ground + 6), Vector2(9, 6), 12), Color("6b4a2e"))
-		"card_sprout":
-			ci.draw_line(Vector2(c.x, ground), Vector2(c.x, ground - 26), Color("5f8a3f"), 3.0)
-			for side: float in [-1.0, 1.0]:
-				ci.draw_colored_polygon(_ellipse(Vector2(c.x + side * 9, ground - 26), Vector2(9, 5), 10), Color("7fb04a"))
-		"card_sapling", "card_blossom", "card_apples":
-			var big := kind != "card_sapling"
-			var trunk_h := 54.0 if big else 40.0
-			ci.draw_rect(Rect2(c.x - (5 if big else 3), ground - trunk_h, 10 if big else 6, trunk_h), Color("7a5a3a"))
-			var crown := Vector2(c.x, ground - trunk_h - (18 if big else 10))
-			ci.draw_colored_polygon(_ellipse(crown, Vector2(40, 30) if big else Vector2(22, 18), 18), Color("6f9a52"))
-			var dots := [Vector2(-22, -8), Vector2(10, -16), Vector2(24, 4), Vector2(-6, 10), Vector2(-28, 8), Vector2(4, -2)]
-			if kind == "card_blossom":
-				for d: Vector2 in dots:
-					ci.draw_circle(crown + d, 5.0, Color("f6d4dc"))
-			elif kind == "card_apples":
-				for d: Vector2 in dots:
-					ci.draw_circle(crown + d, 6.0, Color("d8442e"))
+		ci.draw_string(UiStyle.font(), Vector2(face.position.x, face.end.y - 6), label, HORIZONTAL_ALIGNMENT_CENTER, face.size.x, 16, Color("5a3d28"))
+		face.size.y -= 22
+	Paint.paint(ci, Paint.picture(kind), face.grow(-4))
 
 
 ## A woven basket seen from the side, centred at `at`.

@@ -9,6 +9,9 @@ var capacity := 1
 var contents: Array[DragPiece] = []
 var data: Dictionary = {}
 var show_outline := true
+## A paper label below a sorting bin is also a landing target. Like near(),
+## this rectangle uses board coordinates, leaving the glow and contents alone.
+var label_area := Rect2()
 ## Lit while a piece is held near enough to land here.
 var glow := false:
 	set(value):
@@ -44,7 +47,7 @@ func fits(piece: DragPiece) -> bool:
 
 ## True when `point` (in the parent's space) is close enough to count as a drop here.
 func near(point: Vector2, tolerance: float) -> bool:
-	return Rect2(position, size).grow(tolerance).has_point(point)
+	return Rect2(position, size).grow(tolerance).has_point(point) or label_area.has_point(point)
 
 
 func put(piece: DragPiece) -> void:

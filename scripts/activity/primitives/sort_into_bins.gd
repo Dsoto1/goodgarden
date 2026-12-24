@@ -33,6 +33,7 @@ func _build() -> void:
 		slot.capacity = 999
 		slot.show_outline = false
 		slot.set_center(vec(b.get("pos")))
+		slot.label_area = _tag_rect(slot)
 		add_child(slot)
 		bins.append(slot)
 	var kinds: Array[String] = []
@@ -145,13 +146,24 @@ func _check() -> void:
 	finish({"sorted": pieces.size()})
 
 
+func _tag_rect(bin: DropSlot) -> Rect2:
+	var label := str(bin.data.get("label", ""))
+	var sample := not config.has("groups")
+	if label.is_empty() and not sample:
+		return Rect2()
+	var text_width := UiStyle.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	var width := minf(bin.size.x + 52, text_width + 24 + (48 if sample else 0))
+	return Rect2(bin.center().x - width / 2, bin.position.y + bin.size.y + 8, width, 50 if sample else 36)
+
+
 func _draw() -> void:
 	var font := UiStyle.font()
 	# The cloth the mixed pile lies on.
 	var half := Vector2(minf(412, ceili(pieces.size() / 2.0) * 46 + 24), 98)
 	var cloth := BoardArt._round_rect(Rect2(_pile - half, 2 * half), 42)
 	draw_colored_polygon(BoardArt._shadow(cloth, 5), Color(0, 0, 0, 0.12))
-	draw_colored_polygon(cloth, Color("d9c7a3"))
+	# Pale chaff and wheat need a darker cloth than leaves and tools.
+	draw_colored_polygon(cloth, Color("538080") if bins.any(func(b: DropSlot) -> bool: return b.accepts == "chaff") else Color("f6e6c0"))
 	draw_polyline(cloth + PackedVector2Array([cloth[0]]), Color("b9a07a"), 2.0, true)
 	for b in bins:
 		var r := Rect2(b.position, b.size)
@@ -163,15 +175,16 @@ func _draw() -> void:
 			BoardArt.pot(self, r)
 		else:
 			BoardArt.basket(self, r)
-		# Paper labels stay legible on both the pale table and the dark soil.
+		# The picture is on the paper tag so dropped pieces can never hide
+		# the clue. A group (e.g. the meadow) has no single right answer.
 		var label := str(b.data.get("label", ""))
-		if not label.is_empty():
-			var w := minf(r.size.x + 30, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 24)
-			var tag := Rect2(r.get_center().x - w / 2, r.end.y + 8, w, 34)
+		var sample := not config.has("groups")
+		var tag := b.label_area
+		if tag.has_area():
+			var inset := 48.0 if sample else 0.0
 			BoardArt._fill(self, BoardArt._round_rect(tag, 6), UiStyle.PAPER)
-			draw_string(font, tag.position + Vector2(0, 24), label, HORIZONTAL_ALIGNMENT_CENTER, w, 22, Color("3b3430"))
-		# The outline of what belongs here, stitched on the front.
-		if not config.has("groups"):
-			PieceArt.draw_at(self, b.accepts, Rect2(Vector2(r.end.x - 52, r.end.y - 40), Vector2(36, 28)), true)
+			if sample:
+				PieceArt.draw_at(self, b.accepts, Rect2(tag.position + Vector2(6, 3), Vector2(44, 44)))
+			draw_string(font, tag.position + Vector2(inset, tag.size.y * .5 + 7), label, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x - inset, 22, Color("3b3430"))
 	if _hint_piece and _hint_piece.placed_in == null:
 		draw_arc(_hint_piece.center(), 30, 0, TAU, 24, Color(1, 0.95, 0.7), 4.0)

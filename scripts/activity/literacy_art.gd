@@ -1,6 +1,7 @@
 extends RefCounted
 ## The same cream stock and maple edges for picture cards and their labels.
 
+const Paint := preload("res://scripts/activity/activity_art.gd")
 const PAPER := Color("fff8e4")
 const MAPLE := Color("c58d50")
 const Storybook := preload("res://scripts/ui/storybook.gd")
@@ -26,13 +27,23 @@ static var _pictures := {}
 static func illustration(kind: String) -> Texture2D:
 	var subject := kind.trim_prefix("sign_")
 	if not _pictures.has(subject):
-		_pictures[subject] = null
+		_pictures[subject] = Paint.picture(subject)
 		for sheet: String in PICTURES:
 			var index: int = PICTURES[sheet].find(subject)
 			if index >= 0:
 				_pictures[subject] = Storybook.cell(sheet, index, 4, 4)
 				break
 	return _pictures[subject]
+
+
+## Small clues on maps and word tiles use the same pictures as full cards.
+static func stamp(ci: CanvasItem, kind: String, rect: Rect2) -> void:
+	var image := illustration({"wheat": "sheaf", "stone": "pebble", "bread": "loaf_long",
+		"pie": "pie_slice", "seedling": "card_sprout"}.get(kind, kind))
+	if image:
+		Paint.paint(ci, image, rect)
+	else:
+		Icon.draw(ci, kind, rect)
 
 
 static func panel(ci: CanvasItem, r: Rect2, radius: float, fill: Color, rim: Color, width := 1.5) -> void:
@@ -105,7 +116,7 @@ static func _print(ci: CanvasItem, r: Rect2, kind: String) -> void:
 			# A fine thread disappears below a pixel on the smaller cards.
 			# Trace the spokes and scallops in silver underneath the dew.
 			_silk(ci, middle, edge)
-		ci.draw_texture_rect(image, rect, false)
+		Paint.paint(ci, image, rect)
 	else:
 		Icon.draw(ci, kind, Rect2(c - Vector2.ONE * s * .455, Vector2.ONE * s * .91))
 

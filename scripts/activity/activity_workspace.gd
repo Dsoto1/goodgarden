@@ -12,14 +12,7 @@ signal work_completed(results: Dictionary)
 signal finished(results: Dictionary)
 signal observed(kind: String, data: Dictionary)
 
-## Autoloads compile this class before the first editor import. Resolve
-## textures when a board opens, once Godot has converted the SVG files.
-const SURFACES := {
-	"soil_bed": "res://assets/boards/garden.svg",
-	"wood_table": "res://assets/boards/maple.svg",
-	"atrium_felt": "res://assets/boards/felt.svg",
-}
-
+const Paint := preload("res://scripts/activity/activity_art.gd")
 const StepExamples := preload("res://scripts/activity/step_examples.gd")
 const ScriptureLeaf := preload("res://scripts/ui/scripture_leaf.gd")
 const StoryFigures := preload("res://scripts/activity/primitives/story_figures.gd")
@@ -508,7 +501,11 @@ class Board:
 	var surface: Texture2D
 
 	func _ready() -> void:
-		surface = load(SURFACES.get(kind, SURFACES["wood_table"]))
+		# Resolve paintings on opening the board, after the editor has imported assets.
+		if kind == "atrium_felt":
+			surface = load("res://assets/boards/felt.svg")
+		else:
+			surface = Paint.picture("soil_bed" if kind == "soil_bed" else "wood_table")
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		clip_contents = false
 
@@ -532,13 +529,4 @@ class Board:
 		lip.border_width_top = 3
 		lip.border_width_left = 2
 		draw_style_box(lip, r.grow(7))
-		draw_texture_rect(surface, r, false)
-		if kind == "soil_bed":
-			# A little loose earth. A fixed seed keeps it still across redraws.
-			var rng := RandomNumberGenerator.new()
-			rng.seed = 7
-			for i in 300:
-				var p := Vector2(rng.randf_range(20, size.x - 20), rng.randf_range(16, size.y - 16))
-				if absf(p.x - 500) > 405 and absf(p.y - 280) > 210:
-					continue
-				draw_circle(p, rng.randf_range(1.0, 3.5), Color("452b204d") if i % 3 else Color("f4b4784d"))
+		Paint.cover(self, surface, r)

@@ -4,6 +4,10 @@ Three ways to get The Good Garden onto a tablet for playtesting. All of them
 play the same game as the desktop builds; touch works everywhere (tap to walk
 and use, drag pieces, hold a button to hear it).
 
+## Activity pictures and labels
+
+[Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
+
 ## Playing the two pianos
 
 Open **Backpack → Music**. Tap a key quickly, then play with two fingers and slide along the row. The little light shows even a tap that starts and ends within one frame. Try the raised keys, switch voices, open the songbook and leave. The game restores the previous input setting for scrolling and walking.
