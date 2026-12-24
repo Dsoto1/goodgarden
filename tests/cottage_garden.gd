@@ -57,6 +57,7 @@ static func run(suite: Node, main: Main) -> void:
 		suite.check(patch.yard._design() == "butterfly" and SeedGarden.found_kinds().is_empty(), "trim persists and home flowers leave pouch discoveries intact")
 	else:
 		suite.check(false, "plant a daisy on the first morning")
+	await _pinwheel(suite, main, patch)
 	WorldState.clear_fact("player.name")
 	WorldState.clear_fact("garden.sign_design")
 	WorldState.from_save(previous)
@@ -77,3 +78,170 @@ static func _tap(suite: Node, world: World, spot: Vector3) -> void:
 			break
 		await suite.get_tree().physics_frame
 	await suite.frames()
+
+
+## The paper pinwheel beside the beds: a finger's touch, the way it runs down,
+## and that it leaves the garden's work, the saves and the frame alone.
+static func _pinwheel(suite: Node, main: Main, patch: SeedGarden) -> void:
+	const Pinwheel := preload("res://scripts/world/garden_pinwheel.gd")
+	var world := main.world
+	var child := world.player
+	var toy: Pinwheel = patch.yard.pinwheel
+	var day := Days.current_day
+	var still: bool = Settings.get_value("reduced_motion")
+	Settings.set_value("reduced_motion", false)
+	for k in 8:
+		WorldState.set_fact("garden.plot%d.kind" % k, "")
+	patch.sync()
+	await _stand(suite, world, world.anchor("my_garden").global_position)
+	toy.settle()
+	var saved := WorldState.to_save().hash()
+	var pages := Journal.entries().size()
+	suite.check(not toy.is_processing() and not toy._shine.visible and not toy._petal.visible, "the pinwheel rests without any work")
+
+	# A finger on it, from the path between empty beds.
+	var hub := toy.to_global(Pinwheel.HUB)
+	var here := child.global_position
+	var colour := toy.top()
+	var screen := child.camera.unproject_position(hub)
+	_finger(child, screen, true)
+	suite.check(toy.use._touched and toy.pushes == 0, "the pinwheel answers a finger with the garden's light, and waits for it to lift")
+	_finger(child, screen, false)
+	suite.check(toy.pushes == 1 and child.walk_goal() == null and not toy.use._touched and toy.use.reach == Pinwheel.BESIDE, "a tap from the path spins it at once, with nobody sent walking")
+	toy._process(.25)
+	suite.check(toy.speed > 6.0 and child.global_position.distance_to(here) < .1, "an empty garden has something to play with on day one")
+
+	# The daisies bow in turn. The wheel slows without a jolt.
+	var peak := PackedFloat32Array()
+	var when := PackedFloat32Array()
+	peak.resize(Pinwheel.DAISIES.size())
+	when.resize(Pinwheel.DAISIES.size())
+	var jolt := 0.0
+	var clock := .25
+	var spins := toy.speed
+	while toy.is_processing() and clock < 12.0:
+		toy._process(1.0 / 60.0)
+		clock += 1.0 / 60.0
+		jolt = maxf(jolt, absf(toy.speed - spins))
+		spins = toy.speed
+		for i in peak.size():
+			if toy._lean[i].x > peak[i]:
+				peak[i] = toy._lean[i].x
+				when[i] = clock
+	var in_turn := true
+	for i in peak.size():
+		in_turn = in_turn and peak[i] > .2 and peak[i] < .8 and (i == 0 or when[i] > when[i - 1])
+	suite.check(in_turn, "the daisies bow one after another (%s at %s)" % [peak, when])
+	suite.check(jolt < .4, "the wheel runs down without a jolt (%.2f)" % jolt)
+	suite.check(clock > 3.0 and clock < 8.0 and not toy.is_processing(), "and the game rests again after %.1f s" % clock)
+	suite.check(toy.top() != colour and is_zero_approx(angle_difference(toy.angle, roundf(toy.angle / toy.Art.STEP) * toy.Art.STEP)), "another colour comes to rest on top")
+	suite.check(range(peak.size()).all(func(i: int) -> bool: return toy._lean[i] == Vector2.ZERO and toy._nod[i] == Vector2.ZERO) and not toy._petal.visible, "every flower stands up straight again")
+
+	# The same push on a slow tablet and a fast one.
+	var ends := []
+	for fps: float in [12.0, 60.0]:
+		toy.angle = 0.0
+		toy._rest = 0.0
+		toy.push()
+		for i in int(fps * 9.0):
+			if toy.is_processing():
+				toy._process(1.0 / fps)
+		ends.append(toy.angle)
+	suite.check(is_equal_approx(ends[0], ends[1]) and not toy.is_processing(), "a slow tablet sees the same turn")
+
+	# Drumming fingers.
+	var fastest := 0.0
+	var slowest := INF
+	for i in 14:
+		toy.push()
+		for j in 5:
+			toy._process(.03)
+			fastest = maxf(fastest, toy.speed)
+			slowest = minf(slowest, toy.speed) if i > 0 else slowest
+	suite.check(fastest <= Pinwheel.FASTEST + .01 and fastest > Pinwheel.PUSH + 1.0 and slowest > 5.0, "more taps push it on, up to a gentle limit (%.1f to %.1f)" % [slowest, fastest])
+	suite.check(range(peak.size()).all(func(i: int) -> bool: return absf(toy._lean[i].x) < .8), "and never flatten the flowers")
+	toy._process(9.0)
+	suite.check(not toy.is_processing() and toy.speed == 0.0, "a tablet put away in mid-turn wakes to a wheel at rest")
+
+	# New paint while it is turning.
+	toy.push()
+	toy._process(.4)
+	for key: String in patch.yard.DESIGNS:
+		WorldState.set_fact(patch.yard.THEME, key)
+		var trim: String = patch.yard.DESIGNS[key][1]
+		var dyes := {}
+		for sheet: String in toy._sheets:
+			dyes[sheet] = true
+		suite.check(toy._sheets[1] == trim and dyes.size() == 4 and toy._wheel.get_child_count() == 1 and toy.speed > 5.0, "one sheet of paper matches the %s trim, in mid-turn" % key)
+
+	# A finger that slides past is steering. The beds and flowers keep theirs.
+	toy.settle()
+	var count := toy.pushes
+	_finger(child, screen, true)
+	var slide := InputEventMouseMotion.new()
+	slide.position = screen + Vector2(70, 10)
+	child._input(slide)
+	var steering := child._steering
+	_finger(child, screen + Vector2(70, 10), false)
+	child.stop()
+	suite.check(steering and toy.pushes == count and toy.use.reach == Pinwheel.BESIDE, "a finger that slides past still leads the child")
+	suite.check(not toy.use.is_marked() and toy.use not in Interaction.nearby(), "no light or picture points at it")
+	var missed := []
+	for at: Vector3 in [Vector3(-.4, 1.2, 0), Vector3(.4, .9, 0), Vector3(0, 1.5, 0), Vector3(0, .5, 0), Vector3(-.3, .5, .2)]:
+		if child._thing_at(child.camera.unproject_position(toy.to_global(at))) != toy.use:
+			missed.append(at)
+	suite.check(missed.is_empty(), "small fingers find it, paper, stick or daisies %s" % [missed])
+	var clump := world.get_node("Wildflowers")._clumps[0] as Node3D
+	var picked: Interactable = child._thing_at(child.camera.unproject_position(clump.global_position + Vector3.UP * .3))
+	suite.check(not clump.is_visible_in_tree() or picked != null and picked.get_parent() == clump, "the flowers to pick keep their own touch")
+	suite.check(child._thing_at(child.camera.unproject_position(toy.to_global(Vector3(1.0, 0, 2.4)))) == null, "the grass in front of it is for walking")
+	var way := child._navigation_path(HomeSurprises.COOP + Vector3(1.9, 0, 1.3))
+	suite.check(child._way_length(way) < child.global_position.distance_to(HomeSurprises.COOP + Vector3(1.9, 0, 1.3)) * 1.35, "the way to the hens stays open")
+	suite.check(toy.use.global_position.distance_to(world.open_spot(toy.global_position)) > .25, "nobody stands inside the stick")
+
+	# Out of sight, a new morning, the weather and Less motion.
+	toy.push()
+	toy._process(.3)
+	child.teleport(Vector3(25, 0, 25), 0)
+	world.rig.snap()
+	toy._process(.02)
+	suite.check(not toy.is_processing() and toy.speed == 0.0, "nothing turns behind the child's back")
+	await _stand(suite, world, world.anchor("my_garden").global_position)
+	for date in [7, 110, 5]:
+		toy.push()
+		toy._process(.3)
+		Days.current_day = date
+		toy._morning()
+		var rests := not toy.is_processing()
+		toy.push()
+		toy._process(.3)
+		suite.check(rests and toy.speed > 5.0 and toy._heads.visible == (date != 110), "the pinwheel starts day %d at rest and still turns, in rain or snow" % date)
+	Settings.set_value("reduced_motion", true)
+	suite.check(not toy.is_processing() and toy.speed == 0.0, "choosing Less motion stops the wheel")
+	colour = toy.top()
+	toy.push()
+	suite.check(toy.top() != colour and toy._shine.visible and not toy.is_processing() and not toy._petal.visible and toy._lean[0] == Vector2.ZERO, "Less motion turns up another colour and a glint, and nothing swings")
+	suite.check(patch._visits.find_children("Butterfly", "", true, false).size() == 1, "there is still one butterfly")
+	Days.current_day = day
+	WorldState.set_fact(patch.yard.THEME, "butterfly")
+	suite.check(WorldState.to_save().hash() == saved and Journal.entries().size() == pages, "playing with it leaves nothing in the save")
+	Settings.set_value("reduced_motion", still)
+	toy._morning()
+
+
+static func _stand(suite: Node, world: World, at: Vector3) -> void:
+	world.player.teleport(at, 0)
+	await suite.frames(4)
+	world.rig.snap()
+	await suite.get_tree().physics_frame
+
+
+static func _finger(child: Player, at: Vector2, down: bool) -> void:
+	var touch := InputEventMouseButton.new()
+	touch.button_index = MOUSE_BUTTON_LEFT
+	touch.pressed = down
+	touch.position = at
+	if down:
+		child._unhandled_input(touch)
+	else:
+		child._input(touch)

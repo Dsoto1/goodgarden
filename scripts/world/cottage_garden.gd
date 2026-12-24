@@ -26,6 +26,8 @@ const BANNERS := {
 	"pet_": [-1., SeedGarden.FRONT, Color("377092"), Cloth.STAR],
 	"parade_": [1., SeedGarden.FRONT, Color("865098"), Cloth.STAR]
 }
+const Pinwheel := preload("res://scripts/world/garden_pinwheel.gd")
+var pinwheel := Pinwheel.new()
 var _hung := {}
 var _flags := Node3D.new()
 
@@ -41,6 +43,7 @@ static func prepare(home: Region) -> void:
 	for side: float in [-1.0, 1.0]:
 		for row: float in [SeedGarden.BACK, SeedGarden.FRONT]:
 			MeshKit.solid(home, Vector3(2.84, 0.66, 0.96), Vector3(SeedGarden.PATCH.x + 2.205 * side, 0.33, row))
+	MeshKit.solid(home, Vector3(.2, .9, .2), Pinwheel.PLACE + Vector3.UP * .45)
 	home.path([Vector3(0, 0, 5.0), Vector3(SeedGarden.PATCH.x, 0, 7.6), Vector3(SeedGarden.PATCH.x, 0, SeedGarden.PATCH.y), Vector3(SeedGarden.PATCH.x, 0, 12.4)], 1.1)
 
 
@@ -56,6 +59,7 @@ func build() -> void:
 		_planter(frame, Vector3(site.x, 0, site.y))
 	_edges(frame)
 	_signboard(frame)
+	Pinwheel.plant(frame)
 	StaticBatch.bake_accessories(frame, true)
 	title.font = UiStyle.font()
 	title.font_size = 96
@@ -71,6 +75,7 @@ func build() -> void:
 	crest.visibility_range_end = 19.0
 	add_child(crest)
 	add_child(paint)
+	add_child(pinwheel)
 	add_child(_flags)
 	for entry: Dictionary in Journal.entries():
 		_remember(entry)
@@ -218,6 +223,7 @@ func _repaint() -> void:
 		for side: float in [-1.0, 1.0]:
 			MeshKit.box(paint, Vector3(1.48, 0.075, 0.04), center + Vector3(0, 0.166, side * 0.642), trim)
 	StaticBatch.bake_accessories(paint)
+	pinwheel.paint(trim)
 
 
 func _signboard(at: Node3D) -> void:
