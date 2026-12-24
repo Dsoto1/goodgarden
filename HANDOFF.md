@@ -7,9 +7,11 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
-**Where things stand (2026-12-24, evening UTC).** Everything is on `main`, and both of us begin from there. The [living scrapbook](docs/review/SCRAPBOOK.md) follows [sound that comes back, boards for small fingers, and safer saving](#sound-small-fingers-and-saving-2026-12-24), built on Codex's `be4af82`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) says which revision is live. The round before: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
+**Where things stand (2026-12-24, evening UTC).** Everything is on `main`, and both of us begin from there. The [room games and scrapbook](docs/review/PLAYROOMS.md) build on the [first album](docs/review/SCRAPBOOK.md) and [sound that comes back, boards for small fingers, and safer saving](#sound-small-fingers-and-saving-2026-12-24), built on Codex's `be4af82`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) says which revision is live. The round before: [Walking, touching and waiting](#walking-touching-and-waiting-2026-12-23).
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
+
+**Room games and the picture book, 24 December** — [Game captures and test steps](docs/review/PLAYROOMS.md). Built from `50c9d6c`. `visit_pages.gd` owns the permanent room numbers and picture choices. Keep a single journal entry per activity, edit the six colours in place, and only mark a room finished after the child plays. Preserve the three mills' next-day bakery delivery. Back must always leave an unfinished game without spoiling the previous work. Children open the pictures at **Backpack → Scrapbook** or directly from the result. The older daily view is under **My daily journal**.
 
 **Living scrapbook, 24 December** — [Pictures and tablet checks](docs/review/SCRAPBOOK.md). Built from Claude’s `6f3b8a0`. Keep the journal in append order. The favourite is a per-garden index and the four pennants come from existing entries. Returning from the book must leave a paused activity paused. The little portrait uses a single frame. Keep the mirror interactive. The full suite now has 5,963 checks including the counting check. Defer both picture selections until the press has finished so Godot can finish delivering the touch before the button leaves the tree.
 

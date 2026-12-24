@@ -1,5 +1,7 @@
 # A walk around the village interiors
 
+These pictures document the earlier three-pose displays. See [room games and the picture book](PLAYROOMS.md) for the current rooms.
+
 Start at the Wool Cottage. The rug shows a lamb in a red scarf. Look through the curtains for the flock. Tap the knitting needles to find a lamb, then tap again to wrap it up warm. Walk away and come back. The lamb should still have its scarf.
 
 These are captures from the game, with the HUD hidden to make the room details easier to see. Open a picture for the full view.

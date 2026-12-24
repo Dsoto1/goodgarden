@@ -728,7 +728,7 @@ func open_sign_paint(sign: PenSign) -> void:
 func open_journal() -> void:
 	var p := JournalPanel.new()
 	_overlay_root.add_child(p)
-	p.show_journal()
+	p.show_journal(false, {}, true)
 
 
 func open_calendar() -> void:

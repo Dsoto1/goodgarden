@@ -74,7 +74,7 @@ Builds leave out `tests/`, `tools/` and `docs/`. See [docs/PLAYTEST.md](docs/PLA
 | Use / talk | Tap the thing (the child walks over), or tap the green prompt | E / Space / Enter | A |
 | Watch a neighbour at work | Tap **Watch**, then **Back** to leave | G | X |
 | Move pieces in an activity | Drag, or tap a piece and then its place on supported boards | Arrows and **G** | Left stick moves a hand cursor, **X** grabs/drops |
-| Journal / Map / Pause | Tap Backpack for Journal, Music and the unlocked Map. Pause stays beside it. | J / M / Esc | Y / Back / Start |
+| Scrapbook / Map / Pause | Tap Backpack for Scrapbook, Music and the unlocked Map. Open My daily journal inside the book. Pause stays beside it. | J / M / Esc | Y / Back / Start |
 
 The camera follows on its own. Drag anywhere in the world to bring up a little steering circle. Lift your finger to stop. **Pause → Take me home** returns to the cottage without ending the day.
 

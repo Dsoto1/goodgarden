@@ -1,5 +1,7 @@
 # My scrapbook
 
+These are the first album screens. See [room games and the picture book](PLAYROOMS.md) for the current controls.
+
 Open **Backpack → Journal**. Touch a postcard to open that moment, or tap **My scrapbook** to start with the picture on the left. **Pick a picture** opens six at a time. **Pin to pause** keeps a favourite beside the child's portrait. Tap **Unpin** to follow the latest memory again.
 
 ![A watercolour bouquet, Miss Miriam’s portrait and her note about a bee](scrapbook/fgift.webp)

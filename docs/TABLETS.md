@@ -6,7 +6,9 @@ and use, drag pieces, hold a button to hear it).
 
 ## The scrapbook and the pause menu
 
-Tap **Backpack → Journal → My scrapbook**. Touch **Pick a picture** to browse by sight. Try **Pin to pause**, close the journal and pause. Tap the picture on pause to open the book again. The game stays paused until **Keep playing**. [See the pages at two text sizes and the checks for a shared tablet](review/SCRAPBOOK.md).
+Tap **Backpack → Scrapbook**. Choose a picture. If the book is empty, pick a picture to start it. With one memory the page opens directly. The heart under **My favorite** puts that picture on Pause. Tap it there to open the same page. **My daily journal** goes to the original letters and activities.
+
+Try tapping the picture above the yarn at the Wool Cottage. Touch all six patches. Touch any patch again to change its colour. Choose **All done**, then tap the lamb. Check its colours on the page and on the front of the worktable. Try leaving another design unfinished and returning to this one. [See the rooms and the touch checks](review/PLAYROOMS.md).
 
 ## Activity pictures and labels
 

@@ -1,26 +1,8 @@
 extends Node3D
-## A small working model on a real table. No separate activity panel or
-## per-frame animation. A visit remembers the last of three poses.
-const TOYS := {
-	"honey": ["Fill the honey jars", "Honey for the next family!", "heart"],
-	"supper": ["Set out the bread", "There’s room for a friend.", "bread"],
-	"basket": ["Wind the wool", "One more ball of soft wool.", "sheep"],
-	"wheat": ["Gather the grain", "The miller can make flour with this.", "bread"],
-	"chime": ["Play the little bells", "Hear the bells answer each other.", "bells"],
-	"clock": ["Wind the clock", "Tick, tock! Where did the little hand go?", "sun"],
-	"quilt": ["Turn the quilt squares", "Look how the pattern changes!", "paint"],
-	"boat": ["Raise a sail", "A little wind will take us home.", "boat"],
-	"sails": ["Turn the sails", "The wind turns the millstones.", "mill"],
-	"wheel": ["Turn the water wheel", "The river helps grind the grain.", "water"],
-	"bloom": ["Tend the little pot", "A flower for the windowsill.", "flower"],
-	"chick": ["Call the chicks", "Peep, peep! Who is in the straw?", "hen"],
-	"lantern": ["Light the lantern", "A light to guide a traveller home.", "lantern"],
-	"candle": ["Light a candle", "Who would you like to pray for today?", "cross"],
-	"pearl": ["Look inside the shells", "A pearl, smooth as a raindrop.", "water"],
-	"stars": ["Find the stars", "A little more light in the sky.", "star"],
-	"crystal": ["Polish the stones", "See the colours inside the rock!", "wonder"],
-}
-
+## A work surface opens the room's illustrated activity. The last pose
+## persists only on completion. Older saves can still display partial work.
+const Play := preload("res://scripts/ui/visit_play.gd")
+const Pages := preload("res://scripts/ui/visit_pages.gd")
 const Keepsake := preload("res://scripts/world/village_keepsake.gd")
 var keepsake: Keepsake
 var kind: String
@@ -29,21 +11,9 @@ var step: int
 var accent: String
 var moving: Node3D
 var use: Interactable
-var animation: Tween
-var notes: Tween
 var _flour: MeshInstance3D
 var _room: int
 var flower := ""
-
-const CALLS := {
-	7: ["Three buds, tucked in tight.", "A bee has found the first flower!", "A bouquet for the windowsill!"],
-	8: ["The sails turn the stones.", "The wind caught the sails!", "Feel how fine the flour is."],
-	9: ["The stream keeps flowing.", "Splash! The wheel is turning!", "The river helped us grind the grain."],
-	10: ["One tiny peep.", "Two little heads!", "Three chicks, all snug together."],
-	12: ["Another sheaf of wheat!", "Golden grain goes in.", "Soft white flour comes out!"],
-	16: ["Where did the other chicks go?", "Here comes a speckled friend!", "Three hungry beaks!"],
-}
-
 
 static func make(parent: Node3D, at: Vector3, what: String, room_id: String, seed_value: int, village := false) -> Node3D:
 	var toy := new()
@@ -56,6 +26,7 @@ static func make(parent: Node3D, at: Vector3, what: String, room_id: String, see
 	toy.accent = ["cloth_red","pine","felt_blue","hair_red"][seed_value % 4]
 	parent.add_child(toy)
 	toy._build(village)
+	toy._show_stitches()
 	return toy
 
 
@@ -63,10 +34,10 @@ func _build(village: bool) -> void:
 	# In room coordinates so the artwork can change size independently.
 	# Accept taps anywhere on the tabletop or on a tall working model.
 	var aisle := Vector3(position.x, 0, position.z + .76)
-	use = Interactable.create(get_parent(), aisle, TOYS[kind][0], _turn, .46, 1.55)
+	use = Interactable.create(get_parent(), aisle, Pages.ROOMS[_room][2], _play, .46, 1.55)
 	use.tap_box(position, Vector3(3.12, .64, 1.08))
 	use.tap_box(position + Vector3.UP * .64, Vector3(1.6, 1.36, 1.0))
-	use.icon = TOYS[kind][2]
+	use.icon = Pages.ICON[Pages.ROOMS[_room][0]]
 	use.reach = 1.65
 	if village:
 		keepsake = Keepsake.place(self, Vector3.ZERO, kind, step)
@@ -116,13 +87,12 @@ func _build(village: bool) -> void:
 			item.position=base
 			moving.add_child(item)
 			_piece(item,base,i)
-	if CALLS.has(_room):
-		_finish_country_toy()
-	_pose(false)
+	_bake_display()
+	_pose()
 
 
-func _finish_country_toy() -> void:
-	if kind in ["wheel","sails"]:
+func _bake_display() -> void:
+	if _room in [8,9,12]:
 		# The sack has the same stitched wheat mark here and at Tobias's.
 		var grain := preload("res://scripts/world/country_interior.gd").new()
 		grain.sack(Vector3(.803,0,.03),.68,grain.PINE)
@@ -130,21 +100,17 @@ func _finish_country_toy() -> void:
 		_check_sack(Days.current_day)
 		Days.day_started.connect(_check_sack)
 		_flour.add_to_group(DrawAhead.GROUP)
-		use.prompt = "Grind some flour"
 		use.tap_box(position + Vector3.UP*1.49, Vector3(1.81,.79,1.03))
 	if kind=="bloom" and flower.is_empty():
 		for side in [-1,1]:
 			MeshKit.sphere(moving,.146,Vector3(.22*side,.104,.03),"pine",Vector3(1,.36,.56)).rotation.z=.41*side
-		var bee := Vector3(.256,.448,.073)
-		MeshKit.sphere(moving,.057,bee,"cloth_gold",Vector3(1.48,1,1))
-		MeshKit.sphere(moving,.061,bee,"dark",Vector3(.38,1,1))
-		for side in [-1,1]:
-			MeshKit.sphere(moving,.049,bee+Vector3(.042*side,.063,0),"cloth_cream",Vector3(.68,1,.49))
-	if kind=="chick":
-		for chick in moving.get_children():
-			StaticBatch.bake_accessories(chick)
-	elif flower.is_empty():
-		StaticBatch.bake_accessories(moving)
+	if kind in ["sails","wheel","clock","quilt","boat","bloom"]:
+		if flower.is_empty():
+			StaticBatch.bake_accessories(moving)
+	else:
+		# These pieces reveal independently. Keep one surface per piece.
+		for piece in moving.get_children():
+			StaticBatch.bake_accessories(piece)
 	# Keep the working part separate from its pedestal.
 	var base := Node3D.new()
 	add_child(base)
@@ -171,15 +137,7 @@ func _piece(item: Node3D, base: Vector3, i: int) -> void:
 			MeshKit.sphere(item,.091,Vector3.UP*(h+.1),"lantern",Vector3(1,1.64,1))
 		"chick":
 			MeshKit.cylinder(self,.2,.12,.135,base+Vector3.UP*.06,"roof_thatch",12)
-			var fluff := "cloth_cream" if _room==16 and i==1 else "cloth_gold"
-			MeshKit.sphere(item,.161,Vector3.UP*.23,fluff)
-			MeshKit.sphere(item,.123,Vector3.UP*.39,fluff)
-			for s: int in [-1,1]:
-				MeshKit.sphere(item,.076,Vector3(s*.139,.236,0),"hair_red" if _room==16 else "cloth_cream",Vector3(.56,1,1.23))
-			MeshKit.sphere(item,.056,Vector3(.02,.503,0),"hair_red",Vector3(.61,.89,1))
-			for s in [-1,1]:
-				MeshKit.sphere(item,.018,Vector3(.057*s,.414,.111),"dark")
-			MeshKit.sphere(item,.04,Vector3(0,.378,.123),"hair_red",Vector3(1,.7,1.32))
+			MeshKit.sphere(item,.125,Vector3.UP*.207,"cloth_cream",Vector3(.94,1.3,.96))
 		"crystal":
 			MeshKit.sphere(self,.16,base+Vector3.UP*.11,"stone")
 			MeshKit.cylinder(item,.09,.13,.38,Vector3.UP*.26,paint,5)
@@ -189,9 +147,14 @@ func _piece(item: Node3D, base: Vector3, i: int) -> void:
 			for j in 4:
 				MeshKit.box(item,Vector3(.047,.34,.054),Vector3(0,.43 if i==1 else .26,.07),"lantern").rotation.z=j*PI/4
 		"basket":
-			MeshKit.sphere(item,.18,Vector3.UP*.23,paint)
-			for j in 3:
-				MeshKit.cylinder(item,.185,.185,.016,Vector3.UP*(.19+j*.04),"cloth_cream",12)
+			if _room == 13:
+				MeshKit.box(item,Vector3(.37,.299,.47),Vector3.UP*.15,"roof_thatch")
+				for s in [-1,1]:
+					MeshKit.box(item,Vector3(.028,.31,.48),Vector3(.096*s,.15,0),"wood")
+			else:
+				MeshKit.sphere(item,.18,Vector3.UP*.18,paint)
+				for j in 3:
+					MeshKit.cylinder(item,.185,.185,.016,Vector3.UP*(.14+j*.04),"cloth_cream",12)
 		"pearl":
 			MeshKit.sphere(self,.194,base+Vector3.UP*.062,"cloth_red",Vector3(1,.38,1))
 			MeshKit.sphere(item,.117,Vector3.UP*.205,"cloth_cream")
@@ -200,8 +163,13 @@ func _piece(item: Node3D, base: Vector3, i: int) -> void:
 				var stem:=Vector3(.075*(j-1.5),0,0)
 				MeshKit.cylinder(item,.013,.017,.4,stem+Vector3.UP*.2,"pine",5)
 				MeshKit.sphere(item,.048,stem+Vector3.UP*(.42+.07*(j%2)),"cloth_gold",Vector3(1,2.73,1))
-		_:
-			Props.place(item,"food_honey" if kind=="honey" else "food_bread_round",Vector3.ZERO,i*.45,.83)
+		"honey":
+			Keepsake.jar(item,Vector3.ZERO,true)
+			item.scale = Vector3.ONE*.74
+		"supper":
+			MeshKit.sphere(item,.18,Vector3.UP*.132,"bread",Vector3(1,.81,1.36))
+			for j in 2:
+				MeshKit.box(item,Vector3(.154,.023,.03),Vector3(0,.269,(j-.5)*.14),"dough",false,.3)
 
 
 func _rotor() -> void:
@@ -239,53 +207,54 @@ func _check_sack(day: int) -> void:
 	_flour.visible = int(WorldState.get_fact(key+".ground",-1)) == day
 
 
-func _turn() -> void:
-	step = (step+1)%3
+func _play() -> void:
+	Play.start(self,_room,_complete)
+
+
+func _complete() -> void:
+	step = 2
+	_show_stitches()
 	WorldState.set_fact(key, step)
 	var first_grind := _flour != null and not _flour.visible
 	if first_grind:
 		_flour.show()
 		WorldState.set_fact(key+".ground",Days.current_day)
 		BakeryRoom.send_flour()
-	SaveService.autosave()
-	var animate := not bool(Settings.get_value("reduced_motion"))
-	var line: String = TOYS[kind][1]
 	if keepsake:
-		keepsake.pose(step, animate)
-		line = Keepsake.LINES[kind][step]
+		keepsake.pose(step, false)
 	else:
-		_pose(animate)
-	if CALLS.has(_room):
-		line = "Look for your flour in the bakery tomorrow!" if first_grind else CALLS[_room][step]
-	if not flower.is_empty():
-		match step:
-			0: line = "A tiny plant to tend."
-			1: line = "A little water for the pot."
-			2: line = tr("Just like the %s in your garden!") % tr(SeedGarden.crop_name(flower))
-	get_tree().call_group("main","show_caption",tr(line),3.4 if first_grind else 2.7)
-	if kind=="chick":
-		AudioService.play("hens")
-	elif kind in ["chime","clock","candle","stars","crystal"]:
-		if notes:
-			notes.kill()
-		notes = create_tween()
-		for n: int in [[60,64,67],[62,65,69],[67,71,72]][step]:
-			notes.tween_callback(ToyPiano.play_note.bind(get_tree(),n,"bells"))
-			notes.tween_interval(.19)
-	else:
-		AudioService.play("page")
+		_pose()
 
 
-func _pose(animate: bool) -> void:
-	if animation:
-		animation.kill()
+## Hang the child's six colours on the front of the real work table.
+## The scrapbook is the only copy in the save. Bake once on return or edit.
+func _show_stitches() -> void:
+	if Pages.ROOMS[_room][0] != "sew":
+		return
+	var entry := Journal.find_entry("found",Pages.REF+str(_room))
+	var design: Array = entry.get("details",{}).get("design",[])
+	if design.size() != 6:
+		return
+	var old := get_node_or_null("Stitches")
+	if old:
+		old.free()
+	var strip := Node3D.new()
+	strip.name = "Stitches"
+	add_child(strip)
+	var colours := ["awning_red", "way_blue", "cloth_gold", "pine"]
+	for i in 6:
+		var at := Vector3((i-2.5)*.23,-.076,.586)
+		if _room == 5:
+			at.z = .607 - .443 * at.x * at.x
+		var y := atan(.886 * at.x) if _room==5 else 0.
+		MeshKit.box(strip,Vector3(.239,.269,.047),at,colours[clampi(int(design[i]),0,3)],false,y)
+		MeshKit.box(strip,Vector3(.101,.101,.031),at+Vector3.BACK*.028,"cloth_cream",false,y).rotation.z=PI/4
+	StaticBatch.bake_accessories(strip)
+
+
+func _pose() -> void:
 	if kind in ["sails","wheel","clock","quilt"]:
-		var turn := TAU/3 if kind != "quilt" else PI/2
-		if animate:
-			animation=create_tween()
-			animation.tween_property(moving,"rotation:z", -turn*step - (TAU if step==0 or kind in ["sails","wheel"] else 0.),.91).set_trans(Tween.TRANS_SINE)
-		else:
-			moving.rotation.z=-turn*step
+		moving.rotation.z = -(TAU/3 if kind != "quilt" else PI/2)*step
 		return
 	moving.position.y = .5 if kind == "bloom" else 0.0
 	if kind=="boat":
@@ -300,8 +269,3 @@ func _pose(animate: bool) -> void:
 			var item := moving.get_child(i) as Node3D
 			item.visible = i<=step or kind=="chime"
 			item.position.y=.28 if kind=="chime" and i==step else .12
-	if animate:
-		var end := moving.position.y
-		moving.position.y = end+.13
-		animation=create_tween()
-		animation.tween_property(moving,"position:y",end,.42).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)

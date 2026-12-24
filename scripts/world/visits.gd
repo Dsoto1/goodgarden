@@ -39,10 +39,10 @@ const HOMES := {
 	27: ["coast", Fronts.FRONTS[27].at.x, Fronts.FRONTS[27].at.z, "The Map Maker’s", "stars", Fronts.FRONTS[27].yaw],
 	28: ["coast", 0, -4.7, "The Lighthouse", "lantern", 0],
 	29: ["city", -11.7, 15, "The Tailor’s", "quilt", 90],
-	30: ["city", -11.4, 6.5, "The Bell Inn", "supper", 90],
+	30: ["city", -11.4, 6.5, "The Bell Inn", "chime", 90],
 	31: ["city", -11.9, -2.5, "The Florist’s", "bloom", 90],
 	32: ["city", -11.5, -11.5, "The Market Hall", "honey", 90],
-	33: ["city", 11.85, 15, "The Toy Maker’s", "sails", -90],
+	33: ["city", 11.85, 15, "The Toy Maker’s", "quilt", -90],
 	34: ["city", 11.95, -2.5, "The Jeweller’s", "crystal", -90],
 	35: ["city", 11.3, -11.5, "The Golden Inn", "basket", -90],
 	36: ["city", -1.3, -18.8, "The Cathedral", "candle", 0],
@@ -188,6 +188,9 @@ func enter(number: int) -> void:
 	if not _prepare(number):
 		return
 	world.move_player_to_anchor(active.region_id + "_arrive")
+	var hud := get_tree().get_first_node_in_group("hud") as Hud
+	if hud:
+		hud.show_work_table(active.toy, world.player.camera)
 	SaveService.autosave()
 
 

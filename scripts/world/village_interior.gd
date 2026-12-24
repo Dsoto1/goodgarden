@@ -77,7 +77,7 @@ static func _sconce(room: Node3D, at: Vector3, side: int) -> void:
 		MeshKit.cylinder(room,.023,.023,.407,at+Vector3(.122*s,0,.119),"way_slate")
 
 
-static func picture(room: RoomRegion, n: int, at: Vector3, across: Vector3, up: Vector3, sheet: String, columns := 4) -> void:
+static func picture(room: RoomRegion, n: int, at: Vector3, across: Vector3, up: Vector3, sheet: String, columns := 4, rows := 2) -> void:
 	var tile := Vector2((n-1)%columns, (n-1)/columns)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -85,7 +85,7 @@ static func picture(room: RoomRegion, n: int, at: Vector3, across: Vector3, up: 
 	for uv: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.DOWN,Vector2.DOWN,Vector2.RIGHT,Vector2.ONE]:
 		st.set_normal(normal)
 		# Inset two texels so mip filtering won't borrow a neighbour's trim.
-		st.set_uv((tile+Vector2(.01,.01)+uv*.98)/Vector2(columns,2))
+		st.set_uv((tile+Vector2(.01,.01)+uv*.98)/Vector2(columns,rows))
 		st.add_vertex(at+across*(uv.x-.5)+up*(.5-uv.y))
 	var picture := MeshInstance3D.new()
 	picture.name = "Room_" + sheet.replace("room_", "")

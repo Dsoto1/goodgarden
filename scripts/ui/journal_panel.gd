@@ -37,8 +37,13 @@ const PER_PAGE := 6
 var _scroll: ScrollContainer
 
 
-func show_journal(through_pin := false) -> void:
+const Guide := preload("res://scripts/ui/gesture_guide.gd")
+var _choosing := false
+
+
+func show_journal(through_pin := false, entry := {}, pictures := false) -> void:
 	open_surface()
+	Guide.learned("where_scrapbook")
 	var book := Story.Board.new()
 	book.texture = Story.art("book")
 	book.mount(self)
@@ -101,7 +106,12 @@ func show_journal(through_pin := false) -> void:
 			details.erase("new")
 			_fresh.append(e)
 	_return_day = _day
-	if through_pin and not Journal.entries().is_empty():
+	_choosing = (pictures or through_pin) and Journal.entries().is_empty()
+	if not entry.is_empty() or (pictures and not _choosing):
+		_album = true
+		_index = Journal.entries().find(entry) if not entry.is_empty() else Journal.entries().size()-1
+		_shelf = entry.is_empty() and _index > 0
+	elif through_pin and not Journal.entries().is_empty():
 		_album = true
 		_index = Album.favourite()
 		if _index < 0:
@@ -141,13 +151,13 @@ func _pin_picture() -> void:
 	else:
 		WorldState.set_fact(Album.PIN, _index)
 	SaveService.autosave()
-	_set_pin()
-	_show_print(Journal.entries()[_index])
+	Guide.learned("album_heart")
+	_render()
 	AudioService.play("place")
 
 
 func _set_pin() -> void:
-	_pin.text = tr("Unpin") if _index == Album.favourite() else tr("Pin to pause")
+	_pin.text = tr("Remove heart") if _index == Album.favourite() else tr("My favorite")
 	_pin.tooltip_text = tr("Show this picture when I pause") if _index != Album.favourite() else tr("Take this picture off my pause page")
 
 
@@ -187,9 +197,11 @@ func _toggle_found() -> void:
 
 ## Everything on the page, in order, for reading aloud.
 func _spoken_page() -> String:
+	if _choosing:
+		return tr("Tap a picture to start your scrapbook.")
 	if _album:
 		if _shelf:
-			return tr("Pick a memory.")
+			return tr("Tap any picture to see what you did.")
 		var e := Journal.entries()[_index]
 		var verse := Album.excerpt(e)
 		return " ".join([_date(), Album.label(e), str(e.text), Album.note(e), str(verse.get("text", ""))])
@@ -241,6 +253,8 @@ func _date() -> String:
 
 
 func _show_print(entry: Dictionary) -> void:
+	_illustration.design = entry.get("details",{}).get("design",[])
+	_illustration.motif = Album.Pages.motif(entry)
 	_illustration.photo = Album.picture(entry)
 	_illustration.friend = Album.cameo(entry)
 	_illustration.seal = Album.token(entry)
@@ -249,6 +263,7 @@ func _show_print(entry: Dictionary) -> void:
 
 
 func _render() -> void:
+	Guide.cancel(self)
 	_scroll.scroll_vertical = 0
 	for c in _page.get_children():
 		_page.remove_child(c)
@@ -256,11 +271,14 @@ func _render() -> void:
 	var all := Journal.entries()
 	_album = _album and not all.is_empty()
 	_album_button.visible = not _found and not all.is_empty()
-	_album_button.text = tr("Back to my days") if _album else tr("My scrapbook")
+	_album_button.text = tr("My daily journal") if _album else tr("My scrapbook")
 	_pin.visible = _album and not _shelf
 	_scroll.anchor_bottom = .724 if _pin.visible else .843
 	_print_button.visible = _album_button.visible
 	_print_button.tooltip_text = tr("Pick a picture") if _album else tr("Open my scrapbook")
+	if _choosing:
+		_starter()
+		return
 	if _album:
 		_memory()
 		return
@@ -331,6 +349,47 @@ func _open_entry(entry: Dictionary) -> void:
 			return
 
 
+func _hint(control: Control, key: String) -> void:
+	Guide.offer(self,key,func() -> PackedVector2Array:
+		if is_instance_valid(control) and control.is_visible_in_tree():
+			return PackedVector2Array([get_global_transform().affine_inverse() * control.get_global_rect().get_center()])
+		return PackedVector2Array())
+
+
+func _starter() -> void:
+	_heading.text = tr("My scrapbook")
+	_prev.disabled = true
+	_next.disabled = true
+	_found_button.hide()
+	_show_print({"kind":"invitation"})
+	_page.add_child(UiStyle.label(tr("Tap your first picture!"),"SmallLabel"))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	_page.add_child(grid)
+	for n in [5,6,7,10]:
+		var card := Story.hit(tr("Choose this picture"))
+		card.custom_minimum_size = Vector2(169,155)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(card)
+		var picture := Album.Print.new()
+		picture.photo = Album.Pages.painting(n)
+		picture.seal = "heart"
+		Story.place(card,picture,0,0,1,1)
+		card.pressed.connect(_choose_cover.bind(n),CONNECT_DEFERRED)
+	_hint(grid.get_child(0),"first_picture")
+
+
+func _choose_cover(n: int) -> void:
+	if not _choosing:
+		return
+	_choosing = false
+	_found_button.show()
+	Journal.add("found",tr("I chose this picture to start my scrapbook."),"first_picture",{"cover":n})
+	SaveService.autosave()
+	_album = true
+	_select(Journal.entries().size()-1)
+
+
 func _memory() -> void:
 	var items := Journal.entries()
 	_index = clampi(_index, 0, items.size() - 1)
@@ -338,16 +397,21 @@ func _memory() -> void:
 	_day = int(e.day)
 	_show_print(e)
 	_heading.text = tr("My scrapbook") + "\n" + _date()
-	_found_button.text = tr("This picture") if _shelf else tr("Pick a picture")
-	_prev.disabled = _index < (PER_PAGE if _shelf else 1)
-	_next.disabled = (_index / PER_PAGE + 1) * PER_PAGE >= items.size() if _shelf else _index == items.size() - 1
+	_found_button.text = tr("Open picture") if _shelf else tr("All pictures")
+	var from_end := items.size() - 1 - _index
+	_prev.disabled = (from_end / PER_PAGE + 1) * PER_PAGE >= items.size() if _shelf else _index == 0
+	_next.disabled = from_end < (PER_PAGE if _shelf else 1)
 	if _shelf:
 		_shelf_page(items)
 		return
 	_set_pin()
+	if Album.favourite() < 0:
+		_hint(_pin, "album_heart")
 	var title := Album.label(e) if e.kind != "invitation" else _letter_heading(e).trim_suffix(":")
 	var head := UiStyle.label(title, "PromptLabel")
 	head.add_theme_color_override("font_color", Color("883c20"))
+	# For a room picture the child's own sentence already tells the story.
+	head.visible = not Album.Pages.number(e) and e.get("ref") != "first_picture"
 	_page.add_child(head)
 	var text := str(e.text)
 	if e.kind == "invitation":
@@ -383,7 +447,8 @@ func _memory() -> void:
 				frame.custom_minimum_size.x = 96
 				photos.add_child(frame)
 				Album.portrait(frame, relative)
-	var count := UiStyle.label(tr("Memory %d of %d") % [_index + 1, items.size()], "SmallLabel")
+	var info := tr("Tap the heart to put this picture on your pause page.") if _index != Album.favourite() else tr("This picture is on your pause page.")
+	var count := UiStyle.label(info, "SmallLabel")
 	count.add_theme_color_override("font_color",Color("785128"))
 	_page.add_child(count)
 
@@ -394,14 +459,17 @@ func _shelf_page(items: Array) -> void:
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 8)
 	_page.add_child(grid)
-	var first := (_index / PER_PAGE) * PER_PAGE
-	for i in range(first, mini(first + PER_PAGE, items.size())):
+	var first := ((items.size() - 1 - _index) / PER_PAGE) * PER_PAGE
+	for offset in range(first, mini(first + PER_PAGE, items.size())):
+		var i := items.size() - 1 - offset
 		var tile := Story.hit(Album.label(items[i]))
 		tile.custom_minimum_size = Vector2(116, 158)
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(tile)
 		var printout := Album.Print.new()
+		printout.motif = Album.Pages.motif(items[i])
 		printout.photo = Album.picture(items[i])
+		printout.design = items[i].get("details",{}).get("design",[])
 		printout.chosen = i == Album.favourite()
 		printout.seal = Album.token(items[i])
 		printout.tilt = .043 if i % 2 else -.043
@@ -411,10 +479,12 @@ func _shelf_page(items: Array) -> void:
 		day.anchor_bottom = 1.0
 		day.anchor_right = 1.0
 		tile.pressed.connect(_select.bind(i), CONNECT_DEFERRED)
-	_page.add_child(UiStyle.label(tr("Page %d of %d") % [first / PER_PAGE + 1, ceili(items.size() / float(PER_PAGE))], "SmallLabel"))
+	_page.add_child(UiStyle.label(tr("Tap a picture!"), "SmallLabel"))
+	_hint(grid.get_child(0),"pick_picture")
 
 
 func _select(i: int) -> void:
+	Guide.learned("pick_picture")
 	_index = i
 	_shelf = false
 	_refresh()

@@ -29,7 +29,9 @@ func _memories() -> void:
 
 func _update_print() -> void:
 	var i := Album.favourite()
-	var e := Journal.entries()[i] # -1 follows the latest memory
+	var e := Journal.entries()[i] if not Journal.entries().is_empty() else {"kind":"invitation"}
+	_keepsake.design = e.get("details",{}).get("design",[])
+	_keepsake.motif = Album.Pages.motif(e)
 	_keepsake.photo = Album.picture(e)
 	_keepsake.seal = Album.token(e)
 	_keepsake.chosen = i >= 0
@@ -71,19 +73,17 @@ func _my_garden() -> VBoxContainer:
 	date.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	date.add_theme_font_size_override("font_size", 26)
 	row.add_child(date)
-	var memories := Journal.entries()
-	if not memories.is_empty():
-		var hit := Album.Story.hit(tr("Open my scrapbook"))
-		hit.custom_minimum_size.y = 178
-		_keepsake = Album.Print.new()
-		_update_print()
-		side.add_child(hit)
-		Album.Story.place(hit, _keepsake, 0, 0, 1, 1)
-		hit.pressed.connect(_memories)
-		_book = UiStyle.story_button(tr("My scrapbook"), false, "journal")
-		_book.add_theme_font_size_override("font_size", 26)
-		_book.pressed.connect(_memories)
-		side.add_child(_book)
+	var hit := Album.Story.hit(tr("Open my scrapbook"))
+	hit.custom_minimum_size.y = 178
+	_keepsake = Album.Print.new()
+	_update_print()
+	side.add_child(hit)
+	Album.Story.place(hit, _keepsake, 0, 0, 1, 1)
+	hit.pressed.connect(_memories)
+	_book = UiStyle.story_button(tr("My scrapbook"), false, "journal")
+	_book.add_theme_font_size_override("font_size", 26)
+	_book.pressed.connect(_memories)
+	side.add_child(_book)
 	return side
 
 

@@ -18,6 +18,18 @@ const AFTER := {
 }
 var number: int
 var kind: String
+# Low objects get an illustrated easel. Tall ones leave the painting on the wall.
+const EASELS := [1,5,10,13,15,16,23,25,32,35,41,43,48]
+# Motif underfoot and view through the window. Negative views are the
+# farmhouse sheet. Keep the tents, cavern and churches open to the light.
+const ROOMS := {
+	13:[5,-6], 14:[7,-5], 15:[8,-4], 17:[6,6], 21:[1,-1], 22:[2,4],
+	23:[6,6], 24:[3,6], 25:[6,2], 26:[6,6], 27:[4,6], 28:[4,2],
+	29:[3,3], 30:[2,4], 31:[1,-1], 32:[7,1], 33:[3,8], 34:[4,4],
+	35:[5,3], 37:[4,4], 38:[4,2], 39:[2,4], 40:[8,8], 41:[1,1],
+	42:[7,-2], 43:[6,6], 44:[7,-3], 45:[7,7], 46:[8,6], 47:[1,3],
+	48:[7,5], 49:[4,2], 50:[4,4], 51:[2,-1], 52:[3,3],
+}
 var ground: RID # the walking map of these rooms
 var toy: Node3D
 var way_out: Interactable
@@ -39,6 +51,10 @@ func add_camera_zone(center: Vector3, size: Vector3, framing: Dictionary) -> Zon
 func build() -> void:
 	var special := Country.TRIM.has(number)
 	var tint: String = Country.TRIM[number] if special else PAINT[number % PAINT.size()]
+	if number in ROOMS:
+		tint = Decor.TRIM[ROOMS[number][0]-1]
+	if number in [13,15]:
+		tint = "awning_red"
 	var side := 1.0 if number % 2 else -1.0
 	var church := kind == "candle"
 	var country := kind in ["wheat", "sails", "wheel", "chick", "lantern"]
@@ -68,6 +84,8 @@ func build() -> void:
 	else:
 		_back_wall(tint, side, cavern, church)
 	var suite: Array = AFTER[kind]
+	if number in [13,15]:
+		suite = ["sack","crate_carrots","bowl"]
 	if not special:
 		Props.place(self, suite[0], Vector3(-3.32*side,0,-2.32), 0.0)
 		Props.place(self, suite[1], Vector3(3.35*side,0,-2.26), -.32*side)
@@ -86,7 +104,13 @@ func build() -> void:
 			if village:
 				Decor.supply(self, number, Vector3(s*4.13,1.28,(j-1)*.57), j)
 				continue
-			Props.place(self, [suite[2], "clay_vase", suite[2]][j], Vector3(s*4.09,1.28,(j-1)*.56), 0.44*j, .76)
+			var at := Vector3(s*4.09,1.28,(j-1)*.56)
+			if j == 1:
+				CraftedProps.flower_pot(self,at,"flower_pink" if side*s>0 else "flower_yellow",.74)
+			elif kind in ["basket","chick","supper","wheat","honey"]:
+				Decor.supply(self, 1 if kind=="honey" else 6, at, j)
+			else:
+				Decor.supply(self,3 if kind=="quilt" else 6 if kind in ["pearl","boat","bloom"] else 4, at, j)
 	if church:
 		for s: int in [-1,1]:
 			for row in 2:
@@ -103,17 +127,40 @@ func build() -> void:
 			if village:
 				Decor.supply(self, number, Vector3(3.73*side,1.02,1.96), 0)
 			else:
-				Props.place(self,"book_stack",Vector3(3.73*side,1.02,1.96))
-	if not village and not special:
+				Decor.supply(self, 2, Vector3(3.73*side,1.02,1.96), 0)
+	if number in ROOMS:
+		Decor.picture(self,ROOMS[number][0],Vector3(0,.025,.49),Vector3.RIGHT*3.52,Vector3.FORWARD*3.45,"room_rugs")
+	elif not village and not special:
 		_mat(Vector3(0,.024,.28), 4.25, 3.2, tint)
 	var desk := Vector3(0 if church else side*.55,0,-1.52 if church else -1.05)
-	Props.place(self,"long_table",desk)
-	MeshKit.box(self,Vector3(1.55,.044,.84),desk+Vector3.UP*.81,tint)
-	for s: int in [-1,1]:
-		MeshKit.box(self, Vector3(.063,.05,.84), desk+Vector3(s*.69,.812,0), "cloth_gold")
-		if not village and not special:
-			Props.place(self, suite[2], desk+Vector3(1.16*s,.82,0), .4*s, .85)
+	if kind in ["honey","chick","basket","clock","bloom","crystal","pearl"]:
+		MeshKit.solid(self,Vector3(1.9,.79,1.04),desk+Vector3.UP*.4)
+		MeshKit.cylinder(self,.5,.63,.128,desk+Vector3.UP*.064,"wood_dark",16)
+		MeshKit.cylinder(self,.244,.35,.65,desk+Vector3.UP*.435,"wood",12)
+		for ring in [[1.04,.695,tint],[1.12,.758,"wood_dark"],[1.09,.807,"wood_light"]]:
+			MeshKit.cylinder(self,ring[0],ring[0],.066,desk+Vector3.UP*ring[1],ring[2],24).scale.z=.65
+	else:
+		Props.place(self,"long_table",desk)
+		MeshKit.box(self,Vector3(1.55,.044,.84),desk+Vector3.UP*.81,tint)
+		for s: int in [-1,1]:
+			MeshKit.box(self, Vector3(.063,.05,.84), desk+Vector3(s*.69,.812,0), "cloth_gold")
+			if not village and not special:
+				var at := desk+Vector3(1.16*s,.82,0)
+				if kind in ["supper","wheat","sails","wheel"]:
+					CraftedProps.bread_basket(self,at,.4*s,4).scale = Vector3.ONE*.69
+				elif kind in ["chime","quilt","stars","candle"]:
+					Decor.supply(self,3 if kind=="quilt" else 4,at,s+1)
+				else:
+					Props.place(self,suite[2],at,.4*s,.85)
+	if number in EASELS:
+		# Stand the watercolour behind the work, pitched towards the child.
+		var centre := desk + Vector3(0,1.866,-.44)
+		var up := Vector3.UP.rotated(Vector3.RIGHT,-.34)
+		MeshKit.box(self,Vector3(1.41,1.41,.09),centre-Vector3.RIGHT.cross(up)*.058,"wood_dark").rotation.x=-.34
+		Decor.picture(self, DiscoveryToy.Pages.ROOMS[number][1]+1, centre, Vector3.RIGHT*1.29,up*1.29,"visit_art",4,4)
 	toy = DiscoveryToy.make(self,desk+Vector3.UP*.84,kind,region_id,number,village)
+	if number in EASELS:
+		toy.use.tap_box(desk+Vector3(0,1.866,-.44),Vector3(1.43,1.42,.63))
 	toy.scale = Vector3(1.25,1.25,1.25)
 	StaticBatch.merge(self, INF)
 	# Bake only these four walls and their furniture. Parsing the whole
@@ -161,6 +208,8 @@ func _back_wall(tint: String, side: float, cavern: bool, church: bool) -> void:
 			for i in 5:
 				MeshKit.sphere(self,.89,Vector3(x+.61*sin(i+x),.4+i*.62,-3.05),"stone_dark" if i%2 else "stone",Vector3(1.27,1,.45),6,4)
 			continue
+		if abs(x)==1 and number in ROOMS:
+			continue
 		if x == -3*side:
 			continue
 		window(Vector3(x,2.03,-3.36),Vector2(1.32,1.55))
@@ -172,6 +221,12 @@ func _back_wall(tint: String, side: float, cavern: bool, church: bool) -> void:
 			MeshKit.box(self,Vector3(.73,.12,.1),Vector3(x,2.24,-3.23),"gold")
 		else:
 			CraftedProps.flower_pot(self,Vector3(x+.36,1.23,-3.15),"flower_yellow" if x > 0 else "flower_pink",.67)
+	if number in ROOMS:
+		_view(ROOMS[number][1],tint,side)
+	if not cavern and not camp and number not in EASELS:
+		var centre := Vector3(-3*side,2.23,-3.29)
+		MeshKit.box(self,Vector3(1.64,1.64,.078),centre,"wood_dark")
+		Decor.picture(self, DiscoveryToy.Pages.ROOMS[number][1]+1,centre+Vector3.BACK*.047,Vector3.RIGHT*1.5,Vector3.UP*1.5,"visit_art",4,4)
 	if church:
 		MeshKit.box(self, Vector3(.14,2.18,.14), Vector3(0,2.1,-3.16), "gold")
 		MeshKit.box(self, Vector3(1.13,.14,.14), Vector3(0,2.53,-3.16), "gold")
@@ -181,6 +236,39 @@ func _back_wall(tint: String, side: float, cavern: bool, church: bool) -> void:
 		for s in [-1,1]:
 			MeshKit.box(self,Vector3(.17,5,.15),Vector3(s*1.7,1.72,-2.72),"wood_dark").rotation.z=s*.82
 			Props.place(self,"bedroll",Vector3(s*2.62,0,-1.15),PI/2)
-	elif kind in ["boat","pearl","lantern"]:
+	elif kind in ["boat","pearl","lantern"] or number==23:
 		for i in 11:
 			MeshKit.box(self,Vector3(.32,.39,.07),Vector3((i-5)*.64,2.81+.015*pow(i-5,2),-2.98),[tint,"cloth_cream","cloth_red"][i%3]).rotation.z=.16*(i%3-1)
+
+## One painted opening replaces a pair of panes. No extra light, collision,
+## second camera or separate scene behind the glass.
+func _view(view: int, tint: String, side: float) -> void:
+	var centre := Vector3(-.36*side,2.13,-3.23)
+	var width := 2.42
+	Decor.picture(self,absi(view),centre,Vector3.RIGHT*width,Vector3.UP*2.31,
+		"country_views" if view < 0 else "room_views",3 if view < 0 else 4)
+	for s: int in [-1,1]:
+		MeshKit.box(self,Vector3(2.74,.126,.19),centre+Vector3(0,1.17*s,.035),"wood_dark")
+		var edge := centre+Vector3(1.25*s,0,.034)
+		MeshKit.box(self,Vector3(.148,2.31,.17),edge,"wood_dark")
+		if number in [13,15]:
+			var gate := edge+Vector3(.53*s,0,.04)
+			MeshKit.box(self,Vector3(.914,2.24,.085),gate,tint)
+			for dir: int in [-1,1]:
+				MeshKit.box(self,Vector3(.086,2.24,.039),gate+Vector3(0,0,.089),"cloth_cream").rotation.z=.358*dir
+		elif number in [14,17,23,26,42,44,45]:
+			for i in 4:
+				MeshKit.box(self,Vector3(.16,2.27,.12),edge+Vector3((i*.164+.154)*s,0,.03),tint if i%2 else "wood")
+		else:
+			for i in 3:
+				MeshKit.box(self,Vector3(.182,2.33,.137),edge+Vector3((i-1)*.154,0,.16),tint if i!=1 else "cloth_cream").rotation.z=-.071*s
+			MeshKit.box(self,Vector3(.51,.097,.212),edge+Vector3(0,-.34,.22),"cloth_gold")
+	if number in EASELS:
+		var place := Vector3(-3*side,2.08,-3.19)
+		if number in [13,15]:
+			for s in [-1,1]:
+				MeshKit.box(self,Vector3(.15,2.36,.15),place+Vector3(0,0,.16),"wood_dark").rotation.z=s*.65
+		else:
+			MeshKit.box(self,Vector3(1.52,.094,.44),place+Vector3.DOWN*.49,"wood")
+			for i in 3:
+				Decor.supply(self,1 if number in [32,41] else 6,place+Vector3((i-1)*.447,-.44,.036),i)

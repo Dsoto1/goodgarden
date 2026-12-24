@@ -1,4 +1,5 @@
 extends RefCounted
+const Games := preload("res://tests/visit_play.gd")
 
 
 static func keys(suite: Node) -> void:
@@ -242,9 +243,10 @@ static func homes(suite: Node, world: World) -> void:
 		var key := "discovery.room." + id
 		child._pointer_at(tap)
 		await _walk(child)
-		suite.check(WorldState.get_fact(key, 0) == 1, "tap the sound story at " + id)
+		await Games.finish(suite,world,53+Games.Pages.SPECIAL.find(id))
+		suite.check(WorldState.get_fact(key, 0) == 2, "finish the discovery at " + id)
 		if id in ["village_bakery", "village_workshop"]:
-			_keepsake(suite, room, room.get_node("SoundStory"), room.get_node("SoundStory/Keepsake"))
+			_keepsake(suite, room, room.get_node("SoundStory/Keepsake"))
 	await preload("res://tests/door_views.gd").approaches(suite,world)
 	var save_at := Vector3.ZERO
 	var job_day: Variant = WorldState.get_fact("village.flour_day")
@@ -269,7 +271,9 @@ static func homes(suite: Node, world: World) -> void:
 		var aim := Vector3(1.22, .04, 0) if i == 2 else Vector3.UP * .22
 		child._pointer_at(child.camera.unproject_position(toy.global_position + aim))
 		await _walk(child)
-		suite.check(toy.step != old and WorldState.get_fact(toy.key) == toy.step, "tap the discovery in "+inside.display_name)
+		suite.check(toy.step == old, "opening the game preserves the room")
+		await Games.finish(suite,world,i)
+		suite.check(toy.step == 2 and WorldState.get_fact(toy.key) == toy.step, "tap the discovery in "+inside.display_name)
 		if i in [7,8,9,10,12,16]:
 			suite.check(inside.has_node("CountryJoinery") and inside.has_node("Room_country_views"), "one carved room and a painted view in "+inside.display_name)
 		if i==7:
@@ -282,7 +286,7 @@ static func homes(suite: Node, world: World) -> void:
 		if i in [8,9,12]:
 			suite.check(toy._flour.visible and 75 in WorldState.get_fact("discovery.flour.deliveries",[]),"grinding sends flour from "+inside.display_name)
 		if i <= 6:
-			_keepsake(suite, inside, toy.use, toy.keepsake)
+			_keepsake(suite, inside, toy.keepsake)
 		world.rig.snap()
 		child._pointer_at(child.camera.unproject_position(inside.way_out.global_position+Vector3.UP*.31))
 		await _walk(child)
@@ -292,8 +296,8 @@ static func homes(suite: Node, world: World) -> void:
 			world.rig.snap()
 			var hatch: Vector3 = world.regions.home.to_global(HomeSurprises.COOP+Vector3(0,.78,.65))
 			suite.check(child._thing_at(child.camera.unproject_position(hatch))==d,"a tap on the hatch on return enters the coop without petting Dot")
-	suite.check(visits.restore(save_at) and visits.active.number == 1 and visits.active.toy.step == 1, "a saved indoor position rebuilds the right room with its last discovery")
-	suite.check(visits.active.toy.keepsake.step == 1 and visits.active.toy.keepsake.poses.size() == 1, "return to the honey jars with just the remembered pose built")
+	suite.check(visits.restore(save_at) and visits.active.number == 1 and visits.active.toy.step == 2, "a saved indoor position rebuilds the right room with its last discovery")
+	suite.check(visits.active.toy.keepsake.step == 2 and visits.active.toy.keepsake.poses.size() == 1, "return to the honey jars with just the remembered pose built")
 	suite.check(world.regions.keys().filter(func(key: String) -> bool: return key.begins_with("visit_")).size()==1, "only one extra furnished room in memory")
 	await _morning(suite,world,job_day)
 	child.teleport(pos,0)
@@ -344,19 +348,14 @@ static func _morning(suite: Node, world: World, job_day: Variant) -> void:
 	suite.eq(WorldState.get_fact("discovery.cat.quilt"),1,"tap the cushion inside the cottage and remember the blanket")
 
 
-## Called after the first real tap. Finish the cycle and leave the room
-## as we found it, so the existing exit and restore tests use that pose.
-static func _keepsake(suite: Node, room: Region, target: Interactable, toy: MeshInstance3D) -> void:
+static func _keepsake(suite: Node, room: Region, toy: MeshInstance3D) -> void:
 	var key := "discovery.room." + room.region_id
 	var flowers := room.get_node("WindowFlowers") as MeshInstance3D
 	suite.check(flowers.mesh != null and flowers.is_visible_in_tree(), "window flowers inside " + room.region_id)
 	var first := toy.mesh
-	suite.check(first != null and toy.step == 1 and toy.is_visible_in_tree(), "first tap changes the model in " + room.region_id)
-	for step in [2, 0, 1]:
-		var previous := toy.mesh
-		target.trigger()
-		suite.check(toy.step == step and WorldState.get_fact(key) == step and toy.mesh != previous and toy.motion == null, "quiet saved pose %d in %s" % [step,room.region_id])
-	suite.check(toy.mesh == first and toy.poses.size() == 3 and toy.mesh.get_surface_count() == 1, "reuse the one-surface poses in " + room.region_id)
+	suite.check(first != null and toy.step == 2 and toy.is_visible_in_tree(), "a finished display in " + room.region_id)
+	toy.pose(2,false)
+	suite.check(WorldState.get_fact(key)==2 and toy.motion==null and toy.mesh == first and toy.poses.size() <= 2 and toy.mesh.get_surface_count()==1, "reuse the finished surface in " + room.region_id)
 
 
 static func _walk(child: Player) -> void:

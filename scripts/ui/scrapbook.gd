@@ -5,6 +5,7 @@ const Story := preload("res://scripts/ui/storybook.gd")
 const Family := preload("res://scripts/family.gd")
 const Portrait := preload("res://scripts/ui/gardener_portrait.gd")
 const Profile := preload("res://scripts/child_profile.gd")
+const Pages := preload("res://scripts/ui/visit_pages.gd")
 const PIN := "scrapbook.favourite"
 const THANKS := {
 	"Miss Miriam": "I put your flowers by my window. A bee found them before I could sit down!",
@@ -56,6 +57,11 @@ static func excerpt(e: Dictionary) -> Dictionary:
 
 
 static func label(e: Dictionary) -> String:
+	var room := Pages.number(e)
+	if room in Pages.ROOMS:
+		return TranslationServer.translate(Pages.ROOMS[room][2])
+	if e.get("ref") == "first_picture":
+		return "My first picture"
 	var ref := str(e.get("ref", ""))
 	var def := Content.get_activity(ref)
 	if def:
@@ -76,6 +82,9 @@ static func label(e: Dictionary) -> String:
 
 
 static func token(e: Dictionary) -> String:
+	var room := Pages.number(e)
+	if room in Pages.ROOMS:
+		return Pages.ICON[Pages.ROOMS[room][0]]
 	var ref := str(e.get("ref", ""))
 	if ref.begins_with("grew_") or ref.begins_with("seeds_"):
 		var kind := ref.get_slice("_", 1)
@@ -138,6 +147,12 @@ static func scene(e: Dictionary) -> int:
 
 
 static func picture(e: Dictionary) -> Texture2D:
+	var room := Pages.number(e)
+	if room in Pages.ROOMS:
+		return Pages.painting(room)
+	if e.get("ref") == "first_picture":
+		var n := int(e.get("details", {}).get("cover",1))
+		return Pages.painting(n if n in [5,6,7,10] else 7)
 	var i := scene(e)
 	if i < 0:
 		var ref := str(e.get("ref", ""))
@@ -196,6 +211,8 @@ class Bloom:
 ## of washi tape are drawn on a page turn, with no processing in between.
 class Print:
 	extends Control
+	var design := []
+	var motif := "heart"
 	var photo: Texture2D
 	var friend: Texture2D
 	var seal := "letter"
@@ -230,6 +247,9 @@ class Print:
 			draw_rect(tape, Color("e4af55c4"))
 			for k in 6:
 				draw_circle(Vector2((k-2.5)*side*.046,0),side*.009,Color("fffbdae0"))
+		if design.size() == 6:
+			draw_set_transform(mid, tilt)
+			Pages.stitches(self,design,Rect2(-side*.47,side*.29,side*.74,side*.16),motif)
 		if friend and side > 170:
 			draw_set_transform(mid + Vector2(-.40, .366) * side, -.13)
 			draw_circle(Vector2.ZERO, side * .179, Color("ae7841"))

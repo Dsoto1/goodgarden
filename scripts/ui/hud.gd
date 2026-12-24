@@ -28,6 +28,7 @@ var _invite_text: Label
 var _invite_glyph: Icon.Glyph
 var _right: VBoxContainer
 var _tiles: HBoxContainer
+const Guide := preload("res://scripts/ui/gesture_guide.gd")
 var _book_tile: Button
 var _map_tile: Button
 var _family: Button
@@ -162,7 +163,7 @@ func _ready() -> void:
 	var tools := Control.new()
 	Story.place(_pocket, tools, 0, 0, 1, 1)
 	# Centers on the six embroidered labels, in fractions of the painting.
-	_book_tile = _pack_item(tools, "journal", tr("Journal"), "open_journal", 0.174)
+	_book_tile = _pack_item(tools, "journal", tr("Scrapbook"), "open_journal", 0.174)
 	_pack_item(tools, "calendar", tr("Calendar"), "open_calendar", 0.310)
 	_map_tile = _pack_item(tools, "map", tr("Map"), "open_map", 0.445)
 	_pack_item(tools, "music", tr("Music"), "open_keyboard", 0.581)
@@ -325,6 +326,16 @@ func _pack_item(row: Control, id: String, label: String, action: String, center:
 	return item
 
 
+## A first visit can start far enough from the activity that the nearest
+## action says "Go back outside". Show where to tap after the camera settles.
+func show_work_table(toy: Node3D, camera: Camera3D) -> void:
+	Guide.offer(self,"work_table",func() -> PackedVector2Array:
+		if is_instance_valid(toy) and toy.is_visible_in_tree() and is_instance_valid(camera):
+			var at := camera.unproject_position(toy.global_position + Vector3.UP*.35)
+			return PackedVector2Array([get_global_transform().affine_inverse() * at])
+		return PackedVector2Array())
+
+
 func _close_pack() -> void:
 	if not _pocket.visible:
 		return
@@ -351,6 +362,8 @@ func _show_pack(opened: bool) -> void:
 		_pocket.show()
 		GameState.push_mode(GameState.Mode.MENU)
 		set_process_input(true)
+		Guide.offer(_pocket,"where_scrapbook",func() -> PackedVector2Array:
+			return PackedVector2Array([_pocket.get_global_transform().affine_inverse() * _book_tile.get_global_rect().get_center()]))
 		if AudioService.navigated_recently():
 			_book_tile.grab_focus()
 	else:

@@ -1,14 +1,5 @@
 extends MeshInstance3D
-## Little wooden toys. A tap swaps one mesh. Only make a pose when it is
-## first seen, and let the meshes go when their room is put away.
-const LINES := {
-	"honey": ["A drop left for the bee.", "One jar for you.", "One for a friend, too!"],
-	"chime": ["The big bell sings low.", "Listen to the middle bell!", "The littlest bell sings high."],
-	"quilt": ["Four corners of a star.", "A little sun in the middle.", "A star to sleep under!"],
-	"clock": ["Tick, tock. The little door shuts.", "Who’s peeking out?", "Cuckoo! Good morning!"],
-	"basket": ["Shall we knit a scarf?", "A little lamb needs one.", "Snug as can be!"],
-	"boat": ["Back in the harbour.", "Up goes the little sail.", "Two sails full of wind!"],
-}
+## Bake a single surface per state on demand, including legacy partial work.
 var kind: String
 var step := -1
 var motion: Tween
@@ -59,12 +50,9 @@ func _model(p: Node3D) -> void:
 		"honey":
 			for i in 2:
 				jar(p,Vector3((i-.5)*.65,.15,0),step>i)
-			var bee := Vector3([0.,.34,-.27][step], [.94,1.08,1.][step],.08)
-			MeshKit.sphere(p,.18,bee,"flower_yellow",Vector3(1.45,.9,1))
-			MeshKit.cylinder(p,.183,.183,.11,bee,"soil_dark",12).rotation.z=PI/2
-			MeshKit.sphere(p,.104,bee+Vector3(-.213,0,0),"dark")
-			for s in [-1,1]:
-				MeshKit.sphere(p,.13,bee+Vector3(.04,.176,.125*s),"bird_tip",Vector3(1.24,1.26,.46)).rotation.x=.64*s
+			MeshKit.cylinder(p,.026,.026,.91,Vector3(.03,.165,.34),"wood_light").rotation.z=PI/2
+			for i in 4:
+				MeshKit.cylinder(p,.076,.076,.04,Vector3(.28+i*.061,.165,.34),"way_honey").rotation.z=PI/2
 		"chime":
 			for s in [-1,1]:
 				MeshKit.cylinder(p,.047,.065,.96,Vector3(.71*s,.58,0),"wood_dark")
@@ -95,18 +83,19 @@ func _model(p: Node3D) -> void:
 			_roof(p,1.31,"way_blue")
 			dial(p,Vector3(0,.546,.24),.357,step)
 			MeshKit.box(p,Vector3(.32,.32,.08),Vector3(0,1.08,.225),"wood" if step==0 else "dark")
-			if step:
-				_bird(p,Vector3(0,1.0,.29),.47 if step==1 else .89)
+			for i in 4:
+				MeshKit.box(p,Vector3(.038,.249,.04),Vector3(0,1.08,.28),"gold" if step else "wood_light").rotation.z=i*PI/4
 		"basket":
 			for s in [-1,1]:
 				MeshKit.sphere(p,.24,Vector3(.47*s,.34,.045),"awning_red" if s<0 else "bird_blue")
 				MeshKit.cylinder(p,.247,.247,.073,Vector3(.47*s,.34,.045),"cloth_cream").rotation.z=s*.52
-			if step==0:
-				for x in [-1,1]:
-					MeshKit.cylinder(p,.021,.023,1.,Vector3(.235*x,.7,0),"wood_light").rotation.z=.6*x
-					MeshKit.sphere(p,.06,Vector3(-.05*x,1.115,0),"gold")
-			else:
-				_lamb(p)
+			MeshKit.cylinder(p,.413,.32,.284,Vector3(0,.244,0),"wood",16)
+			for i in 4:
+				MeshKit.cylinder(p,.354+.02*i,.35+.02*i,.031,Vector3(0,.148+i*.076,0),"wood_light",16)
+			MeshKit.sphere(p,.209,Vector3(0,.396,0),"cloth_gold")
+			if step:
+				for j in 6:
+					MeshKit.box(p,Vector3(.326,.09,.077),Vector3(0,.45-j*.08,.417),"awning_red" if j%3 else "cloth_cream")
 		"boat":
 			MeshKit.box(p,Vector3(1.26,.21,.4),Vector3.UP*.298,"way_russet")
 			MeshKit.box(p,Vector3(1.43,.056,.445),Vector3.UP*.427,"cloth_gold")
@@ -147,19 +136,6 @@ static func dial(p: Node3D, at: Vector3, radius: float, time: int) -> void:
 		MeshKit.box(p,Vector3(.054,radius*.68,.042),at+Vector3.BACK*.104+Vector3.UP.rotated(Vector3.BACK,a)*radius*.31,"dark").rotation.z=a
 
 
-func _lamb(p: Node3D) -> void:
-	MeshKit.sphere(p,.348,Vector3.UP*.507,"flower_white")
-	MeshKit.sphere(p,.278,Vector3(0,.94,.075),"wood_light")
-	for s in [-1,1]:
-		MeshKit.sphere(p,.113,Vector3(.287*s,.973,.05),"soil_dark",Vector3(1.42,.76,.83)).rotation.z=.54*s
-		MeshKit.sphere(p,.048,Vector3(.114*s,.964,.323),"dark")
-		MeshKit.sphere(p,.161,Vector3(.116*s,1.154,.121),"flower_white")
-	MeshKit.sphere(p,.051,Vector3(0,.877,.348),"way_russet")
-	if step==2:
-		MeshKit.cylinder(p,.315,.336,.149,Vector3(0,.724,.065),"awning_red",12)
-		MeshKit.box(p,Vector3(.145,.34,.072),Vector3(.145,.544,.357),"awning_red").rotation.z=.3
-
-
 func _rolls(p: Node3D) -> void:
 	MeshKit.box(p,Vector3(1.48,.082,.79),Vector3.ZERO,"wood_dark")
 	MeshKit.box(p,Vector3(1.35,.025,.72),Vector3.UP*.053,"cloth_cream")
@@ -181,18 +157,11 @@ func _nest(p: Node3D) -> void:
 	if step:
 		_roof(p,1.076,"way_pine")
 	if step==2:
-		_bird(p,Vector3(.264,.15,.41),1.25)
+		MeshKit.cylinder(p,.18,.14,.106,Vector3(.391,.133,.323),"roof_thatch",12)
+		for i in 2:
+			MeshKit.sphere(p,.066,Vector3(.325+.128*i,.202,.33),"cloth_cream",Vector3(1,1.32,1))
 
 
 static func _roof(p: Node3D, y: float, colour: String) -> void:
 	for s in [-1,1]:
 		MeshKit.box(p,Vector3(.825,.138,.751),Vector3(s*.309,y-.11,0),colour).rotation.z=-s*.516
-
-
-static func _bird(p: Node3D, at: Vector3, size: float) -> void:
-	MeshKit.sphere(p,.18*size,at+Vector3.UP*.153*size,"bird_blue",Vector3(1.12,1.,.96))
-	MeshKit.sphere(p,.128*size,at+Vector3(0,.121,.078)*size,"cloth_gold")
-	MeshKit.sphere(p,.161*size,at+Vector3.UP*.359*size,"bird_wing")
-	for s in [-1,1]:
-		MeshKit.sphere(p,.036*size,at+Vector3(s*.071,.399,.14)*size,"dark")
-	MeshKit.box(p,Vector3(.096,.075,.119)*size,at+Vector3(0,.33,.188)*size,"flower_yellow").rotation.z=PI/4
