@@ -79,7 +79,8 @@ Simulated, like the numbers above. Not yet tried on a real tablet.
 | The right card, first tap | 85.2% | 95.0% | 93.4% | 96.9% |
 | Card and place, two taps | 81.1% | 93.8% | 92.1% | 94.6% |
 | By dragging | 96.7% | 96.5% | 98.3% | 98.3% |
-| Weakest letter, two taps (the spring festival) | 80.6% | 87.0% | | |
+| The right space in the letter | 92.3% | 91.4% | 95.2% | 95.2% |
+| Weakest letter, first tap on a card (the spring festival) | 80.6% | 87.0% | | |
 
 ![The two longest letters, before (left) and after (right)](screenshots/letter_cards_before_after.jpg)
 
@@ -91,7 +92,7 @@ Simulated, like the numbers above. Not yet tried on a real tablet.
 | Second | 96 ms | 74 ms |
 | Third | 79 ms | 63 ms |
 
-The page was drawn three times over while it found its size, and now once. It looks the same to the pixel on days 4, 40 and 97 and with large text. What is left is making its fourteen squares. Laying the page out during loading costs less than the loading time varies by here from run to run.
+The page was drawn three times over while it found its size, and now once. It looks the same to the pixel on days 4, 40 and 97 and with large text. What is left is putting the page together and drawing it that once. Laying the page out during loading costs less than the loading time varies by here from run to run.
 
 ## Playing the two pianos
 
