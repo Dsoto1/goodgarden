@@ -56,7 +56,11 @@ func days_with_entries() -> Array[int]:
 
 
 func entries_for_day(day: int) -> Array[Dictionary]:
-	return _entries.filter(func(e: Dictionary) -> bool: return e["day"] == day)
+	var found: Array[Dictionary] = []
+	for e in _entries: # (no filter: the calendar asks some thirty times)
+		if e["day"] == day:
+			found.append(e)
+	return found
 
 
 func reset() -> void:

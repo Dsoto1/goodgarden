@@ -48,6 +48,34 @@ static func stamp(kind: String) -> Texture2D:
 	return _stamps[kind]
 
 
+## A ring of `count` dashes, each as long as `share` of its turn, in one piece:
+## as arcs of their own every dash is three shapes for the graphics chip.
+static func dashes(ci: CanvasItem, c: Vector2, radius: float, count: int, share: float, colours: Array, width: float) -> void:
+	const BENDS := 4
+	var points := PackedVector2Array()
+	var shades := PackedColorArray()
+	var corners := PackedInt32Array()
+	var soft := 1.0 / radius # the edges fade over a pixel, as for any smooth line
+	for k in count:
+		var from := TAU * k / count
+		var angles: Array[float] = [from - soft]
+		for i in BENDS + 1:
+			angles.append(from + TAU * share / count * i / BENDS)
+		angles.append(angles[-1] + soft)
+		var colour: Color = colours[k % colours.size()]
+		for i in angles.size():
+			var way := Vector2.from_angle(angles[i])
+			var end := i == 0 or i == angles.size() - 1
+			for j in 4:
+				points.append(c + way * (radius + [-0.5, -0.5, 0.5, 0.5][j] * width + [-1.0, 0.0, 0.0, 1.0][j]))
+				shades.append(Color(colour, 0.0) if end or j == 0 or j == 3 else colour)
+			if i > 0:
+				var at := points.size() - 8
+				for j in 3:
+					corners.append_array([at + j, at + j + 1, at + j + 4, at + j + 1, at + j + 5, at + j + 4])
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), corners, points, shades)
+
+
 static func draw(ci: CanvasItem, kind: String, r: Rect2, color := INK) -> void:
 	if r.size.x <= 0.0 or r.size.y <= 0.0:
 		return # not laid out yet

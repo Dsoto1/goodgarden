@@ -253,8 +253,7 @@ class DayTile:
 			var paper := (get_theme_stylebox("normal") as StyleBoxFlat).bg_color
 			draw_circle(c, r, paper.darkened(0.075 if not faint else 0.035))
 			_icon(_icons[0], Rect2(c - Vector2(r, r) * 0.72, Vector2(r, r) * 1.44), s)
-			for k in 14:
-				draw_arc(c, r, TAU * k / 14.0, TAU * (k + 0.62) / 14.0, 4, Color(Color("b79a62"), 0.75 if not faint else 0.4), 2.0, true)
+			Icon.dashes(self, c, r, 14, 0.62, [Color(Color("b79a62"), 0.75 if not faint else 0.4)], 2.0)
 		if not _sky.is_empty() and _sky != _icons[0]:
 			_icon(_sky, Rect2(size.x - 34.0, 6.0 + (8.0 if _big else 0.0), 26, 26), s)
 		match state:
@@ -358,8 +357,7 @@ class ComingUp:
 		var r := minf(size.y * 0.36, size.x * 0.21)
 		var c := Vector2(r + 16.0, size.y / 2.0)
 		draw_circle(c, r, Color("fffaf0"))
-		for k in 20:
-			draw_arc(c, r, TAU * k / 20.0, TAU * (k + 0.72) / 20.0, 4, DayTile.BUNTING[k % DayTile.BUNTING.size()], 5.0, true)
+		Icon.dashes(self, c, r, 20, 0.72, DayTile.BUNTING, 5.0)
 		Icon.draw(self, Almanac.picture(day), Rect2(c - Vector2(r, r) * 0.66, Vector2(r, r) * 1.32))
 		var x := c.x + r + 12.0
 		var room := size.x - x - 10.0
@@ -398,9 +396,7 @@ class Picture:
 		var past := Almanac.when(_day) == Almanac.PAST
 		draw_circle(c, r, Color("e9f2dd") if past else Color("fdf0c8"))
 		if not past and Almanac.is_big(_day):
-			var n := 24
-			for k in n:
-				draw_arc(c, r - 3.0, TAU * k / n, TAU * (k + 0.72) / n, 4, DayTile.BUNTING[k % DayTile.BUNTING.size()], 6.0, true)
+			Icon.dashes(self, c, r - 3.0, 24, 0.72, DayTile.BUNTING, 6.0)
 		else:
 			draw_arc(c, r - 2.0, 0, TAU, 48, Color("6f9a52") if past else Color("e0a22b"), 4.0, true)
 		Icon.draw(self, Almanac.picture(_day), Rect2(c - Vector2(r, r) * 0.68, Vector2(r, r) * 1.36))
