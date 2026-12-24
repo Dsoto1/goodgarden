@@ -22,6 +22,7 @@ static func window_light(parent: Node3D, mat: ShaderMaterial) -> void:
 	light.material_override = mat
 	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	light.visibility_range_end = 19.0
+	light.add_to_group(DrawAhead.BY_LAMP)
 	parent.add_child(light)
 
 

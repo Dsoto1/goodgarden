@@ -58,6 +58,7 @@ func pane(parent: Node3D, at: Vector3, radius: float) -> void:
 	face.material_override = glass
 	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	face.position = at
+	face.add_to_group(DrawAhead.BY_LAMP)
 	parent.add_child(face)
 
 

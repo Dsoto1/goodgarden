@@ -10,6 +10,8 @@ static func run(suite: Node, main: Main) -> void:
 	await _tour(suite, world)
 	_detail(suite, world)
 	_reads(suite, main)
+	await _rooms(suite, world)
+	_journal(suite)
 	var shell := FileAccess.get_file_as_string("res://html/shell.html")
 	suite.check("touch-callout: none" in shell and "overscroll-behavior: none" in shell and "user-select: none" in shell, "a finger held on the game is left to the game")
 	var early := shell.get_slice("<script src=\"$GODOT_URL\">", 0)
@@ -39,11 +41,23 @@ static func _shelf(suite: Node, world: World) -> void:
 	var shelf := DrawAhead.new()
 	world.add_child(shelf)
 	shelf.fill()
+	suite.check(MapPanel.parchment() == MapPanel.parchment(), "the map's paper is made once")
+	suite.check(shelf.find_children("*", "ColorRect", true, false).any(func(speck: ColorRect) -> bool: return speck.material == MapPanel.parchment()), "and is ready before the map is opened")
 	var stands := {}
 	for speck: GeometryInstance3D in shelf.find_children("*", "GeometryInstance3D", true, false):
 		for look: String in _looks(speck):
 			stands[look] = true
 	suite.check(ready.keys().all(func(look: String) -> bool: return stands.has(look)), "a speck is drawn the way the real thing is")
+	# In the chapel the lamps shine on the child and the rose window.
+	var by_lamp := {}
+	for speck: GeometryInstance3D in shelf.get_children().filter(func(n: Node) -> bool: return n is GeometryInstance3D and is_equal_approx(n.position.y, 1.0)):
+		for look: String in _looks(speck):
+			by_lamp[look] = true
+	var lit := func(look: String) -> bool: return by_lamp.has(look)
+	var indoors := world.get_tree().get_nodes_in_group(DrawAhead.BY_LAMP)
+	suite.check(indoors.size() >= 2 and indoors.all(func(thing: Node) -> bool: return _looks(thing).all(lit)), "the rose window and its light on the floor are ready by lamplight")
+	var worn := world.player.model.find_children("*", "GeometryInstance3D", true, false)
+	suite.check(worn.size() > 3 and worn.all(func(part: Node) -> bool: return _looks(part).all(lit)), "and so is the child, whatever they wear")
 	shelf.free()
 
 
@@ -77,6 +91,34 @@ static func _reads(suite: Node, main: Main) -> void:
 	suite.check(cats[0].mesh == cats[1].mesh and cats[0].mesh != cats[2].mesh and cats[0].material_override != cats[1].material_override, "a pet on its page and in the pen is shaped once")
 	for cat in cats:
 		cat.get_parent().free()
+
+
+## The carpentry of a country room is cut at the first visit only.
+static func _rooms(suite: Node, world: World) -> void:
+	const Visits := preload("res://scripts/world/visits.gd")
+	var made := {}
+	for n: int in [12, 9, 12]:
+		var room := Visits.Inside.new()
+		room.number = n
+		room.kind = (Visits.HOMES.get(n, Visits.LANES.get(n)) as Array)[4]
+		room.ground = world.visits.ground
+		room.position = Vector3(Visits.X, 0, n * Visits.SPACING)
+		world.add_child(room)
+		var joinery := room.find_children("CountryJoinery", "MeshInstance3D", true, false)
+		suite.check(joinery.size() == 1 and joinery[0].is_visible_in_tree() and joinery[0].material_override != null, "room %d has its carpentry, by itself" % n)
+		if made.has(n):
+			suite.check(joinery[0].mesh == made[n], "coming back finds the same carpentry")
+		made[n] = joinery[0].mesh
+		room.free()
+	suite.check(made[12] != made[9], "every room has its own")
+	await suite.frames()
+
+
+static func _journal(suite: Node) -> void:
+	var same := true
+	for day in 260:
+		same = same and Journal.entries_for_day(day) == Journal.entries().filter(func(e: Dictionary) -> bool: return e.day == day)
+	suite.check(same, "each day of the journal has its own entries")
 
 
 static func _detail(suite: Node, world: World) -> void:

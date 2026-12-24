@@ -12,6 +12,7 @@ extends Node3D
 ## joins GROUP when it is made; tests/draw_ahead.gd says if one is missing.
 
 const GROUP := &"draw_ahead"
+const BY_LAMP := &"draw_ahead_by_lamp" # for what stands in lamplight indoors
 const PLACES := ["home", "garden", "village", "chapel"]
 const HIGH := 20.0 # metres back from the ground, near enough for the shadows
 const TILT := 55.0
@@ -37,6 +38,16 @@ static func run(world: World) -> void:
 			await world.get_tree().process_frame
 			if not is_instance_valid(world):
 				return
+	# And once as the map shows the valley, with the river and all its roofs.
+	var above := Camera3D.new()
+	above.far = 600.0
+	shelf.add_child(above)
+	above.global_transform = MapPanel.VALLEY
+	above.make_current()
+	await world.get_tree().process_frame
+	if not is_instance_valid(world):
+		return
+	world.rig.camera.make_current()
 	shelf.queue_free()
 	world.rig.release_focus()
 	world.rig.snap()
@@ -46,6 +57,9 @@ static func run(world: World) -> void:
 
 
 func fill() -> void:
+	var page := CanvasLayer.new()
+	add_child(page)
+	page.add_child(MapPanel.sample())
 	_stand([Interactable.glow_sample(), HeartPuffs.sample("heart"), HeartPuffs.sample("sparkle")], 0.0)
 	var alone: Array[GeometryInstance3D] = []
 	var crowds: Array[GeometryInstance3D] = []
@@ -54,13 +68,25 @@ func fill() -> void:
 	_stand(alone, 0.1)
 	_stand(crowds, 0.2)
 	# A batch that reaches across the valley has the chapel's and the
-	# village's lamps "near" it, and that too is a program of its own.
+	# village's lamps "near" it, and that too is a program of its own. So has
+	# the child who walks in there, down to their face.
 	var lamp := OmniLight3D.new()
 	lamp.position.y = 1.0
 	lamp.omni_range = 0.3
 	lamp.light_energy = 0.01
 	add_child(lamp)
-	_stand(crowds.map(func(speck: Node) -> Node: return speck.duplicate()), 1.0)
+	var lit := crowds.map(func(speck: Node) -> Node: return speck.duplicate())
+	lit.append_array([Interactable.glow_sample(), Interactable.halo_sample()])
+	for thing: GeometryInstance3D in get_tree().get_nodes_in_group(BY_LAMP):
+		lit.append(_speck(thing))
+	var worn := {}
+	var child := get_tree().get_first_node_in_group("player")
+	for part: GeometryInstance3D in child.model.find_children("*", "GeometryInstance3D", true, false) if child else []:
+		for look: Array in looks(part):
+			if not worn.has(kind(look[1])):
+				worn[kind(look[1])] = true
+				lit.append(_plain(look[1]))
+	_stand(lit, 1.0)
 
 
 func _stand(specks: Array, height: float) -> void:
@@ -70,6 +96,13 @@ func _stand(specks: Array, height: float) -> void:
 		speck.position = Vector3((i - specks.size() * 0.5) * 0.02, height, 0)
 		speck.scale = Vector3.ONE * 0.01
 		add_child(speck)
+
+
+static func _plain(material: Material) -> MeshInstance3D:
+	var speck := MeshInstance3D.new()
+	speck.mesh = QuadMesh.new()
+	speck.material_override = material
+	return speck
 
 
 ## The same shape and material, one of it, drawn the same way (many at once

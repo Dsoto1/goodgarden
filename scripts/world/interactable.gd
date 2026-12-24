@@ -461,6 +461,13 @@ static func glow_sample() -> MeshInstance3D:
 	return sample
 
 
+static func halo_sample() -> MeshInstance3D:
+	var sample := MeshInstance3D.new()
+	sample.mesh = QuadMesh.new()
+	sample.material_override = _halo_material(true, false, false)
+	return sample
+
+
 static func _glow_material(pulse: bool, whole: bool, bright: bool) -> ShaderMaterial:
 	var key := [pulse, whole, bright]
 	if not _glow_mats.has(key):

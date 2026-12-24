@@ -8,6 +8,7 @@ extends ModalPanel
 ## a marker shows where the child is now.
 
 const VIEW := Vector2(880, 500)
+static var VALLEY := Transform3D(Basis.IDENTITY, Vector3(0, 74, 40)).looking_at(Vector3(0, 0, -19)) # where the picture is taken from
 ## Where each place's card stands in the world (the region's own spot).
 const PLACE_ICONS := {"home": "home", "garden": "seedling", "village": "village", "chapel": "chapel", "bellhaven": "chapel"}
 ## Landmarks: [name, icon, world position].
@@ -63,8 +64,7 @@ func show_map() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 42.0
 	_view.add_child(_camera)
-	_camera.position = Vector3(0, 74, 40)
-	_camera.look_at(Vector3(0, 0, -19))
+	_camera.transform = VALLEY
 	_camera.far = 600.0
 	_camera.current = true
 	if not Roads.place_open("city"):
@@ -81,7 +81,7 @@ func show_map() -> void:
 	_picture = TextureRect.new()
 	_picture.texture = _view.get_texture()
 	_picture.size = VIEW
-	_picture.material = _parchment()
+	_picture.material = parchment()
 	frame.add_child(_picture)
 	_pins = Control.new()
 	_pins.size = VIEW
@@ -132,8 +132,7 @@ func show_wide(wide: bool) -> void:
 	else:
 		_camera.cull_mask &= ~Waysides.MAP_LAYER
 		_camera.fov = 42.0
-		_camera.position = Vector3(0, 74, 40)
-		_camera.look_at(Vector3(0, 0, -19))
+		_camera.transform = VALLEY
 		_camera.far = 600.0
 		if _camera.environment:
 			_camera.environment.fog_density = 0.0006
@@ -322,9 +321,14 @@ func _card(icon_kind: String, text: String, _active: bool) -> Control:
 	return panel
 
 
+static var _paper: ShaderMaterial
+
+
 ## The painted map: warmer, a touch richer, darkened and burnt at the edges
-## like old parchment.
-func _parchment() -> ShaderMaterial:
+## like old parchment. Made once: a new shader is a new program to wait for.
+static func parchment() -> ShaderMaterial:
+	if _paper:
+		return _paper
 	var sh := Shader.new()
 	sh.code = """
 shader_type canvas_item;
@@ -348,9 +352,18 @@ void fragment() {
 	COLOR = vec4(c, 1.0 - smoothstep(0.985, 1.0, edge));
 }
 """
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	return m
+	_paper = ShaderMaterial.new()
+	_paper.shader = sh
+	return _paper
+
+
+## A speck of it, to have its program ready (Rehearsal, DrawAhead).
+static func sample() -> ColorRect:
+	var speck := ColorRect.new()
+	speck.size = Vector2.ONE
+	speck.material = parchment()
+	speck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return speck
 
 
 ## A small round badge with a picture, for a landmark.

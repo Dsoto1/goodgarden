@@ -33,6 +33,7 @@ func run(busy: Callable) -> void:
 		return
 	var looks: Dictionary = sheet.get_meta("looks")
 	_light(looks.sky)
+	add_child(MapPanel.sample())
 	for at: Vector3 in [Vector3.ZERO, LAMP]:
 		var eye := Camera3D.new()
 		eye.position = at + Vector3(0, 0, 3)
