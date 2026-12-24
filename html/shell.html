@@ -360,6 +360,83 @@ Only these small elements need to move while the main thread is building it. */
 		}
 	};
 }());
+
+// An iPad stops a page's sound whenever something else is in front: another
+// tab, another app, the lock screen, a call. Safari does not always bring it
+// back. It may stay "interrupted", or say it is "running" while its clock
+// stands still (WebKit bugs 263627, 273511, 276016, 281955), and then no key
+// of the piano sounds until the page is loaded again. So the page looks after
+// the game's one AudioContext. It rests while nobody can see the garden, is
+// woken on the way back and at every touch, and once a second its clock is
+// looked at: one that stands still is stopped and started again.
+(function () {
+	const Real = window.AudioContext || window.webkitAudioContext;
+	if (!Real) {
+		return;
+	}
+	const LATE = 500; // milliseconds: a note older than this has missed its moment
+	let sound = null;
+	let played = false; // from its first touch on, the page may start it again
+	let clock = -1;
+	let stood = 0; // so many looks in a row the clock had not moved
+
+	function start() {
+		if (sound && sound.state !== 'running' && sound.state !== 'closed' && !document.hidden) {
+			sound.resume().catch(() => {});
+		}
+	}
+
+	function look() {
+		if (!played || document.hidden) {
+			return;
+		}
+		const still = sound.state === 'running' && sound.currentTime === clock;
+		clock = sound.currentTime;
+		stood = still ? stood + 1 : 0;
+		// Twice, because a page that was busy for a second sees the old time once.
+		if (stood >= 2) {
+			stood = 0;
+			sound.suspend().catch(() => {}).then(start);
+		} else {
+			start();
+		}
+	}
+
+	window.AudioContext = class extends Real {
+		constructor(...options) {
+			super(...options);
+			sound = this;
+			this.addEventListener('statechange', () => {
+				played = played || this.state === 'running';
+			});
+			setInterval(look, 1000);
+		}
+	};
+
+	// Not every key a child pressed in the silence at once, when it ends.
+	const begin = AudioBufferSourceNode.prototype.start;
+	AudioBufferSourceNode.prototype.start = function (...when) {
+		begin.apply(this, when);
+		const asked = this.context.currentTime;
+		setTimeout(() => !this.loop && this.context.currentTime === asked && this.stop(), LATE);
+	};
+
+	document.addEventListener('visibilitychange', () => {
+		if (!played) {
+			return;
+		}
+		if (document.hidden) {
+			sound.suspend().catch(() => {});
+		} else {
+			clock = sound.currentTime;
+			stood = 1; // the next look decides
+			start();
+		}
+	});
+	addEventListener('pageshow', start);
+	// Safari only takes some of these for a real touch, so all of them ask.
+	['touchend', 'pointerup', 'mousedown', 'click', 'keydown'].forEach((kind) => addEventListener(kind, start, true));
+}());
 		</script>
 		<script src="$GODOT_URL"></script>
 		<script>

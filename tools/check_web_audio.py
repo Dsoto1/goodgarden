@@ -14,16 +14,24 @@ from playwright.sync_api import sync_playwright
 # the original routing intact, without connecting the meters to the output.
 METER = """
 window.gardenPeak = 0;
+window.gardenSound = null;
 const connect = AudioNode.prototype.connect;
 AudioNode.prototype.connect = function (...args) {
     const result = connect.apply(this, args);
     if (args[0] === this.context.destination) {
+        window.gardenSound = this.context;
         const meter = this.context.createAnalyser();
         // Keep short attacks in view across a slow software-rendered frame.
         meter.fftSize = 32768;
         connect.call(this, meter);
         const samples = new Float32Array(meter.fftSize);
+        // While the sound rests, the meter still shows its last moment.
+        const clock = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, "currentTime").get;
+        let last = -1;
         setInterval(() => {
+            const now = clock.call(this.context);
+            if (now === last) return;
+            last = now;
             meter.getFloatTimeDomainData(samples);
             for (const v of samples) {
                 window.gardenPeak = Math.max(window.gardenPeak, Math.abs(v));
@@ -72,6 +80,73 @@ PIANO_GARDEN = """
 """
 
 
+# What Safari does to a page that was away, on the game's own AudioContext.
+# "interrupted": resume() is ignored outside a touch (WebKit 273511, 281955).
+# "frozen": it says "running" and its clock stands (WebKit 263627, 276016).
+FAULT = """
+(kind) => {
+    const sound = window.gardenSound;
+    const browser = Object.getPrototypeOf(AudioContext.prototype);
+    const mend = () => {
+        for (const part of ["state", "currentTime", "resume", "suspend"]) delete sound[part];
+        return browser.resume.call(sound);
+    };
+    const own = (part, get) => Object.defineProperty(sound, part, {configurable: true, get});
+    let touched = false;
+    let rested = false;
+    addEventListener("touchend", () => { touched = true; setTimeout(() => { touched = false; }); }, true);
+    browser.suspend.call(sound);
+    if (kind === "interrupted") {
+        own("state", () => "interrupted");
+        sound.suspend = () => Promise.resolve();
+        sound.resume = () => touched ? mend() : new Promise(() => {});
+    } else {
+        const still = sound.currentTime;
+        own("state", () => rested ? "suspended" : "running");
+        own("currentTime", () => still);
+        sound.suspend = () => { rested = true; return Promise.resolve(); };
+        sound.resume = () => rested ? mend() : Promise.resolve();
+    }
+}
+"""
+
+SHOW = """
+(hidden) => {
+    Object.defineProperty(document, "hidden", {configurable: true, get: () => hidden});
+    document.dispatchEvent(new Event("visibilitychange"));
+}
+"""
+
+
+def check_away(page):
+    """The meadow on the title has to come back after each way of losing it."""
+    def quiet(label):
+        page.wait_for_timeout(1000)
+        page.evaluate("window.gardenPeak = 0")
+        page.wait_for_timeout(400)
+        if page.evaluate("window.gardenPeak") > 0.0005:
+            raise SystemExit(f"Expected silence: {label}")
+
+    def back(label):
+        page.wait_for_function("window.gardenPeak > 0.001", timeout=8000)
+        print(f"Sound came back {label}")
+
+    page.touchscreen.tap(15, 15)
+    back("at the first touch")
+    page.evaluate(SHOW, True)
+    quiet("another page is in front")
+    page.evaluate(SHOW, False)
+    back("with the page, without a touch")
+    page.evaluate(FAULT, "frozen")
+    page.wait_for_timeout(300)
+    page.evaluate("window.gardenPeak = 0")
+    back("by itself after its clock stood still")
+    page.evaluate(FAULT, "interrupted")
+    quiet("the tablet holds the sound")
+    page.touchscreen.tap(15, 15)
+    back("at a touch after the tablet held it")
+
+
 def check_pianos(page):
     page.keyboard.press("Enter")
     page.wait_for_selector("#gg-garden", state="visible", timeout=90000)
@@ -99,7 +174,7 @@ def check_pianos(page):
     measure("Cat", lambda: page.touchscreen.tap(347, 297))
 
 
-def check(url, piano=False):
+def check(url, piano=False, away=False):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             executable_path=os.getenv("CHROMIUM"), ignore_default_args=["--mute-audio"],
@@ -116,6 +191,10 @@ def check(url, piano=False):
         page.wait_for_selector("#status", state="detached", timeout=90000)
         if piano:
             check_pianos(page)
+            browser.close()
+            return
+        if away:
+            check_away(page)
             browser.close()
             return
         # Unlock audio on browsers that require a gesture. Stay on the title,
@@ -135,6 +214,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, nargs="?", default=Path("build/web"))
     parser.add_argument("--piano", action="store_true", help="Isolate the two pianos and sound pads")
+    parser.add_argument("--away", action="store_true", help="Imitate Safari losing the sound of a page that was away")
     args = parser.parse_args()
     folder = args.folder
     if not (folder / "index.html").is_file():
@@ -143,6 +223,6 @@ if __name__ == "__main__":
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            check(f"http://127.0.0.1:{server.server_port}/index.html", args.piano)
+            check(f"http://127.0.0.1:{server.server_port}/index.html", args.piano, args.away)
         finally:
             server.shutdown()

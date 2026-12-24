@@ -128,7 +128,7 @@ static func _play(tree: SceneTree, stream: AudioStream, level := -6.0, bus := "E
 	p.stream = stream
 	p.bus = bus
 	p.volume_db = level
-	p.play()
+	p.play(AudioService.ready_at(stream))
 
 
 ## The score uses just 23 notes. Load their small renders once. Building

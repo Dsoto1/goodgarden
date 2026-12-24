@@ -46,6 +46,9 @@ const FILES := {
 }
 ## How loud each recorded sound plays (dB), so they sit gently together.
 const LEVELS := {"place": -6.0, "return": -9.0, "step": -8.0, "page": -6.0, "foot_grass": -17.0, "foot_wood": -15.0, "foot_stone": -18.0}
+## Seconds of near silence at the front of a recording. Out in the valley an
+## animal may draw breath first. A pad or a page a child touches answers at once.
+const BREATH := {"cow_1": 0.14, "sheep_4": 0.13, "hen_2": 0.14, "horse_1": 0.12, "page_1": 0.05, "page_2": 0.04}
 ## World sounds that are synthesized when there is no recording, because
 ## they synthesize well: a cat's purr, and the Sunday bells.
 const SYNTH_WORLD := ["purr", "bells"]
@@ -211,12 +214,17 @@ func play(effect: String) -> void:
 	p.pitch_scale = randf_range(0.94, 1.06) if effect == "place" or effect.begins_with("foot_") else 1.0
 	if effect == "pet":
 		p.pitch_scale = randf_range(0.96, 1.14) # a child petting again and again hears a little tune
-	p.play()
+	p.play(ready_at(p.stream))
 
 
 ## True when `sound` has a recording (rather than a synthesized stand-in).
 func has_recording(sound: String) -> bool:
 	return not _recorded(sound).is_empty()
+
+
+## Where to begin a sound that answers a touch.
+static func ready_at(stream: AudioStream) -> float:
+	return BREATH.get(stream.resource_path.get_file().get_basename(), 0.0) if stream else 0.0
 
 
 ## A recorded stream for a sound placed in the world (river, sheep, ...), or
