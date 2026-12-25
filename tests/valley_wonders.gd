@@ -14,7 +14,7 @@ static func run(suite: Node) -> void:
 	await suite.frames(3)
 	var still: bool = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", false)
-	for discovery: Callable in [ladybug_boat, blossom_shower, fountain_fish, lake_stones, flour_board, window_pictures]:
+	for discovery: Callable in [ladybug_boat, blossom_shower, fountain_fish, lake_stones, flour_board, window_pictures, all_six]:
 		await discovery.call(suite, main)
 	randomize()
 	Settings.set_value("reduced_motion", still)
@@ -345,7 +345,7 @@ static func blossom_shower(suite: Node, main: Main) -> void:
 	await _stand(suite, world, valley, -23.78, 3.12, -PI / 2.0)
 	tree.settle()
 	tree._rest_until = 0
-	tree.beckon()
+	tree.stir()
 	suite.check(tree._state.count(Shower.HANGS) == 1, "as the child comes near, one petal lets go by itself")
 	tree.settle()
 	Settings.set_value(Christmas.KEY, true)
@@ -1303,6 +1303,65 @@ static func window_pictures(suite: Node, main: Main) -> void:
 	suite.check(_asleep(pane) and child.camera.far == sight and _memory() == saved, "pictures on the window leave nothing in the save or the journal")
 	await _day(suite, 130)
 	suite.check(not pane.visible and pane.slate == null and pane.outside == null and pane.haze == null and _at_rest(pane), "and in spring it is only a window again")
+
+
+# --- What holds for all of them -------------------------------------------------
+
+static func all_six(suite: Node, main: Main) -> void:
+	var world := main.world
+	var child := world.player
+	var free: Node = world.get_node("FreeTime")
+	var saved := _memory()
+	var all := {}
+	for one: Array in [
+		# Where, which, on what day; from where one sees it, and from where one plays.
+		["home", "LadybugBoat", 5, Vector2(-3.0, 6.2), Vector2(-5.62, 3.98), 0.0],
+		["valley", "BlossomShower", 5, Vector2(-20.0, 5.6), Vector2(-23.78, 3.12), -PI / 2.0],
+		["village", "FountainFish", 50, Vector2(0, 5.0), Vector2(0, 2.6), 0.0],
+		["lake", "LakeStones", 50, Vector2(5.0, 5.8), Vector2(7.6, 4.5), -PI / 2.0],
+		["village_bakery", "FlourBoard", 76, Vector2(0, 2.3), Vector2(3.72, -1.25), PI],
+		["home", "WindowPictures", 100, Vector2(.2, .6), Vector2(1.15, -2.28), 0.0],
+	]:
+		var place: Region = world.regions[one[0]]
+		var toy: Node3D = place.get_node(one[1])
+		all[toy] = one[2]
+		await _day(suite, one[2])
+		await _stand(suite, world, place, one[3].x, one[3].y)
+		await _afresh(suite, world, toy)
+		await suite.frames(6)
+		free._last = null
+		var first: Node3D = free.next_to_stir()
+		free._last = first
+		var in_turn: bool = toy in [first, free.next_to_stir()]
+		toy._rest_until = 0
+		toy.stir()
+		var woke := not _asleep(toy)
+		var seconds := 0.0
+		while not _asleep(toy) and seconds < 40.0:
+			_run(toy)
+			seconds += STEP
+		toy.stir()
+		suite.check(in_turn and woke and _asleep(toy) and seconds < 20.0, "in free time the %s stirs in its turn, rests again after %.0f s, and leaves it at that %s" % [one[1], seconds, [in_turn, woke]])
+
+		await _stand(suite, world, place, one[4].x, one[4].y, one[5])
+		var room: bool = world.rig.indoors()
+		Settings.set_value("reduced_motion", true)
+		toy.use.set("_look", Vector3.ZERO)
+		toy.use.action.call()
+		await suite.frames(4)
+		var frame: Dictionary = toy.lean._frame
+		var at: Vector3 = frame.get("room_center", toy.lean._stood + frame.get("beyond", Vector3.ZERO))
+		var near := child.camera.global_position.distance_to(at)
+		var easy: bool = world.rig.indoors()
+		suite.check(toy.lean.is_over() and absf(near - frame.distance) < .35, "with Less motion the view of the %s is there at once, and as near as it should be (%.1f m)" % [one[1], near])
+		Settings.set_value("reduced_motion", false)
+		toy.settle()
+		await suite.frames(2)
+		suite.check(easy and world.rig.indoors() == room, "and while it leans in, how easy it is to draw says nothing about the valley")
+	for toy: Node3D in all:
+		await _day(suite, all[toy] + (50 if all[toy] < 100 else -50))
+		suite.check(not toy.is_in_group(&"wonders") and not toy.use.enabled, "out of its season the %s takes no turn" % toy.name)
+	suite.check(_memory() == saved, "and nothing of it all is kept")
 
 
 ## A place on something to draw on, in the world.

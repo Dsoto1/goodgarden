@@ -140,7 +140,6 @@ func _ready() -> void:
 	use.far = 0.8
 	use.reach = use.beside
 	Zone.create(self, Vector3(-0.4, 0.6, 0.2), Vector3(4.2, 3, 4.2)).player_entered.connect(stir)
-	add_to_group(&"wonders")
 	begin()
 
 

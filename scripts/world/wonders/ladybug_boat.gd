@@ -112,7 +112,7 @@ func _ready() -> void:
 	use.far = 0.8
 	use.reach = use.beside
 	use.landed.connect(_wet_finger)
-	Zone.create(self, Vector3(0, 0.6, 0.6), Vector3(7, 3, 7)).player_entered.connect(beckon)
+	Zone.create(self, Vector3(0, 0.6, 0.6), Vector3(7, 3, 7)).player_entered.connect(stir)
 	begin()
 
 
@@ -381,7 +381,7 @@ func pose() -> void:
 
 ## As the child comes near she strolls along the rim and tries the leaf with
 ## one foot. That is the only invitation.
-func beckon() -> void:
+func stir() -> void:
 	if not visible or still or mood != ASHORE or is_processing() or Time.get_ticks_msec() < _rest_until or not seen():
 		return
 	_rest_until = Time.get_ticks_msec() + 20000

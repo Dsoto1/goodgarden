@@ -119,7 +119,7 @@ func _ready() -> void:
 	use.far = 0.8
 	use.reach = use.beside
 	use.in_play.append(AABB(Vector3(EDGE, water, -3.4), Vector3(9.6, 0.02, 7.4)))
-	Zone.create(self, Vector3(-3.6, 1.0, 0), Vector3(8, 3, 10)).player_entered.connect(beckon)
+	Zone.create(self, Vector3(-3.6, 1.0, 0), Vector3(8, 3, 10)).player_entered.connect(stir)
 	begin()
 
 
@@ -596,8 +596,8 @@ func _in_air(one: Dictionary) -> Transform3D:
 # --- Coming and going -----------------------------------------------------------
 
 ## As the child comes by, something small stirs the water here.
-func beckon() -> void:
-	if not at_home() or is_processing() or not rings.is_still() or Time.get_ticks_msec() < _rest_until or not seen():
+func stir() -> void:
+	if not at_home() or still or is_processing() or not rings.is_still() or Time.get_ticks_msec() < _rest_until or not seen():
 		return
 	_rest_until = Time.get_ticks_msec() + 25000
 	rings.ring(Vector3(3.6, 0, -0.5) - rings.position, 1.3, 0.8, 2.0)

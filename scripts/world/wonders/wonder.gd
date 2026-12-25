@@ -38,6 +38,17 @@ func morning() -> void:
 	settle()
 	visible = at_home()
 	use.enabled = visible
+	# In free time whatever is near the child stirs now and then (free_time.gd).
+	if visible:
+		add_to_group(&"wonders")
+	elif is_in_group(&"wonders"):
+		remove_from_group(&"wonders")
+
+
+## A small movement of its own, as if nobody had asked: when the child comes
+## near, and now and then in free time.
+func stir() -> void:
+	pass
 
 
 func _setting(key: String) -> void:

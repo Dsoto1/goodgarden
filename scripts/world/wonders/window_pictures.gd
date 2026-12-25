@@ -122,7 +122,6 @@ func _ready() -> void:
 	use.reach = use.beside
 	use.landed.connect(_come)
 	Zone.create(self, Vector3(-1.2, 1.0, 2.4), Vector3(6.8, 2.4, 4.6)).player_entered.connect(stir)
-	add_to_group(&"wonders")
 	begin()
 	use.at_play = _at_the_glass
 

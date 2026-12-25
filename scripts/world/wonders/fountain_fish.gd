@@ -193,7 +193,7 @@ func _ready() -> void:
 	use.reach = use.beside
 	use.landed.connect(_wet_finger)
 	var near := Zone.create(self, Vector3(0, .5, 0), Vector3(11, 3, 11))
-	near.player_entered.connect(beckon)
+	near.player_entered.connect(stir)
 	begin()
 
 
@@ -291,7 +291,7 @@ static func _within(p: Vector2) -> Vector2:
 
 ## As the child comes to the fountain it glides past once, deep down: a bit of
 ## gold under the water. That is the only invitation.
-func beckon() -> void:
+func stir() -> void:
 	if not visible or still or mood != AWAY or not is_inf(_returning) or Time.get_ticks_msec() < _rest_until or not seen():
 		return
 	_rest_until = Time.get_ticks_msec() + int(LOOK_AGAIN * 1000.0)

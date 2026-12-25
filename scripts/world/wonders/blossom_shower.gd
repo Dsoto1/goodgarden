@@ -116,8 +116,8 @@ func _ready() -> void:
 	use.beside = 0.75
 	use.far = 0.75
 	use.reach = use.beside
-	use.landed.connect(_stir)
-	Zone.create(self, Vector3(-1.2, 0.6, 1.0), Vector3(9, 3, 9)).player_entered.connect(beckon)
+	use.landed.connect(_give_way)
+	Zone.create(self, Vector3(-1.2, 0.6, 1.0), Vector3(9, 3, 9)).player_entered.connect(stir)
 	Settings.changed.connect(func(key: String) -> void:
 		if key == "scenery_quality":
 			_fill())
@@ -160,7 +160,7 @@ func morning() -> void:
 # --- A hand on the bough --------------------------------------------------------
 
 ## A finger has only just come down: the bough stirs under it.
-func _stir() -> void:
+func _give_way() -> void:
 	if not still and use.spot_on(Plane(Vector3.BACK, global_position.z)) != null:
 		bending += 0.55
 		set_process(true)
@@ -394,7 +394,7 @@ func _lie(i: int) -> Transform3D:
 # --- Coming and going -----------------------------------------------------------
 
 ## As the child comes near, one petal lets go by itself.
-func beckon() -> void:
+func stir() -> void:
 	if not at_home() or still or is_processing() or Time.get_ticks_msec() < _rest_until or not seen():
 		return
 	_rest_until = Time.get_ticks_msec() + 25000

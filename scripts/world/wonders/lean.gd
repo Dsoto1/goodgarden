@@ -26,7 +26,7 @@ func over(point: Vector3, pitch: float, distance: float, seconds: float, more :=
 	_left = seconds
 	# The rig holds this very dictionary, so a later touch moves the view on.
 	_frame.merge(more, true)
-	_frame.merge({"pitch": pitch, "distance": distance, "height": 0.0, "beyond": point - _stood}, true)
+	_frame.merge({"leans": true, "pitch": pitch, "distance": distance, "height": 0.0, "beyond": point - _stood}, true)
 	if fresh:
 		get_tree().call_group("camera_rig", "push_zone", _frame)
 		set_process(true)
