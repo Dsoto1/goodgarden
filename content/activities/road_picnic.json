@@ -62,6 +62,21 @@
 			"feedback": {
 				"all_good": "Everyone has the same. Now, who's for a paddle?"
 			}
+		},
+		{
+			"id": "cheese",
+			"primitive": "share_loaf",
+			"item": "cheese",
+			"levels": ["oldest"],
+			"speaker": "finn",
+			"parts": 8,
+			"orders": [
+				{"part": "1/4", "name": "Miss Miriam"},
+				{"part": "1/4", "name": "Mr. Finn"},
+				{"part": "3/8", "name": "The fisher boy and you"}
+			],
+			"left": ["1/8", "1/4", "3/8"],
+			"prompt": "There's a cheese in the basket, too, cut into eighths. A quarter for Miss Miriam, a quarter for me, and three eighths for you two."
 		}
 	],
 	"outro": [

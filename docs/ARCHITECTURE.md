@@ -84,6 +84,7 @@ While the title is up, `head_start.gd` reads the models a garden needs, a little
 ## Garden visitors and the following morning
 
 - `friendships.gd` indexes yesterday’s work in its existing pass over the journal. `kindness_words.gd` maps work references and dated events to the neighbour who was there. Each friend gets one quiet approach response per day. The save reuses `friendship.heard.*` and reads legacy booleans. A reply never starts a dialogue or replaces the next job.
+- `scripts/world/soul/`: `VillageStories` (a child of `World`) holds one `VillageStory` per neighbour. A story is worked out from the day alone and saves nothing. It draws one `Trimmings` mesh per site, on `Days.day_started` and only when its `look(day)` has changed. Its habits are `Stop`s woven into the neighbour's `DailyRound` after the day's work, each made on some laps only (`often`, `turn`, `free`). Its memories reach the child through `Friendships._topic`, after kindness and gifts, and are marked heard in `stories.said.*`. The treehouse room is a `RoomRegion` built when the ladder is climbed and freed afterwards. See [the review note](review/VILLAGE_SOUL.md).
 - `bloom_visits.gd` takes local landing points from the actual flowers. A single visitor travels between points in each garden, or follows a picked bunch. The visitor rests when far away and checks distance on a timer only while it has work. Flower beds reuse their meshes until growth changes.
 - `firefly_clearings.gd` uses one unshadowed batch at dusk. Shader motion uses per-instance points for the three pictures. A quiet visit to the bench can reveal the cross without logging a prayer or making a sound. Free days store only the day of sunset. Other days restore evening from the completed work.
 - `Region._on_fact_changed` skips scenery rebuilds for bookkeeping. Job availability still refreshes for facts used in prerequisites. If future scenery depends on a new kind of fact, check the filter there. Distant walkers accumulate elapsed time and off-camera farm animals suspend only bone animation.
@@ -99,6 +100,12 @@ An activity JSON lists **steps**. Each step names a **primitive**, a reusable ma
 | `match_to_outline` | matching, sorting, care of materials | the wrong piece shakes and slides back from an outline it doesn't fit | table setting, putting Atrium figures away |
 | `sequence_cards` | order, cause and effect, growth over time | when every place is filled, cards out of order slide back | how an apple tree grows |
 | `story_figures` | story manipulation and retelling | none by design: no checks, timers or score | Good Samaritan |
+
+These are the first five; [the content guide](CONTENT_GUIDE.md#primitive-configuration) has them all, with the seven boards for older children.
+
+**Three levels.** `ActivityDefinition.on_day(day).at_level(level)` lays a job's `older` and `oldest` settings over the usual ones and leaves out steps that are for other levels, so a board only ever sees one version. `LearningRecord.LEVELS` is the one list of levels and `level_for()` the one question. A written answer goes through `number_tiles.gd`, and `ActivityStep.ask_sum` puts the sum on the paper once the hands are done.
+
+**Learning.** `LearningRecord` (what was done) and `LearningPlan` (what a parent plans) live in the child's own garden ([contract](design/LEARNING_CONTRACT.md)). `content/curriculum/` and `scripts/learning/curriculum.gd` say what each lesson teaches; `scripts/academy/` and `scripts/ui/academy/` show it to parents. Neither is loaded before the Academy opens.
 
 Steps never write world state. They emit `completed(result)`, and the runner turns results into facts through the definition's `world_effects`, e.g. `"positions": "$space_holes.positions"`. Regions read facts back and rebuild themselves in `sync_with_world()`, which is how the planted row survives reloads and grows over days.
 

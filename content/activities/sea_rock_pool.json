@@ -38,6 +38,31 @@
 	],
 	"steps": [
 		{
+			"id": "tides",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "mara",
+			"heading": "Tides this week",
+			"rows": [
+				["Day", "High water", "Low water"],
+				["Monday", "6:10", "12:25"],
+				["Tuesday", "7:00", "1:15"],
+				["Wednesday", "7:50", "2:05"],
+				["Thursday", "8:40", "2:55"]
+			],
+			"questions": [
+				{"ask": "Today is Wednesday. Which line is ours?", "line": 2},
+				{"ask": "On which day is low water closest to noon?", "line": 0},
+				{
+					"ask": "We can go down to the pools an hour before low water. When is that today?",
+					"choices": ["1:05", "2:05", "3:05"],
+					"answer": 0,
+					"line": 2
+				}
+			],
+			"prompt": "A sailor looks at the tides first. Find the line that gives the answer."
+		},
+		{
 			"id": "sort",
 			"primitive": "sort_into_bins",
 			"speaker": "mara",

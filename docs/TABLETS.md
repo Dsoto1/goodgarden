@@ -14,6 +14,66 @@ Try tapping the picture above the yarn at the Wool Cottage. Touch all six patche
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
 
+## The levels, the learning map and the Parent Academy (2026-12-25, against the live `417b654`)
+
+Measured on a computer without a graphics card, so the numbers only compare the two versions. **No tablet has run this yet.** `tools/guardian_probe.tscn`, day 97, medium scenery, four runs each, the middle value.
+
+| | Live | Now |
+|---|---|---|
+| Scripts per picture, in the garden | 0.81 ms | 0.81 ms |
+| Scripts per picture, evening in the square | 0.82 ms | 0.84 ms |
+| From the button to a saved garden | 3.7 s | 3.2 s |
+| Building a new garden | 3.7 s | 3.5 s |
+| Going into rooms 14 and 42 | 53 and 31 ms | 14 and 15 ms |
+| A morning with rain | 25 ms | 31 ms |
+| Memory of the game's own data | 618 MB | 611 MB |
+| Draw calls, garden with 8 beds | 770 | 789 |
+| Draw calls, busy square | 695 | 704 |
+
+- **First opening of a new board:** 26 to 42 ms, like the old boards (18 to 42). The second time takes about 1 ms.
+- **Growth:** eight rooms, five boards, the backpack and a new morning leave nothing behind.
+- **Learning map and Academy:** nothing of them is read before a grown-up opens the Academy.
+- **Layout:** every board at all three levels, at 1280 × 720 and 1024 × 768, over 8,600 screens: every button is large enough and inside its board, no loose piece lies off the table or on top of another, no dialogue reaches past the screen. `tools/tablet_layout.tscn -- --level=younger|older|oldest`, one level at a time, with the two flags in the script's head.
+- **A family's gardens:** two gardens and a backup were made by the live version and opened by this one: 27 checks for old facts, levels, siblings, closing right after a job, a new morning, and restoring an old and a new backup. All passed.
+
+**With the villagers' stories and the skipping stones** (`c292c2d`, later the same day): scripts per picture 0.81 ms in the garden and 0.85 ms in the evening square, a saved garden in 3.4 s, memory 618 MB. Draw calls 792 in the garden with 8 beds and 719 in the busy square, with 3 to 4% more triangles than live. A save takes 1.8 ms and nothing grows over repeated visits. On a nearly full disk two of the four runs waited up to 345 ms for a save, so those two are left out.
+
+**To try on an iPad:** open a letter for "Reaching" and lay the number tiles; drag the saw and the clock's long hand; open the Academy, search, and plan a lesson for a child whose garden is closed.
+## A whole day's play, measured (2026-12-25, against `417b654`)
+
+**Simulated.** Chromium on a Linux computer without a graphics chip, 1180 × 820, Balanced, day 97 of a grown garden with all eight beds planted. The drawing calls are counted and left out, so the milliseconds are the game's own work. They say nothing about how fast a tablet draws. No iPad and no Safari was measured.
+
+| Longest frame, or what is drawn | Before | After |
+|---|---|---|
+| Into the Grain Store (14), first / second visit | 122 / 116 ms | 41 / 35 ms |
+| Into room 42, first / second visit | 68 / 69 ms | 39 / 52 ms |
+| Into room 9, second visit | 70 ms | 27 ms |
+| Pause, first / later | 140 / 72 ms | 83 / 33 ms |
+| Mirror, opening | 178 to 227 ms | 109 to 137 ms |
+| Mirror, while open | 1,286 draws, 414,000 triangles | 976 draws, 96,000 |
+| Map, while open | 379 draws, 327,000 triangles, 8.2 ms | 69 draws, 4,000, 5.5 ms |
+| Christmas Mode switched on | ten or more frames of about 72 ms, one of 205 | four over 33 ms, one of 188 |
+| Christmas Mode switched off | 139 ms | 48 ms |
+| One remembered fact, days 12 and 35 (native) | 121 and 148 new nodes, 3.0 ms | none, 1.7 ms |
+
+What was already good and was left alone: walking (median 9 to 11 ms, no program built on the way), rain, snow, evening, the busy square, the backpack, the piano (a touch is answered within 0.1 ms), saving (2 to 3 ms) and memory (at most 0.04 MB more for each round through eight rooms, nothing for boards, pages and mornings). About 130 of 27,000 nodes work in a frame.
+
+What did it:
+- People who share a look share finished clothes (`CharacterModel`), and the child's portrait wears the child's own.
+- The two picture sheets of the rooms stay in memory between visits (about 7 MB).
+- The mirror and the map rest the garden's picture behind them.
+- `Region.due()` leaves the orchard, oak seedlings, stepping stones and bean row standing until something about *them* changes. **Use it for whatever is built from facts.**
+
+**With the evening, the kept patterns and the first two wonders** (`e862856`): the garden, the square and the walks take as long a frame as before, with 2 to 9% more draws. Sunset, neighbours walking home, roosting birds and nightfall stay under 33 ms a frame. The ladybug and the fish sleep before and after play. The eight kept patterns change no tap in 25,200. The fish took 18 of 831 taps near the fountain that would have meant the long table, the bench or the cat behind it.
+
+Again: `python3 tools/check_web_pace.py <export> -- --only=walk,dusk,wonders` on an export that keeps `tools/`, or natively `godot --headless --fixed-fps 60 --path . res://tools/guardian_probe.tscn -- --only=rooms`. Scenarios are listed at the top of `guardian_probe.gd`.
+
+**Next, in this order:**
+1. Play the same route on a real iPad: garden, square, Grain Store, Christmas Mode, sunset. The 700 to 970 draws outdoors are the likeliest limit there, and only a tablet can say.
+2. The wait from the button to the garden: 7 s after the title has had its time, up to 12 s for a child who taps at once.
+3. First openings: the journal (143 ms) and the pieces of a board (up to 132 ms), mostly unpacking pictures. Loading all of them ahead would take about 65 MB.
+4. The first frame of Christmas Mode (188 to 226 ms): put the decorations up over several frames.
+
 ## Smooth edges (2026-12-25, against `3f61410`)
 
 The owner sent a close-up of the market stall with steps along every stripe. In a browser "Automatic" starts at Balanced, and Balanced drew the 3D picture without any edge smoothing at 31% of the pixels of a MacBook Air's screen or 38% of an iPad mini's, and enlarged it. A device that had once stepped down drew 15 to 27%. Only the letters and buttons have the screen's full sharpness.

@@ -9,7 +9,7 @@
 			5,
 			9
 		],
-		"math": "skip counting by 5 (older: by 10)",
+		"math": "skip counting by 5 (older: skip counting by 10)",
 		"reading": "pre-reader friendly"
 	},
 	"concepts": [
@@ -55,7 +55,8 @@
 				"per_slot": 10,
 				"show_dimples": false,
 				"prompt": "Ten fish in each net, four nets. Count carefully: ten, twenty, thirty, forty!",
-				"hint": "Count the fish as you put them in. Stop at ten, then start the next net."
+				"hint": "Count the fish as you put them in. Stop at ten, then start the next net.",
+				"ask": "times"
 			},
 			"feedback": {
 				"full": "That net's full. Try the next one.",

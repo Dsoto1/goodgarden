@@ -67,11 +67,14 @@ func summarize() -> PackedStringArray:
 			continue
 		var stats: Dictionary = by_activity.get_or_add(e["activity"], {
 			"started": 0, "completed": 0, "set_aside": 0, "self_corrections": 0,
-			"help": 0, "read_aloud": 0, "retell_seconds": 0,
+			"help": 0, "read_aloud": 0, "retell_seconds": 0, "heard": 0, "unheard": 0,
 		})
 		match e["kind"]:
 			"activity_started": stats["started"] += 1
-			"activity_completed": stats["completed"] += 1
+			"activity_completed":
+				stats["completed"] += 1
+				if e["data"].get("heard") is bool:
+					stats["heard" if e["data"]["heard"] else "unheard"] += 1
 			"activity_set_aside": stats["set_aside"] += 1
 			"self_correction": stats["self_corrections"] += 1
 			"help_requested": stats["help"] += 1
@@ -101,6 +104,10 @@ func summarize() -> PackedStringArray:
 			parts.append("asked to be shown %d time%s" % [s["help"], _plural(s["help"])])
 		if s["read_aloud"] > 0:
 			parts.append("asked to hear instructions read aloud %d time%s" % [s["read_aloud"], _plural(s["read_aloud"])])
+		if s["unheard"] > 0:
+			parts.append("did the reading in it without the voice %d time%s" % [s["unheard"], _plural(s["unheard"])])
+		if s["heard"] > 0:
+			parts.append("had some of its words read aloud %d time%s" % [s["heard"], _plural(s["heard"])])
 		lines.append("%s: %s." % [title, ", ".join(parts)])
 	var marked := count("real_world_marked")
 	if marked > 0:
@@ -108,9 +115,22 @@ func summarize() -> PackedStringArray:
 	return lines
 
 
-## Only the minutes spent retelling are read; every other detail is dropped.
+## The minutes spent retelling, and which board was finished: its work level,
+## whether a grown-up opened it for practice and, where the child was asked to
+## read, whether the voice read any of those words out. Yes or no, never which
+## words or how often. Every other detail is dropped.
 static func _kept_data(kind: String, data: Dictionary) -> Dictionary:
-	return {"seconds": int(data.get("seconds", 0))} if kind == "retold" else {}
+	if kind == "retold":
+		return {"seconds": int(data.get("seconds", 0))}
+	var out := {}
+	if kind == "activity_completed":
+		if data.get("level") in LearningRecord.LEVELS:
+			out["level"] = data["level"]
+		if data.get("practice") == true:
+			out["practice"] = true
+		if data.get("heard") is bool:
+			out["heard"] = data["heard"]
+	return out
 
 
 static func _plural(n: int) -> String:

@@ -68,6 +68,12 @@
 			},
 			"feedback": {
 				"all_good": "Three rolls each. Now everyone can rest in the shade."
+			},
+			"oldest": {
+				"total": 33,
+				"ask": true,
+				"prompt": "Share thirty-three rolls among five plates. Any left over go to the hens!",
+				"feedback": {"all_good": "{Each} rolls each. Now everyone can rest in the shade."}
 			}
 		}
 	],

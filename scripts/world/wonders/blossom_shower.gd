@@ -189,7 +189,12 @@ func shake() -> void:
 		_let_go(_start(high), 0.15 + pow(randf(), 1.7) * (1.5 if high else 0.75))
 	if _hair_due <= 0 and not _state.has(TO_HAIR) and not _state.has(ON_HAIR):
 		_hair_due = randi_range(1, 3)
-		var i := _let_go(_start(false), 0.35)
+		var from := _start(false)
+		for k in 6: # from one of the higher twigs, or it is down before it is there
+			var other := _start(false)
+			if other.y > from.y:
+				from = other
+		var i := _let_go(from, 0.35)
 		_state[i] = TO_HAIR
 		_age[i] = -0.35
 
@@ -301,7 +306,7 @@ func _find_hair(i: int, dt: float) -> void:
 		return
 	var top := to_local(who.model.perch_position())
 	var above := _at[i].y - top.y
-	if above < -0.05: # it has gone by
+	if above < -0.05 or (above < 0.012 and Vector2(_at[i].x - top.x, _at[i].z - top.z).length() > 0.15): # it has gone by
 		_state[i] = FALLS
 		return
 	var pull := 1.0 - exp(-lerpf(5.0, 1.1, clampf(above / 0.8, 0.0, 1.0)) * dt)

@@ -73,6 +73,26 @@
 				"heavy": "Now the flour side is lower. It's too heavy. Take a scoop out.",
 				"all_good": "Level! The harvest loaf is under way."
 			}
+		},
+		{
+			"id": "wheat",
+			"primitive": "tens_and_ones",
+			"speaker": "tobias",
+			"mode": "count",
+			"number": 23,
+			"prompt": "And a little wheat for the table. Lay the ears in the rack, and tie every ten. How many are there?",
+			"older": {
+				"mode": "add",
+				"number": 45,
+				"by": 23,
+				"prompt": "Wheat for the tables! 45 ears lie here, and Mrs. Hannah sends 23 more. How many are there?"
+			},
+			"oldest": {
+				"mode": "take",
+				"number": 62,
+				"by": 27,
+				"prompt": "Wheat for the tables! There are 62 ears, and 27 go to the chapel. How many are left for us?"
+			}
 		}
 	],
 	"outro": [

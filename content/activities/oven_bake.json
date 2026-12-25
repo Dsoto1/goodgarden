@@ -41,6 +41,17 @@
 			"feedback": {
 				"mismatch": "That loaf doesn't fit there. Look at the shape.",
 				"all_good": "Every loaf is in its place. Into the oven they go!"
+			},
+			"oldest": {
+				"primitive": "plant_rows",
+				"speaker": "tobias",
+				"look": "crates",
+				"rows": 4,
+				"each": 6,
+				"plant": "bread_roll",
+				"one": "roll",
+				"many": "rolls",
+				"prompt": "Four trays, and six rolls on each. Pull the red handle until they are all laid out."
 			}
 		}
 	],
@@ -54,5 +65,18 @@
 	"replay": "free",
 	"real_world_invitation": "rw_bake_together",
 	"journal_line": "I baked bread with Mr. Tobias. I put each loaf in the oven, in the place that fit its shape.",
-	"unavailable_text": "The oven is full of baking bread. It smells wonderful!"
+	"unavailable_text": "The oven is full of baking bread. It smells wonderful!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "tobias",
+				"text": "The flour you weighed is now dough, and it has risen high. Remember the story of the leaven?"
+			},
+			{
+				"speaker": "tobias",
+				"text": "I've shaped it into rolls. They go into the hot oven on trays, in even rows, so that every one of them bakes just as long."
+			}
+		],
+		"journal_line": "I baked bread with Mr. Tobias. I laid four trays of six rolls: twenty-four in all."
+	}
 }

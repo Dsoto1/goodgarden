@@ -86,6 +86,10 @@ func _initial_prompt() -> String:
 	return tr("Put each word under its picture. Tap a picture for a clue.")
 
 
+func words_to_read() -> PackedStringArray:
+	return PackedStringArray() if first_sound_mode() else PackedStringArray(labels.map(func(p: DragPiece) -> String: return str(p.data["word"])))
+
+
 func first_sound_mode() -> bool:
 	return str(config.get("mode", "word")) == "first_sound"
 
@@ -112,7 +116,9 @@ func _say_label(p: DragPiece) -> void:
 		var parts: Array[String] = []
 		for ch in word:
 			parts.append(_sound(ch))
-		AudioService.narrate(", ".join(parts), true)
+		# The sounds one by one are the word, all but the blending.
+		if AudioService.narrate(", ".join(parts), true):
+			was_spoken(word)
 
 
 func _sound(ch: String) -> String:
@@ -173,6 +179,7 @@ func _on_dropped(p: DragPiece) -> void:
 		reject(p, p.home)
 		return
 	target.put(p)
+	came_right(p)
 	p.draggable = false
 	tween_to(p, target.position, 0.12)
 	AudioService.play("place")

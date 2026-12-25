@@ -70,6 +70,10 @@ func direction_text(i: int) -> String:
 	return tr("Go %d %s %s.") % [n, tr("square") if n == 1 else tr("squares"), tr(str(st["dir"]))]
 
 
+func words_to_read() -> PackedStringArray:
+	return PackedStringArray() if config.get("arrows", true) else PackedStringArray(range(steps.size()).map(direction_text))
+
+
 func place_at(c: Vector2i) -> String:
 	for p: Dictionary in config.get("places", []):
 		if Vector2i(int(p["at"][0]), int(p["at"][1])) == c:
@@ -97,7 +101,8 @@ func _say_step(asked := false) -> void:
 		return
 	var text := direction_text(step_index)
 	prompt_changed.emit(text + " " + tr("Tap a square or move the walker."))
-	AudioService.narrate(text, asked)
+	if AudioService.narrate(text, asked):
+		was_spoken(text)
 
 
 func free_hands(_at: Vector2) -> bool:

@@ -120,7 +120,9 @@ func with_variation(choice: Dictionary) -> ActivityDefinition:
 ## "older" lays each step's "older" settings over its usual ones, so the same
 ## work asks a little more (bigger numbers, fewer helps). "oldest" lays its own
 ## on top of those: where a lesson has none, the oldest children get the older
-## version. A step may name the "levels" it is for; others never meet it.
+## version. Settings that name another "primitive" stand on their own: nothing of
+## the usual board is left but the step's id. A step may name the "levels" it is
+## for; others never meet it.
 func at_level(level: String) -> ActivityDefinition:
 	var layers: Array = {"older": ["older"], "oldest": ["older", "oldest"]}.get(level, [])
 	if layers.is_empty() and not steps.any(func(step: Variant) -> bool: return step is Dictionary and step.has("levels")):
@@ -135,6 +137,8 @@ func at_level(level: String) -> ActivityDefinition:
 		for key: String in ["older", "oldest", "levels"]:
 			cfg.erase(key)
 		for extra: Dictionary in over:
+			if extra.has("primitive"):
+				cfg = {"id": cfg.get("id", "")}
 			cfg.merge(extra, true)
 		def.steps.append(cfg)
 	for name: String in layers:

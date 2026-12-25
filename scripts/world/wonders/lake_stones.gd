@@ -297,35 +297,42 @@ func _plan(from: Vector3, aim: Variant) -> Array:
 			return high
 	var best := []
 	var most := -INF
-	for k in 24:
+	for k in 120:
+		var shown: bool = aim != null and k < 48 # then anywhere, if only it is open water
 		var way := randf_range(-0.10, 0.10)
 		var run := randf_range(RUN.x, RUN.y)
-		if aim != null:
-			way = atan2(aim.z - from.z, aim.x - from.x) + randf_range(-0.012, 0.012) * k
-			run = Vector2(aim.x - from.x, aim.z - from.z).length()
-		if mood != AT_HOME:
-			way += randf_range(-0.02, 0.02) * k
-			run -= 0.25 * k
+		if shown:
+			way = atan2(aim.z - from.z, aim.x - from.x) + randf_range(-0.004, 0.004) * k
+			run = Vector2(aim.x - from.x, aim.z - from.z).length() + randf_range(-0.02, 0.02) * k
+		elif k > 24:
+			way = randf_range(FAN.x, FAN.y)
 		way = clampf(way, FAN.x, FAN.y)
 		run = clampf(run, 5.2, RUN.y)
 		var first := minf(randf_range(FIRST.x, FIRST.y), run - 0.5)
+		if k > 8: # over the lilies, or down before them
+			first = randf_range(FIRST.x - 1.0, minf(FIRST.y + (0.9 if k < 24 else 3.4), run - 0.3))
 		var up := randf_range(1.05, 1.75)
 		var keep := randf_range(0.66, 0.88)
 		var slow := randf_range(0.86, 0.93)
 		var hook := randf_range(-0.02, 0.02) if randf() < 0.6 else randf_range(0.05, 0.12) * (1.0 if randf() < 0.65 else -1.0)
-		if aim != null:
-			hook *= 0.35
+		if shown:
+			hook *= 0.35 if k < 8 else 0.12
+			if k > 8 and run < 7.5: # close by: fewer hops, and shorter ones
+				up *= randf_range(0.5, 1.0)
+				keep *= randf_range(0.6, 1.0)
 		var fast := 4.6
 		var legs := _legs(from, way, first, fast, up, keep, slow, hook)
-		fast *= clampf((run - first) / maxf(_far(legs) - first, 0.1), 0.55, 1.35)
+		fast *= clampf((run - first) / maxf(_far(legs) - first, 0.1), 0.35, 1.35)
 		legs = _legs(from, way, first, fast, up, keep, slow, hook)
 		var room := _room(legs)
-		if aim != null and mood == AT_HOME: # and it should get there
-			room = minf(room, 0.9 - absf(_far(legs) - run))
+		if room <= 0.0:
+			room -= 20.0 # a lily, the boat or the drake: only if there is nothing else at all
+		elif shown: # and it should get there
+			room = minf(room, 0.9 - _end(legs.back()).distance_to(aim))
 		if room > most:
 			most = room
 			best = legs
-		if room > 0.0:
+		if room > 0.0 or (k >= 48 and most > -10.0):
 			break
 	return best
 

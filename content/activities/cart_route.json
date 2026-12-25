@@ -44,6 +44,18 @@
 	],
 	"steps": [
 		{
+			"id": "when",
+			"primitive": "set_clock",
+			"levels": ["oldest"],
+			"speaker": "tobias",
+			"mode": "later",
+			"start": "9:30",
+			"minutes": 75,
+			"step": 15,
+			"about": "The cart leaves at",
+			"prompt": "The cart leaves at half past nine and is on the road for an hour and a quarter. When does it reach Bellhaven?"
+		},
+		{
 			"id": "walk",
 			"speaker": "tobias",
 			"primitive": "follow_directions",

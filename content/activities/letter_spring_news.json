@@ -35,6 +35,32 @@
 	],
 	"steps": [
 		{
+			"id": "from_hannah",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "narrator",
+			"heading": "News from the farm",
+			"from": "Mrs. Hannah",
+			"lines": [
+				"The snow has gone, and the cows are out in the meadow again.",
+				"Daisy has a calf! He is brown all over, with one white ear.",
+				"Your apples lasted the whole winter. We ate the last one yesterday.",
+				"Could you ask Miss Miriam for some bean seeds? The mice have eaten ours.",
+				"Come and see us when the hay is ready!"
+			],
+			"questions": [
+				{"ask": "How long did the apples last?", "line": 2},
+				{"ask": "What does the calf look like?", "line": 1},
+				{
+					"ask": "Why does Mrs. Hannah need bean seeds?",
+					"choices": ["The snow spoiled hers", "Mice ate hers", "She gave hers away"],
+					"answer": 1,
+					"line": 3
+				}
+			],
+			"prompt": "A letter from Mrs. Hannah has come. Read it before you answer. Find the line that says so."
+		},
+		{
 			"id": "letter",
 			"primitive": "compose_letter",
 			"speaker": "narrator",

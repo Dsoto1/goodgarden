@@ -36,6 +36,7 @@ const SOUNDS := {
 	"i": "ih", "j": "juh", "k": "kuh", "l": "lll", "m": "mmm", "n": "nnn", "o": "o, as in on", "p": "puh",
 	"q": "kwuh", "r": "rrr", "s": "sss", "t": "tuh", "u": "uh", "v": "vvv", "w": "wuh", "x": "ks", "y": "yuh", "z": "zzz",
 	"sh": "shh", "ee": "ee, as in tree", "ow": "ow, as in down", "or": "or, as in corn", "se": "sss", "gg": "guh",
+	"ll": "lll", "mb": "mmm", "oa": "oh, as in boat",
 }
 const TILE := Vector2(76, 88)
 const SECOND := 34.0 # a second letter makes the tile this much wider
@@ -235,6 +236,7 @@ func _on_dropped(p: DragPiece) -> void:
 		reject(p, p.home)
 		return
 	target.put(p)
+	came_right(p)
 	p.draggable = false
 	tween_to(p, target.position, 0.12)
 	AudioService.play("place")

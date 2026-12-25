@@ -56,18 +56,14 @@
 				"total": 22,
 				"plates": 5,
 				"leftover": true,
-				"names": [
-					"the red boat",
-					"the blue boat",
-					"the green boat",
-					"the yellow boat",
-					"the white boat"
-				],
-				"prompt": "Share twenty-two rolls among five crews. What about any left over?"
+				"names": ["the red boat", "the blue boat", "the green boat", "the yellow boat", "the white boat"],
+				"prompt": "Share twenty-two rolls among five crews. What about any left over?",
+				"ask": true
 			},
 			"feedback": {
 				"all_good": "{Each} each. Fair winds and full tummies!"
-			}
+			},
+			"oldest": {"total": 38, "prompt": "Share thirty-eight rolls among five crews. What about any left over?"}
 		}
 	],
 	"outro": [

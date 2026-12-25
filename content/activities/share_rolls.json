@@ -68,7 +68,8 @@
 			},
 			"feedback": {
 				"all_good": "Fair shares: {n} rolls each!"
-			}
+			},
+			"oldest": {"total": 23, "ask": true}
 		}
 	],
 	"outro": [

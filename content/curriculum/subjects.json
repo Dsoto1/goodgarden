@@ -1,0 +1,41 @@
+{
+	"version": 1,
+	"id": "subjects",
+	"comment": "The orchard's trees (subjects) and their branches (strands), the learning levels, and what counts as evidence. See docs/design/LEARNING_ORCHARD.md. Words a grown-up or child may read are English keys for tr(), as everywhere else.",
+	"subjects": [
+		{"id": "math", "label": "Mathematics", "strands": {"number": "Number", "groups": "Groups and sharing", "fractions": "Fractions", "measure": "Measuring", "shape": "Shape", "pattern": "Pattern and order", "money": "Money", "time": "Time", "data": "Gathering and showing"}},
+		{"id": "reading", "label": "Reading", "strands": {"sounds": "Sounds and letters", "words": "Words", "use": "Reading to do something", "stories": "Stories and books"}},
+		{"id": "spelling", "label": "Spelling", "strands": {"sounds": "Sounds to letters", "words": "Building words"}},
+		{"id": "writing", "label": "Writing", "strands": {"letters": "Letters and cards", "records": "Keeping a record", "own": "Own words", "hand": "Handwriting"}},
+		{"id": "scripture", "label": "Scripture", "passages": true, "strands": {"beginnings": "In the beginning", "promises": "God's people and promises", "psalms": "Psalms", "jesus": "The life of Jesus", "parables": "Stories Jesus told", "church": "The first Christians"}},
+		{"id": "nature", "label": "Nature", "strands": {"plants": "Plants", "animals": "Animals", "seasons": "Seasons and weather", "looking": "Looking closely"}},
+		{"id": "science", "label": "Science", "strands": {"living": "Living things", "food": "Where food comes from", "forces": "How things move and balance", "matter": "Light, sound and materials", "finding": "Finding out"}},
+		{"id": "practical", "label": "Practical life", "strands": {"home": "Home and table", "making": "Making and mending", "caring": "Caring for living things", "planning": "Planning and tidying"}},
+		{"id": "geography", "label": "Geography", "strands": {"maps": "Maps and directions", "places": "Places", "people": "How people live and work"}},
+		{"id": "music", "label": "Music", "strands": {"singing": "Songs", "playing": "Playing", "listening": "Listening"}},
+		{"id": "art", "label": "Art", "strands": {"colour": "Colour", "design": "Pattern and design", "picture": "Pictures"}}
+	],
+	"level_comment": "Ids are the values of the work_level setting. in_game: the game can lay out this level today. A level with in_game false may carry proposed skills only; asking the game for it gives the younger board (ActivityDefinition.at_level), so placement falls back to the nearest level the game has.",
+	"levels": [
+		{"id": "younger", "label": "First steps", "ages": [5, 6], "in_game": true},
+		{"id": "older", "label": "Growing", "ages": [7, 8], "in_game": true},
+		{"id": "oldest", "label": "Reaching", "ages": [9, 10], "in_game": true}
+	],
+	"evidence_comment": "How a piece of work touches a skill. shows: the furthest state the work can support by itself.",
+	"evidence": {
+		"checked": {"shows": "independent", "means": "The child gives an answer, and the work only finishes when the answer is right."},
+		"guided": {"shows": "independent", "only_if": "nothing_put_back", "means": "Pieces that don't belong come back at once. Finishing shows the skill only when the garden also notes that no piece came back."},
+		"practised": {"shows": "attempted", "means": "The child does it with support on the board, or in their own way with no single right answer."},
+		"met": {"shows": "encountered", "means": "The child sees or hears it. Nothing asks them to show it."}
+	},
+	"put_backs_comment": "Boards that note a self-correction when a piece that came back is placed again.",
+	"notes_put_backs": ["build_word", "continue_pattern", "count_into_slots", "fit_shapes", "label_pictures", "match_to_outline", "pour_to_line", "sort_into_bins", "space_along_line"],
+	"states": [
+		{"id": "encountered", "label": "Met it", "means": "Opened, seen or heard."},
+		{"id": "attempted", "label": "Tried it", "means": "Worked at it. The garden can't say how much was the child's own."},
+		{"id": "assisted", "label": "Did it with help", "means": "Finished after asking to be shown."},
+		{"id": "independent", "label": "Did it alone", "means": "Finished once without asking to be shown. This is one occasion, not mastery."},
+		{"id": "reviewed", "label": "Came back to it", "means": "Did it alone again on a later garden day."},
+		{"id": "applied", "label": "Used it somewhere else", "means": "Did it alone in a different kind of work or a different place."}
+	]
+}

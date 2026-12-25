@@ -16,6 +16,7 @@ extends ActivityStep
 ##   plates: int          how many shares (default 3)
 ##   names: [String]      a name under each plate ("Mrs. Ruth", ...)
 ##   look: "plate" | "basket"   (default "basket")
+##   ask: bool            afterwards the child writes 22 ÷ 5 = 4, left over 2
 ##   leftover: bool       a "left over" bowl, for a share that isn't even (default false)
 ## Feedback keys: "not_shared", "not_equal", "share_more", "all_good"; "{each}"
 ## and "{spare}" (and "{Each}", "{Spare}") are the same numbers as words. "{n}" is
@@ -28,6 +29,7 @@ const PILE := Rect2(80, 358, 840, 184)
 var plates: Array[DropSlot] = []
 var leftover: DropSlot
 var pieces: Array[DragPiece] = []
+var _apart := 160.0 # from plate to plate
 
 
 func _build() -> void:
@@ -36,6 +38,7 @@ func _build() -> void:
 	var has_left: bool = config.get("leftover", false)
 	var spots := n + (1 if has_left else 0)
 	var gap := (BOARD_SIZE.x - 40) / spots
+	_apart = gap
 	for i in n:
 		var p := DropSlot.create("share", PLATE, {"label": tr(str(names[i])) if i < names.size() else "", "look": str(config.get("look", "basket"))})
 		p.capacity = 99
@@ -54,7 +57,7 @@ func _build() -> void:
 	# Even the twenty-three-piece share stays in two countable rows.
 	var columns := ceili(total / 2.0)
 	for i in total:
-		var p := DragPiece.create(kind, Vector2(54, 54))
+		var p := DragPiece.create(kind, Vector2(54, 54), {"plain": total > 20})
 		var across := mini(columns, total - (i / columns) * columns)
 		var pitch := minf(88, (PILE.size.x - 32) / columns)
 		p.home = PILE.get_center() + Vector2((i % columns - (across - 1) * .5) * pitch, (i / columns - .5) * 77) - p.size / 2
@@ -97,7 +100,9 @@ func _on_dropped(p: DragPiece) -> void:
 ## The pieces on a plate sit in tidy rows, so they can be counted.
 func _lay(place: DropSlot) -> void:
 	var n := place.contents.size()
-	var cols := mini(4, maxi(n, 1))
+	# No wider than the plate next to it allows, in rows of the same length.
+	var fits := clampi(int((_apart - 54.0) / 36.0) + 1, 2, 4)
+	var cols := maxi(1, n if n <= fits else mini(fits, ceili(n / 2.0)))
 	var rows := ceili(n / float(cols))
 	for i in n:
 		var c := place.contents[i]
@@ -135,6 +140,14 @@ func check() -> void:
 		observed.emit("share_more", {"step": config.get("id", "")})
 		say("share_more", "There are enough left over to give everyone one more!")
 		return
+	if config.get("ask", false) and sum == null:
+		for p in pieces:
+			p.draggable = false
+		var parts: Array = ["%d ÷ %d =" % [pieces.size(), plates.size()], counts[0]]
+		if leftover:
+			parts.append_array([tr("left over"), left])
+		ask_sum(parts, Rect2(150, 266, 700, 86), PILE, "How many did each one get? Write it on the paper.", tr("Count what lies in one of them."), check)
+		return
 	var text := tr(str(config.get("feedback", {}).get("all_good", "Fair shares: {n} each!"))).replace("{n}", str(counts[0])).replace("{left}", str(left))
 	prompt_changed.emit(put_number_words(text, {"each": counts[0], "spare": left}))
 	AudioService.play("step")
@@ -143,15 +156,20 @@ func check() -> void:
 
 
 func reset_step() -> void:
+	clear_sum()
+	actions_changed.emit([{"label": tr("Done"), "primary": true, "icon": "yes", "callback": check}])
 	for place in _all_places():
 		for c in place.contents.duplicate():
 			place.take(c)
 	for p in pieces:
+		p.draggable = true
 		tween_to(p, p.home)
 	queue_redraw()
 
 
 func show_hint() -> void:
+	if hint_sum():
+		return
 	# Deal one more onto the plate with fewest, as a child would: one each, round.
 	var fewest := plates[0]
 	for p in plates:
@@ -185,4 +203,7 @@ func _draw() -> void:
 		var label := str(place.data.get("label", ""))
 		if not label.is_empty():
 			draw_string(font, Vector2(r.position.x - 6, r.end.y + 30), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x + 12, 22 if plates.size() <= 4 else 18, Color("3b3430"))
+	if sum:
+		draw_sum()
+		return
 	BoardArt.wood_box(self, PILE)

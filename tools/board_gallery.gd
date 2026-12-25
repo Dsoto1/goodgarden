@@ -29,6 +29,8 @@ func _ready() -> void:
 			out = a.substr(6)
 		elif a == "--older":
 			Settings.set_value("work_level", "older")
+		elif a.begins_with("--level="):
+			Settings.set_value("work_level", a.substr(8))
 		elif a.begins_with("--text="):
 			Settings.set_value("text_scale", float(a.substr(7)))
 	get_tree().root.theme = UiStyle.build_theme(UiStyle.text_scale())

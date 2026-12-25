@@ -26,6 +26,13 @@ const PRIMITIVES := {
 	"compose_letter": "res://scripts/activity/primitives/compose_letter.gd",
 	"follow_directions": "res://scripts/activity/primitives/follow_directions.gd",
 	"share_equally": "res://scripts/activity/primitives/share_equally.gd",
+	"tens_and_ones": "res://scripts/activity/primitives/tens_and_ones.gd",
+	"set_clock": "res://scripts/activity/primitives/set_clock.gd",
+	"share_loaf": "res://scripts/activity/primitives/share_loaf.gd",
+	"plant_rows": "res://scripts/activity/primitives/plant_rows.gd",
+	"cut_timber": "res://scripts/activity/primitives/cut_timber.gd",
+	"read_and_find": "res://scripts/activity/primitives/read_and_find.gd",
+	"spend_well": "res://scripts/activity/primitives/spend_well.gd",
 }
 
 

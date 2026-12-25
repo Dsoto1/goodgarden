@@ -32,6 +32,7 @@ var air := preload("res://scripts/world/valley_air.gd").new()
 var window_light := preload("res://scripts/world/window_light.gd").new()
 var friendships := preload("res://scripts/world/friendships.gd").new()
 var christmas := ChristmasTown.new()
+var stories := VillageStories.new() # the neighbours' own habits and stories
 
 
 func _ready() -> void:
@@ -121,6 +122,8 @@ func _ready() -> void:
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
 	friendships.name = "Friendships"
 	add_child(friendships)
+	stories.name = "VillageStories"
+	add_child(stories)
 	_neighbourhood()
 	add_child(window_light)
 	add_child(preload("res://scripts/world/nesting_birds.gd").new())

@@ -73,7 +73,10 @@ static func run(suite: Node, main: Main) -> void:
 	Journal.add("work", "Another flower.", Gifts.journal_key(MIRIAM) + "_265")
 	Days.end_day()
 	suite.eq(friends._topic(MIRIAM), "again", "an old garden with an earlier flower reply can receive another")
-	suite.eq(friends._topic(TOBIAS), "", "the baker does not repeat a stale story")
+	# (Something of his own that this garden's flour gave him to say is new,
+	# and said once: see tests/village_soul.gd.)
+	var baker := friends._topic(TOBIAS)
+	suite.check(baker.is_empty() or baker.begins_with("story."), "the baker does not repeat a stale story (got %s)" % baker)
 
 	for key: String in WorldState.to_save():
 		if not before.world.has(key):

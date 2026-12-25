@@ -300,6 +300,7 @@ static func in_game(suite: Node, main: Main) -> void:
 		again.close()
 	# On another page, with the child beside the parent.
 	suite.check(ActivityRunner.practised("home_eggs", true, "older") and LearningRecord.of("home_eggs").times == 1 and LearningRecord.of("home_eggs").alone == 0, "a lesson done together elsewhere is remembered the same way")
+	suite.eq(Observations.entries().back()["data"], {"level": "older", "practice": true}, "and noted as practice, at its level")
 	# The village job of the same day fulfils a plan just as well.
 	_put([_item("i3", LESSON)])
 	if ActivityRunner.can_start(LESSON):

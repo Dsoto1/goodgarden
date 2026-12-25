@@ -48,8 +48,8 @@
 			"hint": "Show me the next sound.",
 			"words": [
 				"sun",
-				"fish",
-				"lamb"
+				"f-i-sh",
+				"l-a-mb"
 			],
 			"pictures": {
 				"sun": "sun",
@@ -62,9 +62,9 @@
 			"older": {
 				"words": [
 					"sun",
-					"fish",
-					"lamb",
-					"tree"
+					"f-i-sh",
+					"l-a-mb",
+					"t-r-ee"
 				],
 				"show_letters": false,
 				"extra_letters": 3,
