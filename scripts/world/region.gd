@@ -159,7 +159,7 @@ func due(holder: Node3D, made_of: Array) -> bool:
 func _on_fact_changed(key: String, _value: Variant) -> void:
 	# These record the time of a visit. No scenery or workbench depends on
 	# them. A smile should never rebuild the orchard and the child's beds.
-	if key.begins_with("friendship.heard.") or key == "valley.free_play":
+	if key.begins_with("friendship.heard.") or key.begins_with(VillageStories.SAID) or key == "valley.free_play":
 		return
 	# Activity counters and personal history can unlock jobs, but only
 	# the associated world effects (a bed, a sign, etc.) change scenery.

@@ -29,6 +29,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ### Earlier work and open playtests
 
+**The villagers' own lives, 25 December** — [What a child can come upon, how it is made, numbers](review/VILLAGE_SOUL.md). Assignment 4, on `main` since 25 December. Three neighbours have habits and a story that goes on through the year (a wildflower patch, a harvest loaf, a treehouse with a room up the ladder). Next: the owner's look at the pictures; the treehouse and its ladder on a real tablet; an agreement with hide-and-seek, the playmates and Saturday before a real child sits on the porch; then the remaining neighbours (Miss Ruth first: `VillageStories.CAST`).
+
 **Smooth edges, 25 December** — [What changed and what to try](TABLETS.md#smooth-edges-2026-12-25-against-3f61410). Next: a minute in the market on the family's iPad and MacBook, before and after.
 
 **Free time around the valley, 24 December** — [What changed](review/FREE_TIME.md), on `main` since 25 December. The lead is working on [ages and levels](design/AGES.md) and when free play opens during the day.
