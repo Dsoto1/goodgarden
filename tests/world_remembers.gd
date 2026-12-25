@@ -35,6 +35,8 @@ static func run(suite: Node) -> void:
 	await _winter(suite, things.wild_spring_flowers)
 	_out_of_the_way(suite, main, things)
 	await _saved(suite, main, things, path)
+	main.quit_to_title()
+	await suite.frames(2)
 	main.queue_free()
 	await suite.frames(3)
 	SaveService.delete_save()

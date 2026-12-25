@@ -39,10 +39,12 @@ var achievement: String
 var unavailable_text: String
 var review_status: String
 var source: Dictionary
-## Changes for older children (about 8-10): "intro", "outro" and
-## "journal_line" replace the usual ones; each step may also carry its own
+## Changes for older children (about 7-8): "intro", "outro", "journal_line" and
+## "achievement" replace the usual ones; each step may also carry its own
 ## "older" settings. See at_level().
 var older: Dictionary
+## The same for the oldest (about 9-10), on top of "older".
+var oldest: Dictionary
 ## Alternative boards and narration for specific days of a repeatable job.
 ## The original ID, prerequisites and completion effects always stay the same.
 var variations: Array
@@ -75,6 +77,7 @@ static func from_dict(data: Dictionary) -> ActivityDefinition:
 	def.review_status = str(data.get("review_status", ""))
 	def.source = data.get("source", {})
 	def.older = data.get("older", {})
+	def.oldest = data.get("oldest", {})
 	def.variations = data.get("variations", [])
 	def.prayer = bool(data.get("prayer", false))
 	return def
@@ -109,27 +112,37 @@ func with_variation(choice: Dictionary) -> ActivityDefinition:
 	# A different board on this date did different work: name that work.
 	def.achievement = str(choice.get("achievement", "" if choice.has("journal_line") else achievement))
 	def.older = choice.get("older", {})
+	def.oldest = choice.get("oldest", {})
 	return def
 
 
-## This activity as it is offered at a work level ("younger" or "older").
-## For older children each step's "older" settings are laid over its usual
-## ones, so the same work asks a little more (bigger numbers, fewer helps).
+## This activity as it is offered at a work level (LearningRecord.LEVELS).
+## "older" lays each step's "older" settings over its usual ones, so the same
+## work asks a little more (bigger numbers, fewer helps). "oldest" lays its own
+## on top of those: where a lesson has none, the oldest children get the older
+## version. A step may name the "levels" it is for; others never meet it.
 func at_level(level: String) -> ActivityDefinition:
-	if level != "older":
+	var layers: Array = {"older": ["older"], "oldest": ["older", "oldest"]}.get(level, [])
+	if layers.is_empty() and not steps.any(func(step: Variant) -> bool: return step is Dictionary and step.has("levels")):
 		return self
 	var def := _copy()
 	def.steps = []
 	for step: Variant in steps:
 		var cfg: Dictionary = (step as Dictionary).duplicate(true)
-		var extra: Dictionary = cfg.get("older", {})
-		cfg.erase("older")
-		cfg.merge(extra, true)
+		if not level in cfg.get("levels", [level]):
+			continue
+		var over := layers.map(func(name: String) -> Dictionary: return cfg.get(name, {}))
+		for key: String in ["older", "oldest", "levels"]:
+			cfg.erase(key)
+		for extra: Dictionary in over:
+			cfg.merge(extra, true)
 		def.steps.append(cfg)
-	def.intro = older.get("intro", intro)
-	def.outro = older.get("outro", outro)
-	def.journal_line = str(older.get("journal_line", journal_line))
-	def.achievement = str(older.get("achievement", achievement))
+	for name: String in layers:
+		var words: Dictionary = get(name)
+		def.intro = words.get("intro", def.intro)
+		def.outro = words.get("outro", def.outro)
+		def.journal_line = str(words.get("journal_line", def.journal_line))
+		def.achievement = str(words.get("achievement", def.achievement))
 	return def
 
 

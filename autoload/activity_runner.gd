@@ -12,6 +12,11 @@ signal activity_started(def: ActivityDefinition)
 signal activity_committed(def: ActivityDefinition)
 ## `completed` is false when the child set the work aside to finish later.
 signal activity_finished(def: ActivityDefinition, completed: bool)
+## The same for practise(): nothing in the village listens to this one.
+signal practice_finished(def: ActivityDefinition, completed: bool)
+## Every lesson of a planned unit is done, once for each unit
+## (LearningPlan). Nothing is made of it yet.
+signal unit_finished(unit_id: String)
 
 const WORKSPACE_SCENE := "res://scenes/activities/activity_workspace.tscn"
 
@@ -22,7 +27,11 @@ var workspace: ActivityWorkspace
 ## The last work the child finished (as it was offered: day and level), so
 ## the finishing card can name it after `current` is cleared.
 var last_completed: ActivityDefinition
+## The board is open only for its own sake (see practise).
+var practising := false
 var _committed := false
+var _helped := false
+var _level := ""
 
 
 func is_running() -> bool:
@@ -42,7 +51,43 @@ func start(activity_id: String) -> bool:
 	if not can_start(activity_id):
 		push_warning("ActivityRunner: cannot start '%s' now" % activity_id)
 		return false
-	current = Content.get_activity(activity_id).on_day(Days.current_day).at_level(str(Settings.get_value("work_level")))
+	practising = false
+	_open(Content.get_activity(activity_id).on_day(Days.current_day), LearningRecord.level_for())
+	return true
+
+
+## The same board from any page: a lesson a grown-up picked, or the one in the
+## morning letter. It is remembered as learning (LearningRecord, the plan and
+## the grown-ups' notes) and changes nothing else: no job done, no gift, no
+## journal page, nothing in the village. `level` "" is the child's own.
+func practise(activity_id: String, level := "") -> bool:
+	var def := Content.get_activity(activity_id)
+	# With no garden open there is nobody to remember it for, and saving would
+	# write an empty garden over the last one.
+	if def == null or is_running() or not Settings.garden_active:
+		return false
+	practising = true
+	_open(def, level if level in LearningRecord.LEVELS else LearningRecord.level_for())
+	return true
+
+
+## A lesson done on another page with the child of the open garden. It is
+## remembered just like practise().
+func practised(activity_id: String, helped: bool, level: String) -> bool:
+	var def := Content.get_activity(activity_id)
+	if def == null or is_running() or not Settings.garden_active:
+		return false
+	_helped = helped
+	_level = level
+	_remember(def, int(WorldState.get_fact(completion_fact(activity_id), 0)))
+	SaveService.autosave()
+	return true
+
+
+func _open(def: ActivityDefinition, level: String) -> void:
+	current = def.at_level(level)
+	_level = level
+	_helped = false
 	GameState.push_mode(GameState.Mode.REFLECTION if current.is_reflection() else GameState.Mode.ACTIVITY)
 	Observations.record("activity_started", current.id)
 	workspace = load(WORKSPACE_SCENE).instantiate()
@@ -52,7 +97,6 @@ func start(activity_id: String) -> bool:
 	(host if host else get_tree().root).add_child(workspace)
 	workspace.run(current)
 	activity_started.emit(current)
-	return true
 
 
 ## Only unfinished boards can be set aside. A child leaving during the
@@ -76,6 +120,11 @@ func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
 		return
 	_committed = true
 	var def := current
+	var before := int(WorldState.get_fact(completion_fact(def.id), 0))
+	if practising:
+		_remember(def, before)
+		SaveService.autosave()
+		return
 	var tokens := {"day": Days.current_day, "activity": def.id}
 	for step_id: String in results:
 		for key: String in results[step_id]:
@@ -85,7 +134,7 @@ func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
 		WorldState.set_fact("chapel.keepsake", tokens["story.keepsake"])
 	WorldState.increment(completion_fact(def.id))
 	WorldState.set_fact("activity.%s.last_day" % def.id, Days.current_day)
-	Observations.record("activity_completed", def.id)
+	_remember(def, before)
 	last_completed = def
 	if not def.journal_line.is_empty():
 		# Practical work leaves a stamp on the day's journal page; stories
@@ -95,6 +144,16 @@ func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
 	_offer_real_world_invitation(def)
 	activity_committed.emit(def)
 	SaveService.autosave()
+
+
+## What a grown-up may want to look back on. Stories and prayers are only met:
+## nothing says they were done alone, or at which level.
+func _remember(def: ActivityDefinition, before: int) -> void:
+	Observations.record("activity_completed", def.id)
+	LearningRecord.note(def.id, not _helped and not def.ends_quietly(), _level, before)
+	var unit := LearningPlan.finished(def.id)
+	if not unit.is_empty():
+		unit_finished.emit(unit)
 
 
 func _finish() -> void:
@@ -108,7 +167,11 @@ func _finish() -> void:
 	workspace = null
 	current = null
 	GameState.pop_mode(GameState.Mode.REFLECTION if def.is_reflection() else GameState.Mode.ACTIVITY)
-	activity_finished.emit(def, completed)
+	if practising:
+		practising = false
+		practice_finished.emit(def, completed)
+	else:
+		activity_finished.emit(def, completed)
 
 
 func _offer_real_world_invitation(def: ActivityDefinition) -> void:
@@ -121,6 +184,7 @@ func _offer_real_world_invitation(def: ActivityDefinition) -> void:
 
 func _on_observed(kind: String, data: Dictionary) -> void:
 	if current:
+		_helped = _helped or kind == "help_requested"
 		Observations.record(kind, current.id, data)
 
 
