@@ -1,0 +1,480 @@
+extends RefCounted
+## The small discoveries out in the valley (docs/review/VALLEY_WONDERS.md),
+## each by itself: a finger's touch through the player's own code, what answers
+## it, and that it goes to sleep again and leaves everything else alone.
+
+const STEP := 1.0 / 60.0
+
+
+static func run(suite: Node) -> void:
+	var main: Main = load("res://scenes/main.tscn").instantiate()
+	suite.add_child(main)
+	await suite.frames()
+	main.start_new_game()
+	await suite.frames(3)
+	var still: bool = Settings.get_value("reduced_motion")
+	Settings.set_value("reduced_motion", false)
+	for discovery: Callable in [ladybug_boat, fountain_fish]:
+		await discovery.call(suite, main)
+	randomize()
+	Settings.set_value("reduced_motion", still)
+	main.quit_to_title()
+	await suite.frames(2)
+	main.queue_free()
+	await suite.frames(2)
+
+
+# --- Spring: the ladybug's little boat ------------------------------------------
+
+static func ladybug_boat(suite: Node, main: Main) -> void:
+	const Boat := preload("res://scripts/world/wonders/ladybug_boat.gd")
+	var world := main.world
+	var child := world.player
+	var home: Region = world.regions.home
+	var boat: Boat = home.get_node("LadybugBoat")
+	var middle := boat.global_position
+	var stand := boat.to_global(boat.use.stand)
+	await _day(suite, 50)
+	await _stand(suite, world, home, -5.62, 3.98)
+	suite.check(not boat.visible and child._thing_at(_seen_at(child, middle)) != boat.use, "in summer the rain tub is only a rain tub")
+	await _day(suite, 5)
+	var saved := _memory()
+	suite.check(boat.visible and _asleep(boat) and boat.aboard == 0.0 and _drawn(boat) == 4, "on a spring morning a ladybug sits on its rim beside a floating leaf, and nothing works (%d draws)" % _drawn(boat))
+
+	# The first tap: the child walks up beside the tub, and she climbs aboard.
+	await _stand(suite, world, home, -3.0, 6.2)
+	boat.settle()
+	_tap(child, middle + Vector3(.2, 0, .1))
+	suite.check(child.walk_goal() != null and not boat.rings.is_still() and boat.touches == 0, "the water answers at once, while the child walks over")
+	for i in 400:
+		if boat.touches > 0:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(boat.touches == 1 and child.global_position.distance_to(stand) < .35, "beside the tub, not in front of it, the child stops (%.2f m)" % child.global_position.distance_to(stand))
+	suite.check(boat.lean.is_over() and boat.mood == Boat.BOARDS, "the view leans over the water, and she sets out for the leaf")
+	seed(3)
+	var trip := _sail(boat, 3.0)
+	suite.check(trip.aboard < 1.6 and trip.apart < .03 and trip.jolt < .02, "she climbs aboard in %.1f s and stays aboard, without a jump (%.3f m)" % [trip.aboard, trip.jolt])
+	suite.check(boat.mood == Boat.SAILS and trip.far > .1, "and the leaf sails off across the water")
+
+	# A finger in the water sends it the other way. On the leaf, it turns it.
+	var worst := INF
+	for i in 8:
+		_afloat(boat, Vector2.ZERO, i * 2.1)
+		var from := Vector2.from_angle(TAU * i / 8.0) * .34
+		_tap(child, boat.to_global(Vector3(from.x, 0, from.y)))
+		_sail(boat, 1.5)
+		worst = minf(worst, boat.at.dot(-from.normalized()))
+	suite.check(worst > .09, "a ring from any side carries it away from the finger (%.2f m)" % worst)
+	var turns := []
+	for side: float in [-1.0, 1.0]:
+		_afloat(boat, Vector2(0, .05), .3)
+		var near := boat.at + Vector2.from_angle(.3).orthogonal() * -.09 * side
+		_tap(child, boat.to_global(Vector3(near.x, 0, near.y)))
+		_sail(boat, 1.2)
+		turns.append(snappedf(angle_difference(.3, boat.way), .01))
+	suite.check(turns[0] * turns[1] < 0.0 and absf(turns[0]) > .6 and absf(turns[1]) > .6, "a finger on either side of the leaf turns it round (%s)" % [turns])
+	var where := []
+	for i in 3:
+		_afloat(boat, Vector2.ZERO, .4)
+		_tap(child, boat.to_global(Vector3(.25, 0, .2)))
+		_sail(boat, 4.0)
+		where.append(boat.at)
+	suite.check(boat.at.length() > .05 and boat.rings.get_child_count() == 2, "it goes on by itself for a while %s" % [where])
+
+	# Drumming fingers, a slow tablet, and a finger that only slides past.
+	var here := child.global_position
+	var touches := boat.touches
+	var wild := {"outside": 0, "jolt": 0.0, "apart": 0.0}
+	for i in 60:
+		_tap(child, boat.to_global(Vector3(randf_range(-.4, .4), 0, randf_range(-.4, .4))))
+		var some := _sail(boat, .15)
+		wild.outside += some.outside
+		wild.jolt = maxf(wild.jolt, some.jolt)
+		wild.apart = maxf(wild.apart, some.apart)
+	suite.check(boat.touches == touches + 60 and wild.outside == 0 and wild.jolt < .03 and wild.apart < .03, "sixty quick taps leave her afloat, inside the rim and on her leaf %s" % wild)
+	suite.check(child.global_position.distance_to(here) < .1 and boat._waves.size() <= 6, "and the child where they were")
+	var ends := []
+	for fps: float in [60.0, 15.0]:
+		_afloat(boat, Vector2(.1, 0), 1.0)
+		_tap(child, boat.to_global(Vector3(-.2, 0, .1)))
+		for i in int(fps * 3.0):
+			boat._process(1.0 / fps)
+		ends.append(boat.at)
+	suite.check(ends[0].distance_to(ends[1]) < .005, "a slow tablet sees the same voyage (%s)" % [ends])
+	boat.settle()
+	touches = boat.touches
+	suite.check(_slide(child, middle) and boat.touches == touches and boat.mood == Boat.ASHORE, "a finger that slides past still leads the child")
+
+	# Left alone, she comes in.
+	child.teleport(stand + Vector3.UP * .05, -.7)
+	world.rig.snap()
+	_tap(child, middle)
+	trip = _sail(boat, 60.0)
+	suite.check(trip.slept > 9.0 and trip.slept < 40.0 and boat.mood == Boat.ASHORE and trip.jolt < .02, "left alone she comes in to the rim after a while, steps ashore, and the game rests (%.0f s)" % trip.slept)
+	suite.check(boat._bug.position.y > .09 and Vector2(boat._bug.position.x, boat._bug.position.z).length() > .57 and boat._leaf.position.y < .03, "she is back on the wood, and her leaf lies beside her")
+	_tap(child, middle)
+	_sail(boat, 4.0)
+	suite.check(boat.mood == Boat.SAILS and boat.aboard == 1.0, "another tap, and she is off again from there")
+	boat._patience = 0.0
+	_sail(boat, 1.0)
+	suite.check(boat.mood == Boat.COMES_IN, "on her way in")
+	_tap(child, middle)
+	suite.check(boat.mood == Boat.SAILS, "a tap calls her out again")
+
+	# Whatever else is there keeps its touches.
+	boat.settle()
+	suite.check(not boat.use.is_marked() and not boat.use in Interaction.nearby() and boat.use.finished_today(), "no light, picture or button points at it")
+	var lost := []
+	var most := 0.0
+	for from: Vector2 in [Vector2(-5.62, 3.98), Vector2(-3.0, 6.2), Vector2(-6.7, 5.4), Vector2(-1.4, 4.4), Vector2(-5.4, .4)]:
+		await _stand(suite, world, home, from.x, from.y)
+		var kept := _keeps_touches(child, boat.use)
+		lost.append_array(kept.lost)
+		most = maxf(most, kept.share)
+	suite.check(lost.is_empty() and most < .08, "bench, flowers, eggs and door keep their touches; the tub takes %d%% of the view for a child right behind it, and less from anywhere else %s" % [roundi(most * 100), lost.slice(0, 4)])
+	await _stand(suite, world, home, -5.62, 3.98)
+	boat.call_her()
+	suite.check(boat.mood == Boat.BOARDS and not boat.rings.is_still(), "a key works too")
+
+	# Rain, snow and Less motion; a day that ends; a tablet put away.
+	boat.settle()
+	await _day(suite, 7)
+	suite.check(_asleep(boat), "in the rain it sleeps like any other day")
+	_tap(child, middle)
+	boat.rings.clear()
+	for i in 90:
+		boat._process(STEP)
+	suite.check(Days.raining() and not boat.rings.is_still(), "and while somebody plays, drops ring on the water")
+	Settings.set_value(Christmas.KEY, true)
+	suite.check(not boat.visible and _asleep(boat) and not boat.use.enabled, "no ladybug sails in the snow")
+	Settings.set_value(Christmas.KEY, false)
+	suite.check(boat.visible and boat.mood == Boat.ASHORE, "and she is back with the spring")
+	_tap(child, middle)
+	boat._process(9.0)
+	suite.check(_asleep(boat) and boat.mood == Boat.ASHORE and not boat.lean.is_over(), "a tablet put away in mid-voyage wakes to a ladybug on the rim")
+	_tap(child, middle)
+	boat._process(STEP)
+	Days.day_started.emit(5)
+	suite.check(_asleep(boat) and boat.aboard == 0.0, "so does a new morning")
+	_tap(child, middle)
+	child.teleport(Vector3(60, 0, 60), 0)
+	world.rig.snap()
+	boat._process(STEP)
+	suite.check(_asleep(boat), "nothing sails behind the child's back")
+	await _day(suite, 5)
+	await _stand(suite, world, home, -5.62, 3.98)
+	Settings.set_value("reduced_motion", true)
+	_tap(child, middle)
+	var first := boat.at
+	suite.check(boat.aboard == 1.0 and not boat.is_processing() and boat.rings._look.get_shader_parameter("still"), "with Less motion she is simply aboard, and nothing moves")
+	_tap(child, boat.to_global(Vector3(-.3, 0, -.2)))
+	suite.check(boat.at.distance_to(first) > .1 and not boat.is_processing(), "and after the next touch the leaf lies somewhere else")
+	Settings.set_value("reduced_motion", false)
+	suite.check(boat.aboard == 0.0 and _memory() == saved, "a voyage leaves nothing in the save or the journal")
+
+
+## Out on the water, pointing that way, as if she had been sailing for a while.
+static func _afloat(boat: Node3D, at: Vector2, way: float) -> void:
+	boat.settle()
+	boat.mood = boat.SAILS
+	boat.aboard = 1.0
+	boat.at = at
+	boat.way = way
+	boat._facing = way
+	boat._clock = 0.0
+
+
+## Runs the boat on by itself for up to `seconds`, until it sleeps.
+static func _sail(boat: Node3D, seconds: float) -> Dictionary:
+	var out := {"aboard": INF, "apart": 0.0, "jolt": 0.0, "far": 0.0, "outside": 0, "slept": INF}
+	var from: Vector2 = boat.at
+	var before: Vector3 = boat._bug.position
+	var tip := Vector3(0, 0, .19)
+	for i in int(seconds / STEP):
+		if not boat.is_processing():
+			out.slept = i * STEP
+			break
+		boat._process(STEP)
+		out.jolt = maxf(out.jolt, boat._bug.position.distance_to(before))
+		before = boat._bug.position
+		out.far = maxf(out.far, boat.at.distance_to(from))
+		if boat.aboard >= 1.0:
+			out.aboard = minf(out.aboard, i * STEP)
+			if boat._hop <= 0.0:
+				out.apart = maxf(out.apart, boat._bug.position.distance_to(boat._leaf.transform * boat.CREW))
+		for end: Vector3 in [tip, -tip]:
+			var p: Vector3 = boat._leaf.transform * end
+			if Vector2(p.x, p.z).length() > .58:
+				out.outside += 1
+	return out
+
+
+# --- Summer: the fountain fish --------------------------------------------------
+
+static func fountain_fish(suite: Node, main: Main) -> void:
+	const Pool := preload("res://scripts/world/wonders/fountain_fish.gd")
+	var world := main.world
+	var child := world.player
+	var village: Region = world.regions.village
+	var pool: Pool = village.get_node("FountainFish")
+	await _day(suite, 10)
+	await _stand(suite, world, village, 0, 2.6)
+	var front := pool.to_global(Vector3(.7, 0, .8))
+	suite.check(not pool.visible and child._thing_at(_seen_at(child, front)) != pool.use, "in spring the fountain is a fountain, to walk round")
+	await _day(suite, 50)
+	await _stand(suite, world, village, 0, 2.6)
+	var saved := _memory()
+	pool.settle()
+	suite.check(pool.visible and _at_rest(pool), "a summer fountain draws nothing more and does no work until it is touched")
+
+	# A finger on the water.
+	seed(11)
+	var here := child.global_position
+	_finger(child, _seen_at(child, front), true)
+	suite.check(pool.rings._rings.visible and pool.touches == 0 and pool.mood == Pool.AWAY, "a ring spreads as the finger lands, and the fish waits for it to lift")
+	_finger(child, _seen_at(child, front), false)
+	suite.check(pool.touches == 1 and pool.mood == Pool.COMES and child.walk_goal() == null and pool.use.reach == pool.use.beside, "a tap calls the fish at once, with nobody sent walking")
+	suite.check(pool._spot.distance_to(Vector2(.7, .8)) < .03, "the ring is where the finger was (%s)" % pool._spot)
+	var visit := _swim(pool, 14.0)
+	suite.check(visit.nearest < .3 and visit.arrived < 2.5, "the fish comes to the ring in %.1f s and noses round it (%.2f m)" % [visit.arrived, visit.nearest])
+	suite.check(visit.outside.is_empty(), "it keeps to the water, clear of the stone and the rim %s" % [visit.outside])
+	suite.check(visit.jolt < .16, "it never jumps from place to place (%.2f m)" % visit.jolt)
+	suite.check(visit.slept > 3.0 and visit.slept < 11.0 and not pool._bodies.visible, "it dives, and the game rests again after %.1f s" % visit.slept)
+	suite.check(child.global_position.distance_to(here) < .1, "the child stays where they were")
+
+	# The same visit on a slow tablet.
+	var ends := []
+	for fps: float in [60.0, 15.0]:
+		pool.settle()
+		pool._clock = 0.0
+		pool._alone = 0
+		pool.fish[0].way = 0.0
+		pool.fish[0].beat = 0.0
+		seed(5)
+		_tap(child, front)
+		for i in int(fps * 3.0):
+			pool._process(1.0 / fps)
+		ends.append(pool.fish[0].at)
+	suite.check(ends[0].distance_to(ends[1]) < .02, "a slow tablet sees the same swim (%s)" % [ends])
+
+	# Another ring: it turns and follows. Drumming fingers make it hurry.
+	pool.settle()
+	_tap(child, front)
+	_swim(pool, 1.6)
+	var other := pool.to_global(Vector3(-.9, 0, .5))
+	_tap(child, other)
+	var follows := _swim(pool, 3.0)
+	suite.check(follows.nearest < .3, "it follows the next ring across the pool (%.2f m)" % follows.nearest)
+	var outside := []
+	var leaps := 0
+	for i in 60:
+		_tap(child, pool.to_global(Vector3.BACK.rotated(Vector3.UP, sin(i * .7) * 1.1) * randf_range(.7, 1.4)))
+		var were := pool.fish[0].leaping
+		outside.append_array(_swim(pool, .15).outside)
+		leaps += 1 if pool.fish[0].leaping and not were else 0
+	suite.check(outside.is_empty() and leaps > 0 and leaps < 40, "sixty quick taps make it leap now and then (%d), and it always comes down in the pool %s" % [leaps, outside.slice(0, 3)])
+	suite.check(pool.rings.get_child_count() == 2 and pool.rings._rings.multimesh.instance_count == pool.Rings.RINGS and child.global_position.distance_to(here) < .1, "no amount of splashing makes more rings or moves the child")
+	suite.check(_swim(pool, 30.0).slept < 29.0, "and then it rests")
+
+	# It may come back with a friend.
+	pool.settle()
+	_tap(child, front)
+	pool._alone = 3
+	var close := INF
+	var both := 0.0
+	for i in 1800:
+		_run(pool)
+		if pool.fish[0].shown() and pool.fish[1].shown():
+			both += STEP
+			if both > .8 and pool.mood == Pool.TOGETHER:
+				close = minf(close, pool.fish[0].at.distance_to(pool.fish[1].at))
+	suite.check(both > 4.0 and close > .14 and _at_rest(pool), "later it brings a friend for a lap, side by side (%.1f s, %.2f m), and both go down again" % [both, close])
+
+	# A finger that slides past is steering.
+	var touches := pool.touches
+	var steering := _slide(child, front)
+	suite.check(steering and pool.touches == touches and pool.mood == Pool.AWAY, "a finger that slides past still leads the child")
+	await _day(suite, 50)
+	await _stand(suite, world, village, 0, 2.6)
+	suite.check(not pool.use.is_marked() and not pool.use in Interaction.nearby() and pool.use.finished_today(), "no light, picture or button points at it")
+	var lost := []
+	var most := 0.0
+	for from: Vector2 in [Vector2(0, 2.6), Vector2(-3.4, 1.0), Vector2(3.2, -1.4), Vector2(.4, 6.5), Vector2(-.6, -3.2)]:
+		await _stand(suite, world, village, from.x, from.y)
+		var kept := _keeps_touches(child, pool.use)
+		lost.append_array(kept.lost)
+		most = maxf(most, kept.share)
+	suite.check(lost.is_empty() and most < .21, "neighbours, stalls and doors keep their touches; the water takes at most %d%% of the view %s" % [roundi(most * 100), lost.slice(0, 4)])
+
+	# From farther off the child walks up first. Keys and a gamepad work too.
+	await _stand(suite, world, village, 1.5, 9.5)
+	touches = pool.touches
+	_tap(child, front)
+	suite.check(pool.touches == touches and child.walk_goal() != null, "from across the square the child walks over first")
+	for i in 400:
+		if pool.touches > touches:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(pool.touches == touches + 1 and pool._spot.distance_to(Vector2(.7, .8)) < .05, "and then the ring is still where the finger was")
+	pool.settle()
+	child.stop()
+	await _stand(suite, world, village, 0, 2.3)
+	pool.call_fish()
+	suite.check(pool.mood == Pool.COMES and absf(pool._spot.angle() - PI / 2.0) < .6, "a key touches the water in front of the child")
+
+	# Everything ends it cleanly: walking off, a new day, the tablet put away.
+	child.teleport(Vector3(60, 0, 60), 0)
+	world.rig.snap()
+	pool._process(STEP)
+	suite.check(_at_rest(pool), "nothing swims behind the child's back")
+	await _stand(suite, world, village, 0, 2.6)
+	_tap(child, front)
+	pool._process(9.0)
+	suite.check(_at_rest(pool), "a tablet put away in mid-visit wakes to a quiet pool")
+	_tap(child, front)
+	pool._process(STEP)
+	suite.check(pool.lean.is_over(), "the view leans in over the water")
+	Days.day_started.emit(50)
+	suite.check(_at_rest(pool) and not pool.lean.is_over(), "a new morning finds it asleep, and gives the view back")
+
+	# Less motion.
+	Settings.set_value("reduced_motion", true)
+	_tap(child, front)
+	suite.check(pool._bodies.visible and not pool.is_processing() and pool.rings._look.get_shader_parameter("still") and not pool.rings._drops.visible, "with Less motion the fish is simply there, beside a ring that keeps its size")
+	for i in 170:
+		await suite.get_tree().physics_frame
+	suite.check(not pool._bodies.visible and pool.lean.is_over(), "and a little later it is not, while the view stays")
+	Settings.set_value("reduced_motion", false)
+	suite.check(_at_rest(pool), "the setting puts everything to rest")
+	suite.check(_memory() == saved, "playing with the fish leaves nothing in the save or the journal")
+
+
+## Runs the pool on by itself for up to `seconds`, until it sleeps.
+static func _swim(pool: Node3D, seconds: float) -> Dictionary:
+	var out := {"nearest": INF, "arrived": INF, "outside": [], "jolt": 0.0, "slept": INF}
+	var one: RefCounted = pool.fish[0]
+	var before: Vector2 = one.at
+	for i in int(seconds / STEP):
+		if not pool.is_processing():
+			out.slept = i * STEP
+			break
+		pool._process(STEP)
+		if not one.shown():
+			before = one.at
+			continue
+		var gap: float = one.nose().distance_to(pool._spot)
+		out.nearest = minf(out.nearest, gap)
+		if gap < .3:
+			out.arrived = minf(out.arrived, i * STEP)
+		out.jolt = maxf(out.jolt, one.at.distance_to(before))
+		before = one.at
+		if one.at.length() < pool.STONE + .1 or one.nose().length() > pool.RIM or one.tail().length() > pool.RIM:
+			out.outside.append(one.at)
+	return out
+
+
+# --- What they all have in common -----------------------------------------------
+
+## One frame for a toy and whatever moves in it.
+static func _run(toy: Node3D, delta := STEP) -> void:
+	for part: Node in [toy] + toy.find_children("*", "", true, false):
+		if part.is_processing() and part.get_script() != null and part.has_method("_process"):
+			part._process(delta)
+
+
+static func _day(suite: Node, n: int) -> void:
+	Days.current_day = n
+	Days.day_started.emit(n)
+	await suite.frames(3)
+
+
+static func _stand(suite: Node, world: World, place: Node3D, x: float, z: float, yaw := 0.0) -> void:
+	var at := place.to_global(Vector3(x, 0, z))
+	if at.x < 900.0: # out of doors
+		at.y = Terrain.height(at.x, at.z)
+	world.player.teleport(at + Vector3.UP * .05, yaw)
+	await suite.frames(4)
+	world.rig.snap()
+	await suite.get_tree().physics_frame
+
+
+static func _seen_at(child: Player, at: Vector3) -> Vector2:
+	return child.camera.unproject_position(at)
+
+
+static func _finger(child: Player, at: Vector2, down: bool) -> void:
+	var touch := InputEventMouseButton.new()
+	touch.button_index = MOUSE_BUTTON_LEFT
+	touch.pressed = down
+	touch.position = at
+	if down:
+		child._unhandled_input(touch)
+	else:
+		child._input(touch)
+
+
+static func _tap(child: Player, at: Vector3) -> void:
+	var where := _seen_at(child, at)
+	_finger(child, where, true)
+	_finger(child, where, false)
+
+
+## A finger that lands on it and slides on. Says whether it led the child.
+static func _slide(child: Player, at: Vector3) -> bool:
+	var where := _seen_at(child, at)
+	_finger(child, where, true)
+	var slide := InputEventMouseMotion.new()
+	slide.position = where + Vector2(70, 10)
+	child._input(slide)
+	var steering := child._steering
+	_finger(child, where + Vector2(70, 10), false)
+	child.stop()
+	return steering
+
+
+## Goes over the whole view with a finger, with the plaything and without. A
+## finger on anything that was there before (and to a finger nothing is smaller
+## than TAP_LEAST) must still mean that.
+static func _keeps_touches(child: Player, use: Interactable, across := 32, down := 18) -> Dictionary:
+	var view := child.camera.get_viewport().get_visible_rect().size
+	var lost := []
+	var mine := 0
+	var was := use.enabled
+	for i in across * down:
+		var at := view * Vector2((i % across + .5) / across, (i / across + .5) / down)
+		use.enabled = false
+		var before := child._thing_at(at)
+		use.enabled = true
+		var after := child._thing_at(at)
+		if after == use:
+			mine += 1
+			if before != null and before.patches(child.camera).any(func(p: Rect2) -> bool: return Interaction._at_least(p, Interaction.TAP_LEAST * view.y).has_point(at)):
+				lost.append("%s at %s" % [before.prompt, Vector2i(at)])
+	use.enabled = was
+	return {"lost": lost, "share": float(mine) / (across * down)}
+
+
+## Asleep: nothing of it is drawn, and nothing of it works.
+static func _at_rest(toy: Node3D) -> bool:
+	for part: Node in [toy] + toy.find_children("*", "", true, false):
+		if part.is_processing() and not part is AudioStreamPlayer3D or part is GeometryInstance3D and (part as Node3D).is_visible_in_tree():
+			return false
+	return true
+
+
+## Nothing of it works. What there is to see of it lies still.
+static func _asleep(toy: Node3D) -> bool:
+	for part: Node in [toy] + toy.find_children("*", "", true, false):
+		if part.is_processing() and part.get_script() != null:
+			return false
+	return true
+
+
+static func _drawn(toy: Node3D) -> int:
+	return toy.find_children("*", "GeometryInstance3D", true, false).filter(func(part: GeometryInstance3D) -> bool: return part.is_visible_in_tree()).size()
+
+
+## What a play must never touch: the child's garden, and the pages of the journal.
+static func _memory() -> Array:
+	return [WorldState.to_save().hash(), Journal.entries().size()]

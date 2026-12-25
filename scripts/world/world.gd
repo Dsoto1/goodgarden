@@ -4,6 +4,7 @@ extends Node3D
 ## content/world/regions.json, the child's avatar and camera, and NPCs placed
 ## by the day definition. Also owns the world's mood (outdoor, home, chapel).
 
+const DayLight := preload("res://scripts/world/day_light.gd")
 const MOODS := {
 	"outdoor": {"sun": 0.76, "ambient": 0.28, "ambient_color": Color("c9ddfc"), "chapel_light": 0.0},
 	"home": {"sun": 0.43, "ambient": 0.36, "ambient_color": Color("ffeece"), "chapel_light": 0.0},
@@ -23,7 +24,6 @@ var sun: DirectionalLight3D
 var environment: Environment
 var npcs: Dictionary = {} # id -> NPC
 var mood := "outdoor"
-var _free_play_left := 0.0
 var _budget := preload("res://scripts/world/frame_budget.gd").new()
 var _light_transition: Tween
 var sounds := preload("res://scripts/world/valley_sounds.gd").new()
@@ -116,7 +116,7 @@ func _ready() -> void:
 	add_child(fireflies)
 	_mark_snow_holes()
 	_apply_snow()
-	_prepare_sunset()
+	_prepare_evening()
 	Days.day_started.connect(_start_morning)
 	SaveService.player_provider = player.save_state
 	Days.day_started.connect(func(_d: int) -> void: _place_npcs())
@@ -131,6 +131,7 @@ func _ready() -> void:
 	add_child(preload("res://scripts/world/story_discoveries.gd").new())
 	add_child(preload("res://scripts/world/prayer_garden.gd").new())
 	add_child(preload("res://scripts/world/meadow_friends.gd").new())
+	add_child(preload("res://scripts/world/free_time.gd").new())
 	var ladybird := preload("res://scripts/world/ladybird.gd").new()
 	ladybird.name = "Ladybird"
 	add_child(ladybird)
@@ -142,6 +143,7 @@ func _ready() -> void:
 	if _budget.level > 0:
 		_cover_reach()
 	add_child(sounds)
+	add_child(preload("res://scripts/world/village_evening.gd").new())
 	christmas.name = "ChristmasTown"
 	add_child(christmas)
 	christmas.build(self)
@@ -197,9 +199,6 @@ func _limit_detail_range() -> void:
 func _on_setting_changed(key: String) -> void:
 	if key == "reduced_motion":
 		Style.apply_settings()
-		if Settings.get_value("reduced_motion") and _sunset and _sunset.is_running():
-			_sunset.kill()
-			set_evening(1.0)
 		_apply_snow()
 	elif key == "scenery_quality":
 		_budget.level = 0
@@ -207,7 +206,7 @@ func _on_setting_changed(key: String) -> void:
 		_budget.reset_samples()
 		Settings.set_value("picture_level", 0)
 		Settings.set_value("picture_finest", -1)
-		set_process(Quality.adaptive() or _free_play_left > 0.0)
+		set_process(_has_to_watch())
 		_apply_budget()
 		air.refresh(mood == "outdoor")
 	elif key == Christmas.KEY:
@@ -227,12 +226,8 @@ func _process(delta: float) -> void:
 	if (not GameState.is_exploring() and not resting) or get_viewport().disable_3d:
 		_budget.reset_samples()
 		return
-	if _free_play_left > 0.0:
-		_free_play_left = maxf(0.0, _free_play_left - delta)
-		if _free_play_left == 0.0:
-			set_process(Quality.adaptive())
-			begin_evening()
-			WorldState.set_fact("valley.free_evening_day", Days.current_day)
+	if free_play >= 0.0:
+		_play_on(delta)
 	if Quality.adaptive() and _budget.sample(delta, not rig.indoors()):
 		# Start there next time, rather than find it again on the doorstep.
 		Settings.set_value("picture_level", _budget.level)
@@ -638,6 +633,8 @@ func place_npcs() -> void:
 func _place_npcs() -> void:
 	for id: String in npcs:
 		var npc: NPC = npcs[id]
+		if npc.routine and npc.routine.gone:
+			continue # at home for the night
 		var a := anchor(Days.npc_anchor(id))
 		npc.visible = a != null
 		npc.talk.enabled = a != null
@@ -700,7 +697,8 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 	var direct: float = m.sun
 	var bounce: float = m.ambient
 	var sky_fill: Color = m.ambient_color
-	var snow_dusk := Days.snow() * evening if outside else 0.0
+	var snow_dusk := Days.snow() * evening * (1.0 - night) if outside else 0.0
+	var moon := smoothstep(0.45, 1.0, night)
 	if outside:
 		# Keep an amber rim on the roofs while the shaded grass cools.
 		var twilight := smoothstep(0.4, 1.0, evening) * (0.35 if rain else 1.0)
@@ -710,8 +708,20 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 		# Ease out of winter's noon sun reduction as the sun sets.
 		bounce += .087 * snow_dusk
 		sky_fill = sky_fill.lerp(Color("aaacf6"), evening).lerp(Color("dae5ff"), snow_dusk)
+		if night > 0.0:
+			# The last of the sun goes first, then the moon comes out.
+			direct = lerpf(direct * (1.0 - smoothstep(0.0, 0.45, night)), m.sun * 0.30 * Weather.sun_factor(), moon)
+			bounce = lerpf(bounce, bounce * 0.74, night)
+			sky_fill = sky_fill.lerp(Color("8092e6"), night)
+	elif mood == "home" and night > 0.0:
+		# Indoors the lamps are lit; what one sees of the garden lies in the dark.
+		direct *= 1.0 - 0.62 * night
+		bounce *= 1.0 - 0.10 * night
+		sky_fill = sky_fill.lerp(Color("b3a4ea"), night * 0.85)
 	RenderingServer.global_shader_parameter_set(&"gg_dusk", evening)
-	var sunlight := SUN_DAY.lerp(SUN_EVENING, evening)
+	RenderingServer.global_shader_parameter_set(&"gg_night", night)
+	RenderingServer.global_shader_parameter_set(&"gg_lamps", lamps)
+	var sunlight := SUN_DAY.lerp(SUN_EVENING, evening).lerp(MOONLIGHT, smoothstep(0.38, 0.5, night))
 	if not sun.shadow_enabled:
 		var same := _without_shadow_pass(sunlight.srgb_to_linear() * direct, sky_fill.srgb_to_linear() * bounce)
 		direct = maxf(0.001, maxf(same[0].r, maxf(same[0].g, same[0].b)))
@@ -720,11 +730,14 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 		sky_fill = (same[1] / bounce).linear_to_srgb()
 	environment.fog_density = 0.008 if rain else lerpf(0.0042, 0.0051, evening)
 	environment.fog_light_color = Color("a5c3d4") if rain else Color("a2c6e5").lerp(Color("c79dcc"), evening)
+	environment.fog_light_color = environment.fog_light_color.lerp(Color("4a5796"), night)
 	if snow_dusk > 0.0:
 		environment.fog_light_color = environment.fog_light_color.lerp(Color("ffd5bb"), .48 * snow_dusk)
 		environment.fog_density *= 1.0 - .18 * snow_dusk
 	sun.light_color = sunlight
 	sun.rotation_degrees = Vector3(lerpf(-41.0, -16.5, evening), lerpf(-42.0, -153.0, evening), 0.0)
+	if night > 0.45:
+		sun.rotation_degrees = Vector3(-34.0, -148.0, 0.0)
 	if _light_transition and _light_transition.is_running():
 		if keep_transition:
 			return
@@ -766,44 +779,97 @@ static func _layered(a: float, b: float) -> float:
 	return pow(pow(a, 1.0 / 2.2) + pow(b, 1.0 / 2.2), 2.2)
 
 
-## Resting before the sunset finishes must not turn the new morning gold.
+## Resting before the night has come must not turn the new morning gold.
 func _start_morning(_day: int) -> void:
-	if _sunset:
-		_sunset.kill()
-		_sunset = null
 	evening = 0.0
+	lamps = 0.0
+	set_night(0.0)
 	weather.evening = 0.0
 	_apply_snow()
-	_prepare_sunset()
+	_prepare_evening()
 	sounds.refresh()
 
 
-## Free days have no last job to bring on the sunset. Let it arrive after
-## three minutes of exploration. Nothing closes and the child can stay.
-## A returning child should find the same evening without another fanfare.
-func _prepare_sunset() -> void:
-	var free_day := str(Days.definition().get("invitation", "")).is_empty()
-	var returning := int(WorldState.get_fact("valley.free_evening_day", -1)) == Days.current_day if free_day else TodaysWork.all_done()
-	_free_play_left = 180.0 if free_day and not returning else 0.0
-	set_process(Quality.adaptive() or _free_play_left > 0.0)
-	if returning:
-		set_evening(1.0)
+## A returning child finds the light they left, without another fanfare. A day
+## without a letter is free play from the morning on.
+func _prepare_evening() -> void:
+	free_play = DayLight.kept(Days.current_day)
+	if free_play < 0.0 and (_free_day() or TodaysWork.all_done()):
+		free_play = 0.0
+	_light_in = 0.0
+	if free_play >= 0.0:
+		_light_the_day()
+	set_process(_has_to_watch())
 
 
-## Once the day's work is done, the light turns slowly golden: the sun warms
-## and the sky's edge goes peach and pink, a gentle sign the day is ending.
-## A new morning brings the daylight back.
+## The day's work is done: the rest of it belongs to the child.
+func begin_free_play() -> void:
+	if free_play < 0.0:
+		free_play = 0.0
+		DayLight.keep(Days.current_day, 0.0)
+		set_process(true)
+
+
+## Straight on to the sunset (for tests and pictures).
 func begin_evening() -> void:
-	if evening > 0.0 or (_sunset and _sunset.is_running()):
+	free_play = maxf(free_play, DayLight.daylight(_free_day()))
+	set_process(true)
+
+
+func _free_day() -> bool:
+	return str(Days.definition().get("invitation", "")).is_empty()
+
+
+func _has_to_watch() -> bool:
+	return Quality.adaptive() or free_play >= 0.0 and free_play < DayLight.over(_free_day())
+
+
+func _play_on(delta: float) -> void:
+	var free_day := _free_day()
+	if free_play >= DayLight.over(free_day):
 		return
-	var seconds := 0.01 if Settings.get_value("reduced_motion") else EVENING_SECONDS
-	_sunset = create_tween()
-	_sunset.tween_method(set_evening, 0.0, 1.0, seconds)
+	var before := free_play
+	free_play += delta
+	# Four small steps a second are smoother than an eye can tell.
+	_light_in -= delta
+	var sunset := DayLight.daylight(free_day)
+	if before < sunset and free_play >= sunset:
+		get_tree().call_group("mood_listeners", "begin_evening")
+	if _light_in <= 0.0 or free_play >= DayLight.over(free_day):
+		_light_in = 0.25
+		DayLight.keep(Days.current_day, free_play)
+		if free_play >= sunset:
+			_light_the_day()
+	if not _has_to_watch():
+		set_process(false)
 
 
-func set_evening(value: float) -> void:
+func _light_the_day() -> void:
+	var free_day := _free_day()
+	set_night(DayLight.night(free_play, free_day))
+	set_evening(DayLight.evening(free_play, free_day), DayLight.lamps(free_play, free_day))
+
+
+## How far the night has come after the golden evening. The child can always
+## see where to go: it is a clear night with a moon.
+func set_night(value: float) -> void:
+	value = clampf(value, 0.0, 1.0)
+	var fell := night < NIGHT_IS_HERE and value >= NIGHT_IS_HERE
+	if (night > 0.0) != (value > 0.0) and is_inside_tree():
+		get_tree().call_group("night_lights", "set_visible", value > 0.0)
+	night = value
+	if weather:
+		weather.night = night
+	if fell and free_play >= 0.0 and is_inside_tree():
+		get_tree().call_group("mood_listeners", "on_night")
+
+
+## `lit`: how many of the windows and lanterns shine; without it as many as
+## the hour asks for.
+func set_evening(value: float, lit := value) -> void:
 	var was_dusk := evening >= fireflies.DUSK
 	evening = clampf(value, 0.0, 1.0)
+	lamps = clampf(lit, 0.0, 1.0)
 	if was_dusk != (evening >= fireflies.DUSK):
 		fireflies.refresh(mood == "outdoor", evening)
 		sounds.refresh()
@@ -817,10 +883,17 @@ func set_evening(value: float) -> void:
 
 ## How far the golden evening light has come (0 is day, 1 is evening).
 var evening := 0.0
-var _sunset: Tween
+## How far the night after it has come.
+var night := 0.0
+const NIGHT_IS_HERE := 0.6
+## How many of the windows and lanterns are lit, from the first to the last.
+var lamps := 0.0
+## Seconds of play since the day's work was done, or -1 while there is some left.
+var free_play := -1.0
+var _light_in := 0.0
 const SUN_DAY := Color("ffe7c6")
 const SUN_EVENING := Color("ffab60")
-const EVENING_SECONDS := 25.0
+const MOONLIGHT := Color("a9c1ff")
 var _snowfall: CPUParticles3D
 var weather: Weather
 

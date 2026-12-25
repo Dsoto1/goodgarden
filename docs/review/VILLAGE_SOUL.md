@@ -1,8 +1,10 @@
 # The villagers' own lives
 
-Built from `417b654` on `claude/village-soul`, 25 December 2026. Not on `main`: the owner asked for the branch only.
+Assignment 4, on `claude/village-soul`, 25 December 2026. Built from `417b654`, with `main` at `e862856` (the gentle evening, the kept patterns, two valley wonders, the tablet fixes) merged in. Not on `main`: contributors push their own branch only.
 
 Three neighbours now have a few habits of their own and something they are making that goes on through the year, whether or not a child is watching. Nothing asks the child to take part. There is no marker, meter, letter or caption for any of it, and nothing new is said unless the child lingers beside a friend, as with the memories that were already there.
+
+The stage pictures were taken on `417b654`, before `main` was merged in. The last picture on this page and all the checks are from the merged tree.
 
 ## What a child can come upon
 
@@ -78,6 +80,8 @@ If the child has carried flour from the mill, the sack is kept on the rack and o
 
 ![The habits](village-soul/habits.jpg)
 
+![After the merge: the three places on day 72, in daylight and with the evening come](village-soul/evening.jpg)
+
 ## What they remember
 
 Each line is spoken once, through the friendship memory that was already there (`Friendships._remember`: the child lingers, the friend speaks; one thing per friend per day). Each needs something this garden has really saved:
@@ -107,7 +111,7 @@ Changes to what was there:
 
 - **`neighbour_day.gd`**: a `Stop` may be made only on some laps (`often`, `turn`) and may ask first (`free`). The stories' stops are added after the day's work and every one of them is on some laps only, so the first lap of every morning is exactly the old round, and `settle()` only ever chooses an everyday stop. Unknown work falls through to `VillageStories.perform`.
 - **`friendships.gd`**: when nothing else is waiting to be said, `_topic` asks the stories.
-- **`world.gd`**: owns `stories`. **`garden_region.gd`**, **`village_region.gd`**, **`valley_region.gd`**: one line each, `VillageStories.site(self)`, so the solids and clearings are there before the walking ground is made; the valley's grove entry became the oak.
+- **`world.gd`**: owns `stories`. **`region.gd`**: hearing a memory (`stories.said.*`) rebuilds no scenery, like `friendship.heard.*`. **`garden_region.gd`**, **`village_region.gd`**, **`valley_region.gd`**: one line each, `VillageStories.site(self)`, so the solids and clearings are there before the walking ground is made; the valley's grove entry became the oak.
 - **`tests/kindness_review.gd`**: one check now allows the baker a story of his own where it expected silence (the garden in that test has carried flour).
 
 ## What to keep
@@ -115,6 +119,7 @@ Changes to what was there:
 - **A story is told by the day alone.** A garden opened on day 60 finds the floor laid; one that sleeps through the summer wakes to a finished treehouse.
 - **Nobody is in two places.** A habit is a stop on the round the neighbour is already walking. Miss Miriam's walk to the border waits while a loaf is on its way to her gate (`_free_to_go`). The treehouse room has nobody in it.
 - **The day's work comes first.** Kneading, the oven, the loaf on the table, the watering can and the plane are unchanged and in the same order; `tests/village_soul.gd` checks it on twelve mornings.
+- **The evening** (`VillageEvening`, from `main`): the stories give nobody anything to do after they have set out for home. `go_home` and `be_home` put the story's things away through `_set_tool("")`; somebody behind their door cannot be approached, so remembers nothing aloud; the birds that have gone up to roost are not called down for crumbs. The treehouse can be climbed in the evening, and nobody is in it.
 - **Less motion:** they stand in a quiet pose at one stop. On one morning in three that stop is at their own story (Miriam `day % 3 == 1`, Tobias `2`, Amos `0`), so the story is not lost. No puff, no birds called.
 - **Christmas Mode** dresses the treehouse for snow, like the rest of the valley.
 - The oak's turn is fixed (`OAK_TURN`), so the lean of the trunk stays under the floor. Its entry in the tree list still draws from the same random sequence: the other trees have not turned.
@@ -124,14 +129,16 @@ Changes to what was there:
 
 Measured in this container (software graphics, Godot 4.3 Compatibility); counts are the renderer's own and comparable between builds, times are not tablet times.
 
-`tools/perf_probe.tscn -- --tiers=low --views=garden,village`, 1280×800, against `417b654`:
+`tools/perf_probe.tscn -- --tiers=low --views=garden,village`, 1280×800, `main` at `e862856` → this branch with it merged in:
 
 | View | Day | Draw calls | Triangles |
 | --- | --- | --- | --- |
-| garden | 64 (border in flower) | 686 → 692 | 661,743 → about 684,000 |
-| village | 64 | 493 → 499 | 711,196 → 720,922 |
-| garden | 72 | 680 → 687 | 640,745 → about 672,000 |
-| village | 72 (treehouse built) | 496 → 502 | 713,734 → 732,496 |
+| garden | 64 (border in flower) | 711 → 717 | 689,075 → 711,822 |
+| village | 64 | 502 → 508 | 712,624 → 722,350 |
+| garden | 72 | 688 → 694 | 653,973 → 676,662 |
+| village | 72 (treehouse built) | 505 → 511 | 715,162 → 733,924 |
+
+Six draw calls and one to three per cent more triangles in each view. (Against the older `417b654`, before the merge, the same six.) The timings below were taken against `417b654`.
 
 - Each story is one mesh in one draw call (the bakery two more for the loaves he carries). The border at its fullest is 14,800 triangles, the bakery corner 8,464, the treehouse 7,808. The border and the indoor shelf skip the shadow pass on lighter tiers (`small_shadows`), as small props do. The border and the bakery corner are not drawn beyond 46 m and 52 m, the treehouse beyond 90 m.
 - The morning redraw takes 2.5–6.2 ms for the border, 2.1–3.3 ms for the bakery, 0.3–3.7 ms for the treehouse, once, under the morning's change of day. Only what looks different is made again.
@@ -141,7 +148,7 @@ Measured in this container (software graphics, Godot 4.3 Compatibility); counts 
 
 ## Checks
 
-`tests/village_soul.gd`, in the full suite: 6,691 checks with the counting check, none failing (`MIN_CHECKS` 6,690; `main` has 6,463). It covers the calendar of each story, one redraw per change, the day's work kept on twelve mornings, a clear walk to every new stop (a child-sized capsule along each leg), every habit acted out over six laps on two days, tools put down, Miss Miriam waiting in for the bread, each memory needing its fact and said once, the ladder closed before day 71, the room made on demand with a floor, a seat, nobody in it and no lamp, a save inside it, the way down, the winter dress, and Less motion.
+`tests/village_soul.gd`, in the full suite: 7,203 checks with the counting check, none failing (`MIN_CHECKS` 7,202; `main` at `e862856` has 6,969). It covers the calendar of each story, one redraw per change, the day's work kept on twelve mornings, a clear walk to every new stop (a child-sized capsule along each leg), every habit acted out over six laps on two days, tools put down, Miss Miriam waiting in for the bread, each memory needing its fact and said once, a neighbour called home in the middle of a habit (`VillageEvening`), a finger on the ladder and the porch, the ladder closed before day 71, the room made on demand with a floor, a seat, nobody in it and no lamp, a save inside it, the way down, the winter dress, and Less motion.
 
 `tests/view_clearance.gd`, `tests/path_clearance.gd`, `tests/draw_ahead.gd` and `tests/neighbour_visits.gd` pass unchanged.
 
@@ -152,6 +159,16 @@ Measured in this container (software graphics, Godot 4.3 Compatibility); counts 
 - **Seasonal discoveries:** ground now in use: Miss Miriam's north fence (garden `(-0.2, -6.9)`, 3.5 × 0.8 m), the grass between the oven and the square (village `(-2.1, -9.75)`, 1.3 × 3.3 m), the lawn under the oak (valley `(23.4, -33.4)`, about 3 m round, with the timber stack south-west of it in summer), and room slot 60 in the visits row.
 - **Performance testing:** the numbers above; `VillageStory.refresh(true)` redraws one story for timing.
 - **Easter:** nothing was begun.
+
+## For the lead
+
+- **Branch and tested revision:** `claude/village-soul`; the tested revision is the merge commit named in the handoff message. **Base:** `417b654`, with `main` at `e862856` merged in (conflicts only in `HANDOFF.md`, `docs/ROADMAP.md`, the one line of `region.gd` and `MIN_CHECKS`).
+- **How to try it:** a new garden shows day 1 of each story. For any other morning, `Days.start_day(n)` from a test or tool: 10, 30, 45, 52, 60, 66, 72, 100, 140 are the mornings in the pictures. The oak is east of the corner house, on the lawn before the cow pen; the border is along Miss Miriam's north fence; the wheat is between the oven and the square.
+- **Tests:** 7,203 checks, 0 failures, headless Godot 4.3 on Linux. **Device evidence:** none. Pictures are from software graphics in this container; nothing here was seen on a tablet or in a browser.
+- **Shared files:** `neighbour_day.gd` (stops that are made on some laps; four hooks), `friendships.gd` (two lines), `world.gd` (owns `stories`), `region.gd` (one condition), `garden_region.gd`, `village_region.gd`, `valley_region.gd` (one line each, and the grove's tree entry), `tests/kindness_review.gd` (one check), `tests/test_runner.gd`.
+- **Data:** one new kind of fact, `stories.said.<who>.<memory>` = day. No migration; older gardens simply have none. One new region id, `visit_treehouse`, made on demand in visits slot 60; a save made inside it restores there, and a build without this branch sends such a save to the cottage door (`World._place_player`).
+- **Fixtures:** none. Everything shown is the real thing in the real valley.
+- **Blockers:** none.
 
 ## What is open
 

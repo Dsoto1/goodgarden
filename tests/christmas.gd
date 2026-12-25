@@ -53,7 +53,7 @@ static func run(suite: Node, main: Main) -> void:
 	Settings.set_value(Christmas.KEY, false)
 	await suite.frames(3)
 	suite.check(hung.all(func(n: Variant) -> bool: return not is_instance_valid(n)) and _found(world).is_empty() and world.regions.village.flour_cart.position == Vector3.ZERO, "switched off, everything comes down and the flour cart is back")
-	for i in 30: # they change a few at a time
+	for i in 80: # they change a few at a time
 		if _clothes(world) == bare:
 			break
 		await suite.frames(1)
@@ -127,7 +127,7 @@ static func _neighbours(world: World) -> Array:
 
 static func _wardrobe(suite: Node, world: World, bare: Array) -> void:
 	var everyone := _neighbours(world)
-	for i in 40: # the nearest first, three in a frame
+	for i in 80: # the nearest first, a few in a frame
 		if everyone.all(func(p: CharacterModel) -> bool: return p._warm):
 			break
 		await suite.frames(1)

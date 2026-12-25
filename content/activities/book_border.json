@@ -83,6 +83,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "made.book_border",
+			"value": "$border.row"
+		},
+		{
+			"op": "set",
 			"fact": "season3.book_border_day",
 			"value": "$day"
 		}

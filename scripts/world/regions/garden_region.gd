@@ -13,6 +13,7 @@ const FLOWER_BOX := Vector3(-5.52, 0.0, 3.36)
 
 var _visits := preload("res://scripts/world/bloom_visits.gd").new()
 var _bed_1_plants: Node3D
+var _bean_flowers: Array[Vector3] = [] # where a bee can land
 var _bed_1_ready: Node3D
 var _weeds: Node3D # weeds in the bean row, from week 3 until they are pulled
 var _border: Node3D # the flower border along the south fence, once planted
@@ -311,16 +312,22 @@ func sync_with_world() -> void:
 	_weeds.visible = Days.current_day >= 16 and WorldState.has_fact("garden.bed_1") and not WorldState.has_fact("garden.weeded_day")
 	var perches: Array[Vector3] = []
 	_sync_border(perches)
-	for c in _bed_1_plants.get_children():
-		c.queue_free()
 	var bed: Variant = active_bed()
 	# Ready to sow: before the first planting, and again for the spring one.
 	_bed_1_ready.visible = bed == null and (Days.current_day < SECOND_SEASON or Days.current_day >= SPRING_PLANTING)
-	if bed == null:
-		_visits.visit(perches)
-		return
+	var stage := growth_stage(bed) if bed != null else 0
+	var watered: Variant = WorldState.get_fact("garden.watered")
+	if due(_bed_1_plants, [bed, stage, WorldState.has_fact("garden.looked_closely_day"), WorldState.has_fact("garden.measured"), watered != null, watered != null and int(watered) == Days.current_day, bed != null and has_pods(bed)]):
+		_bean_flowers.clear()
+		if bed != null:
+			_plant_beans(bed, stage)
+	perches.append_array(_bean_flowers)
+	_visits.visit(perches)
+
+
+## The child's row of beans, as it stands today.
+func _plant_beans(bed: Dictionary, stage: int) -> void:
 	var z1: float = BED_ROWS["bed_1"]
-	var stage := growth_stage(bed)
 	var positions: Array = bed.get("positions", [])
 	if positions.is_empty():
 		for i in int(bed.get("holes", 4)):
@@ -345,8 +352,7 @@ func sync_with_world() -> void:
 				for h in 4:
 					MeshKit.sphere(_bed_1_plants, 0.14, at + Vector3(0.08 * (1 - (h % 2) * 2), 0.35 + h * 0.3, 0.05), "leaf", Vector3(1.0, 0.6, 0.8), 6, 3)
 				MeshKit.sphere(_bed_1_plants, 0.05, at + Vector3(0.1, 1.2, 0.1), "bean_flower", Vector3.ONE, 5, 3)
-				perches.append(at + Vector3(0.1, 1.26, 0.1))
-	_visits.visit(perches)
+				_bean_flowers.append(at + Vector3(0.1, 1.26, 0.1))
 	# The ladybird the child found stays on the bean leaves.
 	if WorldState.has_fact("garden.looked_closely_day") and stage >= 2 and positions.size() > 1:
 		var bug := Vector3(BED_X - BED_LENGTH / 2.0 + 0.2 + float(positions[1]) * (BED_LENGTH - 0.4) + 0.12, 0.66, z1 + 0.06)

@@ -131,7 +131,6 @@ func _ready() -> void:
 	Days.day_started.connect(_on_day)
 	GameState.mode_changed.connect(_on_mode)
 	Settings.changed.connect(_on_setting)
-	WorldState.fact_changed.connect(_on_fact)
 
 
 # --- The room ------------------------------------------------------------------
@@ -190,15 +189,10 @@ func _on_setting(key: String) -> void:
 		wake()
 
 
-## The sun goes down when the day's work is done (World.begin_evening).
+## The sun goes down some time after the day's work is done (DayLight).
 func begin_evening() -> void:
 	_dusk_watch = WATCH
 	wake()
-
-
-func _on_fact(key: String, _value: Variant) -> void:
-	if key == "valley.free_evening_day":
-		begin_evening()
 
 
 func wake() -> void:

@@ -80,9 +80,9 @@ Sources: [grade 1](https://www.thecorestandards.org/Math/Content/1/), [grade 3](
 
 **Rule proposed:** play stays open to everyone and never gets a level. Only games with numbers, letters or memory follow the child's level.
 
-## Things a child makes that are not kept yet
+## Things a child makes, and where they stay
 
-Eight pattern jobs show the child's pattern only until the board closes: `book_border`, `city_fair_bunting`, `lantern_flags`, `mountain_cairn`, `mountain_trail_stones`, `road_city_flags`, `sea_signal_flags`, `wild_spring_flowers`. The village bunting, the harvest garland, the grove path and the garden border are already kept.
+Eight pattern jobs used to show the child's pattern only until the board closed: `book_border`, `city_fair_bunting`, `lantern_flags`, `mountain_cairn`, `mountain_trail_stones`, `road_city_flags`, `sea_signal_flags`, `wild_spring_flowers`. They are [kept in the world](../review/WORLD_REMEMBERS.md) since 25 December, at both levels. The village bunting, the harvest garland, the grove path and the garden border are already kept.
 
 ## Proposal
 
@@ -100,6 +100,6 @@ Eight pattern jobs show the child's pattern only until the board closes: `book_b
 
 **Growth inside a level:** each season asks a little more than the one before, so the last autumn is clearly harder than the first spring.
 
-**Order of work:** (1) let the numbers in the existing jobs grow by season at both levels; (2) add tens and ones, written sums and clocks; (3) add the third level; (4) keep the eight patterns. Each step can be played and judged before the next one starts.
+**Order of work:** (1) let the numbers in the existing jobs grow by season at both levels; (2) add tens and ones, written sums and clocks; (3) add the third level; (4) keep the eight patterns (done, see above). Each step can be played and judged before the next one starts.
 
 **Still to find out by watching:** whether the first two weeks are too easy for a child of 7, and which jobs a child of 5 cannot finish alone. `docs/PLAYTEST.md` has the list for watching.

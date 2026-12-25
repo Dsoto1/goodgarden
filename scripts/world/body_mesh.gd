@@ -84,15 +84,24 @@ static func make_skeleton(w: float, child := false) -> Skeleton3D:
 ## are kept: on the family's page one can try on clothes all day.
 const KEPT := 40
 static var _sewn := {}
+## The gardener's own, apart: the last two looks, for the child in the garden
+## and the one in a portrait (the pause page, the scrapbook) are the same.
+static var _own := {}
 
 
 ## The look decides colours; `w` widens the build.
 static func build(look: Dictionary, w: float) -> ArrayMesh:
 	var key := "%s %s" % [look, w]
-	if _sewn.has(key):
-		return _sewn[key]
+	var own: bool = look.get("own_clothes", false)
+	var kept := _own if own else _sewn
+	if kept.has(key):
+		return kept[key]
 	var body := _sew(look, w)
-	if _sewn.size() < KEPT and not look.has("gender"): # (the gardener's own)
+	if own:
+		if _own.size() > 1:
+			_own.erase(_own.keys()[0])
+		_own[key] = body
+	elif _sewn.size() < KEPT and not look.has("gender"): # (the family's page)
 		_sewn[key] = body
 	return body
 

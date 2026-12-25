@@ -48,6 +48,7 @@ static func run(suite: Node, main: Main) -> void:
 	_calendar(suite, stories)
 	await _seasons(suite, world, rounds)
 	await _habits(suite, world, rounds)
+	await _evening(suite, world, rounds)
 	_memories(suite, stories)
 	await _treehouse(suite, main)
 	await _less_motion(suite, world, rounds)
@@ -235,6 +236,44 @@ static func _habits(suite: Node, world: World, rounds: Dictionary) -> void:
 		delivery.phase = Bread.Phase.DONE
 		suite.check(waits and trip.due(trip.turn) and not trip.due(trip.turn + 1), "she waits in for Mr. Tobias on a bread morning, and goes on her turn afterwards")
 		delivery.phase = phase
+
+
+## Called home in the middle of a habit (VillageEvening), a neighbour takes
+## nothing of the story along, and is back at it the next morning.
+static func _evening(suite: Node, world: World, rounds: Dictionary) -> void:
+	var town := world.get_node_or_null("VillageEvening")
+	var round: Round = rounds.tobias
+	var story := world.stories.of("tobias")
+	var day := 64
+	while Days.raining(day):
+		day += 1
+	Days.start_day(day)
+	await suite.frames(1)
+	var at := -1
+	for i in round.route.size():
+		if round.route[i].work == "crooked":
+			at = i
+	suite.check(town != null and at >= 0, "the village has its evening, and the baker his crooked loaf")
+	if town == null or at < 0:
+		return
+	world.player.teleport(round.route[at].at + Vector3(5.0, 0, 5.0), 0)
+	round.station = at
+	round.actor.global_position = round.route[at].at
+	round._arrived = true
+	round.elapsed = 0.0
+	for i in 20:
+		round.step(STEP)
+	var loaf: Node3D = story._crooked
+	suite.check(round.working == "crooked" and loaf.visible and loaf.get_parent() == round.actor, "the crooked loaf is in his hands")
+	suite.check(round.go_home(town._door(town.PLAN.tobias[2])), "he can be called home in the middle of it")
+	for i in 20:
+		round.step(STEP)
+	suite.check(round.homeward != null and round.working != "crooked" and not (loaf.visible and loaf.get_parent() == round.actor), "and he takes nothing of the story along")
+	round.be_home()
+	suite.check(round.gone and not round.talk.enabled, "at home he is not asked what he remembers")
+	Days.start_day(day + 1)
+	await suite.frames(1)
+	suite.check(not round.gone and round.route.any(func(stop: Round.Stop) -> bool: return stop.work == "knock"), "and in the morning he is out again, with his habits")
 
 
 ## A neighbour only speaks of what this garden has really saved, and once.

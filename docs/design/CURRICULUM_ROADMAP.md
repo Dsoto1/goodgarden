@@ -1,5 +1,17 @@
 # Curriculum Roadmap
 
+## First family test
+
+Proposed integration for the [active team](../ROADMAP.md#active-queue-for-claude). The season plan below remains the baseline for ordinary Village Life.
+
+1. **Discover.** Using 6's real catalog, find a math skill and a chapel story by book and passage. Show where and when each appears, prerequisites, related subjects and what evidence the activity can actually provide.
+2. **Plan.** In 7's Parent Academy select one child, add both lessons to a named unit, reorder by tap, move a date, save and reopen. Offer direct practice without advancing quests or granting duplicate rewards. Keep offline work attributed to the parent.
+3. **Deliver.** The lead sends one invitation through the morning letter. Try skipping, rescheduling, playing twice on the same real day and switching siblings. Confirm the correct child retains the plan after backup and restore.
+4. **Look back.** The child follows a growing Orchard branch toward the next lesson. Parents see what remains and why. Separate exposure, assisted work, independent work and later application. Distinguish listening, shared and independent reading when known. Never infer mastery from a visit or grade faith. Only show totals for a defined set of lessons.
+5. **Celebrate.** Prototype one optional, replayable ribbon presentation. Verify that replay grants no duplicate keepsake and the sibling's room stays unchanged.
+
+Later expand from Village Life to optional Guided Garden priorities and Homeschool planning. Add independent subject placement, reusable weeks, family units at different levels, reading records, portfolios and printable certificates. Preserve free play and keep the planner inactive during village exploration.
+
 ## First Full Season
 12 weeks x 5 guided days = 60 primary experiences, with free work and optional real-world invitations.
 

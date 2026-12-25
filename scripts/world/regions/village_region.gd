@@ -5,6 +5,8 @@ extends Region
 
 const VillageArt := preload("res://scripts/world/village_art.gd")
 const Fountain := preload("res://scripts/world/village_fountain.gd")
+const WindowLight := preload("res://scripts/world/window_light.gd")
+const StallCover := preload("res://scripts/world/stall_cover.gd")
 
 ## The market square: an even octagon of cobbles (corner radius, metres).
 ## Wide enough for the chalk parade to go right round the fountain.
@@ -47,6 +49,9 @@ const BREAD_STALL_JOBS := [[37, "market_scales"], [39, "market_count_coins"], [4
 ## What ChristmasTown dresses: the market stalls, the lanterns' posts, and the
 ## flour cart that makes room for the big tree.
 var stalls: Array[Node3D] = []
+## What lies on each, measured for the cloth over it at night (StallCover).
+var goods: Array[Array] = []
+var birds: Array[Wanderer] = []
 var lantern_posts: Array[Vector3] = []
 var flour_cart: Node3D
 var _stall_labels: Node3D # the labels the child made for Tobias's stall
@@ -58,15 +63,19 @@ var dough: MeshInstance3D
 var fresh_bread: Node3D
 var overlook: Interactable
 const LOOKOUT := Vector3(-3.0, 0, -15.8)
+const Kept := preload("res://scripts/world/kept_pattern.gd")
+const KeptArt := preload("res://scripts/world/kept_art.gd")
 
 
 func build() -> void:
+	WindowLight.start()
 	# The market square: an even octagon of cobbles with the fountain at its
 	# heart, stalls in two rows facing each other across it, and the south side
 	# open to the road from the bridge.
 	var square := square_outline()
 	_square(square)
 	Fountain.new().build(self, Vector3.ZERO)
+	add_child(preload("res://scripts/world/wonders/fountain_fish.gd").new())
 	SoundSpot.looping(self, "fountain", Vector3(0, 1.0, 0), 13.0, -6.0)
 	SoundSpot.calling(self, "hens", Vector3(14.3, 0.4, 9.8), 18.0, Vector2(9, 20), -8.0)
 	Props.place(self, "well", Vector3(6.4, 0, 6.0), -0.6, 0.85)
@@ -97,6 +106,10 @@ func build() -> void:
 	for k in [1, 3, 5, 7]:
 		var corner: Vector2 = square[k]
 		_lantern(Vector3(corner.x, 0, corner.y) * 0.92)
+
+	# The child's paper flags for Lantern Night, from the lantern at the corner
+	# to the bread stall.
+	Kept.place(self, "lantern_flags", Transform3D.IDENTITY, KeptArt.paper_flags.bind(Vector3(-5.96, 2.46, -3.17), Vector3(-2.96, 2.4, -7.14)))
 
 	var bakery := VillageArt.building(self, "bakery", Vector3(-7.5, 0, -12.5), 0.0)
 	_room_door(bakery, "Go into the bakery", "village_bakery", "village_bakery_door")
@@ -213,8 +226,8 @@ func build() -> void:
 		bird.speed = 0.6
 		bird.radius = 3.0
 		bird.position = Vector3(-3 + i * 2.0, 0, 2.4 - (i % 2) * 4.8)
-		bird.add_to_group("village_birds") # Mr. Tobias's crumbs call two of them
 		add_child(bird)
+		birds.append(bird)
 
 	add_anchor("village_plaza", Vector3(0, 0, 7.0), 0.0)
 	add_discovery_zone(Vector3(0, 1, -3), Vector3(36, 3, 28))
@@ -361,32 +374,36 @@ func _room_door(b: Node3D, prompt: String, room_id: String, anchor: String) -> v
 
 
 ## Market stall: counter, produce, and a striped awning.
-func _stall(at: Vector3, rot: float, awning: String, goods: Array) -> void:
+func _stall(at: Vector3, rot: float, awning: String, wares: Array) -> void:
 	var root := Node3D.new()
 	root.position = at
 	root.rotation.y = rot
 	add_child(root)
 	VillageArt.stall(root, awning)
 	stalls.append(root)
-	if goods == ["bread"]:
-		CraftedProps.bread_stall_goods(root, Vector3(0, 0.8, 0.05)) # Tobias's bread
+	if wares == ["bread"]:
+		var bread := CraftedProps.bread_stall_goods(root, Vector3(0, 0.8, 0.05)) # Tobias's bread
+		goods.append(StallCover.measure(bread, root))
 		_stall_labels = Node3D.new()
 		_stall_labels.name = "StallLabels"
 		root.add_child(_stall_labels)
 		# From Thursday of the first week the child can label what's on it.
 		var label := Interactable.create(root, Vector3(0, 0, 1.2), "Label the market stall", func() -> void:
+			_open_stall(0)
 			get_tree().call_group("main", "start_activity_here", "market_labels", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
 		label.round_thing(Vector3(0, 0.9, 0.3), Vector2(1.0, 0.5)) # the goods on the counter
 		label.conditions = [{"day_at_least": 4}, {"fact": "village.stall_labels", "exists": false}]
 		label.guide_jobs.append("market_labels")
 		# From the second week the child can shop here, counting out coins.
 		var shop := Interactable.create(root, Vector3(0.7, 0, 1.2), "Buy food for supper", func() -> void:
+			_open_stall(0)
 			get_tree().call_group("main", "start_activity_here", "market_buy", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
 		shop.round_thing(Vector3(0.5, 0.9, 0.3), Vector2(0.8, 0.5))
 		shop.conditions = [{"day_at_least": 8}, {"not": {"fact": "home.bought_day", "is_today": true}}]
 		shop.guide_jobs.append("market_buy")
 		# In the market week Mr. Tobias has work here: weighing, counting, minding.
 		var help := Interactable.create(root, Vector3(-0.7, 0, 1.2), "Help at the bread stall", func() -> void:
+			_open_stall(0)
 			_start_job(BREAD_STALL_JOBS, root.global_position + Vector3(0, 1.0, 0), tr("Mr. Tobias has everything in hand today.")), 0.7, 1.6)
 		help.round_thing(Vector3(-0.5, 0.9, 0.3), Vector2(0.8, 0.5))
 		help.conditions = [{"day_at_least": 37}]
@@ -394,10 +411,18 @@ func _stall(at: Vector3, rot: float, awning: String, goods: Array) -> void:
 			help.guide_jobs.append(job[1])
 		return
 	# The produce, spread along the counter (crates a little smaller).
-	for i in goods.size():
-		var x := -0.6 + i * 1.2 / maxf(goods.size() - 1, 1)
-		var food := str(goods[i]).begins_with("food_")
-		Props.place(root, goods[i], Vector3(x, 0.8, 0.05 + (0.08 if i % 2 else -0.06)), i * 0.7, 1.0 if food else 0.75)
+	var laid := Node3D.new()
+	root.add_child(laid)
+	for i in wares.size():
+		var x := -0.6 + i * 1.2 / maxf(wares.size() - 1, 1)
+		var food := str(wares[i]).begins_with("food_")
+		Props.place(laid, wares[i], Vector3(x, 0.8, 0.05 + (0.08 if i % 2 else -0.06)), i * 0.7, 1.0 if food else 0.75)
+	goods.append(StallCover.measure(laid, root))
+
+
+## Late in the day a cloth lies over it, but nothing is ever closed.
+func _open_stall(stall: int) -> void:
+	get_tree().call_group("village_evening", "uncover", stall)
 
 
 ## Little card labels hung on the front of Tobias's stall, one under each

@@ -56,9 +56,7 @@ func prepare(region: Region) -> void:
 
 
 func setup() -> void:
-	for bird in world.get_tree().get_nodes_in_group("village_birds"):
-		if bird is Wanderer:
-			_birds.append(bird)
+	_birds = world.regions.village.birds
 	# Indoors the same experiment has a shelf of its own.
 	var room: Region = world.regions.get("village_bakery")
 	if room:
@@ -207,6 +205,8 @@ func _feed(round: Round, t: float, amount: float, still: bool) -> void:
 		if _fed != round.lap and not still:
 			_fed = round.lap
 			for i in mini(2, _birds.size()):
+				if not _birds[i].is_processing():
+					continue # gone up to roost (VillageEvening)
 				_birds[i].visit(sites.village.to_global(TABLE) + Vector3(0.6 + i * 0.2, 0, 0.4 - i * 0.55), 18.0, 0.25, 3.0)
 		Habits.Poses.lean(round.model, 0.2 * amount * (1.0 - smoothstep(2.9, 3.8, t)))
 		return

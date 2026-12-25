@@ -17,6 +17,8 @@ const GREETING := {
 	"wilderness": Vector3(10.24, 0, 4.03), "farmlands": Vector3(4.33, 0, -18.5), "lake": Vector3(-1.94, 0, 6.5),
 	"city": Vector3(3.75, 0, 11.0), "coast": Vector3(-6.34, 0, 9.11), "mountains": Vector3(-14.78, 0, 9.06)}
 
+const DRESSING := 5 # milliseconds in a frame for changing everybody's clothes
+
 var world: World
 ## The big tree on the square and the child's own Christmas at home.
 var tree: ChristmasTree
@@ -49,19 +51,22 @@ func refresh() -> void:
 
 
 ## Everybody in the valley puts on a warm hat and scarf (or takes them off),
-## the nearest first and a few in each frame, so the switch isn't a long wait.
+## the nearest first and a few milliseconds' worth in each frame: hair and a
+## hat take a while to make, but whoever shares a look with somebody is quick.
 func _change_clothes() -> void:
 	var here := world.player.global_position
 	var people := get_tree().get_nodes_in_group(&"wardrobe")
 	people.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return a.global_position.distance_squared_to(here) < b.global_position.distance_squared_to(here))
-	for i in people.size():
-		if i % 3 == 2:
+	var until := Time.get_ticks_msec() + DRESSING
+	for person: Variant in people:
+		if Time.get_ticks_msec() >= until:
 			await get_tree().process_frame
 			if not is_inside_tree():
 				return
-		if is_instance_valid(people[i]):
-			(people[i] as CharacterModel).change_clothes()
+			until = Time.get_ticks_msec() + DRESSING
+		if is_instance_valid(person):
+			(person as CharacterModel).change_clothes()
 
 
 func _take_down() -> void:

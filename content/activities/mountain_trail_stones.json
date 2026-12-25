@@ -82,6 +82,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "made.mountain_trail_stones",
+			"value": "$stones.row"
+		},
+		{
+			"op": "set",
 			"fact": "season2.mountain_trail_stones_day",
 			"value": "$day"
 		}

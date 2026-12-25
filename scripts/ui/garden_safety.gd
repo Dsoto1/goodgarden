@@ -202,7 +202,7 @@ func _left_out() -> String:
 
 
 func _copy(gardens: Array) -> void:
-	var text := Backup.pack(gardens.map(func(g: Dictionary) -> Dictionary: return g.data))
+	var text := Backup.pack(gardens.map(func(g: Dictionary) -> Dictionary: return LearningPlan.with_waiting(g.slot, g.data)))
 	if Backup.unpack(text).size() != gardens.size():
 		_say(tr("The copy could not be checked. Keep your gardens on this device."))
 		return
