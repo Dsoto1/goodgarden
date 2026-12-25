@@ -15,7 +15,7 @@ extends Node
 ## --who names the scripts that take the most time in each place.
 ## Prints "GUARD {json}" lines. Uses its own throwaway garden.
 
-const SCENARIOS := ["load", "cottage", "walk", "garden", "rain", "snow", "christmas", "evening", "square", "parade", "rooms", "pages", "boards", "piano", "save", "memory"]
+const SCENARIOS := ["load", "cottage", "walk", "garden", "rain", "snow", "christmas", "evening", "dusk", "wonders", "square", "parade", "rooms", "pages", "boards", "piano", "save", "memory"]
 const ROUTE := [
 	["to the square", "village_plaza", Vector3(0, 0, 1.5)],
 	["to the chapel", "chapel_door", Vector3(0, 0, 2.0)],
@@ -181,6 +181,55 @@ func _evening() -> void:
 	await _stand("evening, garden", world.anchor("my_garden").global_position)
 	await _stand("evening, square", world.anchor("village_plaza").global_position)
 	world.set_evening(0.0)
+
+
+## The sun goes down on the square: the stalls are put away, the neighbours
+## walk home and the lamps come on. Each row begins a second before somebody
+## goes; the quiet minutes between are left out.
+func _dusk() -> void:
+	const DayLight := preload("res://scripts/world/day_light.gd")
+	world.player.global_position = world.anchor("village_plaza").global_position + Vector3(0, .1, 1.5)
+	await _wait(60)
+	world.begin_free_play()
+	var sunset := DayLight.daylight(world._free_day())
+	for at: Array in [["the sun begins to go down", -1.0], ["the first neighbour packs up", 24.0], ["the bread stall", 54.0], ["birds up to roost", 139.0], ["the last neighbours", 249.0], ["night falls", 400.0]]:
+		world.free_play = maxf(world.free_play, sunset + at[1])
+		_begin()
+		await _seconds(6.0)
+		_end("dusk, " + at[0], true)
+	var village := world.regions.village as Region
+	_say("once", {"what": "gone home", "ms": 0, "gone": village.shoppers.filter(func(w: Node) -> bool: return w.routine.gone).size(), "covered": world.get_node("VillageEvening").covered.size()})
+
+
+## The two small discoveries: untouched, played with, and left alone again.
+func _wonders() -> void:
+	var here := Days.current_day
+	for thing: Node3D in world.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.has_method("at_home") and n.has_method("asleep")):
+		var what := str(thing.get_script().resource_path).get_file().get_basename()
+		Days.current_day = 1
+		while not thing.at_home() and Days.current_day < 250:
+			Days.current_day += 7
+		Days.day_started.emit(Days.current_day)
+		await _wait(30)
+		var stand: Vector3 = thing.use.approach_point(thing.global_position + Vector3(0, 0, 3))
+		world.player.global_position = Vector3(stand.x, .1, stand.z)
+		await _wait(60)
+		_begin()
+		await _seconds(2.0)
+		_end(what + ", left alone")
+		_begin()
+		for i in 5:
+			thing.use.trigger()
+			await _seconds(1.0)
+		_end(what + ", played with", true)
+		var n := 0
+		while thing.is_processing() and n < 60:
+			await _seconds(1.0)
+			n += 1
+		_say("once", {"what": what + " asleep again", "ms": 0, "after_s": n, "asleep": not thing.is_processing()})
+	Days.current_day = here
+	Days.day_started.emit(here)
+	await _wait(10)
 
 
 func _square() -> void:
@@ -564,6 +613,13 @@ func _close_pages() -> void:
 				for c in root.get_children():
 					if c.has_method("close") and not c.is_queued_for_deletion():
 						c.close()
+
+
+## Of the game's own time, however fast the pictures come.
+func _seconds(length: float) -> void:
+	while length > 0.0:
+		await get_tree().process_frame
+		length -= get_process_delta_time()
 
 
 func _wait(n: int) -> void:
