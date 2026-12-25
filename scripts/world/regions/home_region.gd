@@ -49,6 +49,8 @@ func build() -> void:
 		get_tree().call_group("main", "request_rest"), 0.6, 1.4)
 	bed.round_thing(Vector3(-3.0, 0.5, -1.9), Vector2(1.2, 0.8))
 	bed.reach = 1.6
+	bed.guide_jobs.append(GuideBird.BED)
+	_bed_light(Vector3(-3.0, 0.74, -1.72))
 	# Each thing to do has a part of the room to itself. The calendar hangs in
 	# the middle of the back wall, straight ahead on waking and from the door.
 	WallCalendar.make(self, Room.CALENDAR)
@@ -122,6 +124,7 @@ func build() -> void:
 	CraftedProps.flower_pot(self, Vector3(-3.6, 0, 4.0), "flower_blue", 1.1)
 	CraftedProps.woodpile(self, Vector3(-4.75, 0, -1.9), PI / 2.0)
 	CraftedProps.chopping_block(self, Vector3(-5.5, 0, -3.6), 0.6)
+	preload("res://scripts/world/wonders/ladybug_boat.gd").place(self)
 	# The washing hangs in the back garden, never between the camera and the door.
 	CraftedProps.clothesline(self, Vector3(-1.6, 0, -5.6), Vector3(2.6, 0, -5.9))
 	# The yard cat is the child's own from the start (see Pets): it wears the
@@ -178,6 +181,30 @@ func build() -> void:
 	indoors.player_entered.connect(sunspot.come_in)
 	indoors.player_exited.connect(sunspot.leave)
 	add_camera_zone(Vector3(0, 1.2, 0), Vector3(7.6, 2.4, 5.6), {"pitch": 48.0, "distance": 10.5, "height": 0.91, "fov": 42.0})
+
+
+## The lamp by the bed gathers on the quilt once the night comes (the shader
+## goes by gg_night). By day it isn't there at all.
+func _bed_light(at: Vector3) -> void:
+	var glow := MeshInstance3D.new()
+	glow.name = "BedLight"
+	var sheet := PlaneMesh.new()
+	sheet.size = Vector2(2.5, 3.1)
+	glow.mesh = sheet
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://shaders/bed_glow.gdshader")
+	glow.material_override = ink
+	glow.position = at
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.visible = false
+	glow.add_to_group("night_lights")
+	glow.add_to_group(DrawAhead.GROUP)
+	add_child(glow)
+	var settle := func(key := "reduced_motion") -> void:
+		if key == "reduced_motion":
+			ink.set_shader_parameter("pulse", 0.0 if Settings.get_value("reduced_motion") else 1.0)
+	settle.call()
+	Settings.changed.connect(settle)
 
 
 ## Flowers along the east wall and round its back corner. They keep the child

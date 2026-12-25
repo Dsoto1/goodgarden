@@ -74,6 +74,7 @@ func _ready() -> void:
 	# Continuing a finished day restores the sunset without replaying the celebration.
 	_was_done = TodaysWork.all_done()
 	add_to_group("hud")
+	add_to_group("mood_listeners")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -463,9 +464,14 @@ func refresh() -> void:
 				_invite_text.text = tr("Tap for your next idea.")
 				waiting = true
 				break
+	var bedtime := is_night() and _step.is_empty() and not waiting and not Invitations.has_unread()
+	if bedtime:
+		_invite_glyph.kind = "moon"
+		_invite_heading.text = tr("Ready for bed?")
+		_invite_text.text = tr("The stars are out. Your bed is ready, whenever you are.")
 	_invite_glyph.queue_redraw()
 	# A completed or free day needs only a badge. Tap it for details.
-	_invite_text.visible = not _invite_text.text.is_empty() and (waiting or Invitations.has_unread() or not _step.is_empty())
+	_invite_text.visible = not _invite_text.text.is_empty() and (waiting or Invitations.has_unread() or not _step.is_empty()) and not bedtime
 	_invite_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _invite_text.visible else TextServer.AUTOWRAP_OFF
 	_invite.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_invite_card.add_theme_stylebox_override("panel", _chip_box(Color("e4efd3"), Color("6f9a52")) if done else _chip_box())
@@ -620,6 +626,19 @@ func _invitation_summary() -> String:
 	return tr("A free day. Go wherever you like.")
 
 
+## The stars are out, after the work and some free play. It is an offer, said
+## once: the badge in the corner shows the moon, and the bird knows the way.
+func on_night() -> void:
+	refresh()
+	if GameState.is_exploring() and not _caption.visible and not AudioService.is_speaking():
+		show_caption(tr("Look, the stars are out! Your bed is ready, whenever you are."), 5.0)
+
+
+func is_night() -> bool:
+	var world := get_tree().get_first_node_in_group("world") as World if is_inside_tree() else null
+	return world != null and world.free_play >= 0.0 and world.night >= World.NIGHT_IS_HERE
+
+
 ## True once every job today's letter asked for has been finished today.
 func todays_work_done() -> bool:
 	return TodaysWork.all_done()
@@ -638,8 +657,8 @@ func _say_day_done(quiet := false) -> void:
 		return
 	if not quiet:
 		Celebrate.burst(self, Vector2.ZERO, true)
-	show_caption(tr("Today's work is done! Play a little longer or rest at home."), 5.0)
-	get_tree().call_group("mood_listeners", "begin_evening")
+	show_caption(tr("Today's work is done! Now it's time to play."), 5.0)
+	get_tree().call_group("mood_listeners", "begin_free_play")
 
 
 ## The note's button is as big as its card, so a long list of jobs in large
@@ -654,8 +673,11 @@ func _fit_invite() -> void:
 
 
 func _on_invitation_pressed() -> void:
-	if SaturdayPlan.available() and GameState.is_exploring():
+	if SaturdayPlan.available() and GameState.is_exploring() and _invite_glyph.kind != "moon":
 		get_tree().call_group("main", "open_saturday")
+	elif is_night() and _step.is_empty() and not Invitations.has_unread() and GameState.is_exploring():
+		show_caption(tr("The stars are out. Your bed is ready, whenever you are."))
+		get_tree().call_group("guide_bird", "show_home")
 	elif Invitations.has_unread():
 		var stand := get_tree().get_first_node_in_group("letter_stand") as Interactable
 		if stand and stand == Interaction.focused:

@@ -2,9 +2,9 @@
 
 A place for grown-ups inside the Parent Garden: a library of the lessons the game really has, a plan for the week, units, and a child's records. It serves a family that only wants to peek as well as one that teaches at home. The child goes on living in the village and never sees a checklist.
 
-**Status:** built on `claude/parent-academy`, on top of `3b522e8`, and written against version 2 of the lead's learning contract. **It is not reachable in the game yet.** The lead adds one line to the Parent Garden for that ([below](#for-the-lead)). Everything can be tried in the preview scene now.
+**Status:** built on `claude/parent-academy`, on top of `main` at `e862856`, and following version 2 of the [learning contract](LEARNING_CONTRACT.md). **It is not reachable in the game yet.** The lead adds one line to the Parent Garden for that ([below](#for-the-lead)). Everything can be tried in the preview scene now.
 
-**Fixture and real parts.** The plan's place in the garden, the record and the letter's line are on the lead's branch, and the curriculum is on the Learning Orchard's. This branch contains neither. Alone, its tests and preview use a stand-in kept in memory (`tests/academy_stand_in.gd`), and in the game nothing could be saved. In a throwaway copy with `claude/nifty-brown-a73kyb` (`86ef542`) and `claude/learning-orchard` (`64e9fe1`) the same tests also ran against the real ones. The pictures here are from that copy, with made-up children.
+**Fixture and real parts.** The plan, the record, practice and the letter are the game's own, and the tests use them in two throwaway gardens. The preview and most page tests use a stand-in kept in memory (`tests/academy_stand_in.gd`), so they can't reach a family's gardens. The Learning Orchard's map isn't on `main`: without it, what a lesson teaches is derived from the game. The branch was also tried in a throwaway copy with `claude/learning-orchard` at `5104a15`, where the pictures here were taken.
 
 ![The week](../screenshots/academy_week.jpg)
 
@@ -24,7 +24,7 @@ The slice from the assignment, step by step:
 4. **Add for today**, or **Plan it…** for another day, the open list or several children.
 5. **Plan**: arrows reorder, tapping a line opens it, **Choose a day…** moves it.
 6. **Units** → **Start from “Bread From Seed to Table”** → **Give it to…**
-7. On a planned thing, **See the letter** → **See the letter as Ben would** (without the lead's part, the words alone).
+7. On a planned thing, **See the letter** → **See the letter as Ben would**.
 8. Switch the child: it is another plan.
 
 ## Pictures
@@ -42,7 +42,7 @@ Simulated at 1024×768 and 1280×800 in a headless renderer. Nobody has tried it
 
 ```
 scripts/academy/          no screens in here; each can be used and tested alone
-  garden_link.gd          the one door to the lead's plan, record and practice
+  garden_link.gd          the one door to the garden's plan, record and practice
   curriculum_registry.gd  the one door to the lessons (adapter, no second curriculum)
   academy_family.gd       reads the children and their evidence; never writes
   academy_store.gd        reads values that may be damaged; writes nothing
@@ -82,7 +82,7 @@ A parent can set a level for one subject, and choose another for one lesson. A p
 
 ## Contract: curriculum
 
-*With the Learning Orchard (`claude/learning-orchard`, `64e9fe1`).*
+*With the Learning Orchard (`claude/learning-orchard`, `5104a15`, not on `main` yet).*
 
 When `scripts/learning/curriculum.gd` is in the game, `curriculum_registry.gd` opens it by itself, asks `lessons()` and frees it when the Academy closes. No shape had to change. What the map leaves out (about, minutes, place, seasons, alone or together) is still read from the activity, the day plan and `learning_paths.gd`.
 
@@ -103,7 +103,7 @@ MorningInvitation.next(plan, date) -> item or {}   # the same rules, also for a 
 MorningInvitation.words(item) -> String            # the parent's words, or the letter's plain line
 ```
 
-At most one line stands below the day's own letter: the first thing for today, else the oldest that still stands, without saying so. The open list is never offered, and ideas only come in Guided Garden and Homeschool. **See the letter as Anna would** opens the real letter with `show_preview`. The button that put words into the notes from home is gone, so nothing comes twice. In the copy with the lead's branch the tests compare both choices for three ways of learning and six dates.
+At most one line stands below the day's own letter: the first thing for today, else the oldest that still stands, without saying so. The open list is never offered, and ideas only come in Guided Garden and Homeschool. **See the letter as Anna would** opens the real letter with `show_preview`. The button that put words into the notes from home is gone, so nothing comes twice. The tests compare both choices for three ways of learning and six dates.
 
 ## Contract: practice
 
@@ -154,8 +154,8 @@ The library's texts are in English and go through `tr`, like the rest of the Par
    The Academy opens over that page as its child, so it is behind the same gate and closes with it.
 2. **Third level.** Levels are data here. Add `["oldest", "Oldest (…)"]` to `LEVELS` in `curriculum_registry.gd` once `Paths.fits_level` knows it. Until then the Academy shows such a child's level by its name.
 3. **New boards** appear by themselves with a plain name and four minutes; add them to `BOARDS` for better words. The eight pattern activities are only read.
-4. **`garden_link.gd`** looks your scripts up by path, so that this branch runs alone. Once all is on `main` it can become plain calls.
-5. **Test count.** The Academy adds 386 checks alone, and 426 where your part and the Orchard's are present. This branch sets `MIN_CHECKS` to 6848. Take the number of the combined run.
+4. **`garden_link.gd`** holds every call to `LearningPlan`, `LearningRecord` and `ActivityRunner`.
+5. **Test count.** The Academy adds 426 checks, and 3 more where the Orchard's map is present. This branch sets `MIN_CHECKS` to 7394 as the handoff asks. Take the number of the combined run.
 
 Files of yours that this branch changes: `tests/test_runner.gd`, `HANDOFF.md` and `docs/ROADMAP.md`. Nothing in `autoload/`, `main.gd`, `world.gd` or `parent_panel.gd`.
 
@@ -172,4 +172,4 @@ No picture was made for this. It wears the Parent Garden's desk, buttons and sta
 
 ## Tests
 
-`tests/parent_academy.gd` runs inside the full suite (`test_parent_academy`): dates, the catalog against the real content, a supplied curriculum, evidence, every planner operation, damaged and newer plans, units, three children kept apart, letters, the printed page, practice, and 21 views opened in a real Parent Garden at two letter sizes. Where the lead's part is in the game, two throwaway garden files follow: a unit given to an open and a closed garden, the closed file untouched, the plan moving in later, the real letter, and a lesson remembered and ticked.
+`tests/parent_academy.gd` runs inside the full suite (`test_parent_academy`): dates, the catalog against the real content, a supplied curriculum, evidence, every planner operation, damaged and newer plans, units, three children kept apart, letters, the printed page, practice, and 21 views opened in a real Parent Garden at two letter sizes. Two throwaway garden files follow: a unit given to an open and a closed garden, the closed file untouched, the plan moving in later, the real letter, and a lesson remembered and ticked.

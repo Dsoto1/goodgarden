@@ -82,6 +82,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "made.mountain_cairn",
+			"value": "$stones.row"
+		},
+		{
+			"op": "set",
 			"fact": "places.mountain_cairn_day",
 			"value": "$day"
 		}

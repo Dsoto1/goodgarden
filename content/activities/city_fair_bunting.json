@@ -84,6 +84,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "made.city_fair_bunting",
+			"value": "$flags.row"
+		},
+		{
+			"op": "set",
 			"fact": "season3.city_fair_bunting_day",
 			"value": "$day"
 		}

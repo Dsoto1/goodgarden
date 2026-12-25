@@ -223,8 +223,8 @@ func stop() -> void:
 	hidden.clear()
 	playing = false
 	if _ask:
-		_ask.visible = not away
-	_show_hellos(not away)
+		_ask.visible = is_out()
+	_show_hellos(is_out())
 
 
 ## Sunday lunch: everyone sits on the benches at the long table
@@ -251,6 +251,24 @@ var away := false
 
 func set_away(on: bool) -> void:
 	away = on
+	_present()
+
+
+## Late in the evening, once the child has left the square (VillageEvening).
+var gone_home := false
+
+
+func go_home(on: bool) -> void:
+	gone_home = on
+	_present()
+
+
+func is_out() -> bool:
+	return not away and not gone_home
+
+
+func _present() -> void:
+	var on := not is_out()
 	if on:
 		stop()
 	for w in friends:

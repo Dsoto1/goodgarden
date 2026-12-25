@@ -3,6 +3,16 @@ extends ModalPanel
 ## A letter, usually from Miriam. Opening it keeps it in the Journal.
 
 
+var _preview := {}
+
+
+## For a grown-up's page: how a letter will look with this planned lesson.
+## Nothing is read, kept, chosen or opened by looking.
+func show_preview(invitation_id: String, item: Dictionary) -> void:
+	_preview = item
+	show_invitation(invitation_id, false)
+
+
 func show_invitation(invitation_id: String, mark_read := true) -> void:
 	var data := Invitations.open(invitation_id) if mark_read else Content.get_invitation(invitation_id)
 	painted_page(820, "letter")
@@ -48,12 +58,16 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 		body.text = body.text.replace("\n\n", "\n")
 		content.add_child(preload("res://scripts/family_letters.gd").keepsake(note))
 		spoken += "\nA little note from home. " + str(note.text)
+	if not _preview.is_empty():
+		spoken += _offer(_preview)
+	elif invitation_id == Days.definition().get("invitation"):
+		spoken += _offer(LearningPlan.offer(Days.current_day))
 	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
 	var keep := UiStyle.story_button(tr("Keep it in my journal") if mark_read else tr("Close"), true, "journal" if mark_read else "yes")
 	keep.pressed.connect(close)
 	var buttons := [hear, keep]
-	if not mark_read and Settings.get_value("guide_bird") and not step.is_empty():
+	if not mark_read and _preview.is_empty() and Settings.get_value("guide_bird") and not step.is_empty():
 		var guide := UiStyle.story_button(tr("Show the way"), false, "bird")
 		guide.pressed.connect(func() -> void:
 			close()
@@ -62,4 +76,37 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 	add_buttons(buttons).alignment = BoxContainer.ALIGNMENT_CENTER
 	for button: Button in buttons:
 		button.add_theme_font_size_override("font_size", mini(31, button.get_theme_font_size("font_size")))
-	AudioService.narrate(spoken)
+	if _preview.is_empty():
+		AudioService.narrate(spoken)
+
+
+## What a grown-up planned (LearningPlan): one line below the day's own letter,
+## to open, to leave, or to come back to. Something of the family's own ("Come
+## find me, we're baking bread") has nothing to open. Returns the words to read.
+func _offer(item: Dictionary) -> String:
+	var def := Content.get_activity(str(item.get("lesson", "")))
+	var line := str(item.get("words", ""))
+	if line.is_empty():
+		var title: String = tr(def.title) if def else str(item.get("title", ""))
+		if title.is_empty():
+			return ""
+		line = (tr("Come find me when you’re ready: %s") if item.get("how") == "guided" else tr("If you’d like to: %s")) % title
+	var row := HBoxContainer.new()
+	row.name = "Planned"
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(Icon.Glyph.new(DoneSeal.stamp_icon(def) if def else "heart", 44 * UiStyle.text_scale()))
+	var words := UiStyle.label(line, "SmallLabel")
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(words)
+	content.add_child(row)
+	if def:
+		var open := UiStyle.story_button(tr("Open"), false, "yes")
+		open.name = "OpenPlanned"
+		open.pressed.connect(func() -> void:
+			if not _preview.is_empty():
+				return
+			close()
+			ActivityRunner.practise.call_deferred(def.id, str(item.get("level", ""))))
+		row.add_child(open)
+	return "\n" + line

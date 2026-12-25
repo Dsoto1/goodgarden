@@ -56,11 +56,14 @@ static func open() -> RefCounted:
 
 
 func save() -> bool:
-	return status != "newer" and Link.keep_family({
+	if status == "newer":
+		return false
+	Link.keep_family({
 		"format": Store.FORMAT,
 		"units": units, "templates": templates, "favourites": favourites, "next": _next,
 		"rest": {"learning": rest.learning, "free": rest.free, "first": rest.first},
 	})
+	return true
 
 
 func _read(data: Dictionary) -> void:

@@ -2,8 +2,8 @@ extends RefCounted
 ## A FIXTURE, not the game: the calls of LearningPlan, LearningRecord and
 ## ActivityRunner.practised that the Parent Academy uses, kept in memory. The
 ## Academy's tests and its preview run on it, so neither can reach a garden on
-## this device. tests/parent_academy.gd also tries the real ones when the game
-## has them.
+## this device. tests/parent_academy.gd tries the real ones too, in throwaway
+## gardens.
 
 const Dates := preload("res://scripts/academy/academy_dates.gd")
 

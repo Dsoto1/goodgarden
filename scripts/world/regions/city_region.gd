@@ -7,6 +7,11 @@ extends FarRegion
 
 
 const Fronts := preload("res://scripts/world/doorfronts.gd")
+const Kept := preload("res://scripts/world/kept_pattern.gd")
+const KeptArt := preload("res://scripts/world/kept_art.gd")
+## The poles for the fair's bunting: behind the stalls at the back of the
+## square, clear of the way to the gate.
+const BUNTING := [[Vector3(-10.2, 3.8, -12.6), Vector3(-5.6, 3.8, -12.7)], [Vector3(5.6, 3.8, -12.7), Vector3(10.2, 3.8, -12.6)]]
 
 
 func build() -> void:
@@ -59,6 +64,9 @@ func build() -> void:
 	for b: Array in [[Vector3(-3.4, 0, -12.6), 0.0], [Vector3(3.4, 0, -12.6), 0.0]]:
 		RestSpots.garden_bench(self, b[0], b[1])
 	Props.place(self, "well", Vector3(10.5, 0, 11.0), 0.4, 0.9)
+	# What the child hung here: bunting for the fair, and flags on the gate.
+	Kept.place(self, "city_fair_bunting", Transform3D.IDENTITY, KeptArt.fair_bunting.bind(BUNTING))
+	Kept.place(self, "road_city_flags", Transform3D.IDENTITY, KeptArt.gate_banners)
 	# Townsfolk about their day.
 	var folk: Array = Content.get_world("characters").get("villagers", [])
 	var spots := [Vector3(-1.6, 0, 11.0), Vector3(2.0, 0, 2.0), Vector3(-3.2, 0, -9.0), Vector3(3.0, 0, -5.0), Vector3(-1.0, 0, -15.0), Vector3(1.5, 0, 16.0)]

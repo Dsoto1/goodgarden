@@ -3,6 +3,9 @@ extends RefCounted
 ## store per-instance custom data for readback. Then visit each spot.
 ## No scene timer or renderer is needed to test the moment of discovery.
 
+const DayLight := preload("res://scripts/world/day_light.gd")
+
+
 static func run(suite: Node, main: Main) -> void:
 	var world := main.world
 	var lights := world.fireflies
@@ -71,23 +74,25 @@ static func run(suite: Node, main: Main) -> void:
 		suite.check(not lights.is_processing(), "no fireflies on wet or wintry nights")
 	Days.current_day = 6
 	world._start_morning(6)
+	var free := DayLight.daylight(true)
+	suite.check(world.free_play == 0.0, "a Saturday without work is free from the morning on")
 	GameState.push_mode(GameState.Mode.MENU)
-	world._process(190.0)
+	world._process(free)
 	GameState.pop_mode(GameState.Mode.MENU)
-	suite.check(world._free_play_left == 180.0, "menus do not spend a free afternoon")
+	suite.check(world.free_play == 0.0, "menus do not spend a free afternoon")
 	var garden := world.get_node("PrayerGarden") as Node3D
 	player.teleport(garden.global_position + Vector3.BACK, 0)
 	garden._visit()
 	garden._sit(main._overlay_root.get_child(-1) as ModalPanel)
-	world._process(180.0)
-	suite.check(WorldState.get_fact("valley.free_evening_day") == 6 and lights.at_bench, "Saturday gets a sunset even while the child sits")
+	world._process(free + DayLight.SUNSET)
+	suite.check(world.evening == 1.0 and DayLight.kept(6) == free + DayLight.SUNSET and lights.at_bench, "Saturday gets a sunset even while the child sits")
 	world.set_evening(1.0)
 	lights._process(1.1)
 	suite.check(lights._shapes.z == 1.0 and AudioService._cricket_level == -6.0, "crickets and a cross come to the child who sat down in daylight")
 	main._stand_button.pressed.emit()
 	world._start_morning(6)
 	suite.check(world.evening == 1.0 and lights.is_processing(), "a returning child still has the free evening")
-	WorldState.clear_fact("valley.free_evening_day")
+	WorldState.clear_fact(DayLight.PLAYED)
 	Days.current_day = day
 	Journal.from_save(entries)
 	player.global_transform = before

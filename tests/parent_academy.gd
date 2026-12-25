@@ -50,10 +50,7 @@ static func run(suite: Node) -> void:
 	await _pages(suite)
 	Registry.use(null)
 	Children.move_out()
-	if Link.here():
-		await _together(suite)
-	else:
-		print("parent_academy: the real plan and record are not in this game; only the stand-in was tried")
+	await _together(suite)
 
 
 static func _dates(suite: Node) -> void:
@@ -470,9 +467,19 @@ static func _pages(suite: Node) -> void:
 			suite.check(desk.find_children("*", "Control", true, false).size() < 420, "%s builds only what it shows (%d)" % [name_of, desk.find_children("*", "Control", true, false).size()])
 	Settings.set_value("text_scale", scale)
 	Settings.set_value("parents_intro_seen", intro)
+	var asks := preload("res://scripts/ui/academy/day_plan_card.gd").new()
+	desk.add_child(asks)
+	asks.show_plan({"next": Plan.clean({"title": "Bake"}), "also": [Plan.clean({"title": "Sing"})]})
+	var said := func() -> String: return " ".join(asks.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return not l.is_queued_for_deletion()).map(func(l: Label) -> String: return l.text))
+	suite.check(said.call().contains("Bake") and not said.call().contains("Sing"), "a child would see one thing")
+	(asks.find_child("More", true, false) as Button).pressed.emit()
+	await suite.frames(2)
+	suite.check(said.call().contains("Sing"), "and more only after asking")
+	asks.close()
 	desk.close()
 	await suite.frames(2)
 	suite.check(is_instance_valid(parent) and parent.is_inside_tree(), "Done goes back to the Parent Garden")
+	suite.check(Registry._map == null and Registry._lessons.is_empty(), "and the catalog is let go of")
 	parent.close()
 	await suite.frames(2)
 	var after := SaveService.snapshot()
@@ -481,16 +488,15 @@ static func _pages(suite: Node) -> void:
 
 
 ## The same with the garden's own plan, record and letter, in two real
-## (throwaway) garden files. Only where those parts are in the game.
+## (throwaway) garden files.
 static func _together(suite: Node) -> void:
-	var plans: Object = load(Link.PLAN)
 	var was: String = SaveService.path
-	var shared: Dictionary = plans.family()
+	var shared: Dictionary = LearningPlan.family()
 	var intro: Variant = Settings.get_value("parents_intro_seen")
 	Settings.set_value("parents_intro_seen", true)
 	Dates.today_override = Children.TODAY
-	plans.date_override = Children.TODAY
-	plans.keep_family({})
+	LearningPlan.date_override = Children.TODAY
+	LearningPlan.keep_family({})
 	for who: Array in [[5, "Ash"], [4, "Fern"]]:
 		SaveService.path = SaveService.garden_path(who[0])
 		SaveService.new_game()
@@ -517,7 +523,7 @@ static func _together(suite: Node) -> void:
 	await _tap(suite, desk, "Give")
 	suite.check(Plan.open("4-b4").items.size() == 10 and Plan.open("5-b5").items.size() == 10, "real gardens: a unit for both children")
 	suite.eq(FileAccess.get_file_as_string(SaveService.garden_path(5)), closed, "real gardens: the closed one's file isn't touched")
-	suite.eq(plans.papers("4-b4").items.size(), 10, "real gardens: the open one has it")
+	suite.eq(LearningPlan.papers("4-b4").items.size(), 10, "real gardens: the open one has it")
 	suite.check(SaveService.garden_data(4).world.has("learning.plan"), "real gardens: in its own save, so also in its backup")
 	desk.plan.edit(desk.plan.on(Children.TODAY)[0].id, {"words": "Shall we share out seeds?"})
 	desk.plan.add({"title": "An idea", "how": "suggested"}, "2026-09-12")
@@ -527,7 +533,7 @@ static func _together(suite: Node) -> void:
 		desk.plan.mode = mode_of
 		desk.keep()
 		for date: String in ["2026-09-10", "2026-09-11", "2026-09-12", Children.TODAY, "2026-09-15", "2026-09-19"]:
-			suite.eq(Letter.next(desk.plan, date).get("id"), plans.next_for_letter(date).get("id"), "real letter: the page and the game choose the same thing in %s on %s" % [mode_of, date])
+			suite.eq(Letter.next(desk.plan, date).get("id"), LearningPlan.next_for_letter(date).get("id"), "real letter: the page and the game choose the same thing in %s on %s" % [mode_of, date])
 	desk.go("letter")
 	var before := SaveService.snapshot()
 	before.erase("saved_at")
@@ -545,7 +551,7 @@ static func _together(suite: Node) -> void:
 			var card := InvitationCard.new()
 			suite.add_child(card)
 			var item := Plan.clean(one.merged({"how": how}))
-			card.call("show_preview", Letter.letter_from(1), item)
+			card.show_preview(Letter.letter_from(1), item)
 			suite.check(card.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Letter.words(item)), "real letter: a plain line reads as the page says: %s" % Letter.words(item))
 			card.close()
 	await suite.frames(2)
@@ -571,7 +577,7 @@ static func _together(suite: Node) -> void:
 	# Ash comes back to the garden: the plan made meanwhile moves in.
 	SaveService.path = SaveService.garden_path(5)
 	SaveService.load_game()
-	plans.settle()
+	LearningPlan.settle()
 	SaveService.save_game()
 	suite.eq(SaveService.garden_data(5).world.has("learning.plan"), true, "real gardens: a closed child's plan moves in when it opens")
 	suite.eq(Plan.open(ash.key).items.size(), 10, "real gardens: complete")
@@ -579,12 +585,13 @@ static func _together(suite: Node) -> void:
 	for slot in [4, 5]:
 		SaveService.path = SaveService.garden_path(slot)
 		SaveService.delete_save()
-	plans.keep_family(shared)
-	plans.date_override = ""
+	LearningPlan.keep_family(shared)
+	LearningPlan.date_override = ""
 	Dates.today_override = ""
 	Settings.set_value("parents_intro_seen", intro)
 	SaveService.path = was
 	SaveService.new_game()
+	Registry.forget() # looking at Ash's plan opened it once more
 
 
 static func _tap(suite: Node, desk: Control, name_of: String) -> void:

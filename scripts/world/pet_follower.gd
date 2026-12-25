@@ -36,6 +36,7 @@ var _way_out: Tween # the cat's walk to the door, whichever cat it is
 var _walker: Node3D
 var _stretch_in := 0.0
 var _home_cat_spot := Vector3.ZERO
+var _abed := false # the cat has gone to its basket for the night
 
 
 func _init() -> void:
@@ -52,6 +53,7 @@ func _ready() -> void:
 		if key in ["pets_follow", Christmas.KEY]:
 			sync())
 	Days.day_started.connect(func(_d: int) -> void:
+		_abed = false
 		_morning_pending = 12.0)
 	sync.call_deferred()
 
@@ -351,6 +353,58 @@ func _lie_in(cat: Node3D) -> void:
 	_sunspot().lay_down(cat)
 
 
+## Late in the evening, with the child at home: the cat comes in as well, goes
+## to its basket and curls up. (VillageEvening asks until it is there.)
+func bedtime() -> void:
+	var cat: Node3D = self if kind == "cat" else _home_cat()
+	if _abed or cat == null or not cat.is_visible_in_tree() or not GameState.is_exploring():
+		return
+	var home: Region = _world.regions["home"]
+	if not _sunspot().in_room(_world.player.global_position) or _sunspot().kitten.is_playing() or (cat as Wanderer)._face_player > 0.0:
+		return
+	if _way_out and _way_out.is_running():
+		return
+	_abed = true
+	var bed := home.to_global(BASKET + Vector3.UP * 0.366)
+	if Settings.get_value("reduced_motion"):
+		_lie_in(cat)
+		_stretch_in = 0.0
+		return
+	var door := home.to_global(DOORSTEP)
+	if not _sunspot().in_room(cat.global_position):
+		cat.global_position = door
+		cat.rotation.y = 0.0
+	cat.set_process(false)
+	var way := PackedVector3Array([cat.global_position, door + PAST_DESK, bed])
+	var map := _world.walking_map(bed)
+	if NavigationServer3D.map_get_iteration_id(map) > 0:
+		way = NavigationServer3D.map_get_path(map, cat.global_position, Vector3(bed.x, door.y, bed.z), true)
+	var tw := cat.create_tween()
+	_way_out = tw
+	_walker = cat
+	if cat == self:
+		_morning = tw
+	var at := cat.global_position
+	var facing := cat.rotation.y
+	for p in way:
+		var next := Vector3(p.x, maxf(p.y, home.to_global(BASKET).y) if _sunspot().in_room(p) else door.y, p.z)
+		if _flat(next).distance_to(_flat(bed)) < 0.62 or _flat(next).distance_to(_flat(at)) < 0.03:
+			continue
+		facing = _turn_on_the_way(cat, tw, facing, next - at)
+		tw.tween_property(cat, "global_position", next, _flat(next).distance_to(_flat(at)) / 1.05)
+		at = next
+	# Up to the rim, and in with one hop.
+	_turn_on_the_way(cat, tw, facing, bed - at)
+	var near := bed + (at - bed).limit_length(0.62)
+	near.y = at.y
+	tw.tween_property(cat, "global_position", near, at.distance_to(near) / 1.05)
+	tw.tween_method(func(part: float) -> void:
+		cat.global_position = near.lerp(bed, part) + Vector3.UP * (0.34 * sin(part * PI)), 0.0, 1.0, 0.45)
+	tw.tween_callback(func() -> void:
+		_lie_in(cat)
+		_stretch_in = 0.0)
+
+
 ## Has the child gone out? Then the cat comes out of the door behind them.
 func _glance(cat: Node3D) -> void:
 	if _sunspot().in_room(_world.player.global_position) and cat.is_visible_in_tree():
@@ -360,6 +414,9 @@ func _glance(cat: Node3D) -> void:
 			if _stretch_in <= 0.0:
 				_sunspot().stretch()
 		return
+	if _abed and cat != self:
+		return # sound asleep until the morning
+	_abed = false
 	var door: Vector3 = (_world.regions["home"] as Region).to_global(DOORSTEP)
 	cat.global_position = door + PAST_DESK
 	_sunspot().wake_cat(cat)

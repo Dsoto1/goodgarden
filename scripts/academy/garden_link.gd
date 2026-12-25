@@ -1,64 +1,45 @@
 extends RefCounted
-## The one door between the Parent Academy and what the lead keeps in the
-## garden (docs/design/LEARNING_CONTRACT.md): the plan, the record of what was
-## done, practice, and the preview of a letter.
-##
-## Those parts are looked up by path, because they come from another branch.
-## Without them nothing can be kept, and `keep` says so. Once everything is on
-## main, the look-ups can become plain calls to LearningPlan and LearningRecord.
-
-const PLAN := "res://scripts/learning/learning_plan.gd"
-const RECORD := "res://scripts/learning/learning_record.gd"
+## The one door between the Parent Academy and what the garden keeps for it
+## (docs/design/LEARNING_CONTRACT.md): the plan, the record of what was done,
+## and practice. Everything else in the Academy asks here.
 
 ## For tests and the preview, which must never reach a family's gardens:
 ## something with the same calls (tests/academy_stand_in.gd).
 static var stand_in: Object
 
 
-## Whether the garden's own parts are in this game.
-static func here() -> bool:
-	return ResourceLoader.exists(PLAN) and ResourceLoader.exists(RECORD)
-
-
-static func _plan() -> Object:
-	return stand_in if is_instance_valid(stand_in) else (load(PLAN) as Object if here() else null)
+static func _apart() -> bool:
+	return is_instance_valid(stand_in)
 
 
 ## A copy of one child's plan, {} when there is none. `child` is Family.identity.
 static func papers(child: String) -> Dictionary:
-	var plan := _plan()
-	return plan.call("papers", child) if plan else {}
+	return stand_in.call("papers", child) if _apart() else LearningPlan.papers(child)
 
 
 static func keep(child: String, plan: Dictionary) -> bool:
-	var keeper := _plan()
-	return keeper != null and bool(keeper.call("keep", child, plan))
+	return stand_in.call("keep", child, plan) if _apart() else LearningPlan.keep(child, plan)
 
 
 ## What all the children share.
 static func family() -> Dictionary:
-	var plan := _plan()
-	return plan.call("family") if plan else {}
+	return stand_in.call("family") if _apart() else LearningPlan.family()
 
 
-static func keep_family(shared: Dictionary) -> bool:
-	var plan := _plan()
-	if plan:
-		plan.call("keep_family", shared)
-	return plan != null
+static func keep_family(shared: Dictionary) -> void:
+	if _apart():
+		stand_in.call("keep_family", shared)
+	else:
+		LearningPlan.keep_family(shared)
 
 
 ## What was finished, from a garden's facts: lesson -> {times, alone, level,
 ## first, last, days, known}.
 static func record(facts: Dictionary) -> Dictionary:
-	if is_instance_valid(stand_in):
-		return stand_in.call("read", facts)
-	return (load(RECORD) as Object).call("read", facts) if here() else {}
+	return stand_in.call("read", facts) if _apart() else LearningRecord.read(facts)
 
 
 ## A lesson was finished on an Academy page together with the child of the open
 ## garden. It is remembered like any other, and may tick a thing in the plan.
 static func practised(lesson: String, helped: bool, level: String) -> bool:
-	if is_instance_valid(stand_in):
-		return stand_in.call("practised", lesson, helped, level)
-	return ActivityRunner.has_method("practised") and bool(ActivityRunner.call("practised", lesson, helped, level))
+	return stand_in.call("practised", lesson, helped, level) if _apart() else ActivityRunner.practised(lesson, helped, level)
