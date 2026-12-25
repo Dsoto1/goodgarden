@@ -1,6 +1,6 @@
 # Free time around the valley
 
-Built on 24 December 2026 from the owner's notes after a play session, on top of `6c6b323`. Not on `main` yet.
+Built on 24 December 2026 from the owner's notes after a play session, on top of `6c6b323`. On `main` since 25 December.
 
 ## The room games finish in the room
 
