@@ -13,7 +13,7 @@ const HIGH := 0.60
 const STAND := Vector3(0, 0, -0.80) # behind it, looking at the viewer
 const SNUG := Vector3(0, 0, -0.66)
 const VIEW := {"pitch": 47.0, "distance": 2.15, "yaw": 0.0}
-const BOTH := {"pitch": 32.0, "distance": 2.55, "yaw": 18.0} # with Mr. Tobias beside the child
+const BOTH := {"pitch": 31.0, "distance": 2.85, "yaw": 18.0} # with Mr. Tobias beside the child, up to his hat
 const FINGER := 0.021 # metres: half a line's width
 const HAND := 0.20
 const BIG_HAND := 0.29
@@ -236,7 +236,7 @@ func look_closely() -> void:
 	_wide = visit.is_there()
 	var view := BOTH if _wide else VIEW
 	# A little above the table, or the camera takes it for something in its way.
-	var at := to_global(Vector3(-0.27, HIGH + 0.33, -0.42) if _wide else Vector3(0, HIGH + 0.06, -0.19))
+	var at := to_global(Vector3(-0.27, HIGH + 0.40, -0.42) if _wide else Vector3(0, HIGH + 0.06, -0.19))
 	lean.over(at, view.pitch, view.distance, STAYS, {"yaw": view.yaw, "room_center": at})
 
 
