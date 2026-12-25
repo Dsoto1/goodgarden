@@ -338,6 +338,7 @@ func show_tab(id: String) -> void:
 
 
 func _week_tab() -> void:
+	preload("res://scripts/ui/academy/academy_entry.gd").mount(_body, self)
 	var s := week_stats()
 	_body.add_child(UiStyle.label(tr("Week %d") % int(s["week"]), "HeadingLabel"))
 	var grid := GridContainer.new()

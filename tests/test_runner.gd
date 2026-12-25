@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 7824 # excludes the check of this count itself
+const MIN_CHECKS := 8255 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -31,7 +31,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_free_time, test_gentle_evening, test_small_finds,
 		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_year_of_work, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_curriculum, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_parent_academy, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_curriculum, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -1438,6 +1438,10 @@ func test_calendar() -> void:
 ## The six small discoveries of the seasons, out in the valley.
 func test_valley_wonders() -> void:
 	await preload("res://tests/valley_wonders.gd").run(self)
+
+
+func test_parent_academy() -> void:
+	await preload("res://tests/parent_academy.gd").run(self)
 
 
 func test_family_controls() -> void:

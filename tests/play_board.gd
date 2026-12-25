@@ -73,12 +73,21 @@ static func _loose(step: ActivityStep) -> Array:
 
 static func _write(step: ActivityStep, n: int) -> void:
 	if step.get("_writing") and not step.is_done:
-		step.tiles.written.emit(n)
+		_digits(step.tiles, n)
 
 
 static func _sum(step: ActivityStep) -> void:
 	if step.sum:
-		step.sum.tiles.written.emit(step.sum._answer)
+		_digits(step.sum.tiles, step.sum._answer)
+
+
+## Taps the number tiles, first digit first, until every place is filled.
+static func _digits(tiles: RefCounted, n: int) -> void:
+	for digit in str(n).lpad(tiles.places.size(), "0"):
+		for tile: DragPiece in tiles.tiles:
+			if int(tile.data.value) == int(digit):
+				tile.tapped.emit(tile)
+				break
 
 
 static func _tap(card: Control, on: Callable) -> void:
