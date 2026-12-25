@@ -36,6 +36,8 @@ Measured on a computer without a graphics card, so the numbers only compare the 
 - **Layout:** every board at all three levels, at 1280 × 720 and 1024 × 768, over 8,600 screens: every button is large enough and inside its board, no loose piece lies off the table or on top of another, no dialogue reaches past the screen. `tools/tablet_layout.tscn -- --level=younger|older|oldest`, one level at a time, with the two flags in the script's head.
 - **A family's gardens:** two gardens and a backup were made by the live version and opened by this one: 27 checks for old facts, levels, siblings, closing right after a job, a new morning, and restoring an old and a new backup. All passed.
 
+**With the villagers' stories and the skipping stones** (`c292c2d`, later the same day): scripts per picture 0.81 ms in the garden and 0.85 ms in the evening square, a saved garden in 3.4 s, memory 618 MB. Draw calls 792 in the garden with 8 beds and 719 in the busy square, with 3 to 4% more triangles than live. A save takes 1.8 ms and nothing grows over repeated visits. On a nearly full disk two of the four runs waited up to 345 ms for a save, so those two are left out.
+
 **To try on an iPad:** open a letter for "Reaching" and lay the number tiles; drag the saw and the clock's long hand; open the Academy, search, and plan a lesson for a child whose garden is closed.
 ## A whole day's play, measured (2026-12-25, against `417b654`)
 
