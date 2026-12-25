@@ -14,7 +14,7 @@ static func run(suite: Node) -> void:
 	await suite.frames(3)
 	var still: bool = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", false)
-	for discovery: Callable in [ladybug_boat, fountain_fish]:
+	for discovery: Callable in [ladybug_boat, blossom_shower, fountain_fish]:
 		await discovery.call(suite, main)
 	randomize()
 	Settings.set_value("reduced_motion", still)
@@ -210,6 +210,197 @@ static func _sail(boat: Node3D, seconds: float) -> Dictionary:
 	return out
 
 
+# --- Spring: a shower of blossoms -----------------------------------------------
+
+static func blossom_shower(suite: Node, main: Main) -> void:
+	const Shower := preload("res://scripts/world/wonders/blossom_shower.gd")
+	var world := main.world
+	var child := world.player
+	var valley: Region = world.regions.valley
+	var tree: Shower = valley.get_node("BlossomShower")
+	var bough := tree.to_global(Vector3(-0.85, 1.45, 0.4))
+	var stand := tree.to_global(Shower.STAND)
+	var trees := valley.get_children().filter(func(c: Node) -> bool: return c is Node3D and c.get_meta(&"prop", "") == Shower.Art.KIND and c.position.distance_to(tree.position) < .1)
+	suite.check(trees.size() == 1 and is_equal_approx(trees[0].rotation.y, tree.tree_turn), "the blossom sits on the old tree by the pond, turned as it is turned")
+	await _day(suite, 50)
+	await _stand(suite, world, valley, -23.78, 3.12)
+	suite.check(tree._limb.visible and not tree._blossom.visible and child._thing_at(_seen_at(child, bough)) != tree.use and _asleep(tree), "in summer its low bough has only leaves")
+	await _day(suite, 5)
+	var saved := _memory()
+	suite.check(WorldState.get_fact("orchard.planted") == null and tree._blossom.visible and _asleep(tree) and _drawn(tree) == 3, "it blossoms before any tree is planted, and lies still (%d draws)" % _drawn(tree))
+	var quality: String = Settings.get_value("scenery_quality")
+	var crown := {}
+	for tier: String in ["high", "low"]:
+		Settings.set_value("scenery_quality", tier)
+		crown[tier] = tree._blossom.multimesh.visible_instance_count
+	Settings.set_value("scenery_quality", quality)
+	suite.check(crown.high == 73 and crown.low == 41, "a tablet on Low has fewer sprays in the crown and just as many on the bough %s" % [crown])
+	suite.check(valley.get_node("BlossomShower").find_children("*", "StaticBody3D", true, false).is_empty() and Shower.Art.TWIG[2].y > 1.25, "the bough stands in nobody's way")
+
+	# The first tap: the child walks up, reaches, and the petals come down.
+	await _stand(suite, world, valley, -20.0, 5.6)
+	tree.settle()
+	_tap(child, bough)
+	suite.check(child.walk_goal() != null and tree.touches == 0, "from the path the child walks up to it first")
+	for i in 500:
+		if tree.touches > 0:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(tree.touches == 1 and child.global_position.distance_to(stand) < .35, "and stops under the end of the bough (%.2f m)" % child.global_position.distance_to(stand))
+	await suite.frames(2)
+	world.rig.snap()
+	await suite.frames(1)
+	var means := []
+	for at: Vector3 in [Vector3(-.3, 1.4, .2), Vector3(-.6, 1.5, .4), Vector3(-.85, 1.45, .4), Vector3(-1.1, 1.4, .5), Vector3(-1.35, 1.3, .55)]:
+		_finger(child, _seen_at(child, tree.to_global(at)), true)
+		means.append(child._under == tree.use)
+		child._release_pointer()
+	suite.check(tree.lean.is_over() and not means.has(false), "in the close view a finger anywhere on the bough means the bough, not the mill behind it %s" % [means])
+	seed(4)
+	var fall := _flutter(tree, 30.0)
+	suite.check(fall.most >= 11 and fall.most <= 18 and tree.lean.is_over(), "a handful of petals, %d of them" % fall.most)
+	suite.check(fall.dip > .12 and fall.up > .03 and fall.dip < .3, "the bough dips under the hand and swings back up (%.2f, %.2f)" % [fall.dip, fall.up])
+	suite.check(fall.down > 3.0 and fall.down < 9.0 and fall.jolt < .09, "they rock down for %.1f s, without a jump (%.3f m)" % [fall.down, fall.jolt])
+	suite.check(fall.under == 0 and fall.slept < 20.0 and not tree._petals.visible, "none sinks into the ground, and the game rests after %.0f s" % fall.slept)
+
+	# One comes to rest on the child's hair, and stays only a moment.
+	child.teleport(stand + Vector3.UP * .05, -PI / 2.0)
+	world.rig.snap()
+	await suite.frames(2)
+	var stays := []
+	var close := 0.0
+	for round in 3:
+		await _afresh(suite, world, tree)
+		tree._hair_due = 1
+		_tap(child, bough)
+		var on := 0.0
+		for i in 900:
+			tree._process(STEP)
+			var k: int = tree._state.find(Shower.ON_HAIR)
+			if k >= 0:
+				on += STEP
+				close = maxf(close, tree.to_global(tree._at[k]).distance_to(child.model.perch_position()))
+		stays.append(snappedf(on, .1))
+	suite.check(stays.min() > 2.0 and stays.max() < 3.6 and close < .16, "a petal rests on the child's hair for a moment, and the wind takes it (%s s, %.2f m)" % [stays, close])
+	await _afresh(suite, world, tree)
+	tree._hair_due = 1
+	_tap(child, bough)
+	for i in 600:
+		tree._process(STEP)
+		if tree._state.has(Shower.ON_HAIR):
+			break
+	child.velocity = Vector3(2, 0, 0)
+	tree._process(STEP)
+	child.velocity = Vector3.ZERO
+	suite.check(not tree._state.has(Shower.ON_HAIR) and tree._state.has(Shower.FALLS), "a child who walks on leaves it behind")
+	var counts := {}
+	var hairs := 0
+	for round in 9:
+		await _afresh(suite, world, tree)
+		_tap(child, bough)
+		counts[tree._state.count(Shower.HANGS)] = true
+		hairs += tree._state.count(Shower.TO_HAIR)
+	suite.check(counts.size() > 2 and hairs >= 2 and hairs < 9, "no two showers are quite the same (%s petals, %d of 9 on the hair)" % [counts.keys(), hairs])
+
+	# Drumming fingers, a slow tablet, a finger that slides past.
+	var here := child.global_position
+	var touches := tree.touches
+	var bent := 0.0
+	await _afresh(suite, world, tree)
+	for i in 60:
+		_tap(child, bough)
+		bent = maxf(bent, _flutter(tree, .15).dip)
+	suite.check(tree.touches == touches + 60 and bent < .3 and tree._petals.multimesh.instance_count == Shower.PETALS and tree._state.count(Shower.ON_HAIR) + tree._state.count(Shower.TO_HAIR) <= 1, "sixty quick taps never bend it further or make more than %d petals" % Shower.PETALS)
+	suite.check(child.global_position.distance_to(here) < .1 and _flutter(tree, 30.0).slept < 25.0, "the child stays, and then it rests")
+	var ends := []
+	for fps: float in [60.0, 15.0]:
+		await _afresh(suite, world, tree)
+		tree._clock = 0.0
+		tree._heard = 0
+		tree._next = 0
+		seed(8)
+		_tap(child, bough)
+		for i in int(fps * 3.0):
+			tree._process(1.0 / fps)
+		ends.append(tree._at[2])
+	suite.check(ends[0].distance_to(ends[1]) < .01, "a slow tablet sees the same shower %s" % [ends])
+	await _afresh(suite, world, tree)
+	touches = tree.touches
+	suite.check(_slide(child, bough) and tree.touches == touches and tree._state.count(Shower.NONE) == Shower.PETALS, "a finger that slides past still leads the child, and no petal falls")
+	_flutter(tree, 20.0)
+
+	# What else is there keeps its touches.
+	child.teleport(stand + Vector3.UP * .05, -PI / 2.0)
+	suite.check(not tree.use.is_marked() and not tree.use in Interaction.nearby() and tree.use.finished_today(), "no light, picture or button points at it")
+	var lost := []
+	var most := 0.0
+	for from: Vector2 in [Vector2(-23.78, 3.12), Vector2(-20.0, 5.6), Vector2(-21.2, 4.4), Vector2(-17.0, 4.6), Vector2(-23.0, -1.0), Vector2(-18.0, 2.0)]:
+		await _stand(suite, world, valley, from.x, from.y)
+		var kept := _keeps_touches(child, tree.use)
+		lost.append_array(kept.lost)
+		most = maxf(most, kept.share)
+	suite.check(lost.is_empty() and most < .12, "daffodils, pond, pens and the mill keep their touches; the bough takes %d%% of the view for a child right behind it, and less from anywhere else %s" % [roundi(most * 100), lost.slice(0, 4)])
+
+	# Rain and snow, walking off, a new day, a tablet put away, Less motion.
+	await _stand(suite, world, valley, -23.78, 3.12, -PI / 2.0)
+	tree.settle()
+	tree._rest_until = 0
+	tree.beckon()
+	suite.check(tree._state.count(Shower.HANGS) == 1, "as the child comes near, one petal lets go by itself")
+	tree.settle()
+	Settings.set_value(Christmas.KEY, true)
+	suite.check(not tree._blossom.visible and tree._limb.visible and not tree.use.enabled, "no blossom in the snow")
+	Settings.set_value(Christmas.KEY, false)
+	suite.check(tree._blossom.visible and tree.use.enabled, "it is back with the spring")
+	await _afresh(suite, world, tree)
+	_tap(child, bough)
+	tree._process(9.0)
+	suite.check(_asleep(tree) and not tree._petals.visible and tree.bend == 0.0, "a tablet put away under the shower wakes to a quiet tree")
+	await _afresh(suite, world, tree)
+	_tap(child, bough)
+	tree._process(STEP)
+	Days.day_started.emit(5)
+	suite.check(_asleep(tree) and not tree._petals.visible and child.model._gesture == 0.0, "so does a new morning, and the child's arm is down")
+	await _afresh(suite, world, tree)
+	_tap(child, bough)
+	child.teleport(Vector3(60, 0, 60), 0)
+	world.rig.snap()
+	tree._process(STEP)
+	suite.check(_asleep(tree), "nothing falls behind the child's back")
+	await _stand(suite, world, valley, -23.78, 3.12, -PI / 2.0)
+	Settings.set_value("reduced_motion", true)
+	tree._hair_due = 1
+	_tap(child, bough)
+	suite.check(tree._state.count(Shower.LIES_DOWN) == 12 and tree._state.count(Shower.ON_HAIR) == 1 and not tree.is_processing() and tree._petals.visible, "with Less motion the petals already lie on the grass, one of them on the hair")
+	Settings.set_value("reduced_motion", false)
+	suite.check(not tree._petals.visible and _memory() == saved, "a shower leaves nothing in the save or the journal")
+
+
+## Runs the shower on by itself for up to `seconds`, until it rests.
+static func _flutter(tree: Node3D, seconds: float) -> Dictionary:
+	var out := {"most": 0, "dip": 0.0, "up": 0.0, "down": 0.0, "jolt": 0.0, "under": 0, "slept": INF}
+	var before: PackedVector3Array = tree._at.duplicate()
+	var states: PackedInt32Array = tree._state.duplicate()
+	for i in int(seconds / STEP):
+		if not tree.is_processing():
+			out.slept = i * STEP
+			break
+		tree._process(STEP)
+		out.dip = maxf(out.dip, tree.bend)
+		out.up = maxf(out.up, -tree.bend)
+		out.most = maxi(out.most, tree.PETALS - tree._state.count(tree.NONE))
+		for k in tree.PETALS:
+			if tree._state[k] == tree.FALLS and states[k] == tree.FALLS:
+				out.jolt = maxf(out.jolt, tree._at[k].distance_to(before[k]))
+			if tree._state[k] == tree.LIES_DOWN and states[k] == tree.FALLS:
+				out.down = maxf(out.down, i * STEP)
+			if tree._state[k] >= tree.FALLS and tree._at[k].y < 0.01:
+				out.under += 1
+		before = tree._at.duplicate()
+		states = tree._state.duplicate()
+	return out
+
+
 # --- Summer: the fountain fish --------------------------------------------------
 
 static func fountain_fish(suite: Node, main: Main) -> void:
@@ -397,6 +588,14 @@ static func _stand(suite: Node, world: World, place: Node3D, x: float, z: float,
 	await suite.frames(4)
 	world.rig.snap()
 	await suite.get_tree().physics_frame
+
+
+## The toy at rest, and the view back where it was.
+static func _afresh(suite: Node, world: World, toy: Node3D) -> void:
+	toy.settle()
+	await suite.frames(1)
+	world.rig.snap()
+	await suite.frames(1)
 
 
 static func _seen_at(child: Player, at: Vector3) -> Vector2:
