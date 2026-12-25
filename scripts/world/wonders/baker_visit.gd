@@ -73,7 +73,11 @@ func step(delta: float) -> bool:
 		if to.length() > 0.05:
 			who.position += to.limit_length(PACE * delta)
 			who.rotation.y = lerp_angle(who.rotation.y, atan2(-to.x, -to.z), minf(delta * 5.0, 1.0))
-			model.look_at_point(_sight if not _goes and to.length() < 1.2 else null)
+			if not _goes and to.length() < 1.2:
+				model.look_at_point(_sight)
+				model.set_expression("delighted")
+			else:
+				model.look_at_point(null)
 			model.animate(delta, PACE, calm)
 			return true
 		if _goes:
@@ -90,6 +94,7 @@ func step(delta: float) -> bool:
 		model.set_expression("joy")
 	else:
 		model.look_at_point(_sight)
+		model.set_expression("joy" if reaches and _t > 0.9 else "delighted")
 	model.animate(delta, 0.0, calm)
 	if reaches:
 		var over := smoothstep(0.9, 1.7, _t) * (1.0 - smoothstep(2.3, 3.1, _t))

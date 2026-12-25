@@ -17,6 +17,10 @@ const BOTH := {"pitch": 31.0, "distance": 2.85, "yaw": 18.0} # with Mr. Tobias b
 const FINGER := 0.021 # metres: half a line's width
 const HAND := 0.20
 const BIG_HAND := 0.29
+## Eyes rest this far above the flour. Deep over the table, any face seems to
+## scowl, seen from above.
+const EYES := 0.34
+const HIS_EYES := 0.80
 const DOTS := 0.20 # this near to a line a tap means a dot
 const DRAWN := Vector2(-0.17, 0.05) # what is there in the morning
 
@@ -440,7 +444,7 @@ func _call_him() -> void:
 		return
 	_seen += 1
 	_made = 0
-	visit.come(_baker, position + Vector3(-0.60, 0, SNUG.z - 0.10), PI, to_global(Vector3(-0.1, HIGH, 0.05)), _his_place())
+	visit.come(_baker, position + Vector3(-0.60, 0, SNUG.z - 0.10), PI, to_global(Vector3(-0.1, HIGH + HIS_EYES, 0.05)), _his_place())
 
 
 ## Where there is room for his hand within his reach, or INF.
@@ -529,7 +533,7 @@ func pose() -> void:
 	elif _joy > 0.0 and _rests > 0.35: # look what I made
 		who.model.glance_at(who.camera.global_position, 0.2)
 	else:
-		who.model.glance_at(sheet.to_global(Vector3(looks.x, looks.y, 0)), 0.2)
+		who.model.glance_at(sheet.to_global(Vector3(looks.x, looks.y, EYES)), 0.2)
 	Work.lean(who.model, 0.17 * bent)
 	for side: float in [-1.0, 1.0]:
 		var rim := Vector3(side * 0.17, HIGH + 0.03, SNUG.z + TABLE.y / 2.0 - 0.05)
