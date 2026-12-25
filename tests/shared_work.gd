@@ -1,0 +1,139 @@
+extends RefCounted
+## Work that is done once and shared, and pictures that rest while nobody can
+## see them. Found with tools/guardian_probe.tscn, see docs/TABLETS.md.
+
+const Profile := preload("res://scripts/child_profile.gd")
+const Portrait := preload("res://scripts/ui/gardener_portrait.gd")
+
+
+static func run(suite: Node, main: Main) -> void:
+	_clothes(suite, main.world)
+	await _portrait(suite, main)
+	await _mirror(suite, main)
+	await _rooms(suite, main.world)
+	await _planted(suite, main.world)
+
+
+static func _meshes(person: CharacterModel) -> Array:
+	return [person._crown, person._wear].map(func(holder: Node3D) -> Mesh: return (holder.get_node("Batched") as MeshInstance3D).mesh)
+
+
+static func _clothes(suite: Node, world: World) -> void:
+	var look := {"person": "tobias", "hat": "straw", "shirt": "cloth_blue", "hair_style": "short", "scarf": "cloth_red"}
+	var one := CharacterModel.new().build(look)
+	var two := CharacterModel.new().build(look.duplicate())
+	var other := look.duplicate()
+	other.hat = "cap"
+	var three := CharacterModel.new().build(other)
+	suite.check(_meshes(one) == _meshes(two), "two people with one look share their hair, hat and scarf")
+	suite.check(_meshes(one)[0] != _meshes(three)[0], "another hat is another hat")
+	suite.check(one._crown.get_node("Batched").material_override != two._crown.get_node("Batched").material_override, "each keeps a material of their own")
+	suite.check(is_equal_approx(one.perch_position().y, two.perch_position().y), "a bird sits as high on either")
+	var kept: WeakRef = weakref(_meshes(one)[0])
+	one.free()
+	suite.check(kept.get_ref() != null, "the clothes stay while somebody wears them")
+	two.free()
+	three.free()
+	suite.check(kept.get_ref() == null, "and go with the last one")
+	var people := world.get_tree().get_nodes_in_group(&"wardrobe").filter(func(p: Node) -> bool: return world.is_ancestor_of(p))
+	var pieces := {}
+	for p: CharacterModel in people:
+		pieces[_meshes(p)[0]] = true
+	suite.check(pieces.size() < people.size() * 0.75, "the valley's %d people share %d heads of hair" % [people.size(), pieces.size()])
+
+
+## The pause page and the scrapbook show the child just as they are.
+static func _portrait(suite: Node, main: Main) -> void:
+	var child := main.world.player.model as CharacterModel
+	var face := Portrait.new()
+	face.snapshot = true
+	main.add_child(face)
+	face.show_child(Profile.read())
+	var body := func(m: CharacterModel) -> Mesh: return (m._skeleton.get_node("Body") as MeshInstance3D).mesh
+	suite.check(body.call(face.model) == body.call(child) and _meshes(face.model) == _meshes(child), "a portrait of the child isn't sewn again")
+	suite.check(face.model._face_ink != child._face_ink, "but has a face of its own to smile with")
+	face.free()
+	await suite.frames()
+
+
+static func _mirror(suite: Node, main: Main) -> void:
+	var view := main.get_viewport()
+	var asleep := view.disable_3d
+	main.open_mirror()
+	await suite.frames()
+	suite.check(view.disable_3d and not main.creator.preview._stage.disable_3d, "the garden isn't drawn behind the mirror, and the child in it is")
+	main.creator.close()
+	suite.check(view.disable_3d == asleep, "it is back in the moment the mirror closes")
+	await suite.frames()
+	suite.check(GameState.is_exploring() and view.disable_3d == asleep, "and stays")
+	view.disable_3d = true # a painted page is already resting it
+	main.open_mirror()
+	main.creator.close()
+	suite.check(view.disable_3d, "the mirror never wakes what somebody else put to sleep")
+	view.disable_3d = asleep
+	await suite.frames()
+
+
+## A sheet of pictures was unpacked again at every other door.
+static func _rooms(suite: Node, world: World) -> void:
+	var door := "outside_5"
+	for number: int in [5, 7]:
+		world.visits.enter(number)
+		await suite.frames(3)
+	world.move_player_to_anchor(door)
+	world.visits.enter(1)
+	await suite.frames(3) # both rooms are gone now
+	for sheet: String in ["visit_art", "country_views"]:
+		suite.check(ResourceLoader.has_cached("res://assets/storybook/%s.webp" % sheet), "%s is still there for the next room" % sheet)
+	world.move_player_to_anchor("home_spawn")
+	await suite.frames(3)
+	var last := world.visits.active # as on the first morning, for the tests to come
+	world.regions.erase(last.region_id)
+	last.free()
+	world.visits.active = null
+
+
+## A finished job writes several facts. The orchard and the bean row were
+## pulled up and planted again at each of them.
+static func _planted(suite: Node, world: World) -> void:
+	var garden: Region = world.regions.garden
+	var valley: Region = world.regions.valley
+	var facts := {}
+	for key: String in ["garden.bed_spring", "garden.watered", "garden.measured", "garden.looked_closely_day", "orchard.planted", "grove.acorns", "grove.stone_path"]:
+		facts[key] = WorldState.get_fact(key)
+	var today := Days.current_day
+	Days.current_day = 40
+	WorldState.set_fact("garden.bed_spring", {"positions": [0.2, 0.5, 0.8], "planted_day": 39})
+	WorldState.set_fact("garden.watered", 38)
+	WorldState.set_fact("orchard.planted", 30)
+	WorldState.set_fact("grove.acorns", {"day": 30, "positions": [0.3, 0.6]})
+	WorldState.set_fact("grove.stone_path", ["stone_big", "stone_small"])
+	await suite.frames()
+	var beds := [garden._bed_1_plants, valley._orchard, valley._seedlings, valley._stones]
+	var now := func() -> Array: return beds.map(func(b: Node) -> Array: return b.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion()))
+	var first: Array = now.call()
+	suite.eq(first.map(func(b: Array) -> bool: return b.size() > 5), [true, true, true, true], "beans, apple trees, oaks and stones are out")
+	WorldState.set_fact("home.probe_day", 40)
+	suite.check(now.call() == first, "something else that happened leaves every plant where it is")
+	WorldState.clear_fact("home.probe_day")
+	WorldState.set_fact("garden.watered", 40)
+	var wet: Array = now.call()
+	suite.check(wet[0] != first[0] and wet[0].size() == first[0].size() + 3 and wet.slice(1) == first.slice(1), "watering darkens the beans' own soil and touches nothing else")
+	Days.current_day = 42
+	garden.sync_with_world()
+	suite.check(garden._bean_flowers.size() == 3 and garden._visits.perches.size() >= 3, "grown up, each has a flower a bee can find")
+	Days.current_day = 43
+	valley.sync_with_world()
+	suite.eq(now.call()[1].size(), first[1].size() - 24 * valley.ORCHARD.size(), "the blossom is over by summer")
+	WorldState.set_fact("grove.stone_path", ["stone_small"])
+	suite.check(now.call()[3] != first[3] and now.call()[2] == first[2], "another pattern is another path")
+	for key: String in facts:
+		if facts[key] == null:
+			WorldState.clear_fact(key)
+		else:
+			WorldState.set_fact(key, facts[key])
+	Days.current_day = today
+	valley.sync_with_world()
+	garden.sync_with_world()
+	suite.check((WorldState.has_fact("orchard.planted")) == not now.call()[1].is_empty(), "and all of it is this garden's again")
+	await suite.frames()
