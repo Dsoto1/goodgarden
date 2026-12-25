@@ -173,7 +173,7 @@ func _christmas() -> void:
 	for on: bool in [true, false]:
 		_begin()
 		Settings.set_value("christmas_mode", on)
-		await _wait(10)
+		await _wait(60)
 		_end("switch Christmas " + ("on" if on else "off"), true)
 		if on:
 			await _stand("Christmas, garden", world.anchor("my_garden").global_position)
@@ -336,6 +336,10 @@ func _boards() -> void:
 			var call_ms := _since(t)
 			await _wait(12)
 			_end("board %s, %d" % [kind, lap + 1], true, {"call_ms": call_ms, "opened": ok, "id": seen[kind]})
+			if lap == 0:
+				_begin()
+				await _seconds(1.5)
+				_end("the opening words of %s" % kind, true)
 			# Past the opening words, to the pieces on the table.
 			_begin()
 			t = Time.get_ticks_usec()
@@ -481,7 +485,7 @@ func _memory_scenario() -> void:
 	await _memory_growth("Christmas on and off", func() -> void:
 		for on: bool in [true, false]:
 			Settings.set_value("christmas_mode", on)
-			await _wait(4), 3)
+			await _wait(60), 3)
 
 
 func _board(id: String) -> void:

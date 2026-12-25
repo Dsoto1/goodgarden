@@ -62,6 +62,7 @@ func run(def: ActivityDefinition) -> void:
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.4)
 	_play_lines(intro_lines(def), _next_step)
+	preload("res://scripts/activity/paintings_ahead.gd").start(self, ["bethlehem"] if _paintings else [])
 	if ActivityRunner.workspace == self:
 		preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self, 1.0)
 

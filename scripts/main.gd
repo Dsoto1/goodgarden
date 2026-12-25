@@ -318,6 +318,7 @@ func _with_loading(work: Callable) -> void:
 		ToyPiano.prepare_players(get_tree())
 		AudioService.unpack_ahead()
 		preload("res://scripts/ui/storybook.gd").read_ahead()
+		JournalPanel.read_ahead()
 		await DrawAhead.run(world)
 	if is_instance_valid(_cover):
 		_cover.queue_free()

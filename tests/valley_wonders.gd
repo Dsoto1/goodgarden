@@ -1269,6 +1269,10 @@ static func window_pictures(suite: Node, main: Main) -> void:
 
 	# At Christmas the little tree stands before half of it.
 	Settings.set_value(Christmas.KEY, true)
+	for i in 300:
+		if world.christmas.is_done():
+			break
+		await suite.frames(1)
 	await suite.frames(6)
 	await _stand(suite, world, home, .2, .6)
 	pane.settle()

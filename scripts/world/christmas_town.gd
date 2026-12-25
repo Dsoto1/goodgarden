@@ -17,7 +17,7 @@ const GREETING := {
 	"wilderness": Vector3(10.24, 0, 4.03), "farmlands": Vector3(4.33, 0, -18.5), "lake": Vector3(-1.94, 0, 6.5),
 	"city": Vector3(3.75, 0, 11.0), "coast": Vector3(-6.34, 0, 9.11), "mountains": Vector3(-14.78, 0, 9.06)}
 
-const DRESSING := 5 # milliseconds in a frame for changing everybody's clothes
+const WORK := 5 # milliseconds in a frame for hanging things up and changing clothes
 
 var world: World
 ## The big tree on the square and the child's own Christmas at home.
@@ -26,6 +26,13 @@ var cottage: ChristmasHome
 var crib: Crib
 var snowmen: Snowman
 var _up: Array[Node] = [] # everything that comes down again
+var _on := false
+var _jobs: Array[Callable] = [] # what is still to be done, a little in each frame
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS # the switch is on a page that pauses the game
+	set_process(false)
 
 
 func build(valley: World) -> void:
@@ -34,39 +41,60 @@ func build(valley: World) -> void:
 
 
 func is_up() -> bool:
-	return not _up.is_empty()
+	return _on
 
 
-## Puts everything up or takes it down, as the setting says.
-func refresh() -> void:
-	if Christmas.on() == is_up():
-		return
-	if is_up():
-		_take_down()
-	else:
-		_put_up()
-	world.regions.village.flour_cart.position = CART_MOVES if is_up() else Vector3.ZERO
-	if world.is_node_ready():
-		_change_clothes()
+## Everything hangs (or is gone), and everyone is dressed for it.
+func is_done() -> bool:
+	return _jobs.is_empty()
 
 
-## Everybody in the valley puts on a warm hat and scarf (or takes them off),
-## the nearest first and a few milliseconds' worth in each frame: hair and a
+## Puts everything up or takes it down, as the setting says. A garden that is
+## being opened has it all at once. In one that is being played in it would
+## hold up the switch, so there it goes up a few things in each frame, the
+## nearest place first, and then everybody in the valley changes: hair and a
 ## hat take a while to make, but whoever shares a look with somebody is quick.
-func _change_clothes() -> void:
-	var here := world.player.global_position
+func refresh() -> void:
+	if Christmas.on() == _on:
+		return
+	_on = not _on
+	_jobs.clear()
+	if _on:
+		_jobs = _to_put_up()
+	else:
+		_take_down()
+	if not world.is_node_ready():
+		while not _jobs.is_empty():
+			_jobs.pop_front().call()
+		return
 	var people := get_tree().get_nodes_in_group(&"wardrobe")
-	people.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+	_nearest_first(people)
+	for person: CharacterModel in people:
+		_jobs.append(_change_clothes.bind(person.get_instance_id()))
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	var until := Time.get_ticks_msec() + WORK
+	while not _jobs.is_empty() and Time.get_ticks_msec() < until:
+		_jobs.pop_front().call()
+	if _jobs.is_empty():
+		set_process(false)
+
+
+func _nearest_first(places: Array) -> void:
+	if world.player == null:
+		return
+	var here := world.player.global_position
+	places.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return a.global_position.distance_squared_to(here) < b.global_position.distance_squared_to(here))
-	var until := Time.get_ticks_msec() + DRESSING
-	for person: Variant in people:
-		if Time.get_ticks_msec() >= until:
-			await get_tree().process_frame
-			if not is_inside_tree():
-				return
-			until = Time.get_ticks_msec() + DRESSING
-		if is_instance_valid(person):
-			(person as CharacterModel).change_clothes()
+
+
+## Whoever it was may have gone home since.
+static func _change_clothes(id: int) -> void:
+	var person := instance_from_id(id) as CharacterModel
+	if person and not person.is_queued_for_deletion():
+		person.change_clothes()
 
 
 func _take_down() -> void:
@@ -79,53 +107,78 @@ func _take_down() -> void:
 	cottage = null
 	crib = null
 	snowmen = null
+	Trimmings.forget()
+	world.regions.village.flour_cart.position = Vector3.ZERO
 
 
-func _put_up() -> void:
-	for id: String in world.regions:
-		var region: Region = world.regions[id]
-		var t := Trimmings.new()
-		var l := FairyLights.new()
-		for house in _houses(region):
-			_dress_house(t, l, Props.relative_transform(house, region), house.get_meta(Christmas.HOUSE))
-		match id:
-			"village":
-				_square(t, l, region)
-			"valley":
-				_bridge(t, l, Vector3(5.5, 0, -14.0))
-			"garden":
-				_garden(t, l)
-			"city":
-				_city(t, l)
-			"monastery":
-				_monastery(t, l)
-			"coast":
-				_coast(t, l, region)
-		if GREETING.has(id):
-			_small_tree(t, l, GREETING[id])
-			var trunk := MeshKit.solid(region, Vector3(0.5, 1.4, 0.5), (GREETING[id] as Vector3) + Vector3(0, 0.7, 0), 0.0, MeshKit.LAYER_CHARACTER)
-			_up.append(trunk)
-		_hang(t, l, region)
-	_waysides(world.get_node("Waysides"))
+## One job for each place, and for each of the big things.
+func _to_put_up() -> Array[Callable]:
+	var jobs: Array[Callable] = []
+	var places: Array = world.regions.values()
+	_nearest_first(places)
+	for region: Region in places:
+		jobs.append(_dress_place.bind(region))
+		if region == world.regions.home:
+			jobs.append(_home.bind(region))
+			jobs.append(func() -> void:
+				cottage = ChristmasHome.make(region)
+				_up.append(cottage))
+		elif region == world.regions.village:
+			jobs.append(_big_tree)
+			jobs.append(_snowmen)
+		elif region == world.regions.chapel:
+			jobs.append(_chapel.bind(region))
+			jobs.append(func() -> void:
+				crib = Crib.make(region)
+				_up.append(crib))
+	jobs.append(_waysides.bind(world.get_node("Waysides")))
+	jobs.append(Trimmings.forget)
+	return jobs
+
+
+func _dress_place(region: Region) -> void:
+	var id: String = world.regions.find_key(region)
+	var t := Trimmings.new()
+	var l := FairyLights.new()
+	for house in _houses(region):
+		_dress_house(t, l, Props.relative_transform(house, region), house.get_meta(Christmas.HOUSE))
+	match id:
+		"village":
+			_square(t, l, region)
+		"valley":
+			_bridge(t, l, Vector3(5.5, 0, -14.0))
+		"garden":
+			_garden(t, l)
+		"city":
+			_city(t, l)
+		"monastery":
+			_monastery(t, l)
+		"coast":
+			_coast(t, l, region)
+	if GREETING.has(id):
+		_small_tree(t, l, GREETING[id])
+		var trunk := MeshKit.solid(region, Vector3(0.5, 1.4, 0.5), (GREETING[id] as Vector3) + Vector3(0, 0.7, 0), 0.0, MeshKit.LAYER_CHARACTER)
+		_up.append(trunk)
+	_hang(t, l, region)
+
+
+func _big_tree() -> void:
+	world.regions.village.flour_cart.position = CART_MOVES
 	tree = ChristmasTree.new()
 	tree.name = "ChristmasTree"
 	tree.position = TREE_AT
 	world.regions.village.add_child(tree)
 	tree.build()
 	_up.append(tree)
-	_home(world.regions.home)
-	cottage = ChristmasHome.make(world.regions.home)
-	_up.append(cottage)
-	_chapel(world.regions.chapel)
-	crib = Crib.make(world.regions.chapel)
-	_up.append(crib)
-	# A big snowman and a little one by the road to the overlook.
+
+
+## A big snowman and a little one by the road to the overlook.
+func _snowmen() -> void:
 	snowmen = Snowman.make(world.regions.village, Vector3(-2.75, 0, -10.2), 1.45, 0.3, Trimmings.BLUE)
 	snowmen.with(Snowman.make(world.regions.village, Vector3(-1.95, 0, -9.85), 0.9, 0.15, Trimmings.RED, false))
 	snowmen.greetable(Vector3(0.75, 0, 1.55))
 	_up.append(snowmen)
 	_up.append(snowmen.friend)
-	Trimmings.forget()
 
 
 ## Adds a place's trimmings and lights under `parent`, if it has any.

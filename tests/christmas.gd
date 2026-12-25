@@ -24,9 +24,9 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(not town.is_up() and _found(world).is_empty() and world.regions.village.flour_cart.position == Vector3.ZERO, "an ordinary valley has none of it")
 	var plain := _day(main)
 	var bare := _clothes(world)
+	await _bit_by_bit(suite, town)
 	_switch(suite, main)
-
-	await suite.frames(3)
+	await _hung(suite, town)
 	suite.check(town.is_up() and _found(world).size() >= 12, "the switch in Parent Garden dresses the valley (%d pieces)" % _found(world).size())
 	suite.eq(_day(main), plain, "the day, its letter, the jobs and the child's garden stay as they were")
 	_weather(suite)
@@ -51,12 +51,8 @@ static func run(suite: Node, main: Main) -> void:
 	Settings.set_value("reduced_motion", still)
 	var hung := town._up.duplicate()
 	Settings.set_value(Christmas.KEY, false)
-	await suite.frames(3)
+	await _hung(suite, town)
 	suite.check(hung.all(func(n: Variant) -> bool: return not is_instance_valid(n)) and _found(world).is_empty() and world.regions.village.flour_cart.position == Vector3.ZERO, "switched off, everything comes down and the flour cart is back")
-	for i in 80: # they change a few at a time
-		if _clothes(world) == bare:
-			break
-		await suite.frames(1)
 	suite.eq(_clothes(world), bare, "and everyone is in their own clothes again")
 	WorldState._facts = facts
 	world.player.refresh_look()
@@ -125,12 +121,30 @@ static func _neighbours(world: World) -> Array:
 	return world.get_tree().get_nodes_in_group(&"wardrobe").filter(func(p: CharacterModel) -> bool: return not p._look.get("own_clothes", false))
 
 
-static func _wardrobe(suite: Node, world: World, bare: Array) -> void:
-	var everyone := _neighbours(world)
-	for i in 80: # the nearest first, a few in a frame
-		if everyone.all(func(p: CharacterModel) -> bool: return p._warm):
+## Until all of it hangs, or is gone, and everybody has changed.
+static func _hung(suite: Node, town: ChristmasTown) -> void:
+	for i in 300:
+		if town.is_done():
 			break
 		await suite.frames(1)
+	await suite.frames(2)
+
+
+## In a garden that is being played in it goes up a little in each frame, and
+## a grown-up who thinks again halfway leaves nothing behind.
+static func _bit_by_bit(suite: Node, town: ChristmasTown) -> void:
+	Settings.set_value(Christmas.KEY, true)
+	suite.check(town.is_up() and town._up.is_empty(), "the switch itself hangs nothing up")
+	await suite.frames(2)
+	var some := town._up.duplicate()
+	suite.check(not some.is_empty() and not town.is_done(), "the first things hang a moment later, with more to come (%d)" % some.size())
+	Settings.set_value(Christmas.KEY, false)
+	await _hung(suite, town)
+	suite.check(some.all(func(n: Variant) -> bool: return not is_instance_valid(n)) and _found(town.world).is_empty() and town.world.regions.village.flour_cart.position == Vector3.ZERO, "switched off again halfway, all of it is gone")
+
+
+static func _wardrobe(suite: Node, world: World, bare: Array) -> void:
+	var everyone := _neighbours(world)
 	var child := world.player.model as CharacterModel
 	suite.check(everyone.size() > 20 and everyone.all(func(p: CharacterModel) -> bool: return p._warm), "everybody in the valley puts on something warm (%d people)" % everyone.size())
 	suite.eq(everyone.size(), bare.size(), "and nobody is missing")
@@ -299,6 +313,7 @@ static func _big_tree(suite: Node, town: ChristmasTown) -> void:
 	town.tree.use.trigger()
 	Settings.set_value(Christmas.KEY, false)
 	Settings.set_value(Christmas.KEY, true)
+	await _hung(suite, town)
 	suite.check(ChristmasTree.hung().size() == 1 and town.tree.use.shown_prompt() == "Hang the bell" and town.tree._hung.get_child_count() == 1, "what the child hung is still there after a rest")
 	WorldState._facts.erase(Christmas.HUNG)
 	town.tree.sync()

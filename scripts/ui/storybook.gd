@@ -7,7 +7,8 @@ extends RefCounted
 ## all of them together are 30 MB. Not the two of the title, the largest.
 const SEEN_ONCE := ["welcome", "noel"]
 ## What nearly every visit opens. Main reads it while the loading picture is up.
-const EVERYDAY := ["pack", "flap", "book", "letter", "desk", "meadow", "paper", "miriam", "faces", "keepsakes", "village", "play"]
+const EVERYDAY := ["pack", "flap", "book", "letter", "desk", "meadow", "paper", "miriam", "faces", "keepsakes", "village", "play",
+	"moments", "memory2", "worktops", "parables"]
 
 static var _kept := {}
 
@@ -19,6 +20,10 @@ static func art(piece: String) -> Texture2D:
 	if not piece in SEEN_ONCE:
 		_kept[piece] = painting
 	return painting
+
+
+static func is_read(piece: String) -> bool:
+	return _kept.has(piece)
 
 
 static func read_ahead() -> void:
