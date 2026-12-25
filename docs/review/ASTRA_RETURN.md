@@ -7,7 +7,7 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 | | Revision |
 |---|---|
 | Live on ToshiroPlay | `417b654` (6,462 checks). [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
-| Game code on `main` | `e96c0d3`, 8,521 checks, 0 failures. Later commits on `main` are notes and pictures. |
+| Game code on `main` | `db2a449`, 8,563 checks, 0 failures. Later commits on `main` are notes and pictures. |
 | Waiting for | The owner's word to publish `main`. |
 
 ## The seven assignments
@@ -19,7 +19,7 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 | 3 | `claude/tablet-guardian` `381e684` | **In `main`.** [Four fixes and a whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654). |
 | 4 | `claude/village-soul` `d99fd53` | **In `main`.** [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md). |
 | 5 | `claude/resurrection-garden` `6d30b6e` | **Reviewed, stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md). Its 75 checks also pass on top of today's `main`. |
-| 6 | `claude/learning-orchard` `5104a15` | **In `main`.** [155 skills mapped](../design/LEARNING_ORCHARD.md), 114 of them in the garden. No child sees it. |
+| 6 | `claude/learning-orchard` `db2a449` | **In `main`.** [155 skills mapped](../design/LEARNING_ORCHARD.md), 114 of them in the garden. No child sees it. |
 | 7 | `claude/parent-academy` `0ecae17` | **In `main`.** [Library, week, units, records](../design/PARENT_ACADEMY.md), behind the parents' gate under **This week**. |
 
 The lead's own part is in `main` too: [three levels with seven new boards](../design/AGES.md), and [free time with a slow evening](EVENING.md).
@@ -39,8 +39,8 @@ To look around yourself: Parent Garden → the trial garden opens any day. Treeh
 
 ## What was tested
 
-- The whole suite and the content validator (225 activities, 253 days) on `e96c0d3`.
-- A browser build in Chromium: a new and a saved garden open with no error and no failed request (`c292c2d`; after it only the aim of the skipping stones changed).
+- The whole suite and the content validator (225 activities, 253 days) on `db2a449`.
+- A browser build in Chromium: a new and a saved garden open with no error and no failed request.
 - Two siblings' gardens from the live version, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
 - Every board at all three levels, at two tablet sizes: over 8,600 screens.
 
@@ -65,7 +65,9 @@ Small art wishes:
 - The two flour carts look like carts of snowballs in summer (`CraftedProps.hand_cart`).
 - The clap picture on the music page.
 
-For the owner: may once-only jobs be done again on a free day? May the garden note that words were read aloud?
+For the owner: may once-only jobs be done again on a free day?
+
+Decided on 25 December: a finished lesson may note whether words the child was asked to read were read aloud. Yes or no, never which words.
 
 ## Suggested next five
 

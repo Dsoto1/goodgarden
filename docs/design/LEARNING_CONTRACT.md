@@ -44,6 +44,7 @@ Judgement (6) from that, with plain rules:
 - **encountered** `first` exists · **attempted** started, not finished (from `Observations`) · **assisted** finished, never alone · **independent** `alone` ≥ 1
 - **reviewed** finished on two or more days · **applied** independent in two or more different lessons with the same skill
 - **unknown** when `known` is false. Say so. Never round it up.
+- **Words heard** (the owner's yes, 25 December): the finished note in `Observations` may carry `"heard"`, true or false: did the voice read out any words the child was asked to read. Only where a board names such words in `words_to_read()`. Never which words, never for stories or prayers. `LearningRecord` doesn't keep it, so it goes when old notes are trimmed.
 - Bible stories, prayers and reflections stop at *encountered* and how they met it (listened, read together, read alone), and only where the game knows.
 - Say "3 of the 7 counting lessons", for a set a parent can open and see. No percentages, no word "mastered".
 
