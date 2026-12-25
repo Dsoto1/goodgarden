@@ -168,7 +168,8 @@ func _exit_tree() -> void:
 
 
 func step(dt: float) -> void:
-	_keep_whole(lean.is_over())
+	# (With a page open it is no longer ours to say: the map wants it whole, too.)
+	_keep_whole(lean.is_over() and GameState.is_exploring())
 	if drawing:
 		lean.linger(STAYS)
 		_down += dt
