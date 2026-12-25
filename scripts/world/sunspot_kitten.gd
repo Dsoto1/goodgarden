@@ -4,7 +4,7 @@ extends RefCounted
 ## always the cat that is in the room already, in its own coat: nobody calls it
 ## in from outside, and there is never a second one.
 ##
-## While it plays, its walk to the door, its drink at the bowl or its place
+## While it plays, its sleep in the basket, its walk to the door, its drink at the bowl or its place
 ## behind the child waits. Anything else the child does ends the game, and the
 ## cat goes on with its morning from where it stands. Its joints (KittenJoints)
 ## stay on until it has straightened up, so nothing about it jumps.
@@ -40,6 +40,7 @@ var _long := 0.36
 var _dabs := 0
 var _left_paw := false
 var _slipped := false
+var _asleep := false # in its basket, first thing in the morning
 var _waking := -1
 var _was := Vector3.ZERO
 var _flying := false
@@ -97,6 +98,7 @@ func _take(who: Wanderer) -> void:
 	PetMoments.stand_up(who.model) # it may still lie curled up beside a chair
 	who.model.position = Vector3.ZERO
 	who.model.rotation = Vector3.ZERO
+	_asleep = false
 	_waking = -1
 	_round = 0
 	_again = false
@@ -133,14 +135,17 @@ func drop() -> void:
 	if joints:
 		joints.let_go()
 		joints = null
-	if is_playing() and is_instance_valid(cat) and cat.is_inside_tree():
-		if _on_its_way and is_instance_valid(_follower) and cat.is_visible_in_tree():
-			_follower.go_out(cat)
-		else:
-			cat.set_process(true)
+	var who: Variant = cat if is_playing() else null
+	var out := _on_its_way
 	_on_its_way = false
+	_asleep = false
 	phase = ""
 	cat = null
+	if is_instance_valid(who) and who.is_inside_tree():
+		if out and is_instance_valid(_follower) and who.is_visible_in_tree():
+			_follower.go_out(who)
+		else:
+			who.set_process(true)
 
 
 func _hand_back() -> void:
@@ -174,22 +179,39 @@ func _is_here() -> bool:
 
 # --- Its own way -----------------------------------------------------------------
 
-## The start of the day. The cat wakes in its basket and stretches, one ear on
-## the light, then goes its usual way to the door. Returns false when it should
-## keep still (Less motion).
-func wake_up(who: Wanderer) -> bool:
+## The start of the day: fast asleep in its basket, until it is time to get up
+## or the light moves.
+func lay_down(who: Wanderer) -> void:
+	if not (_asleep and cat == who and _is_here()):
+		drop()
+		_fit(who)
+		phase = "along"
+		_asleep = true
+		_waking = -1
+		joints.pose("doze")
+		joints.settle()
+		_spot.wake()
+	joints.still = Settings.get_value("reduced_motion")
+
+
+## The cat wakes and stretches, one ear on the light, then goes its usual way to
+## the door; or straight on without a stretch. Returns false when there is none
+## to wait for.
+func wake_up(who: Wanderer, stretch := true) -> bool:
 	if Settings.get_value("reduced_motion"):
+		drop()
 		return false
-	drop()
-	_fit(who)
-	phase = "along"
+	lay_down(who)
+	_asleep = false
 	_t = 0.0
 	_idle = 0.0
-	_waking = 0
-	joints.pose(WAKING[0][1])
-	joints.settle()
-	_spot.wake()
-	return true
+	_waking = 0 if stretch else -1
+	if not stretch:
+		joints.pose("stand")
+		joints.settle()
+		_was = who.global_position
+		_flying = false
+	return stretch
 
 
 ## Joints for a walk that something else steers.
@@ -197,6 +219,13 @@ func _go_along(delta: float) -> void:
 	var here := cat.global_position
 	var moved := here - _was
 	_was = here
+	if _asleep:
+		# A hand on its back is worth opening its eyes for.
+		var petted := cat._face_player > 0.0
+		cat._face_player = maxf(0.0, cat._face_player - delta)
+		joints.pose("loaf" if petted else "doze")
+		joints.look_at(_child().global_position + Vector3.UP * 0.8 if petted and _child() else null)
+		return
 	if _waking >= 0:
 		while _waking + 1 < WAKING.size() and _t >= float(WAKING[_waking + 1][0]):
 			_waking += 1

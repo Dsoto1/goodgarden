@@ -57,25 +57,6 @@ static func stand_up(model: Node3D) -> void:
 	model.rotation.x = 0.0
 
 
-## Moment 5: a long stretch, front paws out, then back up. Returns the tween
-## (null with Less motion, which skips the stretch).
-static func stretch(model: Node3D) -> Tween:
-	if Settings.get_value("reduced_motion"):
-		return null
-	var rest: Vector3 = model.get_meta(&"rest_scale", model.scale)
-	if not model.has_meta(&"rest_scale"):
-		model.set_meta(&"rest_scale", rest)
-	var tw := model.create_tween()
-	tw.tween_property(model, "rotation:x", 0.35, 0.6).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(model, "scale", rest * Vector3(0.95, 0.9, 1.18), 0.6)
-	tw.tween_interval(0.5)
-	tw.tween_property(model, "rotation:x", -0.2, 0.5).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(model, "scale", rest * Vector3(1.0, 1.06, 0.95), 0.5)
-	tw.tween_property(model, "rotation:x", 0.0, 0.4)
-	tw.parallel().tween_property(model, "scale", rest, 0.4)
-	return tw
-
-
 ## A happy wag while waiting on the doorstep (no motion with Less motion).
 static func wag(model: Node3D, t: float) -> void:
 	if Settings.get_value("reduced_motion"):

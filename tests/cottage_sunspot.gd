@@ -315,11 +315,37 @@ static func _morning(suite: Node, world: World) -> void:
 	var spot := _spot(world)
 	var home: Node3D = world.regions.home
 	var cat := _home_cat(world)
+	var letter := Invitations.pending_id
+	Invitations.pending_id = "a letter"
+	world.regions.home.sync_with_world()
 	await _wake(suite, world)
 	var kitten := spot.kitten
-	suite.check(kitten.phase == "along" and kitten.joints != null and kitten.joints._face.at.x < 0.3, "the cat wakes in its basket with its eyes still shut")
-	var seen := {"ear": false, "off": 0.0, "low": INF, "held": false}
+	for from: Vector3 in [WAKES, Vector3(-1.43, 0.1, 1.75), Vector3(-2.0, 0.1, 1.9)]:
+		await _stand(world, from)
+		await suite.wait(0.2)
+		suite.check(Interaction.focused != null and Interaction.focused.prompt == "Read the letter", "with the cat asleep beside it the letter still comes first (%s)" % from)
 	var bed := cat.global_position
+	var sleeps := func() -> bool: return kitten.phase == "along" and kitten.joints != null and kitten.joints._face.at.x < 0.3 and cat.global_position == bed
+	suite.check(sleeps.call() and _flat(bed, home.to_global(PetFollower.BASKET)) < 0.05, "the cat is asleep in its basket when the child wakes")
+	_let(world, 90.0)
+	suite.check(sleeps.call(), "and sleeps on for as long as the letter lies there")
+	cat.pause_for(2.0)
+	_let(world, 1.2)
+	var eyes: float = kitten.joints._face.at.x
+	_let(world, 2.0)
+	suite.check(eyes > 0.7 and sleeps.call() and cat._face_player == 0.0, "a hand on its back makes it open its eyes, and then it dozes off again")
+	Pets.set_look("cat", "coat", "grey")
+	_let(world, 0.5)
+	suite.check(sleeps.call() and kitten.joints.model == cat.model, "in another coat it sleeps just as well")
+	Pets.set_look("cat", "coat", "ginger")
+	_let(world, 0.5)
+	Invitations.pending_id = ""
+	GameState.push_mode(GameState.Mode.MENU)
+	_let(world, 40.0)
+	GameState.pop_mode(GameState.Mode.MENU)
+	var lay_on := _let(world, 60.0, Callable(), func() -> bool: return not kitten._asleep)
+	suite.check(absf(lay_on - PetFollower.LINGER) < 0.5, "with the letter read there is still time to play before it gets up (%.1f s)" % lay_on)
+	var seen := {"ear": false, "off": 0.0, "low": INF, "held": false}
 	var rug := home.to_global(PetFollower.DOORSTEP + PetFollower.PAST_DESK)
 	var door := home.to_global(PetFollower.DOORSTEP)
 	var watch := func() -> void:
@@ -338,6 +364,42 @@ static func _morning(suite: Node, world: World) -> void:
 	suite.check(cat.global_position.distance_to(door) < 0.05 and not seen.held, "the child has been free to go all the while")
 	_let(world, 3.0)
 	suite.check(_is_itself(cat) and not spot.is_processing(), "then the cat is as it always was, and the light rests")
+	# The child runs out without a look at the letter.
+	Invitations.pending_id = "a letter"
+	await _wake(suite, world)
+	_let(world, 1.0)
+	world.player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.8, 0.05, 2.5)), 0.0)
+	await suite.frames(3)
+	var out := _let(world, 12.0, Callable(), func() -> bool: return cat.is_processing())
+	suite.check(out < 3.2 and cat.global_position.distance_to(door) < 0.1, "when the child goes out, the cat comes out of the door behind them (%.1f s)" % out)
+	_let(world, 3.0)
+	suite.check(_is_itself(cat), "and potters about the yard")
+	# The cat that walks along lies in too, unless somebody else is to come.
+	Pets.set_walking("cat")
+	await suite.frames(3)
+	await _wake(suite, world)
+	var follower := world.get_node("PetFollower") as PetFollower
+	suite.check(kitten.cat == follower and kitten._asleep and _flat(follower.global_position, bed) < 0.05, "so does the cat at the child's heels")
+	var new_bunny := not Pets.is_home("bunny")
+	if new_bunny:
+		WorldState.set_fact("pets.bunny.since", 1)
+	Pets.set_walking("bunny")
+	await suite.frames(3)
+	suite.check(follower.is_processing() and _flat(follower.global_position, world.player.global_position) < 2.0 and _cats(world) == [cat], "a bunny that is called instead comes at once")
+	Pets.set_walking("cat")
+	if new_bunny:
+		WorldState.clear_fact("pets.bunny.since")
+	await suite.frames(3)
+	await _wake(suite, world)
+	world.player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.8, 0.05, 9.0)), 0.0)
+	await suite.frames(3)
+	_let(world, 12.0, Callable(), func() -> bool: return follower.is_processing())
+	suite.check(not follower._waiting_at_door, "and it follows a child who has already gone ahead")
+	Pets.set_walking("")
+	await suite.frames(3)
+	_cat_in_yard(world)
+	Invitations.pending_id = letter
+	world.regions.home.sync_with_world()
 
 
 ## The whole story, from the first tap to the doorstep.
@@ -576,6 +638,9 @@ static func _broken_off(suite: Node, world: World) -> void:
 	var kitten := spot.kitten
 	var home: Node3D = world.regions.home
 	var cat := _home_cat(world)
+	var follower := world.get_node("PetFollower") as PetFollower
+	var letter := Invitations.pending_id
+	Invitations.pending_id = ""
 	var ends := {
 		"a menu": func() -> void:
 			GameState.push_mode(GameState.Mode.MENU)
@@ -600,6 +665,10 @@ static func _broken_off(suite: Node, world: World) -> void:
 			_let(world, 0.1)
 			if not there or kitten.is_playing():
 				wrong.append("%s goes on" % moment)
+			if what == "Less motion": # nobody sees it go
+				if not kitten._asleep:
+					wrong.append("%s: it doesn't lie down" % moment)
+				follower._linger = 0.0
 			_let(world, 14.0, Callable(), func() -> bool: return kitten.phase.is_empty() and cat.is_processing())
 			await suite.frames(1)
 			if not _is_itself(cat) or _cats(world) != [cat] or cat.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) > 0.4:
@@ -618,11 +687,11 @@ static func _broken_off(suite: Node, world: World) -> void:
 	_until(world, "peek")
 	Pets.set_walking("cat")
 	await suite.frames(3)
-	var follower := world.get_node("PetFollower") as PetFollower
 	suite.check(_cats(world) == [follower] and not kitten.is_playing(), "Walk with me in the middle of it: there is still one cat")
 	Pets.set_walking("")
 	await suite.frames(3)
 	suite.check(_cats(world) == [cat] and _is_itself(cat), "and it is still the same one at home")
+	Invitations.pending_id = letter
 
 
 ## The child would sooner pet it, and it would sooner be petted.

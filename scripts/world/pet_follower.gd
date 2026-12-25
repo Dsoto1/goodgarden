@@ -18,6 +18,8 @@ const REPATH := 0.4
 const BASKET := preload("res://scripts/world/regions/cottage_room.gd").CAT
 const DOORSTEP := Vector3(0.6, 0.0, 3.7)
 const PAST_DESK := Vector3(-1.3, 0.12, -2.19) # from there: the way round the letter desk
+const LINGER := 30.0 # seconds of play after the letter before the cat gets up
+const GLANCE := 0.25 # and how often it looks whether it is time
 
 var kind := ""
 var _look := {}
@@ -32,6 +34,7 @@ var _morning_pending := 0.0
 var _morning: Tween
 var _way_out: Tween # the cat's walk to the door, whichever cat it is
 var _walker: Node3D
+var _linger := 0.0
 var _home_cat_spot := Vector3.ZERO
 
 
@@ -48,7 +51,9 @@ func _ready() -> void:
 	Settings.changed.connect(func(key: String) -> void:
 		if key in ["pets_follow", Christmas.KEY]:
 			sync())
-	Days.day_started.connect(func(_d: int) -> void: _morning_pending = 12.0)
+	Days.day_started.connect(func(_d: int) -> void:
+		_morning_pending = 12.0
+		_linger = LINGER)
 	sync.call_deferred()
 
 
@@ -63,10 +68,15 @@ func sync() -> void:
 	var look := Pets.look(want) if not want.is_empty() else {}
 	if want != kind or look != _look:
 		var was := kind
+		# Another pet is to come along while the cat is still in its basket.
+		var called := want != was and _morning != null and _morning.is_running()
+		if called:
+			_morning.kill()
+			set_process(true)
 		kind = want
 		_look = look
 		_rebuild()
-		if was.is_empty() and not kind.is_empty() and is_instance_valid(_world) and _world.player:
+		if (was.is_empty() or called) and not kind.is_empty() and is_instance_valid(_world) and _world.player:
 			appear_behind(true)
 	for w in get_tree().get_nodes_in_group("home_pets"):
 		var home_pet := w as Node3D
@@ -293,8 +303,8 @@ func _rest_beside(player: Player, delta: float) -> void:
 	PetMoments.curl_up(model, kind, _t, first, self)
 
 
-## Moment 5, once the child wakes in the cottage. The cat stretches at the
-## basket and pads to the door; a walking pet waits on the doorstep.
+## Moment 5, once the child wakes in the cottage. The cat is still asleep in
+## its basket; a walking pet waits on the doorstep.
 func _wake_up() -> bool:
 	var home: Region = _world.regions.get("home")
 	if home == null or not GameState.is_exploring():
@@ -305,7 +315,7 @@ func _wake_up() -> bool:
 	var doorstep := home.to_global(DOORSTEP)
 	var cat: Node3D = self if kind == "cat" else _home_cat()
 	if cat != null:
-		_morning_walk(cat, home.to_global(BASKET + Vector3.UP*.366), doorstep)
+		_lie_in(cat)
 	if not kind.is_empty() and kind != "cat":
 		global_position = doorstep + Vector3(0.7, 0, 0.3)
 		rotation.y = PI
@@ -320,21 +330,51 @@ func _home_cat() -> Node3D:
 	return null
 
 
-func _morning_walk(cat: Node3D, bed: Vector3, door: Vector3) -> void:
+## The cat sleeps on until the child has read the letter and had a while to look
+## about, so that whoever finds the sun catcher then finds somebody to play with.
+## When the child goes out, so does the cat.
+func _lie_in(cat: Node3D) -> void:
+	var home: Region = _world.regions["home"]
+	var bed := home.to_global(BASKET + Vector3.UP * 0.366)
+	var way := home.to_global(DOORSTEP) + PAST_DESK - bed
+	if _way_out:
+		_way_out.kill()
 	cat.set_process(false)
 	cat.global_position = bed
-	var way := door + PAST_DESK - bed
 	cat.rotation.y = atan2(-way.x, -way.z)
-	# By the window with the sun catcher the cat has joints to stretch with.
-	var sunspot := get_tree().get_first_node_in_group("sunspot")
-	var stretches: bool = sunspot != null and sunspot.wake_cat(cat)
-	if not stretches:
-		stretches = PetMoments.stretch(model if cat == self else (cat as Wanderer).model) != null
-	_walk_out(cat, door, 2.3 if stretches else 0.3, 2.3, 2.13)
+	_linger = LINGER
+	_way_out = cat.create_tween().set_loops()
+	_walker = cat
+	if cat == self:
+		_morning = _way_out
+	_way_out.tween_interval(GLANCE)
+	_way_out.tween_callback(_glance.bind(cat))
+	_sunspot().lay_down(cat)
 
 
-## Stops the cat on its way to the door, for a game (SunspotKitten). True if it
-## was going out; go_out then takes the walk up again.
+## Is it time to get up? With Less motion only once nobody sees it go.
+func _glance(cat: Node3D) -> void:
+	var alone: bool = not _sunspot().in_room(_world.player.global_position) or not cat.is_visible_in_tree()
+	if not alone:
+		_sunspot().lay_down(cat) # again, if it has a new coat on
+		if Invitations.has_unread() or not GameState.is_exploring() or (cat as Wanderer)._face_player > 0.0:
+			return
+		_linger -= GLANCE
+		if _linger > 0.0 or Settings.get_value("reduced_motion"):
+			return
+	var door: Vector3 = (_world.regions["home"] as Region).to_global(DOORSTEP)
+	if alone: # it comes out of the door behind the child
+		cat.global_position = door + PAST_DESK
+	var stretches: bool = _sunspot().wake_cat(cat, not alone)
+	_walk_out(cat, door, 2.3 if stretches else 0.0, 0.0 if alone else 2.3, 2.13)
+
+
+func _sunspot() -> Node3D:
+	return (_world.regions["home"] as Region).get("sunspot")
+
+
+## Stops the cat in its basket or on its way to the door, for a game
+## (SunspotKitten). True if it had yet to go out; go_out then sends it on.
 func hold_morning(cat: Node3D) -> bool:
 	if cat != _walker or _way_out == null or not _way_out.is_running():
 		return false
@@ -346,6 +386,9 @@ func hold_morning(cat: Node3D) -> bool:
 ## morning.
 func go_out(cat: Node3D) -> void:
 	var door: Vector3 = (_world.regions["home"] as Region).to_global(DOORSTEP)
+	if Settings.get_value("reduced_motion") and _sunspot().in_room(_world.player.global_position):
+		_lie_in(cat) # it would be gone in a blink
+		return
 	var here := cat.global_position
 	var past := here.z > (door + PAST_DESK).z - 0.1
 	cat.set_process(false)
@@ -383,7 +426,7 @@ func _walk_out(cat: Node3D, door: Vector3, rest: float, to_rug: float, to_door: 
 	tw.tween_callback(func() -> void:
 		cat.set_process(true)
 		if cat == self:
-			_waiting_at_door = true
+			_waiting_at_door = _world.mood != "outdoor" # or she is out already
 			rotation.y = PI
 		elif cat is Wanderer:
 			# Back to pottering about the yard from the doorstep.

@@ -221,23 +221,33 @@ static func _moments(suite: Node, main: Main) -> void:
 	player.rise()
 	await suite.frames(3)
 	suite.check(not follower._curled, "and gets up with her")
-	# Moment 5: after a night's rest, a stretch by the bed and the doorstep.
+	# Moment 5: after a night's rest the cat sleeps on in its basket, and comes
+	# along when she goes out.
 	world.move_player_to_anchor("home_spawn")
 	Days.day_started.emit(Days.current_day)
 	await suite.wait(0.6)
-	suite.check(follower._waiting_at_door, "in the morning the walking cat waits on the doorstep")
-	suite.check(follower.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) < 0.5, "outside the door")
+	var basket := home.to_global(PetFollower.BASKET + Vector3.UP * 0.366)
+	suite.check(follower.global_position.distance_to(basket) < 0.05, "in the morning the walking cat is asleep in its basket")
+	var letter := Invitations.pending_id
+	Invitations.pending_id = ""
+	follower._linger = 0.0
+	await suite.wait(0.6)
+	suite.check(follower.global_position.distance_to(basket) < 0.05, "with Less motion it doesn't vanish while she is looking")
 	player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.6, 0, 1.6)), 0.0)
 	await suite.wait(0.4)
-	suite.check(not follower._waiting_at_door, "and comes along when she steps out")
-	# Without a walker, the yard cat does the stretch and goes back out.
+	suite.check(not follower._waiting_at_door and follower.is_processing() and follower.global_position.distance_to(player.global_position) < 3.0, "and comes along when she steps out")
+	# Without a walker, the yard cat sleeps in the basket and goes back out.
 	Pets.set_walking("")
 	await suite.frames(2)
 	var cat := _home_cat(world)
 	world.move_player_to_anchor("home_spawn")
 	Days.day_started.emit(Days.current_day)
 	await suite.wait(0.6)
-	suite.check(cat.is_processing() and cat.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) < 1.5, "the yard cat pads to the door and potters off")
+	suite.check(cat.global_position.distance_to(basket) < 0.05, "the yard cat sleeps there too")
+	player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.6, 0, 1.6)), 0.0)
+	await suite.wait(0.6)
+	suite.check(cat.is_processing() and cat.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) < 1.5, "and potters about the yard once she is out")
+	Invitations.pending_id = letter
 
 
 static func _parent_switch(suite: Node, main: Main) -> void:
