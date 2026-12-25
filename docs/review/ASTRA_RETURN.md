@@ -7,14 +7,14 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 | | Revision |
 |---|---|
 | Live on ToshiroPlay | `8b9a01f`, 8,640 checks, 0 failures, published on 25 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `417b654`. |
-| Game code on `main` | The same as live. Later commits on `main` are notes. |
+| Game code on `main` | `3603144`, 8,703 checks, 0 failures: live, and a second pattern for eight jobs. Later commits on `main` are notes. |
 | Waiting for | A first try on a real tablet. |
 
 ## The seven assignments
 
 | | Branch, revision | State |
 |---|---|---|
-| 1 | `claude/world-remembers` `242d221` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). Seven can be laid again on a free Saturday. A second pattern for those days would be new lesson content. |
+| 1 | `claude/world-remembers` `6b45a3f` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). Seven can be laid again on a free Saturday. A repeat brings the second pattern ([both](world-remembers/two.jpg)); that part is not live yet. |
 | 2 | `claude/valley-wonders` `7c2f14f` | **Four of six in `main`:** ladybug, apple blossom, fountain fish, skipping stones. The fifth (`e7ccba6`, drawing in flour in the bakery) is pushed and not reviewed. The sixth, a winter window, is being built. |
 | 3 | `claude/tablet-guardian` `381e684` | **In `main`.** [Four fixes and a whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654). |
 | 4 | `claude/village-soul` `d99fd53` | **In `main`.** [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md). |
