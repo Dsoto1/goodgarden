@@ -49,6 +49,7 @@ var _next: Button
 var _zoom: Button
 var _scroll := preload("res://scripts/ui/page_scroll.gd").new()
 var _ended := false
+var _holding := false # the garden's picture is asleep for this
 var _large := false
 var _pictures: Texture2D
 
@@ -65,6 +66,10 @@ func open(new_garden: bool) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	GameState.push_mode(GameState.Mode.MENU)
+	# The room fills the screen: nothing behind it needs drawing meanwhile.
+	if not get_viewport().disable_3d:
+		get_viewport().disable_3d = true
+		_holding = true
 	_build_mirror()
 	_build_book()
 	resized.connect(_arrange)
@@ -394,11 +399,22 @@ func close() -> void:
 	if _ended:
 		return
 	_ended = true
+	_let_go()
 	hide()
 	GameState.pop_mode(GameState.Mode.MENU)
 	AudioService.stop_narration()
 	closed.emit()
 	queue_free()
+
+
+func _exit_tree() -> void:
+	_let_go()
+
+
+func _let_go() -> void:
+	if _holding:
+		get_viewport().disable_3d = false
+		_holding = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
