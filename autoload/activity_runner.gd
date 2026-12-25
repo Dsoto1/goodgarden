@@ -55,7 +55,12 @@ func start(activity_id: String) -> bool:
 		push_warning("ActivityRunner: cannot start '%s' now" % activity_id)
 		return false
 	practising = false
-	_open(Content.get_activity(activity_id).on_day(Days.current_day), LearningRecord.level_for())
+	var def := Content.get_activity(activity_id).on_day(Days.current_day)
+	var level := LearningRecord.level_for()
+	if WorldState.has_fact(completion_fact(activity_id)):
+		var standing: Variant = WorldState.get_fact("made." + activity_id)
+		def = def.done_before().at_level(level).with_other(standing if standing is Array else [])
+	_open(def, level)
 	return true
 
 

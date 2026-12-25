@@ -88,7 +88,8 @@ A day's `"npcs"` can send a neighbour somewhere for the day (`"ruth": "sheepfold
 | `intro`, `outro` | lines `{"speaker"?, "text", "button"?}` shown on the prompt card |
 | `steps` | ordered steps, each `{"id", "primitive", "prompt", "hint"?, "feedback"?, ...config}` |
 | `world_effects` | `{"op": "set"/"increment"/"clear", "fact", "value"}`; values may use `$day` and `$<step_id>.<result key>` |
-| `replay` | `"free"` (repeat by choice) or `"once"` |
+| `replay` | `"free"` (repeat by choice, as far as the `prerequisites` allow) or `"once"` |
+| `again` | optional `intro`, `outro` and `journal_line` for when the child has done this work before, at every level. For words that only fit the first time ("Tomorrow's the fair!") |
 | `real_world_invitation` | id from `content/real_world` |
 | `journal_line` | child-voice sentence added to the Journal |
 | `achievement` | optional: what the finishing card says to the child, naming the work ("Your beans are planted! Miss Miriam's row is ready to grow."). One or two short sentences (110 characters at most), about the work, never praise or a score. Without it, the card tells back the first sentence of `journal_line` ("I planted…" becomes "You planted…!"). A date's `variations` entry or `older` may carry its own; a variation with its own `journal_line` and no `achievement` uses its journal line |
@@ -141,7 +142,7 @@ Hands-on activities serve ages 5 to 10 through a grown-up's **Work level** setti
 
 **`look_closely`** (observing and recording): `spots` (the ladybird's spots), `questions` (`[{"ask", "about": "spots"|"legs", "choices": [int]}]`). A magnifying glass shows the picture close up wherever it is moved; each right count is written into the nature notebook on the board. Result: `notes` (`[{"about", "count"}]`). Feedback: `look_again`, `noted`, `all_good`.
 
-**`continue_pattern`** (patterns): `unit` (one repeat, e.g. `["flower_red", "flower_yellow"]`), `length` (places in the row, default 10), `given` (places already set, default one unit), `names` (`{kind: word}`, what each piece is called aloud), `look` (`"border"` soil, or `"path"`). A piece only settles where it continues the pattern; "Show me" says the pattern aloud up to the next empty place. Pieces so far: `flower_red`, `flower_yellow`, `flower_blue`, `stone_big`, `stone_small`. Result: `unit`, `length`. Feedback: `wrong` (`{pattern}` is filled in), `all_good`.
+**`continue_pattern`** (patterns): `unit` (one repeat, e.g. `["flower_red", "flower_yellow"]`), `length` (places in the row, default 10), `given` (places already set, default one unit), `names` (`{kind: word}`, what each piece is called aloud), `look` (`"border"` soil, or `"path"`). A piece only settles where it continues the pattern; "Show me" says the pattern aloud up to the next empty place. Pieces so far: `flower_red`, `flower_yellow`, `flower_blue`, `stone_big`, `stone_small`. Result: `unit`, `length`. Feedback: `wrong` (`{pattern}` is filled in), `all_good`. Optional `other` (`{"unit", "prompt"?}`): a second pattern of the same size, for a job whose row stays in the world (`made.<activity>`) and can be done again. A repeat lays whichever pattern isn't up. Give `"older"` its own `other` too.
 
 **`fit_shapes`** (geometric insets, rotate and fit): `shapes` (`[{"kind", "pos", "turn": 0..3, "size"?}]`, the outlines; `turn` is quarter turns clockwise, and two triangles may share a square), `size` (default piece size), `spare` (shapes that fit nowhere), `picture` (`"window"`, `"birdhouse"`, `"floor"`). Tapping a piece turns it; it settles only in the outline of the same shape turned the same way (squares and circles fit any way round, rectangles either way up). Shapes: `shape_square`, `shape_rect`, `shape_triangle` (right angle at the bottom left when `turn` is 0), `shape_semicircle`, `shape_circle`. Result: `shapes`, `turns`. Feedback: `turn_it`, `wrong_shape`, `all_good`.
 
@@ -177,7 +178,7 @@ Until it opens, a place keeps to itself. Its road isn't painted, its signpost is
 
 ### Where work starts: job spots
 
-`content/world/job_spots.json` lists where each day's work is started in the world: `{"region", "at": [x, y, z] (region-local), "prompt", "activity", "from_day", "until_day"? (default: that week's Saturday), "look": "crate"|"basket"|"table"|"none", "conditions"?}`. The little prop shows from `from_day` to `until_day`; the prompt only while the activity can be started (the condition `{"can_start": "activity_id"}`, which any condition list may use).
+`content/world/job_spots.json` lists where each day's work is started in the world: `{"region", "at": [x, y, z] (region-local), "prompt", "activity", "from_day", "until_day"? (default: that week's Saturday), "look": "crate"|"basket"|"table"|"none", "conditions"?}`. With `"until_day": 9999, "comes_back": true` the prop goes when its own week ends and stands there again on any later day the work can be done (the seven pattern jobs of `KeptPattern`: once done, again on a Saturday). Otherwise the little prop shows from `from_day` to `until_day`; the prompt only while the activity can be started (the condition `{"can_start": "activity_id"}`, which any condition list may use).
 
 When several jobs share a spot, the one with the most recent start date takes priority. Finishing it makes earlier work available again while its dates still apply.
 

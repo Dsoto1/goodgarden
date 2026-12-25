@@ -44,10 +44,45 @@ Left: before. Right: after the job, on the younger pattern. The village, mountai
 ## How it works
 
 - `continue_pattern` hands over `row`: the kinds lying in the places when the board is done. Each job stores it with one more world effect, `made.<activity>`. The day facts are untouched. The row goes to disk with the autosave the job already made.
-- `scripts/world/kept_pattern.gd` reads that fact and shows or hides the thing. `scripts/world/kept_art.gd` makes it. Doing a job again replaces the row and the same node is worked again. Only the cairn can be done again today; the other seven are still `"replay": "once"`.
+- `scripts/world/kept_pattern.gd` reads that fact and shows or hides the thing. `scripts/world/kept_art.gd` makes it. Doing a job again replaces the row and the same node is worked again. All eight can be done again, see below.
 - **Older gardens** know only the day. They get the pattern that job had then (the younger one). Nothing is written into their save for it.
 - A trial garden made by `trial_garden.gd` stores the same rows.
 - **Season:** the flowers are only leaves in winter and in Christmas Mode. The snow shader turns upward petals white, which would hide the child's colours. The flags and stones stay out all year.
+
+## Doing it again
+
+The owner allowed repeats on 25 December 2026. The seven jobs that come with a letter can be done again on a **free Saturday** (every day without a letter in the calendar is a Saturday), once that day. The cairn stays as it was: any day, once a day.
+
+| Left, Thursday: nothing to do here. Right, Saturday: the crate is out again |
+| --- |
+| ![The gate on a day with a letter, and on a free Saturday](world-remembers/again.jpg) |
+
+- The rule is in each job's `prerequisites`, with conditions the game already had. A job that was never done still passes with its week, as before.
+- `"comes_back": true` in `job_spots.json` puts the crate, table or basket away after the job's own week. It is out again only on a day the job can be done, and stays until that day is over. If a newer job uses the same bench, the newer one comes first.
+- `"again"` in the job's file has the words for a second time. Nobody says "Tomorrow's the fair!" in autumn. The job at the lantern is now called "Make paper flags".
+- Older gardens can use this at once: they already know the job was done.
+
+## Two patterns, taking turns
+
+Asked for by the owner on 25 December 2026. A repeat lays the pattern that isn't up, so the creation changes every time. The oldest children use the older pair.
+
+| Creation | Younger | Second | Older | Second |
+| --- | --- | --- | --- | --- |
+| Book border | red yellow blue | blue yellow yellow | red red yellow blue yellow | blue red blue yellow yellow |
+| Fair bunting | red green yellow | blue yellow red | red green green yellow blue | blue yellow yellow red green |
+| Lantern flags | blue yellow | red yellow | blue blue yellow red | green yellow green red |
+| Cairn | small big | big small | big small small | big big small |
+| Trail stones | big small small | big big small | big big small big small | big big small small small |
+| Gate flags | blue yellow | red blue | blue yellow yellow red | red blue red yellow |
+| Signal flags | red blue | yellow blue | red blue blue yellow | yellow red yellow blue |
+| Spring flowers | yellow blue blue | red red yellow | yellow blue red blue | red yellow yellow blue |
+
+![Three creations with their first and second pattern, younger then older](world-remembers/two.jpg)
+
+- `"other"` in the board's step holds the second pattern, once for the younger and once in `"older"`. It has the same number of pieces and the same length of repeat, so the lesson asks no more and no less. The validator checks that, the spoken names, and that the prompt names the right colours.
+- `ActivityDefinition.with_other(row)` chooses, from the row standing in the world. Nothing new is saved. An older garden that knows only the day has the first pattern standing, so it gets the second.
+- Practice from the grown-ups' page keeps the first pattern.
+- When all the flags are up, the lantern job now says "ready to hang!", since it may no longer be Lantern Night.
 
 ## What it costs
 
@@ -66,7 +101,7 @@ Left: before. Right: after the job, on the younger pattern. The village, mountai
 
 ## Checks
 
-`tests/world_remembers.gd` (186 checks) plays all sixteen boards and the cairn in the game, and covers: the row on disk before the closing words, colours and order in the mesh, no second working when nothing changed, a new row in the same place, older gardens, two gardens kept apart, save and reload, winter and Christmas Mode, free paths, distance to everything that can be tapped, and no lamps, shadows or processing. The whole suite has 6,649 checks and no failures; `MIN_CHECKS` is 6,648. Content validation has no problems. The material rehearsal holds the same materials as before, so its file is unchanged.
+`tests/world_remembers.gd` (354 checks) plays all sixteen boards and the cairn in the game, and covers: the row on disk before the closing words, colours and order in the mesh, no second working when nothing changed, a new row in the same place, older gardens, two gardens kept apart, save and reload, winter and Christmas Mode, doing a job again on a free Saturday, free paths, distance to everything that can be tapped, and no lamps, shadows or processing. The whole suite, with the second patterns on `main` at `8b9a01f`, has 8,704 checks and no failures; `MIN_CHECKS` is 8,703. Content validation has no problems. The material rehearsal holds the same materials as before, so its file is unchanged.
 
 ## What to keep
 
@@ -77,7 +112,6 @@ Left: before. Right: after the job, on the younger pattern. The village, mountai
 ## Next
 
 - Watch whether a child finds their own row without being told.
-- For the owner: should any of the seven once-only jobs be open again on a free day? The world is ready for it; the calendar rule was left alone.
 
 ## For the lead, when bringing it in
 

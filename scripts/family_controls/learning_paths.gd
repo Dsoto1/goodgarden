@@ -166,7 +166,10 @@ static func _pool(today: int) -> Array[Dictionary]:
 		var until_day := int(spot.get("until_day", from_day + 5 - (from_day - 1) % 7))
 		var id := str(spot.get("activity", ""))
 		if today >= from_day and today <= until_day and ActivityRunner.can_start(id):
-			_add(out, seen, id, today, 1, "Waiting this week, until %s" % Days.weekday_name(until_day))
+			var when := "Waiting this week, until %s" % Days.weekday_name(until_day)
+			if spot.get("comes_back", false):
+				when = "Waiting this week, until Saturday" if today <= from_day + 5 - (from_day - 1) % 7 else "To do again, on a free Saturday"
+			_add(out, seen, id, today, 1, when)
 	for id: Variant in plan.get("free_work", []):
 		if ActivityRunner.can_start(str(id)):
 			_add(out, seen, str(id), today, 2, "Any day")

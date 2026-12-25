@@ -6,19 +6,19 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `417b654` (6,462 checks). [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
-| Game code on `main` | `db2a449`, 8,563 checks, 0 failures. Later commits on `main` are notes and pictures. |
-| Waiting for | The owner's word to publish `main`. |
+| Live on ToshiroPlay | `8b9a01f`, 8,640 checks, 0 failures, published on 25 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `417b654`. |
+| Game code on `main` | `3603144`, 8,703 checks, 0 failures: live, and a second pattern for eight jobs. Later commits on `main` are notes. |
+| Waiting for | A first try on a real tablet. |
 
 ## The seven assignments
 
 | | Branch, revision | State |
 |---|---|---|
-| 1 | `claude/world-remembers` `c9af0ba` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). |
+| 1 | `claude/world-remembers` `6b45a3f` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). Seven can be laid again on a free Saturday. A repeat brings the second pattern ([both](world-remembers/two.jpg)); that part is not live yet. |
 | 2 | `claude/valley-wonders` `7c2f14f` | **Four of six in `main`:** ladybug, apple blossom, fountain fish, skipping stones. The fifth (`e7ccba6`, drawing in flour in the bakery) is pushed and not reviewed. The sixth, a winter window, is being built. |
 | 3 | `claude/tablet-guardian` `381e684` | **In `main`.** [Four fixes and a whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654). |
 | 4 | `claude/village-soul` `d99fd53` | **In `main`.** [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md). |
-| 5 | `claude/resurrection-garden` `6d30b6e` | **Reviewed, stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md). Its 75 checks also pass on top of today's `main`. |
+| 5 | `claude/resurrection-garden` `1c45d47` | **Reviewed, stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md). Its 83 checks also pass on top of today's `main`. |
 | 6 | `claude/learning-orchard` `db2a449` | **In `main`.** [155 skills mapped](../design/LEARNING_ORCHARD.md), 114 of them in the garden. No child sees it. |
 | 7 | `claude/parent-academy` `0ecae17` | **In `main`.** [Library, week, units, records](../design/PARENT_ACADEMY.md), behind the parents' gate under **This week**. |
 
@@ -39,18 +39,18 @@ To look around yourself: Parent Garden → the trial garden opens any day. Treeh
 
 ## What was tested
 
-- The whole suite and the content validator (225 activities, 253 days) on `db2a449`.
-- A browser build in Chromium: a new and a saved garden open with no error and no failed request.
-- Two siblings' gardens from the live version, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
+- The whole suite and the content validator (225 activities, 253 days) on `916df8a`.
+- The live game in Chromium: a new and a saved garden open with no error and no failed request.
+- Two siblings' gardens from the version before, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
 - Every board at all three levels, at two tablet sizes: over 8,600 screens.
 
 ## Speed, and what only a tablet can say
 
-[Numbers against the live version](../TABLETS.md#the-levels-the-learning-map-and-the-parent-academy-2026-12-25-against-the-live-417b654). All of them come from a computer without a graphics card. Scripts cost the same per picture as before, and rooms open faster. The garden draws 792 things instead of 770, the busy square 719 instead of 695.
+[Numbers against the version before, `417b654`](../TABLETS.md#the-levels-the-learning-map-and-the-parent-academy-2026-12-25-against-the-live-417b654). All of them come from a computer without a graphics card. Scripts cost the same per picture as before, and rooms open faster. The garden draws 792 things instead of 770, the busy square 719 instead of 695.
 
 **Nobody has played this on an iPad or in Safari yet.** First to look at: the square at sunset, the treehouse ladder under a small finger, the number tiles, the Academy's search. The 700 to 970 draws outdoors are the likeliest limit.
 
-**Easter garden:** walking up to it for the first time prepares it in steps of about 100, 70 and 45 ms, which an old tablet may feel.
+**Easter garden:** it is now shaped a little in each frame on the walk up, for about a second in all. The longest step is 9 to 10 ms on a computer (one of 16 at a first start), where it was 100. Not measured on a tablet.
 
 ## Decisions that need you
 
@@ -65,16 +65,16 @@ Small art wishes:
 - The two flour carts look like carts of snowballs in summer (`CraftedProps.hand_cart`).
 - The clap picture on the music page.
 
-For the owner: may once-only jobs be done again on a free day?
+For the owner: nothing open but the first try on a real tablet.
 
 Decided on 25 December: a finished lesson may note whether words the child was asked to read were read aloud. Yes or no, never which words.
 
 ## Suggested next five
 
-1. **Play `main` on the family's iPad**, by the list above, before more is added.
-2. **Publish it** once the owner says so, then check the live garden.
+1. **Play it on the family's iPad**, by the list above, before more is added.
+2. **Fix what the iPad shows**, and measure again there.
 3. **One math branch and one chapel book**, seen as a child and as a parent, as the first piece of the illustrated orchard.
-4. **Easter:** storyboard and Scripture review first. Then the hook in `world.gd`, with the steps of preparation spread out.
+4. **Easter:** storyboard and Scripture review first. Then the hook in `world.gd`.
 5. **Finish the wonders** (flour table and winter window) and spread out the first moment of Christmas Mode (188 to 226 ms).
 
 **Leave room for curiosity.** Nothing new here prompts, counts or scolds. A child who walks past all of it misses nothing.

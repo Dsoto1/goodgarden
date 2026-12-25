@@ -22,8 +22,34 @@
 	],
 	"prerequisites": [
 		{
-			"fact": "season2.wild_spring_flowers_day",
-			"exists": false
+			"any": [
+				{
+					"fact": "season2.wild_spring_flowers_day",
+					"exists": false
+				},
+				{
+					"weekday": "saturday"
+				}
+			]
+		},
+		{
+			"any": [
+				{
+					"fact": "season2.wild_spring_flowers_day",
+					"exists": true
+				},
+				{
+					"not": {
+						"day_at_least": 133
+					}
+				}
+			]
+		},
+		{
+			"not": {
+				"fact": "season2.wild_spring_flowers_day",
+				"is_today": true
+			}
 		}
 	],
 	"intro": [
@@ -56,7 +82,23 @@
 				"flower_yellow": "yellow",
 				"flower_blue": "blue"
 			},
+			"other": {
+				"unit": [
+					"flower_red",
+					"flower_red",
+					"flower_yellow"
+				]
+			},
 			"older": {
+				"other": {
+					"unit": [
+						"flower_red",
+						"flower_yellow",
+						"flower_yellow",
+						"flower_blue"
+					],
+					"prompt": "Carry on the pattern: red, yellow, yellow, blue. What comes next?"
+				},
 				"unit": [
 					"flower_yellow",
 					"flower_blue",
@@ -79,6 +121,21 @@
 			"text": "Whoever walks this way will smile when they see these. A little gift for strangers!"
 		}
 	],
+	"again": {
+		"intro": [
+			{
+				"speaker": "miriam",
+				"text": "Some of our trail flowers need a helping hand. Shall we plant the border afresh, in a pattern?"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "miriam",
+				"text": "There! Fresh flowers for whoever walks this way."
+			}
+		],
+		"journal_line": "I planted fresh flowers along the wilderness trail."
+	},
 	"world_effects": [
 		{
 			"op": "set",
@@ -91,8 +148,8 @@
 			"value": "$day"
 		}
 	],
-	"replay": "once",
+	"replay": "free",
 	"real_world_invitation": "rw_patterns",
 	"journal_line": "I planted a border of spring flowers along the wilderness trail with Miss Miriam.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done for now. Thank you!"
 }

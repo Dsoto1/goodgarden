@@ -56,7 +56,21 @@
 				"stone_big": "big",
 				"stone_small": "small"
 			},
+			"other": {
+				"unit": [
+					"stone_big",
+					"stone_small"
+				]
+			},
 			"older": {
+				"other": {
+					"unit": [
+						"stone_big",
+						"stone_big",
+						"stone_small"
+					],
+					"prompt": "Carry on the pattern: big, big, small. What comes next?"
+				},
 				"unit": [
 					"stone_big",
 					"stone_small",

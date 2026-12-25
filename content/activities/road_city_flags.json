@@ -22,8 +22,34 @@
 	],
 	"prerequisites": [
 		{
-			"fact": "season3.road_city_flags_day",
-			"exists": false
+			"any": [
+				{
+					"fact": "season3.road_city_flags_day",
+					"exists": false
+				},
+				{
+					"weekday": "saturday"
+				}
+			]
+		},
+		{
+			"any": [
+				{
+					"fact": "season3.road_city_flags_day",
+					"exists": true
+				},
+				{
+					"not": {
+						"day_at_least": 182
+					}
+				}
+			]
+		},
+		{
+			"not": {
+				"fact": "season3.road_city_flags_day",
+				"is_today": true
+			}
 		}
 	],
 	"intro": [
@@ -55,7 +81,22 @@
 				"flag_yellow": "yellow",
 				"flag_red": "red"
 			},
+			"other": {
+				"unit": [
+					"flag_red",
+					"flag_blue"
+				]
+			},
 			"older": {
+				"other": {
+					"unit": [
+						"flag_red",
+						"flag_blue",
+						"flag_red",
+						"flag_yellow"
+					],
+					"prompt": "Carry on the pattern: red, blue, red, yellow. What comes next?"
+				},
 				"unit": [
 					"flag_blue",
 					"flag_yellow",
@@ -78,6 +119,21 @@
 			"text": "Every walker who comes up the road will see those flags and feel welcome. That's what a city should do."
 		}
 	],
+	"again": {
+		"intro": [
+			{
+				"speaker": "greta",
+				"text": "Sun and rain have faded the flags on the gate. Will you hang fresh ones, in a pattern?"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "greta",
+				"text": "There! Now the gate says welcome all over again."
+			}
+		],
+		"journal_line": "I hung fresh flags over Bellhaven's gate."
+	},
 	"world_effects": [
 		{
 			"op": "set",
@@ -90,8 +146,8 @@
 			"value": "$day"
 		}
 	],
-	"replay": "once",
+	"replay": "free",
 	"real_world_invitation": "rw_patterns",
 	"journal_line": "I hung welcome flags over Bellhaven's gate with Mrs. Greta.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done for now. Thank you!"
 }

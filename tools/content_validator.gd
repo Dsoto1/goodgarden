@@ -140,6 +140,14 @@ func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 		errors.append("%s: achievement is longer than 110 characters" % where)
 	if not def.ends_quietly() and DoneSeal.achievement_for(def).length() > 160:
 		errors.append("%s: the first sentence of the journal line is too long for the finishing card (add an \"achievement\")" % where)
+	_check_others(def, where)
+	if not def.again.is_empty():
+		for key: String in def.again:
+			if key not in ["intro", "outro", "journal_line"]:
+				errors.append("%s: \"again\" cannot change '%s'" % [where, key])
+		if def.replay == "once":
+			errors.append("%s: has words for \"again\" but is done only once" % where)
+		_check_activity(def.done_before(), region_ids)
 	if not def.location.is_empty() and def.location not in region_ids:
 		errors.append("%s: location '%s' is not a region" % [where, def.location])
 	if not def.real_world_invitation.is_empty() and Content.get_real_world(def.real_world_invitation).is_empty():
@@ -180,6 +188,27 @@ func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 				errors.append("%s: effect token '$%s' does not match a step" % [where, token])
 	if def.is_reflection() and def.steps.any(func(s: Dictionary) -> bool: return s.has("score")):
 		errors.append("%s: reflection activities must not be scored" % where)
+
+
+## A second pattern asks as much as the first at that level: another row of the
+## same size, with its own words where the first one names its colours.
+func _check_others(def: ActivityDefinition, where: String) -> void:
+	for level: String in LearningRecord.LEVELS:
+		var first := def.at_level(level).steps
+		var second := def.at_level(level).with_other([]).steps
+		for i in first.size():
+			var board := "%s/%s (%s)" % [where, first[i].get("id", "?"), level]
+			if not first[i].has("other"):
+				if def.steps.any(func(step: Dictionary) -> bool: return step.has("other") and step.get("id") == first[i].get("id")):
+					errors.append("%s: no \"other\" pattern at this level" % board)
+				continue
+			var a: Array = first[i].get("unit", [])
+			var b: Array = second[i].get("unit", [])
+			var known: Dictionary = first[i].get("names", {})
+			if a == b or a.size() != b.size() or first[i].get("length") != second[i].get("length") or b.any(func(k: String) -> bool: return k not in known):
+				errors.append("%s: the \"other\" pattern must be a different one of the same size" % board)
+			if str(second[i].prompt).contains(":") and not str(second[i].prompt).contains(": %s." % ", ".join(b.map(func(k: String) -> String: return k.get_slice("_", 1)))):
+				errors.append("%s: the words name another pattern" % board)
 
 
 ## The boards as the children of each age meet them.

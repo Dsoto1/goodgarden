@@ -22,8 +22,34 @@
 	],
 	"prerequisites": [
 		{
-			"fact": "season2.mountain_trail_stones_day",
-			"exists": false
+			"any": [
+				{
+					"fact": "season2.mountain_trail_stones_day",
+					"exists": false
+				},
+				{
+					"weekday": "saturday"
+				}
+			]
+		},
+		{
+			"any": [
+				{
+					"fact": "season2.mountain_trail_stones_day",
+					"exists": true
+				},
+				{
+					"not": {
+						"day_at_least": 161
+					}
+				}
+			]
+		},
+		{
+			"not": {
+				"fact": "season2.mountain_trail_stones_day",
+				"is_today": true
+			}
 		}
 	],
 	"intro": [
@@ -55,7 +81,24 @@
 				"stone_big": "big",
 				"stone_small": "small"
 			},
+			"other": {
+				"unit": [
+					"stone_big",
+					"stone_big",
+					"stone_small"
+				]
+			},
 			"older": {
+				"other": {
+					"unit": [
+						"stone_big",
+						"stone_big",
+						"stone_small",
+						"stone_small",
+						"stone_small"
+					],
+					"prompt": "Carry on the pattern: big, big, small, small, small. What comes next?"
+				},
 				"unit": [
 					"stone_big",
 					"stone_big",
@@ -79,6 +122,21 @@
 			"text": "A walker in the mist will see those stones and know they're on the right path. You've helped someone you'll never meet."
 		}
 	],
+	"again": {
+		"intro": [
+			{
+				"speaker": "silas",
+				"text": "The sheep have knocked our trail stones about. Will you set them out again, in a pattern?"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "silas",
+				"text": "Good and clear. Nobody will lose the path now."
+			}
+		],
+		"journal_line": "I set out the trail stones again with Mr. Silas."
+	},
 	"world_effects": [
 		{
 			"op": "set",
@@ -91,8 +149,8 @@
 			"value": "$day"
 		}
 	],
-	"replay": "once",
+	"replay": "free",
 	"real_world_invitation": "rw_patterns",
 	"journal_line": "I marked the mountain trail with a pattern of stones with Mr. Silas.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done for now. Thank you!"
 }
