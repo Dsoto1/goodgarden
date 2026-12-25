@@ -7,6 +7,10 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Current round — Claude lead and seven parallel assignments.** Read the [master list](docs/ROADMAP.md#active-queue-for-claude) and [integration order](docs/ROADMAP.md#bringing-the-branches-together) first. The December notes below describe the previous release. For this round, contributors push their assigned branches only. Coordinate shared edits with the lead. Save image generation for Astra after the reset.
+
+**Return to the lead** with branch and tested SHA, base SHA, what works, how to try it, test count and device evidence, shared files or data changes, and any blocker. Distinguish fixtures from real integrations. The lead records integration and live revisions separately in the master list.
+
 **Leave room for curiosity.** Read the [play principle](docs/design/GAMEPLAY.md#curiosity-in-everyday-places) when planning new places and interactions. The [illustrated cottage and garden walkthrough](docs/design/CURIOSITY_AT_HOME.md) and [three session briefs](docs/design/CURIOSITY_BRIEFS.md) led to the two discoveries below; both are on `main` since 25 December. Only take up another assignment when the owner requests it.
 
 **The world remembers, 25 December** — [Before and after, places, checks and cost](docs/review/WORLD_REMEMBERS.md). On `claude/world-remembers`, not merged. Eight pattern jobs leave the child's own row in the world: `made.<activity>` in the save, `kept_pattern.gd` shows it, `kept_art.gd` makes it. Older gardens know only the day and get the job's first pattern. New pattern jobs should do the same: add the effect with `$<step>.row` and place a `Kept`. Next: a physical tablet, and the owner's word on whether once-only jobs may be done again.
