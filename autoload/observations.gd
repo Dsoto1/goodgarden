@@ -108,9 +108,18 @@ func summarize() -> PackedStringArray:
 	return lines
 
 
-## Only the minutes spent retelling are read; every other detail is dropped.
+## The minutes spent retelling, and which board was finished: its work level,
+## and whether a grown-up opened it for practice. Every other detail is dropped.
 static func _kept_data(kind: String, data: Dictionary) -> Dictionary:
-	return {"seconds": int(data.get("seconds", 0))} if kind == "retold" else {}
+	if kind == "retold":
+		return {"seconds": int(data.get("seconds", 0))}
+	var out := {}
+	if kind == "activity_completed":
+		if data.get("level") in LearningRecord.LEVELS:
+			out["level"] = data["level"]
+		if data.get("practice") == true:
+			out["practice"] = true
+	return out
 
 
 static func _plural(n: int) -> String:

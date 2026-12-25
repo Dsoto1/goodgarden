@@ -149,7 +149,7 @@ func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
 ## What a grown-up may want to look back on. Stories and prayers are only met:
 ## nothing says they were done alone, or at which level.
 func _remember(def: ActivityDefinition, before: int) -> void:
-	Observations.record("activity_completed", def.id)
+	Observations.record("activity_completed", def.id, {} if def.ends_quietly() else {"level": _level, "practice": practising})
 	LearningRecord.note(def.id, not _helped and not def.ends_quietly(), _level, before)
 	var unit := LearningPlan.finished(def.id)
 	if not unit.is_empty():

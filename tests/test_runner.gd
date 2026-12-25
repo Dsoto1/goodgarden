@@ -1091,6 +1091,9 @@ func test_keeps_only_what_it_shows() -> void:
 		{"time": 1765500100, "day": 3, "kind": "retold", "activity": "good_samaritan", "data": {"seconds": 90, "extra": 1}},
 	])
 	eq(Observations.entries().size(), 1, "an older save's mistakes are dropped when it loads")
+	Observations.record("activity_completed", "home_eggs", {"level": "oldest", "practice": true, "seconds": 9})
+	Observations.record("activity_completed", "home_eggs", {"level": "genius", "practice": false})
+	eq([Observations.entries()[1]["data"], Observations.entries()[2]["data"]], [{"level": "oldest", "practice": true}, {}], "finished work says at which level, and whether it was practice, and nothing else")
 	var kept: Dictionary = Observations.entries()[0]
 	check(not kept.has("time") and kept["data"] == {"seconds": 90}, "only the minutes retold stay")
 	check(not SaveService.snapshot().has("saved_at"), "the save carries no clock time")
