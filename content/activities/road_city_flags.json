@@ -81,6 +81,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "made.road_city_flags",
+			"value": "$flags.row"
+		},
+		{
+			"op": "set",
 			"fact": "season3.road_city_flags_day",
 			"value": "$day"
 		}

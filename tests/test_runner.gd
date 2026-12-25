@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 6462 # excludes the check of this count itself
+const MIN_CHECKS := 6648 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -29,7 +29,7 @@ func _ready() -> void:
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
 		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_storybook_paint, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_free_time,
-		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
+		test_continue_pattern, test_world_remembers, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
 		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_vertical_slice_end_to_end,
 	]
@@ -791,6 +791,11 @@ func test_continue_pattern() -> void:
 		_drop(piece, step.places[i].center())
 	check(step.is_done, "the pattern carried to the end of the row finishes")
 	step.queue_free()
+
+
+## What was laid on the board hangs, stands or grows in the world afterwards.
+func test_world_remembers() -> void:
+	await preload("res://tests/world_remembers.gd").run(self)
 
 
 func test_fit_shapes() -> void:

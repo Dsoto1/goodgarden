@@ -137,7 +137,11 @@ static func _result(step: Dictionary) -> Dictionary:
 		"count_into_slots":
 			return {"per_slot": int(step.get("per_slot", 3))}
 		"continue_pattern":
-			return {"unit": step.get("unit", [])}
+			var unit: Array = step.get("unit", [])
+			var row := []
+			for i in (int(step.get("length", 10)) if not unit.is_empty() else 0):
+				row.append(str(unit[i % unit.size()]))
+			return {"unit": unit, "row": row}
 		"build_word":
 			return {"words": (step.get("words", []) as Array).map(func(w: Variant) -> String: return str(w).to_lower().replace("-", ""))}
 		"label_pictures":
