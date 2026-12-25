@@ -230,7 +230,7 @@ static func _moments(suite: Node, main: Main) -> void:
 	suite.check(follower.global_position.distance_to(basket) < 0.05, "in the morning the walking cat is asleep in its basket")
 	var letter := Invitations.pending_id
 	Invitations.pending_id = ""
-	follower._linger = 0.0
+	follower._stretch_in = 0.2
 	await suite.wait(0.6)
 	suite.check(follower.global_position.distance_to(basket) < 0.05, "with Less motion it doesn't vanish while she is looking")
 	player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.6, 0, 1.6)), 0.0)

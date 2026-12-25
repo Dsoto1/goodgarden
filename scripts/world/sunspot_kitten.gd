@@ -4,8 +4,8 @@ extends RefCounted
 ## always the cat that is in the room already, in its own coat: nobody calls it
 ## in from outside, and there is never a second one.
 ##
-## While it plays, its sleep in the basket, its walk to the door, its drink at the bowl or its place
-## behind the child waits. Anything else the child does ends the game, and the
+## While it plays, its sleep in the basket, its walk to the door, its drink at
+## the bowl or its place behind the child waits. Anything else the child does ends the game, and the
 ## cat goes on with its morning from where it stands. Its joints (KittenJoints)
 ## stay on until it has straightened up, so nothing about it jumps.
 
@@ -15,7 +15,7 @@ const SPRING := 0.98 # and to the light it is about to spring at
 const TROT := 1.7
 const BERTH := 0.55 # metres it keeps from the middle of the child as it goes by
 const BASKET_RIM := 0.8 # from the middle of its basket to clear of the edge
-const WAKING := [[0.0, "doze"], [0.3, "loaf"], [0.62, "bow"], [1.36, "rock"], [1.86, "alert"], [2.3, "stand"]]
+const STRETCHING := [[0.0, "doze"], [0.3, "loaf"], [0.62, "bow"], [1.36, "rock"], [1.86, "alert"], [3.4, "loaf"], [4.2, "doze"]]
 
 var cat: Wanderer
 var joints: Joints
@@ -40,8 +40,8 @@ var _long := 0.36
 var _dabs := 0
 var _left_paw := false
 var _slipped := false
-var _asleep := false # in its basket, first thing in the morning
-var _waking := -1
+var _asleep := false # in its basket, until the child goes out
+var _stretching := -1
 var _was := Vector3.ZERO
 var _flying := false
 var _idle := 0.0
@@ -99,7 +99,7 @@ func _take(who: Wanderer) -> void:
 	who.model.position = Vector3.ZERO
 	who.model.rotation = Vector3.ZERO
 	_asleep = false
-	_waking = -1
+	_stretching = -1
 	_round = 0
 	_again = false
 	_pace = 0.0
@@ -179,42 +179,41 @@ func _is_here() -> bool:
 
 # --- Its own way -----------------------------------------------------------------
 
-## The start of the day: fast asleep in its basket, until it is time to get up
-## or the light moves.
+## The start of the day: fast asleep in its basket, until the child goes out or
+## the light moves.
 func lay_down(who: Wanderer) -> void:
 	if not (_asleep and cat == who and _is_here()):
 		drop()
 		_fit(who)
 		phase = "along"
 		_asleep = true
-		_waking = -1
+		_stretching = -1
 		joints.pose("doze")
 		joints.settle()
 		_spot.wake()
 	joints.still = Settings.get_value("reduced_motion")
 
 
-## The cat wakes and stretches, one ear on the light, then goes its usual way to
-## the door; or straight on without a stretch. Returns false when there is none
-## to wait for.
-func wake_up(who: Wanderer, stretch := true) -> bool:
-	if Settings.get_value("reduced_motion"):
-		drop()
-		return false
+## A long stretch in its basket, one ear on the light, and down again. With Less
+## motion it just sleeps on.
+func stretch() -> void:
+	if _asleep and not joints.still:
+		_t = 0.0
+		_stretching = 0
+
+
+## Up on its feet at once: the child has gone out, and nobody sees it.
+func wake_up(who: Wanderer) -> void:
 	lay_down(who)
 	_asleep = false
 	_t = 0.0
 	_idle = 0.0
-	_waking = 0 if stretch else -1
-	if not stretch:
-		joints.pose("stand")
-		joints.settle()
-		_was = who.global_position
-		_flying = false
-	return stretch
+	joints.pose("stand")
+	joints.settle()
+	_was = who.global_position
+	_flying = false
 
 
-## Joints for a walk that something else steers.
 func _go_along(delta: float) -> void:
 	var here := cat.global_position
 	var moved := here - _was
@@ -223,18 +222,13 @@ func _go_along(delta: float) -> void:
 		# A hand on its back is worth opening its eyes for.
 		var petted := cat._face_player > 0.0
 		cat._face_player = maxf(0.0, cat._face_player - delta)
+		if _stretching >= 0 and not petted:
+			_stretch()
+			return
+		_stretching = -1
 		joints.pose("loaf" if petted else "doze")
 		joints.look_at(_child().global_position + Vector3.UP * 0.8 if petted and _child() else null)
-		return
-	if _waking >= 0:
-		while _waking + 1 < WAKING.size() and _t >= float(WAKING[_waking + 1][0]):
-			_waking += 1
-			joints.pose(WAKING[_waking][1])
-			var lit: bool = _spot.is_shining()
-			joints.listen_to(_spot.light_goal() if lit and _waking in [2, 3, 4] else null)
-			joints.look_at(_spot.light_goal() if lit and _waking == 4 else null)
-		if _waking == WAKING.size() - 1:
-			_waking = -1
+		joints.listen_to(null)
 		return
 	# Out of the basket in one hop (PetFollower lifts it).
 	var up := here.y - _floor(here)
@@ -249,6 +243,17 @@ func _go_along(delta: float) -> void:
 	_idle = 0.0 if Vector2(moved.x, moved.z).length() > 0.05 * delta else _idle + delta
 	if joints.still or _idle > 0.25 and joints.is_square() or _idle > 1.5 or _t > 14.0:
 		drop()
+
+
+func _stretch() -> void:
+	while _stretching + 1 < STRETCHING.size() and _t >= float(STRETCHING[_stretching + 1][0]):
+		_stretching += 1
+		joints.pose(STRETCHING[_stretching][1])
+		var lit: bool = _spot.is_shining()
+		joints.listen_to(_spot.light_goal() if lit and _stretching in [2, 3, 4] else null)
+		joints.look_at(_spot.light_goal() if lit and _stretching == 4 else null)
+	if _stretching == STRETCHING.size() - 1:
+		_stretching = -1
 
 
 # --- The game --------------------------------------------------------------------

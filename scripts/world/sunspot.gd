@@ -205,14 +205,18 @@ func wake() -> void:
 	set_process(true)
 
 
-## The cat's morning, as PetFollower has it: asleep in its basket, then up and
-## out. True if it stretches first.
+## The cat's morning, as PetFollower has it: asleep in its basket, a stretch,
+## and up on its feet when it is time to go out.
 func lay_down(cat: Wanderer) -> void:
 	kitten.lay_down(cat)
 
 
-func wake_cat(cat: Wanderer, stretch := true) -> bool:
-	return kitten.wake_up(cat, stretch)
+func stretch() -> void:
+	kitten.stretch()
+
+
+func wake_cat(cat: Wanderer) -> void:
+	kitten.wake_up(cat)
 
 
 ## A breath of air as the child wakes or comes in: the drop turns a little and

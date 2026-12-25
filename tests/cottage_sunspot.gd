@@ -343,25 +343,22 @@ static func _morning(suite: Node, world: World) -> void:
 	GameState.push_mode(GameState.Mode.MENU)
 	_let(world, 40.0)
 	GameState.pop_mode(GameState.Mode.MENU)
-	var lay_on := _let(world, 60.0, Callable(), func() -> bool: return not kitten._asleep)
-	suite.check(absf(lay_on - PetFollower.LINGER) < 0.5, "with the letter read there is still time to play before it gets up (%.1f s)" % lay_on)
-	var seen := {"ear": false, "off": 0.0, "low": INF, "held": false}
-	var rug := home.to_global(PetFollower.DOORSTEP + PetFollower.PAST_DESK)
-	var door := home.to_global(PetFollower.DOORSTEP)
+	# The letter is read: an ear for the light, and down again.
+	var seen := {"ear": false, "bow": false}
 	var watch := func() -> void:
-		if kitten.joints:
-			seen.ear = seen.ear or kitten.joints._ears.at.y > 0.6 or kitten.joints._ears.at.z > 0.6
-		var here := Vector2(cat.global_position.x, cat.global_position.z)
-		var off := INF
-		for way: Array in [[bed, rug], [rug, door]]:
-			off = minf(off, here.distance_to(Geometry2D.get_closest_point_to_segment(here, Vector2(way[0].x, way[0].z), Vector2(way[1].x, way[1].z))))
-		seen.off = maxf(seen.off, off)
-		seen.low = minf(seen.low, cat.global_position.y - home.global_position.y)
-		seen.held = seen.held or not GameState.is_exploring()
-	var took := _let(world, 12.0, watch, func() -> bool: return cat.is_processing())
-	suite.check(seen.ear, "it turns an ear to the light as it stretches")
-	suite.check(absf(took - 6.9) < 0.4 and seen.off < 0.02 and seen.low > -0.02, "and goes its usual way to the door in its usual time (%.1f s, %.2f m off)" % [took, seen.off])
-	suite.check(cat.global_position.distance_to(door) < 0.05 and not seen.held, "the child has been free to go all the while")
+		seen.ear = seen.ear or kitten.joints._ears.at.y > 0.6 or kitten.joints._ears.at.z > 0.6
+		seen.bow = seen.bow or kitten._stretching == 2
+	_let(world, PetFollower.STRETCH - 0.5, watch)
+	suite.check(not seen.bow and sleeps.call(), "it sleeps through the reading")
+	_let(world, 7.0, watch)
+	suite.check(seen.bow and seen.ear and sleeps.call(), "then it stretches, turns an ear to the light and lies down again")
+	_let(world, 120.0)
+	suite.check(sleeps.call(), "and stays for as long as the child does")
+	spot.touch()
+	suite.check(_until(world, "leap"), "so there is somebody to pounce on the light after the letter")
+	_let(world, 40.0, Callable(), func() -> bool: return cat.is_processing())
+	var door := home.to_global(PetFollower.DOORSTEP)
+	suite.check(cat.global_position.distance_to(door) < 0.05, "after the game it goes out for the day")
 	_let(world, 3.0)
 	suite.check(_is_itself(cat) and not spot.is_processing(), "then the cat is as it always was, and the light rests")
 	# The child runs out without a look at the letter.
@@ -665,10 +662,12 @@ static func _broken_off(suite: Node, world: World) -> void:
 			_let(world, 0.1)
 			if not there or kitten.is_playing():
 				wrong.append("%s goes on" % moment)
-			if what == "Less motion": # nobody sees it go
+			# Still in its basket, or with Less motion, it stays until the child goes.
+			if moment == "down" or what == "Less motion":
 				if not kitten._asleep:
 					wrong.append("%s: it doesn't lie down" % moment)
-				follower._linger = 0.0
+				world.player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.8, 0.05, 2.5)), 0.0)
+				await suite.frames(2)
 			_let(world, 14.0, Callable(), func() -> bool: return kitten.phase.is_empty() and cat.is_processing())
 			await suite.frames(1)
 			if not _is_itself(cat) or _cats(world) != [cat] or cat.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) > 0.4:
@@ -740,8 +739,8 @@ static func _rain_and_dusk(suite: Node, world: World) -> void:
 	_let(world, 1.0)
 	suite.check(spot._bead.position.y < top - 0.4 and spot._bead.position.y >= Sunspot.SILL - 0.01, "all the way to the sill")
 	suite.check(kitten.phase == "watch" and _flat(cat.global_position, bed) < 0.01, "the cat watches it from its basket")
-	_let(world, 40.0, Callable(), func() -> bool: return kitten.phase.is_empty())
-	suite.check(_is_itself(cat) and not spot._bead.visible, "and goes out all the same")
+	_let(world, 40.0, Callable(), func() -> bool: return kitten._asleep)
+	suite.check(kitten._asleep and _flat(cat.global_position, bed) < 0.01 and not spot._bead.visible, "and lies down again")
 	Days.current_day = dry
 	# The sun goes down while all is still.
 	await _wake(suite, world)
