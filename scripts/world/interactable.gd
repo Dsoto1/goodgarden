@@ -14,6 +14,8 @@ signal triggered
 @export var prompt := "Look"
 ## Horizontal distance from which the child can use it.
 @export var reach := 2.0
+## A plaything among things to do: the grass round it belongs to them.
+var leaves_room := false
 @export var enabled := true
 ## The prompt's picture (an Icon kind); "" picks one from the words.
 var icon := ""

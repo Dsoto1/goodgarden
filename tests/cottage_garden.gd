@@ -98,6 +98,8 @@ static func _pinwheel(suite: Node, main: Main, patch: SeedGarden) -> void:
 	var saved := WorldState.to_save().hash()
 	var pages := Journal.entries().size()
 	suite.check(not toy.is_processing() and not toy._shine.visible and not toy._petal.visible, "the pinwheel rests without any work")
+	await _beside_the_bin(suite, world, toy)
+	await _stand(suite, world, world.anchor("my_garden").global_position)
 
 	# A finger on it, from the path between empty beds.
 	var hub := toy.to_global(Pinwheel.HUB)
@@ -257,6 +259,28 @@ static func _stand(suite: Node, world: World, at: Vector3) -> void:
 	await suite.frames(4)
 	world.rig.snap()
 	await suite.get_tree().physics_frame
+
+
+## The grain bin stands behind it. A finger anywhere on the bin means the bin,
+## from both ends of the path and from beside the beds.
+static func _beside_the_bin(suite: Node, world: World, toy: Node3D) -> void:
+	var child := world.player
+	var home: Region = world.regions.home
+	var bin: Interactable = home.find_children("*", "Interactable", true, false).filter(func(it: Interactable) -> bool: return it.prompt == "Scatter grain for the hens")[0]
+	var lost := PackedStringArray()
+	for from: Vector3 in [Vector3(2.5, .1, 12.3), Vector3(-3, .1, 12.3), Vector3(-.67, .1, 7.6), Vector3(-.67, .1, 12.13)]:
+		await _stand(suite, world, home.to_global(from))
+		var tub: Rect2 = bin.patches(child.camera)[0]
+		var middle := child.camera.unproject_position(toy.to_global(toy.HUB))
+		var rim := middle.distance_to(child.camera.unproject_position(toy.to_global(toy.HUB + Vector3.RIGHT * .45)))
+		for i in 25:
+			var spot := tub.position + tub.size * Vector2(.1 + .2 * (i % 5), .1 + .2 * (i / 5))
+			if child._thing_at(spot) != bin:
+				lost.append("bin %s from %s" % [Vector2(i % 5, i / 5), from])
+		for i in 8:
+			if child._thing_at(middle + Vector2.from_angle(TAU * i / 8.0) * rim) != toy.use:
+				lost.append("wheel %d from %s" % [i, from])
+	suite.check(lost.is_empty(), "a finger on the grain bin means the bin, and one on the pinwheel the pinwheel (%s)" % ", ".join(lost.slice(0, 4)))
 
 
 static func _finger(child: Player, at: Vector2, down: bool) -> void:

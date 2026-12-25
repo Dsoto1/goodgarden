@@ -9,9 +9,9 @@ extends Node3D
 signal breeze
 
 const Art := preload("res://scripts/world/pinwheel_art.gd")
-## Outside the front corner post: the lane from the beds to the hens stays
-## open behind it, and the flowers to pick stand well in front.
-const PLACE := Vector3(-5.46, 0, 10.66)
+## Beside the front corner post: the lane from the beds to the hens stays open
+## behind it, and from the end of the path the grain bin shows above it.
+const PLACE := Vector3(-5.26, 0, 11.2)
 const HUB := Vector3(0, 1.06, .05)
 const TILT := -.24 # it looks up a little, towards the child
 const TIP := 1.05 # metres from the ground, for the stick
@@ -122,6 +122,7 @@ func _ready() -> void:
 	use.tap_box(HUB, Vector3(1.04, 1.04, .2))
 	use.tap_box(Vector3(0, .32, .02), Vector3(.5, .64, .2))
 	use.reach = BESIDE
+	use.leaves_room = true
 	_near = Zone.create(self, Vector3(1.6, 1, .6), Vector3(9.5, 3, 7))
 	_near.player_entered.connect(_beckon)
 	Days.day_started.connect(_morning.unbind(1))

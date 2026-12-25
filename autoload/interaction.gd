@@ -121,6 +121,8 @@ func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Ve
 			slack = TAP_BESIDE # a tap on the grass means "walk on"
 		elif _flat(target.global_position - ground) <= TAP_GROUND + target.reach * 0.25:
 			slack = TAP_SLACK
+		if target.leaves_room:
+			slack = minf(slack, TAP_BESIDE)
 		if gap > slack * tall or not target.is_available():
 			continue
 		if target.is_next():
