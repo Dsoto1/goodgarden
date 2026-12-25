@@ -163,6 +163,7 @@ func build() -> void:
 	_community_marks()
 
 	_trees()
+	preload("res://scripts/world/wonders/blossom_shower.gd").place(self)
 	preload("res://scripts/world/nature_seats.gd").build(self)
 	_patches() # after every trail has been laid
 	_boundary()

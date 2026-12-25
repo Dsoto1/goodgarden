@@ -14,6 +14,9 @@ var far := FINGER
 ## The one place to stand and see into it, in the parent's space, if there is
 ## one: a child who is not there yet goes there first.
 var stand := Vector3.INF
+## Whether the child plays with it now. A finger right on it then means it,
+## and not a door or a person far behind.
+var at_play := func() -> bool: return false
 ## What the finger pointed along when it came down. Without a finger (keys, or
 ## another part of the game), `_look` is zero.
 var _eye := Vector3.ZERO
@@ -65,9 +68,23 @@ func done_today() -> bool:
 	return false
 
 
-## Never pointed out, and a finger that may mean something else means that.
+## Never pointed out, and until the child plays with it a finger that may mean
+## something else means that.
 func is_offered() -> bool:
-	return false
+	return at_play.call()
+
+
+## In play the place under the finger counts, however wide the thing is: small
+## things win over large ones (Interaction.near_tap).
+func patches(camera: Camera3D) -> Array[Rect2]:
+	var found := super(camera)
+	var child := get_tree().get_first_node_in_group("player") as Player
+	if child and child._pointer_held and at_play.call():
+		for patch in found:
+			if patch.has_point(child._press_at):
+				found.append(Rect2(child._press_at, Vector2.ZERO))
+				break
+	return found
 
 
 ## So the big button rests, and what is still to do comes first.

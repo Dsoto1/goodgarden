@@ -13,7 +13,8 @@ const SIGHT := 30.0 # metres; farther off nobody sees it move
 var season := "Spring"
 var use: Plaything
 var lean := Lean.new()
-var across := 1.5 # half its width, to tell whether it is in the picture
+var middle := Vector3.ZERO # where one looks at it, and half its width: to
+var across := 1.5 # tell whether it is in the picture
 var still := false # Less motion
 
 var _turn := 0 # the latest thing asked for with `later`
@@ -22,6 +23,7 @@ var _turn := 0 # the latest thing asked for with `later`
 ## At the end of _ready, with everything built and `use` in place.
 func begin() -> void:
 	add_child(lean)
+	use.at_play = lean.is_over
 	Days.day_started.connect(morning.unbind(1))
 	Settings.changed.connect(_setting)
 	still = Settings.get_value("reduced_motion")
@@ -102,9 +104,9 @@ func notice(at: Vector3, seconds := 1.8) -> void:
 
 func seen() -> bool:
 	var camera := get_viewport().get_camera_3d()
-	if camera == null or not is_visible_in_tree() or camera.global_position.distance_squared_to(global_position) > SIGHT * SIGHT:
+	if camera == null or not is_visible_in_tree() or camera.global_position.distance_squared_to(to_global(middle)) > SIGHT * SIGHT:
 		return false
 	for side: Vector3 in [Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.BACK, Vector3.FORWARD]:
-		if camera.is_position_in_frustum(to_global(side * across)):
+		if camera.is_position_in_frustum(to_global(middle + side * across)):
 			return true
 	return false
