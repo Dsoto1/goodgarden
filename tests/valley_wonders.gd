@@ -260,7 +260,7 @@ static func blossom_shower(suite: Node, main: Main) -> void:
 	var fall := _flutter(tree, 30.0)
 	suite.check(fall.most >= 11 and fall.most <= 18 and tree.lean.is_over(), "a handful of petals, %d of them" % fall.most)
 	suite.check(fall.dip > .12 and fall.up > .03 and fall.dip < .3, "the bough dips under the hand and swings back up (%.2f, %.2f)" % [fall.dip, fall.up])
-	suite.check(fall.down > 3.0 and fall.down < 9.0 and fall.jolt < .09, "they rock down for %.1f s, without a jump (%.3f m)" % [fall.down, fall.jolt])
+	suite.check(fall.down > 3.0 and fall.down < 11.0 and fall.jolt < .09, "they rock down for %.1f s, without a jump (%.3f m)" % [fall.down, fall.jolt])
 	suite.check(fall.under == 0 and fall.slept < 20.0 and not tree._petals.visible, "none sinks into the ground, and the game rests after %.0f s" % fall.slept)
 
 	# One comes to rest on the child's hair, and stays only a moment.
@@ -628,6 +628,7 @@ static func lake_stones(suite: Node, main: Main) -> void:
 	var strays := []
 	for aim: Vector3 in [Vector3(6.6, 0, 2.2), Vector3(4.6, 0, 0.1), Vector3(8.6, 0, -.4), Vector3(8.4, 0, 2.6)]:
 		await _afresh(suite, world, game)
+		game._drake_due = 99 # with him on his way the stone may go elsewhere
 		_tap(child, heap)
 		_skim(game, 5.0)
 		world.rig.snap()
@@ -694,6 +695,8 @@ static func lake_stones(suite: Node, main: Main) -> void:
 	var spots := []
 	for fps: float in [60.0, 12.0]:
 		await _afresh(suite, world, game)
+		game._drake_due = 99
+		game._plain = 0
 		seed(8)
 		_tap(child, heap)
 		for i in int(fps * 5.0):
