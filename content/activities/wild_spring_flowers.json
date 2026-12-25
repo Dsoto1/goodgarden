@@ -82,7 +82,23 @@
 				"flower_yellow": "yellow",
 				"flower_blue": "blue"
 			},
+			"other": {
+				"unit": [
+					"flower_red",
+					"flower_red",
+					"flower_yellow"
+				]
+			},
 			"older": {
+				"other": {
+					"unit": [
+						"flower_red",
+						"flower_yellow",
+						"flower_yellow",
+						"flower_blue"
+					],
+					"prompt": "Carry on the pattern: red, yellow, yellow, blue. What comes next?"
+				},
 				"unit": [
 					"flower_yellow",
 					"flower_blue",

@@ -131,24 +131,46 @@ static func _done_again(suite: Node, main: Main, things: Dictionary) -> void:
 		if alone:
 			suite.eq(at.call(saturday + 7), [true, true, bench], "and its bench is out again")
 		# A new row takes the place of the old one, with other words.
-		WorldState.set_fact(Kept.FACT + id, _row(id, "older"))
 		var pages := Journal.entries().size()
 		suite.check(ActivityRunner.start(id) and ActivityRunner.current.intro == def.again.intro and ActivityRunner.current.outro == def.again.outro and ActivityRunner.current.outro != def.outro, "%s has its own words the second time" % id)
-		ActivityRunner._commit({def.steps[0].id: {"row": _row(id, "younger")}}, ActivityRunner.workspace)
+		suite.eq(_laid(ActivityRunner.current), _laid(def.with_other([])), "%s: the board has the other pattern" % id)
+		ActivityRunner._commit({def.steps[0].id: {"row": _laid(ActivityRunner.current)}}, ActivityRunner.workspace)
 		ActivityRunner.set_aside()
 		await suite.frames(3)
-		suite.eq(Kept.row(id), _row(id, "younger"), "%s: the new row is the one that stays" % id)
+		suite.eq(Kept.row(id), _laid(def.with_other([])), "%s: the new row is the one that stays" % id)
 		suite.check(Journal.entries().size() > pages and Journal.entries().any(func(e: Dictionary) -> bool: return e.text == def.again.journal_line), "and the journal says so")
 		suite.check(not ActivityRunner.can_start(id) and (job.prop.visible == bench or not alone), "%s once is enough for one day, and the bench stays till evening" % id)
-		var older := def.done_before().at_level("oldest")
-		suite.check(older.outro == def.again.outro and older.steps[0].unit == def.at_level("oldest").steps[0].unit, "%s: the same at every level, on that level's board" % id)
+		Days.current_day = saturday + 14
+		if ActivityRunner.start(id):
+			suite.eq(_laid(ActivityRunner.current), _row(id, "younger"), "%s: and the time after, the first one again" % id)
+			ActivityRunner.set_aside()
+		else:
+			suite.check(false, "%s can be done a third time" % id)
+		suite.check(def.done_before().at_level("oldest").outro == def.again.outro, "%s: the same words at every level" % id)
+	for id: String in things:
+		var def := Content.get_activity(id)
+		for level: String in LearningRecord.LEVELS:
+			var at := def.at_level(level)
+			var first := _laid(at)
+			var second := _laid(at.with_other(first))
+			suite.check(first == _row(id, level) and second != first and second.size() == first.size(), "%s, %s: two patterns of one size" % [id, level])
+			suite.eq([_laid(at.with_other(second)), _laid(at.with_other([])), _laid(at.with_other(["flag_red", "nothing"]))], [first, second, first], "%s, %s: always the one that isn't up" % [id, level])
+	# Practice from the grown-ups' page keeps the lesson's own board.
+	WorldState.set_fact("activity.lantern_flags.completed", 1)
+	suite.check(ActivityRunner.practise("lantern_flags", "younger") and _laid(ActivityRunner.current) == _row("lantern_flags", "younger"), "practice shows the first pattern")
+	ActivityRunner.set_aside()
 	Days.current_day = today
 	WorldState.from_save(facts)
 	await suite.frames(2)
 
 
 static func _row(id: String, level: String) -> Array:
-	var step: Dictionary = Content.get_activity(id).at_level(level).steps[0]
+	return _laid(Content.get_activity(id).at_level(level))
+
+
+## The row a board asks for.
+static func _laid(def: ActivityDefinition) -> Array:
+	var step: Dictionary = def.steps[0]
 	return range(int(step.length)).map(func(i: int) -> String: return step.unit[i % step.unit.size()])
 
 

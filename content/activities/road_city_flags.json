@@ -81,7 +81,22 @@
 				"flag_yellow": "yellow",
 				"flag_red": "red"
 			},
+			"other": {
+				"unit": [
+					"flag_red",
+					"flag_blue"
+				]
+			},
 			"older": {
+				"other": {
+					"unit": [
+						"flag_red",
+						"flag_blue",
+						"flag_red",
+						"flag_yellow"
+					],
+					"prompt": "Carry on the pattern: red, blue, red, yellow. What comes next?"
+				},
 				"unit": [
 					"flag_blue",
 					"flag_yellow",

@@ -142,6 +142,28 @@ func done_before() -> ActivityDefinition:
 	return def
 
 
+## A pattern done again lays the one that isn't up: a step's "other" settings
+## take the place of its own while the row `standing` in the world is its first
+## pattern. Nothing known of it (an older garden) means the same,
+## so what the child made changes every time. Ask after at_level(), as each
+## level has its own pair.
+func with_other(standing: Array) -> ActivityDefinition:
+	if not steps.any(func(step: Dictionary) -> bool: return step.has("other")):
+		return self
+	var def := _copy()
+	def.steps = steps.map(func(step: Dictionary) -> Dictionary:
+		var cfg := step.duplicate(true)
+		var unit: Array = cfg.get("unit", [])
+		var first := not unit.is_empty()
+		for i in standing.size():
+			first = first and str(standing[i]) == str(unit[i % unit.size()])
+		if first:
+			cfg.merge(cfg.get("other", {}), true)
+		cfg.erase("other")
+		return cfg)
+	return def
+
+
 ## This activity as it is offered at a work level (LearningRecord.LEVELS).
 ## "older" lays each step's "older" settings over its usual ones, so the same
 ## work asks a little more (bigger numbers, fewer helps). "oldest" lays its own
