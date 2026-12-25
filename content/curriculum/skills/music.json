@@ -1,0 +1,15 @@
+{
+	"id": "music",
+	"subject": "music",
+	"comment": "The garden keeps which tunes were played to the end, but never how. Music here is met, not judged.",
+	"skills": [
+		{"id": "music.singing.songs", "strand": "singing", "level": "younger", "label": "Knowing some songs", "can": "Sings or hums a few well-known songs.", "kind": "experience"},
+		{"id": "music.singing.carols", "strand": "singing", "level": "younger", "label": "Christmas carols", "can": "Knows a few carols.", "kind": "experience"},
+		{"id": "music.playing.tune", "strand": "playing", "level": "younger", "label": "Playing a tune with help", "can": "Follows lit keys to play a tune.", "kind": "experience"},
+		{"id": "music.playing.copy", "strand": "playing", "level": "older", "label": "Copying a short pattern of bells", "can": "Remembers a few sounds or pictures and plays them back.", "kind": "experience"},
+		{"id": "music.playing.rhythm", "strand": "playing", "level": "older", "label": "Keeping a steady beat", "can": "Claps or taps evenly with a song.", "proposed": "Playing has no set speed, so nothing practises rhythm."},
+		{"id": "music.playing.read_notes", "strand": "playing", "level": "oldest", "label": "Reading notes", "can": "Plays a short line from written notes.", "after": ["music.playing.tune"], "proposed": "The song book shows coloured dots that rise and fall. It does not ask the child to read them."},
+		{"id": "music.listening.high_low", "strand": "listening", "level": "younger", "label": "High and low", "can": "Hears whether a note is higher or lower.", "kind": "experience"},
+		{"id": "music.listening.instruments", "strand": "listening", "level": "older", "label": "Instruments by ear", "can": "Tells a piano from a bell, a flute or a string.", "proposed": "The keyboard offers a piano and bells. Nothing asks which is which."}
+	]
+}

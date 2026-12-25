@@ -1,0 +1,17 @@
+{
+	"id": "geography",
+	"subject": "geography",
+	"skills": [
+		{"id": "geography.maps.arrows", "strand": "maps", "level": "younger", "label": "Following arrows on a map", "can": "Counts squares and moves the way an arrow points.", "after": ["math.number.one_by_one"]},
+		{"id": "geography.maps.compass", "strand": "maps", "level": "older", "label": "North, south, east and west", "can": "Follows compass words on a map with no arrows.", "after": ["geography.maps.arrows"], "look_for": "Points to north on a walk."},
+		{"id": "geography.maps.landmarks", "strand": "maps", "level": "younger", "label": "Finding places by their pictures", "can": "Uses pictures on a map to say where something is.", "kind": "experience"},
+		{"id": "geography.maps.draw", "strand": "maps", "level": "older", "label": "Drawing a map", "can": "Draws a map of a room or garden from above.", "after": ["geography.maps.landmarks"], "proposed": "The home invitation asks for this. No board does."},
+		{"id": "geography.maps.give_directions", "strand": "maps", "level": "older", "label": "Giving directions", "can": "Tells someone else how to get there.", "after": ["geography.maps.compass"], "proposed": "Children always follow directions and never give them."},
+		{"id": "geography.maps.scale", "strand": "maps", "level": "oldest", "label": "Map scale", "can": "Uses a scale to work out a real distance.", "after": ["geography.maps.compass", "math.measure.standard_units"], "proposed": "Nothing in the garden asks for this yet."},
+		{"id": "geography.places.landscapes", "strand": "places", "level": "younger", "label": "Coast, mountain, lake, forest and town", "can": "Knows different kinds of places and what is found there.", "kind": "experience"},
+		{"id": "geography.places.bible_lands", "strand": "places", "level": "older", "label": "Places in Bible stories", "can": "Knows that stories happened in real places such as Bethlehem and Galilee.", "kind": "experience"},
+		{"id": "geography.places.real_world", "strand": "places", "level": "oldest", "label": "Countries and continents", "can": "Finds their own country and some others on a globe.", "after": ["geography.maps.landmarks"], "proposed": "The garden's land is a made-up one."},
+		{"id": "geography.people.work", "strand": "people", "level": "younger", "label": "People who help each other", "can": "Knows what a miller, baker, farmer and fisher do.", "kind": "experience"},
+		{"id": "geography.people.trade", "strand": "people", "level": "older", "label": "How goods travel", "can": "Follows food or goods from where they are made to where they are used.", "after": ["geography.people.work"], "kind": "experience"}
+	]
+}

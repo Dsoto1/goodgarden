@@ -1,0 +1,58 @@
+{
+	"id": "units",
+	"comment": "Sample thematic units, in the same form a grown-up's own unit takes (docs/design/LEARNING_CONTRACT.md). 'topics' gather materials about one thing; 'units' put them in a teaching order, in the shape LearningPlan keeps: id, name and lessons. 'about' and 'why' are extra words for a grown-up. When a lesson isn't offered now, the builder says so and suggests other work for the same skill.",
+	"topics": [
+		{"id": "bread", "label": "Bread", "materials": ["farm_sheaves", "mill_flour", "harvest_flour", "feast_flour", "oven_bake", "harvest_loaves", "lantern_buns", "road_bread_trays", "farm_seed_to_bread", "bakery_baskets", "share_rolls", "city_share_bread", "leaven", "five_thousand", "room.9", "room.12", "room.53", "offline.rw_bake_together", "offline.rw_watch_dough", "offline.rw_share_bread"]},
+		{"id": "bees", "label": "Bees and honey", "materials": ["abbey_flower_visitors", "abbey_bee_house", "abbey_honey", "abbey_honey_crates", "abbey_sunflowers", "room.1", "room.41", "room.47", "offline.rw_creature_hunt"]},
+		{"id": "seeds", "label": "Seeds and growing", "materials": ["garden_bean_row", "garden_water", "garden_measure", "garden_measure_again", "garden_weed", "harvest_beans", "orchard_plant", "grove_acorns", "abbey_sow_pots", "abbey_seedlings", "spring_bean_row", "share_seeds", "sower", "mustard_seed", "book.seed_journey", "find.seed_garden", "find.mustard_plant", "room.7", "room.14", "offline.rw_plant_seed", "offline.rw_seed_look", "offline.rw_two_soils"]},
+		{"id": "sea", "label": "The sea", "materials": ["coast_catch", "coast_rock_pools", "sea_rock_pool", "coast_set_sail", "coast_chart", "coast_supplies", "coast_nets", "coast_weigh", "coast_ships_log", "coast_lighthouse", "sea_provisions", "sea_water_casks", "letter_to_mara", "calming_storm", "fishers", "room.23", "room.25", "room.26", "room.28"]},
+		{"id": "farm", "label": "Farm animals", "materials": ["home_eggs", "home_animal_signs", "sheepfold_hay", "farm_feed", "farm_milk", "farm_egg_boxes", "winter_hay", "winter_flock", "mountain_lambs", "mtn_flock_down", "road_drovers", "mtn_wool_trail", "lost_sheep", "good_shepherd", "book.psalm_23", "find.hens", "room.13", "room.15", "room.16"]},
+		{"id": "birds", "label": "Birds", "materials": ["grove_bird_feeders", "winter_birds", "lake_swallows", "workshop_birdhouse", "find.nest", "room.54", "offline.rw_feed_birds"]},
+		{"id": "maps", "label": "Maps and journeys", "materials": ["community_map", "cart_route", "find_lamb", "wild_trail", "road_map", "harvest_silas_way", "abbey_land_map", "monastery_maps", "coast_chart", "lantern_night", "mountain_trail", "road_signposts", "road_milestones", "room.27", "offline.rw_draw_map"]},
+		{"id": "market", "label": "The market", "materials": ["market_buy", "market_labels", "market_scales", "market_list", "market_sell_eggs", "market_count_coins", "market_stall_day", "city_change", "city_fair_shopping", "spring_market", "room.32", "offline.rw_shop_home", "offline.rw_read_list"]},
+		{"id": "letters", "label": "Letters and friends", "materials": ["letter_to_sam", "letter_to_mara", "letter_to_silas", "road_letter", "thank_you_card", "get_well_card", "find.letters", "offline.rw_write_letter", "offline.rw_thank_you_card"]},
+		{"id": "winter", "label": "Winter", "materials": ["winter_birds", "winter_hay", "winter_apples", "winter_cellar", "winter_porridge", "winter_window", "winter_sled", "lantern_night", "nativity", "find.carols", "offline.rw_feed_birds"]}
+	],
+	"units": [
+		{
+			"id": "seed_to_bread", "name": "From Seed to Bread", "topic": "bread",
+			"about": "Follow a loaf from the field to the table. Weigh, order, shape and share.",
+			"lessons": ["farm_seed_to_bread", "mill_flour", "room.9", "offline.rw_watch_dough", "oven_bake", "share_rolls", "leaven"],
+			"why": {
+				"farm_seed_to_bread": "Put the whole journey in order first.",
+				"mill_flour": "Sort grain from chaff and balance the flour.",
+				"room.9": "See the river turn the wheel.",
+				"offline.rw_watch_dough": "Watch real dough rise.",
+				"oven_bake": "Fit each loaf in the oven.",
+				"share_rolls": "Share the bread so everyone has the same.",
+				"leaven": "Hear the story Jesus told about a little leaven."
+			}
+		},
+		{
+			"id": "bees_and_honey", "name": "Bees and Honey", "topic": "bees",
+			"about": "Meet the garden's flower visitors, give wild bees a home and share the honey.",
+			"lessons": ["abbey_flower_visitors", "abbey_bee_house", "abbey_honey", "abbey_honey_crates", "offline.rw_creature_hunt"],
+			"why": {
+				"abbey_flower_visitors": "Find out who visits the flowers.",
+				"abbey_bee_house": "Build a home for wild bees.",
+				"abbey_honey": "Fill the honey jars to their lines.",
+				"abbey_honey_crates": "Pack the jars in equal groups.",
+				"offline.rw_creature_hunt": "Look for real visitors outside."
+			}
+		},
+		{
+			"id": "life_by_the_sea", "name": "Life by the Sea", "topic": "sea",
+			"about": "Read a chart, pack a ship and look after the creatures of the shore.",
+			"lessons": ["coast_chart", "coast_supplies", "coast_set_sail", "coast_catch", "sea_rock_pool", "coast_ships_log", "calming_storm"],
+			"why": {
+				"coast_chart": "Find the way with north, south, east and west.",
+				"coast_supplies": "Pack what the list asks for.",
+				"coast_set_sail": "Put the jobs of sailing in order.",
+				"coast_catch": "Sort what the net brought up.",
+				"sea_rock_pool": "Tell what is alive from what isn't.",
+				"coast_ships_log": "Write the day down.",
+				"calming_storm": "Hear about a storm on the Sea of Galilee."
+			}
+		}
+	]
+}

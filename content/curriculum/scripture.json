@@ -1,0 +1,42 @@
+{
+	"id": "scripture",
+	"comment": "Where in the Bible each story and reading comes from. Kept apart from skills on purpose: the garden can say that a story was opened, listened to and retold with the figures, and nothing more. It never records understanding, belief, prayer or character, and no entry here may carry a score. 'themes' help a grown-up gather stories for a lesson and are never reported about a child. Every presentation in the game is still a draft waiting for theological review.",
+	"books": [
+		{"id": "genesis", "label": "Genesis", "testament": "old", "order": 1, "chapters": 50},
+		{"id": "exodus", "label": "Exodus", "testament": "old", "order": 2, "chapters": 40},
+		{"id": "1_samuel", "label": "1 Samuel", "testament": "old", "order": 9, "chapters": 31},
+		{"id": "psalms", "label": "Psalm", "testament": "old", "order": 19, "chapters": 150},
+		{"id": "matthew", "label": "Matthew", "testament": "new", "order": 40, "chapters": 28},
+		{"id": "mark", "label": "Mark", "testament": "new", "order": 41, "chapters": 16},
+		{"id": "luke", "label": "Luke", "testament": "new", "order": 42, "chapters": 24},
+		{"id": "john", "label": "John", "testament": "new", "order": 43, "chapters": 21},
+		{"id": "acts", "label": "Acts", "testament": "new", "order": 44, "chapters": 28}
+	],
+	"passages": [
+		{"id": "creation", "strand": "beginnings", "label": "The Story of Creation", "form": "event", "ref": {"book": "genesis", "from": [1, 1], "to": [2, 3]}, "themes": ["creation", "wonder", "rest"], "materials": ["creation", "book.creation"]},
+		{"id": "noah", "strand": "beginnings", "label": "Noah and the Rainbow", "form": "event", "ref": {"book": "genesis", "from": [6, 5], "to": [9, 17]}, "themes": ["promise", "hope", "God's care"], "materials": ["noah"], "after": ["creation"]},
+		{"id": "abraham", "strand": "promises", "label": "Abraham and God's promise", "form": "event", "ref": {"book": "genesis", "from": [12, 1], "to": [12, 9]}, "themes": ["promise", "trust"], "after": ["noah"], "proposed": "On the atrium list. Not written. The passage is a suggestion for the reviewer."},
+		{"id": "burning_bush", "strand": "promises", "label": "Moses and the burning bush", "form": "event", "ref": {"book": "exodus", "from": [3, 1], "to": [3, 15]}, "themes": ["God's call"], "after": ["abraham"], "proposed": "On the atrium list. Not written. The passage is a suggestion for the reviewer."},
+		{"id": "exodus", "strand": "promises", "label": "The Exodus and Passover", "form": "event", "ref": {"book": "exodus", "from": [12, 1], "to": [14, 31]}, "themes": ["rescue", "promise"], "after": ["burning_bush"], "proposed": "On the atrium list. Not written. Needs an age-appropriate presentation and careful review."},
+		{"id": "david", "strand": "promises", "label": "David the shepherd", "form": "event", "ref": {"book": "1_samuel", "from": [16, 1], "to": [16, 13]}, "themes": ["God's call", "the Good Shepherd"], "after": ["exodus"], "proposed": "On the atrium list. Not written. The passage is a suggestion for the reviewer."},
+		{"id": "psalm_23", "strand": "psalms", "label": "The Lord Is My Shepherd", "form": "psalm", "ref": {"book": "psalms", "from": [23, 1], "to": [23, 6]}, "themes": ["the Good Shepherd", "peace"], "materials": ["book.psalm_23"], "with": ["good_shepherd", "lost_sheep"]},
+		{"id": "nativity", "strand": "jesus", "label": "The Birth of Jesus", "form": "event", "ref": {"book": "luke", "from": [2, 1], "to": [2, 20]}, "themes": ["good news", "joy", "peace"], "materials": ["nativity"], "seasons": ["Winter"]},
+		{"id": "fishers", "strand": "jesus", "label": "Jesus Calls the Fishermen", "form": "event", "ref": {"book": "mark", "from": [1, 16], "to": [1, 20]}, "themes": ["following Jesus", "trust"], "materials": ["fishers"], "after": ["nativity"]},
+		{"id": "calming_storm", "strand": "jesus", "label": "Jesus Calms the Storm", "form": "event", "ref": {"book": "mark", "from": [4, 35], "to": [4, 41]}, "themes": ["trust", "peace"], "materials": ["calming_storm"], "after": ["fishers"]},
+		{"id": "five_thousand", "strand": "jesus", "label": "Bread and Fish for Everyone", "form": "event", "ref": {"book": "john", "from": [6, 1], "to": [6, 14]}, "themes": ["thanksgiving", "giving what we have"], "materials": ["five_thousand"], "after": ["fishers"]},
+		{"id": "jesus_and_children", "strand": "jesus", "label": "Jesus and the Children", "form": "event", "ref": {"book": "mark", "from": [10, 13], "to": [10, 16]}, "themes": ["being welcomed", "the Kingdom of God"], "materials": ["jesus_and_children"]},
+		{"id": "zacchaeus", "strand": "jesus", "label": "Zacchaeus", "form": "event", "ref": {"book": "luke", "from": [19, 1], "to": [19, 10]}, "themes": ["being found", "welcome"], "materials": ["zacchaeus"]},
+		{"id": "last_supper", "strand": "jesus", "label": "The Last Supper", "form": "event", "ref": {"book": "luke", "from": [22, 7], "to": [22, 20]}, "themes": ["thanksgiving", "remembering"], "after": ["five_thousand"], "proposed": "On the atrium list. Not written. Traditions differ here, so the reviewer chooses the passage and the words."},
+		{"id": "empty_tomb", "strand": "jesus", "label": "The Empty Tomb", "form": "event", "ref": {"book": "matthew", "from": [28, 1], "to": [28, 10]}, "themes": ["the Resurrection", "new life", "joy"], "materials": ["empty_tomb"], "seasons": ["Spring"]},
+		{"id": "emmaus", "strand": "jesus", "label": "The road to Emmaus", "form": "event", "ref": {"book": "luke", "from": [24, 13], "to": [24, 35]}, "themes": ["the Resurrection", "being known"], "after": ["empty_tomb"], "proposed": "On the atrium list. Not written."},
+		{"id": "good_shepherd", "strand": "parables", "label": "The Good Shepherd", "form": "parable", "ref": {"book": "john", "from": [10, 3], "to": [10, 14], "only": [[10, 3], [10, 4], [10, 11], [10, 14]]}, "themes": ["the Good Shepherd", "belonging"], "materials": ["good_shepherd"], "with": ["psalm_23", "lost_sheep"]},
+		{"id": "lost_sheep", "strand": "parables", "label": "The Lost Sheep", "form": "parable", "ref": {"book": "luke", "from": [15, 3], "to": [15, 7]}, "themes": ["the Good Shepherd", "being found", "joy"], "materials": ["lost_sheep"], "with": ["forgiving_father", "good_shepherd"]},
+		{"id": "good_samaritan", "strand": "parables", "label": "The Good Samaritan", "form": "parable", "ref": {"book": "luke", "from": [10, 25], "to": [10, 37]}, "themes": ["compassion", "love of neighbour"], "materials": ["good_samaritan"]},
+		{"id": "sower", "strand": "parables", "label": "The Sower", "form": "parable", "ref": {"book": "mark", "from": [4, 1], "to": [4, 9]}, "themes": ["listening", "growth"], "materials": ["sower"], "with": ["mustard_seed"]},
+		{"id": "mustard_seed", "strand": "parables", "label": "The Mustard Seed", "form": "parable", "ref": {"book": "mark", "from": [4, 30], "to": [4, 32]}, "themes": ["the Kingdom of God", "growth"], "materials": ["mustard_seed"], "with": ["leaven", "sower"]},
+		{"id": "leaven", "strand": "parables", "label": "The Leaven", "form": "parable", "ref": {"book": "matthew", "from": [13, 33], "to": [13, 33]}, "themes": ["the Kingdom of God", "growth"], "materials": ["leaven"], "with": ["mustard_seed"]},
+		{"id": "forgiving_father", "strand": "parables", "label": "The Forgiving Father", "form": "parable", "ref": {"book": "luke", "from": [15, 11], "to": [15, 32]}, "themes": ["forgiveness", "coming home", "joy"], "materials": ["forgiving_father"], "with": ["lost_sheep"]},
+		{"id": "pentecost", "strand": "church", "label": "Pentecost", "form": "event", "ref": {"book": "acts", "from": [2, 1], "to": [2, 21]}, "themes": ["good news"], "after": ["emmaus"], "proposed": "On the atrium list. Not written."},
+		{"id": "early_church", "strand": "church", "label": "The first Christians share everything", "form": "event", "ref": {"book": "acts", "from": [2, 42], "to": [2, 47]}, "themes": ["giving what we have", "community"], "after": ["pentecost"], "proposed": "On the atrium list. Not written. The passage is a suggestion for the reviewer."}
+	]
+}

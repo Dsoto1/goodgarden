@@ -1,0 +1,66 @@
+{
+	"id": "math",
+	"subject": "math",
+	"skills": [
+		{"id": "math.number.one_by_one", "strand": "number", "level": "younger", "label": "Counting one by one", "can": "Touches or moves each thing once while counting.", "look_for": "Counts spoons into a drawer without missing or repeating one."},
+		{"id": "math.number.count_what_you_see", "strand": "number", "level": "younger", "label": "Counting what you see", "can": "Counts things that can't be moved, such as spots on a ladybird.", "after": ["math.number.one_by_one"]},
+		{"id": "math.number.read_numerals", "strand": "number", "level": "younger", "label": "Reading numbers to 10", "can": "Reads a written number up to ten and knows how many it means.", "after": ["math.number.one_by_one"]},
+		{"id": "math.number.count_out", "strand": "number", "level": "younger", "label": "Counting out a set", "can": "Takes the right number from a larger pile and stops there.", "after": ["math.number.one_by_one", "math.number.read_numerals"], "look_for": "Asked for six apples, brings six."},
+		{"id": "math.number.count_out_mixed", "strand": "number", "level": "older", "label": "Counting out several sets", "can": "Gathers three or more different sets from one list without losing the place.", "after": ["math.number.count_out"]},
+		{"id": "math.number.count_on", "strand": "number", "level": "younger", "label": "Counting on", "can": "Starts from a number that isn't one and counts up to another, such as from 3 to 5.", "after": ["math.number.count_out"]},
+		{"id": "math.number.difference", "strand": "number", "level": "older", "label": "How many more?", "can": "Finds how much bigger one number is than another, within ten.", "after": ["math.number.count_on"]},
+		{"id": "math.number.add_within_20", "strand": "number", "level": "older", "label": "Adding within 20", "can": "Puts two amounts together and says how many, to twenty.", "after": ["math.number.count_on"], "proposed": "No board asks for a total. Boards tell the child the total when the work is finished."},
+		{"id": "math.number.subtract_within_20", "strand": "number", "level": "older", "label": "Taking away within 20", "can": "Takes an amount away and says what is left, to twenty.", "after": ["math.number.difference"], "proposed": "Finding change within ten comes closest."},
+		{"id": "math.number.tens_and_ones", "strand": "number", "level": "older", "label": "Tens and ones", "can": "Bundles things in tens and reads the number they make.", "after": ["math.groups.skip_count", "math.number.read_numerals"], "proposed": "Older boards fill baskets of ten, but nothing links ten and three to 13. The lead engineer plans bundles of wheat."},
+		{"id": "math.number.read_to_1000", "strand": "number", "level": "oldest", "label": "Reading numbers to 1,000", "can": "Reads, writes and compares numbers with hundreds, tens and ones.", "after": ["math.number.tens_and_ones"], "proposed": "No number above 20 has to be read on any board."},
+		{"id": "math.number.add_two_digit", "strand": "number", "level": "oldest", "label": "Adding and taking away with tens", "can": "Adds and takes away two-digit numbers in a real job.", "after": ["math.number.tens_and_ones", "math.number.add_within_20", "math.number.subtract_within_20"], "proposed": "Nothing in the garden asks for this yet."},
+
+		{"id": "math.groups.equal_groups", "strand": "groups", "level": "younger", "label": "Making equal groups", "can": "Puts the same number in every basket, box or pot.", "after": ["math.number.count_out"]},
+		{"id": "math.groups.skip_count", "strand": "groups", "level": "older", "label": "Counting in twos, fives and tens", "can": "Counts along in steps instead of one by one.", "after": ["math.groups.equal_groups"], "look_for": "Counts pairs of socks two, four, six."},
+		{"id": "math.groups.times", "strand": "groups", "level": "older", "label": "Groups of: the idea of multiplying", "can": "Sees four baskets of five as four fives, and says how many altogether.", "after": ["math.groups.equal_groups", "math.groups.skip_count"]},
+		{"id": "math.groups.times_facts", "strand": "groups", "level": "oldest", "label": "Multiplication facts", "can": "Knows the facts for 2, 5 and 10, then 3 and 4, and uses them.", "after": ["math.groups.times"], "proposed": "No board asks for a product."},
+		{"id": "math.groups.fair_shares", "strand": "groups", "level": "younger", "label": "Sharing equally", "can": "Shares a pile so that everyone has the same.", "after": ["math.number.one_by_one"], "look_for": "Deals out crackers one each, round and round."},
+		{"id": "math.groups.left_over", "strand": "groups", "level": "older", "label": "Sharing with some left over", "can": "Shares as far as it goes and knows that what is left can't go round again.", "after": ["math.groups.fair_shares"]},
+		{"id": "math.groups.divide_link", "strand": "groups", "level": "oldest", "label": "Sharing undoes grouping", "can": "Uses a multiplication fact to work out a share.", "after": ["math.groups.times_facts", "math.groups.left_over"], "proposed": "Grouping and sharing are never brought together on one board."},
+
+		{"id": "math.fractions.half_quarter", "strand": "fractions", "level": "older", "label": "Halves and quarters of a measure", "can": "Fills to a half, a quarter or three quarters.", "after": ["math.measure.pour_to_mark"]},
+		{"id": "math.fractions.parts_of_whole", "strand": "fractions", "level": "older", "label": "Slices of a whole", "can": "Knows that four quarters make a whole and two quarters make a half.", "after": ["math.groups.fair_shares"]},
+		{"id": "math.fractions.of_a_set", "strand": "fractions", "level": "oldest", "label": "A fraction of a set", "can": "Finds a half, third or quarter of a number of things.", "after": ["math.fractions.parts_of_whole", "math.groups.fair_shares"], "proposed": "Only named in stories, never asked."},
+		{"id": "math.fractions.compare", "strand": "fractions", "level": "oldest", "label": "Comparing fractions", "can": "Says which is more, such as three quarters or a half, and finds equal fractions.", "after": ["math.fractions.half_quarter", "math.fractions.parts_of_whole"], "proposed": "The lead engineer plans round loaves and cheese wheels."},
+
+		{"id": "math.measure.compare", "strand": "measure", "level": "younger", "label": "Taller, shorter, heavier, lighter", "can": "Compares two or more things and says which is most."},
+		{"id": "math.measure.units", "strand": "measure", "level": "younger", "label": "Measuring with equal units", "can": "Measures by laying equal blocks or sticks end to end.", "after": ["math.number.one_by_one", "math.measure.compare"], "look_for": "Measures the table in hands, with no gaps."},
+		{"id": "math.measure.how_much_taller", "strand": "measure", "level": "older", "label": "How much taller?", "can": "Measures two things and finds the difference.", "after": ["math.measure.units", "math.number.difference"]},
+		{"id": "math.measure.balance", "strand": "measure", "level": "younger", "label": "Making a scale balance", "can": "Adds or takes away until both sides weigh the same.", "after": ["math.measure.compare"]},
+		{"id": "math.measure.balance_mixed", "strand": "measure", "level": "older", "label": "Balancing with big and small weights", "can": "Uses scoops of 1 and 2 together to reach a weight.", "after": ["math.measure.balance", "math.number.count_on"]},
+		{"id": "math.measure.pour_to_mark", "strand": "measure", "level": "younger", "label": "Filling to a mark", "can": "Pours and stops at the line."},
+		{"id": "math.measure.standard_units", "strand": "measure", "level": "oldest", "label": "Centimetres, kilograms and litres", "can": "Measures with a ruler, a kitchen scale and a measuring jug.", "after": ["math.measure.units", "math.number.tens_and_ones"], "proposed": "Every board uses sticks, blocks and scoops."},
+		{"id": "math.measure.area_perimeter", "strand": "measure", "level": "oldest", "label": "Around and inside", "can": "Finds how far it is around a bed, and how many squares cover it.", "after": ["math.measure.standard_units", "math.groups.times"], "proposed": "Nothing in the garden asks for this yet."},
+
+		{"id": "math.shape.match", "strand": "shape", "level": "younger", "label": "Matching shape and size", "can": "Finds the place a shape fits."},
+		{"id": "math.shape.turn", "strand": "shape", "level": "younger", "label": "Turning a shape to fit", "can": "Turns a shape until it matches the outline.", "after": ["math.shape.match"]},
+		{"id": "math.shape.names", "strand": "shape", "level": "younger", "label": "Knowing squares, triangles and circles", "can": "Sorts and names simple shapes.", "after": ["math.shape.match"]},
+		{"id": "math.shape.sides_corners", "strand": "shape", "level": "older", "label": "Sides and corners", "can": "Describes a shape by its sides and corners.", "after": ["math.shape.names"], "proposed": "One job names sides and corners in its notes, but the board only sorts by look."},
+		{"id": "math.shape.symmetry", "strand": "shape", "level": "older", "label": "Mirror halves", "can": "Finds or completes a shape whose halves match.", "after": ["math.shape.turn"], "proposed": "The birdhouse job names symmetry, but nothing on its board asks for it."},
+
+		{"id": "math.pattern.repeat", "strand": "pattern", "level": "younger", "label": "Carrying on a pattern", "can": "Sees what repeats and carries it on."},
+		{"id": "math.pattern.repeat_long", "strand": "pattern", "level": "older", "label": "Longer patterns", "can": "Carries on a pattern of four or more parts, or one with a repeat inside it.", "after": ["math.pattern.repeat"]},
+		{"id": "math.pattern.growing", "strand": "pattern", "level": "oldest", "label": "Growing patterns", "can": "Sees how a pattern grows and says what comes next.", "after": ["math.pattern.repeat_long", "math.groups.skip_count"], "proposed": "Nothing in the garden asks for this yet."},
+		{"id": "math.pattern.size_order", "strand": "pattern", "level": "younger", "label": "Shortest to longest", "can": "Puts things in order of size.", "after": ["math.measure.compare"]},
+		{"id": "math.pattern.sort_rule", "strand": "pattern", "level": "younger", "label": "Sorting by a rule", "can": "Keeps to one reason while sorting a mixed pile."},
+
+		{"id": "math.money.count_ones", "strand": "money", "level": "younger", "label": "Paying in single coins", "can": "Counts out single coins to match a price.", "after": ["math.number.count_out"]},
+		{"id": "math.money.make_amounts", "strand": "money", "level": "older", "label": "Making an amount with mixed coins", "can": "Uses coins of 1, 2 and 5 to make or cover a price.", "after": ["math.money.count_ones", "math.number.count_on"]},
+		{"id": "math.money.give_change", "strand": "money", "level": "younger", "label": "Giving change", "can": "Counts on from the price to what was paid.", "after": ["math.money.count_ones", "math.number.count_on"]},
+		{"id": "math.money.give_change_mixed", "strand": "money", "level": "older", "label": "Change from ten", "can": "Gives change from up to ten in mixed coins.", "after": ["math.money.give_change", "math.money.make_amounts"]},
+		{"id": "math.money.add_prices", "strand": "money", "level": "oldest", "label": "Adding prices and keeping to a budget", "can": "Adds two or more prices and knows whether there is enough.", "after": ["math.money.make_amounts", "math.number.add_within_20"], "proposed": "Things are always paid for one at a time. The lead engineer plans a budget job."},
+
+		{"id": "math.time.order_of_day", "strand": "time", "level": "younger", "label": "The order of a day", "can": "Puts the parts of a day in order."},
+		{"id": "math.time.days_and_weeks", "strand": "time", "level": "younger", "label": "Days of the week", "can": "Knows which day it is and what comes next."},
+		{"id": "math.time.clock_hours", "strand": "time", "level": "older", "label": "Telling the hour and half hour", "can": "Reads o'clock and half past.", "after": ["math.time.order_of_day", "math.fractions.half_quarter"], "proposed": "There is no clock to read. The lead engineer plans a brass and wood clock."},
+		{"id": "math.time.elapsed", "strand": "time", "level": "oldest", "label": "How long will it take?", "can": "Works out how much time passes between two clock times.", "after": ["math.time.clock_hours", "math.number.add_two_digit"], "proposed": "The lead engineer plans harbour timetables."},
+
+		{"id": "math.data.tally", "strand": "data", "level": "older", "label": "Keeping a tally", "can": "Counts what comes by and shows it in marks or pictures.", "after": ["math.number.count_what_you_see"], "proposed": "Nature jobs record one answer at a time. Nothing builds a chart."},
+		{"id": "math.data.read_chart", "strand": "data", "level": "oldest", "label": "Reading a chart", "can": "Answers a question from a simple chart or table.", "after": ["math.data.tally", "math.number.difference"], "proposed": "Nothing in the garden asks for this yet."}
+	]
+}
