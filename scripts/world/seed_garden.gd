@@ -44,6 +44,7 @@ func build() -> void:
 		_pouch(kind)
 	add_child(yard)
 	yard.build()
+	yard.pinwheel.breeze.connect(_visits.lift)
 	for k in PLOTS.size():
 		_plot(k)
 	sync()

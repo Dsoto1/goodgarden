@@ -113,6 +113,14 @@ func follow_bunch() -> void:
 		_begin(butterfly.position)
 
 
+## The pinwheel's breeze reaches the beds. A visitor sitting on a flower goes
+## up with it and comes down on the next one, or on the same if it is alone.
+## One in the air or on the child's bouquet flies on as before.
+func lift() -> void:
+	if visible and landed and not _still and _destination == Destination.FLOWER and not perches.is_empty():
+		_next()
+
+
 func _next() -> void:
 	_bunch = null
 	_destination = Destination.SKY if perches.is_empty() else Destination.FLOWER
