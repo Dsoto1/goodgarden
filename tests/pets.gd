@@ -2,9 +2,11 @@ extends RefCounted
 ## "My pets" (docs/design/PLAYTEST_FUN.md, section 1): the cat is the child's
 ## own, with a name, a look and a walk; and later the pen, the invite and the
 ## mended sign. Uses the running garden; restores every fact it touches.
-## (tests/pets_page.gd looks at the pages themselves.)
+## (tests/pets_page.gd looks at the pages themselves, and
+## tests/cottage_sunspot.gd at the cat's game with the light on the rug.)
 
 const PetTiles := preload("res://scripts/ui/pet_tiles.gd")
+const CottageSunspot := preload("res://tests/cottage_sunspot.gd")
 
 
 static func run(suite: Node, main: Main) -> void:
@@ -20,6 +22,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _card(suite, main, heard)
 	await _walking(suite, main)
 	await _moments(suite, main)
+	await CottageSunspot.run(suite, main)
 	await _parent_switch(suite, main)
 	# One check for them all: how many lines are read in this time depends on
 	# the machine's speed, and the runner counts its checks.
