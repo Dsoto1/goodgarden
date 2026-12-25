@@ -7,7 +7,7 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 | | Revision |
 |---|---|
 | Live on ToshiroPlay | `8b9a01f`, 8,640 checks, 0 failures, published on 25 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `417b654`. |
-| Game code on `main` | `3603144`, 8,703 checks, 0 failures: live, and a second pattern for eight jobs. Later commits on `main` are notes. |
+| Game code on `main` | `4515844`, 8,805 checks, 0 failures: live, and a second pattern for eight jobs, the floured table and the misted window. Later commits on `main` are notes. |
 | Waiting for | A first try on a real tablet. |
 
 ## The seven assignments
@@ -15,7 +15,7 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 | | Branch, revision | State |
 |---|---|---|
 | 1 | `claude/world-remembers` `6b45a3f` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). Seven can be laid again on a free Saturday. A repeat brings the second pattern ([both](world-remembers/two.jpg)); that part is not live yet. |
-| 2 | `claude/valley-wonders` `7c2f14f` | **Four of six in `main`:** ladybug, apple blossom, fountain fish, skipping stones. The fifth (`e7ccba6`, drawing in flour in the bakery) is pushed and not reviewed. The sixth, a winter window, is being built. |
+| 2 | `claude/valley-wonders` `7252e13` | **All six in `main`:** [ladybug, apple blossom, fountain fish, skipping stones, floured table, misted window](VALLEY_WONDERS.md). The last two are not live yet. |
 | 3 | `claude/tablet-guardian` `381e684` | **In `main`.** [Four fixes and a whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654). |
 | 4 | `claude/village-soul` `d99fd53` | **In `main`.** [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md). |
 | 5 | `claude/resurrection-garden` `1c45d47` | **Reviewed, stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md). Its 83 checks also pass on top of today's `main`. |
@@ -28,6 +28,8 @@ The lead's own part is in `main` too: [three levels with seven new boards](../de
 
 ![A ladybug on her leaf, a petal on the child's hair, the golden fish, a stone skipping over the lake](astra-return/wonders.jpg)
 
+![A heart and hands drawn in flour on the bakery table, and a heart wiped into the misted cottage window](astra-return/drawing.jpg)
+
 ![Mr. Amos's treehouse half built and finished, Miss Miriam's wildflowers, Mr. Tobias's stand by the bakery](astra-return/village_lives.jpg)
 
 - **Evening:** [the market at dusk, later and at night, and the cottage](evening/evening.jpg)
@@ -35,12 +37,12 @@ The lead's own part is in `main` too: [three levels with seven new boards](../de
 - **Parent Academy:** [library](../screenshots/academy_library.jpg), [lesson](../screenshots/academy_lesson.jpg), [week](../screenshots/academy_week.jpg)
 - **Easter garden:** the pictures are on its branch, linked above
 
-To look around yourself: Parent Garden → the trial garden opens any day. Treehouse: day 71 or later. Stones and fish: days 43 to 70. Blossom and ladybug: days 1 to 42.
+To look around yourself: Parent Garden → the trial garden opens any day. Treehouse: day 71 or later. Stones and fish: days 43 to 70. Blossom and ladybug: days 1 to 42. Flour: days 71 to 84, in the bakery. Misted window: days 85 to 126, in the cottage.
 
 ## What was tested
 
-- The whole suite and the content validator (225 activities, 253 days) on `916df8a`.
-- The live game in Chromium: a new and a saved garden open with no error and no failed request.
+- The whole suite and the content validator (225 activities, 253 days) on `4515844`.
+- The live game and the newer build of `main` in Chromium: a new and a saved garden open with no error and no failed request.
 - Two siblings' gardens from the version before, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
 - Every board at all three levels, at two tablet sizes: over 8,600 screens.
 
@@ -48,7 +50,7 @@ To look around yourself: Parent Garden → the trial garden opens any day. Treeh
 
 [Numbers against the version before, `417b654`](../TABLETS.md#the-levels-the-learning-map-and-the-parent-academy-2026-12-25-against-the-live-417b654). All of them come from a computer without a graphics card. Scripts cost the same per picture as before, and rooms open faster. The garden draws 792 things instead of 770, the busy square 719 instead of 695.
 
-**Nobody has played this on an iPad or in Safari yet.** First to look at: the square at sunset, the treehouse ladder under a small finger, the number tiles, the Academy's search. The 700 to 970 draws outdoors are the likeliest limit.
+**Nobody has played this on an iPad or in Safari yet.** First to look at: the square at sunset, the treehouse ladder under a small finger, the number tiles, the Academy's search, and the moment a finger first touches the misted window (it draws the valley once). The 700 to 970 draws outdoors are the likeliest limit.
 
 **Easter garden:** it is now shaped a little in each frame on the walk up, for about a second in all. The longest step is 9 to 10 ms on a computer (one of 16 at a first start), where it was 100. Not measured on a tablet.
 
@@ -75,6 +77,6 @@ Decided on 25 December: a finished lesson may note whether words the child was a
 2. **Fix what the iPad shows**, and measure again there.
 3. **One math branch and one chapel book**, seen as a child and as a parent, as the first piece of the illustrated orchard.
 4. **Easter:** storyboard and Scripture review first. Then the hook in `world.gd`.
-5. **Finish the wonders** (flour table and winter window) and spread out the first moment of Christmas Mode (188 to 226 ms).
+5. **Spread out the first moment of Christmas Mode** (188 to 226 ms).
 
 **Leave room for curiosity.** Nothing new here prompts, counts or scolds. A child who walks past all of it misses nothing.
