@@ -32,6 +32,11 @@ func over(point: Vector3, pitch: float, distance: float, seconds: float, more :=
 		set_process(true)
 
 
+## There is still something to see: not back yet.
+func linger(seconds: float) -> void:
+	_left = maxf(_left, seconds)
+
+
 func is_over() -> bool:
 	return not _frame.is_empty()
 
