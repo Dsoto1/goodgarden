@@ -18,7 +18,7 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 | 2 | `claude/valley-wonders` `7c2f14f` | **Four of six in `main`:** ladybug, apple blossom, fountain fish, skipping stones. The fifth (`e7ccba6`, drawing in flour in the bakery) is pushed and not reviewed. The sixth, a winter window, is being built. |
 | 3 | `claude/tablet-guardian` `381e684` | **In `main`.** [Four fixes and a whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654). |
 | 4 | `claude/village-soul` `d99fd53` | **In `main`.** [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md). |
-| 5 | `claude/resurrection-garden` `6d30b6e` | **Reviewed, stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md). Its 75 checks also pass on top of today's `main`. |
+| 5 | `claude/resurrection-garden` `1c45d47` | **Reviewed, stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md). Its 83 checks also pass on top of today's `main`. |
 | 6 | `claude/learning-orchard` `db2a449` | **In `main`.** [155 skills mapped](../design/LEARNING_ORCHARD.md), 114 of them in the garden. No child sees it. |
 | 7 | `claude/parent-academy` `0ecae17` | **In `main`.** [Library, week, units, records](../design/PARENT_ACADEMY.md), behind the parents' gate under **This week**. |
 
@@ -50,7 +50,7 @@ To look around yourself: Parent Garden → the trial garden opens any day. Treeh
 
 **Nobody has played this on an iPad or in Safari yet.** First to look at: the square at sunset, the treehouse ladder under a small finger, the number tiles, the Academy's search. The 700 to 970 draws outdoors are the likeliest limit.
 
-**Easter garden:** walking up to it for the first time prepares it in steps of about 100, 70 and 45 ms, which an old tablet may feel.
+**Easter garden:** it is now shaped a little in each frame on the walk up, for about a second in all. The longest step is 9 to 10 ms on a computer (one of 16 at a first start), where it was 100. Not measured on a tablet.
 
 ## Decisions that need you
 
@@ -74,7 +74,7 @@ Decided on 25 December: a finished lesson may note whether words the child was a
 1. **Play it on the family's iPad**, by the list above, before more is added.
 2. **Fix what the iPad shows**, and measure again there.
 3. **One math branch and one chapel book**, seen as a child and as a parent, as the first piece of the illustrated orchard.
-4. **Easter:** storyboard and Scripture review first. Then the hook in `world.gd`, with the steps of preparation spread out.
+4. **Easter:** storyboard and Scripture review first. Then the hook in `world.gd`.
 5. **Finish the wonders** (flour table and winter window) and spread out the first moment of Christmas Mode (188 to 226 ms).
 
 **Leave room for curiosity.** Nothing new here prompts, counts or scolds. A child who walks past all of it misses nothing.
