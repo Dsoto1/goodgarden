@@ -82,7 +82,22 @@
 				"flag_blue": "blue",
 				"flag_green": "green"
 			},
+			"other": {
+				"unit": [
+					"flag_red",
+					"flag_yellow"
+				]
+			},
 			"older": {
+				"other": {
+					"unit": [
+						"flag_green",
+						"flag_yellow",
+						"flag_green",
+						"flag_red"
+					],
+					"prompt": "Carry on the pattern: green, yellow, green, red. What comes next?"
+				},
 				"unit": [
 					"flag_blue",
 					"flag_blue",
@@ -95,7 +110,7 @@
 			},
 			"feedback": {
 				"wrong": "Listen to the pattern: {pattern}",
-				"all_good": "A whole string of flags, ready for Lantern Night!"
+				"all_good": "A whole string of flags, ready to hang!"
 			}
 		}
 	],

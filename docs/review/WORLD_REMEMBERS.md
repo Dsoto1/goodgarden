@@ -62,6 +62,28 @@ The owner allowed repeats on 25 December 2026. The seven jobs that come with a l
 - `"again"` in the job's file has the words for a second time. Nobody says "Tomorrow's the fair!" in autumn. The job at the lantern is now called "Make paper flags".
 - Older gardens can use this at once: they already know the job was done.
 
+## Two patterns, taking turns
+
+Asked for by the owner on 25 December 2026. A repeat lays the pattern that isn't up, so the creation changes every time. The oldest children use the older pair.
+
+| Creation | Younger | Second | Older | Second |
+| --- | --- | --- | --- | --- |
+| Book border | red yellow blue | blue yellow yellow | red red yellow blue yellow | blue red blue yellow yellow |
+| Fair bunting | red green yellow | blue yellow red | red green green yellow blue | blue yellow yellow red green |
+| Lantern flags | blue yellow | red yellow | blue blue yellow red | green yellow green red |
+| Cairn | small big | big small | big small small | big big small |
+| Trail stones | big small small | big big small | big big small big small | big big small small small |
+| Gate flags | blue yellow | red blue | blue yellow yellow red | red blue red yellow |
+| Signal flags | red blue | yellow blue | red blue blue yellow | yellow red yellow blue |
+| Spring flowers | yellow blue blue | red red yellow | yellow blue red blue | red yellow yellow blue |
+
+![Three creations with their first and second pattern, younger then older](world-remembers/two.jpg)
+
+- `"other"` in the board's step holds the second pattern, once for the younger and once in `"older"`. It has the same number of pieces and the same length of repeat, so the lesson asks no more and no less. The validator checks that, the spoken names, and that the prompt names the right colours.
+- `ActivityDefinition.with_other(row)` chooses, from the row standing in the world. Nothing new is saved. An older garden that knows only the day has the first pattern standing, so it gets the second.
+- Practice from the grown-ups' page keeps the first pattern.
+- When all the flags are up, the lantern job now says "ready to hang!", since it may no longer be Lantern Night.
+
 ## What it costs
 
 | View (day 160, software renderer) | Draws before → after | Triangles added |
@@ -79,7 +101,7 @@ The owner allowed repeats on 25 December 2026. The seven jobs that come with a l
 
 ## Checks
 
-`tests/world_remembers.gd` (267 checks) plays all sixteen boards and the cairn in the game, and covers: the row on disk before the closing words, colours and order in the mesh, no second working when nothing changed, a new row in the same place, older gardens, two gardens kept apart, save and reload, winter and Christmas Mode, doing a job again on a free Saturday, free paths, distance to everything that can be tapped, and no lamps, shadows or processing. The whole suite, with the repeats and `main` at `bc061cb`, has 8,599 checks and no failures; `MIN_CHECKS` is 8,598. Content validation has no problems. The material rehearsal holds the same materials as before, so its file is unchanged.
+`tests/world_remembers.gd` (354 checks) plays all sixteen boards and the cairn in the game, and covers: the row on disk before the closing words, colours and order in the mesh, no second working when nothing changed, a new row in the same place, older gardens, two gardens kept apart, save and reload, winter and Christmas Mode, doing a job again on a free Saturday, free paths, distance to everything that can be tapped, and no lamps, shadows or processing. The whole suite, with the second patterns on `main` at `8b9a01f`, has 8,704 checks and no failures; `MIN_CHECKS` is 8,703. Content validation has no problems. The material rehearsal holds the same materials as before, so its file is unchanged.
 
 ## What to keep
 
@@ -90,7 +112,6 @@ The owner allowed repeats on 25 December 2026. The seven jobs that come with a l
 ## Next
 
 - Watch whether a child finds their own row without being told.
-- A repeat lays the same pattern as before unless the child's level has changed, because each board has one pattern per level. A second pattern for the repeats would let the flags really change; that is new lesson content, so it waits for the owner and the lead.
 
 ## For the lead, when bringing it in
 

@@ -56,9 +56,11 @@ func start(activity_id: String) -> bool:
 		return false
 	practising = false
 	var def := Content.get_activity(activity_id).on_day(Days.current_day)
+	var level := LearningRecord.level_for()
 	if WorldState.has_fact(completion_fact(activity_id)):
-		def = def.done_before()
-	_open(def, LearningRecord.level_for())
+		var standing: Variant = WorldState.get_fact("made." + activity_id)
+		def = def.done_before().at_level(level).with_other(standing if standing is Array else [])
+	_open(def, level)
 	return true
 
 
