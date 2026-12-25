@@ -126,7 +126,7 @@ At Low the draws while leaning in are 155, 361, 319, 66, 35 and 100.
 
 Three shaders in `shaders/`: `flour.gdshader`, `window_mist.gdshader` and `window_haze.gdshader` (the colours that show through the mist).
 
-**Shared files the two new ones touch.** `bakery_room.gd` and `home_region.gd` each put one in its place. `camera_rig.gd` has a new question, `soon_drawn()`, and `world.gd` asks it instead of `indoors()`: a view that leans in is quick to draw, and a tablet shouldn't take that for a reason to draw the whole valley more finely. `assets/rehearsal.tres` is baked again for the flour and the mist. `player.gd`, `interaction.gd`, the settings, the evening and the activities are untouched.
+**Shared files the two new ones touch.** `bakery_room.gd` and `home_region.gd` each put one in its place. `camera_rig.gd` has a new question, `soon_drawn()`, and `world.gd` asks it instead of `indoors()`: a view that leans in is quick to draw, and a tablet shouldn't take that for a reason to draw the whole valley more finely. `assets/rehearsal.tres` is baked again for the flour and the mist. A fresh bake of the final code gives the same contents, so nothing is left to bake. `player.gd`, `interaction.gd`, the settings, the evening and the activities are untouched.
 
 **For the next one:** extend `wonder.gd`, give it a `stir()` and a line in `all_six` in `tests/valley_wonders.gd`. A second camera should copy the garden's environment and leave its adjustment switched on.
 
