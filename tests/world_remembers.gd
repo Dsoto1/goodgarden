@@ -29,6 +29,7 @@ static func run(suite: Node) -> void:
 		things[id] = main.world.regions[PLACES[id]].get_node_or_null("Kept_" + id)
 		suite.check(things[id] != null and not things[id].visible and things[id].mesh == null, "nothing of %s before the child has made it" % id)
 	await _played(suite, main, things.mountain_cairn)
+	await _done_again(suite, main, things)
 	await _all_made(suite, things)
 	await _replayed(suite, things)
 	await _older_garden(suite, things)
@@ -95,6 +96,55 @@ static func _played(suite: Node, main: Main, cairn: MeshInstance3D) -> void:
 	if ActivityRunner.is_running():
 		ActivityRunner.set_aside()
 	await suite.frames(3)
+
+
+## The jobs that came with a letter: any day in their own week, then again on a
+## free Saturday, once that day, with words that fit. Never done, they pass as
+## they always did.
+static func _done_again(suite: Node, main: Main, things: Dictionary) -> void:
+	var facts := WorldState.to_save()
+	var today := Days.current_day
+	for spot: Dictionary in Content.get_world("job_spots").spots:
+		var id := str(spot.activity)
+		if not things.has(id) or id == "mountain_cairn":
+			continue
+		var def := Content.get_activity(id)
+		var region: Region = main.world.regions[PLACES[id]]
+		var from := int(spot.from_day)
+		var saturday := from + 5 - (from - 1) % 7
+		var jobs: Array = region._job_spots[Vector3(spot.at[0], spot.at[1], spot.at[2])]
+		var job: Dictionary = jobs.filter(func(j: Dictionary) -> bool: return j.use.get_meta(&"activity") == id)[0]
+		var bench: bool = job.prop.get_child_count() > 0
+		var at := func(day: int) -> Array:
+			Days.current_day = day
+			region._sync_job_spots()
+			return [ActivityRunner.can_start(id), job.use.enabled, job.prop.visible]
+		suite.eq(at.call(from), [true, true, bench], "%s waits on its own day" % id)
+		var alone := jobs.size() == 1 # else a newer job at the same bench comes first
+		suite.eq([at.call(saturday)[0], at.call(saturday + 1), at.call(saturday + 7)], [true, [false, false, false], [false, false, false]], "%s, not done, passes with its week" % id)
+		suite.check(at.call(saturday)[1] or not alone, "%s is there to the end of it" % id)
+		Days.current_day = from
+		Trial.finish(def)
+		suite.eq([at.call(from)[0], at.call(from + 1)[0]], [false, from + 1 == saturday], "%s, done, is done for the week" % id)
+		suite.eq(at.call(saturday + 2), [false, false, false], "no bench for %s on a day with a letter" % id)
+		suite.check(at.call(saturday + 7)[0] and str(Content.get_day(saturday + 7).get("invitation", "")).is_empty(), "%s can be done again on a free Saturday" % id)
+		if alone:
+			suite.eq(at.call(saturday + 7), [true, true, bench], "and its bench is out again")
+		# A new row takes the place of the old one, with other words.
+		WorldState.set_fact(Kept.FACT + id, _row(id, "older"))
+		var pages := Journal.entries().size()
+		suite.check(ActivityRunner.start(id) and ActivityRunner.current.intro == def.again.intro and ActivityRunner.current.outro == def.again.outro and ActivityRunner.current.outro != def.outro, "%s has its own words the second time" % id)
+		ActivityRunner._commit({def.steps[0].id: {"row": _row(id, "younger")}}, ActivityRunner.workspace)
+		ActivityRunner.set_aside()
+		await suite.frames(3)
+		suite.eq(Kept.row(id), _row(id, "younger"), "%s: the new row is the one that stays" % id)
+		suite.check(Journal.entries().size() > pages and Journal.entries().any(func(e: Dictionary) -> bool: return e.text == def.again.journal_line), "and the journal says so")
+		suite.check(not ActivityRunner.can_start(id) and (job.prop.visible == bench or not alone), "%s once is enough for one day, and the bench stays till evening" % id)
+		var older := def.done_before().at_level("oldest")
+		suite.check(older.outro == def.again.outro and older.steps[0].unit == def.at_level("oldest").steps[0].unit, "%s: the same at every level, on that level's board" % id)
+	Days.current_day = today
+	WorldState.from_save(facts)
+	await suite.frames(2)
 
 
 static func _row(id: String, level: String) -> Array:

@@ -105,7 +105,8 @@ func _build_job_spots() -> void:
 		it.conditions = [{"can_start": activity}] + spot.get("conditions", [])
 		if not _job_spots.has(at):
 			_job_spots[at] = []
-		_job_spots[at].append({"prop": holder, "use": it, "from_day": from_day, "until_day": until_day})
+		_job_spots[at].append({"prop": holder, "use": it, "from_day": from_day, "until_day": until_day,
+			"returns_after": from_day + 5 - (from_day - 1) % 7 if spot.get("comes_back", false) else until_day})
 
 
 func _sync_job_spots() -> void:
@@ -118,9 +119,14 @@ func _sync_job_spots() -> void:
 		for job: Dictionary in jobs:
 			if Days.current_day < job.from_day or Days.current_day > job.until_day:
 				continue
+			# After its own week the bench only comes out for a day when the
+			# work can be done again, and stays until that day is over.
+			var offered := WorldState.matches(job.use.conditions)
+			if Days.current_day > job.returns_after and not offered and int(WorldState.get_fact("activity.%s.last_day" % job.use.get_meta(&"activity"), 0)) != Days.current_day:
+				continue
 			if job.prop.get_child_count() > 0:
 				prop = job.prop # a shared basket stays if the new job has no prop
-			if (pick.is_empty() or job.from_day > pick.from_day) and WorldState.matches(job.use.conditions):
+			if (pick.is_empty() or job.from_day > pick.from_day) and offered:
 				pick = job
 		if not pick.is_empty() and pick.prop.get_child_count() > 0:
 			prop = pick.prop

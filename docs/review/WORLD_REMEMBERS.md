@@ -44,10 +44,23 @@ Left: before. Right: after the job, on the younger pattern. The village, mountai
 ## How it works
 
 - `continue_pattern` hands over `row`: the kinds lying in the places when the board is done. Each job stores it with one more world effect, `made.<activity>`. The day facts are untouched. The row goes to disk with the autosave the job already made.
-- `scripts/world/kept_pattern.gd` reads that fact and shows or hides the thing. `scripts/world/kept_art.gd` makes it. Doing a job again replaces the row and the same node is worked again. Only the cairn can be done again today; the other seven are still `"replay": "once"`.
+- `scripts/world/kept_pattern.gd` reads that fact and shows or hides the thing. `scripts/world/kept_art.gd` makes it. Doing a job again replaces the row and the same node is worked again. All eight can be done again, see below.
 - **Older gardens** know only the day. They get the pattern that job had then (the younger one). Nothing is written into their save for it.
 - A trial garden made by `trial_garden.gd` stores the same rows.
 - **Season:** the flowers are only leaves in winter and in Christmas Mode. The snow shader turns upward petals white, which would hide the child's colours. The flags and stones stay out all year.
+
+## Doing it again
+
+The owner allowed repeats on 25 December 2026. The seven jobs that come with a letter can be done again on a **free Saturday** (every day without a letter in the calendar is a Saturday), once that day. The cairn stays as it was: any day, once a day.
+
+| Left, Thursday: nothing to do here. Right, Saturday: the crate is out again |
+| --- |
+| ![The gate on a day with a letter, and on a free Saturday](world-remembers/again.jpg) |
+
+- The rule is in each job's `prerequisites`, with conditions the game already had. A job that was never done still passes with its week, as before.
+- `"comes_back": true` in `job_spots.json` puts the crate, table or basket away after the job's own week. It is out again only on a day the job can be done, and stays until that day is over. If a newer job uses the same bench, the newer one comes first.
+- `"again"` in the job's file has the words for a second time. Nobody says "Tomorrow's the fair!" in autumn. The job at the lantern is now called "Make paper flags".
+- Older gardens can use this at once: they already know the job was done.
 
 ## What it costs
 
@@ -66,7 +79,7 @@ Left: before. Right: after the job, on the younger pattern. The village, mountai
 
 ## Checks
 
-`tests/world_remembers.gd` (186 checks) plays all sixteen boards and the cairn in the game, and covers: the row on disk before the closing words, colours and order in the mesh, no second working when nothing changed, a new row in the same place, older gardens, two gardens kept apart, save and reload, winter and Christmas Mode, free paths, distance to everything that can be tapped, and no lamps, shadows or processing. The whole suite has 6,649 checks and no failures; `MIN_CHECKS` is 6,648. Content validation has no problems. The material rehearsal holds the same materials as before, so its file is unchanged.
+`tests/world_remembers.gd` (267 checks) plays all sixteen boards and the cairn in the game, and covers: the row on disk before the closing words, colours and order in the mesh, no second working when nothing changed, a new row in the same place, older gardens, two gardens kept apart, save and reload, winter and Christmas Mode, doing a job again on a free Saturday, free paths, distance to everything that can be tapped, and no lamps, shadows or processing. The whole suite, with the repeats on top of `e862856`, has 7,046 checks and no failures; `MIN_CHECKS` is 7,045. Content validation has no problems. The material rehearsal holds the same materials as before, so its file is unchanged.
 
 ## What to keep
 
@@ -77,7 +90,7 @@ Left: before. Right: after the job, on the younger pattern. The village, mountai
 ## Next
 
 - Watch whether a child finds their own row without being told.
-- For the owner: should any of the seven once-only jobs be open again on a free day? The world is ready for it; the calendar rule was left alone.
+- A repeat lays the same pattern as before unless the child's level has changed, because each board has one pattern per level. A second pattern for the repeats would let the flags really change; that is new lesson content, so it waits for the owner and the lead.
 
 ## For the lead, when bringing it in
 

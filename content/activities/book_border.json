@@ -22,8 +22,34 @@
 	],
 	"prerequisites": [
 		{
-			"fact": "season3.book_border_day",
-			"exists": false
+			"any": [
+				{
+					"fact": "season3.book_border_day",
+					"exists": false
+				},
+				{
+					"weekday": "saturday"
+				}
+			]
+		},
+		{
+			"any": [
+				{
+					"fact": "season3.book_border_day",
+					"exists": true
+				},
+				{
+					"not": {
+						"day_at_least": 203
+					}
+				}
+			]
+		},
+		{
+			"not": {
+				"fact": "season3.book_border_day",
+				"is_today": true
+			}
 		}
 	],
 	"intro": [
@@ -80,6 +106,21 @@
 			"text": "Beautiful. Brother Thomas says it's the finest border in the whole book. Now it only needs binding."
 		}
 	],
+	"again": {
+		"intro": [
+			{
+				"speaker": "elias",
+				"text": "Your border still looks fine! Shall we scrape the page clean and paint a fresh one, in a pattern?"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "elias",
+				"text": "There! A fresh border, and every flower in its place."
+			}
+		],
+		"journal_line": "I painted a fresh border in the monastery's book."
+	},
 	"world_effects": [
 		{
 			"op": "set",
@@ -92,8 +133,8 @@
 			"value": "$day"
 		}
 	],
-	"replay": "once",
+	"replay": "free",
 	"real_world_invitation": "rw_patterns",
 	"journal_line": "I painted a border of flowers in the monastery's new book.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done for now. Thank you!"
 }

@@ -140,6 +140,13 @@ func _check_activity(def: ActivityDefinition, region_ids: Array) -> void:
 		errors.append("%s: achievement is longer than 110 characters" % where)
 	if not def.ends_quietly() and DoneSeal.achievement_for(def).length() > 160:
 		errors.append("%s: the first sentence of the journal line is too long for the finishing card (add an \"achievement\")" % where)
+	if not def.again.is_empty():
+		for key: String in def.again:
+			if key not in ["intro", "outro", "journal_line"]:
+				errors.append("%s: \"again\" cannot change '%s'" % [where, key])
+		if def.replay == "once":
+			errors.append("%s: has words for \"again\" but is done only once" % where)
+		_check_activity(def.done_before(), region_ids)
 	if not def.location.is_empty() and def.location not in region_ids:
 		errors.append("%s: location '%s' is not a region" % [where, def.location])
 	if not def.real_world_invitation.is_empty() and Content.get_real_world(def.real_world_invitation).is_empty():
