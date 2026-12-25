@@ -7,14 +7,14 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 | | Revision |
 |---|---|
 | Live on ToshiroPlay | `417b654` (6,462 checks). [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
-| Game code on `main` | `db2a449`, 8,563 checks, 0 failures. Later commits on `main` are notes and pictures. |
+| Game code on `main` | `916df8a`, 8,640 checks, 0 failures. Later commits on `main` are notes and pictures. |
 | Waiting for | The owner's word to publish `main`. |
 
 ## The seven assignments
 
 | | Branch, revision | State |
 |---|---|---|
-| 1 | `claude/world-remembers` `c9af0ba` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). |
+| 1 | `claude/world-remembers` `242d221` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). Seven can be laid again on a free Saturday. A second pattern for those days would be new lesson content. |
 | 2 | `claude/valley-wonders` `7c2f14f` | **Four of six in `main`:** ladybug, apple blossom, fountain fish, skipping stones. The fifth (`e7ccba6`, drawing in flour in the bakery) is pushed and not reviewed. The sixth, a winter window, is being built. |
 | 3 | `claude/tablet-guardian` `381e684` | **In `main`.** [Four fixes and a whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654). |
 | 4 | `claude/village-soul` `d99fd53` | **In `main`.** [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md). |
@@ -39,7 +39,7 @@ To look around yourself: Parent Garden → the trial garden opens any day. Treeh
 
 ## What was tested
 
-- The whole suite and the content validator (225 activities, 253 days) on `db2a449`.
+- The whole suite and the content validator (225 activities, 253 days) on `916df8a`.
 - A browser build in Chromium: a new and a saved garden open with no error and no failed request.
 - Two siblings' gardens from the live version, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
 - Every board at all three levels, at two tablet sizes: over 8,600 screens.
@@ -65,7 +65,7 @@ Small art wishes:
 - The two flour carts look like carts of snowballs in summer (`CraftedProps.hand_cart`).
 - The clap picture on the music page.
 
-For the owner: may once-only jobs be done again on a free day?
+For the owner: nothing open but the first try on a real tablet.
 
 Decided on 25 December: a finished lesson may note whether words the child was asked to read were read aloud. Yes or no, never which words.
 
