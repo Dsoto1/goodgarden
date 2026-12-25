@@ -1193,6 +1193,8 @@ static func window_pictures(suite: Node, main: Main) -> void:
 	world.set_evening(1.0)
 	pane._look_out()
 	suite.check(once and pane.outside.render_target_update_mode == SubViewport.UPDATE_ONCE, "one picture of the valley does for all of it; in the evening light there is a new one")
+	var air: Environment = pane._eye.environment
+	suite.check(air.adjustment_enabled == world.environment.adjustment_enabled and air.glow_enabled == world.environment.glow_enabled and air.adjustment_saturation == 1.0, "it is drawn the way the garden is, so that no material needs a second program for it")
 	world.set_evening(evening)
 
 	# Leaving, at any point.
