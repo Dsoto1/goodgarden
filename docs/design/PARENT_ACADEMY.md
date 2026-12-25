@@ -155,6 +155,20 @@ user://academy/child_<slot>-<branch>.json   one child's plan and records
 
 If the lead would rather keep plans in the garden's save, only `academy_store.gd` changes.
 
+## Beside the learning contract
+
+The lead's `docs/design/LEARNING_CONTRACT.md` (version 1, on `claude/nifty-brown-a73kyb`, `269d4ea`) reached this branch after it was built and tested. `LearningPlan`, `LearningRecord`, `curriculum.gd` and `ActivityRunner.practise` don't exist yet, so nothing here uses them. What already agrees: activity ids, the three level words, real dates apart from garden days, one gate, one invitation, nothing late or mastered, no catalog before a page asks. What doesn't, and what I propose:
+
+| Contract | This branch | Proposal |
+|---|---|---|
+| The plan is the fact `learning.plan` in the garden | Files of its own | Take the contract's way: it solves backups. The change is in `child_plan.gd` (`open`, `save`) |
+| An item is a lesson, dates, state and one note | Also a parent's own activities, words for the child, materials, minutes, idea / planned / with me, theme, level | The assignment asks for these. Let an item carry them as optional keys, with `offline.` ids and a `title` for own activities |
+| Only the open garden is written | A unit can be given to several children at once | Keep the rule. Put a gift for a sibling into a device setting, and let their garden take it in when it next opens |
+| – | Way of learning, priorities, subject levels, reading and other notes | One more fact, `learning.family_notes`, or part of the plan |
+| `learning_units` holds units | Also kept weeks, favourites, learning days | The same setting, or one beside it |
+| Practice writes the record | Practice leaves the garden alone and notes it in the Academy | Use `ActivityRunner.practise` when it is there and drop `practice_session.gd`. Looking at a lesson oneself must still record nothing |
+| `academy_look.gd` holds the look | `academy_page.gd` and the frame in `academy_panel.gd` | Rename when Astra begins, or sooner if wanted |
+
 ## What works and what doesn't yet
 
 | Phase | Works | Not yet |
