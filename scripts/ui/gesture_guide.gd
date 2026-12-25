@@ -99,7 +99,7 @@ func _draw() -> void:
 		return
 	var a := _points[0]
 	var b := _points[-1]
-	var slide := _kind == "slide"
+	var slide := _kind in ["slide", "pull"]
 	var paired := a != b
 	var t := .55 if _still else _time
 	var u := smoothstep(.79, 1.87, t)
@@ -135,7 +135,7 @@ func _draw() -> void:
 	var scale_factor := .8 - .09 * press
 	var offset := Vector2(0, 9 * (1.0 - press))
 	# On the keyboard the wrist trails above the finger, clear of the letters.
-	var angle := 2.55 if slide else -flip * tilt * 1.36
+	var angle := 2.55 if _kind == "slide" else -flip * tilt * 1.36
 	draw_set_transform(point + offset, angle, Vector2(flip, 1) * scale_factor)
 	draw_texture_rect(_hand, Rect2(-18, -8, 108, 126), false)
 

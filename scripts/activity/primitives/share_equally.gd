@@ -16,6 +16,7 @@ extends ActivityStep
 ##   plates: int          how many shares (default 3)
 ##   names: [String]      a name under each plate ("Mrs. Ruth", ...)
 ##   look: "plate" | "basket"   (default "basket")
+##   ask: bool            afterwards the child writes 22 ÷ 5 = 4, left over 2
 ##   leftover: bool       a "left over" bowl, for a share that isn't even (default false)
 ## Feedback keys: "not_shared", "not_equal", "share_more", "all_good"; "{each}"
 ## and "{spare}" (and "{Each}", "{Spare}") are the same numbers as words. "{n}" is
@@ -135,6 +136,14 @@ func check() -> void:
 		observed.emit("share_more", {"step": config.get("id", "")})
 		say("share_more", "There are enough left over to give everyone one more!")
 		return
+	if config.get("ask", false) and sum == null:
+		for p in pieces:
+			p.draggable = false
+		var parts: Array = ["%d ÷ %d =" % [pieces.size(), plates.size()], counts[0]]
+		if leftover:
+			parts.append_array([tr("left over"), left])
+		ask_sum(parts, Rect2(150, 266, 700, 86), PILE, "How many did each one get? Write it on the paper.", tr("Count what lies in one of them."), check)
+		return
 	var text := tr(str(config.get("feedback", {}).get("all_good", "Fair shares: {n} each!"))).replace("{n}", str(counts[0])).replace("{left}", str(left))
 	prompt_changed.emit(put_number_words(text, {"each": counts[0], "spare": left}))
 	AudioService.play("step")
@@ -143,15 +152,20 @@ func check() -> void:
 
 
 func reset_step() -> void:
+	clear_sum()
+	actions_changed.emit([{"label": tr("Done"), "primary": true, "icon": "yes", "callback": check}])
 	for place in _all_places():
 		for c in place.contents.duplicate():
 			place.take(c)
 	for p in pieces:
+		p.draggable = true
 		tween_to(p, p.home)
 	queue_redraw()
 
 
 func show_hint() -> void:
+	if hint_sum():
+		return
 	# Deal one more onto the plate with fewest, as a child would: one each, round.
 	var fewest := plates[0]
 	for p in plates:
@@ -185,4 +199,7 @@ func _draw() -> void:
 		var label := str(place.data.get("label", ""))
 		if not label.is_empty():
 			draw_string(font, Vector2(r.position.x - 6, r.end.y + 30), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x + 12, 22 if plates.size() <= 4 else 18, Color("3b3430"))
+	if sum:
+		draw_sum()
+		return
 	BoardArt.wood_box(self, PILE)

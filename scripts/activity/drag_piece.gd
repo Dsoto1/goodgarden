@@ -138,6 +138,9 @@ func _draw() -> void:
 	if kind.begins_with("figure:") and not dragging:
 		PieceArt.draw(self, kind, size, false, data)
 		return
+	if data.get("flat", false):
+		PieceArt.draw(self, kind, size, false, data) # brings a shadow of its own
+		return
 	var foot := size.y * (0.8 if not str(data.get("label", "")).is_empty() else 0.9)
 	var lift := 7.0 if dragging else 0.0
 	var r := Vector2(size.x * 0.42, maxf(4.0, size.y * 0.1)) * (1.15 if dragging else 1.0)
@@ -146,7 +149,7 @@ func _draw() -> void:
 		var a := TAU * i / 20.0
 		shadow.append(Vector2(size.x / 2.0 + lift * 0.6 + cos(a) * r.x, foot + lift + sin(a) * r.y))
 	draw_colored_polygon(shadow, Color(0, 0, 0, 0.12 if dragging else 0.18))
-	if placed_in is DropSlot and not dragging:
+	if placed_in is DropSlot and not dragging and not data.get("plain", false):
 		_draw_inside_outline()
 	PieceArt.draw(self, kind, size, false, data)
 
