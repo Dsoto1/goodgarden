@@ -1352,12 +1352,12 @@ static func all_six(suite: Node, main: Main) -> void:
 		var frame: Dictionary = toy.lean._frame
 		var at: Vector3 = frame.get("room_center", toy.lean._stood + frame.get("beyond", Vector3.ZERO))
 		var near := child.camera.global_position.distance_to(at)
-		var easy: bool = world.rig.indoors()
+		var soon: bool = world.rig.soon_drawn()
 		suite.check(toy.lean.is_over() and absf(near - frame.distance) < .35, "with Less motion the view of the %s is there at once, and as near as it should be (%.1f m)" % [one[1], near])
 		Settings.set_value("reduced_motion", false)
 		toy.settle()
 		await suite.frames(2)
-		suite.check(easy and world.rig.indoors() == room, "and while it leans in, how easy it is to draw says nothing about the valley")
+		suite.check(soon and world.rig.soon_drawn() == room, "and while it leans in, how soon it is drawn says nothing about the valley")
 	for toy: Node3D in all:
 		await _day(suite, all[toy] + (50 if all[toy] < 100 else -50))
 		suite.check(not toy.is_in_group(&"wonders") and not toy.use.enabled, "out of its season the %s takes no turn" % toy.name)

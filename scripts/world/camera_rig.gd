@@ -71,10 +71,14 @@ func pop_zone(framing: Dictionary) -> void:
 
 
 ## In the cottage, the chapel or a room: seen steeply from above, walls lifted.
-## A view that leans in over something small (wonders/lean.gd) counts as one,
-## too: it is as easy to draw, and says as little about the valley.
 func indoors() -> bool:
-	return not _zones.is_empty() and (float(_zones.back().get("pitch", 0.0)) > 40.0 or _zones.back().has("leans"))
+	return not _zones.is_empty() and float(_zones.back().get("pitch", 0.0)) > 40.0
+
+
+## A room, or a view that leans in over something small (wonders/lean.gd): soon
+## drawn, which says nothing about how long the valley takes.
+func soon_drawn() -> bool:
+	return indoors() or not _zones.is_empty() and _zones.back().has("leans")
 
 
 ## Frames a point for conversation or activity. Cleared with release_focus().

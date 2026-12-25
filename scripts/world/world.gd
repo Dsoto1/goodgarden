@@ -228,7 +228,7 @@ func _process(delta: float) -> void:
 		return
 	if free_play >= 0.0:
 		_play_on(delta)
-	if Quality.adaptive() and _budget.sample(delta, not rig.indoors()):
+	if Quality.adaptive() and _budget.sample(delta, not rig.soon_drawn()):
 		# Start there next time, rather than find it again on the doorstep.
 		Settings.set_value("picture_level", _budget.level)
 		Settings.set_value("picture_finest", _budget.finest)
