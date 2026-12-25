@@ -2,7 +2,7 @@
 
 Assignment 3 of the [curiosity briefs](../design/CURIOSITY_BRIEFS.md), 2026-12-24. For Codex.
 
-**Verdict: no blockers. Both can go in together.** One thing to decide first (the kitten leaves early) and one small touch fix (the grain bin).
+**Verdict: no blockers. Both can go in together.** One small touch fix is open (the grain bin). The kitten left early in the version reviewed here; that is decided and changed.
 
 | Reviewed | Commit |
 | --- | --- |
@@ -17,6 +17,7 @@ The two merge without a conflict. The combination was a local throwaway branch a
 **The kitten is gone before most children will touch the amber.** Each morning it leaves its basket and is out of the door about 6 seconds after the child wakes, as on `main`. A tap at 5.5 s still got the pounce. A tap at 7 s did not, and neither did one after 20 seconds with the letter. The light then hops over the rug by itself, which works, but the kitten is the heart of the scene.
 
 - **Smallest fix:** let the kitten stay in its basket or in the warm spot longer on a sunny morning. This changes the morning route that brief 1 asked to keep, so it is a decision for the owner or Codex.
+- **Decided, 25 December:** the owner chose to let the kitten stay. It now lies in its basket until the child goes out. The change, its checks and the new check counts are in [the cottage note](COTTAGE_SUNSPOT.md). It builds on `cb2b5d9`.
 - **Related:** the bright spot on the rug is easier to see than the amber. Tapping the spot only walks the child onto it, as designed.
 - **Observed:** the times and the taps above. **A guess:** that children will read the letter first, or tap the spot. Watch a child before changing more.
 
@@ -67,7 +68,7 @@ All on a software renderer. They say nothing about a tablet's frame rate.
 
 ## For the merge
 
-- Set `MIN_CHECKS` in `tests/test_runner.gd` to **6288**. The suite passes with it.
+- `MIN_CHECKS` in `tests/test_runner.gd` was **6288** for the two commits above. With the kitten that stays, and `claude/nifty-brown-a73kyb` at `c91861d` as well, it is **6454**.
 - `assets/rehearsal.tres` needs no change: a bake from the combination finds the same 65 looks.
 - `tests/guide_route.gd` passes with these two together. The `claude/play-performance` session reports that it needs a correction once that branch is in as well. That combination was not tested here.
 
@@ -79,5 +80,5 @@ A physical tablet, Safari, sound by ear, and a real child's first visit.
 
 1. `git switch -c review/curiosity origin/main`, then merge the two commits above.
 2. Import, set `MIN_CHECKS` and run the suite as in [HANDOFF.md](../../HANDOFF.md).
-3. Begin a new garden. Tap the amber within 5 seconds for the pounce. Begin another, read the letter first, then tap it.
+3. Begin a new garden. Tap the amber within 5 seconds for the pounce. Begin another, read the letter first, then tap it. (With the kitten that stays, both give the pounce.)
 4. Walk down the garden path to its far end. Tap the lower right of the grain bin from there.

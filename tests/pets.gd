@@ -221,21 +221,23 @@ static func _moments(suite: Node, main: Main) -> void:
 	player.rise()
 	await suite.frames(3)
 	suite.check(not follower._curled, "and gets up with her")
-	# Moment 5: after a night's rest, a stretch by the bed and the doorstep.
+	# Moment 5: after a night's rest the cat lies in its basket until she goes out.
 	world.move_player_to_anchor("home_spawn")
 	Days.day_started.emit(Days.current_day)
 	await suite.wait(0.6)
-	suite.check(follower._waiting_at_door, "in the morning the walking cat waits on the doorstep")
-	suite.check(follower.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) < 0.5, "outside the door")
+	suite.check(PetFollower._flat(follower.global_position).distance_to(PetFollower._flat(home.to_global(PetFollower.BASKET))) < 0.1, "in the morning the walking cat is still in its basket")
+	suite.check(not follower.is_processing(), "and stays there while she is in")
 	player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.6, 0, 1.6)), 0.0)
-	await suite.wait(0.4)
-	suite.check(not follower._waiting_at_door, "and comes along when she steps out")
-	# Without a walker, the yard cat does the stretch and goes back out.
+	await suite.wait(0.6)
+	suite.check(follower.is_processing() and not follower._waiting_at_door and follower.global_position.distance_to(player.global_position) < 3.2, "and comes along when she steps out")
+	# Without a walker, the yard cat does the same and goes back to the yard.
 	Pets.set_walking("")
 	await suite.frames(2)
 	var cat := _home_cat(world)
 	world.move_player_to_anchor("home_spawn")
 	Days.day_started.emit(Days.current_day)
+	await suite.wait(0.6)
+	player.teleport(home.to_global(PetFollower.DOORSTEP + Vector3(-0.6, 0, 1.6)), 0.0)
 	await suite.wait(0.6)
 	suite.check(cat.is_processing() and cat.global_position.distance_to(home.to_global(PetFollower.DOORSTEP)) < 1.5, "the yard cat pads to the door and potters off")
 

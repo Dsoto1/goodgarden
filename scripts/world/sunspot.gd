@@ -156,6 +156,7 @@ func leave() -> void:
 	kitten.stop()
 	_quiet()
 	_show(false)
+	kitten.go_too()
 
 
 func _on_day(_day: int) -> void:
@@ -187,7 +188,7 @@ func _on_setting(key: String) -> void:
 	if key == "reduced_motion":
 		kitten.stop()
 		_quiet()
-		wake()
+	wake() # the cat in its basket may have a ribbon now
 
 
 ## The sun goes down when the day's work is done (World.begin_evening).
@@ -199,15 +200,17 @@ func begin_evening() -> void:
 func _on_fact(key: String, _value: Variant) -> void:
 	if key == "valley.free_evening_day":
 		begin_evening()
+	elif key.begins_with("pets.") or key == "home.cat_in_day":
+		wake() # another coat, a walk or a drink for the cat in its basket
 
 
 func wake() -> void:
 	set_process(true)
 
 
-## The cat wakes in its basket (PetFollower's morning). True if it stretches.
-func wake_cat(cat: Wanderer) -> bool:
-	return kitten.wake_up(cat)
+## The cat wakes in its basket (PetFollower's morning).
+func wake_cat(cat: Wanderer) -> void:
+	kitten.wake_up(cat)
 
 
 ## A breath of air as the child wakes or comes in: the drop turns a little and
@@ -427,7 +430,7 @@ func _at_rest() -> bool:
 	# Half a dot on the screen is as good as still.
 	if absf(_lean) + absf(_leaning) * 0.2 + absf(_twist) * 0.2 + absf(_twisting) * 0.05 + absf(_tilt) > 0.025:
 		return false
-	return _dusk_watch <= 0.0 and _going >= 1.0 and _dance.is_empty() and not kitten.is_busy() and _slide < 0.0 and _glint < 0.0 \
+	return _dusk_watch <= 0.0 and _going >= 1.0 and _dance.is_empty() and (not kitten.is_busy() or kitten.is_settled()) and _slide < 0.0 and _glint < 0.0 \
 			and is_equal_approx(_bright, _sunshine()) and is_equal_approx(_held, _hold)
 
 

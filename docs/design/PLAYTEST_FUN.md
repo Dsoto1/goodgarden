@@ -254,7 +254,8 @@ tap, and the pet stays home. It closes nothing.
   `CharacterModel.hand_position()`), hopping off to a fence or branch when she
   sits.
 - **Bedtime.** When she rests, the pet goes home. Her choice is kept: next
-  morning the pet is waiting on the doorstep and comes along.
+  morning the pet is waiting on the doorstep and comes along. (Since
+  December the cat sleeps in, and goes out when she does.)
 - **Less motion.** The pet glides at a steady pace with no hops, jumps or
   fades; it simply appears behind her after travel. Bird stays still on her
   head.
@@ -690,7 +691,7 @@ caption: just movement and sound. Shared rules:
 | 2 | **A butterfly on the hat.** The blue butterfly lands on her hat or shoulder and opens and closes its wings; flutters off when she moves. | Standing still for 4 s among flowers she has grown, on clear warm mornings | `bloom_visits.gd` landing points, `character_model.gd` head point | S |
 | 3 | **A sparrow keeps her company.** A small bird hops along the fence posts a little ahead of her. | The path between the cottage fork and the garden gate, mornings; once a day each way | `AnimalModel` "bird", `Wanderer` hop gait | S–M |
 | 4 | **A pet curls up when she rests.** The walking pet lies down beside her seat; the cat kneads and purrs, the puppy sighs, the bird tucks its head. | Any seat: bench, grass, table, pew (outside the chapel, the pet is at the door) | `rest_spots.gd`, `nature_seats.gd`, `Main.take_seat`, `pet_follower.gd` | S |
-| 5 | **Morning stretch.** The cat stretches at the foot of the bed and pads to the door; a walking pet waits on the doorstep wagging. | Each morning on waking | `home_region.gd`, `pets.gd` | S |
+| 5 | **Morning stretch.** The cat stretches in its basket, lies down again and goes out when the child does; any other walking pet waits on the doorstep wagging. | Each morning on waking | `home_region.gd`, `pets.gd` | S |
 | 6 | **Lambs at play.** Lambs spring into the air and the flock baas as she walks past the fold. | Spring mornings, passing the sheepfold without stopping | `FarmAnimal.hop()`, `valley_region.gd` | S |
 | 7 | **Ducklings.** A duck and four ducklings paddle in a line; when she sits by the pond they paddle over and circle. | The pond, dry days; sitting at "Sit by the pond" | New procedural duck (like `AnimalModel` birds), `nature_seats.gd` | M |
 | 8 | **Her tune on the porch chime.** A small wind chime by the door plays the first line of the last song she finished, or her latest recorded tune. | Leaving the cottage in the morning; not on rainy days | `toy_piano.gd`, new chime prop, `music_box.gd` (leave room) | S |

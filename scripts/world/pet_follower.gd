@@ -6,7 +6,7 @@ extends Wanderer
 ## reappears just behind her after travel or when it has lost the way. It
 ## waits outside separate rooms and the chapel, sits still during jobs and
 ## talks, lies down beside her seat (moment 4) and, after a night's rest,
-## stretches by the bed and waits on the doorstep (moment 5). While it walks,
+## wakes in the cottage and comes along (moment 5). While it walks,
 ## the same pet at home is hidden. With Less motion it glides at a steady
 ## pace and simply appears behind her.
 
@@ -141,6 +141,8 @@ func _process(delta: float) -> void:
 		_morning_pending -= delta
 		if _wake_up():
 			_morning_pending = 0.0
+			if not is_processing(): # it lies in its basket now
+				return
 	if kind.is_empty() or is_instance_valid(_morning) and _morning.is_running():
 		return
 	var player := _world.player
@@ -293,8 +295,9 @@ func _rest_beside(player: Player, delta: float) -> void:
 	PetMoments.curl_up(model, kind, _t, first, self)
 
 
-## Moment 5, once the child wakes in the cottage. The cat stretches at the
-## basket and pads to the door; a walking pet waits on the doorstep.
+## Moment 5, once the child wakes in the cottage. The cat stretches in its
+## basket, and goes out when she does (SunspotKitten); any other pet that walks
+## along waits on the doorstep.
 func _wake_up() -> bool:
 	var home: Region = _world.regions.get("home")
 	if home == null or not GameState.is_exploring():
@@ -305,7 +308,7 @@ func _wake_up() -> bool:
 	var doorstep := home.to_global(DOORSTEP)
 	var cat: Node3D = self if kind == "cat" else _home_cat()
 	if cat != null:
-		_morning_walk(cat, home.to_global(BASKET + Vector3.UP*.366), doorstep)
+		_morning_in(cat, home.to_global(BASKET + Vector3.UP*.366), doorstep)
 	if not kind.is_empty() and kind != "cat":
 		global_position = doorstep + Vector3(0.7, 0, 0.3)
 		rotation.y = PI
@@ -320,17 +323,20 @@ func _home_cat() -> Node3D:
 	return null
 
 
-func _morning_walk(cat: Node3D, bed: Vector3, door: Vector3) -> void:
+func _morning_in(cat: Node3D, bed: Vector3, door: Vector3) -> void:
+	if _way_out:
+		_way_out.kill()
+	_waiting_at_door = false
 	cat.set_process(false)
 	cat.global_position = bed
 	var way := door + PAST_DESK - bed
 	cat.rotation.y = atan2(-way.x, -way.z)
-	# By the window with the sun catcher the cat has joints to stretch with.
-	var sunspot := get_tree().get_first_node_in_group("sunspot")
-	var stretches: bool = sunspot != null and sunspot.wake_cat(cat)
-	if not stretches:
-		stretches = PetMoments.stretch(model if cat == self else (cat as Wanderer).model) != null
-	_walk_out(cat, door, 2.3 if stretches else 0.3, 2.3, 2.13)
+	get_tree().call_group("sunspot", "wake_cat", cat)
+
+
+## Straight out to the doorstep, when nobody sees it go.
+func put_out(cat: Node3D) -> void:
+	cat.global_position = (_world.regions["home"] as Region).to_global(DOORSTEP)
 
 
 ## Stops the cat on its way to the door, for a game (SunspotKitten). True if it
@@ -347,14 +353,14 @@ func hold_morning(cat: Node3D) -> bool:
 func go_out(cat: Node3D) -> void:
 	var door: Vector3 = (_world.regions["home"] as Region).to_global(DOORSTEP)
 	var here := cat.global_position
-	var past := here.z > (door + PAST_DESK).z - 0.1
+	var past := here.z > (door + PAST_DESK).z - 0.1 and here.x > door.x - 2.5 # its basket is on the far side of the desk
 	cat.set_process(false)
-	_walk_out(cat, door, 0.0, 0.0 if past else here.distance_to(door + PAST_DESK) / 1.05, here.distance_to(door) / 1.2 if past else 2.13)
+	_walk_out(cat, door, 0.0 if past else here.distance_to(door + PAST_DESK) / 1.05, here.distance_to(door) / 1.2 if past else 2.13)
 
 
 ## Bound around the letter desk, then pass through the middle of the door.
-## The three times are how long the cat rests first, and takes for each part.
-func _walk_out(cat: Node3D, door: Vector3, rest: float, to_rug: float, to_door: float) -> void:
+## The two times are how long the cat takes for each part.
+func _walk_out(cat: Node3D, door: Vector3, to_rug: float, to_door: float) -> void:
 	var home_spot: Vector3 = (cat as Wanderer).home if cat is Wanderer and cat != self else Vector3.ZERO
 	var start := cat.global_position
 	var rug := door + PAST_DESK
@@ -366,8 +372,6 @@ func _walk_out(cat: Node3D, door: Vector3, rest: float, to_rug: float, to_door: 
 	_walker = cat
 	if cat == self:
 		_morning = tw
-	if rest > 0.0:
-		tw.tween_interval(rest)
 	var still: bool = Settings.get_value("reduced_motion")
 	if not still:
 		if to_rug > 0.0:
@@ -383,7 +387,7 @@ func _walk_out(cat: Node3D, door: Vector3, rest: float, to_rug: float, to_door: 
 	tw.tween_callback(func() -> void:
 		cat.set_process(true)
 		if cat == self:
-			_waiting_at_door = true
+			_waiting_at_door = _world.mood != "outdoor" # else she has gone ahead
 			rotation.y = PI
 		elif cat is Wanderer:
 			# Back to pottering about the yard from the doorstep.

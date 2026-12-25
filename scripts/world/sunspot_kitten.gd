@@ -4,6 +4,9 @@ extends RefCounted
 ## always the cat that is in the room already, in its own coat: nobody calls it
 ## in from outside, and there is never a second one.
 ##
+## In the morning it stretches, lies down in its basket again and stays until
+## the child goes out, so that whoever reads the letter first finds it there.
+##
 ## While it plays, its walk to the door, its drink at the bowl or its place
 ## behind the child waits. Anything else the child does ends the game, and the
 ## cat goes on with its morning from where it stands. Its joints (KittenJoints)
@@ -19,7 +22,7 @@ const WAKING := [[0.0, "doze"], [0.3, "loaf"], [0.62, "bow"], [1.36, "rock"], [1
 
 var cat: Wanderer
 var joints: Joints
-var phase := "" # what it is doing; "along" while it walks where it was going anyway
+var phase := "" # what it is doing; "along" while it walks where it was going anyway, "stay" in its basket
 
 var _spot: Node3D # the Sunspot
 var _home_cat: Wanderer
@@ -57,7 +60,12 @@ func is_busy() -> bool:
 
 ## Whether it is after the light, or lying in it.
 func is_playing() -> bool:
-	return is_busy() and phase != "along"
+	return is_busy() and phase not in ["along", "stay"]
+
+
+## Lying still in its basket: nothing moves until something happens.
+func is_settled() -> bool:
+	return phase == "stay" and _waking < 0 and _t > 2.0 and cat._face_player <= 0.0
 
 
 ## The child has touched the drop. Returns false when there is no cat to see it.
@@ -91,8 +99,9 @@ func _in_the_room() -> Wanderer:
 
 
 func _take(who: Wanderer) -> void:
+	var stays := phase == "stay" and cat == who
 	_fit(who)
-	_on_its_way = _follower != null and _follower.hold_morning(who)
+	_on_its_way = _follower != null and (stays or _follower.hold_morning(who))
 	who.set_process(false)
 	PetMoments.stand_up(who.model) # it may still lie curled up beside a chair
 	who.model.position = Vector3.ZERO
@@ -117,6 +126,14 @@ func _fit(who: Wanderer) -> void:
 	_flying = false
 
 
+## In its basket it has been given another coat or collar.
+func _fit_again() -> void:
+	phase = ""
+	_fit(cat)
+	_lie_down()
+	joints.settle()
+
+
 ## Ends the game: the cat goes on with what it was doing, from where it is.
 func stop() -> void:
 	if not is_playing():
@@ -138,6 +155,10 @@ func drop() -> void:
 			_follower.go_out(cat)
 		else:
 			cat.set_process(true)
+	elif phase == "stay" and is_instance_valid(cat):
+		if cat != _follower and cat.global_position.is_equal_approx(_was) and _follower:
+			_follower.put_out(cat)
+		cat.set_process(true)
 	_on_its_way = false
 	phase = ""
 	cat = null
@@ -148,6 +169,9 @@ func _hand_back() -> void:
 	joints.look_at(null)
 	joints.listen_to(null)
 	joints.still = Settings.get_value("reduced_motion")
+	if _on_its_way and _spot.at_home and _apart(cat.global_position, _spot.home.to_global(PetFollower.BASKET)) < 0.05:
+		_lie_down() # it never left its basket
+		return
 	phase = "along"
 	_t = 0.0
 	_idle = 0.0
@@ -175,21 +199,69 @@ func _is_here() -> bool:
 # --- Its own way -----------------------------------------------------------------
 
 ## The start of the day. The cat wakes in its basket and stretches, one ear on
-## the light, then goes its usual way to the door. Returns false when it should
-## keep still (Less motion).
-func wake_up(who: Wanderer) -> bool:
-	if Settings.get_value("reduced_motion"):
-		return false
+## the light. Then it lies down again and stays until the child goes out. With
+## Less motion it just lies there.
+func wake_up(who: Wanderer) -> void:
 	drop()
+	_follower = _spot.get_tree().get_first_node_in_group("pet_follower") as PetFollower
 	_fit(who)
-	phase = "along"
-	_t = 0.0
-	_idle = 0.0
-	_waking = 0
-	joints.pose(WAKING[0][1])
+	_lie_down()
+	if not joints.still:
+		_waking = 0
+		joints.pose(WAKING[0][1])
 	joints.settle()
+
+
+## The child goes out, and so does the cat.
+func go_too() -> void:
+	if phase != "stay":
+		return
+	if not _is_here():
+		drop()
+		return
+	cat._face_player = 0.0
+	_on_its_way = true
+	_hand_back()
+
+
+func _lie_down() -> void:
+	phase = "stay"
+	_t = 0.0
+	_waking = -1
+	_on_its_way = false
+	_was = cat.global_position
+	joints.pose("loaf")
+	joints.look_at(null)
+	joints.listen_to(null)
+	for pat: Interactable in cat.find_children("*", "Interactable", false, false):
+		if not pat.triggered.is_connected(_spot.wake):
+			pat.triggered.connect(_spot.wake)
 	_spot.wake()
-	return true
+
+
+func _stay(delta: float) -> void:
+	var still: bool = Settings.get_value("reduced_motion")
+	if still != joints.still:
+		joints.still = still
+		_lie_down()
+	if cat._face_player > 0.0:
+		_waking = -1
+		_be_petted(delta)
+		if cat._face_player <= 0.0:
+			_lie_down()
+	elif _waking >= 0:
+		_stretch()
+
+
+func _stretch() -> void:
+	while _waking + 1 < WAKING.size() and _t >= float(WAKING[_waking + 1][0]):
+		_waking += 1
+		joints.pose(WAKING[_waking][1])
+		var lit: bool = _spot.is_shining()
+		joints.listen_to(_spot.light_goal() if lit and _waking in [2, 3, 4] else null)
+		joints.look_at(_spot.light_goal() if lit and _waking == 4 else null)
+	if _waking == WAKING.size() - 1:
+		_lie_down()
 
 
 ## Joints for a walk that something else steers.
@@ -197,16 +269,6 @@ func _go_along(delta: float) -> void:
 	var here := cat.global_position
 	var moved := here - _was
 	_was = here
-	if _waking >= 0:
-		while _waking + 1 < WAKING.size() and _t >= float(WAKING[_waking + 1][0]):
-			_waking += 1
-			joints.pose(WAKING[_waking][1])
-			var lit: bool = _spot.is_shining()
-			joints.listen_to(_spot.light_goal() if lit and _waking in [2, 3, 4] else null)
-			joints.look_at(_spot.light_goal() if lit and _waking == 4 else null)
-		if _waking == WAKING.size() - 1:
-			_waking = -1
-		return
 	# Out of the basket in one hop (PetFollower lifts it).
 	var up := here.y - _floor(here)
 	var flies := absf(moved.y) > 0.25 * delta and up > 0.05 and up < 0.7
@@ -227,12 +289,20 @@ func _go_along(delta: float) -> void:
 func step(delta: float) -> void:
 	if phase.is_empty():
 		return
-	if not _is_here():
-		drop()
+	if phase == "stay" and is_instance_valid(cat) and not cat.global_position.is_equal_approx(_was):
+		drop() # called to its bowl
 		return
+	if not _is_here():
+		var new_coat := phase == "stay" and is_instance_valid(cat) and cat.is_visible_in_tree() and str(cat.get_meta(&"pet_kind", "")) == "cat"
+		if not new_coat:
+			drop()
+			return
+		_fit_again()
 	_t += delta
 	if phase == "along":
 		_go_along(delta)
+	elif phase == "stay":
+		_stay(delta)
 	else:
 		# The child is coming to pet it, and that is nicer still.
 		if cat._face_player > 0.0 and phase not in ["petted", "down", "leap"]:
@@ -375,6 +445,8 @@ func _play(delta: float) -> void:
 				_hand_back()
 		"petted":
 			_be_petted(delta)
+			if cat._face_player <= 0.0:
+				_hand_back()
 
 
 ## Up to the light: close enough to spring, or for a paw to reach.
@@ -530,8 +602,6 @@ func _be_petted(delta: float) -> void:
 		_turn(to, delta, 6.0)
 		joints.look_at(child.global_position + Vector3.UP * 0.8)
 		joints.pose("pleased" if Vector2(to.x, to.z).length() < 1.7 else "alert") # near enough for a hand
-	if cat._face_player <= 0.0:
-		_hand_back()
 
 
 ## Played enough. A cat that was going out makes for the door again, and one

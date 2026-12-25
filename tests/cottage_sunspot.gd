@@ -25,6 +25,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _fingers(suite, world)
 	await _taps_of_others(suite, world)
 	await _morning(suite, world)
+	await _in_its_basket(suite, world)
 	await _chase(suite, world)
 	await _again(suite, world)
 	await _outside(suite, world)
@@ -309,15 +310,15 @@ static func _taps_of_others(suite: Node, world: World) -> void:
 
 # --- Scenes ------------------------------------------------------------------------
 
-## Nobody touches a thing: the cat stretches, one ear on the light, and is at
-## the door as early as ever.
+## Nobody touches a thing: the cat stretches, one ear on the light, and lies in
+## its basket until the child goes out.
 static func _morning(suite: Node, world: World) -> void:
 	var spot := _spot(world)
 	var home: Node3D = world.regions.home
 	var cat := _home_cat(world)
 	await _wake(suite, world)
 	var kitten := spot.kitten
-	suite.check(kitten.phase == "along" and kitten.joints != null and kitten.joints._face.at.x < 0.3, "the cat wakes in its basket with its eyes still shut")
+	suite.check(kitten.phase == "stay" and kitten.joints != null and kitten.joints._face.at.x < 0.3, "the cat wakes in its basket with its eyes still shut")
 	var seen := {"ear": false, "off": 0.0, "low": INF, "held": false}
 	var bed := cat.global_position
 	var rug := home.to_global(PetFollower.DOORSTEP + PetFollower.PAST_DESK)
@@ -332,12 +333,106 @@ static func _morning(suite: Node, world: World) -> void:
 		seen.off = maxf(seen.off, off)
 		seen.low = minf(seen.low, cat.global_position.y - home.global_position.y)
 		seen.held = seen.held or not GameState.is_exploring()
-	var took := _let(world, 12.0, watch, func() -> bool: return cat.is_processing())
+	_let(world, 30.0, watch)
 	suite.check(seen.ear, "it turns an ear to the light as it stretches")
-	suite.check(absf(took - 6.9) < 0.4 and seen.off < 0.02 and seen.low > -0.02, "and goes its usual way to the door in its usual time (%.1f s, %.2f m off)" % [took, seen.off])
+	suite.check(cat.global_position == bed and kitten.phase == "stay" and not spot.is_processing(), "then it lies in its basket for as long as the child is in, and nothing runs meanwhile")
+	spot.leave()
+	var took := _let(world, 12.0, watch, func() -> bool: return cat.is_processing())
+	suite.check(absf(took - 4.6) < 0.4 and seen.off < 0.02 and seen.low > -0.02, "it goes out when the child does, its usual way (%.1f s, %.2f m off)" % [took, seen.off])
 	suite.check(cat.global_position.distance_to(door) < 0.05 and not seen.held, "the child has been free to go all the while")
 	_let(world, 3.0)
 	suite.check(_is_itself(cat) and not spot.is_processing(), "then the cat is as it always was, and the light rests")
+	spot.come_in()
+
+
+## What may happen to a cat that lies in its basket.
+static func _in_its_basket(suite: Node, world: World) -> void:
+	var spot := _spot(world)
+	var kitten := spot.kitten
+	var home: Node3D = world.regions.home
+	var cat := _home_cat(world)
+	var follower := world.get_node("PetFollower") as PetFollower
+	var door := home.to_global(PetFollower.DOORSTEP)
+	# The letter first, and then the light.
+	await _wake(suite, world)
+	var bed := cat.global_position
+	_let(world, 5.0)
+	GameState.push_mode(GameState.Mode.MENU)
+	_let(world, 30.0)
+	GameState.pop_mode(GameState.Mode.MENU)
+	spot.touch()
+	suite.check(kitten.phase == "notice" and _until(world, "caught"), "a child who reads the letter first still sees it pounce")
+	_let(world, 40.0, Callable(), func() -> bool: return kitten.phase.is_empty())
+	suite.check(_is_itself(cat) and _flat(cat.global_position, door) < 0.05, "and it goes out after its nap")
+	# A pat, and then the light again.
+	await _wake(suite, world)
+	_let(world, 5.0)
+	var pat: Interactable = cat.find_children("*", "Interactable", false, false)[0]
+	await _stand(world, Vector3(-2.2, 0.1, 1.2))
+	pat.trigger()
+	_let(world, 1.0)
+	var pleased := kitten.joints._face.to.x == 0.0
+	_let(world, 8.0)
+	suite.check(pleased and kitten.phase == "stay" and cat._face_player <= 0.0 and cat.global_position == bed and not spot.is_processing(), "petted in its basket, it lies down again")
+	spot.touch()
+	suite.check(kitten.phase == "notice", "and still looks up at the light")
+	# Another coat.
+	await _wake(suite, world)
+	_let(world, 5.0)
+	Pets.set_look("cat", "coat", "grey")
+	_let(world, 5.0)
+	suite.check(kitten.phase == "stay" and kitten.joints != null and kitten.joints.model == cat.model and cat.global_position == bed and not spot.is_processing(), "in a new coat it lies there still")
+	Pets.set_look("cat", "coat", "ginger")
+	_let(world, 1.0)
+	# Its bowl.
+	WorldState.set_fact("home.cat_in_day", Days.current_day)
+	world.regions.home.surprises.sync()
+	_let(world, 1.0)
+	suite.check(kitten.phase.is_empty() and _is_itself(cat) and cat.position.distance_to(cat.home) < 0.5 and home.to_local(cat.global_position).x > 1.0, "it gets up for a drink")
+	WorldState.clear_fact("home.cat_in_day")
+	world.regions.home.surprises.sync()
+	# The child goes out before it has stretched.
+	await _wake(suite, world)
+	_let(world, 0.5)
+	spot.leave()
+	_let(world, 12.0, Callable(), func() -> bool: return kitten.phase.is_empty())
+	suite.check(_is_itself(cat) and _flat(cat.global_position, door) < 0.05, "a child in a hurry isn't kept, and the cat comes too")
+	spot.come_in()
+	# Walk with me.
+	await _wake(suite, world)
+	_let(world, 5.0)
+	Pets.set_walking("cat")
+	await suite.frames(3)
+	_let(world, 1.0)
+	suite.check(_cats(world) == [follower] and kitten.phase.is_empty() and follower.is_processing() and cat.is_processing(), "asked to walk along, it gets up, and there is still one cat")
+	await _wake(suite, world)
+	_let(world, 10.0)
+	suite.check(_cats(world) == [follower] and _flat(follower.global_position, bed) < 0.05 and kitten.phase == "stay", "the cat that walks along sleeps in as well")
+	world.player.teleport(home.to_global(Vector3(0.0, 0.05, 9.0)), 0.0)
+	await suite.wait(0.2)
+	_let(world, 12.0, Callable(), func() -> bool: return kitten.phase.is_empty())
+	await suite.wait(2.5)
+	suite.check(not follower._waiting_at_door and _is_itself(follower) and _flat(follower.global_position, world.player.global_position) < 2.8, "and catches up with the child outside (%.1f m)" % _flat(follower.global_position, world.player.global_position))
+	await _wake(suite, world)
+	_let(world, 5.0)
+	Pets.set_walking("")
+	await suite.frames(3)
+	_let(world, 1.0)
+	suite.check(_cats(world) == [cat] and kitten.phase.is_empty() and _is_itself(cat), "and may stay at home after all")
+	# Less motion.
+	Settings.set_value("reduced_motion", true)
+	await _wake(suite, world)
+	_let(world, 5.0)
+	var lies := kitten.phase == "stay" and kitten.joints.still and cat.global_position == bed and not spot.is_processing()
+	spot.touch()
+	var looks := kitten.phase == "attend"
+	_let(world, 8.0)
+	suite.check(lies and looks and kitten.phase == "stay" and cat.global_position == bed, "with Less motion it lies there, looks at the light and lies there still")
+	spot.leave()
+	_let(world, 2.0, Callable(), func() -> bool: return kitten.phase.is_empty())
+	suite.check(_is_itself(cat) and _flat(cat.global_position, door) < 0.05, "and is outside when the child is")
+	Settings.set_value("reduced_motion", false)
+	spot.come_in()
 
 
 ## The whole story, from the first tap to the doorstep.
@@ -596,6 +691,8 @@ static func _broken_off(suite: Node, world: World) -> void:
 			_let(world, 0.8)
 			spot.touch()
 			var there := _until(world, moment)
+			if moment == "down":
+				_let(world, 0.2) # out of its basket
 			ends[what].call()
 			_let(world, 0.1)
 			if not there or kitten.is_playing():
@@ -612,7 +709,7 @@ static func _broken_off(suite: Node, world: World) -> void:
 	spot.touch()
 	_until(world, "leap")
 	await _wake(suite, world)
-	suite.check(kitten.phase == "along" and _flat(cat.global_position, home.to_global(PetFollower.BASKET)) < 0.05 and spot._place == Sunspot.REST and spot.touches == 0, "a new day begins in the basket, with the light in its first place")
+	suite.check(kitten.phase == "stay" and _flat(cat.global_position, home.to_global(PetFollower.BASKET)) < 0.05 and spot._place == Sunspot.REST and spot.touches == 0, "a new day begins in the basket, with the light in its first place")
 	_let(world, 0.8)
 	spot.touch()
 	_until(world, "peek")
@@ -671,8 +768,8 @@ static func _rain_and_dusk(suite: Node, world: World) -> void:
 	_let(world, 1.0)
 	suite.check(spot._bead.position.y < top - 0.4 and spot._bead.position.y >= Sunspot.SILL - 0.01, "all the way to the sill")
 	suite.check(kitten.phase == "watch" and _flat(cat.global_position, bed) < 0.01, "the cat watches it from its basket")
-	_let(world, 40.0, Callable(), func() -> bool: return kitten.phase.is_empty())
-	suite.check(_is_itself(cat) and not spot._bead.visible, "and goes out all the same")
+	_let(world, 10.0, Callable(), func() -> bool: return not spot.is_processing())
+	suite.check(kitten.phase == "stay" and _flat(cat.global_position, bed) < 0.01 and not spot._bead.visible, "and stays there, out of the wet")
 	Days.current_day = dry
 	# The sun goes down while all is still.
 	await _wake(suite, world)

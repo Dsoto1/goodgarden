@@ -2,7 +2,7 @@
 
 ![The bed and quilt at the left wall, a letter to the left of the door and a loaf on its own stool to the right](cottage-cards/home.jpg)
 
-In the morning, the cat heads around the letter desk to the door. Tap the blanket to change its color. The cat's name goes on the tag and the word the child spelled goes on the pillow. The day's letter, the baker's thank-you and the blanket each have their own touch target. The rug and the middle of the doorway stay open.
+In the morning, the cat lies in its basket until the child goes out, then heads around the letter desk to the door. Tap the blanket to change its color. The cat's name goes on the tag and the word the child spelled goes on the pillow. The day's letter, the baker's thank-you and the blanket each have their own touch target. The rug and the middle of the doorway stay open.
 
 | Tap the loaf | Share it with the family |
 | --- | --- |
