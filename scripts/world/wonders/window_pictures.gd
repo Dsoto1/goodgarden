@@ -259,9 +259,13 @@ func _look_out(anew := false) -> void:
 	outside.mesh_lod_threshold = screen.mesh_lod_threshold
 	if screen.get_camera_3d():
 		_eye.cull_mask = screen.get_camera_3d().cull_mask
-	# The room's own picture gives it the last touch of colour.
+	# The room's own picture gives it the last touch of colour. Neutral, and not
+	# off: without it each material out there would need a program of its own,
+	# and the first look out of the window would stop the game to build them.
 	var air: Environment = world.environment.duplicate()
-	air.adjustment_enabled = false
+	air.adjustment_brightness = 1.0
+	air.adjustment_contrast = 1.0
+	air.adjustment_saturation = 1.0
 	_eye.environment = air
 	outside.render_target_update_mode = SubViewport.UPDATE_ONCE
 	if not RenderingServer.frame_post_draw.is_connected(_soften):
