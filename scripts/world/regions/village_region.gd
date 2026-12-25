@@ -75,6 +75,7 @@ func build() -> void:
 	var square := square_outline()
 	_square(square)
 	Fountain.new().build(self, Vector3.ZERO)
+	add_child(preload("res://scripts/world/wonders/fountain_fish.gd").new())
 	SoundSpot.looping(self, "fountain", Vector3(0, 1.0, 0), 13.0, -6.0)
 	SoundSpot.calling(self, "hens", Vector3(14.3, 0.4, 9.8), 18.0, Vector2(9, 20), -8.0)
 	Props.place(self, "well", Vector3(6.4, 0, 6.0), -0.6, 0.85)
