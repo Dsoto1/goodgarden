@@ -11,6 +11,7 @@ extends Node
 ## In a browser: tools/check_web_pace.js does it on an export that keeps tools/.
 ##
 ## --tier=medium|low|high  --day=97  --frames=120  --only=<scenarios>
+## --level=younger|older|oldest  whose boards are opened
 ## --title waits at the title until the head start is done, as a slower child does.
 ## --who names the scripts that take the most time in each place.
 ## Prints "GUARD {json}" lines. Uses its own throwaway garden.
@@ -57,12 +58,14 @@ func _ready() -> void:
 	add_child(first)
 	OS.low_processor_usage_mode_sleep_usec = 1
 	var tier := "medium"
+	var level := "younger"
 	var only := PackedStringArray(SCENARIOS)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--tier="): tier = arg.substr(7)
 		if arg.begins_with("--only="): only = arg.substr(7).split(",")
 		if arg.begins_with("--frames="): _frames = int(arg.substr(9))
 		if arg.begins_with("--day="): _day = int(arg.substr(6))
+		if arg.begins_with("--level="): level = arg.substr(8)
 		_who = _who or arg == "--who"
 	Settings.persist = false
 	Settings.set_value("scenery_quality", tier)
@@ -81,6 +84,7 @@ func _ready() -> void:
 			await get_tree().process_frame
 		_say("once", {"what": "head start at the title", "ms": Time.get_ticks_msec() - t})
 	await _open_garden("load" in only)
+	Settings.set_value("work_level", level)
 	for s: String in SCENARIOS:
 		if s in only and s != "load":
 			_say("scenario", {"name": s})
@@ -264,7 +268,10 @@ func _boards() -> void:
 	var seen := {}
 	for id: String in Content.activities:
 		var def: ActivityDefinition = Content.get_activity(id)
-		var kind := str(def.steps[0].get("primitive", "")) if not def.steps.is_empty() else ""
+		if def.replay == "once" and WorldState.has_fact(ActivityRunner.completion_fact(id)):
+			continue # it has been done, and doesn't open again
+		var steps := def.at_level(Settings.get_value("work_level")).steps
+		var kind := str(steps[0].get("primitive", "")) if not steps.is_empty() else ""
 		if seen.has(kind) or kind.is_empty():
 			continue
 		seen[kind] = id

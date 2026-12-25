@@ -100,6 +100,12 @@ An activity JSON lists **steps**. Each step names a **primitive**, a reusable ma
 | `sequence_cards` | order, cause and effect, growth over time | when every place is filled, cards out of order slide back | how an apple tree grows |
 | `story_figures` | story manipulation and retelling | none by design: no checks, timers or score | Good Samaritan |
 
+These are the first five; [the content guide](CONTENT_GUIDE.md#primitive-configuration) has them all, with the seven boards for older children.
+
+**Three levels.** `ActivityDefinition.on_day(day).at_level(level)` lays a job's `older` and `oldest` settings over the usual ones and leaves out steps that are for other levels, so a board only ever sees one version. `LearningRecord.LEVELS` is the one list of levels and `level_for()` the one question. A written answer goes through `number_tiles.gd`, and `ActivityStep.ask_sum` puts the sum on the paper once the hands are done.
+
+**Learning.** `LearningRecord` (what was done) and `LearningPlan` (what a parent plans) live in the child's own garden ([contract](design/LEARNING_CONTRACT.md)). `content/curriculum/` and `scripts/learning/curriculum.gd` say what each lesson teaches; `scripts/academy/` and `scripts/ui/academy/` show it to parents. Neither is loaded before the Academy opens.
+
 Steps never write world state. They emit `completed(result)`, and the runner turns results into facts through the definition's `world_effects`, e.g. `"positions": "$space_holes.positions"`. Regions read facts back and rebuild themselves in `sync_with_world()`, which is how the planted row survives reloads and grows over days.
 
 Every step runs on a 1000×560 design-unit board that the workspace scales to fit the screen, so primitives never deal with resolution. Snap tolerance comes from settings ("Easier dragging") in screen pixels and is converted to board units.

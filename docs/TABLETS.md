@@ -14,6 +14,30 @@ Try tapping the picture above the yarn at the Wool Cottage. Touch all six patche
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
 
+## The levels, the learning map and the Parent Academy (2026-12-25, against the live `417b654`)
+
+Measured on a computer without a graphics card, so the numbers only compare the two versions. **No tablet has run this yet.** `tools/guardian_probe.tscn`, day 97, medium scenery, four runs each, the middle value.
+
+| | Live | Now |
+|---|---|---|
+| Scripts per picture, in the garden | 0.81 ms | 0.81 ms |
+| Scripts per picture, evening in the square | 0.82 ms | 0.84 ms |
+| From the button to a saved garden | 3.7 s | 3.2 s |
+| Building a new garden | 3.7 s | 3.5 s |
+| Going into rooms 14 and 42 | 53 and 31 ms | 14 and 15 ms |
+| A morning with rain | 25 ms | 31 ms |
+| Memory of the game's own data | 618 MB | 611 MB |
+| Draw calls, garden with 8 beds | 770 | 789 |
+| Draw calls, busy square | 695 | 704 |
+
+- **First opening of a new board:** 26 to 42 ms, like the old boards (18 to 42). The second time takes about 1 ms.
+- **Growth:** eight rooms, five boards, the backpack and a new morning leave nothing behind.
+- **Learning map and Academy:** nothing of them is read before a grown-up opens the Academy.
+- **Layout:** every board at all three levels, at 1280 × 720 and 1024 × 768, over 8,600 screens: no text cut off, nothing off the table, no target too small. `tools/tablet_layout.tscn -- --level=younger|older|oldest`, one level at a time, with the two flags in the script's head.
+- **A family's gardens:** two gardens and a backup were made by the live version and opened by this one: 27 checks for old facts, levels, siblings, closing right after a job, a new morning, and restoring an old and a new backup. All passed.
+
+**To try on an iPad:** open a letter for "Reaching" and lay the number tiles; drag the saw and the clock's long hand; open the Academy, search, and plan a lesson for a child whose garden is closed.
+
 ## Smooth edges (2026-12-25, against `3f61410`)
 
 The owner sent a close-up of the market stall with steps along every stripe. In a browser "Automatic" starts at Balanced, and Balanced drew the 3D picture without any edge smoothing at 31% of the pixels of a MacBook Air's screen or 38% of an iPad mini's, and enlarged it. A device that had once stepped down drew 15 to 27%. Only the letters and buttons have the screen's full sharpness.
