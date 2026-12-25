@@ -29,7 +29,7 @@ func _ready() -> void:
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
 		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_storybook_paint, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_free_time, test_gentle_evening, test_small_finds,
-		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
+		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_year_of_work, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
 		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_vertical_slice_end_to_end,
 	]
@@ -507,6 +507,10 @@ func test_reaching_boards() -> void:
 	await load("res://tests/reaching_boards.gd").run(self)
 
 
+func test_year_of_work() -> void:
+	await load("res://tests/year_of_work.gd").run(self)
+
+
 func _in_a_garden(file: String, part := "run") -> void:
 	var main: Main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -957,11 +961,12 @@ func test_weeks_3_to_12_activities_build() -> void:
 		check(def != null, "%s exists" % id)
 		if def == null:
 			continue
-		for level: String in ["younger", "older"]:
+		for level: String in LearningRecord.LEVELS:
 			var ctx := {"space_holes": {"count": 4, "positions": [0.2, 0.4, 0.6, 0.8]}, "space_posts": {"count": 4, "positions": [0.2, 0.4, 0.6, 0.8]}}
 			for cfg: Dictionary in def.at_level(level).steps:
 				var step := _make_step(str(cfg["primitive"]), cfg, ctx)
-				check(step != null and not step.is_done and step.get_child_count() > 0, "%s (%s): step %s builds" % [id, level, cfg["id"]])
+				# The garden bed and the clock are painted, without separate pieces.
+				check(step != null and not step.is_done and (step.get_child_count() > 0 or cfg["primitive"] in ["plant_rows", "set_clock"]), "%s (%s): step %s builds" % [id, level, cfg["id"]])
 				step.queue_free()
 
 

@@ -67,6 +67,33 @@
 				"out_of_order": "Some cards came back. What comes first?",
 				"all_good": "Wake, pray, work, eat, learn, sleep. A day with a good rhythm!"
 			}
+		},
+		{
+			"id": "bell",
+			"primitive": "set_clock",
+			"speaker": "elias",
+			"time": "7:00",
+			"step": 60,
+			"from": "12:00",
+			"about": "The breakfast bell rings at",
+			"prompt": "The breakfast bell rings at seven o'clock. Set the clock to seven.",
+			"older": {
+				"time": "6:30",
+				"step": 30,
+				"about": "The supper bell rings at",
+				"prompt": "The supper bell rings at half past six. Set the clock."
+			},
+			"oldest": {
+				"primitive": "set_clock",
+				"speaker": "elias",
+				"mode": "long",
+				"start": "9:15",
+				"time": "11:45",
+				"step": 15,
+				"choices": [120, 150, 165],
+				"about": "We work in the garden",
+				"prompt": "We work in the garden from quarter past nine until quarter to twelve. How long is that? Turn the hands to find out."
+			}
 		}
 	],
 	"outro": [

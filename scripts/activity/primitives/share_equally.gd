@@ -29,6 +29,7 @@ const PILE := Rect2(80, 358, 840, 184)
 var plates: Array[DropSlot] = []
 var leftover: DropSlot
 var pieces: Array[DragPiece] = []
+var _apart := 160.0 # from plate to plate
 
 
 func _build() -> void:
@@ -37,6 +38,7 @@ func _build() -> void:
 	var has_left: bool = config.get("leftover", false)
 	var spots := n + (1 if has_left else 0)
 	var gap := (BOARD_SIZE.x - 40) / spots
+	_apart = gap
 	for i in n:
 		var p := DropSlot.create("share", PLATE, {"label": tr(str(names[i])) if i < names.size() else "", "look": str(config.get("look", "basket"))})
 		p.capacity = 99
@@ -55,7 +57,7 @@ func _build() -> void:
 	# Even the twenty-three-piece share stays in two countable rows.
 	var columns := ceili(total / 2.0)
 	for i in total:
-		var p := DragPiece.create(kind, Vector2(54, 54))
+		var p := DragPiece.create(kind, Vector2(54, 54), {"plain": total > 20})
 		var across := mini(columns, total - (i / columns) * columns)
 		var pitch := minf(88, (PILE.size.x - 32) / columns)
 		p.home = PILE.get_center() + Vector2((i % columns - (across - 1) * .5) * pitch, (i / columns - .5) * 77) - p.size / 2
@@ -98,7 +100,9 @@ func _on_dropped(p: DragPiece) -> void:
 ## The pieces on a plate sit in tidy rows, so they can be counted.
 func _lay(place: DropSlot) -> void:
 	var n := place.contents.size()
-	var cols := mini(4, maxi(n, 1))
+	# No wider than the plate next to it allows, in rows of the same length.
+	var fits := clampi(int((_apart - 54.0) / 36.0) + 1, 2, 4)
+	var cols := maxi(1, n if n <= fits else mini(fits, ceili(n / 2.0)))
 	var rows := ceili(n / float(cols))
 	for i in n:
 		var c := place.contents[i]

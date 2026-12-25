@@ -41,6 +41,26 @@
 	],
 	"steps": [
 		{
+			"id": "when",
+			"primitive": "set_clock",
+			"levels": ["older", "oldest"],
+			"speaker": "tobias",
+			"time": "7:30",
+			"step": 30,
+			"about": "Breakfast is at",
+			"prompt": "First, the time. We eat at half past seven. Set the clock.",
+			"oldest": {
+				"primitive": "set_clock",
+				"speaker": "tobias",
+				"mode": "later",
+				"start": "6:40",
+				"minutes": 35,
+				"step": 5,
+				"about": "The oats go on the fire at",
+				"prompt": "The oats go on the fire at twenty to seven, and they cook for 35 minutes. When can we eat?"
+			}
+		},
+		{
 			"id": "weigh",
 			"primitive": "balance_scale",
 			"speaker": "tobias",

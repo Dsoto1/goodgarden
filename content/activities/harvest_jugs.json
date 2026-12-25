@@ -73,6 +73,22 @@
 				"too_full": "Over the line! Tap that jug to pour it back.",
 				"all_good": "Every jug filled. The tables are nearly ready!"
 			}
+		},
+		{
+			"id": "when",
+			"primitive": "set_clock",
+			"levels": ["older", "oldest"],
+			"speaker": "ruth",
+			"time": "5:30",
+			"step": 30,
+			"about": "The feast begins at",
+			"prompt": "The feast begins at half past five. Set the clock, so nobody is late.",
+			"oldest": {
+				"time": "5:35",
+				"step": 5,
+				"asks": "words",
+				"prompt": "When does the feast begin? Set the clock, so nobody is late."
+			}
 		}
 	],
 	"outro": [

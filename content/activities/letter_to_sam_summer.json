@@ -39,6 +39,31 @@
 	],
 	"steps": [
 		{
+			"id": "programme",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "miriam",
+			"heading": "Bellhaven Summer Fair",
+			"rows": [
+				["Time", "Where", "What"],
+				["10:00", "The square", "Music and dancing"],
+				["11:30", "The library", "Sam reads aloud"],
+				["1:00", "The bridge", "Boat race"],
+				["3:15", "The square", "The great cake"]
+			],
+			"questions": [
+				{"ask": "You'd like to hear Sam. When?", "line": 1},
+				{"ask": "What happens in the square in the afternoon?", "line": 3},
+				{
+					"ask": "How long is it from the boat race until the cake?",
+					"choices": ["1 hour 15 minutes", "2 hours", "2 hours 15 minutes"],
+					"answer": 2,
+					"line": 3
+				}
+			],
+			"prompt": "Here's the programme that Sam painted for the fair. Find the line that gives the answer."
+		},
+		{
 			"id": "letter",
 			"primitive": "compose_letter",
 			"speaker": "miriam",

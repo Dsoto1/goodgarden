@@ -445,12 +445,18 @@ func _settings_tab() -> void:
 	level_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	level_row.add_child(level_label)
 	var level := OptionButton.new()
-	level.add_item(tr("Younger (about 5 to 7)"))
-	level.add_item(tr("Older (about 8 to 10)"))
-	level.select(1 if Settings.get_value("work_level") == "older" else 0)
-	level.item_selected.connect(func(i: int) -> void: Settings.set_value("work_level", "older" if i == 1 else "younger"))
+	level.name = "WorkLevel"
+	var asks := UiStyle.label("", "SmallLabel")
+	for name: String in LearningRecord.LEVELS:
+		level.add_item(tr(LearningRecord.LEVEL_NAMES[name][0]))
+	level.select(LearningRecord.LEVELS.find(LearningRecord.level_for()))
+	asks.text = tr(LearningRecord.LEVEL_NAMES[LearningRecord.level_for()][1])
+	level.item_selected.connect(func(i: int) -> void:
+		Settings.set_value("work_level", LearningRecord.LEVELS[i])
+		asks.text = tr(LearningRecord.LEVEL_NAMES[LearningRecord.LEVELS[i]][1]))
 	level_row.add_child(level)
-	play.add_child(UiStyle.label(tr("Older children get bigger numbers and fewer helps in the same work. Bible stories are the same for everyone."), "SmallLabel"))
+	play.add_child(asks)
+	play.add_child(UiStyle.label(tr("Only you choose the level; the game never changes it by itself. Work already done stays done. Bible stories are the same for everyone."), "SmallLabel"))
 	_check(play, tr("A little bird shows the way to the next job"), "guide_bird")
 	_check(play, tr("Offer real-world invitations"), "real_world_invitations")
 	_check(play, tr("Pets may walk with my child"), "pets_follow")

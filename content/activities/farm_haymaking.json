@@ -54,11 +54,17 @@
 				"per_slot": 4,
 				"show_dimples": false,
 				"prompt": "Four armfuls in each of five bundles. No dips to help: count in fours.",
-				"hint": "Count the armfuls as you put them in. Stop at four, then start the next bundle."
+				"hint": "Count the armfuls as you put them in. Stop at four, then start the next bundle.",
+				"ask": "times"
 			},
 			"feedback": {
 				"full": "That bundle is full. Try the next one.",
 				"all_good": "{Total} armfuls in {places} bundles! The barn will smell of summer all winter."
+			},
+			"oldest": {
+				"per_slot": 7,
+				"prompt": "Seven armfuls in each of five bundles. How many is that?",
+				"hint": "Count the armfuls as you put them in. Stop at seven, then start the next bundle."
 			}
 		}
 	],
@@ -86,5 +92,13 @@
 			}
 		]
 	},
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"outro": [
+			{
+				"speaker": "hannah",
+				"text": "Five bundles of seven: thirty-five armfuls! Make hay while the sun shines."
+			}
+		]
+	}
 }

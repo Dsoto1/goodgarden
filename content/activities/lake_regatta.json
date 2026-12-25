@@ -39,6 +39,27 @@
 	],
 	"steps": [
 		{
+			"id": "when",
+			"primitive": "set_clock",
+			"speaker": "finn",
+			"time": "10:00",
+			"step": 60,
+			"from": "12:00",
+			"about": "The race starts at",
+			"prompt": "The race starts at ten o'clock. Set the clock to ten.",
+			"older": {"time": "2:15", "step": 15, "prompt": "The race starts at quarter past two. Set the clock."},
+			"oldest": {
+				"primitive": "set_clock",
+				"speaker": "finn",
+				"mode": "later",
+				"start": "1:40",
+				"minutes": 55,
+				"step": 5,
+				"about": "The race starts at",
+				"prompt": "The race starts at twenty to two, and it lasts 55 minutes. When is it over?"
+			}
+		},
+		{
 			"id": "course",
 			"primitive": "follow_directions",
 			"speaker": "finn",

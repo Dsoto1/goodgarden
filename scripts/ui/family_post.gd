@@ -56,7 +56,7 @@ func _home() -> void:
 	_clear("My family")
 	if Family.can_read() and not Family.tree().is_empty():
 		_button("Our family tree", "tree", _tree)
-	var older: bool = Settings.get_value("work_level") == "older"
+	var older: bool = LearningRecord.level_for() != "younger"
 	for slot in range(1, SaveService.GARDENS + 1):
 		var person := Family.peer(slot)
 		if person.is_empty() or person.token.is_empty():
@@ -96,7 +96,7 @@ func _pick(person: Dictionary, notes: bool, key: String) -> void:
 		return
 	_note = key
 	_clear("To " + person.name)
-	var older: bool = Settings.get_value("work_level") == "older"
+	var older: bool = LearningRecord.level_for() != "younger"
 	var words := Family.words(_note, older, person.older)
 	_picture(_gift, Family.NOTES[_note][0], words)
 	AudioService.narrate(words)

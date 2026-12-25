@@ -70,7 +70,8 @@
 			},
 			"feedback": {
 				"all_good": "Fair shares: {n} bundles each! Warm, full cows."
-			}
+			},
+			"oldest": {"total": 33, "ask": true}
 		}
 	],
 	"outro": [

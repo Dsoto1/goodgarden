@@ -40,6 +40,17 @@
 	],
 	"steps": [
 		{
+			"id": "when",
+			"primitive": "set_clock",
+			"levels": ["oldest"],
+			"speaker": "ruth",
+			"time": "7:45",
+			"step": 15,
+			"asks": "words",
+			"about": "Mrs. Hannah brings the milk at",
+			"prompt": "When do we have to be ready? Set the clock."
+		},
+		{
 			"id": "pour",
 			"primitive": "pour_to_line",
 			"speaker": "ruth",

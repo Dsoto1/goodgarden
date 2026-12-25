@@ -64,6 +64,40 @@
 				"out_of_order": "Some cards came back. What must come first?",
 				"all_good": "Load, untie, raise, hoist, and away! That's how a ship sets sail."
 			}
+		},
+		{
+			"id": "when",
+			"primitive": "set_clock",
+			"speaker": "mara",
+			"time": "8:00",
+			"step": 60,
+			"from": "12:00",
+			"about": "We sail at",
+			"prompt": "We sail at eight o'clock. Set the ship's clock to eight.",
+			"older": {"time": "9:30", "step": 30, "prompt": "We sail at half past nine. Set the ship's clock."},
+			"oldest": {
+				"primitive": "read_and_find",
+				"speaker": "mara",
+				"heading": "Boats from the harbour",
+				"rows": [
+					["Boat", "Leaves", "Arrives", "Goes to"],
+					["Swallow", "8:15", "9:00", "The lighthouse"],
+					["Marigold", "10:30", "12:15", "Heron Island"],
+					["Pelican", "2:00", "2:45", "The lighthouse"],
+					["Annie", "4:45", "6:15", "Stone Bay"]
+				],
+				"questions": [
+					{"ask": "Someone wants to go to the lighthouse in the afternoon. Which boat?", "line": 2},
+					{"ask": "Which boat is on the water longest?", "line": 1},
+					{
+						"ask": "How long does the Swallow need to the lighthouse?",
+						"choices": ["15 minutes", "45 minutes", "1 hour"],
+						"answer": 1,
+						"line": 0
+					}
+				],
+				"prompt": "Order matters on the board, too. People ask about their boats. Find the right line."
+			}
 		}
 	],
 	"outro": [

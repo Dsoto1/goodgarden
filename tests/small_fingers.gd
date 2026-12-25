@@ -174,7 +174,7 @@ static func _letters(suite: Node) -> void:
 	var same_colour: Array[String] = []
 	var seen := 0
 	for work: ActivityDefinition in Content.activities.values():
-		for level: String in ["younger", "older"]:
+		for level: String in LearningRecord.LEVELS:
 			for config: Dictionary in work.at_level(level).steps:
 				if config.get("primitive", "") != "compose_letter":
 					continue

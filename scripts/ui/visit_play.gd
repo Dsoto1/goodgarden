@@ -106,7 +106,7 @@ func begin(n: int, complete: Callable) -> void:
 	_undo = UiStyle.story_button(tr("Undo"), false, "restart")
 	_undo.pressed.connect(_step_back)
 	_place(_undo, Rect2(520,563,204,74))
-	turn = 1 if Settings.get_value("work_level") == "older" else 0
+	turn = LearningRecord.LEVELS.find(LearningRecord.level_for())
 	if not Journal.find_entry("found", Pages.REF + str(n)).is_empty():
 		turn = mini(2, turn + 1)
 	_reset = Timer.new()

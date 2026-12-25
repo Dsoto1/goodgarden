@@ -326,11 +326,11 @@ func _draw() -> void:
 
 func _draw_knife(card: Control, into: int) -> void:
 	var face := LiteracyArt.bevel(card, Rect2(Vector2(2, 2), card.size - Vector2(4, 4)), LiteracyArt.MAPLE if into != parts else Color("6f9f5c"), 4, 9)
-	var c := Vector2(face.get_center().x, face.position.y + 31)
-	card.draw_circle(c, 25, Color("d79a52"), true, -1, true)
-	card.draw_arc(c, 25, 0, TAU, 32, Color("7a4521"), 2.5, true)
+	var c := Vector2(face.get_center().x, face.position.y + 26)
+	card.draw_circle(c, 22, Color("d79a52"), true, -1, true)
+	card.draw_arc(c, 22, 0, TAU, 32, Color("7a4521"), 2.5, true)
 	for i in into:
-		card.draw_line(c, c + Vector2.from_angle(TOP + TAU * i / into) * 25, Color("fff0c9"), 2.5, true)
+		card.draw_line(c, c + Vector2.from_angle(TOP + TAU * i / into) * 22, Color("fff0c9"), 2.5, true)
 	card.draw_string(UiStyle.font(), Vector2(4, face.end.y - 6), Fraction.parts(into), HORIZONTAL_ALIGNMENT_CENTER, card.size.x - 8, 20, PieceArt.INK)
 
 

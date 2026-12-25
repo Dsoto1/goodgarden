@@ -40,6 +40,17 @@
 	],
 	"steps": [
 		{
+			"id": "saw",
+			"primitive": "cut_timber",
+			"levels": ["oldest"],
+			"speaker": "amos",
+			"length": 90,
+			"cuts": [35, 25],
+			"names": ["The roof", "The floor"],
+			"write": true,
+			"prompt": "First we saw the wood. Measure twice, cut once! Slide the saw to the right place on the ruler."
+		},
+		{
 			"id": "build",
 			"primitive": "fit_shapes",
 			"speaker": "amos",
@@ -197,5 +208,17 @@
 	"replay": "once",
 	"real_world_invitation": "rw_shape_hunt",
 	"journal_line": "I built a birdhouse with Mr. Amos, and we put it up in Miss Miriam's garden.",
-	"unavailable_text": "The birdhouse is built. Look for it in Miss Miriam's garden!"
+	"unavailable_text": "The birdhouse is built. Look for it in Miss Miriam's garden!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "amos",
+				"text": "The birds in Miss Miriam's garden need somewhere safe to nest. Shall we build them a house?"
+			},
+			{
+				"speaker": "amos",
+				"text": "The walls are ready, but the roof and the floor are still one long board. You saw them, and then we put the pieces together."
+			}
+		]
+	}
 }

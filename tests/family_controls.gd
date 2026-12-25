@@ -47,6 +47,7 @@ static func run(suite: Node) -> void:
 	await _guard(suite)
 	await _panel(suite, 1.0)
 	await _panel(suite, 1.6)
+	_level_choice(suite)
 	_switching_children(suite, original)
 
 	SaveService.path = original + ".controls_fern"
@@ -84,7 +85,7 @@ static func _suggestions(suite: Node) -> void:
 	var all_real := true
 	var all_placed := true
 	var any_story := false
-	for level: String in ["younger", "older"]:
+	for level: String in LearningRecord.LEVELS:
 		for k: Array in Paths.KINDS:
 			var ideas := Paths.suggestions(PackedStringArray([str(k[0])]), level)
 			suite.check(ideas.size() >= 2 and ideas.size() <= 3, "2 to 3 ideas for %s at %s level (got %d)" % [k[0], level, ideas.size()])
@@ -109,9 +110,16 @@ static func _suggestions(suite: Node) -> void:
 			shown = true
 			break
 	suite.check(shown, "found work with an older variant to compare")
+	var honey := Content.get_activity("abbey_honey_crates")
+	suite.check(Paths.practises(honey, "younger")[0] == "writing how many altogether" and Paths.practises(honey, "older")[0] == "multiplication: 3 × 8" and Paths.practises(honey, "oldest")[0] == "multiplication in rows: 7 × 8", "each level says what its own board asks")
+	var told := true
+	for def: ActivityDefinition in Content.activities.values():
+		if def.steps.any(func(cfg: Dictionary) -> bool: return cfg.has("oldest")):
+			told = told and Paths.practises(def, "oldest").size() > 0 and not ", ".join(Paths.practises(def, "oldest")).contains("older")
+	suite.check(told, "work with a third level says so to the parents")
 	var repeats := 0
 	for def: ActivityDefinition in Content.activities.values():
-		for level: String in ["younger", "older"]:
+		for level: String in LearningRecord.LEVELS:
 			var said := Paths.practises(def, level)
 			var unique := {}
 			for line in said:
@@ -279,6 +287,25 @@ static func _panel(suite: Node, scale: float) -> void:
 	Limit.set_limit(0)
 	WorldState.clear_fact(Limit.EXTRA)
 	Paths.set_chosen(PackedStringArray())
+
+
+## The grown-ups' page: three levels by name, and only the one they pick.
+static func _level_choice(suite: Node) -> void:
+	Settings.set_value("work_level", "younger")
+	var panel := ParentPanel.new()
+	suite.add_child(panel)
+	panel.open(940)
+	panel._body = VBoxContainer.new()
+	panel.content.add_child(panel._body)
+	panel._settings_tab()
+	var pick := panel.find_child("WorkLevel", true, false) as OptionButton
+	suite.check(pick != null and pick.item_count == 3 and pick.selected == 0, "three levels to choose from, at the one chosen")
+	var told := func() -> bool: return panel.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text == LearningRecord.LEVEL_NAMES[LearningRecord.level_for()][1])
+	for i in [2, 1, 0]:
+		pick.select(i)
+		pick.item_selected.emit(i)
+		suite.check(LearningRecord.level_for() == LearningRecord.LEVELS[i] and told.call(), "%s: chosen, and told what it asks" % LearningRecord.LEVEL_NAMES[LearningRecord.LEVELS[i]][0])
+	panel.free()
 
 
 static func _switching_children(suite: Node, original: String) -> void:

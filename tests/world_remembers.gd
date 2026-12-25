@@ -14,7 +14,7 @@ const PLACES := {
 
 
 static func run(suite: Node) -> void:
-	for level: String in ["younger", "older"]:
+	for level: String in LearningRecord.LEVELS:
 		for id: String in PLACES:
 			_board(suite, id, level)
 	var path := SaveService.path

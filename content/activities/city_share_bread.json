@@ -63,6 +63,15 @@
 			},
 			"feedback": {
 				"all_good": "{n} loaves for every family. Nobody will go hungry tonight."
+			},
+			"oldest": {
+				"primitive": "share_loaf",
+				"speaker": "greta",
+				"cuts": [3, 4, 6, 8],
+				"orders": [{"part": "1/2", "name": "The Millers"}, {"part": "1/3", "name": "The Brooks"}],
+				"left": ["1/3", "1/4", "1/6"],
+				"prompt": "Half the loaf for the Millers and a third for the Brooks. How do you cut it, so that both come out right?",
+				"feedback": {"all_good": "Everyone gets as much as they need. Nobody will go hungry tonight."}
 			}
 		}
 	],
@@ -87,5 +96,18 @@
 	"replay": "once",
 	"real_world_invitation": "rw_share_bread",
 	"journal_line": "I shared bread fairly among families in Bellhaven who needed it.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "greta",
+				"text": "Not everyone in Bellhaven has enough to eat in winter. The baker gave us his biggest loaf to share."
+			},
+			{
+				"speaker": "greta",
+				"text": "The Millers are six at home, so they get half of it. The Brooks are four, and get a third. The rest goes to the soup kitchen."
+			}
+		],
+		"journal_line": "I shared a big loaf in Bellhaven: a half, a third, and the rest for the soup kitchen."
+	}
 }

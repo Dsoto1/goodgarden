@@ -73,6 +73,18 @@
 				"heavy": "Now the sugar side is lower. It's too heavy. Take a scoop out.",
 				"all_good": "Level! Plums and sugar, just right."
 			}
+		},
+		{
+			"id": "when",
+			"primitive": "set_clock",
+			"levels": ["oldest"],
+			"speaker": "hannah",
+			"mode": "later",
+			"start": "10:50",
+			"minutes": 45,
+			"step": 5,
+			"about": "The jam goes on the fire at",
+			"prompt": "It's ten to eleven, and the jam has to simmer for 45 minutes. When do we take it off the fire?"
 		}
 	],
 	"outro": [

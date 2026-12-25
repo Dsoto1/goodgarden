@@ -64,7 +64,8 @@
 			},
 			"feedback": {
 				"all_good": "Fair shares: {n} seeds each!"
-			}
+			},
+			"oldest": {"total": 28, "ask": true}
 		}
 	],
 	"outro": [

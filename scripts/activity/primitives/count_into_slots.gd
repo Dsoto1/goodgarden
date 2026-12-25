@@ -63,7 +63,7 @@ func _build() -> void:
 	var kind := str(config.get("piece", "bean_seed"))
 	for i in total:
 		# Rolls and hay bundles are a little bigger than seeds and drops.
-		var p := DragPiece.create(kind, Vector2(40, 30) if _baskets() else Vector2(30, 22))
+		var p := DragPiece.create(kind, Vector2(40, 30) if _baskets() else Vector2(30, 22), {"plain": _counts.max() > 5})
 		p.home = _bowl + _bowl_offset(i, total) - p.size / 2.0
 		p.position = p.home
 		p.dropped.connect(_on_dropped)
@@ -232,7 +232,9 @@ func _ask() -> void:
 	match str(config.ask):
 		"sum": parts = [" + ".join(numbers) + " =", _needed()]
 		"times": parts = ["%d × %d =" % [_counts.size(), _per_slot], _needed()]
-	ask_sum(parts, Rect2(170, 8, 660, 92), Rect2(36, 410, 928, 134), "How many are there altogether? Write it on the paper.", \
+	# Watered beans stand tall: there the paper lies below them.
+	var tall := _container() == "plant"
+	ask_sum(parts, Rect2(170, 352, 660, 84) if tall else Rect2(170, 8, 660, 92), Rect2(36, 444, 928, 112) if tall else Rect2(36, 410, 928, 134), "How many are there altogether? Write it on the paper.", \
 		tr("Count on, one after the other: %s…") % ", ".join(on), _finish)
 
 

@@ -116,6 +116,25 @@
 			"feedback": {
 				"all_good": "A full oven, one last time this year! Thank you, my faithful helper."
 			}
+		},
+		{
+			"id": "wheat",
+			"primitive": "tens_and_ones",
+			"speaker": "tobias",
+			"mode": "count",
+			"number": 27,
+			"prompt": "One more thing: wheat for the great wreath. Lay the ears in the rack, and tie every ten. How many are there?",
+			"older": {
+				"mode": "add",
+				"number": 34,
+				"by": 12,
+				"prompt": "One more thing: wheat for the great wreath. 34 ears lie here, and 12 more come. How many are there?"
+			},
+			"oldest": {
+				"number": 57,
+				"by": 36,
+				"prompt": "One more thing: wheat for the great wreath. 57 ears lie here, and 36 more come. How many are there?"
+			}
 		}
 	],
 	"outro": [

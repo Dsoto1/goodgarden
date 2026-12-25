@@ -52,7 +52,7 @@ static func run(suite: Node) -> void:
 static func _ovens(suite: Node) -> void:
 	var errors := []
 	for id in ["harvest_loaves", "lantern_buns", "road_bread_trays", "oven_bake"]:
-		for level in ["younger", "older"]:
+		for level in LearningRecord.LEVELS:
 			var cfg: Dictionary = Content.get_activity(id).at_level(level).steps[0]
 			var step: ActivityStep = suite._make_step("match_to_outline", cfg)
 			var o: Array = cfg["oven"]

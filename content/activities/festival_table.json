@@ -139,6 +139,30 @@
 				"mismatch": "Hmm, that doesn't fit there. Look closely at the shape.",
 				"all_good": "Every place is set for our guests!"
 			}
+		},
+		{
+			"id": "guests",
+			"primitive": "plant_rows",
+			"levels": ["older", "oldest"],
+			"speaker": "tobias",
+			"look": "crates",
+			"rows": 4,
+			"each": 5,
+			"plant": "bread_roll",
+			"one": "roll",
+			"many": "rolls",
+			"prompt": "Now a roll for every guest: four tables, and five guests at each.",
+			"oldest": {
+				"primitive": "plant_rows",
+				"speaker": "tobias",
+				"look": "crates",
+				"total": 36,
+				"ways": 3,
+				"plant": "bread_roll",
+				"one": "guest",
+				"many": "guests",
+				"prompt": "Thirty-six guests, and the same number at every table. How could they sit? Lay a roll for each, and find three ways."
+			}
 		}
 	],
 	"outro": [
