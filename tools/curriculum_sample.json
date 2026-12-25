@@ -1,6 +1,6 @@
 {
 	"id": "curriculum_sample",
-	"comment": "A made-up garden for tools/ask_curriculum.tscn. No real child's garden was read for it. 'garden' has the shape of a save, 'record' that of LearningRecord.read(), 'plan' that of LearningPlan.items().",
+	"comment": "A made-up garden for tools/ask_curriculum.tscn. No real child's garden was read for it. 'garden' has the shape of a save, 'record' that of LearningRecord.read(), 'plan' that of the \"items\" in LearningPlan.papers(child).",
 	"placement": {"math": "older", "": "younger"},
 	"garden": {
 		"days": {"current_day": 52},

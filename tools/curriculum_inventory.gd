@@ -54,7 +54,7 @@ static func _head(map: Curriculum) -> void:
 	_say()
 	_say("- **Size** is how many things the child places, chooses or answers. It isn't a time. The game has never recorded how long work takes, so no durations are given.")
 	_say("- **When** uses garden days (day 1 is a Monday in spring). \"Days 57–61\" means the work is only there that week. \"From day 8\" means it stays.")
-	_say("- Two values with an arrow are First steps → Growing. One value means the board is the same at both levels.")
+	_say("- Values with an arrow go from level to level: %s. One value means the board is the same at each. A dash means the level doesn't have it." % " → ".join(PackedStringArray(map.game_levels().map(func(l: String) -> String: return str(map.level(l)["label"])))))
 	_say("- **↻** can be repeated on other days. **1×** is offered once.")
 	_say()
 
@@ -114,30 +114,34 @@ static func _activities(map: Curriculum) -> void:
 		_say("|---|---|---|---|---|---|---|---|")
 		for id: String in by_place[place]:
 			var def: ActivityDefinition = Content.activities[id]
-			_say("| **%s**<br>`%s` %s | %s | %s | %s | %s | %s | %s | %s |" % [def.title, id, "↻" if def.replay == "free" else "1×", "; ".join(def.concepts), _boards(def), _pair(str(map.moves(id, "younger")), str(map.moves(id, "older"))), _links(map, id), _when(map, id), _needs(def), "`%s`" % def.real_world_invitation if not def.real_world_invitation.is_empty() else "–"])
+			_say("| **%s**<br>`%s` %s | %s | %s | %s | %s | %s | %s | %s |" % [def.title, id, "↻" if def.replay == "free" else "1×", "; ".join(def.concepts), _boards(map, def), _by_level(map.game_levels().map(func(l: String) -> String: return str(map.moves(id, l)))), _links(map, id), _when(map, id), _needs(def), "`%s`" % def.real_world_invitation if not def.real_world_invitation.is_empty() else "–"])
 		_say()
 
 
-static func _pair(a: String, b: String) -> String:
-	return a if a == b else "%s → %s" % [a, b]
+## One value for each level, or a single one when they are all alike.
+static func _by_level(values: Array) -> String:
+	return values[0] if values.all(func(v: String) -> bool: return v == values[0]) else " → ".join(PackedStringArray(values))
 
 
-static func _boards(def: ActivityDefinition) -> String:
+static func _boards(map: Curriculum, def: ActivityDefinition) -> String:
+	var facts := _facts(map, def)
 	var out := PackedStringArray()
-	var young := def.at_level("younger").steps
-	var old := def.at_level("older").steps
-	var a := {}
-	var b := {}
-	for i in young.size():
-		var x := BoardFacts.of(young[i], a)
-		var y := BoardFacts.of(old[i], b)
-		a[str(young[i]["id"])] = x
-		b[str(old[i]["id"])] = y
-		var board := str(young[i]["primitive"])
-		out.append("%s: %s" % [board.replace("_", " "), _pair(_asks(board, x), _asks(board, y))])
+	for step: Dictionary in def.steps:
+		var board := str(step["primitive"])
+		var asks := facts.map(func(f: Dictionary) -> String: return _asks(board, f[str(step["id"])]) if f.has(str(step["id"])) else "–")
+		out.append("%s: %s" % [board.replace("_", " "), _by_level(asks)])
 	if not def.variations.is_empty():
 		out.append("%d other boards on set days" % def.variations.size())
 	return "<br>".join(out)
+
+
+## What each step asks, for each level: [{step id: facts}].
+static func _facts(map: Curriculum, def: ActivityDefinition) -> Array:
+	return map.game_levels().map(func(l: String) -> Dictionary:
+		var out := {}
+		for step: Dictionary in def.at_level(l).steps:
+			out[str(step["id"])] = BoardFacts.of(step, out)
+		return out)
 
 
 ## The size of a board in a few words.
@@ -174,7 +178,7 @@ static func _links(map: Curriculum, id: String) -> String:
 	var prayer: bool = Content.activities[id].prayer
 	for skill: String in seen:
 		var marks: Dictionary = seen[skill]
-		out.append("`%s` %s" % [skill, _pair(marks.get("younger", "–"), marks.get("older", "–"))])
+		out.append("`%s` %s" % [skill, _by_level(map.game_levels().map(func(l: String) -> String: return str(marks.get(l, "–"))))])
 	return "<br>".join(out) if not out.is_empty() else ("A prayer: never linked" if prayer else "–")
 
 
@@ -311,13 +315,13 @@ static func _found(map: Curriculum) -> void:
 		var stays := map.openings(id).any(func(o: Dictionary) -> bool: return o["until_day"] == 0)
 		if not stays:
 			(free_gone if def.replay == "free" else once_gone).append(id)
-		if _same(def):
+		if _same(map, def):
 			alike.append(id)
 		if map.guided_days(id).is_empty():
 			unled.append(id)
 	_list("Repeatable, but gone when its week ends", "The file says `replay: free`, yet the only way in closes with the week.", free_gone)
 	_list("Offered once, in one week", "If the child misses the week, the work doesn't come back in this garden. After it is done it can't be done again in the village.", once_gone)
-	_list("The same board at both levels", "Nothing the map can measure changes for older children. Words, hints or stories may still differ.", alike)
+	_list("The same board at every level", "Nothing the map can measure changes for older children. Words, hints or stories may still differ.", alike)
 	_list("Never the day's own letter", "Found by exploring, or named in a letter's small jobs.", unled)
 	var thin := []
 	var silent := []
@@ -344,13 +348,9 @@ static func _found(map: Curriculum) -> void:
 		_say("- `%s`: %s" % [str(id), ", ".join(PackedStringArray((wide[id] as Array).map(func(s: String) -> String: return map.label(s)))).to_lower()])
 
 
-static func _same(def: ActivityDefinition) -> bool:
-	var young := def.at_level("younger").steps
-	var old := def.at_level("older").steps
-	for i in young.size():
-		if str(BoardFacts.of(young[i])) != str(BoardFacts.of(old[i])):
-			return false
-	return true
+static func _same(map: Curriculum, def: ActivityDefinition) -> bool:
+	var facts := _facts(map, def)
+	return facts.all(func(f: Dictionary) -> bool: return str(f) == str(facts[0]))
 
 
 static func _list(title: String, about: String, ids: Array) -> void:

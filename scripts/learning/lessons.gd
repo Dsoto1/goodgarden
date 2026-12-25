@@ -228,12 +228,30 @@ static func why(map: Curriculum, reason: String) -> String:
 
 # --- Units ---------------------------------------------------------------------
 
-## A unit as LearningPlan keeps it: {"id", "name", "lessons": [ids]}. The
-## samples in units.json add "about" and "why" for a grown-up to read. What is
-## wrong with one, or [].
+## The lessons on the map in a unit. A unit may list ids, as the samples in
+## units.json do, or things to do, as the Parent Academy keeps them:
+## [{"lesson": id}, {"title": "Bake at home"}]. The family's own aren't here.
+static func lesson_ids(unit: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Variant in unit.get("lessons", []):
+		var id := str(entry.get("lesson", "")) if entry is Dictionary else str(entry)
+		if not id.is_empty():
+			out.append(id)
+	return out
+
+
+## A gathered or sample unit in the Parent Academy's shape. Only activities
+## are lessons there. A room, a book or something for home goes in by title.
+## Nothing is stored here.
+static func for_papers(map: Curriculum, unit: Dictionary) -> Dictionary:
+	return {"title": str(unit.get("title", unit.get("name", ""))), "about": str(unit.get("about", "")),
+		"lessons": lesson_ids(unit).map(func(id: String) -> Dictionary: return {"lesson": id} if Curriculum.is_activity(id) else {"title": map.label(id)})}
+
+
+## What is wrong with a unit, or [].
 static func check_unit(map: Curriculum, unit: Dictionary) -> PackedStringArray:
 	var errors := PackedStringArray()
-	var name := str(unit.get("name", ""))
+	var name := str(unit.get("title", unit.get("name", "")))
 	if name.is_empty():
 		errors.append("a unit needs a name")
 	var lessons: Variant = unit.get("lessons", [])
@@ -241,8 +259,8 @@ static func check_unit(map: Curriculum, unit: Dictionary) -> PackedStringArray:
 		errors.append("unit '%s' has no lessons" % name)
 		return errors
 	var used := {}
-	for lesson: Variant in lessons:
-		if not lesson is String or not exists(map, lesson):
+	for lesson in lesson_ids(unit):
+		if not exists(map, lesson):
 			errors.append("unit '%s' uses unknown lesson '%s'" % [name, lesson])
 		elif map.materials.get(lesson, {}).get("private", false) or _is_prayer(lesson):
 			errors.append("unit '%s': '%s' is private or a prayer, and is never assigned" % [name, lesson])
@@ -267,8 +285,8 @@ static func _is_prayer(material: String) -> bool:
 ## A unit looked at in one garden: which parts are there now, where, what each
 ## touches, and other work for the same skills when a part can't be begun.
 static func look_at_unit(map: Curriculum, unit: Dictionary, where: Dictionary) -> Dictionary:
-	var out := {"id": unit.get("id", ""), "name": map.tr(str(unit.get("name", ""))), "about": map.tr(str(unit.get("about", ""))), "lessons": [], "subjects": [], "skills": [], "passages": [], "moves": 0, "ready_now": 0}
-	var in_unit: Array = unit.get("lessons", [])
+	var out := {"id": unit.get("id", ""), "name": map.tr(str(unit.get("title", unit.get("name", "")))), "about": map.tr(str(unit.get("about", ""))), "lessons": [], "subjects": [], "skills": [], "passages": [], "moves": 0, "ready_now": 0}
+	var in_unit := lesson_ids(unit)
 	for use: String in in_unit:
 		if not exists(map, use):
 			continue
@@ -311,8 +329,8 @@ static func _first_subject(map: Curriculum, material: String) -> String:
 ##   with "subjects": [...] to keep only some, "now": true for work that can
 ##   be begun today, and "limit".
 ##   {"passage": "good_shepherd"} or {"book": "mark", "chapter": 4}
-## The result has a name and lessons, ready for LearningPlan.save_unit() once
-## a grown-up has changed it as they like.
+## The result has a name and lessons for a grown-up to change as they like.
+## for_papers() puts it in the shape the family's papers keep.
 static func gather(map: Curriculum, wish: Dictionary, where: Dictionary) -> Dictionary:
 	var found: Array[String] = []
 	for material: String in map.topics.get(str(wish.get("topic", "")), {}).get("materials", []):

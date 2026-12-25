@@ -248,6 +248,7 @@ static func _record(suite: Node, map: Curriculum) -> void:
 	suite.eq(alone.lesson("share_seeds")["states"], ["encountered", "attempted", "independent", "reviewed"], "the contract's words for one lesson")
 	var mixed := _reading(map, {}, {"share_seeds": row.call(2, 1, "younger", 2)})
 	suite.check(mixed.has(SHARE, "assisted") and mixed.has(SHARE, "independent") and not mixed.has(SHARE, "reviewed"), "two days, one of them with help, isn't twice alone")
+	suite.check(mixed.about(SHARE)["occasions"].back()["why"].contains("or before"), "and the record can't say which day it was")
 	suite.check(not mixed.has("math.groups.left_over", "independent"), "alone at First steps says nothing of what only older work asks")
 	var shown := _reading(map, {}, {"share_seeds": row.call(2, 0, "", 2)})
 	suite.check(shown.has(SHARE, "assisted") and not shown.has(SHARE, "independent"), "always shown")
@@ -271,6 +272,14 @@ static func _record(suite: Node, map: Curriculum) -> void:
 	suite.check(so_far["finished"] == ["share_rolls"] and so_far["all"].size() > 5 and "share_rolls" in so_far["all"], "so many of a list that can be opened")
 	var table := _reading(map, _garden([[4, "home_set_table"]]))
 	suite.check("home_set_table" not in table.so_far(SHARE)["all"], "setting the table on an ordinary morning is no sharing lesson")
+	# On a special morning practice still opens the usual board.
+	for row_on: Dictionary in map.materials_for(SHARE):
+		if row_on["days"].is_empty():
+			continue
+		var visit := _garden([[row_on["days"][0], row_on["material"]]])
+		suite.check(not _reading(map, visit).has(SHARE, "attempted") and row_on["material"] in _reading(map, visit).about(SHARE)["unsure"], "%s: which board it was isn't guessed" % row_on["material"])
+		visit["observations"].back()["data"] = {"practice": false, "level": row_on["levels"][0]}
+		suite.check(_reading(map, visit).has(SHARE, "attempted"), "%s: unless the note says so" % row_on["material"])
 	suite.check(both.so_far("math.groups")["all"].size() >= so_far["all"].size(), "or of a whole branch")
 
 
@@ -281,7 +290,8 @@ static func _home(suite: Node, map: Curriculum) -> void:
 		{"lesson": "offline.rw_pour_home", "by": "parent", "state": "done", "done_on": "2026-12-20", "note": "Poured for everyone"},
 		{"lesson": "home_set_table", "by": "child", "state": "done", "done_on": "2026-12-20"},
 		{"lesson": "mill_flour", "by": "parent", "state": "planned"},
-		{"lesson": "offline.grandmas_bread", "by": "parent", "state": "done", "done_on": "2026-12-21", "skills": ["science.food.bread", "no.such.skill"]}, "nonsense"])
+		{"lesson": "offline.grandmas_bread", "by": "parent", "state": "done", "done_on": "2026-12-21", "skills": ["science.food.bread", "no.such.skill"]},
+		{"lesson": "", "title": "A walk", "by": "parent", "state": "done"}, "nonsense"])
 	var a := learner.about(SKILL)
 	suite.check(a["states"].is_empty() and a["home"].size() == 1 and a["home"][0]["date"] == "2026-12-20" and a["home"][0]["by"] == "parent", "a parent's words are kept, on their real date, and are no evidence")
 	suite.check(learner.worked_on(SKILL) and not learner.shown_alone(SKILL), "they only help to order suggestions")
@@ -366,7 +376,10 @@ static func _units(suite: Node, map: Curriculum) -> void:
 	var where := {"day": 30, "facts": {}, "placement": {"": "younger"}}
 	var bread := Lessons.gather(map, {"topic": "bread", "name": "Bread week"}, where)
 	suite.check(bread["name"] == "Bread week" and bread["lessons"].size() > 5 and Lessons.check_unit(map, bread).is_empty(), "a unit gathered from a topic")
-	suite.check(bread.keys() == ["name", "lessons"], "in the shape the family's plan keeps")
+	var papers := Lessons.for_papers(map, map.units["seed_to_bread"])
+	suite.check(papers["title"] == map.units["seed_to_bread"]["name"] and papers["lessons"].size() == map.units["seed_to_bread"]["lessons"].size() and papers["lessons"].all(func(l: Dictionary) -> bool: return Curriculum.is_activity(l.get("lesson", "")) or not l.get("title", "").is_empty()), "a sample in the shape the family's papers keep")
+	papers["lessons"].append({"title": "Bake at home"})
+	suite.check(Lessons.check_unit(map, papers).is_empty() and Lessons.look_at_unit(map, papers, where)["lessons"].size() == Lessons.lesson_ids(papers).size(), "and read back from it, the family's own things aside")
 	for wish: Dictionary in [{"theme": "generosity"}, {"book": "luke"}, {"passage": "calming_storm"}, {"skills": ["math.groups.fair_shares", "reading.use.picture_list"]}, {"topic": "bread", "subjects": ["scripture"]}]:
 		var unit := Lessons.gather(map, wish, where)
 		suite.check(not unit["lessons"].is_empty() and Lessons.check_unit(map, unit).is_empty(), "gathered from %s" % [wish])

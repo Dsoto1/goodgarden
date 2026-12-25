@@ -1,6 +1,6 @@
 {
 	"id": "units",
-	"comment": "Sample thematic units, in the same form a grown-up's own unit takes (docs/design/LEARNING_CONTRACT.md). 'topics' gather materials about one thing; 'units' put them in a teaching order, in the shape LearningPlan keeps: id, name and lessons. 'about' and 'why' are extra words for a grown-up. When a lesson isn't offered now, the builder says so and suggests other work for the same skill.",
+	"comment": "Sample thematic units, in the same form a grown-up's own unit takes (docs/design/LEARNING_CONTRACT.md). 'topics' gather materials about one thing; 'units' put them in a teaching order, with a name and lessons. 'about' and 'why' are words for a grown-up. Lessons.for_papers() turns one into the shape the family's papers keep. When a lesson isn't offered now, the builder says so and suggests other work for the same skill.",
 	"topics": [
 		{"id": "bread", "label": "Bread", "materials": ["farm_sheaves", "mill_flour", "harvest_flour", "feast_flour", "oven_bake", "harvest_loaves", "lantern_buns", "road_bread_trays", "farm_seed_to_bread", "bakery_baskets", "share_rolls", "city_share_bread", "leaven", "five_thousand", "room.9", "room.12", "room.53", "offline.rw_bake_together", "offline.rw_watch_dough", "offline.rw_share_bread"]},
 		{"id": "bees", "label": "Bees and honey", "materials": ["abbey_flower_visitors", "abbey_bee_house", "abbey_honey", "abbey_honey_crates", "abbey_sunflowers", "room.1", "room.41", "room.47", "offline.rw_creature_hunt"]},

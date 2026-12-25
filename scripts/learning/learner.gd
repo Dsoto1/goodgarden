@@ -11,7 +11,7 @@ extends RefCounted
 ##
 ##   var learner := Learner.new(Curriculum.open())
 ##   learner.read(garden, LearningRecord.read(garden.world))   # any child
-##   learner.add_home(LearningPlan.items())    # a parent's words, kept apart
+##   learner.add_home(LearningPlan.papers(child).get("items", []))   # a parent's words, kept apart
 ##   Observations.recorded.connect(learner.feed)   # while a page stays open
 
 signal changed(skill_ids: Array)
@@ -120,7 +120,7 @@ func _take(entry: Dictionary) -> void:
 
 
 func _finished(id: String, on: int, extra: Dictionary) -> void:
-	for touch in _sure(id, str(extra.get("level", "")), on):
+	for touch in _sure(id, str(extra.get("level", "")), on, extra.get("practice")):
 		var skill := str(touch["skill"])
 		_mark(skill, "encountered", on, id, touch, "opened")
 		if touch["as"] == "met":
@@ -157,16 +157,23 @@ func _doubt(touch: Dictionary, put_back: int) -> String:
 ## the board of a repeated job when only a total is left (`on` below 0). Each
 ## counts at its weakest evidence. Skills that only some of them ask for are
 ## listed as unsure.
-func _sure(id: String, level: String, on: int) -> Array[Dictionary]:
+func _sure(id: String, level: String, on: int, practice: Variant = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var asked: Array[String] = []
 	if curriculum.level_order(level) >= 0:
 		asked.append(curriculum.played_level(level))
 	else:
 		asked = curriculum.game_levels()
+	# Practice opens the usual board on any day, and the notes don't say which
+	# it was. So on a repeated job's special morning only what both boards ask
+	# for is sure, unless the note says {"practice": true} or false.
 	var dates: Array[int] = [on]
 	if on < 0:
 		dates = curriculum.board_days(id)
+	elif practice == true:
+		dates = [0]
+	elif practice == null and Content.get_activity(id).on_day(on) != Content.get_activity(id):
+		dates = [0, on]
 	var seen := {}
 	for each in asked:
 		for date in dates:
@@ -240,7 +247,7 @@ func _take_row(id: String, row: Dictionary) -> void:
 		if not doubt.is_empty():
 			_occasion(skill, last, id, touch, doubt)
 			continue
-		_mark(skill, ALONE, last, id, touch, "finished without asking to be shown")
+		_mark(skill, ALONE, last, id, touch, "finished without asking to be shown" if alone == times else "finished without asking to be shown, on this day or before it")
 		if alone == times:
 			_alone_on(skill, first)
 			_alone_on(skill, last)
@@ -331,10 +338,10 @@ func _trace_day(trace: Dictionary, facts: Dictionary, refs: Dictionary, kinds: D
 
 # --- A parent's own words ---------------------------------------------------------
 
-## What a parent marked as done away from the screen: rows of
-## LearningPlan.items(). They stand beside the garden's evidence and never
-## change a state. A row may name its own "skills" when its lesson isn't on
-## the map (bread at Grandma's).
+## What a parent marked as done away from the screen: the "items" of
+## LearningPlan.papers(child). They stand beside the garden's evidence and
+## never change a state. A row may name its own "skills" when it is no lesson
+## on the map (bread at Grandma's).
 func add_home(items: Array) -> void:
 	for item: Variant in items:
 		if not item is Dictionary or item.get("by", "") != "parent" or item.get("state", "") != "done":
@@ -343,8 +350,11 @@ func add_home(items: Array) -> void:
 		if curriculum.materials.get(id, {}).get("private", false):
 			continue
 		# Real dates, as the plan keeps them. Never turned into garden days.
-		var kept := {"lesson": id, "date": str(item.get("done_on", "")), "note": str(item.get("note", "")), "by": "parent"}
-		_lesson(id)["home"].append(kept)
+		if id.is_empty() and not item.get("skills") is Array:
+			continue # the family's own, and nothing says what it practised
+		var kept := {"lesson": id, "title": str(item.get("title", "")), "date": str(item.get("done_on", "")), "note": str(item.get("note", "")), "by": "parent"}
+		if not id.is_empty():
+			_lesson(id)["home"].append(kept)
 		var named: Array = item.get("skills", []) if item.get("skills") is Array else []
 		if named.is_empty():
 			for level in curriculum.game_levels():
@@ -473,11 +483,9 @@ func so_far(skill_or_strand: String, level := "") -> Dictionary:
 		if skill == skill_or_strand or skill.begins_with(skill_or_strand + "."):
 			for row: Dictionary in curriculum.materials_for(skill, level):
 				var id := str(row["material"])
-				# A job that asks for it on some mornings only counts for a child
-				# known to have come on one of them.
-				if not row["days"].is_empty() and not _lessons.get(id, {}).get("days", []).any(func(d: int) -> bool: return d in row["days"]):
-					continue
-				if Curriculum.is_activity(id) and row["as"] != "met" and id not in ids:
+				# A job that asks for it on some mornings only is left out:
+				# finishing it says nothing about which morning it was.
+				if Curriculum.is_activity(id) and row["as"] != "met" and row["days"].is_empty() and id not in ids:
 					ids.append(id)
 	ids.sort()
 	return {"all": ids, "finished": ids.filter(func(id: String) -> bool: return int(_lessons.get(id, {}).get("times", 0)) > 0)}

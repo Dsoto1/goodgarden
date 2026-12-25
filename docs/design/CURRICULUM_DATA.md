@@ -78,7 +78,7 @@ var map := Curriculum.open()     # shared; keep it while the page is open, then 
 const Learner := preload("res://scripts/learning/learner.gd")
 var learner := Learner.new(map)
 learner.read(SaveService.garden_data(slot), LearningRecord.read(facts))   # the record is optional
-learner.add_home(LearningPlan.items())                                    # a parent's words
+learner.add_home(LearningPlan.papers(child).get("items", []))             # a parent's words
 Observations.recorded.connect(learner.feed)                               # only while a page is open
 ```
 
@@ -100,6 +100,8 @@ Two rules for a **skill** are stricter than for a **lesson**, because one lesson
 
 When only totals are left, "reviewed" is given only if it must be true: three finishes on three days, one of them with help, leaves at least two days alone.
 
+A repeated job has other boards on some mornings, and practice always opens the usual one. The notes don't say which it was, so on such a morning only what both boards ask for is counted. A finished note with `{"practice": false, "level": "older"}` would settle it, and the reader already accepts both.
+
 `learner.add_home` reads plan rows with `by: "parent"` and `state: "done"`. It also reads an optional `skills` list, for a family's own lesson that isn't on the map.
 
 ## Choosing and gathering
@@ -117,6 +119,9 @@ var where := Lessons.garden(garden_data, {"math": "older", "": "younger"})   # p
 | Begin a unit | `Lessons.gather(map, {"topic": "bread"}, where)` → `{name, lessons}`. Also `theme`, `skills`, `book` and `chapter`, `passage`, `subjects`, `now`, `limit` |
 | Look through one | `Lessons.look_at_unit(map, unit, where)` |
 | Check one before saving | `Lessons.check_unit(map, unit)` → what is wrong, or empty |
+| Put it in the shape of the family's papers | `Lessons.for_papers(map, unit)` → `{title, about, lessons: [{lesson} or {title}]}` |
+
+A unit may list ids or the Academy's `{lesson, title, …}`; every call takes both. Nothing here stores a unit or a plan.
 
 `is` is one of `now`, `later`, `passed`, `done`, `today`, `needs`, `season`, `home` or `nowhere`. `practise` says whether the lead's `ActivityRunner.practise()` could open its board whatever the day.
 

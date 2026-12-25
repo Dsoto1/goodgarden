@@ -15,7 +15,7 @@
 
 - **Size** is how many things the child places, chooses or answers. It isn't a time. The game has never recorded how long work takes, so no durations are given.
 - **When** uses garden days (day 1 is a Monday in spring). "Days 57–61" means the work is only there that week. "From day 8" means it stays.
-- Two values with an arrow are First steps → Growing. One value means the board is the same at both levels.
+- Values with an arrow go from level to level: First steps → Growing. One value means the board is the same at each. A dash means the level doesn't have it.
 - **↻** can be repeated on other days. **1×** is offered once.
 
 ## Subjects at a glance
@@ -710,7 +710,7 @@ If the child misses the week, the work doesn't come back in this garden. After i
 
 `abbey_bee_house`, `abbey_candles`, `abbey_copy_page`, `abbey_copy_words`, `abbey_day`, `abbey_floor`, `abbey_flower_visitors`, `abbey_herbs`, `abbey_honey`, `abbey_honey_crates`, `abbey_land_map`, `abbey_orchard`, `abbey_seasons`, `abbey_seedlings`, `abbey_sow_pots`, `abbey_sunflowers`, `arrange_tables`, `book_border`, `book_journey`, `book_labels`, `book_sort_nature`, `card_for_sam`, `cart_route`, `city_bell_glasses`, `city_fair_bunting`, `city_lantern_panes`, `city_library`, `city_mitten_coins`, `city_share_bread`, `city_winter_stall`, `coast_chart`, `coast_festival_chest`, `coast_lighthouse`, `coast_nets`, `coast_rock_pools`, `coast_set_sail`, `coast_ships_log`, `coast_unload`, `farm_egg_boxes`, `farm_fence_posts`, `farm_fruit_veg`, `farm_haymaking`, `farm_jam_sugar`, `farm_lunch`, `farm_market_cart`, `farm_milk`, `farm_pantry_labels`, `farm_seed_to_bread`, `festival_invitations`, `festival_table`, `find_lamb`, `garden_rain_gauge`, `get_well_card`, `harvest_baskets`, `harvest_bean_row`, `harvest_beans`, `harvest_flour`, `harvest_garland`, `harvest_home`, `harvest_home_invitations`, `harvest_invitations`, `harvest_jugs`, `harvest_loaves`, `harvest_pies`, `harvest_silas_way`, `harvest_thanks`, `lake_crew_breakfast`, `lake_fish_cakes`, `lake_ladybird`, `lake_regatta`, `lake_spring_fish`, `lake_spring_life`, `lake_swallows`, `lantern_buns`, `lantern_flags`, `lantern_night`, `letter_from_mountain`, `letter_spring_news`, `letter_to_mara`, `letter_to_mara_summer`, `letter_to_sam`, `letter_to_sam_summer`, `letter_to_silas`, `make_bunting`, `mend_fence`, `mend_signpost`, `mountain_hut_stores`, `mountain_lambs`, `mountain_summit`, `mountain_trail_stones`, `mtn_flock_down`, `mtn_hut_labels`, `mtn_wool_trail`, `pack_cart`, `paint_tables`, `patch_roof`, `pick_apples`, `plan_tables`, `replant_border`, `road_bread_trays`, `road_cart`, `road_city_flags`, `road_drovers`, `road_footbridge`, `road_letter`, `road_map`, `road_milestones`, `road_picnic`, `road_signposts`, `sea_catch`, `sea_provisions`, `sea_rock_pool`, `sea_signal_flags`, `sea_water_casks`, `set_long_table`, `share_pies`, `share_spring_flowers`, `sorry_note`, `spring_bean_row`, `spring_festival`, `wild_saplings`, `wild_spring_flowers`, `wild_waterfall`, `winter_apples`, `winter_baskets`, `winter_birds`, `winter_cellar`, `winter_flock`, `winter_labels`, `winter_sled`, `winter_window`
 
-### The same board at both levels (16)
+### The same board at every level (16)
 
 Nothing the map can measure changes for older children. Words, hints or stories may still differ.
 

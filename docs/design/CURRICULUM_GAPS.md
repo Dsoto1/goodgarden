@@ -57,7 +57,7 @@ Boards tell the child the total when the work is done. No job asks for a sum, a 
 - **Writing:** a sentence, a paragraph, handwriting. The last needs paper
 - **Science:** a guess before trying, a fair test, a weather record
 
-### 7. The same board at both levels
+### 7. The same board at every level
 
 16 jobs ask nothing more of an older child: `abbey_day`, `abbey_seasons`, `coast_set_sail`, `farm_seed_to_bread`, `festival_table`, `harvest_loaves`, `home_set_table`, `letter_to_mara_summer`, `letter_to_sam_summer`, `letter_to_silas`, `orchard_plant`, `plan_tables`, `road_bread_trays`, `road_footbridge`, `sea_rock_pool`, `set_long_table`. Words and hints may still differ.
 
