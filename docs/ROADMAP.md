@@ -15,7 +15,7 @@ This is the master work list. Update the active queue and the handoff after each
 | 4 | `claude/village-soul` | Miriam's wildflowers, Tobias's harvest loaf and Amos's treehouse develop through the year. Check routines, memory and a single instance of each villager. | Pending |
 | 5 | `claude/resurrection-garden` | Walkable olive grove, sealed tomb, rolling stone and empty interior. Isolated, on-demand preview with story-controlled states. | Pending |
 | 6 | `claude/learning-orchard` | Inventory real lessons and Scripture, publish versioned IDs, prerequisites, availability and evidence queries for 7. | Pending |
-| 7 | `claude/parent-academy` | PIN-protected lesson library, weekly plan, reusable unit, isolated persistence and morning letter preview. Consume 6's catalog. | Pending |
+| 7 | `claude/parent-academy` | PIN-protected lesson library, weekly plan, reusable unit, isolated persistence and morning letter preview. Consume 6's catalog. | Pushed on base `3b522e8`, 6840 checks, simulated tablet sizes only. [Review and contracts](design/PARENT_ACADEMY.md). Needs the lead's one line to open; 6's catalog plugs into its adapter |
 | Astra | After the GPT reset | Review integrated builds, direct Easter storytelling and art, prototype the child's Orchard, parent study and milestone keepsakes. | Planned |
 
 ### Bringing the branches together

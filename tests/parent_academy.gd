@@ -1,0 +1,485 @@
+extends RefCounted
+## The Parent Academy: a real catalog, plans that survive, children kept
+## apart, and gardens that never notice any of it.
+
+const Children := preload("res://tests/academy_children.gd")
+const Dates := preload("res://scripts/academy/academy_dates.gd")
+const Entry := preload("res://scripts/ui/academy/academy_entry.gd")
+const Family := preload("res://scripts/academy/academy_family.gd")
+const Letter := preload("res://scripts/academy/morning_invitation.gd")
+const Mail := preload("res://scripts/family_letters.gd")
+const Papers := preload("res://scripts/academy/family_papers.gd")
+const Plan := preload("res://scripts/academy/child_plan.gd")
+const Practice := preload("res://scripts/academy/practice_session.gd")
+const Registry := preload("res://scripts/academy/curriculum_registry.gd")
+const Report := preload("res://scripts/academy/learning_report.gd")
+const Rest := preload("res://scripts/academy/rest_days.gd")
+const Store := preload("res://scripts/academy/academy_store.gd")
+
+
+## Stands for a curriculum somebody else keeps (the Learning Orchard).
+class Orchard:
+	extends RefCounted
+
+	func lessons() -> Array:
+		return [
+			{"id": "share_seeds", "skills": ["fair shares"], "needs": ["counting to 20"], "levels": ["younger", "oldest"], "minutes": 9.0, "title": 5},
+			{"id": "no_such_work", "title": "A lesson nobody built"}, "nonsense",
+		]
+
+
+class Evidence:
+	extends RefCounted
+
+	func for_child(_facts: Dictionary, _observations: Array) -> Dictionary:
+		return {"mill_flour": {"again": true, "shown": "sorting"}, "no_such_work": {"times": 9}}
+
+
+static func run(suite: Node) -> void:
+	Children.move_in("user://test_academy")
+	_dates(suite)
+	_catalog(suite)
+	_supplied(suite)
+	_children(suite)
+	_plans(suite)
+	_damage(suite)
+	_units(suite)
+	_apart(suite)
+	_letters(suite)
+	_report(suite)
+	await _practice(suite)
+	await _pages(suite)
+	Registry.use(null)
+	Children.move_out()
+
+
+static func _dates(suite: Node) -> void:
+	suite.eq(Dates.weekday("2026-09-14"), 0, "14 September 2026 is a Monday")
+	suite.eq(Dates.add("2028-02-28", 1), "2028-02-29", "leap years have their day")
+	suite.eq(Dates.add("2026-12-31", 1), "2027-01-01", "a new year begins")
+	suite.eq(Dates.week_start("2026-09-13"), "2026-09-07", "a week from Monday")
+	suite.eq(Dates.week_start("2026-09-14", 6), "2026-09-13", "a week from Sunday")
+	suite.eq(Dates.add_months("2026-12-01", 1), "2027-01-01", "the month after December")
+	suite.eq(Dates.add_months("2026-01-01", -1), "2025-12-01", "the month before January")
+	for bad: Variant in ["2026-02-29", "2026-13-01", "20-1-1", "", null, 5.0, "2026-9-141"]:
+		suite.check(not Dates.valid(bad), "%s is no date" % [bad])
+	var rest := Rest.new()
+	suite.eq(rest.next("2026-09-19"), "2026-09-21", "Saturday's work waits for Monday")
+	rest.set_free("2026-09-21", true)
+	suite.eq(rest.next("2026-09-19"), "2026-09-22", "a holiday is passed over")
+	rest.learning = []
+	suite.eq(rest.next("2026-09-19"), "2026-09-19", "a family without learning days still gets an answer")
+
+
+static func _catalog(suite: Node) -> void:
+	Registry.forget()
+	suite.eq(Registry.all().size(), Content.activities.size(), "every activity is a lesson, and no lesson is anything else")
+	suite.check(Registry.all().keys().all(func(id: String) -> bool: return Content.get_activity(id) != null), "every lesson is real work")
+	suite.check(Registry.all().values().all(func(l: Dictionary) -> bool: return not l.subjects.is_empty() and not l.title.is_empty() and l.minutes > 0 and not l.levels.is_empty()), "each has a subject, a name, a length and a level")
+	var subjects: Array = Registry.SUBJECTS.map(func(s: Array) -> String: return s[0])
+	suite.check(Registry.STRANDS.values().all(func(s: String) -> bool: return s in subjects), "each strand belongs to a subject")
+	for s: String in subjects:
+		suite.check(not Registry.find({"subject": s}).is_empty(), "there is something in %s" % s)
+	var some := Registry.find({"subject": "math", "level": "older", "minutes": 5})
+	suite.check(not some.is_empty() and some.size() < Registry.all().size() and some.all(func(l: Dictionary) -> bool: return "math" in l.subjects and "older" in l.levels and l.minutes <= 5), "filters work together")
+	suite.eq(Registry.find({"text": "samaritan"}).map(func(l: Dictionary) -> String: return l.id), ["good_samaritan"], "a word finds its lesson")
+	suite.eq(Registry.find({"text": "zzz"}).size(), 0, "nonsense finds nothing")
+	var story := Registry.lesson("mustard_seed")
+	suite.check(story.story.book == "Mark" and story.story.chapter == 4 and story.quiet and story.skills.is_empty(), "a Bible story has its book and chapter, and no skill")
+	suite.check(Registry.find({"book": "Mark", "chapter": 4}).any(func(l: Dictionary) -> bool: return l.id == "mustard_seed"), "found by book and chapter")
+	for f: String in ["skill", "kind", "theme", "strand", "season", "place", "book"]:
+		for v: Array in Registry.values_of(f).slice(0, 2):
+			suite.eq(Registry.find({f: v[0]}).size() >= v[2], true, "%s: %s finds as many as it says" % [f, v[1]])
+	var ben := Family.children()[1]
+	suite.check(Registry.find({"seen": "explored"}, ben.progress).size() == 4, "explored lessons can be found again")
+	suite.check(Registry.find({"seen": "soon"}, {}, 1).all(func(l: Dictionary) -> bool: return l.days.any(func(d: int) -> bool: return d > 1 and d <= 15)), "coming soon follows the garden's own days")
+	suite.check(Registry.related("mill_flour").all(func(l: Dictionary) -> bool: return l.id != "mill_flour" and not l.quiet), "lessons like it, without itself or a Bible story")
+
+
+static func _supplied(suite: Node) -> void:
+	Registry.use(Orchard.new())
+	var one := Registry.lesson("share_seeds")
+	suite.check(one.skills == ["fair shares"] and one.needs == ["counting to 20"] and one.minutes == 9, "a curriculum's own words replace what was derived")
+	suite.check("oldest" in one.levels and Registry.find({"level": "oldest"}).size() == 1, "a level this page has never heard of still works")
+	suite.eq(one.title, Content.get_activity("share_seeds").title, "a value of the wrong kind is left out")
+	suite.check(Registry.lesson("no_such_work").is_empty() and "no_such_work" in Registry.refused, "a lesson that isn't in the game is refused")
+	Registry.use(null)
+	suite.check(Registry.lesson("share_seeds").skills != ["fair shares"], "and without it the derived ones are back")
+
+
+static func _children(suite: Node) -> void:
+	var all := Family.children()
+	suite.eq(all.map(func(c: Dictionary) -> String: return c.name), ["Anna", "Ben", "Clara"], "every garden's child")
+	suite.check(all[0].open and not all[1].open and all[1].level == "older" and all[1].day == 64, "whose garden is open, and how far each is")
+	var ben: Dictionary = all[1].progress
+	suite.check(ben.mill_flour.help == 1 and ben.mill_flour.alone == 0 and ben.mill_flour.again, "finished with help: worth another visit")
+	suite.check(ben.harvest_flour.alone == 1 and not ben.harvest_flour.again, "finished alone")
+	suite.check(ben.good_samaritan.help == 0 and ben.good_samaritan.alone == 0 and not ben.good_samaritan.again, "nothing about a Bible story but that it was chosen")
+	for id: String in ben:
+		var said := " ".join(Family.said(ben[id], Registry.lesson(id).quiet)).to_lower()
+		for never in ["master", "fail", "score", "behind", "%"]:
+			suite.check(not said.contains(never), "%s is told without “%s”" % [id, never])
+	Family.evidence = Evidence.new()
+	var more: Dictionary = Family.children()[1].progress
+	suite.check(more.mill_flour.shown == "sorting" and more.mill_flour.times == 2 and not more.has("no_such_work"), "evidence from elsewhere is laid beside the garden's own")
+	Family.evidence = null
+
+
+static func _titles(items: Array) -> Array:
+	return items.map(func(i: Dictionary) -> String: return i.title)
+
+
+static func _plans(suite: Node) -> void:
+	var today := Children.TODAY
+	var plan: Plan = Plan.open("9-x")
+	var rest := Rest.new()
+	suite.check(plan.status == "new" and plan.mode == "village", "a new plan begins as Village Life")
+	suite.eq(plan.add({}, today), "", "nothing can't be planned")
+	suite.eq(plan.add({"lesson": "no_such_work"}, today), "", "nor work the game doesn't have")
+	var a := plan.add({"lesson": "mill_flour"}, today)
+	var b := plan.add({"title": "Bake"}, today)
+	var c := plan.add({"title": "Walk"}, today)
+	suite.check(plan.shift(c, -1) and _titles(plan.on(today))[1] == "Walk", "one place earlier")
+	suite.check(not plan.shift(a, -1), "the first one stays first")
+	plan.move(b, "2026-09-16")
+	suite.check(plan.on(today).size() == 2 and plan.on("2026-09-16").size() == 1, "moved to another day")
+	plan.move(b, "")
+	suite.eq(_titles(plan.waiting()), ["Bake"], "or to the open list")
+	plan.move(b, "not a day")
+	suite.eq(_titles(plan.waiting()), ["Bake"], "but never to a day that isn't one")
+	plan.edit(a, {"words": "  Come find Mom when you're ready. ", "note": "n".repeat(900), "title": "Changed", "minutes": 12})
+	suite.check(plan.items[a].words == "Come find Mom when you're ready." and plan.items[a].note.length() == Plan.NOTE and plan.items[a].title == "Flour from the Mill" and plan.items[a].minutes == 12, "words are kept, a lesson keeps its name")
+	plan.set_state(c, "skipped")
+	suite.eq(plan.minutes_on(today), 12, "what is skipped takes no time")
+	rest.set_free("2026-09-28", true)
+	suite.eq(plan.repeat(a, [0, 2], 2, rest), 3, "again on Mondays and Wednesdays, but not on a holiday")
+	suite.check(not plan.on("2026-09-21").is_empty() and plan.on("2026-09-28").is_empty(), "on those days")
+	plan.remove(a, true)
+	suite.check(plan.on("2026-09-21").is_empty() and plan.on("2026-09-16").is_empty(), "taken out with those after it")
+	var old := plan.add({"title": "Earlier"}, "2026-09-10")
+	suite.eq(_titles(plan.left_over(today)), ["Earlier"], "unfinished work is found")
+	plan.carry_on("2026-09-19", rest)
+	suite.eq(plan.items[old].date, "2026-09-21", "and carried to the next learning day")
+	plan.items[old].date = "2026-09-10"
+	plan.leave_open(today)
+	suite.check(plan.items[old].date.is_empty() and plan.left_over(today).is_empty(), "or left open")
+	suite.check(not JSON.stringify(plan.items).contains("late") and not JSON.stringify(plan.items).contains("missed"), "and nothing says so")
+	plan.replace(old, {"lesson": "share_seeds"})
+	suite.eq(plan.items[old].lesson, "share_seeds", "swapped for a lesson")
+	plan.add({"title": "Sing"}, "2026-09-15")
+	suite.check(plan.copy_week(today, "2026-09-21") == 2 and _titles(plan.on("2026-09-22")) == ["Sing"], "a whole week copied")
+	suite.check(plan.on("2026-09-21").all(func(i: Dictionary) -> bool: return i.state == "planned"), "and all of the copy is still ahead")
+	plan.placement = {"math": "older"}
+	suite.check(plan.level_for(Registry.lesson("share_seeds"), "younger") == "older" and plan.level_for(Registry.lesson("farm_seed_to_bread"), "younger") == "younger", "a level for one subject")
+	plan.mode = "homeschool"
+	plan.priorities = ["counting"]
+	suite.check(plan.note_down("reading", "A book", "Loved it") and not plan.note_down("reading", "  ") and not plan.note_down("faith", "x"), "only records there is a place for")
+	suite.check(plan.save(), "kept")
+	var again: Plan = Plan.open("9-x")
+	suite.eq(again.status, "ok", "and opened again")
+	suite.eq(again.items, plan.items, "with every item as it was")
+	suite.eq([again.mode, again.priorities, again.placement, again.records], [plan.mode, plan.priorities, plan.placement, plan.records], "and every choice and record")
+	again.mode = "village"
+	suite.eq(again.items.size(), plan.items.size(), "another way of learning loses nothing")
+	suite.check(not again.items.has(again.add({"title": "New"}, today)) == false and again.items.size() == plan.items.size() + 1, "a new item never takes an old one's number")
+
+
+static func _damage(suite: Node) -> void:
+	var plan: Plan = Plan.open("9-y")
+	plan.add({"title": "First"}, Children.TODAY)
+	plan.save()
+	plan.add({"title": "Second"}, Children.TODAY)
+	plan.save()
+	var path := Store.folder.path_join(Store.child_file("9-y"))
+	var packed: Variant = JSON.parse_string(JSON.stringify(Store.pack("9-y")))
+	suite.check(Store.unpack("4-other", packed) and _titles(Plan.open("4-other").on(Children.TODAY)) == ["First", "Second"], "papers can travel in a backup to another garden")
+	suite.check(not Store.unpack("4-other", {}) and not Store.unpack("4-other", {"format": 9}) and Plan.open("4-other").items.size() == 2, "but only papers this game can read")
+	var good := FileAccess.get_file_as_string(path)
+	_write(path, good.left(good.length() / 2))
+	var back: Plan = Plan.open("9-y")
+	suite.check(back.status == "restored" and _titles(back.on(Children.TODAY)) == ["First"], "a torn file falls back on the copy before")
+	suite.check(back.save() and Plan.open("9-y").status == "ok", "and is whole again once saved")
+	_write(path, "{}")
+	_write(path + ".previous", "no")
+	suite.eq(Plan.open("9-y").status, "damaged", "two torn files begin anew, and say so")
+	_write(path, JSON.stringify({"format": 1, "mode": 7, "placement": "x", "items": [3, {"id": "i4", "title": "Kept", "date": "2026-02-31", "minutes": "long", "order": null}, {"id": "i4", "title": "Twice"}, {"id": "i5"}], "records": {"a": 1}, "practice": [{"lesson": "gone"}]}))
+	var odd: Plan = Plan.open("9-y")
+	suite.check(odd.mode == "village" and odd.items.size() == 1 and odd.items.i4.date.is_empty() and odd.items.i4.minutes == 15, "odd values are left out one by one")
+	_write(path, JSON.stringify({"format": 2, "title": "from tomorrow"}))
+	var newer: Plan = Plan.open("9-y")
+	suite.check(newer.status == "newer" and not newer.save() and FileAccess.get_file_as_string(path).contains("tomorrow"), "papers from a newer game are never written over")
+	suite.check(not Store.write(Store.child_file("9-y"), {}), "not even past the plan")
+
+
+static func _write(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+static func _units(suite: Node) -> void:
+	for entry: Dictionary in Papers.EXAMPLE.lessons:
+		suite.check(entry.has("title") or Content.get_activity(entry.lesson) != null, "the example unit only uses real work: %s" % [entry.get("lesson", entry.get("title"))])
+	var papers: Papers = Papers.open()
+	suite.eq(papers.add_unit({"about": "x"}), "", "a unit needs a name")
+	var id := papers.add_unit(Papers.EXAMPLE)
+	var unit := papers.find_unit(id)
+	suite.eq(unit.lessons.size(), Papers.EXAMPLE.lessons.size(), "the example unit is all there")
+	suite.check(papers.shift_in_unit(id, 0, 1) and unit.lessons[1].lesson == "share_seeds" and not papers.shift_in_unit(id, 0, -1), "in the parent's own order")
+	papers.shift_in_unit(id, 1, -1)
+	papers.add_to_unit(id, {"title": "Visit a baker"})
+	papers.edit_unit(id, {"title": "", "pace": "two"})
+	suite.eq(unit.title, "Bread From Seed to Table", "a unit never loses its name")
+	papers.rest.set_free("2026-09-15", true)
+	var plan: Plan = Plan.open("9-z")
+	suite.eq(papers.give_unit(id, plan, Children.TODAY), 11, "given to a child")
+	suite.check(plan.on(Children.TODAY).size() == 2 and plan.on("2026-09-15").is_empty() and plan.on("2026-09-16").size() == 2 and plan.on("2026-09-19").is_empty(), "two a day, on learning days only")
+	suite.check(plan.items.values().all(func(i: Dictionary) -> bool: return i.theme == unit.title and i.unit == id), "under one theme")
+	var before := plan.items.size()
+	papers.take_from_unit(id, 0)
+	suite.eq(plan.items.size(), before, "changing the unit leaves the week alone")
+	for item: Dictionary in plan.items.values():
+		plan.set_state(item.id, "done" if item.order == 0 else "skipped")
+	suite.check(Papers.unit_so_far(id, plan).over, "a unit can end with some things skipped")
+	papers.edit_unit(id, {"pace": "own"})
+	var open: Plan = Plan.open("9-w")
+	papers.give_unit(id, open, Children.TODAY)
+	suite.eq(open.waiting().size(), 10, "or wait without days")
+	var kept := papers.keep_week("Ordinary", plan, Children.TODAY)
+	suite.check(not kept.is_empty() and papers.keep_week("Empty", plan, "2027-01-04").is_empty(), "a week's shape is kept, an empty one isn't")
+	var fresh: Plan = Plan.open("9-v")
+	papers.use_week(kept, fresh, "2026-10-05")
+	suite.check(fresh.on("2026-10-05").size() == 2 and fresh.on("2026-10-05").all(func(i: Dictionary) -> bool: return i.state == "planned"), "and used for another")
+	papers.set_favourite("mill_flour", true)
+	papers.set_favourite("no_such_work", true)
+	papers.rest.first = 6
+	suite.check(papers.save(), "the family's papers are kept")
+	var again: Papers = Papers.open()
+	suite.eq([again.units, again.templates, again.favourites, again.rest.free, again.rest.first, again.rest.learning], [papers.units, papers.templates, ["mill_flour"], ["2026-09-15"], 6, [0, 1, 2, 3, 4]], "and opened again as they were")
+	Children.clear()
+
+
+static func _apart(suite: Node) -> void:
+	var garden := SaveService.snapshot()
+	garden.erase("saved_at")
+	var all := Family.children()
+	for child in all:
+		var plan: Plan = Plan.open(child.key)
+		plan.add({"title": "For %s" % child.name}, Children.TODAY)
+		plan.note_down("observation", "About %s" % child.name)
+		plan.mode = "guided" if child.name == "Ben" else "homeschool"
+		plan.save()
+	for child in all:
+		var plan: Plan = Plan.open(child.key)
+		suite.check(_titles(plan.on(Children.TODAY)) == ["For %s" % child.name] and plan.records.size() == 1 and plan.records[0].title == "About %s" % child.name, "%s has their own plan and records" % child.name)
+	suite.check(Plan.open(all[1].key).mode == "guided" and Plan.open(all[0].key).mode == "homeschool", "and their own way of learning")
+	WorldState.set_fact("family.branch", "again")
+	suite.check(Plan.open(Family.children()[0].key).items.is_empty(), "a garden begun anew never inherits a plan")
+	WorldState.clear_fact("family.branch")
+	var after := SaveService.snapshot()
+	after.erase("saved_at")
+	suite.eq(after, garden, "and no garden has changed")
+	Children.clear()
+
+
+static func _letters(suite: Node) -> void:
+	var child := Family.children()[0]
+	var plan: Plan = Plan.open(child.key)
+	var today := Children.TODAY
+	const MOM := "Come find Mom when you're ready. Today we're going to bake bread together in our kitchen!"
+	plan.add({"title": "Rhymes", "how": "suggested"}, today)
+	plan.add({"title": "Bake", "words": MOM, "how": "guided"}, today)
+	for n in 5:
+		plan.add({"title": "Extra %d" % n}, today)
+	plan.add({"title": "Old one"}, "2026-09-10")
+	suite.check(Letter.today(plan, today).next.is_empty(), "in Village Life the plan keeps quiet")
+	plan.mode = "homeschool"
+	var said := Letter.today(plan, today)
+	suite.eq(Letter.words(said.next), MOM, "a parent's words, letter for letter, before any mere idea")
+	suite.eq(said.also.size(), Letter.ALSO, "and never a long list")
+	suite.check(not JSON.stringify(said).contains("Old one"), "nothing about another day")
+	suite.eq(Letter.today(plan, today, true).next.title, "Rhymes", "on a free day nothing is more than an idea")
+	suite.check(Letter.offer(said.next, child) and Mail.pending() == [MOM], "it goes into the notes from home as it is")
+	suite.check(not Letter.offer(said.next, child) and Mail.pending().size() == 1, "but not twice")
+	suite.check(not Letter.offer(said.next, Family.children()[1]) and Mail.pending().size() == 1, "and never into another child's garden")
+	var far: Dictionary = Registry.find({}).filter(func(l: Dictionary) -> bool: return not l.days.is_empty() and l.days[0] > 100 and not l.quiet)[0]
+	suite.check(not Letter.why_not(Plan.clean({"lesson": far.id}), child).is_empty(), "a plain invitation never sends a child looking for work that isn't there")
+	suite.eq(Letter.why_not(Plan.clean({"lesson": far.id, "how": "guided"}), child), "", "with a grown-up it can be anything")
+	for how: String in Plan.HOW:
+		for entry: Dictionary in [{"lesson": far.id}, {"lesson": "mustard_seed"}, {"title": "Bake"}]:
+			var line := Letter.words(Plan.clean(entry.merged({"how": how})))
+			suite.check(line.length() <= Mail.LENGTH and not line.contains("%") and not line.to_lower().contains(" must "), "a plain invitation: %s" % line)
+	WorldState.clear_fact(Mail.QUEUE)
+	Children.clear()
+
+
+static func _report(suite: Node) -> void:
+	var ben := Family.children()[1]
+	var plan: Plan = Plan.open(ben.key)
+	var papers: Papers = Papers.open()
+	plan.note_down("project", "A <boat> & sail", "\"Blue\"")
+	plan.set_state(plan.add({"title": "Bake"}, Children.TODAY), "done")
+	var report := Report.build(ben, plan, papers)
+	suite.check(report.confirmed.size() == 1 and report.records.project.size() == 1 and report.letters == 1, "what was done, made and read")
+	suite.check(report.subjects.any(func(s: Dictionary) -> bool: return s.id == "bible" and s.lessons[0].reference == "Luke 10:25-37"), "with the passage of a story")
+	var page := Report.report_html(report)
+	suite.check(page.contains("&lt;boat&gt; &amp; sail") and not page.contains("<boat>"), "a family's words can't break the page")
+	suite.check(page.contains("not a grade") and not page.contains("Anna"), "it says what it isn't, and names nobody else")
+	var sheet := Report.week_html(Report.week_sheet(ben, plan, papers.rest, Children.TODAY))
+	suite.check(sheet.contains("Bake") and sheet.contains("Monday 14 September") and not sheet.contains("Saturday"), "a week to print, without its free days")
+	Children.clear()
+
+
+static func _practice(suite: Node) -> void:
+	var before := SaveService.snapshot()
+	before.erase("saved_at")
+	var seen_before := Observations.entries().size()
+	var mode := GameState.mode
+	var host := Control.new()
+	suite.add_child(host)
+	for id: String in ["mill_flour", "good_samaritan"]:
+		var session := Practice.new()
+		session.begin(host, Practice.lesson(id, 1, "younger"))
+		await suite.frames(2)
+		suite.check(ActivityRunner.workspace == null, "%s: practice stays out of the game's own work" % id)
+		suite.check(session.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return b.text != "Pause" or not b.visible), "%s: no way into the game's menu" % id)
+		session.press_primary()
+		await suite.frames(1)
+		WorldState.set_fact("guidance.gestures.drag", true)
+		WorldState.set_fact("player.name", "Somebody")
+		session.observed.emit("help_requested", {})
+		session.work_completed.emit({})
+		var told := []
+		session.left.connect(func(s: Dictionary) -> void: told.append(s))
+		session._leave()
+		session._leave()
+		suite.eq(told, [{"finished": true, "help": 0 if id == "good_samaritan" else 1, "fixed": 0}], "%s: told once, and a story isn't measured" % id)
+		await suite.frames(2)
+	host.queue_free()
+	var after := SaveService.snapshot()
+	after.erase("saved_at")
+	suite.eq(after, before, "practice leaves the whole garden as it was")
+	suite.eq(Observations.entries().size(), seen_before, "with nothing in its notebook")
+	suite.eq(GameState.mode, mode, "and the game where it was")
+
+
+## The pages themselves, opened from a real Parent Garden, tap by tap.
+static func _pages(suite: Node) -> void:
+	var garden := SaveService.snapshot()
+	garden.erase("saved_at")
+	var scale: float = Settings.get_value("text_scale")
+	var intro: Variant = Settings.get_value("parents_intro_seen")
+	Settings.set_value("parents_intro_seen", true)
+	var parent := ParentPanel.new()
+	suite.add_child(parent)
+	parent.show_gate()
+	suite.check(parent.find_child("OpenAcademy", true, false) == null, "nothing of the Academy in front of the gate")
+	parent._show_page()
+	Entry.mount(parent._body, parent)
+	(parent.find_child("OpenAcademy", true, false) as Button).pressed.emit()
+	await suite.frames(2)
+	var desk := parent.get_child(-1) as Control
+	suite.eq(desk.child.name, "Anna", "the open garden's child comes first")
+	await _tap(suite, desk, "Child")
+	await _row(suite, desk, "Ben")
+	suite.eq(desk.child.name, "Ben", "another child is one tap away")
+	desk.go("lessons")
+	await _tap(suite, desk, "Subject_math")
+	await _tap(suite, desk, "Level_older")
+	suite.eq(desk.page.args.find, {"subject": "math", "level": "older"}, "filtered by subject and level")
+	(desk.page.find_child("Search", true, false) as LineEdit).text_changed.emit("mill")
+	await _tap(suite, desk, "Look")
+	suite.eq(_rows(desk)[0], "Flour from the Mill", "and by a word")
+	await _row(suite, desk, "Flour from the Mill")
+	await _tap(suite, desk, "Today")
+	suite.eq(desk.plan.on(Children.TODAY).size(), 1, "planned for today")
+	desk.go("plan")
+	await _tap(suite, desk, "AddOwn")
+	(desk.page.find_child("Name", true, false) as LineEdit).text_changed.emit("Bake bread")
+	await _tap(suite, desk, "Add")
+	suite.eq(_titles(desk.plan.on(Children.TODAY)), ["Flour from the Mill", "Bake bread"], "something of their own beside it")
+	await _tap(suite, desk, "Down")
+	suite.eq(_titles(desk.plan.on(Children.TODAY)), ["Bake bread", "Flour from the Mill"], "put in another order")
+	await _row(suite, desk, "Bake bread")
+	(desk.page.find_child("Words", true, false) as LineEdit).text_changed.emit("Come and bake!")
+	await _tap(suite, desk, "ChooseDay")
+	suite.eq(desk.plan.on(Children.TODAY)[0].words, "Come and bake!", "typed words are kept without a save button")
+	for b: Button in desk.page.find_children("*", "Button", true, false):
+		if b.get_meta(&"date", "") == "2026-09-17":
+			b.pressed.emit()
+	await suite.frames(2)
+	suite.eq(_titles(desk.plan.on("2026-09-17")), ["Bake bread"], "moved to Thursday")
+	desk.go("units")
+	await _tap(suite, desk, "Example")
+	await _tap(suite, desk, "Give")
+	await _tap(suite, desk, "For_1")
+	await _tap(suite, desk, "Give")
+	suite.check(Plan.open(desk.children[0].key).items.size() == 10 and Plan.open(desk.children[1].key).items.size() == 12 and Plan.open(desk.children[2].key).items.is_empty(), "a unit for two children, and not for the third")
+	desk.go("lessons")
+	desk.go("lesson", {"id": "mill_flour"})
+	var session: Control = desk.practise("mill_flour", "older", true)
+	session.work_completed.emit({})
+	session._leave()
+	await suite.frames(2)
+	suite.check(desk.plan.practice.size() == 1 and Plan.open(desk.child.key).practice.size() == 1, "practice with a child is in their records")
+	session = desk.practise("mill_flour", "older", false)
+	session.work_completed.emit({})
+	session._leave()
+	await suite.frames(2)
+	suite.eq(desk.plan.practice.size(), 1, "a parent's own look isn't")
+	session = desk.practise("mill_flour", "older", true)
+	WorldState.set_fact("player.name", "Somebody")
+	var back := InputEventAction.new()
+	back.action = "pause"
+	back.pressed = true
+	suite.get_viewport().push_input(back)
+	await suite.frames(2)
+	suite.check(is_instance_valid(session) and desk.is_inside_tree() and desk.get_child(-1) is ConfirmCard, "Back asks before it stops a lesson")
+	(desk.get_child(-1) as ConfirmCard).close()
+	session.get_parent().remove_child(session)
+	session.free()
+	suite.check(WorldState.get_fact("player.name") == "Anna" and desk.plan.practice.size() == 1, "however a lesson ends, the garden is put back")
+	var item: String = desk.plan.on("2026-09-17")[0].id
+	for text: float in [1.0, 1.6]:
+		Settings.set_value("text_scale", text)
+		desk.theme = UiStyle.build_theme(UiStyle.text_scale())
+		for turn: Array in [["home", {}], ["lessons", {}], ["filters", {"find": {"book": "Mark"}}], ["lesson", {"id": "mill_flour"}], ["lesson", {"id": "good_samaritan"}], ["assign", {"entry": {"lesson": "mill_flour"}}], ["plan", {"view": "day"}], ["plan", {"view": "week"}], ["plan", {"view": "month"}], ["plan", {"view": "open"}], ["item", {"id": item}], ["letter", {"id": item}], ["repeat", {"id": item}], ["week", {}], ["own", {"then": Callable()}], ["units", {}], ["unit", {"id": desk.papers.units[0].id}], ["records", {}], ["note", {}], ["choices", {}], ["children", {}]]:
+			desk.go(turn[0], turn[1])
+			await suite.frames(3)
+			var name_of: String = "%s %s at %.1f" % [turn[0], turn[1].get("view", ""), text]
+			suite.check(desk.page.get_child_count() > 0, "%s has something on it" % name_of)
+			suite.check(desk.content.get_combined_minimum_size().x <= desk.WIDTH, "%s fits its paper (%d)" % [name_of, desk.content.get_combined_minimum_size().x])
+			var buttons: Array = desk.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree())
+			suite.check(buttons.all(func(b: Button) -> bool: return b.size.y >= 55.0 and b.size.x >= 55.0), "%s has big buttons" % name_of)
+			suite.check(desk.find_children("*", "Control", true, false).size() < 420, "%s builds only what it shows (%d)" % [name_of, desk.find_children("*", "Control", true, false).size()])
+	Settings.set_value("text_scale", scale)
+	Settings.set_value("parents_intro_seen", intro)
+	desk.close()
+	await suite.frames(2)
+	suite.check(is_instance_valid(parent) and parent.is_inside_tree(), "Done goes back to the Parent Garden")
+	parent.close()
+	await suite.frames(2)
+	var after := SaveService.snapshot()
+	after.erase("saved_at")
+	suite.eq(after, garden, "all of that, and the garden is as it was")
+
+
+static func _tap(suite: Node, desk: Control, name_of: String) -> void:
+	var b := desk.find_child(name_of, true, false) as Button
+	suite.check(b != null and not b.disabled, "there is a %s button" % name_of)
+	if b:
+		b.pressed.emit()
+	await suite.frames(2)
+
+
+static func _rows(desk: Control) -> Array:
+	return desk.page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.has_meta(&"row")).map(func(b: Button) -> String: return b.get_meta(&"row"))
+
+
+static func _row(suite: Node, desk: Control, title: String) -> void:
+	for b: Button in desk.page.find_children("*", "Button", true, false):
+		if b.get_meta(&"row", "") == title:
+			b.pressed.emit()
+			await suite.frames(2)
+			return
+	suite.check(false, "there is a row for %s" % title)
