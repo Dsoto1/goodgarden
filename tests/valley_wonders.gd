@@ -269,7 +269,7 @@ static func blossom_shower(suite: Node, main: Main) -> void:
 	await suite.frames(2)
 	var stays := []
 	var close := 0.0
-	for round in 3:
+	for round in 12:
 		await _afresh(suite, world, tree)
 		tree._hair_due = 1
 		_tap(child, bough)
