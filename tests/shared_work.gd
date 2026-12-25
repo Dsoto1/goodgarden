@@ -11,6 +11,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _portrait(suite, main)
 	await _mirror(suite, main)
 	await _rooms(suite, main.world)
+	await _planted(suite, main.world)
 
 
 static func _meshes(person: CharacterModel) -> Array:
@@ -90,3 +91,49 @@ static func _rooms(suite: Node, world: World) -> void:
 	world.regions.erase(last.region_id)
 	last.free()
 	world.visits.active = null
+
+
+## A finished job writes several facts. The orchard and the bean row were
+## pulled up and planted again at each of them.
+static func _planted(suite: Node, world: World) -> void:
+	var garden: Region = world.regions.garden
+	var valley: Region = world.regions.valley
+	var facts := {}
+	for key: String in ["garden.bed_spring", "garden.watered", "garden.measured", "garden.looked_closely_day", "orchard.planted", "grove.acorns", "grove.stone_path"]:
+		facts[key] = WorldState.get_fact(key)
+	var today := Days.current_day
+	Days.current_day = 40
+	WorldState.set_fact("garden.bed_spring", {"positions": [0.2, 0.5, 0.8], "planted_day": 39})
+	WorldState.set_fact("garden.watered", 38)
+	WorldState.set_fact("orchard.planted", 30)
+	WorldState.set_fact("grove.acorns", {"day": 30, "positions": [0.3, 0.6]})
+	WorldState.set_fact("grove.stone_path", ["stone_big", "stone_small"])
+	await suite.frames()
+	var beds := [garden._bed_1_plants, valley._orchard, valley._seedlings, valley._stones]
+	var now := func() -> Array: return beds.map(func(b: Node) -> Array: return b.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion()))
+	var first: Array = now.call()
+	suite.eq(first.map(func(b: Array) -> bool: return b.size() > 5), [true, true, true, true], "beans, apple trees, oaks and stones are out")
+	WorldState.set_fact("home.probe_day", 40)
+	suite.check(now.call() == first, "something else that happened leaves every plant where it is")
+	WorldState.clear_fact("home.probe_day")
+	WorldState.set_fact("garden.watered", 40)
+	var wet: Array = now.call()
+	suite.check(wet[0] != first[0] and wet[0].size() == first[0].size() + 3 and wet.slice(1) == first.slice(1), "watering darkens the beans' own soil and touches nothing else")
+	Days.current_day = 42
+	garden.sync_with_world()
+	suite.check(garden._bean_flowers.size() == 3 and garden._visits.perches.size() >= 3, "grown up, each has a flower a bee can find")
+	Days.current_day = 43
+	valley.sync_with_world()
+	suite.eq(now.call()[1].size(), first[1].size() - 24 * valley.ORCHARD.size(), "the blossom is over by summer")
+	WorldState.set_fact("grove.stone_path", ["stone_small"])
+	suite.check(now.call()[3] != first[3] and now.call()[2] == first[2], "another pattern is another path")
+	for key: String in facts:
+		if facts[key] == null:
+			WorldState.clear_fact(key)
+		else:
+			WorldState.set_fact(key, facts[key])
+	Days.current_day = today
+	valley.sync_with_world()
+	garden.sync_with_world()
+	suite.check((WorldState.has_fact("orchard.planted")) == not now.call()[1].is_empty(), "and all of it is this garden's again")
+	await suite.frames()

@@ -144,6 +144,18 @@ func sync_with_world() -> void:
 	pass
 
 
+## For what is built from facts, piece by piece. True the first time and when
+## `made_of` isn't what it was: then the old pieces go and new ones are due.
+## Every fact of every job comes past here, and few have to do with an orchard.
+func due(holder: Node3D, made_of: Array) -> bool:
+	if holder.has_meta(&"made_of") and holder.get_meta(&"made_of") == made_of:
+		return false
+	holder.set_meta(&"made_of", made_of.duplicate(true))
+	for c in holder.get_children():
+		c.queue_free()
+	return true
+
+
 func _on_fact_changed(key: String, _value: Variant) -> void:
 	# These record the time of a visit. No scenery or workbench depends on
 	# them. A smile should never rebuild the orchard and the child's beds.

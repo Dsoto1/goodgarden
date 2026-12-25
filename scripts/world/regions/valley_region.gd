@@ -238,13 +238,12 @@ func _orchard_and_pond() -> void:
 
 
 func _sync_orchard() -> void:
-	for c in _orchard.get_children():
-		c.queue_free()
 	var planted: Variant = WorldState.get_fact("orchard.planted")
 	_saplings.visible = planted == null
-	if planted == null:
+	var age := Days.current_day - int(planted) if planted != null else 0
+	var blossom := age >= 2 and Days.current_day < 43 # in spring, gone by summer
+	if not due(_orchard, [planted != null, age < 2, blossom]) or planted == null:
 		return
-	var age := Days.current_day - int(planted)
 	for i in ORCHARD.size():
 		var at: Vector3 = ORCHARD[i]
 		var h := 1.4 if age < 2 else 1.8
@@ -256,8 +255,8 @@ func _sync_orchard() -> void:
 		# A second, smaller lump so the crown isn't a perfect ball.
 		MeshKit.sphere(_orchard, crown * 0.6, top + Vector3(crown * 0.45, crown * 0.3, -crown * 0.25), "leaf", Vector3.ONE, 7, 4)
 		MeshKit.sphere(_orchard, 0.4, at + Vector3(0, 0.03, 0), "soil_dark", Vector3(1, 0.06, 1), 8, 2)
-		if age >= 2 and Days.current_day < 43:
-			# Spring blossom, dotted over the outside of the crown (gone by summer).
+		if blossom:
+			# Dotted over the outside of the crown.
 			for k in 24:
 				var a := TAU * k / 24.0 * 5.0 + i
 				var up := lerpf(-0.2, 0.85, fmod(k * 0.618, 1.0))
@@ -754,11 +753,9 @@ func _sync_grove() -> void:
 	CraftedProps.sync_name_signs(_trail_signs, TRAIL, "grove.signs")
 	var acorns: Variant = WorldState.get_fact("grove.acorns")
 	_acorn_basket.visible = acorns == null
-	for c in _seedlings.get_children():
-		c.queue_free()
-	if acorns is Dictionary:
-		# Oak seedlings come up slowly: a marker stick first, then a little shoot.
-		var grown := Days.current_day - int(acorns.get("day", Days.current_day))
+	# Oak seedlings come up slowly: a marker stick first, then a little shoot.
+	var grown := Days.current_day - int(acorns.get("day", Days.current_day)) if acorns is Dictionary else 0
+	if due(_seedlings, [acorns, grown >= 2]) and acorns is Dictionary:
 		for f: Variant in acorns.get("positions", []):
 			var at: Vector3 = (ACORN_ROW[0] as Vector3).lerp(ACORN_ROW[1], float(f))
 			MeshKit.box(_seedlings, Vector3(0.03, 0.4, 0.03), at + Vector3(0.12, 0.2, 0), "wood_light")
@@ -768,9 +765,7 @@ func _sync_grove() -> void:
 				MeshKit.sphere(_seedlings, 0.06, at + Vector3(0, 0.24, 0), "leaf", Vector3(1, 0.5, 1), 5, 2)
 	var pattern: Variant = WorldState.get_fact("grove.stone_path")
 	_stone_pile.visible = pattern == null
-	for c in _stones.get_children():
-		c.queue_free()
-	if pattern is Array and not (pattern as Array).is_empty():
+	if due(_stones, [pattern]) and pattern is Array and not (pattern as Array).is_empty():
 		var n := 9
 		for i in n:
 			var at: Vector3 = (STONE_PATH[0] as Vector3).lerp(STONE_PATH[1], i / (n - 1.0))
