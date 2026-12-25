@@ -33,7 +33,7 @@ Measured on a computer without a graphics card, so the numbers only compare the 
 - **First opening of a new board:** 26 to 42 ms, like the old boards (18 to 42). The second time takes about 1 ms.
 - **Growth:** eight rooms, five boards, the backpack and a new morning leave nothing behind.
 - **Learning map and Academy:** nothing of them is read before a grown-up opens the Academy.
-- **Layout:** every board at all three levels, at 1280 × 720 and 1024 × 768, over 8,600 screens: no text cut off, nothing off the table, no target too small. `tools/tablet_layout.tscn -- --level=younger|older|oldest`, one level at a time, with the two flags in the script's head.
+- **Layout:** every board at all three levels, at 1280 × 720 and 1024 × 768, over 8,600 screens: every button is large enough and inside its board, no loose piece lies off the table or on top of another, no dialogue reaches past the screen. `tools/tablet_layout.tscn -- --level=younger|older|oldest`, one level at a time, with the two flags in the script's head.
 - **A family's gardens:** two gardens and a backup were made by the live version and opened by this one: 27 checks for old facts, levels, siblings, closing right after a job, a new morning, and restoring an old and a new backup. All passed.
 
 **To try on an iPad:** open a letter for "Reaching" and lay the number tiles; drag the saw and the clock's long hand; open the Academy, search, and plan a lesson for a child whose garden is closed.
