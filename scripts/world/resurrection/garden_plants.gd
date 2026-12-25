@@ -183,7 +183,8 @@ static func _open(x: float, z: float, room := 0.25) -> bool:
 static var _sown := {} # density -> where everything grows
 
 
-## Works out where everything grows, once for each density.
+## Works out where everything grows, once for each density. (It may take a few
+## breaths, see stone_work.gd. Call it through its Callable to have it at once.)
 static func sow(density: float) -> Dictionary:
 	if _sown.has(density):
 		return _sown[density]
@@ -192,6 +193,8 @@ static func sow(density: float) -> Dictionary:
 	var kinds := {"tuft": [], "yellow": [], "purple": [], "thyme": [], "leaf": [], "lily": []}
 	# Meadows gather where the noise is high, as real ones do.
 	for i in roundi(6400 * density):
+		if i % 100 == 0 and Rock.tired():
+			await Rock.breath.drawn
 		var x := rng.randf_range(-13.5, 21.5)
 		var z := rng.randf_range(-8.4, 13.2)
 		var turn := rng.randf() * TAU
@@ -231,7 +234,7 @@ static func sow(density: float) -> Dictionary:
 static func fill(parent: Node3D, cut: Callable, density: float) -> void:
 	var low := Rock.leaves("low", {"sway": 0.25, "up_normals": true, "root_shade": 0.95})
 	var tall := Rock.leaves("lily", {"sway": 5.0, "root_shade": 0.8, "wrap": 0.7})
-	var kinds := sow(density)
+	var kinds: Dictionary = sow.call(density)
 	for id: String in kinds:
 		var spots: Array[Transform3D] = []
 		spots.assign(kinds[id])
@@ -260,6 +263,8 @@ static func stones() -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
 	for i in 420:
+		if Rock.tired():
+			await Rock.breath.drawn
 		var x := rng.randf_range(-10.5, 21.0)
 		var z := rng.randf_range(-7.0, 7.2)
 		var worn := Land.trodden(x, z)

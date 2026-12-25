@@ -204,8 +204,8 @@ static var _zs := PackedFloat32Array()
 static var _rows: Array[PackedVector3Array] = [] # from the front (south) to the back
 
 
-## Raises the next `rows` rows of the land.
-static func raise(rows: int) -> void:
+## Raises the next `rows` rows of the land. True once it all stands.
+static func raise(rows: int) -> bool:
 	survey()
 	if _xs.is_empty():
 		_xs = _spacing(-16.0, 23.0, 0.5, [-95, -62, -44, -34, -28, -24, -21, -19, -17.5], [24.5, 26.5, 29, 33, 39, 48, 62, 85])
@@ -217,6 +217,7 @@ static func raise(rows: int) -> void:
 		for x in _xs:
 			row.append(Vector3(x, land_at(x, z), z))
 		_rows.append(row)
+	return _rows.size() >= _zs.size()
 
 
 ## The whole land in one piece, and the part over the tomb by itself, which
@@ -233,11 +234,10 @@ static func ground() -> Array[ArrayMesh]:
 		if j > 0 and j < rows.size() - 1 and i > 0 and i < xs.size() - 1:
 			slope = absf(rows[j][i + 1].y - rows[j][i - 1].y) / (xs[i + 1] - xs[i - 1]) + absf(rows[j + 1][i].y - rows[j - 1][i].y) / maxf(0.1, absf(rows[j + 1][i].z - rows[j - 1][i].z))
 		return turf(p, slope)
-	var land := Rock.new(true)
-	land.skin(rows, paint, false, func(j: int, i: int) -> bool: return not over.call(j, i))
-	var lid := Rock.new(true)
-	lid.skin(rows, paint, false, func(j: int, i: int) -> bool: return over.call(j, i) and rows[j][i].z <= TOMB_Z - 0.7)
-	return [land.mesh(), lid.mesh()]
+	return await Rock.sheet(rows, paint, 2, func(j: int, i: int) -> int:
+		if not over.call(j, i):
+			return 0
+		return 1 if rows[j][i].z <= TOMB_Z - 0.7 else -1)
 
 
 static func turf(p: Vector3, slope: float) -> Color:
@@ -299,37 +299,36 @@ static func face_at(line: PackedVector3Array, i: int, y: float, bed: int, calm :
 	return p
 
 
+## How many rows a rock face has: three to each bed, and three over the rim.
+const CLIFF_ROWS := 33
+
+
 ## The weathered face of a hill or a bank, standing in front of the land.
-static func cliff(line: PackedVector3Array, back_to_ground := 0.0, skip := Callable()) -> ArrayMesh:
+static func cliff(line: PackedVector3Array, keep := Callable()) -> ArrayMesh:
 	var work := Rock.new()
-	var rows := cliff_rows(line, back_to_ground)
-	work.skin(rows, paint_cliff.bind(rows), false, skip)
+	await work.skin_slowly(CLIFF_ROWS, cliff_row.bind(line), paint_cliff, keep)
 	return work.mesh()
 
 
-static func cliff_rows(line: PackedVector3Array, _back := 0.0, calm := Callable()) -> Array[PackedVector3Array]:
-	var rows: Array[PackedVector3Array] = []
-	for bed in BEDS.size() - 1:
-		for edge in 3:
-			var row := PackedVector3Array()
-			for i in line.size():
-				var wave := 0.24 * Rock.grain(line[i].x * 0.2, bed * 0.7, line[i].z * 0.2)
-				var y0: float = BEDS[bed] + (wave if bed > 0 else 0.0)
-				var y1: float = BEDS[bed + 1] + wave
-				var y := minf([y0 + 0.035, lerpf(y0, y1, 0.55), y1 - 0.035][edge], line[i].y)
-				var still: float = calm.call(line[i].x, y) if calm.is_valid() else 0.0
-				row.append(face_at(line, i, y, bed, still) - (_out(line, i) * 0.05 if edge != 1 else Vector3.ZERO))
-			rows.append(row)
-	# Over the rim and down behind the turf.
-	for step in 3:
-		var row := PackedVector3Array()
-		for i in line.size():
+## Row `j` of a rock face, for the columns `from` up to `to` of its line.
+static func cliff_row(j: int, line: PackedVector3Array, calm := Callable(), from := 0, to := 1 << 20) -> PackedVector3Array:
+	var row := PackedVector3Array()
+	var bed := j / 3
+	var edge := j % 3
+	for i in range(from, mini(to, line.size())):
+		if bed < BEDS.size() - 1:
+			var wave := 0.24 * Rock.grain(line[i].x * 0.2, bed * 0.7, line[i].z * 0.2)
+			var y0: float = BEDS[bed] + (wave if bed > 0 else 0.0)
+			var y1: float = BEDS[bed + 1] + wave
+			var y := minf([y0 + 0.035, lerpf(y0, y1, 0.55), y1 - 0.035][edge], line[i].y)
+			var still: float = calm.call(line[i].x, y) if calm.is_valid() else 0.0
+			row.append(face_at(line, i, y, bed, still) - (_out(line, i) * 0.05 if edge != 1 else Vector3.ZERO))
+		else: # over the rim and down behind the turf
 			var h := line[i].y
-			var p: Vector3 = line[i] - _out(line, i) * (LEAN * h + [0.35, 0.95, 1.55][step] * smoothstep(0.0, 1.0, h))
-			p.y = floor_at(line[i].x, line[i].z) + h + [0.07, 0.10, -0.45][step] + 0.08 * Rock.grain(i * 0.4, step)
+			var p: Vector3 = line[i] - _out(line, i) * (LEAN * h + [0.35, 0.95, 1.55][edge] * smoothstep(0.0, 1.0, h))
+			p.y = floor_at(line[i].x, line[i].z) + h + [0.07, 0.10, -0.45][edge] + 0.08 * Rock.grain(i * 0.4, edge)
 			row.append(p)
-		rows.append(row)
-	return rows
+	return row
 
 
 static func _out(line: PackedVector3Array, i: int) -> Vector3:
@@ -339,8 +338,8 @@ static func _out(line: PackedVector3Array, i: int) -> Vector3:
 	return Vector3(-along.z, 0, along.x)
 
 
-static func paint_cliff(p: Vector3, j: int, i: int, rows: Array[PackedVector3Array]) -> Color:
-	var top := rows.size() - 3
+static func paint_cliff(p: Vector3, j: int, _i: int) -> Color:
+	var top := CLIFF_ROWS - 3
 	var c := Rock.rock(p, 0.4 if j % 3 == 2 else 0.0)
 	if j % 3 == 0 and j < top:
 		c = c.darkened(0.13) # the shadowed joint between two beds

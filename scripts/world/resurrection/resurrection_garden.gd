@@ -116,7 +116,7 @@ func build() -> void:
 	var began := Time.get_ticks_usec()
 	_still = Settings.get_value("reduced_motion")
 	made_for = Quality.tier()
-	var lands: Array = [cut("land", func() -> Mesh: return _both_lands(0)), cut("lid", func() -> Mesh: return _both_lands(1))]
+	var lands: Array = [cut("land", _both_lands.bind(0)), cut("lid", _both_lands.bind(1))]
 	Rock.show(self, lands[0], "Land")
 	Rock.show(self, cut("cliff", _cliff), "Cliff")
 	Rock.show(self, cut("bank", _bank), "Bank")
@@ -166,23 +166,45 @@ static func cut(id: String, maker: Callable) -> Mesh:
 	return _cuts[id]
 
 
-## All the shaping there is to do before the first visit, in small helpings. The
-## gate works through them one frame at a time while the child is still coming
-## up to the opening, so that walking in is no wait at all.
-static func helpings() -> Array[Callable]:
+static var _ready_for := "" # the picture quality everything is shaped for
+static var _preparing := false
+
+
+static func is_prepared() -> bool:
+	return _ready_for == Quality.tier()
+
+
+## Shapes the whole garden before the first visit, while the child is still
+## coming up to the opening. It gets on only while Rock.breathe is called, so a
+## slower tablet takes more frames for it and not longer ones. Somebody who walks
+## in before it is done still finds everything: the rest is then made at once.
+static func prepare() -> void:
+	if _preparing or is_prepared():
+		return
+	_preparing = true
+	await Rock.breath.drawn
+	var tier := Quality.tier()
+	while not Land.survey(1) or not Land.raise(1):
+		if Rock.tired():
+			await Rock.breath.drawn
+	for part: Array in _shapes():
+		if not _cuts.has(part[0]):
+			var made: Mesh = await part[1].call()
+			if not _cuts.has(part[0]):
+				_cuts[part[0]] = made
+		if Rock.tired():
+			await Rock.breath.drawn
+	await Plants.sow(_density())
+	_ready_for = tier
+	_preparing = false
+
+
+static func _shapes() -> Array:
 	var lush := _lush()
-	var out: Array[Callable] = []
-	for i in 10:
-		out.append(func() -> void: Land.survey(6))
-	for i in 5:
-		out.append(func() -> void: Land.raise(16))
-	for part: Array in [["land", _both_lands.bind(0)], ["cliff", _cliff], ["bank", _bank], ["far_hills", Land.far_hills],
-			["tomb_face", Tomb._face], ["tomb_chamber", Tomb._chamber], ["tomb_step", Tomb._forecourt], ["tomb_section", Tomb._section], ["linen", Tomb._linen],
-			["rolling_stone", Stone._carve], ["stones", Plants.stones], ["bench", Plants.bench],
-			["olive_0_%s" % lush, Olive.grow.bind(0, lush)], ["olive_1_%s" % lush, Olive.grow.bind(1, lush)], ["olive_2_%s" % lush, Olive.grow.bind(2, lush)]]:
-		out.append(func() -> void: cut(part[0], part[1]))
-	out.append(func() -> void: Plants.sow(_density()))
-	return out
+	return [["land", _both_lands.bind(0)], ["lid", _both_lands.bind(1)], ["cliff", _cliff], ["bank", _bank], ["far_hills", Land.far_hills],
+		["tomb_face", Tomb._face], ["tomb_chamber", Tomb._chamber], ["tomb_step", Tomb._forecourt], ["tomb_section", Tomb._section], ["linen", Tomb._linen],
+		["rolling_stone", Stone._carve], ["stones", Plants.stones], ["bench", Plants.bench],
+		["olive_0_%s" % lush, Olive.grow.bind(0, lush)], ["olive_1_%s" % lush, Olive.grow.bind(1, lush)], ["olive_2_%s" % lush, Olive.grow.bind(2, lush)]]
 
 
 static func _lush() -> float:
@@ -195,16 +217,18 @@ static func _density() -> float:
 
 static func _cliff() -> Mesh:
 	var hill := Land.hill_line()
-	return Land.cliff(hill, 0.0, func(_j: int, i: int) -> bool: return not Tomb.tomb_column(hill, i))
+	return await Land.cliff(hill, func(_j: int, i: int) -> bool: return not Tomb.tomb_column(hill, i))
 
 
 static func _bank() -> Mesh:
-	return Land.cliff(Land.bank_line())
+	return await Land.cliff(Land.bank_line())
 
 
 static func _both_lands(which: int) -> Mesh:
 	if not _cuts.has("lands"):
-		_cuts["lands"] = Land.ground()
+		var both: Array[ArrayMesh] = await Land.ground()
+		if not _cuts.has("lands"):
+			_cuts["lands"] = both
 	return _cuts["lands"][which]
 
 

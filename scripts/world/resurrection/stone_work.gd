@@ -16,11 +16,42 @@ const GRAVEL := Color("dfd6c2")
 static var _noise: FastNoiseLite
 static var _mats := {}
 
+# --- A little at a time -------------------------------------------------------
+#
+# The large shapes may be made while the child is still walking up. Their makers
+# ask `tired()` after each small piece of work, and wait for the next breath:
+#
+#     if Rock.tired():
+#     	await Rock.breath.drawn
+#
+# Nobody is ever tired outside `breathe`, so the same maker, simply called,
+# finishes in one go and hands back its mesh.
+
+class Breath extends RefCounted:
+	signal drawn
+
+static var breath := Breath.new()
+static var _until := 0 # the clock at which this breath ends, 0 outside of one
+
+
+## Lets whatever is being made go on for `usec` microseconds. Once a frame.
+static func breathe(usec: int) -> void:
+	_until = Time.get_ticks_usec() + usec
+	breath.drawn.emit()
+	_until = 0
+
+
+static func tired() -> bool:
+	return _until > 0 and Time.get_ticks_usec() >= _until
+
+
 var _st := SurfaceTool.new()
+var _soft := false
 var faces := 0
 
 
 func _init(soft := false) -> void:
+	_soft = soft
 	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_st.set_smooth_group(0 if soft else -1)
 
@@ -85,17 +116,107 @@ func skin(rows: Array[PackedVector3Array], paint: Callable, flip := false, keep 
 			line.append(paint.call(rows[j][i], j, i))
 		tints.append(line)
 	for j in rows.size() - 1:
-		for i in rows[j].size() - 1:
-			if keep.is_valid() and not keep.call(j, i):
+		_strip(j, rows[j], rows[j + 1], tints[j], tints[j + 1], flip, keep)
+
+
+func _strip(j: int, low: PackedVector3Array, high: PackedVector3Array, low_tint: PackedColorArray, high_tint: PackedColorArray, flip: bool, keep: Callable) -> void:
+	for i in low.size() - 1:
+		if keep.is_valid() and not keep.call(j, i):
+			continue
+		if flip:
+			quad(low[i], low[i + 1], high[i + 1], high[i], low_tint[i], low_tint[i + 1], high_tint[i + 1], high_tint[i])
+		else:
+			quad(low[i], high[i], high[i + 1], low[i + 1], low_tint[i], high_tint[i], high_tint[i + 1], low_tint[i + 1])
+
+
+## The same skin for a large shape, row by row: `row_at(j)` gives each of the
+## `count` rows when its turn comes.
+func skin_slowly(count: int, row_at: Callable, paint: Callable, keep := Callable()) -> void:
+	var low := PackedVector3Array()
+	var low_tint := PackedColorArray()
+	for j in count:
+		var row: PackedVector3Array = row_at.call(j)
+		var tint := PackedColorArray()
+		for i in row.size():
+			tint.append(paint.call(row[i], j, i))
+		if j > 0:
+			_strip(j - 1, low, row, low_tint, tint, false, keep)
+		low = row
+		low_tint = tint
+		if tired():
+			await breath.drawn
+
+
+## One wide, soft skin shared out between `parts` meshes. `part(row, column)`
+## says which one a cell belongs to, or -1 for a hole. Every corner is painted
+## once, and the light runs on smoothly from one mesh to the next.
+static func sheet(rows: Array[PackedVector3Array], paint: Callable, parts: int, part: Callable) -> Array[ArrayMesh]:
+	var wide := rows[0].size()
+	var points := PackedVector3Array()
+	var tints := PackedColorArray()
+	var normals := PackedVector3Array()
+	var cells: Array[PackedInt32Array] = []
+	for k in parts:
+		cells.append(PackedInt32Array())
+	for j in rows.size():
+		points.append_array(rows[j])
+		for i in wide:
+			tints.append((paint.call(rows[j][i], j, i) as Color).srgb_to_linear())
+			normals.append(Vector3.ZERO)
+		if tired():
+			await breath.drawn
+	for j in rows.size() - 1:
+		for i in wide - 1:
+			var mine: int = part.call(j, i)
+			if mine < 0:
 				continue
-			var a := rows[j][i]
-			var b := rows[j + 1][i]
-			var c := rows[j + 1][i + 1]
-			var d := rows[j][i + 1]
-			if flip:
-				quad(a, d, c, b, tints[j][i], tints[j][i + 1], tints[j + 1][i + 1], tints[j + 1][i])
-			else:
-				quad(a, b, c, d, tints[j][i], tints[j + 1][i], tints[j + 1][i + 1], tints[j][i + 1])
+			var a := j * wide + i
+			var b := a + wide
+			var c := b + 1
+			var d := a + 1
+			# The shorter way across, as in `quad`.
+			var corners := [a, b, c, a, c, d] if points[a].distance_squared_to(points[c]) <= points[b].distance_squared_to(points[d]) else [a, b, d, b, c, d]
+			for t: int in [0, 3]:
+				var p: int = corners[t]
+				var q: int = corners[t + 1]
+				var r: int = corners[t + 2]
+				var up := (points[p] - points[r]).cross(points[p] - points[q]).normalized()
+				normals[p] += up
+				normals[q] += up
+				normals[r] += up
+			cells[mine].append_array(PackedInt32Array(corners))
+		if tired():
+			await breath.drawn
+	var out: Array[ArrayMesh] = []
+	for index in cells:
+		# Each mesh takes only the corners it uses.
+		var place := PackedInt32Array()
+		place.resize(points.size())
+		place.fill(-1)
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		var p := PackedVector3Array()
+		var n := PackedVector3Array()
+		var c := PackedColorArray()
+		for k in index.size():
+			var at := index[k]
+			if place[at] < 0:
+				place[at] = p.size()
+				p.append(points[at])
+				n.append(normals[at].normalized())
+				c.append(tints[at])
+			index[k] = place[at]
+			if k % 600 == 0 and tired():
+				await breath.drawn
+		arrays[Mesh.ARRAY_VERTEX] = p
+		arrays[Mesh.ARRAY_NORMAL] = n
+		arrays[Mesh.ARRAY_COLOR] = c
+		arrays[Mesh.ARRAY_INDEX] = index
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, material())
+		out.append(mesh)
+	return out
 
 
 ## A tube through `centres`, each ring given by `ring(k, angle) -> Vector3`.
@@ -128,7 +249,8 @@ func pebble(at: Vector3, size: Vector3, turn: float, seed_value: int, tint: Colo
 
 func mesh() -> ArrayMesh:
 	_st.generate_normals()
-	_st.index()
+	if _soft: # flat stones share hardly a corner, and looking for some takes long
+		_st.index()
 	var out := _st.commit()
 	if out.get_surface_count():
 		out.surface_set_material(0, material())

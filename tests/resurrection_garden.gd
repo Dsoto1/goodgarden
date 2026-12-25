@@ -9,6 +9,8 @@ const Stone := preload("res://scripts/world/resurrection/rolling_stone.gd")
 const Tomb := preload("res://scripts/world/resurrection/rock_tomb.gd")
 const Light := preload("res://scripts/world/resurrection/easter_light.gd")
 const Land := preload("res://scripts/world/resurrection/garden_land.gd")
+const Plants := preload("res://scripts/world/resurrection/garden_plants.gd")
+const Rock := preload("res://scripts/world/resurrection/stone_work.gd")
 
 
 ## In a garden of its own, so that nothing here can disturb the other checks.
@@ -47,8 +49,10 @@ static func run(suite: Node, main: Main) -> void:
 	var tier: String = Settings.get_value("scenery_quality")
 	var from := player.global_transform
 	suite.check(not Gate.is_on() and world.get_node_or_null("ResurrectionGate") == null, "the game does not show the garden by itself")
+	_shaping(suite)
 	var gate := Gate.new()
 	gate.build(world)
+	await _walk_up(suite, main, gate)
 	await _way_in(suite, main, gate)
 	await _walk(suite, main, gate)
 	await _tomb(suite, main, gate)
@@ -120,6 +124,76 @@ static func _rolling(suite: Node) -> void:
 	stone.free()
 
 
+## As if nobody had come near the garden yet.
+static func _forget() -> void:
+	Garden._cuts.clear()
+	Garden._ready_for = ""
+	Plants._sown.clear()
+	for sums: Variant in [Land._rock, Land._ridge, Land._worn, Land._rows]:
+		sums.clear()
+
+
+## Every shape, corner for corner.
+static func _shapes_now() -> Dictionary:
+	var out := {}
+	for part: Array in Garden._shapes():
+		out[part[0]] = hash(Garden.cut(part[0], part[1]).surface_get_arrays(0))
+	out["plants"] = hash(Plants.sow.call(Garden._density()))
+	return out
+
+
+## The shapes made on the walk up, a little at a time.
+static func _shaping(suite: Node) -> void:
+	_forget()
+	var at_once := _shapes_now()
+	_forget()
+	# The shortest of breaths: it stops wherever it is able to.
+	var breaths := 0
+	while not Garden.is_prepared() and breaths < 20000:
+		Garden.prepare()
+		Rock.breathe(1)
+		breaths += 1
+	suite.check(Garden.is_prepared() and breaths > 700, "the garden can be shaped in many small pieces (%d)" % breaths)
+	suite.eq(_shapes_now(), at_once, "and comes out the same as in one go")
+	# Another picture quality, chosen half way.
+	_forget()
+	Garden.prepare()
+	Rock.breathe(1)
+	var tier: String = Settings.get_value("scenery_quality")
+	Settings.set_value("scenery_quality", "low" if Garden._lush() > 0.5 else "high")
+	for i in 20000:
+		if Garden.is_prepared():
+			break
+		Garden.prepare()
+		Rock.breathe(1000)
+	suite.check(Garden.is_prepared() and Garden._cuts.has("olive_2_%s" % Garden._lush()) and Plants._sown.has(Garden._density()), "a new picture quality half way is minded")
+	Settings.set_value("scenery_quality", tier)
+	_forget()
+
+
+static func _walk_up(suite: Node, main: Main, gate: Gate) -> void:
+	var player := main.world.player
+	player.teleport(Vector3(-10, 0, -24), PI * 0.5)
+	main.world.settle()
+	await suite.frames(5)
+	suite.check(not gate.is_processing() and not Garden._cuts.has("land"), "nothing is made while the child is elsewhere")
+	player.teleport(Vector3(-19, 0, -26), PI * 0.5)
+	main.world.settle()
+	await suite.frames(4)
+	suite.check(gate.is_processing() and not Garden.is_prepared(), "coming near begins it")
+	var path := NavigationServer3D.map_get_path(main.world.walking_map(Gate.STEP), player.global_position, Gate.STEP, true)
+	var long := 0.0
+	for i in path.size() - 1:
+		long += path[i].distance_to(path[i + 1])
+	suite.check(long / Player.SPEED > 4.0, "well before the child is there (%.1f s)" % (long / Player.SPEED))
+	for i in 3000:
+		await suite.frames(1)
+		if not gate.is_processing():
+			break
+	suite.check(Garden.is_prepared() and not gate.is_processing() and gate.garden == null, "then it is ready, and rests")
+	_forget() # the next one comes in a hurry
+
+
 static func _way_in(suite: Node, main: Main, gate: Gate) -> void:
 	var world := main.world
 	var player := world.player
@@ -135,6 +209,7 @@ static func _way_in(suite: Node, main: Main, gate: Gate) -> void:
 	var evening := world.evening
 	gate.way_in.action.call()
 	await suite.frames(3)
+	suite.check(not Garden.is_prepared() and not gate.is_processing() and gate.garden.find_children("*", "MeshInstance3D", true, false).all(func(m: MeshInstance3D) -> bool: return m.mesh != null), "whoever hurries in finds a whole garden all the same")
 	suite.check(gate.inside and gate.garden.whole.inside and Discovery.current == Garden.ID, "one touch leads into the garden")
 	suite.eq(main.hud._place_name(), TranslationServer.translate("The Quiet Garden"), "which has its name")
 	suite.check(world.rig.camera.environment == gate.garden.light.environment and world.rig.camera.environment != weather_air, "the camera wears the garden's sky")

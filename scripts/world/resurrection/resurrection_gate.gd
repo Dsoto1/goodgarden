@@ -21,6 +21,9 @@ const PLACE := Vector3(2600, 0, 0)
 ## white lilies and the round stone behind the chapel library.
 const OPENING := Vector3(-35.9, 0, -29.4)
 const STEP := Vector3(-34.35, 0, -29.4)
+## How much of each frame may go to shaping the garden on the walk up: a quarter
+## of it, and never less or more than this many seconds.
+const BREATH := Vector2(0.004, 0.008)
 const SETTING := "good_garden/resurrection_garden"
 
 signal went_in
@@ -36,7 +39,6 @@ var inside := false
 var remembered := {"state": "open_garden"}
 var entry_ms := 0.0 # the last way in, for the performance notes
 
-var _preparing := false
 var _bird: Node
 var _their_air: Environment
 var _provider: Callable
@@ -51,6 +53,7 @@ func build(into: World) -> void:
 	name = "ResurrectionGate"
 	world = into
 	world.add_child(self)
+	set_process(false)
 	_opening()
 
 
@@ -69,20 +72,26 @@ func _opening() -> void:
 	way_in.icon = "leaf"
 	way_in.reach = 1.7
 	# Coming near is enough to start shaping the garden, a little in each frame.
-	var near := Zone.create(world, OPENING + Vector3(4.0, 1, 0), Vector3(11, 4, 11))
+	# From the edge of this it is five seconds' walk to the opening.
+	var near := Zone.create(world, OPENING + Vector3(8.0, 1, 0), Vector3(20, 4, 18))
 	near.player_entered.connect(_make_ready)
 	way_in.tap_box(OPENING + Vector3(-0.2, 1.0, 0), Vector3(1.6, 2.0, 1.7))
 
 
 func _make_ready() -> void:
-	if garden or _preparing:
-		return
-	_preparing = true
-	for helping in Garden.helpings():
-		if garden or not is_inside_tree(): # already in, or the game is closing
-			return
-		helping.call()
-		await get_tree().process_frame
+	set_process(_to_shape())
+
+
+func _to_shape() -> bool:
+	return not Garden.is_prepared() and (garden == null or garden.made_for != Quality.tier())
+
+
+func _process(delta: float) -> void:
+	if _to_shape():
+		Garden.prepare() # goes on from wherever it was
+		Rock.breathe(roundi(clampf(delta * 0.25, BREATH.x, BREATH.y) * 1e6))
+	else:
+		set_process(false)
 
 
 static func _shoulders() -> ArrayMesh:

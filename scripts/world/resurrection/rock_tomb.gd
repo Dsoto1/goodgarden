@@ -116,19 +116,23 @@ static func _between(a: PackedVector3Array, b: PackedVector3Array, t: float, z: 
 ## into the carved mouth, and the mouth into the smooth wall with its doorway.
 static func _face() -> ArrayMesh:
 	var whole := Land.hill_line()
-	var line := PackedVector3Array()
-	for p in whole:
-		if p.x > Land.TOMB_FROM - 0.7 and p.x < Land.TOMB_TO + 0.7 and p.z < -8.0:
-			line.append(p)
+	# Only the columns that belong to the tomb, and the one that closes them.
+	var first := 0
+	while not tomb_column(whole, first):
+		first += 1
+	var last := first
+	while tomb_column(whole, last):
+		last += 1
 	var mouth := recess()
 	var edge := PackedVector2Array()
 	for p in mouth:
 		edge.append(Vector2(p.x, p.y))
 	var closed := edge.duplicate()
 	# Hand-dressed near the mouth, wild further off.
-	var rows := Land.cliff_rows(whole, 0.0, _dressed)
+	var rows: Array[PackedVector3Array] = []
 	var inside_mouth: Array[PackedByteArray] = []
-	for j in rows.size():
+	for j in Land.CLIFF_ROWS:
+		rows.append(Land.cliff_row(j, whole, _dressed, first, last + 1))
 		var hit := PackedByteArray()
 		for i in rows[j].size():
 			var p := rows[j][i]
@@ -145,10 +149,10 @@ static func _face() -> ArrayMesh:
 						to = q
 				rows[j][i] = Vector3(to.x, to.y, p.z)
 		inside_mouth.append(hit)
+		if Rock.tired():
+			await Rock.breath.drawn
 	var work := Rock.new()
-	work.skin(rows, Land.paint_cliff.bind(rows), false, func(j: int, i: int) -> bool:
-		if not tomb_column(whole, i):
-			return false
+	await work.skin_slowly(rows.size(), func(j: int) -> PackedVector3Array: return rows[j], Land.paint_cliff, func(j: int, i: int) -> bool:
 		return not (inside_mouth[j][i] and inside_mouth[j + 1][i] and inside_mouth[j][i + 1] and inside_mouth[j + 1][i + 1]))
 	# From just behind the rock face, round the lip, back to the smooth wall.
 	var rings: Array[PackedVector3Array] = []

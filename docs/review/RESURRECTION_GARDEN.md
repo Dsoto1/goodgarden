@@ -114,7 +114,8 @@ Leaving in the middle brings it back to where it last rested.
    so off) or the user argument `--resurrection-garden`. The Easter event can put
    its own condition there.
 2. Nothing is loaded before the child walks up to the opening. There the shapes
-   are made, one for each frame; walking in then puts them together. Leaving
+   are made, a few milliseconds in each frame, from about 16 m before the
+   opening (five seconds' walk); walking in then puts them together. Leaving
    takes the garden out of the scene, whole.
 3. While the child is inside, `SaveService.player_provider` answers with the step
    before the opening. A save made in here opens in the valley, also in a copy
@@ -125,7 +126,7 @@ Leaving in the middle brings it back to where it last rested.
 5. After switching it on, bake the material rehearsal once more
    (`tools/bake_rehearsal.tscn`). The garden uses no new shader, but a few
    materials of its own.
-6. `MIN_CHECKS` went from 6462 to 6537 for this branch: add 75 to the others'.
+6. `MIN_CHECKS` went from 6462 to 6545 for this branch: add 83 to the others'.
 
 ## What it costs
 
@@ -147,9 +148,26 @@ other. They are not tablet times.
 
 Entering for the first time took 32 ms after the approach had made the shapes,
 later visits about 6 ms. Without the approach (the preview's `--inside`) making
-everything takes about half a second. The largest single helpings while walking
-up are the land (100 ms), the cliff (70 ms) and the tomb's face (45 ms) on this
-machine: on an old tablet they may be felt as short hitches. No lamp casts a
+everything took about half a second.
+
+The walk up was smoothed afterwards. Shaping the garden, timed by itself
+(headless, on this machine, at High):
+
+| | Before | Now |
+|---|---|---|
+| Longest piece in one frame | 85–103 ms | 7–8 ms |
+| Next longest | 72, 48, 34 ms | about 6 ms |
+| All pieces together | about 470 ms | about 305–365 ms |
+| Frames it is spread over | 31 | 67–78 |
+
+It takes a quarter of each frame, never less than 4 ms or more than 8
+(`BREATH` in the gate), and stops for the next frame as soon as that is used up,
+so a slower tablet takes more frames for it and not much longer ones. A child
+who gets there first still finds a whole garden: the rest is then made at once,
+behind the same step. The shapes are the same as before, corner for corner; only
+the soft shading of the turf above the tomb now runs on smoothly over the edge
+of the part that lifts. Closing the game half way through makes Godot mention an
+unfinished shape in its log, nothing more. No lamp casts a
 shadow, and there are no new pictures or models.
 
 At High, the run was stopped by its time limit after the chamber, so the rolling
@@ -157,8 +175,8 @@ stone and the return were measured at Light only.
 
 ## Checks
 
-`tests/resurrection_garden.gd`, 75 checks in a garden of their own: the rolling
-sums; the way in and out; walks to five places; a whole visit with single taps
+`tests/resurrection_garden.gd`, 83 checks in a garden of their own: the rolling
+sums; the shaping in small pieces, against the same made in one go; the walk up; the way in and out; walks to five places; a whole visit with single taps
 on the screen, from the lane into the chamber and out (this found a tap ahead
 that meant "go back", and a tap on the stone that led inside); the
 walls pushed from six sides; the camera's view of the child; the closed stone;
@@ -170,7 +188,7 @@ the title from inside, which crashed the first version.
 ## Still open
 
 - **No real tablet has seen it.** Touch was simulated. Please try the bend, the
-  chamber and the hitches while walking up on an iPad.
+  chamber and the walk up to the opening on an iPad.
 - The scene itself: people, words, sound, music and the angel are not made.
 - The folded linen, and the names of the marks, for the Scripture review.
 - A new picture quality chosen inside the garden plants anew at the next visit.

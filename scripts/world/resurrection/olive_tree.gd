@@ -31,7 +31,8 @@ var _tips: Array[Vector3] = []
 
 ## `lush` thins the leaves on lighter tablets.
 static func grow(kind: int, lush := 1.0) -> ArrayMesh:
-	return new()._grow(kind, lush)
+	var tree := new()
+	return await tree._grow(kind, lush)
 
 
 static func material() -> ShaderMaterial:
@@ -54,8 +55,12 @@ func _grow(kind: int, lush: float) -> ArrayMesh:
 	for a in 5:
 		_tips.append(heart + Vector3(cos(a * 1.257) * 0.62, 0.12 * (a % 2), sin(a * 1.257) * 0.62))
 	_tips.append(heart + Vector3(0.1, 0.38, 0))
+	if Rock.tired():
+		await Rock.breath.drawn
 	_take_wood()
 	for i in _tips.size():
+		if Rock.tired():
+			await Rock.breath.drawn
 		_spray(_tips[i], _rng.randf_range(0.46, 0.66), lush, i)
 	return _finish()
 
