@@ -32,6 +32,11 @@ func over(point: Vector3, pitch: float, distance: float, seconds: float, more :=
 		set_process(true)
 
 
+## The game itself has moved the child a little: that isn't walking on.
+func shifted(by: Vector3) -> void:
+	_stood += by
+
+
 ## There is still something to see: not back yet.
 func linger(seconds: float) -> void:
 	_left = maxf(_left, seconds)

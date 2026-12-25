@@ -28,6 +28,7 @@ var _slid := false
 var _down := 0.0
 var _meant := Vector2.INF # the place touched from farther off, before the walk
 var _leaning := 0.0 # how far the child bends over it, 0 to 1
+var _whole := false # nothing in the picture steps aside for the child now
 
 
 func begin() -> void:
@@ -140,6 +141,8 @@ func _lift(tapped: bool) -> void:
 
 func _let_go() -> void:
 	_lift(false)
+	if not GameState.is_exploring():
+		_keep_whole(false)
 
 
 func _notification(what: int) -> void:
@@ -149,7 +152,20 @@ func _notification(what: int) -> void:
 
 # --- Each step ------------------------------------------------------------------
 
+## The game thins out what stands before the child. So close up that would be
+## Mr. Tobias's face, bent over the table, or a curtain. (The map does the same.)
+func _keep_whole(on: bool) -> void:
+	if on != _whole:
+		_whole = on
+		CameraRig.set_see_through(not on)
+
+
+func _exit_tree() -> void:
+	_keep_whole(false)
+
+
 func step(dt: float) -> void:
+	_keep_whole(lean.is_over())
 	if drawing:
 		lean.linger(STAYS)
 		_down += dt
@@ -160,7 +176,9 @@ func step(dt: float) -> void:
 	if lean.is_over() and snug != Vector3.INF and who and who.walk_goal() == null:
 		var to := to_global(snug) - who.global_position
 		to.y = 0.0
-		who.global_position += to.limit_length(dt * 0.8)
+		to = to.limit_length(dt * 0.8)
+		who.global_position += to
+		lean.shifted(to)
 		who.rotation.y = lerp_angle(who.rotation.y, facing, minf(dt * 7.0, 1.0))
 
 
@@ -171,5 +189,6 @@ func asleep() -> bool:
 func settle() -> void:
 	_let_go()
 	super()
+	_keep_whole(false)
 	_leaning = 0.0
 	_meant = Vector2.INF

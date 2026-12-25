@@ -14,7 +14,7 @@ static func run(suite: Node) -> void:
 	await suite.frames(3)
 	var still: bool = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", false)
-	for discovery: Callable in [ladybug_boat, blossom_shower, fountain_fish, lake_stones, flour_board]:
+	for discovery: Callable in [ladybug_boat, blossom_shower, fountain_fish, lake_stones, flour_board, window_pictures]:
 		await discovery.call(suite, main)
 	randomize()
 	Settings.set_value("reduced_motion", still)
@@ -1043,6 +1043,263 @@ static func flour_board(suite: Node, main: Main) -> void:
 	suite.check(_asleep(board) and _memory() == saved, "flour leaves nothing in the save or the journal")
 	await _day(suite, 100)
 	suite.check(not board.visible and board.slate == null and _at_rest(board), "and in winter the table is only a table again")
+
+
+# --- Winter: pictures on the window ---------------------------------------------
+
+static func window_pictures(suite: Node, main: Main) -> void:
+	const Pane := preload("res://scripts/world/wonders/window_pictures.gd")
+	const Slate := preload("res://scripts/world/wonders/slate.gd")
+	var world := main.world
+	var child := world.player
+	var home: Region = world.regions.home
+	var pane: Pane = home.get_node("WindowPictures")
+	var stand := pane.to_global(Pane.STAND)
+	await _day(suite, 50)
+	await _stand(suite, world, home, .2, .6)
+	world.settle()
+	suite.check(not pane.visible and pane.slate == null and pane.outside == null and _at_rest(pane) and child._thing_at(_seen_at(child, _on(pane, Vector2(.29, 0)))) != pane.use, "in summer it is only a window, and keeps no picture")
+	await _day(suite, 100)
+	await _stand(suite, world, home, .2, .6)
+	pane.settle()
+	await suite.frames(6)
+	var saved := _memory()
+	var sight: float = child.camera.far
+	suite.check(pane.visible and pane.slate.marks == 0 and pane.slate.has_near(Vector2(.29, .03), .12, Slate.LINE) and not pane.slate.has_near(Vector2(-.3, 0), .15), "in winter it has misted over, and somebody has drawn a little something")
+	suite.check(_asleep(pane) and _drawn(pane) == 1 and pane.outside.render_target_update_mode == SubViewport.UPDATE_DISABLED, "nothing works, it is drawn in one go, and nobody draws the valley for it")
+
+	# The first tap: the child walks over and rubs a round clear.
+	var spot := Vector2(-.28, .33)
+	_tap(child, _on(pane, spot))
+	suite.check(child.walk_goal() != null and pane.slate.marks == 0 and pane.outside.render_target_update_mode == SubViewport.UPDATE_ONCE, "from the middle of the room the child walks over first, and the view outside is made once")
+	for i in 500:
+		if pane.slate.marks > 0 and pane._rub < 0.0:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(pane.slate.marks == 1 and child.global_position.distance_to(stand) < .4 and pane.slate.has_near(spot, .05, Slate.LINE) and pane.slate.has_near(spot + Vector2(.07, 0), .05, Slate.LINE), "and rubs a round clear just where the finger was")
+	for i in 60:
+		await suite.get_tree().process_frame
+	world.rig.snap()
+	_run(pane)
+	var close := child.camera.global_position.distance_to(_on(pane, Vector2.ZERO))
+	suite.check(pane.lean.is_over() and close < Pane.VIEW.distance + .35 and close > Pane.VIEW.distance - .35 and absf(wrapf(child.rotation.y, -PI, PI)) < .1, "the view leans in (%.1f m), and the child faces the window" % close)
+	suite.check(pane._is_all_wall(child.camera) and child.camera.far <= 40.0 and sight > 100.0, "the wall fills the picture, so the village behind it is not drawn meanwhile (%.0f m instead of %.0f)" % [child.camera.far, sight])
+
+	# A finger draws.
+	var here := child.global_position
+	pane._greet()
+	var way := PackedVector2Array()
+	for i in 41:
+		way.append(Vector2.from_angle(PI * i / 40.0) * .13 + Vector2(-.28, -.06))
+	await _draw(suite, pane, child, way)
+	suite.check(pane.slate.marks == 1 and [0, 20, 40].all(func(i: int) -> bool: return pane.slate.has_near(way[i], .05, Slate.LINE)) and not pane.slate.has_near(Vector2(-.28, -.06), .06), "it leaves a line where it went, and nowhere else")
+	suite.check(child.global_position.distance_to(here) < .02 and not child._steering and not child._pointer_held and not pane.drawing, "and the child stays")
+	pane._greet()
+	_touch(child, _seen_at(child, _on(pane, Vector2(.3, -.3))), true)
+	for x in 14:
+		_move(child, _seen_at(child, _on(pane, Vector2(.3 + .08 * x, -.3))))
+	for x in 14:
+		_move(child, _seen_at(child, _on(pane, Vector2(1.34 - .08 * x, -.38))))
+	var again: bool = pane.drawing and pane.slate.has_near(Vector2(.34, -.38), .06, Slate.LINE)
+	_touch(child, _seen_at(child, _on(pane, Vector2(.3, -.38))), false)
+	suite.check(again and not pane.drawing and child.global_position.distance_to(here) < .02, "a line may run over the curtain and the wall, and come back")
+
+	# Taps: a dot; on a clear place the child breathes, and there is mist again.
+	pane._greet()
+	var dot := Vector2(-.3, -.35)
+	_tap_on(pane, child, dot)
+	var there: bool = pane.slate.has_near(dot, .05, Slate.LINE)
+	_tap_on(pane, child, dot)
+	for i in 60:
+		_run(pane)
+	suite.check(there and not pane.slate.has_near(dot, .07), "a tap leaves a dot; another on the same place breathes on the glass, and the dot is gone")
+	_tap_on(pane, child, dot)
+	suite.check(pane.slate.has_near(dot, .05, Slate.LINE), "and there is room for a new one")
+	pane._greet()
+	var rests := Vector2(-.25, .02)
+	_touch(child, _seen_at(child, _on(pane, rests)), true)
+	for i in 40:
+		_run(pane)
+	var rested: bool = pane.slate.has_near(rests, .05, Slate.HAND) and pane.drawing
+	_touch(child, _seen_at(child, _on(pane, rests)), false)
+	suite.check(rested and pane.slate.has_near(rests, .05, Slate.HAND) and pane._breath < 0.0, "a finger that rests there leaves a whole hand")
+
+	# Drumming fingers.
+	await _afresh(suite, world, pane)
+	_tap_in(pane, child)
+	var painted := [0]
+	var count := func() -> void: painted[0] += 1
+	pane.slate._ink.draw.connect(count)
+	for i in 60:
+		_tap_on(pane, child, Vector2(.4 * sin(i * 1.7), .4 * cos(i * 2.3)))
+		await suite.get_tree().process_frame
+	pane.slate._ink.draw.disconnect(count)
+	suite.check(painted[0] > 10 and painted[0] <= 32 and child.global_position.distance_to(here) < .05 and pane._drops.size() <= Pane.DROPS, "sixty taps in a second are painted in %d goes, and lead nobody away" % painted[0])
+
+	# Drops run down to the foot of their pane, and stop.
+	for from: Vector2 in [Vector2(.1, .4), Vector2(-.4, .1), Vector2(.4, -.22)]:
+		pane._greet()
+		pane._drops.clear()
+		pane._drip(from, 2.0, .2)
+		var lowest := from.y
+		var ran := 0
+		while not pane._drops.is_empty() and ran < 60 * 20:
+			_run(pane)
+			ran += 1
+			if not pane._drops.is_empty():
+				lowest = minf(lowest, pane._drops[0].at.y)
+		var foot: float = pane._foot(from.y)
+		suite.check(lowest < foot + .03 and lowest >= foot - .01 and ran > 60, "a drop from %.2f m runs down to %.2f, the foot of its pane, in %.0f s" % [from.y, lowest, ran * STEP])
+
+	# The mist comes back, but not while somebody draws.
+	await _afresh(suite, world, pane)
+	_tap_in(pane, child)
+	_touch(child, _seen_at(child, _on(pane, Vector2(-.3, 0))), true)
+	_move(child, _seen_at(child, _on(pane, Vector2(-.1, .1))))
+	for i in 60 * 12:
+		_run(pane)
+	var kept: bool = pane.drawing and pane._returned == 0
+	_touch(child, _seen_at(child, _on(pane, Vector2(-.1, .1))), false)
+	for i in 60 * 4:
+		_run(pane)
+	kept = kept and pane._returned == 0 and pane.slate.has_near(Vector2(-.2, .05), .05)
+	var half := 0
+	var gone := 0
+	for i in 60 * 80:
+		_run(pane)
+		if half == 0 and not pane.slate.has_near(Vector2(-.2, .05), .05):
+			half = i
+		if pane.slate.marks == 0:
+			gone = i
+			break
+	suite.check(kept and half > 60 * 12 and gone > half and gone < 60 * 60, "the mist waits while somebody draws and a little longer, and is all back %.0f s after the last touch" % (4 + gone * STEP))
+	for i in 60 * 40:
+		_run(pane)
+	suite.check(_asleep(pane) and not pane.lean.is_over() and child.camera.far == sight, "then the view goes back, and the window rests")
+
+	# The valley is drawn again only when its light has changed, or on a new visit.
+	await _afresh(suite, world, pane)
+	_tap_in(pane, child)
+	pane._look_out()
+	pane.outside.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	for i in 4:
+		_tap_on(pane, child, Vector2(-.4 + .2 * i, .3))
+		_run(pane)
+	var once: bool = pane.outside.render_target_update_mode == SubViewport.UPDATE_DISABLED
+	var evening := world.evening
+	world.set_evening(1.0)
+	pane._look_out()
+	suite.check(once and pane.outside.render_target_update_mode == SubViewport.UPDATE_ONCE, "one picture of the valley does for all of it; in the evening light there is a new one")
+	world.set_evening(evening)
+
+	# Leaving, at any point.
+	await _afresh(suite, world, pane)
+	_tap_in(pane, child)
+	world.rig.snap()
+	await suite.frames(1)
+	_touch(child, _seen_at(child, _on(pane, Vector2(-.2, -.2))), true)
+	var held: bool = pane.drawing and not CameraRig.see_through_on and child.camera.far < sight
+	GameState.push_mode(GameState.Mode.MENU)
+	var ended: bool = not pane.drawing and not pane.is_processing_input()
+	await suite.frames(3)
+	suite.check(held and ended and not pane.lean.is_over() and CameraRig.see_through_on and child.camera.far == sight, "the pause ends the line, the view goes back, and one sees as far as ever")
+	GameState.pop_mode(GameState.Mode.MENU)
+	await _afresh(suite, world, pane)
+	_tap_in(pane, child)
+	world.rig.snap()
+	await suite.frames(1)
+	_tap(child, home.to_global(Vector3(.45, .1, -1.75)))
+	suite.check(child.walk_goal() != null and not pane.drawing, "a tap on the floor beside it means: walk on")
+	for i in 60:
+		await suite.get_tree().physics_frame
+	suite.check(not pane.lean.is_over() and child.camera.far == sight, "and the view follows")
+	child.stop()
+	await _stand(suite, world, home, .2, .6)
+	await _afresh(suite, world, pane)
+	suite.check(_slide(child, _on(pane, Vector2.ZERO)) and pane.slate.marks == 0 and not pane.drawing, "a finger that slides over the window from farther off still leads the child")
+	_tap_in(pane, child)
+	_touch(child, _seen_at(child, _on(pane, Vector2(-.2, 0))), true)
+	pane._process(9.0)
+	await suite.frames(6)
+	suite.check(_asleep(pane) and not pane.drawing and pane.slate.marks == 0 and child.camera.far == sight, "a tablet put away in the middle of a line wakes to a misted window")
+	_tap_in(pane, child)
+	_tap_on(pane, child, Vector2(-.3, -.3))
+	Days.day_started.emit(100)
+	await suite.frames(6)
+	suite.check(_asleep(pane) and pane.slate.marks == 0 and not pane.slate.has_near(Vector2(-.3, -.3), .06) and pane.slate.has_near(Vector2(.29, .03), .12), "a new morning brings new mist, and another little drawing")
+
+	# By itself: a drop now and then.
+	await _stand(suite, world, home, .2, .6)
+	pane._rest_until = 0
+	pane.stir()
+	var first: int = pane._drops.size()
+	pane.stir()
+	suite.check(pane.is_in_group(&"wonders") and first == 1 and pane._drops.size() == 1 and pane._greeting, "when somebody comes in a drop runs down, but not one after another")
+	for i in 60 * 14:
+		_run(pane)
+	suite.check(pane._drops.is_empty() and _asleep(pane) and pane.slate.marks == 0 and pane.slate.has_near(Vector2(.29, .03), .12), "and it rests again, with the little drawing still there")
+
+	# What else is there keeps its touches.
+	suite.check(not pane.use.is_marked() and not pane.use in Interaction.nearby() and pane.use.finished_today(), "no light, picture or button points at it")
+	var lost := []
+	var share := 0.0
+	for from: Vector2 in [Vector2(.2, .6), Vector2(-2.9, -.5), Vector2(2.75, -1.6), Vector2(0, 2.0), Vector2(.9, -1.4), Vector2(-.75, -1.9)]:
+		await _stand(suite, world, home, from.x, from.y)
+		var got := _keeps_touches(child, pane.use)
+		lost.append_array(got.lost)
+		share = maxf(share, got.share)
+	suite.check(lost.is_empty() and share < .06, "bed, calendar, supper and stove keep their touches; the window takes at most %d%% of the view %s" % [roundi(share * 100), lost.slice(0, 4)])
+
+	# At Christmas the little tree stands before half of it.
+	Settings.set_value(Christmas.KEY, true)
+	await suite.frames(6)
+	await _stand(suite, world, home, .2, .6)
+	pane.settle()
+	_tap(child, _on(pane, Vector2(.40, .05)))
+	for i in 600:
+		if pane.slate.marks > 0:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(pane.slate.marks == 1 and child.global_position.distance_to(pane.to_global(Pane.BY_TREE)) < .4, "at Christmas the child stands beside the little tree")
+	child.teleport(pane.to_global(pane.snug) + Vector3.UP * .05, 0.0)
+	await suite.frames(2)
+	world.rig.snap()
+	_run(pane)
+	var bells: Interactable = world.find_child("ChristmasHome", true, false).carol
+	var on_tree := []
+	for y: float in [.5, 1.0, 1.4]:
+		child._pointer_held = true
+		child._press_at = _seen_at(child, home.to_global(ChristmasHome.TREE + Vector3.UP * y))
+		on_tree.append(child._thing_at(child._press_at) == bells)
+	var on_glass := []
+	for at: Vector2 in [Vector2(.3, .3), Vector2(.3, 0), Vector2(.3, -.3), Vector2(-.1, .3), Vector2(-.1, 0)]:
+		child._press_at = _seen_at(child, _on(pane, at))
+		on_glass.append(child._thing_at(child._press_at) == pane.use)
+	child._pointer_held = false
+	suite.check(pane.lean.is_over() and not on_tree.has(false) and not on_glass.has(false), "a finger on the tree still rings its bells, and one on the glass draws %s %s" % [on_tree, on_glass])
+	pane.settle()
+	Settings.set_value(Christmas.KEY, false)
+	await suite.frames(6)
+
+	# Less motion.
+	await _stand(suite, world, home, 1.13, -2.28)
+	Settings.set_value("reduced_motion", true)
+	_tap_in(pane, child)
+	await suite.frames(4)
+	close = child.camera.global_position.distance_to(_on(pane, Vector2.ZERO))
+	suite.check(pane.lean.is_over() and absf(close - Pane.VIEW.distance) < .35, "with Less motion the view is there at once, and as near (%.1f m)" % close)
+	pane.arrived(Vector2(-.28, 0))
+	suite.check(pane._rub < 0.0 and pane.slate.has_near(Vector2(-.21, 0), .05, Slate.LINE), "the round is clear at once")
+	_tap_on(pane, child, Vector2(-.28, 0))
+	pane.stir()
+	pane._drip(Vector2(.1, .4), .3, .1)
+	suite.check(pane._breath < 0.0 and not pane.slate.has_near(Vector2(-.28, 0), .06) and pane._drops.is_empty(), "so is the breath, and nothing runs down")
+	Settings.set_value("reduced_motion", false)
+	pane.settle()
+	await suite.frames(6)
+	suite.check(_asleep(pane) and child.camera.far == sight and _memory() == saved, "pictures on the window leave nothing in the save or the journal")
+	await _day(suite, 130)
+	suite.check(not pane.visible and pane.slate == null and pane.outside == null and pane.haze == null and _at_rest(pane), "and in spring it is only a window again")
 
 
 ## A place on something to draw on, in the world.

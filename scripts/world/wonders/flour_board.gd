@@ -61,7 +61,6 @@ var _drawn := 0.0
 var _joy := 0.0
 var _rest_until := 0
 var _wide := false
-var _whole := false # nothing in the picture steps aside for the child now
 
 
 ## The table stands there all year, part of the room. The flour comes with
@@ -240,25 +239,6 @@ func look_closely() -> void:
 	# A little above the table, or the camera takes it for something in its way.
 	var at := to_global(Vector3(-0.27, HIGH + 0.33, -0.42) if _wide else Vector3(0, HIGH + 0.06, -0.19))
 	lean.over(at, view.pitch, view.distance, STAYS, {"yaw": view.yaw, "room_center": at})
-	_keep_whole(lean.is_over())
-
-
-## The game thins out what stands before the child. Here that would be Mr.
-## Tobias's face, bent over the table. (The map does the same.)
-func _keep_whole(on: bool) -> void:
-	if on != _whole:
-		_whole = on
-		CameraRig.set_see_through(not on)
-
-
-func _let_go() -> void:
-	super()
-	if not GameState.is_exploring():
-		_keep_whole(false)
-
-
-func _exit_tree() -> void:
-	_keep_whole(false)
 
 
 func arrived(at: Vector2) -> void:
@@ -524,9 +504,7 @@ func step(dt: float) -> void:
 	_raised = move_toward(_raised, 0.006 if _holds else 0.0, dt * 0.08)
 	if not _asked and not drawing and _rests > 2.4 and not (still and lean.is_over()):
 		_call_him()
-	if not lean.is_over():
-		_keep_whole(false)
-	elif visit.is_there() != _wide and not drawing and _rests > 1.0:
+	if lean.is_over() and visit.is_there() != _wide and not drawing and _rests > 1.0:
 		look_closely()
 	if _joy > 0.0:
 		_joy -= dt
@@ -569,7 +547,6 @@ func settle() -> void:
 	super()
 	_finish_round()
 	visit.stop()
-	_keep_whole(false)
 	if slate:
 		_he_was_here()
 	_holds = false

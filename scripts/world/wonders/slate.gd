@@ -14,6 +14,7 @@ extends SubViewport
 const PIXELS := 512 # across; one is 3 mm of a table
 const RATE := 1.0 / 30.0
 const CELL := 0.05 # metres: how exactly it is known where something is
+const LASTS := 60 # times it can fade a little before a place is as good as new
 enum {NOTHING, LINE, HAND}
 
 const SIDES := 12
@@ -41,6 +42,8 @@ var marks := 0
 
 var _ink := Node2D.new()
 var _cells := PackedByteArray()
+var _since_when := PackedInt32Array()
+var _faded := 0
 var _grid := Vector2i.ONE
 var _points := PackedVector2Array()
 var _colors := PackedColorArray()
@@ -65,6 +68,7 @@ func _init(surface := Vector2.ONE, pixels := PIXELS) -> void:
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_grid = Vector2i((surface / CELL).ceil())
 	_cells.resize(_grid.x * _grid.y)
+	_since_when.resize(_cells.size())
 	_ink.draw.connect(_paint)
 	add_child(_ink)
 	set_process(false)
@@ -122,6 +126,11 @@ func _bend(from: Vector2, over: Vector2, to: Vector2) -> void:
 			_note(at, LINE)
 
 
+## A drop of water has got as far as `at`. Nobody counts it as drawn.
+func trickle(at: Vector2, thick: float) -> void:
+	_put(at, 0.0, Vector2(thick, thick), Color(RED, 0.7))
+
+
 # --- Hands ----------------------------------------------------------------------
 
 ## A print `long` metres long, turned by `turn` radians (to the left).
@@ -141,9 +150,10 @@ func hand(at: Vector2, turn: float, long: float, right := true) -> void:
 
 # --- Away with it ---------------------------------------------------------------
 
-## Something `half` a metre each way comes by, and nothing is left under it.
-func wipe(at: Vector2, turn: float, half: Vector2) -> void:
-	_put(at, turn, half, Color.BLACK)
+## Something `half` a metre each way comes by, and nothing is left under it. With
+## a share below 1 there is, but fainter.
+func wipe(at: Vector2, turn: float, half: Vector2, share := 1.0) -> void:
+	_put(at, turn, half, Color(Color.BLACK, share))
 	for i in _round_about(at, maxf(half.x, half.y)):
 		var away := (_middle(i) - at).rotated(-turn).abs()
 		if away.x < half.x and away.y < half.y:
@@ -152,6 +162,7 @@ func wipe(at: Vector2, turn: float, half: Vector2) -> void:
 
 ## All of it a little fainter, by a share from 0 to 1.
 func fade(share: float) -> void:
+	_faded += 1
 	_put(Vector2.ZERO, 0.0, extent * 20.0, Color(Color.BLACK, share))
 
 
@@ -166,6 +177,7 @@ func clear() -> void:
 ## Nothing is known any more of what was drawn: it has faded by itself.
 func forget() -> void:
 	marks = 0
+	_faded = 0
 	_cells.fill(NOTHING)
 	_finger = Vector2.INF
 
@@ -183,8 +195,9 @@ func _round_about(at: Vector2, near: float) -> PackedInt32Array:
 	var to := Vector2i(((at + Vector2(near, near) + extent * 0.5) / CELL).ceil()).clamp(Vector2i.ZERO, _grid)
 	for y in range(from.y, to.y):
 		for x in range(from.x, to.x):
-			if _cells[y * _grid.x + x] != NOTHING:
-				found.append(y * _grid.x + x)
+			var cell := y * _grid.x + x
+			if _cells[cell] != NOTHING and _faded - _since_when[cell] < LASTS:
+				found.append(cell)
 	return found
 
 
@@ -192,6 +205,7 @@ func _note(at: Vector2, what: int) -> void:
 	var c := Vector2i(((at + extent * 0.5) / CELL).floor())
 	if c.x >= 0 and c.y >= 0 and c.x < _grid.x and c.y < _grid.y:
 		_cells[c.y * _grid.x + c.x] = what
+		_since_when[c.y * _grid.x + c.x] = _faded
 
 
 ## Whether there is `what` (or anything) within `near` metres of `at`.
