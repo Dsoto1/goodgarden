@@ -747,13 +747,19 @@ static func _rain_and_dusk(suite: Node, world: World) -> void:
 	_cat_in_yard(world)
 	_let(world, 12.0, Callable(), func() -> bool: return not spot.is_processing())
 	var asleep := not spot.is_processing() and spot._pool.visible
-	world.get_tree().call_group("mood_listeners", "begin_evening")
-	await suite.wait(3.0)
+	const DayLight := preload("res://scripts/world/day_light.gd")
+	world.begin_free_play()
+	world.free_play = DayLight.daylight(world._free_day()) - 0.1
+	world._process(0.2)
+	for step in 40:
+		world._process(0.5)
 	suite.check(asleep and spot.is_processing() and world.evening > 0.0 and world.evening < 0.4, "the light on the rug wakes for the sunset (%.2f)" % world.evening)
-	world._sunset.custom_step(60.0)
+	world._process(DayLight.SUNSET)
 	_let(world, 2.5)
 	suite.check(world.evening == 1.0 and not spot._pool.visible and not spot._strand.visible and not spot.is_processing(), "and goes with the sun")
 	# And while the cat lies in it.
+	WorldState.clear_fact(DayLight.PLAYED)
+	world.free_play = -1.0
 	world.set_evening(0.0)
 	await _wake(suite, world)
 	_let(world, 0.8)

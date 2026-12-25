@@ -69,11 +69,11 @@ LearningPlan.next_for_letter(date) -> item or {}   the first planned lesson due 
 - `ActivityRunner.practise(lesson, level := "")` opens the same board from any page. It writes the record, and nothing else: no job done, no gift, no journal page, no quest step, no village effect.
 - The morning letter carries at most one planned lesson, as a line with a picture below the day's own letter. The child can open it, leave it or come back. Skipping needs no word. On a day without a letter there is none for the lesson either; it waits.
 - Doing the lesson in the village on the same day also fulfils the plan. Doing it twice changes `times`, never the plan or a keepsake.
-- 7 shows a preview of that letter with `LetterPanel` given the item. It does not deliver.
+- 7 shows a preview of that letter with `InvitationCard` given the item. It does not deliver.
 
 ## Room for Astra
 
-6 keeps an optional `"art"` name for each skill and branch, 7 keeps its colours, frames and headings in one file (`academy_look.gd`) with today's stationery. No final art, ribbons or ceremonies yet. The lead sends one signal, `LearningPlan.unit_finished(unit_id)`, once for each unit, for the ribbon scene that Astra will design.
+6 keeps an optional `"art"` name for each skill and branch, 7 keeps its colours, frames and headings in one file (`academy_look.gd`) with today's stationery. No final art, ribbons or ceremonies yet. The lead sends one signal, `ActivityRunner.unit_finished(unit_id)`, once for each unit, for the ribbon scene that Astra will design.
 
 ## Checks before it goes in
 

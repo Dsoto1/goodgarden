@@ -9,6 +9,7 @@ extends RefCounted
 ## So the beans are up, the fence is mended and the roads that ought to be
 ## open are open.
 
+const DayLight := preload("res://scripts/world/day_light.gd")
 const Guidance := preload("res://scripts/ui/gesture_guide.gd")
 ## What a try takes along from the garden it was opened from: how the child
 ## looks, the family's own choices, and the gestures already learned.
@@ -62,8 +63,7 @@ static func grow(day: int, after_work: bool, kept := {}) -> void:
 	Days.current_day = day
 	if after_work:
 		_live_through(day)
-		if str(Days.definition().get("invitation", "")).is_empty():
-			WorldState.set_fact("valley.free_evening_day", day)
+		DayLight.keep(day, DayLight.golden_from(str(Days.definition().get("invitation", "")).is_empty()))
 	else:
 		Invitations.deliver(str(Days.definition().get("invitation", "")))
 	# Whole pages of finds were earned on those days too, without a fanfare now.

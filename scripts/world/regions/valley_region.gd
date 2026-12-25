@@ -87,6 +87,7 @@ func build() -> void:
 	_fishing_spot()
 	Waterfall.build(self)
 	StoneBridge.build(self, Vector3(5.5, 0, -14))
+	preload("res://scripts/world/lane_lanterns.gd").build(self)
 	# A riverbank seat east of the bridge, where the view turns west along the
 	# river: the arch in front, the waterfall far off.
 	MeshKit.box(self, Vector3(1.6, 0.45, 0.5), Vector3(11.5, 0.22, -9.4), "wood", true)

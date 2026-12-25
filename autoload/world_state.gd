@@ -19,6 +19,12 @@ func set_fact(key: String, value: Variant) -> void:
 	fact_changed.emit(key, value)
 
 
+## For something that only has to be in the next save (how long a child has
+## played this afternoon). Nobody is told, so nothing is looked at again.
+func note_fact(key: String, value: Variant) -> void:
+	_facts[key] = value
+
+
 func get_fact(key: String, default: Variant = null) -> Variant:
 	return _facts.get(key, default)
 
