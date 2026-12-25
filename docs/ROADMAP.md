@@ -4,7 +4,7 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
-**State on 25 December (UTC).** [Live](https://toshiroplay.com/play/the-good-garden/current.json) is `417b654`. `main` is ahead of it: the tested combination below isn't published yet. The lead updates this table with each merge. "In `main`" and "live" are tracked separately.
+**State on 25 December (UTC).** [Live](https://toshiroplay.com/play/the-good-garden/current.json) is `8b9a01f`, published on 25 December with the owner's yes: everything marked "In `main`" below. The lead updates this table with each merge. "In `main`" and "live" are tracked separately.
 
 | Owner | Branch or role | First result to review | Verified status |
 |---|---|---|---|

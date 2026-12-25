@@ -6,9 +6,9 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `417b654` (6,462 checks). [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
-| Game code on `main` | `916df8a`, 8,640 checks, 0 failures. Later commits on `main` are notes and pictures. |
-| Waiting for | The owner's word to publish `main`. |
+| Live on ToshiroPlay | `8b9a01f`, 8,640 checks, 0 failures, published on 25 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `417b654`. |
+| Game code on `main` | The same as live. Later commits on `main` are notes. |
+| Waiting for | A first try on a real tablet. |
 
 ## The seven assignments
 
@@ -40,13 +40,13 @@ To look around yourself: Parent Garden → the trial garden opens any day. Treeh
 ## What was tested
 
 - The whole suite and the content validator (225 activities, 253 days) on `916df8a`.
-- A browser build in Chromium: a new and a saved garden open with no error and no failed request.
-- Two siblings' gardens from the live version, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
+- The live game in Chromium: a new and a saved garden open with no error and no failed request.
+- Two siblings' gardens from the version before, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
 - Every board at all three levels, at two tablet sizes: over 8,600 screens.
 
 ## Speed, and what only a tablet can say
 
-[Numbers against the live version](../TABLETS.md#the-levels-the-learning-map-and-the-parent-academy-2026-12-25-against-the-live-417b654). All of them come from a computer without a graphics card. Scripts cost the same per picture as before, and rooms open faster. The garden draws 792 things instead of 770, the busy square 719 instead of 695.
+[Numbers against the version before, `417b654`](../TABLETS.md#the-levels-the-learning-map-and-the-parent-academy-2026-12-25-against-the-live-417b654). All of them come from a computer without a graphics card. Scripts cost the same per picture as before, and rooms open faster. The garden draws 792 things instead of 770, the busy square 719 instead of 695.
 
 **Nobody has played this on an iPad or in Safari yet.** First to look at: the square at sunset, the treehouse ladder under a small finger, the number tiles, the Academy's search. The 700 to 970 draws outdoors are the likeliest limit.
 
@@ -71,8 +71,8 @@ Decided on 25 December: a finished lesson may note whether words the child was a
 
 ## Suggested next five
 
-1. **Play `main` on the family's iPad**, by the list above, before more is added.
-2. **Publish it** once the owner says so, then check the live garden.
+1. **Play it on the family's iPad**, by the list above, before more is added.
+2. **Fix what the iPad shows**, and measure again there.
 3. **One math branch and one chapel book**, seen as a child and as a parent, as the first piece of the illustrated orchard.
 4. **Easter:** storyboard and Scripture review first. Then the hook in `world.gd`, with the steps of preparation spread out.
 5. **Finish the wonders** (flour table and winter window) and spread out the first moment of Christmas Mode (188 to 226 ms).
