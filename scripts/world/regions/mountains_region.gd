@@ -6,11 +6,19 @@ extends FarRegion
 ## knows the weather and every path.
 
 
+const Kept := preload("res://scripts/world/kept_pattern.gd")
+const KeptArt := preload("res://scripts/world/kept_art.gd")
+## The way up from the valley to the mine.
+const TRAIL := [Vector3(-18.5, 0, 16.0), Vector3(-10.0, 0, 9.0), Vector3(-2.0, 0, 2.0), Vector3(6.0, 0, -5.0), Vector3(10.0, 0, -9.0)]
+## Where the child's own cairn stands: at the top, looking back over the meadow.
+const OVERLOOK := Vector3(7.5, 0, -9.3)
+
+
 func build() -> void:
 	area = Rect2(-19, -19, 38, 38)
 	# Arrive looking north-east, up the trail to the peaks and the mine.
 	lay_ground(Vector3(-14.0, 0, 14.0), -0.785)
-	path([Vector3(-18.5, 0, 16.0), Vector3(-10.0, 0, 9.0), Vector3(-2.0, 0, 2.0), Vector3(6.0, 0, -5.0), Vector3(10.0, 0, -9.0)], 1.6, "path")
+	path(TRAIL, 1.6, "path")
 	path([Vector3(-6.0, 0, 5.5), Vector3(-9.0, 0, -1.6), Vector3(-11.0, 0, -3.0)], 1.2, "path")
 	Props.place(self, "mine", Vector3(13.5, 0, -14.0), -0.8)
 	Props.place(self, "pickaxe", Vector3(8.7, 0, -10.7), 0.5)
@@ -31,6 +39,10 @@ func build() -> void:
 	# Cairns marking the trail up.
 	_cairn(Vector3(2.4, 0, 0.7))
 	_cairn(Vector3(10.3, 0, -6.2))
+	# The stones the child piles up and lays along the path.
+	Kept.place(self, "mountain_cairn", Transform3D(Basis.IDENTITY, OVERLOOK), KeptArt.cairn).solid(Vector3(0.9, 1.7, 0.9))
+	Kept.place(self, "mountain_trail_stones", Transform3D.IDENTITY, func(row: Array) -> Mesh:
+		return KeptArt.trail_stones(row, Kept.beside(TRAIL, row.size(), 9.6, 23.4, 1.24)))
 	# A stone pen for the sheep, open to the south.
 	for wall: Array in [[Vector3(4.0, 0, 6.0), Vector3(14.0, 0, 6.0)], [Vector3(14.0, 0, 6.0), Vector3(14.0, 0, 14.0)], [Vector3(4.0, 0, 6.0), Vector3(4.0, 0, 14.0)], [Vector3(4.0, 0, 14.0), Vector3(7.5, 0, 14.0)], [Vector3(10.5, 0, 14.0), Vector3(14.0, 0, 14.0)]]:
 		CraftedProps.stone_wall(self, wall[0], wall[1], int(wall[0].x * 10 + wall[0].z))

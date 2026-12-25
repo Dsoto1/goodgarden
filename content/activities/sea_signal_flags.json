@@ -82,6 +82,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "made.sea_signal_flags",
+			"value": "$flags.row"
+		},
+		{
+			"op": "set",
 			"fact": "season3.sea_signal_flags_day",
 			"value": "$day"
 		}

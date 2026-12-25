@@ -63,6 +63,8 @@ var dough: MeshInstance3D
 var fresh_bread: Node3D
 var overlook: Interactable
 const LOOKOUT := Vector3(-3.0, 0, -15.8)
+const Kept := preload("res://scripts/world/kept_pattern.gd")
+const KeptArt := preload("res://scripts/world/kept_art.gd")
 
 
 func build() -> void:
@@ -103,6 +105,10 @@ func build() -> void:
 	for k in [1, 3, 5, 7]:
 		var corner: Vector2 = square[k]
 		_lantern(Vector3(corner.x, 0, corner.y) * 0.92)
+
+	# The child's paper flags for Lantern Night, from the lantern at the corner
+	# to the bread stall.
+	Kept.place(self, "lantern_flags", Transform3D.IDENTITY, KeptArt.paper_flags.bind(Vector3(-5.96, 2.46, -3.17), Vector3(-2.96, 2.4, -7.14)))
 
 	var bakery := VillageArt.building(self, "bakery", Vector3(-7.5, 0, -12.5), 0.0)
 	_room_door(bakery, "Go into the bakery", "village_bakery", "village_bakery_door")

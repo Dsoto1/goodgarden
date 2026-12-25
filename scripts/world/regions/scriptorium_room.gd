@@ -5,6 +5,10 @@ extends RoomRegion
 ## hand. Entered from the cloister (the door of the yellow house by the church).
 
 
+const Kept := preload("res://scripts/world/kept_pattern.gd")
+const KeptArt := preload("res://scripts/world/kept_art.gd")
+
+
 func build() -> void:
 	floor_color = "stone"
 	wall_color = "stone"
@@ -34,6 +38,8 @@ func build() -> void:
 	Props.place(self, "book_stand", Vector3(3.6, 0, 1.8), -0.4)
 	Props.place(self, "wood_chest", Vector3(-3.8, 0, 2.6), 0.2)
 	Props.place(self, "rug_stripes", Vector3(0, 0.01, 2.4), 0.0)
+	# The great book whose last border the child paints, open toward the light.
+	Kept.place(self, "book_border", Transform3D(Basis(Vector3.UP, 0.14), Vector3(-3.45, 0, 0.75)), KeptArt.painted_book, false).solid(Vector3(1.3, 1.3, 0.7))
 	# Brothers at their copying.
 	var robe := {"person": "copyist", "eyes": "iris_blue", "glasses": true, "skirt": "monk_brown", "skin": "skin_2", "hair": "hair_grey", "hair_style": "cropped", "shirt": "monk_brown", "pants": "monk_brown", "apron": "monk_brown", "height": 1.0}
 	passerby(robe, Vector3(-3.6, 0, -1.6), 1201, 0.4)
