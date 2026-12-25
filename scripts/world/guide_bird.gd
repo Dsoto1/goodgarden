@@ -9,6 +9,7 @@ extends Node3D
 ## Everything it does is eased. A change of course never makes it jump: it
 ## keeps the place and speed it had, and drifts over to the new way.
 
+const BED := "home.bed" # the job name of the bed at night
 const Ribbon := preload("res://scripts/world/guide_ribbon.gd")
 const IDLE_SECONDS := 9.0
 const AHEAD := 3.2
@@ -393,13 +394,13 @@ static func find_spot(job_data: Dictionary, from: Vector3) -> Interactable:
 
 ## The first invitation to a job chimes once. Subsequent idle reminders
 ## quietly draw the trail, unless the child explicitly asks for help.
-func show_way(requested := false) -> bool:
+func show_way(requested := false, to := {}) -> bool:
 	if not Settings.get_value("guide_bird") or not GameState.is_exploring():
 		return false
 	var p := _player()
 	if p == null:
 		return false
-	var j := next_job()
+	var j := next_job() if to.is_empty() else to
 	if j.is_empty():
 		return false
 	var spot := find_spot(j, p.global_position)
@@ -432,6 +433,12 @@ func show_way(requested := false) -> bool:
 		get_tree().call_group("main", "show_named_caption", tr("Follow %s!") % Pets.display_name(Pets.GUIDE) if named else tr("Follow me!"),
 			tr("Follow %s!") % Pets.spoken_name(Pets.GUIDE) if named else tr("Follow me!"), 2.5)
 	return true
+
+
+## At night, when the child asks: the way home to bed (the badge in the
+## corner). It never offers this by itself.
+func show_home() -> bool:
+	return show_way(true, {"text": "Rest until morning", "where": "at home", "icon": "moon", "fact": BED})
 
 
 func _plan(from: Vector3, spot: Interactable) -> bool:
@@ -564,7 +571,7 @@ func _process(delta: float) -> void:
 		return
 	_shown += delta
 	_planned += delta
-	if not is_instance_valid(target) or not (target.is_available() or _after_supper(target, job)) or (due and next_job() != job):
+	if not is_instance_valid(target) or not (target.is_available() or _after_supper(target, job)) or (due and job.get("fact") != BED and next_job() != job):
 		_fly_off(0.0)
 		return
 	_along = _progress(here)

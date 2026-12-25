@@ -6,6 +6,7 @@ extends Node
 const Poses := preload("res://scripts/world/work_poses.gd")
 const Tools := preload("res://scripts/world/work_props.gd")
 const WATCH := preload("res://scripts/ui/watch_neighbour.gd")
+const WalkHome := preload("res://scripts/world/walk_home.gd")
 
 class Stop:
 	var at: Vector3
@@ -47,6 +48,9 @@ var watching := false
 ## Another neighbour is sharing this movement. Dialogue and gifts still
 ## use the original actor, collider and tap target.
 var visiting := false
+## In the evening (VillageEvening): on the way home, and behind the own door.
+var homeward: WalkHome
+var gone := false
 var _rain := false
 var _special := false
 var _arrived := true
@@ -83,6 +87,9 @@ func attach(garden: World, person: Node3D, id: String, index := -1) -> void:
 
 func _morning(day: int) -> void:
 	visiting = false
+	homeward = null
+	if gone:
+		_be_out(true)
 	if actor is Wanderer:
 		# Don't carry a pause for yesterday's gift over to a new errand.
 		actor._face_player = 0.0
@@ -198,8 +205,44 @@ func _set_tool(kind: String) -> void:
 	_prop.show()
 
 
+## Sets out for home, with something to put away first or without. False while
+## somebody else needs this neighbour: they go a little later.
+func go_home(door: Dictionary, stall := {}) -> bool:
+	if not can_go_home() or _special or route.is_empty():
+		return false
+	_wave_time = -1.0
+	_set_tool("")
+	homeward = WalkHome.new(self, door, stall)
+	return true
+
+
+## Not in the middle of a talk, a visit, a lunch or a parade.
+func can_go_home() -> bool:
+	return not visiting and not busy() and _wave_time < 0.0 and actor.is_processing()
+
+
+## Indoors for the night. They are up again with the next day.
+func be_home() -> void:
+	homeward = null
+	_set_tool("")
+	_be_out(false)
+
+
+func _be_out(out: bool) -> void:
+	gone = not out
+	actor.visible = out
+	actor.process_mode = Node.PROCESS_MODE_INHERIT if out else Node.PROCESS_MODE_DISABLED
+	for child in actor.get_children():
+		if child is StaticBody3D:
+			(child as StaticBody3D).collision_layer = MeshKit.LAYER_CHARACTER if out else 0
+	if talk:
+		talk.enabled = out
+	if out and who == "miriam":
+		world.place_npcs()
+
+
 func can_watch() -> bool:
-	return not visiting and not _special and not _rain and not who.is_empty() and not route.is_empty()
+	return homeward == null and not visiting and not _special and not _rain and not who.is_empty() and not route.is_empty()
 
 
 func busy() -> bool:
@@ -316,6 +359,11 @@ func step(delta: float) -> bool:
 			_set_tool("")
 		if watching:
 			_frame()
+		return true
+	if homeward:
+		homeward.step(delta, to)
+		if homeward.part == WalkHome.Part.HOME:
+			be_home()
 		return true
 	_advance(delta, to)
 	if watching:

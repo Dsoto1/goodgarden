@@ -124,7 +124,7 @@ func _morning(day: int) -> void:
 func _free() -> bool:
 	if touring:
 		return true
-	if square.away or square.playing or square.at_lunch:
+	if not square.is_out() or square.playing or square.at_lunch:
 		return false
 	if _seek_first and int(WorldState.get_fact("play.hide_seek_day", -1)) != Days.current_day:
 		return false

@@ -632,7 +632,8 @@ static func cottage(parent: Node3D, pos: Vector3, rot_y: float, seed: int, size 
 		var village_front: bool = yaw == 0.0 and parent is Region and parent.region_id == "village"
 		if village_front:
 			shutter = "cloth_red" if seed == 2 else "felt_blue"
-		MeshKit.box(r, Vector3(0.7, 0.75, 0.05), at, "glass_blue", false, yaw)
+		var turn := (seed + roundi(yaw * 2.0) + 6) % 8 + 1 # each lights up in its own time
+		MeshKit.box(r, Vector3(0.7, 0.75, 0.05), at, "glass_blue@%d" % turn, false, yaw)
 		MeshKit.box(r, Vector3(0.78, 0.08, 0.08), at + face * Vector3(0, 0.42, 0.02), "wood_dark", false, yaw)
 		for side: float in [-1.0, 1.0]:
 			MeshKit.box(r, Vector3(0.3, 0.78, 0.04), at + face * Vector3(side * 0.52, 0, 0.03), shutter, false, yaw)

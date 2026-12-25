@@ -13,10 +13,22 @@ var _facts: Dictionary = {}
 
 
 func set_fact(key: String, value: Variant) -> void:
-	if _facts.get(key) == value and _facts.has(key):
+	if _facts.has(key) and _same(_facts[key], value):
 		return
 	_facts[key] = value
 	fact_changed.emit(key, value)
+
+
+## A damaged garden may hold anything, and comparing a word with a list is an
+## error that would keep the old value for good.
+func _same(a: Variant, b: Variant) -> bool:
+	return (typeof(a) == typeof(b) or (a is float and b is int) or (a is int and b is float)) and a == b
+
+
+## For something that only has to be in the next save (how long a child has
+## played this afternoon). Nobody is told, so nothing is looked at again.
+func note_fact(key: String, value: Variant) -> void:
+	_facts[key] = value
 
 
 func get_fact(key: String, default: Variant = null) -> Variant:

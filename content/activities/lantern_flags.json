@@ -90,6 +90,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "made.lantern_flags",
+			"value": "$flags.row"
+		},
+		{
+			"op": "set",
 			"fact": "season2.lantern_flags_day",
 			"value": "$day"
 		}

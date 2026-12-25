@@ -82,6 +82,11 @@
 	"world_effects": [
 		{
 			"op": "set",
+			"fact": "made.wild_spring_flowers",
+			"value": "$border.row"
+		},
+		{
+			"op": "set",
 			"fact": "season2.wild_spring_flowers_day",
 			"value": "$day"
 		}

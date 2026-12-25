@@ -7,7 +7,21 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Current round — Claude lead and seven parallel assignments.** Read the [master list](docs/ROADMAP.md#active-queue-for-claude) and [integration order](docs/ROADMAP.md#bringing-the-branches-together) first. The December notes below describe the previous release. For this round, contributors push their assigned branches only. Coordinate shared edits with the lead. Save image generation for Astra after the reset.
+
+**Return to the lead** with branch and tested SHA, base SHA, what works, how to try it, test count and device evidence, shared files or data changes, and any blocker. Distinguish fixtures from real integrations. The lead records integration and live revisions separately in the master list.
+
+**On `main` since the live build, 25 December** (tested as `cc76ae7`: 6,968 checks, 0 failures; live is still `417b654`):
+
+- **The gentle evening and free time** — [Pictures, order of the evening, checks](docs/review/EVENING.md). After the day's work the discoveries stay open and stir by themselves. The sun goes down slowly, stalls are covered, neighbours walk home, windows light one by one, family and kitten are at home. Nobody is sent to bed. `village_evening.gd` leads, `day_light.gd` owns the light. Somebody who has gone home doesn't speak, wave or wait: ask `VillageEvening` before you give a neighbour something to do. No new real-time lights.
+- **One record and one plan for learning** — [Contract, version 2](docs/design/LEARNING_CONTRACT.md). `LearningRecord` counts in the child's own garden, `LearningPlan` keeps a parent's plan there, `ActivityRunner.practise` opens any lesson without touching the village, and the morning letter brings at most one planned thing. Nobody else writes these. Nothing plans anything yet, so families see no change until the Parent Academy is in.
+- **What a child makes stays** — [The eight patterns](docs/review/WORLD_REMEMBERS.md).
+- **Two valley wonders** — a golden fish in the village fountain in summer, a ladybug's leaf boat in the rain tub by the cottage in spring. `scripts/world/wonders/wonder.gd` holds what they share. No prompt, no count, nothing saved.
+- **Work done once** — people who share a look share their clothes; the mirror and the map rest the garden behind them; use `Region.due()` when you build things from facts, so that they aren't built again at every fact.
+
 **Leave room for curiosity.** Read the [play principle](docs/design/GAMEPLAY.md#curiosity-in-everyday-places) when planning new places and interactions. The [illustrated cottage and garden walkthrough](docs/design/CURIOSITY_AT_HOME.md) and [three session briefs](docs/design/CURIOSITY_BRIEFS.md) led to the two discoveries below; both are on `main` since 25 December. Only take up another assignment when the owner requests it.
+
+**The world remembers, 25 December** — [Before and after, places, checks and cost](docs/review/WORLD_REMEMBERS.md). On `main` since 25 December. Eight pattern jobs leave the child's own row in the world: `made.<activity>` in the save, `kept_pattern.gd` shows it, `kept_art.gd` makes it. Older gardens know only the day and get the job's first pattern. New pattern jobs should do the same: add the effect with `$<step>.row` and place a `Kept`. Next: a physical tablet, and the owner's word on whether once-only jobs may be done again.
 
 **A pawful of sunlight, 24 December** — [Moving capture, checks and open points](docs/review/COTTAGE_SUNSPOT.md). Assignment 1 of the curiosity briefs. The cat stays in its basket until the child goes out (`_glance` in `pet_follower.gd`); the owner chose that on 25 December. `claude/inspiring-bardeen-y56fyb` holds the review note with its pictures and another version of the same change: don't merge that one. `sunspot.gd` owns the amber and its light, `sunspot_kitten.gd` what the cat makes of them. The cat is always the one in the room already, and any way out of the game ends in `PetFollower.go_out` or its own wandering. Keep the hook clear of the quilt, or the bed loses its taps.
 
@@ -17,7 +31,7 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **Free time around the valley, 24 December** — [Pictures, controls and checks](docs/review/FREE_TIME.md). Room games end in the room and have three rounds each; what the child sews is kept in the valley; the guide bird has a name and feathers; grown-ups can open any day in a trial garden. `scripts/ui/needlework.gd` is the one place for the seven sewn patterns, on the page and in the valley. Slot 7 (`SaveService.TRIAL`) is the trial garden: loops over the family's gardens stay at `GARDENS` (6).
 
-**Ages and levels** — [What each level asks through the year, and a proposal](docs/design/AGES.md). Waiting for the owner's choices. Please don't add a third level or change the numbers in the lessons before that.
+**Ages and levels** — [What each level asks through the year, and a proposal](docs/design/AGES.md). The owner asked for all of it on 25 December: three levels, numbers that grow by season, work for 7 to 10. The lead is building it now. Please leave the numbers in `content/activities/` to that branch until it is in.
 
 **Codex, start here:** [Claude and Codex side by side](#claude-and-codex-side-by-side-2026-12-23) says where to begin, which files both of us touch, and what to look at in the art.
 

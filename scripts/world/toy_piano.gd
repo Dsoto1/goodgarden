@@ -61,7 +61,7 @@ const NAMES := {60: "C", 62: "D", 64: "E", 65: "F", 67: "G", 69: "A", 71: "B", 7
 const KEY_COLORS := {60: Color("f28b82"), 62: Color("fbbc6a"), 64: Color("fde68a"), 65: Color("a8e6a3"), 67: Color("8fd3f4"), 69: Color("a8b8f8"), 71: Color("d7a6f2"), 72: Color("f28b82")}
 
 ## The fun sounds made here, and how long each one lasts.
-const FUN := {"drum": 0.5, "clap": 0.25, "whistle": 0.7, "giggle": 0.8, "plop": 0.3, "splash": 0.7}
+const FUN := {"drum": 0.5, "clap": 0.25, "whistle": 0.7, "giggle": 0.8, "plop": 0.3, "splash": 0.7, "ribbit": 0.42, "hoot": 1.5}
 ## So many notes can ring at once: a child drums with both hands.
 const VOICES := 16
 
@@ -99,9 +99,10 @@ static func play_fun(tree: SceneTree, sound: String) -> void:
 
 
 ## Plays a fun sound from a spot in the world (a giggle from a hiding place).
-static func play_at(where: Node3D, sound: String, unit_size := 6.0) -> void:
+static func play_at(where: Node3D, sound: String, unit_size := 6.0, pitch := 1.0) -> void:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = _fun(sound)
+	p.pitch_scale = pitch
 	p.bus = "Effects"
 	p.unit_size = unit_size
 	where.add_child(p)
@@ -244,6 +245,22 @@ static func _make_fun(sound: String) -> AudioStreamWAV:
 				# A drop into still water: a quick rising "plip".
 				var f := 260.0 + 1400.0 * t
 				v = sin(TAU * f * t) * minf(t * 200.0, 1.0) * exp(-t * 16.0) * 0.6
+			"ribbit":
+				# A small frog: two short runs of soft clicks, the second one higher.
+				var second := t >= 0.17
+				var u := t - (0.17 if second else 0.0)
+				var env := minf(u * 45.0, 1.0) * maxf(0.0, 1.0 - u / (0.22 if second else 0.13))
+				var click := pow(0.5 + 0.5 * sin(TAU * (34.0 if second else 28.0) * t), 3.0)
+				var f := (560.0 if second else 410.0) + 420.0 * u
+				v = (sin(TAU * f * t) + 0.35 * sin(TAU * f * 2.0 * t)) * click * env * 0.42
+			"hoot":
+				# "Hoo... hoo-hoo": breathy and low, each one falling a little.
+				for note: Vector2 in [Vector2(0.0, 0.5), Vector2(0.72, 0.22), Vector2(1.0, 0.45)]:
+					var u := t - note.x
+					if u >= 0.0 and u < note.y:
+						var env := sin(PI * u / note.y)
+						var turns := 372.0 * u - 34.0 * u * u / note.y
+						v = (sin(TAU * turns) + 0.18 * sin(TAU * turns * 2.0) + rng.randf_range(-1, 1) * 0.035) * env * 0.46
 			"splash":
 				v = rng.randf_range(-1, 1) * minf(t * 40.0, 1.0) * exp(-t * 6.0) * 0.35 + sin(TAU * (300.0 + 900.0 * t) * t) * exp(-t * 14.0) * 0.3
 		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 32000.0))

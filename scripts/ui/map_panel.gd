@@ -36,6 +36,9 @@ func show_map() -> void:
 	# Seen from above, the whole valley shows: no see-through hole round the child.
 	CameraRig.set_see_through(false)
 	closed.connect(func() -> void: CameraRig.set_see_through(true))
+	# The map is a picture. The garden round its edges can be one too, rather
+	# than being drawn again all the while the child is choosing a place.
+	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
 	var top := HBoxContainer.new()
 	content.add_child(top)
 	_title = UiStyle.label(tr("The Valley"), "HeadingLabel")

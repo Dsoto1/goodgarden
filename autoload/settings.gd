@@ -19,6 +19,8 @@ const DEFAULTS := {
 	"family_tree": [],
 	"households": {},
 	"tree_readers": {},
+	"learning_family": {}, # units, kept weeks and learning days, for all children here (LearningPlan)
+	"learning_waiting": {}, # plans made while a child's garden was closed; they move in when it opens
 	"text_scale": 1.0, # 1.0 .. 1.6
 	"read_aloud": false, # the family can opt in to the device's reading voice
 	"reading_voice": "", # a voice id the family chose; "" = the best voice on this device

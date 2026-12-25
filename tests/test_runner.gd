@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 6585 # excludes the check of this count itself
+const MIN_CHECKS := 7029 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -28,8 +28,8 @@ func _ready() -> void:
 		test_content_is_valid, test_validator_catches_errors, test_conditions_and_tokens,
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
 		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_storybook_paint, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
-		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_free_time,
-		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
+		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_free_time, test_gentle_evening, test_small_finds,
+		test_continue_pattern, test_world_remembers, test_learning_contract, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
 		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_vertical_slice_end_to_end,
 	]
@@ -488,6 +488,35 @@ func test_free_time() -> void:
 	await preload("res://tests/free_time.gd").in_game(self)
 
 
+## In gardens of their own: they turn many days and hours.
+func test_gentle_evening() -> void:
+	await _in_a_garden("res://tests/evening.gd")
+
+
+func test_small_finds() -> void:
+	await _in_a_garden("res://tests/finds.gd")
+
+
+## The record, the plan, practice and the letter's line for lessons.
+func test_learning_contract() -> void:
+	load("res://tests/learning.gd").run(self)
+	await _in_a_garden("res://tests/learning.gd", "in_game")
+
+
+func _in_a_garden(file: String, part := "run") -> void:
+	var main: Main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await frames(2)
+	main.start_new_game()
+	await frames(5)
+	await load(file).call(part, self, main)
+	main.quit_to_title()
+	await frames(2)
+	main.queue_free()
+	await frames(2)
+	SaveService.delete_save()
+
+
 ## Pictures travel with their own garden.
 func test_scrapbook() -> void:
 	await preload("res://tests/scrapbook.gd").run(self)
@@ -791,6 +820,11 @@ func test_continue_pattern() -> void:
 		_drop(piece, step.places[i].center())
 	check(step.is_done, "the pattern carried to the end of the row finishes")
 	step.queue_free()
+
+
+## What was laid on the board hangs, stands or grows in the world afterwards.
+func test_world_remembers() -> void:
+	await preload("res://tests/world_remembers.gd").run(self)
 
 
 func test_fit_shapes() -> void:
@@ -2603,9 +2637,9 @@ func test_vertical_slice_end_to_end() -> void:
 	check(light_count > 0 and light_count < world.air.multimesh.visible_instance_count, "lighter tiers draw fewer petals")
 	Settings.set_value("scenery_quality", quality)
 	var day_direction := world.sun.rotation
-	world.begin_evening()
+	world.set_evening(1.0)
 	Settings.set_value("reduced_motion", true)
-	check(not world.air.visible and world.evening == 1.0, "Less motion hides petals and finishes the sunset")
+	check(not world.air.visible and world.evening == 1.0, "Less motion hides petals and leaves the sunset")
 	check(not day_direction.is_equal_approx(world.sun.rotation), "the sun moves over the valley")
 	for chimney in world.find_children("ChimneySmoke*", "CPUParticles3D", true, false):
 		check(not chimney.visible and not chimney.emitting, "Less motion stops the smoke")
@@ -2627,8 +2661,7 @@ func test_vertical_slice_end_to_end() -> void:
 	world._start_morning(today)
 	world.set_evening(1.0)
 	check(world.sun.light_color.is_equal_approx(World.SUN_EVENING) and world.weather.evening == 1.0, "the evening light turns golden")
-	world.set_evening(0.0)
-	world.begin_evening()
+	world.set_evening(0.6)
 	Days.day_started.emit(Days.current_day)
 	await frames(3)
 	check(world.evening == 0.0 and world.weather.evening == 0.0, "the new morning cancels yesterday's sunset")
@@ -2729,6 +2762,7 @@ func test_vertical_slice_end_to_end() -> void:
 		preload("res://tests/meadow_friends_review.gd").run(self, main)
 		await preload("res://tests/village_life_review.gd").run(self, main)
 		await preload("res://tests/child_profile.gd").run(self, main)
+		await preload("res://tests/shared_work.gd").run(self, main)
 		await preload("res://tests/pets.gd").run(self, main)
 		await preload("res://tests/pets_pen.gd").run(self, main)
 		await preload("res://tests/pets_page.gd").run(self, main)

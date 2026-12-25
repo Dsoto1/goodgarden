@@ -85,6 +85,14 @@ gg_dusk={
 "type": "float",
 "value": 0.0
 }
+gg_night={
+"type": "float",
+"value": 0.0
+}
+gg_lamps={
+"type": "float",
+"value": 0.0
+}
 gg_rain={
 "type": "float",
 "value": 0.0

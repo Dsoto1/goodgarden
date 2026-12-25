@@ -1,0 +1,571 @@
+extends Node
+## One table for the whole game: what a frame costs and what the first moment
+## of each thing costs, in the places a child spends time. Run the same
+## scenarios on two versions and compare; the numbers are this computer's,
+## never a tablet's.
+##
+## Script and physics only, no drawing (the steadiest numbers):
+##   godot --headless --fixed-fps 60 --path . res://tools/guardian_probe.tscn -- --only=walk,garden
+## Draw calls and triangles, on a software renderer:
+##   xvfb-run -a godot --fixed-fps 60 --path . --rendering-driver opengl3 --resolution 1180x820 res://tools/guardian_probe.tscn
+## In a browser: tools/check_web_pace.js does it on an export that keeps tools/.
+##
+## --tier=medium|low|high  --day=97  --frames=120  --only=<scenarios>
+## --title waits at the title until the head start is done, as a slower child does.
+## --who names the scripts that take the most time in each place.
+## Prints "GUARD {json}" lines. Uses its own throwaway garden.
+
+const SCENARIOS := ["load", "cottage", "walk", "garden", "rain", "snow", "christmas", "evening", "square", "parade", "rooms", "pages", "boards", "piano", "save", "memory"]
+const ROUTE := [
+	["to the square", "village_plaza", Vector3(0, 0, 1.5)],
+	["to the chapel", "chapel_door", Vector3(0, 0, 2.0)],
+	["to Miriam", "garden_gate", Vector3(0, 0, -1.5)],
+]
+const Trial := preload("res://scripts/trial_garden.gd")
+
+var main: Main
+var world: World
+var _frames := 120
+var _day := 97
+var _who := false
+var _rows: Array = []
+var _on := false
+var _last := 0
+var _began := 0
+var _physics_began := 0
+var _physics := 0.0
+
+
+## Runs before everything else, so the whole step of all scripts is timed.
+class First extends Node:
+	var probe: Node
+	func _process(_d: float) -> void:
+		probe._began = Time.get_ticks_usec()
+	func _physics_process(_d: float) -> void:
+		probe._physics_began = Time.get_ticks_usec()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 1 << 30
+	process_physics_priority = 1 << 30
+	var first := First.new()
+	first.probe = self
+	first.process_mode = Node.PROCESS_MODE_ALWAYS
+	first.process_priority = -(1 << 30)
+	first.process_physics_priority = -(1 << 30)
+	add_child(first)
+	OS.low_processor_usage_mode_sleep_usec = 1
+	var tier := "medium"
+	var only := PackedStringArray(SCENARIOS)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--tier="): tier = arg.substr(7)
+		if arg.begins_with("--only="): only = arg.substr(7).split(",")
+		if arg.begins_with("--frames="): _frames = int(arg.substr(9))
+		if arg.begins_with("--day="): _day = int(arg.substr(6))
+		_who = _who or arg == "--who"
+	Settings.persist = false
+	Settings.set_value("scenery_quality", tier)
+	Settings.set_value("bedtime_prayer", false)
+	if DisplayServer.get_name() == "headless":
+		get_window().size = Vector2i(1180, 820)
+	SaveService.path = "user://guardian_probe/save.json"
+	SaveService.delete_save()
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _wait(10)
+	_say("start", {"tier": tier, "day": _day, "web": OS.has_feature("web"), "renderer": RenderingServer.get_video_adapter_name(), "size": str(get_window().size)})
+	if "--title" in OS.get_cmdline_user_args():
+		var t := Time.get_ticks_msec()
+		while is_instance_valid(main._head_start) and Time.get_ticks_msec() - t < 90000:
+			await get_tree().process_frame
+		_say("once", {"what": "head start at the title", "ms": Time.get_ticks_msec() - t})
+	await _open_garden("load" in only)
+	for s: String in SCENARIOS:
+		if s in only and s != "load":
+			_say("scenario", {"name": s})
+			await call("_" + ("memory_scenario" if s == "memory" else s))
+			await _home()
+	_say("done", _memory())
+	get_tree().quit()
+
+
+# --- The scenarios ----------------------------------------------------------------
+
+func _open_garden(timed: bool) -> void:
+	if timed:
+		var t := Time.get_ticks_msec()
+		main.start_new_game()
+		_say("once", {"what": "build a new garden", "ms": Time.get_ticks_msec() - t})
+		await _wait(5)
+	SaveService.new_game()
+	Trial.grow(_day, false, {"player.name": "Fern"})
+	for k in 8:
+		_plant(k)
+	SaveService.save_game()
+	var t0 := Time.get_ticks_usec()
+	SaveService.load_game()
+	_say("once", {"what": "read a save", "ms": _since(t0)})
+	var began := Time.get_ticks_msec()
+	# The whole way a child waits for: the cover, the build, and what the
+	# game reads and draws ahead.
+	await main._with_loading(main.continue_game)
+	world = main.world
+	_say("once", {"what": "from the button to a saved garden", "ms": Time.get_ticks_msec() - began})
+	await _wait(60)
+	_close_pages()
+
+
+func _plant(k: int) -> void:
+	WorldState.set_fact("garden.plot%d.kind" % k, ["sunflower", "rose", "daisy", "lavender"][k % 4])
+	WorldState.set_fact("garden.plot%d.waters" % k, 3)
+	WorldState.set_fact("garden.plot%d.watered_day" % k, _day - 1)
+
+
+func _cottage() -> void:
+	await _stand("cottage", world.anchor("home_spawn").global_position)
+
+
+func _garden() -> void:
+	await _stand("personal garden, 8 beds", world.anchor("my_garden").global_position)
+
+
+func _walk() -> void:
+	var at := world.anchor("home_door").global_position + Vector3(0, 0, 1.6)
+	world.player.teleport(at, 0)
+	world.rig.snap()
+	await _wait(20)
+	for leg: Array in ROUTE:
+		_begin()
+		world.player.walk_to(world.anchor(leg[1]).global_position + leg[2])
+		var n := 0
+		while world.player.walk_goal() != null and n < 3000:
+			await get_tree().process_frame
+			n += 1
+		_end("walk " + leg[0])
+
+
+func _rain() -> void:
+	await _weather("rain", 7)
+
+
+func _snow() -> void:
+	await _weather("snow", 110)
+
+
+func _weather(what: String, day: int) -> void:
+	var t := Time.get_ticks_usec()
+	Days.start_day(day)
+	_say("once", {"what": "a morning with " + what, "ms": _since(t)})
+	await _wait(30)
+	_close_pages()
+	await _stand(what + ", garden", world.anchor("my_garden").global_position)
+	await _stand(what + ", square", world.anchor("village_plaza").global_position)
+	Days.start_day(_day)
+	await _wait(30)
+
+
+func _christmas() -> void:
+	for on: bool in [true, false]:
+		_begin()
+		Settings.set_value("christmas_mode", on)
+		await _wait(10)
+		_end("switch Christmas " + ("on" if on else "off"), true)
+		if on:
+			await _stand("Christmas, garden", world.anchor("my_garden").global_position)
+			await _stand("Christmas, square", world.anchor("village_plaza").global_position)
+
+
+func _evening() -> void:
+	world.set_evening(1.0)
+	await _stand("evening, garden", world.anchor("my_garden").global_position)
+	await _stand("evening, square", world.anchor("village_plaza").global_position)
+	world.set_evening(0.0)
+
+
+func _square() -> void:
+	await _stand("busy square", world.anchor("village_plaza").global_position)
+
+
+func _parade() -> void:
+	Days.start_day(167)
+	await _wait(30)
+	_close_pages()
+	var game: Node3D = world.get_node("Playmates")
+	var sun: Vector3 = game.to_global(game.SUN)
+	world.player.teleport(sun, 0)
+	world.rig.snap()
+	await _wait(20)
+	_begin()
+	Interaction.interact(game.steps[0])
+	await _wait(30)
+	_end("parade gathers", true)
+	for i: int in range(1, game.count) + [0]:
+		world.player.teleport(game.to_global(game.spots[i]), 0)
+		await _wait(4)
+	_begin()
+	for i in 1500:
+		if not game.touring:
+			break
+		await get_tree().process_frame
+	_end("parade marches")
+	game._stop()
+	Days.start_day(_day)
+	await _wait(30)
+	_close_pages()
+
+
+func _rooms() -> void:
+	var ins: Array = []
+	for lap in 2:
+		for number: int in [1, 5, 9, 14, 20, 30, 42, 48]:
+			if not world.visits.doors.has(number) or not world.visits.doors[number].is_available():
+				continue
+			_begin()
+			var t := Time.get_ticks_usec()
+			world.visits.enter(number)
+			var call_ms := _since(t)
+			await _wait(12)
+			_end("room %d, visit %d" % [number, lap + 1], true, {"call_ms": call_ms})
+			if lap == 1 and number == 1:
+				await _measure("inside room 1")
+			_begin()
+			t = Time.get_ticks_usec()
+			world.move_player_to_anchor("outside_%d" % number)
+			call_ms = _since(t)
+			await _wait(12)
+			_end("out of room %d, visit %d" % [number, lap + 1], true, {"call_ms": call_ms})
+			_close_pages()
+	ins.clear()
+
+
+func _pages() -> void:
+	var pages := {
+		"backpack": func() -> void: main.hud._show_pack(true),
+		"journal": main.open_journal, "scrapbook": func() -> void: main.hud._book_tile.pressed.emit(),
+		"calendar": main.open_calendar, "map": main.open_map, "pets": main.open_pets,
+		"library": main.open_library, "pause": main.open_pause, "settings": main.open_settings, "parents": main.open_parents,
+		"mirror": main.open_mirror,
+	}
+	for page: String in pages:
+		for lap in 3:
+			_begin()
+			var t := Time.get_ticks_usec()
+			(pages[page] as Callable).call()
+			var call_ms := _since(t)
+			await _wait(12)
+			_end("open %s, %d" % [page, lap + 1], true, {"call_ms": call_ms})
+			_close_pages()
+			main.hud._show_pack(false)
+			await _wait(8)
+
+
+func _boards() -> void:
+	var seen := {}
+	for id: String in Content.activities:
+		var def: ActivityDefinition = Content.get_activity(id)
+		var kind := str(def.steps[0].get("primitive", "")) if not def.steps.is_empty() else ""
+		if seen.has(kind) or kind.is_empty():
+			continue
+		seen[kind] = id
+	for kind: String in seen:
+		for lap in 2:
+			_begin()
+			var t := Time.get_ticks_usec()
+			var def: ActivityDefinition = Content.get_activity(seen[kind])
+			var kept := def.prerequisites
+			def.prerequisites = []
+			var ok := ActivityRunner.start(seen[kind])
+			def.prerequisites = kept
+			var call_ms := _since(t)
+			await _wait(12)
+			_end("board %s, %d" % [kind, lap + 1], true, {"call_ms": call_ms, "opened": ok, "id": seen[kind]})
+			# Past the opening words, to the pieces on the table.
+			_begin()
+			t = Time.get_ticks_usec()
+			ActivityRunner.workspace._next_step()
+			call_ms = _since(t)
+			await _wait(12)
+			_end("pieces of %s, %d" % [kind, lap + 1], true, {"call_ms": call_ms})
+			ActivityRunner.set_aside()
+			await _wait(8)
+			_close_pages()
+
+
+func _piano() -> void:
+	main.open_keyboard()
+	await _wait(20)
+	var panel: Node = get_tree().root.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get_script() != null and str(n.get_script().resource_path).ends_with("toy_keyboard_panel.gd")).front()
+	if panel == null:
+		_say("once", {"what": "no keyboard"})
+		return
+	var keys: Array = []
+	for note: int in [60, 62, 64, 65, 67, 69, 71, 72]:
+		for b: Button in panel.find_children("*", "Button", true, false):
+			if panel._note_at(b.get_global_rect().get_center()) == note:
+				keys.append(b.get_global_rect().get_center() + Vector2(0, b.size.y * .3))
+				break
+	var worst := 0.0
+	var total := 0.0
+	_begin()
+	for lap in 4:
+		for at: Vector2 in keys:
+			for down: bool in [true, false]:
+				var e := InputEventScreenTouch.new()
+				e.index = 0
+				e.position = at
+				e.pressed = down
+				var t := Time.get_ticks_usec()
+				panel._input(e)
+				if down:
+					var took := _since(t)
+					worst = maxf(worst, took)
+					total += took
+				await get_tree().process_frame
+	_end("tap piano keys", true, {"touch_mean_ms": snappedf(total / 4 / maxi(1, keys.size()), .001), "touch_worst_ms": worst, "keys": keys.size()})
+	worst = 0.0
+	_begin()
+	var press := InputEventScreenTouch.new()
+	press.position = keys[0]
+	press.pressed = true
+	panel._input(press)
+	for i in 90:
+		var d := InputEventScreenDrag.new()
+		d.position = (keys[0] as Vector2).lerp(keys.back(), absf(sin(i * .07)))
+		var t := Time.get_ticks_usec()
+		panel._input(d)
+		worst = maxf(worst, _since(t))
+		await get_tree().process_frame
+	press = InputEventScreenTouch.new()
+	press.position = keys[0]
+	panel._input(press)
+	_end("slide across keys", true, {"touch_worst_ms": worst})
+	_close_pages()
+	await _wait(10)
+	var p := FloorPiano.PLACE
+	world.player.teleport(p + Vector3(-5, .2, .8), 0)
+	world.rig.snap()
+	await _wait(20)
+	_begin()
+	world.player.walk_to(p + Vector3(5, 0, .8))
+	var n := 0
+	while world.player.walk_goal() != null and n < 900:
+		await get_tree().process_frame
+		n += 1
+	_end("walk along the meadow keys", true)
+
+
+func _save() -> void:
+	var times: Array[float] = []
+	for i in 12:
+		WorldState.set_fact("probe.touch", i)
+		var t := Time.get_ticks_usec()
+		SaveService.save_game()
+		times.append(_since(t))
+		await _wait(2)
+	times.sort()
+	_say("once", {"what": "save", "ms": times[6], "worst": times[-1], "bytes": FileAccess.get_file_as_bytes(SaveService.path).size()})
+	# Something done, and the page closed before the next frame.
+	WorldState.set_fact("probe.last", 41)
+	main._save_before_sleep()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveService.path))
+	_say("once", {"what": "closed at once", "kept": int(data.world.get("probe.last", -1)) == 41})
+
+
+## The same visits over and over. What is still there afterwards has piled up.
+func _memory_growth(what: String, once: Callable, laps := 6) -> void:
+	await once.call()
+	await once.call() # the first visits may keep things on purpose
+	await _wait(20)
+	var before := _memory()
+	for i in laps:
+		await once.call()
+	await _wait(20)
+	var after := _memory()
+	var grown := {}
+	for key: String in after:
+		grown[key] = snappedf(float(after[key] - before[key]) / laps, .01)
+	_say("growth", {"what": what, "per_visit": grown})
+
+
+func _memory_visits(numbers: Array) -> void:
+	for number: int in numbers:
+		if world.visits.doors.has(number) and world.visits.doors[number].is_available():
+			world.visits.enter(number)
+			await _wait(4)
+			world.move_player_to_anchor("outside_%d" % number)
+			await _wait(4)
+			_close_pages()
+
+
+func _memory() -> Dictionary:
+	return {
+		"mb": snappedf(OS.get_static_memory_usage() / 1048576.0, .01), "objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+		"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+		"video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, .01),
+	}
+
+
+func _memory_scenario() -> void:
+	await _memory_growth("8 rooms", _memory_visits.bind([1, 5, 9, 14, 20, 30, 42, 48]))
+	await _memory_growth("5 boards", func() -> void:
+		for id: String in ["plant_bean_row", "set_table", "market_fruit"] if Content.get_activity("plant_bean_row") else Content.activities.keys().slice(0, 5):
+			await _board(id))
+	await _memory_growth("backpack pages", func() -> void:
+		for open: Callable in [main.open_journal, main.open_calendar, main.open_map, main.open_pets, main.open_keyboard, main.open_pause]:
+			open.call()
+			await _wait(4)
+			_close_pages()
+			await _wait(3))
+	await _memory_growth("a new morning", func() -> void:
+		Days.start_day(_day)
+		await _wait(5)
+		_close_pages(), 5)
+	await _memory_growth("Christmas on and off", func() -> void:
+		for on: bool in [true, false]:
+			Settings.set_value("christmas_mode", on)
+			await _wait(4), 3)
+
+
+func _board(id: String) -> void:
+	var def: ActivityDefinition = Content.get_activity(id)
+	if def == null:
+		return
+	var kept := def.prerequisites
+	def.prerequisites = []
+	ActivityRunner.start(id)
+	def.prerequisites = kept
+	await _wait(5)
+	ActivityRunner.set_aside()
+	await _wait(4)
+
+
+# --- Measuring --------------------------------------------------------------------
+
+func _stand(what: String, at: Vector3) -> void:
+	world.player.teleport(at, 0)
+	world.settle()
+	world.rig.snap()
+	_begin()
+	await _wait(20)
+	_end("arrive: " + what, true)
+	await _wait(40)
+	await _measure(what)
+
+
+func _measure(what: String) -> void:
+	_begin()
+	await _wait(_frames)
+	_end(what, false, _awake())
+	if _who:
+		_blame(what)
+	await _wait(3) # counting everybody takes long itself: not in the next row
+
+
+func _begin() -> void:
+	_say("begin", {})
+	_rows.clear()
+	_physics = 0.0
+	_last = Time.get_ticks_usec()
+	_on = true
+
+
+func _end(what: String, first_moment := false, more := {}) -> void:
+	_on = false
+	if _rows.is_empty():
+		return
+	var out := {"what": what, "frames": _rows.size()}
+	for i in 3:
+		var key: String = ["frame", "script", "physics"][i]
+		var list: Array = _rows.map(func(r: Array) -> float: return r[i])
+		list.sort()
+		out[key] = snappedf(list[list.size() / 2], .01)
+		out[key + "_p95"] = snappedf(list[int(list.size() * .95)], .01)
+		out[key + "_max"] = snappedf(list[-1], .01)
+	if DisplayServer.get_name() != "headless":
+		for i in 3:
+			var list: Array = _rows.map(func(r: Array) -> int: return r[3 + i])
+			list.sort()
+			out[["draws", "triangles", "objects"][i]] = list[list.size() / 2]
+	out.merge(more)
+	_say("first" if first_moment else "steady", out)
+
+
+func _physics_process(_delta: float) -> void:
+	_physics += (Time.get_ticks_usec() - _physics_began) / 1000.0
+
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	if _on:
+		var info := RenderingServer.get_rendering_info
+		_rows.append([(now - _last) / 1000.0, (now - _began) / 1000.0, _physics,
+			info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
+	_last = now
+	_physics = 0.0
+
+
+## Who is awake: every node with a frame or physics step of its own.
+func _awake() -> Dictionary:
+	var process := 0
+	var physics := 0
+	for n: Node in get_tree().root.find_children("*", "", true, false):
+		if n.can_process():
+			process += int(n.is_processing())
+			physics += int(n.is_physics_processing())
+	return {"awake": process, "awake_physics": physics, "nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))}
+
+
+## Calls each script's own frame step again a few times and adds up the time.
+func _blame(what: String) -> void:
+	var cost := {}
+	for n: Node in get_tree().root.find_children("*", "", true, false):
+		if n == self or n.get_script() == null or not n.can_process():
+			continue
+		for how: String in ["_process", "_physics_process"]:
+			if not (n.is_processing() if how == "_process" else n.is_physics_processing()) or not n.has_method(how):
+				continue
+			var t := Time.get_ticks_usec()
+			for i in 5:
+				n.call(how, 0.001)
+			var key := "%s %s" % [str(n.get_script().resource_path).get_file(), how]
+			if key.begins_with(" "):
+				key = str(n.name) + key
+			var sum: Array = cost.get_or_add(key, [0.0, 0])
+			sum[0] += (Time.get_ticks_usec() - t) / 5000.0
+			sum[1] += 1
+	var order := cost.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return cost[a][0] > cost[b][0])
+	_say("who", {"what": what, "top": order.slice(0, 12).map(func(k: String) -> String: return "%s x%d %.3f ms" % [k, cost[k][1], cost[k][0]])})
+
+
+func _say(kind: String, data: Dictionary) -> void:
+	print("GUARD ", JSON.stringify({"kind": kind}.merged(data)))
+
+
+static func _since(usec: int) -> float:
+	return snappedf((Time.get_ticks_usec() - usec) / 1000.0, .001)
+
+
+func _home() -> void:
+	_close_pages()
+	main.hud._show_pack(false)
+	world.player.teleport(world.anchor("home_spawn").global_position, 0)
+	world.settle()
+	world.rig.snap()
+	await _wait(10)
+
+
+func _close_pages() -> void:
+	for layer in main.get_children():
+		if layer is CanvasLayer:
+			for root in layer.get_children():
+				for c in root.get_children():
+					if c.has_method("close") and not c.is_queued_for_deletion():
+						c.close()
+
+
+func _wait(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame

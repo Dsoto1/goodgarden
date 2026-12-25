@@ -82,6 +82,7 @@ func _ready() -> void:
 	ActivityRunner.host = _activity_root
 	ActivityRunner.activity_started.connect(_on_activity_started)
 	ActivityRunner.activity_finished.connect(_on_activity_finished)
+	ActivityRunner.practice_finished.connect(_on_practice_finished)
 	Dialogue.conversation_started.connect(_on_conversation_started)
 	Dialogue.conversation_ended.connect(_on_conversation_ended)
 	Interaction.interacted.connect(func(t: Interactable) -> void: _talk_target = t)
@@ -409,6 +410,7 @@ func _enter_world() -> void:
 		title.queue_free()
 	_teardown_world()
 	Settings.garden_active = true
+	LearningPlan.settle()
 	_apply_theme()
 	world = World.new()
 	world.name = "World"
@@ -950,6 +952,16 @@ func _on_activity_finished(def: ActivityDefinition, completed: bool) -> void:
 		hud.refresh() # says "Today's work is done!" if that was the last job
 	# The at-home idea is kept in the journal for a grown-up, not shown here: in
 	# the moment it read like a new task ("set the table" right after setting it).
+
+
+func _on_practice_finished(def: ActivityDefinition, completed: bool) -> void:
+	if world == null:
+		return
+	if completed and not def.ends_quietly():
+		DoneSeal.show_for(_overlay_root, tr(def.title), def)
+	world.rig.release_focus()
+	_activity_focus = null
+	_activity_yaw = 0.0
 
 
 func _nearest_focus_point() -> Vector3:
