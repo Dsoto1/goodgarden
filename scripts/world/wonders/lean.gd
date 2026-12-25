@@ -33,8 +33,10 @@ func over(point: Vector3, pitch: float, distance: float, seconds: float, more :=
 
 
 ## The game itself has moved the child a little: that isn't walking on.
-func shifted(by: Vector3) -> void:
-	_stood += by
+func moved() -> void:
+	var child := get_tree().get_first_node_in_group("player") as Player
+	if child:
+		_stood = child.global_position
 
 
 ## There is still something to see: not back yet.

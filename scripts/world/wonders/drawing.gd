@@ -13,6 +13,7 @@ const Work := preload("res://scripts/world/work_poses.gd")
 const TAP := 0.017 # of the picture's height: a finger that moves less rests
 const HELD := 0.5 # seconds
 const STAYS := 22.0 # seconds the view waits for the next touch
+const NEARS := 1.0 # seconds in which the child steps right up to it
 
 var sheet := Node3D.new()
 var slate: Slate # only in its own season
@@ -27,6 +28,7 @@ var _last := Vector2.ZERO # and on the sheet, where it was last
 var _slid := false
 var _down := 0.0
 var _meant := Vector2.INF # the place touched from farther off, before the walk
+var _nears := 0.0
 var _leaning := 0.0 # how far the child bends over it, 0 to 1
 var _whole := false # nothing in the picture steps aside for the child now
 
@@ -107,6 +109,7 @@ func _land() -> void:
 
 func _arrive() -> void:
 	look_closely()
+	_nears = NEARS
 	set_process(true)
 	arrived(_meant)
 	_meant = Vector2.INF
@@ -173,12 +176,13 @@ func step(dt: float) -> void:
 			held(_last)
 	_leaning = move_toward(_leaning, 1.0 if lean.is_over() else 0.0, dt / (0.45 if lean.is_over() else 0.2))
 	var who := child()
+	_nears = maxf(0.0, _nears - dt)
 	if lean.is_over() and snug != Vector3.INF and who and who.walk_goal() == null:
-		var to := to_global(snug) - who.global_position
-		to.y = 0.0
-		to = to.limit_length(dt * 0.8)
-		who.global_position += to
-		lean.shifted(to)
+		if _nears > 0.0 and Vector2(who.velocity.x, who.velocity.z).length() < 0.2:
+			var to := to_global(snug) - who.global_position
+			to.y = 0.0
+			who.global_position += to.limit_length(dt * 0.8)
+			lean.moved()
 		who.rotation.y = lerp_angle(who.rotation.y, facing, minf(dt * 7.0, 1.0))
 
 

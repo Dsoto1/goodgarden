@@ -831,7 +831,7 @@ static func flour_board(suite: Node, main: Main) -> void:
 			break
 		await suite.get_tree().physics_frame
 	suite.check(board.slate.marks == 1 and child.global_position.distance_to(stand) < .35 and board.slate.has_near(spot, .06, Slate.HAND), "stands behind the table, and a hand is just where the finger was")
-	for i in 50:
+	for i in 200: # long enough to notice a view that lets go by itself
 		await suite.get_tree().process_frame
 	world.rig.snap()
 	var close := world.rig.camera.global_position.distance_to(board.to_global(Vector3.UP * Flour.HIGH))
@@ -1080,7 +1080,7 @@ static func window_pictures(suite: Node, main: Main) -> void:
 			break
 		await suite.get_tree().physics_frame
 	suite.check(pane.slate.marks == 1 and child.global_position.distance_to(stand) < .4 and pane.slate.has_near(spot, .05, Slate.LINE) and pane.slate.has_near(spot + Vector2(.07, 0), .05, Slate.LINE), "and rubs a round clear just where the finger was")
-	for i in 60:
+	for i in 200:
 		await suite.get_tree().process_frame
 	world.rig.snap()
 	_run(pane)
