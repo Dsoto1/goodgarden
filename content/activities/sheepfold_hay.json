@@ -37,6 +37,16 @@
 			"feedback": {
 				"full": "That trough has its share. Try a trough that has room.",
 				"all_good": "Three, three and three. Every trough has the same. That's fair!"
+			},
+			"oldest": {
+				"slots": 5,
+				"per_slot": 4,
+				"ask": "times",
+				"prompt": "Share these twenty bundles fairly between the five troughs. How many does each trough get?",
+				"feedback": {
+					"full": "That trough has its share. Try a trough with less.",
+					"all_good": "Four bundles in every trough. That's fair!"
+				}
 			}
 		}
 	],
@@ -53,5 +63,6 @@
 	"real_world_invitation": "rw_share_fairly",
 	"journal_line": "I shared the hay fairly between the lambs' troughs: three bundles in each.",
 	"achievement": "The hay is shared fairly. Every lamb has its supper.",
-	"unavailable_text": "The lambs have eaten. They're resting now."
+	"unavailable_text": "The lambs have eaten. They're resting now.",
+	"oldest": {"journal_line": "I shared twenty bundles of hay fairly between five troughs: four in each."}
 }

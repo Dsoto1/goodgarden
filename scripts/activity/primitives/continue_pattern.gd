@@ -133,6 +133,7 @@ func _on_dropped(p: DragPiece) -> void:
 		reject(p, p.home)
 		return
 	target.put(p)
+	came_right(p)
 	p.draggable = false
 	tween_to(p, target.center() - p.size / 2.0, 0.12)
 	AudioService.play("place")

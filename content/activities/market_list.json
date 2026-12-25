@@ -100,6 +100,24 @@
 			},
 			"feedback": {
 				"all_good": "Everything on my list! Thank you. You read it beautifully."
+			},
+			"oldest": {
+				"primitive": "spend_well",
+				"speaker": "miriam",
+				"purse": 30,
+				"need": ["loaf_round", "egg"],
+				"at_least": 4,
+				"goods": [
+					{"item": "loaf_round", "name": "a loaf", "price": 7},
+					{"item": "egg", "name": "eggs", "price": 5},
+					{"item": "jam_jar", "name": "jam", "price": 8},
+					{"item": "apple", "name": "apples", "price": 4},
+					{"item": "cheese", "name": "cheese", "price": 12},
+					{"item": "honey", "name": "honey", "price": 9},
+					{"item": "carrot", "name": "carrots", "price": 3},
+					{"item": "pretzel", "name": "a pretzel", "price": 2}
+				],
+				"prompt": "I need a loaf and some eggs, and two more things that you choose. There are 30 coins in the purse."
 			}
 		}
 	],
@@ -120,5 +138,25 @@
 	"replay": "free",
 	"real_world_invitation": "rw_read_list",
 	"journal_line": "I read Miss Miriam's shopping list and filled her basket at the market.",
-	"unavailable_text": "Miss Miriam's shopping is done for today."
+	"unavailable_text": "Miss Miriam's shopping is done for today.",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "miriam",
+				"text": "Hello, my friend! I've so much to carry today. Could you do some of my shopping?"
+			},
+			{
+				"speaker": "miriam",
+				"text": "Here's my purse, with thirty coins. I need a loaf and some eggs. The rest is up to you, so long as the money is enough!"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "miriam",
+				"text": "You saved my poor arms, and my purse isn't even empty! Come by the garden later and we'll share an apple.",
+				"button": "Thank you, Miss Miriam"
+			}
+		],
+		"journal_line": "I went shopping for Miss Miriam. I chose what to buy, and the money was enough."
+	}
 }

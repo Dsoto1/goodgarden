@@ -8,6 +8,7 @@ extends RefCounted
 const INTERESTS := "family.controls.interests"
 ## How far ahead the plan looks for work that comes with a later letter.
 const LOOKAHEAD := 14
+const BoardSkills := preload("res://scripts/learning/board_skills.gd")
 
 ## [id, label, icon, words that mark it in an activity's concepts and title]
 const KINDS := [
@@ -67,25 +68,31 @@ static func kind(id: String) -> Array:
 
 
 static func level() -> String:
-	return "older" if str(Settings.get_value("work_level")) == "older" else "younger"
+	return LearningRecord.level_for()
 
 
-## What the work asks at this level: "(older)" ideas only for older children,
-## and "comparing amounts (older: fractions)" read the right way for each.
+## What the work asks at this level. First what its boards ask, then the notes
+## in its file: "(older)" ideas only for older children, and "comparing amounts
+## (older: fractions)" read the right way for each. The notes on
+## numbers were written for the first two levels, so work with a part of its own at
+## the third leaves them out.
 static func practises(def: ActivityDefinition, at_level: String) -> PackedStringArray:
-	var out := PackedStringArray()
+	var out := BoardSkills.of(def.at_level(at_level).steps)
+	var own := at_level == "oldest" and def.steps.any(func(cfg: Dictionary) -> bool: return cfg.has("oldest") or cfg.get("levels", []) == ["oldest"])
 	var math := str(def.readiness.get("math", ""))
 	var lines := PackedStringArray()
-	if not math.is_empty() and math != "none":
+	if not own and not math.is_empty() and math != "none":
 		lines.append_array(math.split(";", false))
 	lines.append_array(def.concepts)
 	for raw in lines:
 		var text := raw.strip_edges()
 		var older_at := text.find("(older:")
+		if own and "(older" in text:
+			continue
 		if older_at >= 0:
-			text = text.substr(older_at + 7).trim_suffix(")").strip_edges() if at_level == "older" else text.left(older_at).strip_edges()
+			text = text.substr(older_at + 7).trim_suffix(")").strip_edges() if at_level != "younger" else text.left(older_at).strip_edges()
 		elif text.ends_with("(older)"):
-			if at_level != "older":
+			if at_level == "younger":
 				continue
 			text = text.trim_suffix("(older)").strip_edges()
 		if not text.is_empty() and not out.has(text) and not out.has(text.to_lower()):

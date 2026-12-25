@@ -82,7 +82,7 @@ func practised(activity_id: String, helped: bool, level: String) -> bool:
 		return false
 	_helped = helped
 	_level = level
-	_remember(def, int(WorldState.get_fact(completion_fact(activity_id), 0)))
+	_remember(def, int(WorldState.get_fact(completion_fact(activity_id), 0)), true)
 	SaveService.autosave()
 	return true
 
@@ -125,7 +125,7 @@ func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
 	var def := current
 	var before := int(WorldState.get_fact(completion_fact(def.id), 0))
 	if practising:
-		_remember(def, before)
+		_remember(def, before, true)
 		SaveService.autosave()
 		return
 	var tokens := {"day": Days.current_day, "activity": def.id}
@@ -151,8 +151,8 @@ func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
 
 ## What a grown-up may want to look back on. Stories and prayers are only met:
 ## nothing says they were done alone, or at which level.
-func _remember(def: ActivityDefinition, before: int) -> void:
-	Observations.record("activity_completed", def.id)
+func _remember(def: ActivityDefinition, before: int, practice := false) -> void:
+	Observations.record("activity_completed", def.id, {} if def.ends_quietly() else {"level": _level, "practice": practice})
 	LearningRecord.note(def.id, not _helped and not def.ends_quietly(), _level, before)
 	var unit := LearningPlan.finished(def.id)
 	if not unit.is_empty():

@@ -9,7 +9,7 @@
 			5,
 			9
 		],
-		"math": "counting on from a price to give change; checking what was paid",
+		"math": "counting on from a price; checking what was paid",
 		"reading": "pre-reader friendly; all text can be read aloud"
 	},
 	"concepts": [
@@ -125,6 +125,14 @@
 			"feedback": {
 				"honest": "Oh! I gave you one coin too many. Thank you for telling me. Mr. Tobias has a very honest helper!",
 				"all_good": "The stall is minded, and every coin is right."
+			},
+			"oldest": {
+				"sales": [
+					{"item": "bun", "icon": "bun", "price": 4, "paid": [5]},
+					{"item": "loaf and a cheese", "icon": "bread", "price": 16, "paid": [10, 10]},
+					{"item": "three pots of jam", "icon": "jam", "price": 13, "paid": [10, 5]}
+				],
+				"cash": [1, 1, 1, 1, 2, 2, 2, 2, 5, 5, 10, 10]
 			}
 		}
 	],

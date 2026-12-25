@@ -84,6 +84,24 @@
 			},
 			"feedback": {
 				"all_good": "Just right! You'd make a fine ship's purser."
+			},
+			"oldest": {
+				"primitive": "spend_well",
+				"speaker": "mara",
+				"purse": 60,
+				"need": ["rope", "cloth"],
+				"at_least": 4,
+				"goods": [
+					{"item": "rope", "name": "rope", "price": 14},
+					{"item": "cloth", "name": "sailcloth", "price": 21},
+					{"item": "jam_jar", "name": "jam", "price": 8},
+					{"item": "apple", "name": "apples", "price": 6},
+					{"item": "honey", "name": "honey", "price": 12},
+					{"item": "cheese", "name": "cheese", "price": 17},
+					{"item": "potato", "name": "potatoes", "price": 9},
+					{"item": "hook", "name": "fish hooks", "price": 5}
+				],
+				"prompt": "We need rope and sailcloth, and at least two things to eat or to fish with. You have 60 coins."
 			}
 		}
 	],
@@ -103,5 +121,24 @@
 	"replay": "free",
 	"real_world_invitation": "rw_shop_home",
 	"journal_line": "I bought things at the harbour shop for Captain Mara.",
-	"unavailable_text": "Done for today. Thank you!"
+	"unavailable_text": "Done for today. Thank you!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "mara",
+				"text": "Here's the ship's purse, with sixty coins. Would you please go to the harbour shop for me?"
+			},
+			{
+				"speaker": "mara",
+				"text": "Rope and sailcloth we must have. What else we take is your choice. But the coins have to be enough!"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "mara",
+				"text": "Rope, cloth and good things besides, and coins left over. Thank you, shipmate!"
+			}
+		],
+		"journal_line": "I bought what the ship needed at the harbour shop, and worked out what was left in the purse."
+	}
 }

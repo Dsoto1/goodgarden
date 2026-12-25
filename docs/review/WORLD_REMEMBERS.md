@@ -79,7 +79,7 @@ The owner allowed repeats on 25 December 2026. The seven jobs that come with a l
 
 ## Checks
 
-`tests/world_remembers.gd` (267 checks) plays all sixteen boards and the cairn in the game, and covers: the row on disk before the closing words, colours and order in the mesh, no second working when nothing changed, a new row in the same place, older gardens, two gardens kept apart, save and reload, winter and Christmas Mode, doing a job again on a free Saturday, free paths, distance to everything that can be tapped, and no lamps, shadows or processing. The whole suite, with the repeats on top of `e862856`, has 7,046 checks and no failures; `MIN_CHECKS` is 7,045. Content validation has no problems. The material rehearsal holds the same materials as before, so its file is unchanged.
+`tests/world_remembers.gd` (267 checks) plays all sixteen boards and the cairn in the game, and covers: the row on disk before the closing words, colours and order in the mesh, no second working when nothing changed, a new row in the same place, older gardens, two gardens kept apart, save and reload, winter and Christmas Mode, doing a job again on a free Saturday, free paths, distance to everything that can be tapped, and no lamps, shadows or processing. The whole suite, with the repeats and `main` at `bc061cb`, has 8,599 checks and no failures; `MIN_CHECKS` is 8,598. Content validation has no problems. The material rehearsal holds the same materials as before, so its file is unchanged.
 
 ## What to keep
 

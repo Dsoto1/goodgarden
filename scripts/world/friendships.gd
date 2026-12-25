@@ -285,10 +285,13 @@ func _topic(who: String) -> String:
 	# child missed their friend's first morning after a bouquet.
 	if gift > 0 and (heard == null or (heard is Dictionary and day <= gift)) and MEMORIES.has(who):
 		return "flower"
-	return ""
+	# Something of their own they have been meaning to say (VillageStories).
+	return world.stories.topic(who)
 
 
 func _words(who: String, topic: String) -> String:
+	if topic.begins_with("story."):
+		return world.stories.words(who, topic)
 	match topic:
 		"flower":
 			if who == TOBIAS and not is_instance_valid(bread):

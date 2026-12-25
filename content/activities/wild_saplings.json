@@ -66,6 +66,17 @@
 			"feedback": {
 				"all_good": "Now we know how tall each one is. Let's come back next spring and see!"
 			}
+		},
+		{
+			"id": "stakes",
+			"primitive": "cut_timber",
+			"levels": ["oldest"],
+			"speaker": "miriam",
+			"length": 100,
+			"cuts": [45, 30],
+			"names": ["The tallest tree", "The smallest tree"],
+			"write": true,
+			"prompt": "The wind is strong up here. Cut a stake for the tallest and one for the smallest. Slide the saw to the right place on the ruler."
 		}
 	],
 	"outro": [

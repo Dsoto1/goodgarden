@@ -30,11 +30,13 @@ var snap_tolerance := 40.0
 var reduced_motion := false
 var is_done := false
 var _picked: DragPiece
+## The sum on this board, once it has been asked for (written_sum.gd).
+var sum: RefCounted
 # These boards all resolve drops from the centre of the piece. Rotation,
 # free drawing, pouring and story poses retain their own tap gestures.
 const TAP_BOARDS := ["match_to_outline", "sort_into_bins", "count_into_slots", "share_equally",
 	"sequence_cards", "continue_pattern", "label_pictures", "build_word",
-	"compose_letter", "measure_with_units", "balance_scale", "pay_with_coins", "give_change", "fill_order", "space_along_line"]
+	"compose_letter", "measure_with_units", "balance_scale", "pay_with_coins", "give_change", "fill_order", "space_along_line", "share_loaf"]
 ## How far beside a place still counts, in shares of the snap distance: first
 ## well on it, then ever further off.
 const TAP_REACH := [0.0, 0.5, 1.0]
@@ -236,6 +238,52 @@ func tuck_in() -> void:
 	pass
 
 
+## After the work with the hands, the child writes down what came out of it.
+## `parts` is the sum with its answers as numbers (see written_sum.gd), `help`
+## what is said when it isn't right yet; `done` goes on from there.
+## Boards draw it with draw_sum() at the end of their _draw.
+func ask_sum(parts: Array, paper: Rect2, box: Rect2, question: String, help: String, done: Callable) -> void:
+	actions_changed.emit([])
+	AudioService.play("step")
+	sum = load("res://scripts/activity/written_sum.gd").new()
+	sum.help = help
+	sum.lay(self, parts, paper, box)
+	sum.tiles.written.connect(func(n: int) -> void:
+		if sum.right(n):
+			sum.tiles.keep()
+			if sum.missed:
+				observed.emit("self_correction", {"step": config.get("id", "")})
+			done.call()
+		else:
+			sum.missed = true
+			observed.emit("miscount", {"step": config.get("id", "")})
+			AudioService.play("return")
+			sum.tiles.wipe()
+			prompt_changed.emit(tr(str(config.get("feedback", {}).get("write_wrong", "Not quite. {help}"))).replace("{help}", help))
+		queue_redraw())
+	say("write", question)
+	queue_redraw()
+
+
+func draw_sum() -> void:
+	if sum:
+		sum.draw(self)
+
+
+## True when "Show me" was about the sum.
+func hint_sum() -> bool:
+	if sum == null:
+		return false
+	prompt_changed.emit(sum.help)
+	return true
+
+
+func clear_sum() -> void:
+	if sum:
+		sum.tiles.clear()
+	sum = null
+
+
 func finish(result: Dictionary = {}) -> void:
 	if is_done:
 		return
@@ -289,6 +337,7 @@ func tween_to(piece: DragPiece, pos: Vector2, seconds := 0.25) -> void:
 
 ## Gentle "doesn't fit" shake, then slide home.
 func reject(piece: DragPiece, home: Vector2) -> void:
+	piece.set_meta(&"came_back", true)
 	AudioService.play("return")
 	piece.stop_move()
 	if reduced_motion:
@@ -301,6 +350,14 @@ func reject(piece: DragPiece, home: Vector2) -> void:
 	t.tween_property(piece, "position", p - Vector2(10, 0), 0.08)
 	t.tween_property(piece, "position", p, 0.05)
 	t.tween_property(piece, "position", home, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## A piece found its place. If it had come back before, the child has put it
+## right without help: that is worth a note for the grown-ups.
+func came_right(piece: DragPiece) -> void:
+	if piece.has_meta(&"came_back"):
+		piece.remove_meta(&"came_back")
+		observed.emit("self_correction", {"step": config.get("id", ""), "piece": piece.kind})
 
 
 static func vec(value: Variant, fallback := Vector2.ZERO) -> Vector2:

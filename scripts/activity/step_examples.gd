@@ -13,6 +13,8 @@ static func skill(step: ActivityStep) -> String:
 		"pour_to_line": return "pour"
 		"look_closely": return "look"
 		"follow_directions": return "square"
+		"plant_rows", "cut_timber", "set_clock": return "pull"
+		"tens_and_ones", "spend_well": return "place"
 	return "place" if step.config.get("primitive", "") in ActivityStep.TAP_BOARDS else ""
 
 
@@ -24,7 +26,7 @@ static func offer(step: ActivityStep, requested := false) -> void:
 	if board == "sequence_cards" or (requested and board in ["look_closely", "match_to_outline", "fit_shapes", "share_equally"]):
 		return
 	# Leave answers and word choices to the child unless they ask.
-	if not requested and board in ["build_word", "label_pictures", "continue_pattern", "compose_letter", "follow_directions", "give_change", "pay_with_coins"]:
+	if not requested and board in ["build_word", "label_pictures", "continue_pattern", "compose_letter", "follow_directions", "give_change", "pay_with_coins", "share_loaf", "spend_well"]:
 		return
 	if board == "space_along_line" and not requested:
 		step.stick.tapped.connect(_after_stick.bind(step), CONNECT_ONE_SHOT)
@@ -78,6 +80,29 @@ static func path(step: ActivityStep) -> PackedVector2Array:
 				return [step.jug.center(), at]
 		"follow_directions":
 			return [step.cell_center(step.target())]
+		"tens_and_ones":
+			if not step._writing and not step._tying and step.mode != "take":
+				return _place(step.pieces.filter(func(p: DragPiece) -> bool: return p.kind == step._item.one), [step.ones])
+		"plant_rows": # how the string is pulled, not how far
+			if not step._writing:
+				return [step.handle(), step.handle() + Vector2(90, 45)]
+		"cut_timber":
+			if not step._writing:
+				return [step.handle(), step.handle() + Vector2(120, 0)]
+		"set_clock":
+			if step.mode != "read":
+				var tip: Vector2 = step.MIDDLE + Vector2.UP.rotated(TAU * posmod(step.now, 60) / 60.0) * step.LONG_HAND
+				return [tip, step.MIDDLE + (tip - step.MIDDLE).rotated(.6)]
+		"share_loaf":
+			if step.parts > 1 and not step._asking:
+				for i in step.plates.size():
+					var want: Vector2i = step.asked(i)
+					if want.x * step.parts % want.y == 0 and step.plates[i].contents.size() < want.x * step.parts / want.y:
+						return _place(step.pieces, [step.plates[i]])
+		"spend_well":
+			for piece: DragPiece in step.pieces:
+				if piece.placed_in == null and piece.kind in step.config.get("need", []):
+					return [piece.center(), step.basket.center()]
 		"build_word":
 			return _match(step.tiles, step.slots)
 		"label_pictures":

@@ -39,7 +39,7 @@ const DEFAULTS := {
 	"picture_level": 0, # how far "auto" had to step down on this device, -1 for finer (see FrameBudget)
 	"picture_finest": -1, # 0 once the finer picture proved too much for this device
 	"real_world_invitations": true,
-	"work_level": "younger", # younger (about 5-7) | older (about 8-10): how much each activity asks
+	"work_level": "younger", # how much each activity asks: see LearningRecord.LEVELS
 	"session_minutes": 0, # 0 = no gentle rest reminder
 	"pets_follow": true, # a pet the child chooses may walk along
 	"christmas_mode": false, # the whole valley dressed for Christmas, whatever the day (see Christmas)

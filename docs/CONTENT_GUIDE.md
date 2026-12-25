@@ -103,19 +103,24 @@ Use an optional `variations` array to give a repeated job a different purpose on
 
 To inspect specific dates, run `tools/board_gallery.tscn -- --only=home_eggs:178,home_pour_water:179`. This captures each board at the start and halfway through. Repeat with `--older` to check both levels.
 
-### Older children
+### Three levels
 
-Hands-on activities serve ages 5 to 10 through a grown-up's **Work level** setting (in "For grown-ups"). An activity may carry an `"older"` object (`intro`, `outro`, `journal_line`) and each step its own `"older"` settings, laid over the usual ones for older children: bigger numbers, no counting dots (`"show_dimples": false`), more kinds to sort, a heavier stone, more loaves. Keep the same work and story, only asking a little more. Bible stories are the same at both levels.
+Hands-on activities serve ages 5 to 10 through a grown-up's **Work level** setting: First steps (`younger`), Growing (`older`), Reaching (`oldest`). [What each asks](design/AGES.md). An activity may carry an `"older"` and an `"oldest"` object (`intro`, `outro`, `journal_line`, `achievement`), and each step its own `"older"` and `"oldest"` settings. Growing lays `older` over the usual settings; Reaching lays `oldest` over that. Keep the same work and story, only asking more. Bible stories are the same for everyone.
 
 ```json
-{"id": "share_hay", "older": {"slots": 4, "show_dimples": false, "prompt": "Share these twelve bundles fairly between the four troughs."}, ...}
+{"id": "share_hay", "older": {"slots": 4, "show_dimples": false}, "oldest": {"per_slot": 6, "ask": "times"}, ...}
 ```
+
+- **Another board for one level:** settings that name another `"primitive"` start afresh. Only the step's `id` stays, so write everything that board needs.
+- **A part for some levels only:** `"levels": ["oldest"]` on the step.
+- **Neighbours' words:** check that `intro`, `outro` and `journal_line` fit every level's numbers. The validator compares what it can.
+- After changing a job, run `tools/validate_content.tscn`, `tools/check_curriculum.tscn -- --write` (the [learning map](design/LEARNING_ORCHARD.md)) and `tools/tablet_layout.tscn -- --level=oldest`.
 
 ### Primitive configuration
 
 **`space_along_line`**: `markers`, `stick_length`, `tolerance`, optional `row_y`, `row_from`, `row_to`. Result: `count`, `positions` (0–1 along the row). Feedback keys: `placed_all`, `crowded`, `far`, `all_good`.
 
-**`count_into_slots`**: `per_slot` or `counts`, `slots` or `slots_from` (an earlier step's `positions`), `piece` (`bean_seed`, `bread_roll`, `water_drop`, `hay`, ...), `container` (`hole`, `plant`, `basket`, `trough`), `supply_label`, `supply_color`, `spare`, `show_dimples`. Result: `slots`, `per_slot`, `pieces`. Feedback: `full`, `all_good`.
+**`count_into_slots`**: `per_slot` or `counts`, `slots` or `slots_from` (an earlier step's `positions`), `piece` (`bean_seed`, `bread_roll`, `water_drop`, `hay`, ...), `container` (`hole`, `plant`, `basket`, `trough`), `supply_label`, `supply_color`, `spare`, `show_dimples`, `ask` (the child writes the total afterwards: `"count"` for "Altogether", `"sum"` for 4 + 4 + 4, `"times"` for 3 × 4). Result: `slots`, `per_slot`, `pieces`. Feedback: `full`, `all_good`.
 
 **`sort_into_bins`**: `pieces: [{"kind", "count"}]`, `bins: [{"kind", "label", "look": "sack"|"basket"|"pond"|"meadow"|"sky", "pos", "group"?}]`, `pile`, `piece_size`. With `groups: {kind: group}` a bin takes every kind in its `group` (pond creatures into the pond) instead of one kind. Result: `sorted`. Feedback: `mismatch`, `all_good`.
 
@@ -149,7 +154,21 @@ Hands-on activities serve ages 5 to 10 through a grown-up's **Work level** setti
 
 **`follow_directions`** (maps and direction): `grid` (`[cols, rows]`), `places` (`[{"icon", "at": [c, r], "name"}]`), `start`, `steps` (`[{"dir": "north"|"south"|"east"|"west", "n"}]`), `arrows` (an arrow and dots with each direction; default true). North is up. The walker stays only where the direction ends. Result: `steps`, `end`. Feedback: `wrong_way`, `count_again`, `arrived`, `all_good` (`{place}` filled in).
 
-**`share_equally`** (division): `piece`, `total`, `plates`, `names` (under each plate), `look` (`"basket"` or `"plate"`), `leftover` (a "left over" bowl, for shares that aren't even). Nothing says how many each: the child deals them out. "Done" checks the pile is shared, the plates match, and the bowl couldn't go round once more. Result: `each`, `left`. Feedback: `not_shared`, `not_equal`, `share_more`, `all_good` (`{n}`, `{left}`).
+**`share_equally`** (division): `piece`, `total`, `plates`, `names` (under each plate), `look` (`"basket"` or `"plate"`), `leftover` (a "left over" bowl, for shares that aren't even). Nothing says how many each: the child deals them out. "Done" checks the pile is shared, the plates match, and the bowl couldn't go round once more. Result: `each`, `left`. Feedback: `not_shared`, `not_equal`, `share_more`, `all_good` (`{n}`, `{left}`). `ask: true` lets the child write each share and what is left.
+
+**Seven boards for older children.** The head of each script in `scripts/activity/primitives/` lists every setting, feedback key and result.
+
+| Board | What the child does | Main settings |
+|---|---|---|
+| `tens_and_ones` | bundles ears of wheat in tens, unties one when needed, writes the number | `mode` (`count`, `make`, `add`, `take`), `number`, `by` |
+| `set_clock` | turns the hands of a brass-and-wood clock | `mode` (`set`, `read`, `later`, `long`), `time`, `start`, `minutes`, `step` (60, 30, 15 or 5) |
+| `share_loaf` | cuts a round loaf or a cheese and fills orders with halves, quarters, eighths | `item`, `parts` or `cuts`, `orders`, `left` |
+| `plant_rows` | stretches a string round equal rows, or finds every way to make them | `rows` and `each`, or `total` and `ways`; `look` (`bed`, `crates`) |
+| `cut_timber` | measures a board on a ruler, saws, works out what is left | `length`, `cuts`, `write` |
+| `spend_well` | fills a basket from one purse and adds the prices | `purse`, `goods`, `need`, `at_least`, `write` |
+| `read_and_find` | finds the line in a letter or a timetable that answers a question | `lines` or `rows`, `questions` |
+
+A new board also needs its words for parents (`scripts/learning/board_skills.gd`), its facts and rules on the learning map (`board_facts.gd`, `content/curriculum/boards.json`) and a line in the Academy's `BOARDS` (`curriculum_registry.gd`).
 
 ### Places in the wider world
 

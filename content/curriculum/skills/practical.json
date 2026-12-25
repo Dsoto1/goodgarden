@@ -1,0 +1,21 @@
+{
+	"id": "practical",
+	"subject": "practical",
+	"comment": "Work of the hands and the home. Kindness, honesty and generosity are part of the stories, but are never skills here and never recorded about a child.",
+	"skills": [
+		{"id": "practical.home.set_table", "strand": "home", "level": "younger", "label": "Setting a table", "can": "Puts plate, cup, fork, spoon and napkin in their places.", "look_for": "Sets a real place at home."},
+		{"id": "practical.home.pour", "strand": "home", "level": "younger", "label": "Pouring with care", "can": "Pours slowly and stops in time.", "look_for": "Pours a cup of water at the sink."},
+		{"id": "practical.home.bake", "strand": "home", "level": "younger", "label": "Helping to bake", "can": "Helps measure, shape and bake.", "kind": "experience"},
+		{"id": "practical.home.recipe", "strand": "home", "level": "oldest", "label": "Following a recipe", "can": "Reads and follows a short recipe with a grown-up.", "after": ["practical.home.bake", "reading.use.word_list", "math.fractions.half_quarter"], "proposed": "Best begun at home and recorded by a grown-up."},
+		{"id": "practical.making.fit", "strand": "making", "level": "younger", "label": "Building from parts", "can": "Fits parts together to make something whole.", "after": ["math.shape.match"]},
+		{"id": "practical.making.sew", "strand": "making", "level": "younger", "label": "Sewing and stitching", "can": "Knows that cloth is joined with needle and thread.", "kind": "experience"},
+		{"id": "practical.making.tools", "strand": "making", "level": "younger", "label": "Knowing the tools", "can": "Tells nails, screws and hooks apart."},
+		{"id": "practical.caring.animals", "strand": "caring", "level": "younger", "label": "Looking after animals", "can": "Knows some of the jobs animals need every day.", "kind": "experience"},
+		{"id": "practical.caring.garden", "strand": "caring", "level": "younger", "label": "Tending a garden", "can": "Plants, waters and weeds.", "look_for": "Waters a real plant when its soil is dry."},
+		{"id": "practical.planning.steps", "strand": "planning", "level": "younger", "label": "Planning a job in order", "can": "Puts the steps of a job in order before starting."},
+		{"id": "practical.planning.spacing", "strand": "planning", "level": "younger", "label": "Leaving even spaces", "can": "Sets posts or seeds an even distance apart.", "after": ["math.measure.units"]},
+		{"id": "practical.planning.pack", "strand": "planning", "level": "younger", "label": "Gathering what is needed", "can": "Collects everything for a job or journey."},
+		{"id": "practical.planning.tidy", "strand": "planning", "level": "younger", "label": "A place for everything", "can": "Puts things back where they belong."},
+		{"id": "practical.planning.schedule", "strand": "planning", "level": "oldest", "label": "Planning a day's work", "can": "Chooses jobs that fit the time there is.", "after": ["practical.planning.steps", "math.time.clock_hours"], "proposed": "Nothing in the garden asks for this yet."}
+	]
+}

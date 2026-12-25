@@ -39,6 +39,19 @@
 	],
 	"steps": [
 		{
+			"id": "how_long",
+			"primitive": "set_clock",
+			"levels": ["oldest"],
+			"speaker": "mara",
+			"mode": "long",
+			"start": "10:20",
+			"time": "11:45",
+			"step": 5,
+			"choices": [65, 85, 95],
+			"about": "Until the tide turns",
+			"prompt": "It's 10:20, and the tide turns at 11:45. How long have we got? Turn the hands to find out."
+		},
+		{
 			"id": "pour",
 			"primitive": "pour_to_line",
 			"speaker": "mara",

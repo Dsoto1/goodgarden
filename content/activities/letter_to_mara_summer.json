@@ -39,6 +39,31 @@
 	],
 	"steps": [
 		{
+			"id": "from_mara",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "miriam",
+			"heading": "Dear shipmate,",
+			"from": "Captain Mara",
+			"lines": [
+				"The rain caught us behind Heron Island, so we waited in the bay all night.",
+				"In the morning a seal lay on our deck, fast asleep!",
+				"We tiptoed around it until it woke up and slid back into the sea.",
+				"On Sunday we sail home, with salt and oranges on board."
+			],
+			"questions": [
+				{"ask": "Where did the ship wait?", "line": 0},
+				{"ask": "What does the ship bring home?", "line": 3},
+				{
+					"ask": "Why did the sailors walk so quietly?",
+					"choices": ["The deck was wet", "A seal was asleep", "They were lost"],
+					"answer": 1,
+					"line": 1
+				}
+			],
+			"prompt": "A card from Captain Mara has come. Read it before you answer. Find the line that says so."
+		},
+		{
 			"id": "letter",
 			"primitive": "compose_letter",
 			"speaker": "miriam",

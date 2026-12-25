@@ -6,10 +6,11 @@ extends Node3D
 ##
 ## The node lies on the water. Everything here is in its own space.
 
-const RINGS := 10
 const DROPS := 14
 const FALL := 5.4 # metres a second, each second: a small drop hangs a little
 
+var _count := 10 # rings at once, at most
+var _large := 1.0 # drops on open water, which one sees from farther off
 var _rings := MultiMeshInstance3D.new()
 var _drops := MultiMeshInstance3D.new()
 var _look := ShaderMaterial.new()
@@ -25,13 +26,15 @@ var _drop_next := 0
 var _wet := 0 # drops in the air
 
 
-func _init() -> void:
+func _init(count := 10, large := 1.0) -> void:
 	name = "WaterRings"
-	_age.resize(RINGS)
-	_life.resize(RINGS)
-	_size.resize(RINGS)
-	_strong.resize(RINGS)
-	_at.resize(RINGS)
+	_count = count
+	_large = large
+	_age.resize(count)
+	_life.resize(count)
+	_size.resize(count)
+	_strong.resize(count)
+	_at.resize(count)
 	_age.fill(INF)
 	_drop_at.resize(DROPS)
 	_drop_at.fill(Vector3.INF)
@@ -41,7 +44,7 @@ func _init() -> void:
 	_look.shader = preload("res://shaders/water_ring.gdshader")
 	_crowd(_rings, flat, _look)
 	_rings.multimesh.use_custom_data = true
-	_rings.multimesh.instance_count = RINGS
+	_rings.multimesh.instance_count = count
 	var bead := SphereMesh.new()
 	bead.radius = 1.0
 	bead.height = 2.0
@@ -75,9 +78,12 @@ func _on_setting(key: String) -> void:
 		_look.set_shader_parameter("still", Settings.get_value(key))
 
 
-## Water with stone or wood round it: no ring reaches out over the rim.
-func keep_within(outer: float, inner := 0.0) -> void:
+## Water with stone, wood or a beach round it: no ring reaches out over the
+## rim. `around` is the middle of it in the world (x, z), if not this node.
+func keep_within(outer: float, inner := 0.0, around := Vector2.INF) -> void:
 	_look.set_shader_parameter("rim", Vector2(inner, outer))
+	if around != Vector2.INF:
+		_look.set_shader_parameter("middle", around)
 
 
 ## How far from the node rings may be made, for open water.
@@ -89,7 +95,7 @@ func reaches(metres: float) -> void:
 ## A ring at `at` that grows to `size` metres across.
 func ring(at: Vector3, size := .9, strong := 1.0, life := 1.5) -> void:
 	var i := _next
-	_next = (_next + 1) % RINGS
+	_next = (_next + 1) % _count
 	_age[i] = 0.0
 	_life[i] = life
 	_size[i] = size
@@ -109,8 +115,8 @@ func splash(at: Vector3, count := 4, high := 1.0, way := Vector3.ZERO) -> void:
 		var i := _drop_next
 		_drop_next = (_drop_next + 1) % DROPS
 		var out := Vector3.FORWARD.rotated(Vector3.UP, TAU * (k + randf() * .7) / count)
-		_drop_at[i] = Vector3(at.x, .01, at.z) + out * .03
-		_drop_going[i] = out * randf_range(.18, .42) + way * randf_range(.3, .7) + Vector3.UP * randf_range(1.0, 1.7) * high
+		_drop_at[i] = Vector3(at.x, .01, at.z) + out * .03 * _large
+		_drop_going[i] = out * randf_range(.18, .42) * sqrt(_large) + way * randf_range(.3, .7) + Vector3.UP * randf_range(1.0, 1.7) * high
 	_wet = DROPS
 	_drops.visible = true
 	set_process(true)
@@ -146,7 +152,7 @@ func _process(delta: float) -> void:
 
 func _spread(delta: float) -> bool:
 	var any := false
-	for i in RINGS:
+	for i in _count:
 		var u := 1.0
 		if not is_inf(_age[i]):
 			_age[i] += delta
@@ -174,5 +180,5 @@ func _fly(delta: float) -> bool:
 			continue
 		any = true
 		var long := clampf(absf(_drop_going[i].y) * .5, 1.0, 1.7)
-		_drops.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(.013, .013 * long, .013)), _drop_at[i]))
+		_drops.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(.013, .013 * long, .013) * _large), _drop_at[i]))
 	return any

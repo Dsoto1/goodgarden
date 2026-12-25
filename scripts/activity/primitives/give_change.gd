@@ -251,8 +251,14 @@ func show_hint() -> void:
 		return
 	# Count on from the price to what was paid, one coin at a time.
 	var words: Array[String] = [str(price())]
-	for k in range(price() + 1, paid() + 1):
-		words.append(str(k))
+	if change_due() <= 9:
+		for k in range(price() + 1, paid() + 1):
+			words.append(str(k))
+	else: # to the next ten first, then in tens
+		var k := price()
+		while k < paid():
+			k = mini(paid(), (k / 10 + 1) * 10)
+			words.append(str(k))
 	speaker_changed.emit("")
 	prompt_changed.emit(tr("Count on from the price: %s. That's %d back.") % [", ".join(words), change_due()])
 

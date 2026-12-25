@@ -39,6 +39,24 @@
 	],
 	"steps": [
 		{
+			"id": "saw",
+			"primitive": "cut_timber",
+			"levels": ["older", "oldest"],
+			"speaker": "amos",
+			"length": 60,
+			"cuts": [25],
+			"names": ["The short plank"],
+			"prompt": "One plank is still too long. Slide the saw to 25 inches, and cut it.",
+			"oldest": {
+				"length": 96,
+				"cuts": [36, 28],
+				"snap": 2,
+				"names": ["The long plank", "The short plank"],
+				"write": true,
+				"prompt": "Two planks still have to be sawn. Slide the saw to the right place on the ruler."
+			}
+		},
+		{
 			"id": "planks",
 			"primitive": "fit_shapes",
 			"speaker": "amos",

@@ -36,7 +36,8 @@
 			"feedback": {
 				"full": "This basket already has {n} rolls. That's just right for this house.",
 				"all_good": "Every basket has the right number of rolls."
-			}
+			},
+			"oldest": {"counts": [6, 8, 7], "ask": "sum"}
 		}
 	],
 	"outro": [
@@ -69,5 +70,8 @@
 	"real_world_invitation": "rw_share_bread",
 	"journal_line": "I helped Mr. Tobias fill the bread baskets: 2 rolls, 4 rolls and 3 rolls, one for each person.",
 	"achievement": "The bread baskets are filled, one for each person.",
-	"unavailable_text": "The baskets are already on their way. Mr. Tobias says thank you!"
+	"unavailable_text": "The baskets are already on their way. Mr. Tobias says thank you!",
+	"oldest": {
+		"journal_line": "I helped Mr. Tobias fill the bread baskets: 6 rolls, 8 rolls and 7 rolls. That makes 21."
+	}
 }

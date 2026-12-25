@@ -54,7 +54,7 @@ func _home(message := "") -> void:
 			for side in ["sent", "received"]:
 				var card: Dictionary = person[side]
 				if not card.is_empty():
-					var older: bool = person.older if side == "sent" else Settings.get_value("work_level") == "older"
+					var older: bool = person.older if side == "sent" else LearningRecord.level_for() != "younger"
 					add_child(UiStyle.label(("%s %s · %s · %s" % ["To" if side == "sent" else "From", person.name, Family.GIFTS[card.gift], Family.words(card.note, card.older, older)]), "SmallLabel"))
 	if count == 0:
 		add_child(UiStyle.label("To add a sibling, choose Family gardens on the title screen. You can still build a tree here.", "SmallLabel"))
@@ -88,7 +88,7 @@ func _ideas(person: Dictionary) -> void:
 	_clear()
 	add_child(UiStyle.label("For this gardener to do for " + person.name, "PromptLabel"))
 	add_child(UiStyle.label("Choose one for the next available weekday letter. Edit or remove it in Letters. Disconnecting won’t erase a letter.", "SmallLabel"))
-	var older: bool = Settings.get_value("work_level") == "older"
+	var older: bool = LearningRecord.level_for() != "younger"
 	var ideas := [
 		"Ask %s what they would like to play and let them teach you." if older else "Let %s pick a game to play together.",
 		"Ask %s what would help today. Could you do one small part together?" if older else "Help %s put away a toy.",

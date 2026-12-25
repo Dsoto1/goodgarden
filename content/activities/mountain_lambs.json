@@ -9,7 +9,7 @@
 			5,
 			9
 		],
-		"math": "equal groups of 2 (older: of 3)",
+		"math": "equal groups of 2 (older: equal groups of 3)",
 		"reading": "pre-reader friendly"
 	},
 	"concepts": [
@@ -55,12 +55,14 @@
 				"per_slot": 3,
 				"show_dimples": false,
 				"prompt": "Some ewes have twins! Three in each pen this time: a mother and two lambs. Six pens.",
-				"hint": "Count the sheep as you put them in. Stop at three, then start the next pen."
+				"hint": "Count the sheep as you put them in. Stop at three, then start the next pen.",
+				"ask": "times"
 			},
 			"feedback": {
 				"full": "That pen has its family. Try the next one.",
 				"all_good": "{Places} snug pens, {total} sheep. Listen to those little bleats!"
-			}
+			},
+			"ask": "count"
 		}
 	],
 	"outro": [

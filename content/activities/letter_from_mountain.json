@@ -39,6 +39,31 @@
 	],
 	"steps": [
 		{
+			"id": "from_miriam",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "silas",
+			"heading": "To the hut on the mountain",
+			"from": "Miss Miriam",
+			"lines": [
+				"The festival is on Friday next week, and it begins at two o'clock.",
+				"Everybody brings something small to share, and nobody has to buy anything.",
+				"Captain Mara comes by river, so she'll be here on Thursday already.",
+				"The mule knows the way home. If the path is foggy, let her go in front!"
+			],
+			"questions": [
+				{"ask": "Who arrives before the festival?", "line": 2},
+				{"ask": "What should you do in fog?", "line": 3},
+				{
+					"ask": "Which would be a good gift?",
+					"choices": ["Something bought in the city", "A posy from the meadow", "Nothing at all"],
+					"answer": 1,
+					"line": 1
+				}
+			],
+			"prompt": "The mule has brought a letter from Miss Miriam. Read it first, and find the line that gives the answer."
+		},
+		{
 			"id": "letter",
 			"primitive": "compose_letter",
 			"speaker": "silas",

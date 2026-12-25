@@ -57,6 +57,18 @@
 				"far": "Look: there's a gap past the end of the stick. Can that post move closer?",
 				"all_good": "Every space is one stick long. The rails will fit perfectly!"
 			}
+		},
+		{
+			"id": "rails",
+			"primitive": "cut_timber",
+			"levels": ["oldest"],
+			"speaker": "amos",
+			"length": 120,
+			"cuts": [48, 42],
+			"snap": 2,
+			"names": ["The upper rail", "The lower rail"],
+			"write": true,
+			"prompt": "Now the rails for the first gap. Slide the saw to the right place on the ruler."
 		}
 	],
 	"outro": [

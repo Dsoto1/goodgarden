@@ -48,9 +48,9 @@ static func _group(parent: Control, title: String, about: String) -> VBoxContain
 
 static func _learning(root: VBoxContainer) -> void:
 	var level := Paths.level()
-	var level_name := TranslationServer.translate("younger (about 5 to 7)") if level == "younger" else TranslationServer.translate("older (about 8 to 10)")
+	var level_name := TranslationServer.translate(str(LearningRecord.LEVEL_NAMES[level][0]))
 	var col := _group(root, TranslationServer.translate("What %s enjoys") % _child(),
-		TranslationServer.translate("Choose a few interests to see real work coming up in this garden, at the %s work level. Letters and days stay the same; this only shows where to look.") % level_name)
+		TranslationServer.translate("Choose a few interests to see real work coming up in this garden at the work level “%s”. Letters and days stay the same; this only shows where to look.") % level_name)
 	col.name = "Learning"
 	var chips := HFlowContainer.new()
 	chips.name = "Interests"

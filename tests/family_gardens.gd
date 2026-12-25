@@ -27,6 +27,15 @@ static func run(suite: Node) -> void:
 	suite.check(not Mail.write("Too many") and SaveService.save_game(), "queue is bounded")
 	SaveService.path = original + ".fern"
 	suite.check(SaveService.load_game() and Settings.get_value("work_level") == "older", "first child's settings return")
+	Settings.set_value("work_level", "oldest")
+	suite.check(SaveService.save_game(), "the third level saves")
+	SaveService.path = original + ".robin"
+	suite.check(SaveService.load_game() and LearningRecord.level_for() == "younger", "one child's third level leaves the other alone")
+	SaveService.path = original + ".fern"
+	suite.check(SaveService.load_game() and LearningRecord.level_for() == "oldest", "and is still there afterwards")
+	Settings.set_value("work_level", "a level from another version")
+	suite.check(LearningRecord.level_for() == "younger", "a level the game doesn't know is the first")
+	Settings.set_value("work_level", "older")
 	var id := Invitations.pending_id
 	Invitations.open(id)
 	Invitations.open(id)

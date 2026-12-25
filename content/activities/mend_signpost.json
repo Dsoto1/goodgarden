@@ -45,9 +45,9 @@
 			"prompt": "Listen to the word. Which sounds do you hear? Put each letter in its place.",
 			"hint": "Show me the next sound.",
 			"words": [
-				"mill",
-				"well",
-				"hill"
+				"m-i-ll",
+				"w-e-ll",
+				"h-i-ll"
 			],
 			"pictures": {
 				"mill": "mill",
@@ -59,10 +59,10 @@
 			"extra_letters": 0,
 			"older": {
 				"words": [
-					"mill",
-					"well",
-					"hill",
-					"road"
+					"m-i-ll",
+					"w-e-ll",
+					"h-i-ll",
+					"r-oa-d"
 				],
 				"show_letters": false,
 				"extra_letters": 3,

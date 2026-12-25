@@ -64,6 +64,11 @@
 			},
 			"feedback": {
 				"all_good": "{n} flowers for every friend. What a welcome!"
+			},
+			"oldest": {
+				"total": 32,
+				"ask": true,
+				"prompt": "Share thirty-two flowers fairly among six friends. Any left over will go on the festival table."
 			}
 		}
 	],

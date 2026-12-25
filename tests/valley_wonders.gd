@@ -14,7 +14,7 @@ static func run(suite: Node) -> void:
 	await suite.frames(3)
 	var still: bool = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", false)
-	for discovery: Callable in [ladybug_boat, fountain_fish]:
+	for discovery: Callable in [ladybug_boat, blossom_shower, fountain_fish, lake_stones]:
 		await discovery.call(suite, main)
 	randomize()
 	Settings.set_value("reduced_motion", still)
@@ -210,6 +210,197 @@ static func _sail(boat: Node3D, seconds: float) -> Dictionary:
 	return out
 
 
+# --- Spring: a shower of blossoms -----------------------------------------------
+
+static func blossom_shower(suite: Node, main: Main) -> void:
+	const Shower := preload("res://scripts/world/wonders/blossom_shower.gd")
+	var world := main.world
+	var child := world.player
+	var valley: Region = world.regions.valley
+	var tree: Shower = valley.get_node("BlossomShower")
+	var bough := tree.to_global(Vector3(-0.85, 1.45, 0.4))
+	var stand := tree.to_global(Shower.STAND)
+	var trees := valley.get_children().filter(func(c: Node) -> bool: return c is Node3D and c.get_meta(&"prop", "") == Shower.Art.KIND and c.position.distance_to(tree.position) < .1)
+	suite.check(trees.size() == 1 and is_equal_approx(trees[0].rotation.y, tree.tree_turn), "the blossom sits on the old tree by the pond, turned as it is turned")
+	await _day(suite, 50)
+	await _stand(suite, world, valley, -23.78, 3.12)
+	suite.check(tree._limb.visible and not tree._blossom.visible and child._thing_at(_seen_at(child, bough)) != tree.use and _asleep(tree), "in summer its low bough has only leaves")
+	await _day(suite, 5)
+	var saved := _memory()
+	suite.check(WorldState.get_fact("orchard.planted") == null and tree._blossom.visible and _asleep(tree) and _drawn(tree) == 3, "it blossoms before any tree is planted, and lies still (%d draws)" % _drawn(tree))
+	var quality: String = Settings.get_value("scenery_quality")
+	var crown := {}
+	for tier: String in ["high", "low"]:
+		Settings.set_value("scenery_quality", tier)
+		crown[tier] = tree._blossom.multimesh.visible_instance_count
+	Settings.set_value("scenery_quality", quality)
+	suite.check(crown.high == 73 and crown.low == 41, "a tablet on Low has fewer sprays in the crown and just as many on the bough %s" % [crown])
+	suite.check(valley.get_node("BlossomShower").find_children("*", "StaticBody3D", true, false).is_empty() and Shower.Art.TWIG[2].y > 1.25, "the bough stands in nobody's way")
+
+	# The first tap: the child walks up, reaches, and the petals come down.
+	await _stand(suite, world, valley, -20.0, 5.6)
+	tree.settle()
+	_tap(child, bough)
+	suite.check(child.walk_goal() != null and tree.touches == 0, "from the path the child walks up to it first")
+	for i in 500:
+		if tree.touches > 0:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(tree.touches == 1 and child.global_position.distance_to(stand) < .35, "and stops under the end of the bough (%.2f m)" % child.global_position.distance_to(stand))
+	await suite.frames(2)
+	world.rig.snap()
+	await suite.frames(1)
+	var means := []
+	for at: Vector3 in [Vector3(-.3, 1.4, .2), Vector3(-.6, 1.5, .4), Vector3(-.85, 1.45, .4), Vector3(-1.1, 1.4, .5), Vector3(-1.35, 1.3, .55)]:
+		_finger(child, _seen_at(child, tree.to_global(at)), true)
+		means.append(child._under == tree.use)
+		child._release_pointer()
+	suite.check(tree.lean.is_over() and not means.has(false), "in the close view a finger anywhere on the bough means the bough, not the mill behind it %s" % [means])
+	seed(4)
+	var fall := _flutter(tree, 30.0)
+	suite.check(fall.most >= 11 and fall.most <= 18 and tree.lean.is_over(), "a handful of petals, %d of them" % fall.most)
+	suite.check(fall.dip > .12 and fall.up > .03 and fall.dip < .3, "the bough dips under the hand and swings back up (%.2f, %.2f)" % [fall.dip, fall.up])
+	suite.check(fall.down > 3.0 and fall.down < 11.0 and fall.jolt < .09, "they rock down for %.1f s, without a jump (%.3f m)" % [fall.down, fall.jolt])
+	suite.check(fall.under == 0 and fall.slept < 20.0 and not tree._petals.visible, "none sinks into the ground, and the game rests after %.0f s" % fall.slept)
+
+	# One comes to rest on the child's hair, and stays only a moment.
+	child.teleport(stand + Vector3.UP * .05, -PI / 2.0)
+	world.rig.snap()
+	await suite.frames(2)
+	var stays := []
+	var close := 0.0
+	for round in 12:
+		await _afresh(suite, world, tree)
+		tree._hair_due = 1
+		_tap(child, bough)
+		var on := 0.0
+		for i in 900:
+			tree._process(STEP)
+			var k: int = tree._state.find(Shower.ON_HAIR)
+			if k >= 0:
+				on += STEP
+				close = maxf(close, tree.to_global(tree._at[k]).distance_to(child.model.perch_position()))
+		stays.append(snappedf(on, .1))
+	suite.check(stays.min() > 2.0 and stays.max() < 3.6 and close < .16, "a petal rests on the child's hair for a moment, and the wind takes it (%s s, %.2f m)" % [stays, close])
+	await _afresh(suite, world, tree)
+	tree._hair_due = 1
+	_tap(child, bough)
+	for i in 600:
+		tree._process(STEP)
+		if tree._state.has(Shower.ON_HAIR):
+			break
+	child.velocity = Vector3(2, 0, 0)
+	tree._process(STEP)
+	child.velocity = Vector3.ZERO
+	suite.check(not tree._state.has(Shower.ON_HAIR) and tree._state.has(Shower.FALLS), "a child who walks on leaves it behind")
+	var counts := {}
+	var hairs := 0
+	for round in 9:
+		await _afresh(suite, world, tree)
+		_tap(child, bough)
+		counts[tree._state.count(Shower.HANGS)] = true
+		hairs += tree._state.count(Shower.TO_HAIR)
+	suite.check(counts.size() > 2 and hairs >= 2 and hairs < 9, "no two showers are quite the same (%s petals, %d of 9 on the hair)" % [counts.keys(), hairs])
+
+	# Drumming fingers, a slow tablet, a finger that slides past.
+	var here := child.global_position
+	var touches := tree.touches
+	var bent := 0.0
+	await _afresh(suite, world, tree)
+	for i in 60:
+		_tap(child, bough)
+		bent = maxf(bent, _flutter(tree, .15).dip)
+	suite.check(tree.touches == touches + 60 and bent < .3 and tree._petals.multimesh.instance_count == Shower.PETALS and tree._state.count(Shower.ON_HAIR) + tree._state.count(Shower.TO_HAIR) <= 1, "sixty quick taps never bend it further or make more than %d petals" % Shower.PETALS)
+	suite.check(child.global_position.distance_to(here) < .1 and _flutter(tree, 30.0).slept < 25.0, "the child stays, and then it rests")
+	var ends := []
+	for fps: float in [60.0, 15.0]:
+		await _afresh(suite, world, tree)
+		tree._clock = 0.0
+		tree._heard = 0
+		tree._next = 0
+		seed(8)
+		_tap(child, bough)
+		for i in int(fps * 3.0):
+			tree._process(1.0 / fps)
+		ends.append(tree._at[2])
+	suite.check(ends[0].distance_to(ends[1]) < .01, "a slow tablet sees the same shower %s" % [ends])
+	await _afresh(suite, world, tree)
+	touches = tree.touches
+	suite.check(_slide(child, bough) and tree.touches == touches and tree._state.count(Shower.NONE) == Shower.PETALS, "a finger that slides past still leads the child, and no petal falls")
+	_flutter(tree, 20.0)
+
+	# What else is there keeps its touches.
+	child.teleport(stand + Vector3.UP * .05, -PI / 2.0)
+	suite.check(not tree.use.is_marked() and not tree.use in Interaction.nearby() and tree.use.finished_today(), "no light, picture or button points at it")
+	var lost := []
+	var most := 0.0
+	for from: Vector2 in [Vector2(-23.78, 3.12), Vector2(-20.0, 5.6), Vector2(-21.2, 4.4), Vector2(-17.0, 4.6), Vector2(-23.0, -1.0), Vector2(-18.0, 2.0)]:
+		await _stand(suite, world, valley, from.x, from.y)
+		var kept := _keeps_touches(child, tree.use)
+		lost.append_array(kept.lost)
+		most = maxf(most, kept.share)
+	suite.check(lost.is_empty() and most < .12, "daffodils, pond, pens and the mill keep their touches; the bough takes %d%% of the view for a child right behind it, and less from anywhere else %s" % [roundi(most * 100), lost.slice(0, 4)])
+
+	# Rain and snow, walking off, a new day, a tablet put away, Less motion.
+	await _stand(suite, world, valley, -23.78, 3.12, -PI / 2.0)
+	tree.settle()
+	tree._rest_until = 0
+	tree.beckon()
+	suite.check(tree._state.count(Shower.HANGS) == 1, "as the child comes near, one petal lets go by itself")
+	tree.settle()
+	Settings.set_value(Christmas.KEY, true)
+	suite.check(not tree._blossom.visible and tree._limb.visible and not tree.use.enabled, "no blossom in the snow")
+	Settings.set_value(Christmas.KEY, false)
+	suite.check(tree._blossom.visible and tree.use.enabled, "it is back with the spring")
+	await _afresh(suite, world, tree)
+	_tap(child, bough)
+	tree._process(9.0)
+	suite.check(_asleep(tree) and not tree._petals.visible and tree.bend == 0.0, "a tablet put away under the shower wakes to a quiet tree")
+	await _afresh(suite, world, tree)
+	_tap(child, bough)
+	tree._process(STEP)
+	Days.day_started.emit(5)
+	suite.check(_asleep(tree) and not tree._petals.visible and child.model._gesture == 0.0, "so does a new morning, and the child's arm is down")
+	await _afresh(suite, world, tree)
+	_tap(child, bough)
+	child.teleport(Vector3(60, 0, 60), 0)
+	world.rig.snap()
+	tree._process(STEP)
+	suite.check(_asleep(tree), "nothing falls behind the child's back")
+	await _stand(suite, world, valley, -23.78, 3.12, -PI / 2.0)
+	Settings.set_value("reduced_motion", true)
+	tree._hair_due = 1
+	_tap(child, bough)
+	suite.check(tree._state.count(Shower.LIES_DOWN) == 12 and tree._state.count(Shower.ON_HAIR) == 1 and not tree.is_processing() and tree._petals.visible, "with Less motion the petals already lie on the grass, one of them on the hair")
+	Settings.set_value("reduced_motion", false)
+	suite.check(not tree._petals.visible and _memory() == saved, "a shower leaves nothing in the save or the journal")
+
+
+## Runs the shower on by itself for up to `seconds`, until it rests.
+static func _flutter(tree: Node3D, seconds: float) -> Dictionary:
+	var out := {"most": 0, "dip": 0.0, "up": 0.0, "down": 0.0, "jolt": 0.0, "under": 0, "slept": INF}
+	var before: PackedVector3Array = tree._at.duplicate()
+	var states: PackedInt32Array = tree._state.duplicate()
+	for i in int(seconds / STEP):
+		if not tree.is_processing():
+			out.slept = i * STEP
+			break
+		tree._process(STEP)
+		out.dip = maxf(out.dip, tree.bend)
+		out.up = maxf(out.up, -tree.bend)
+		out.most = maxi(out.most, tree.PETALS - tree._state.count(tree.NONE))
+		for k in tree.PETALS:
+			if tree._state[k] == tree.FALLS and states[k] == tree.FALLS:
+				out.jolt = maxf(out.jolt, tree._at[k].distance_to(before[k]))
+			if tree._state[k] == tree.LIES_DOWN and states[k] == tree.FALLS:
+				out.down = maxf(out.down, i * STEP)
+			if tree._state[k] >= tree.FALLS and tree._at[k].y < 0.01:
+				out.under += 1
+		before = tree._at.duplicate()
+		states = tree._state.duplicate()
+	return out
+
+
 # --- Summer: the fountain fish --------------------------------------------------
 
 static func fountain_fish(suite: Node, main: Main) -> void:
@@ -274,7 +465,7 @@ static func fountain_fish(suite: Node, main: Main) -> void:
 		outside.append_array(_swim(pool, .15).outside)
 		leaps += 1 if pool.fish[0].leaping and not were else 0
 	suite.check(outside.is_empty() and leaps > 0 and leaps < 40, "sixty quick taps make it leap now and then (%d), and it always comes down in the pool %s" % [leaps, outside.slice(0, 3)])
-	suite.check(pool.rings.get_child_count() == 2 and pool.rings._rings.multimesh.instance_count == pool.Rings.RINGS and child.global_position.distance_to(here) < .1, "no amount of splashing makes more rings or moves the child")
+	suite.check(pool.rings.get_child_count() == 2 and pool.rings._rings.multimesh.instance_count == 10 and child.global_position.distance_to(here) < .1, "no amount of splashing makes more rings or moves the child")
 	suite.check(_swim(pool, 30.0).slept < 29.0, "and then it rests")
 
 	# It may come back with a friend.
@@ -376,6 +567,239 @@ static func _swim(pool: Node3D, seconds: float) -> Dictionary:
 
 # --- What they all have in common -----------------------------------------------
 
+# --- Summer: stones that skip over the lake -------------------------------------
+
+static func lake_stones(suite: Node, main: Main) -> void:
+	const Stones := preload("res://scripts/world/wonders/lake_stones.gd")
+	var world := main.world
+	var child := world.player
+	var lake: Region = world.regions.lake
+	var game: Stones = lake.get_node("LakeStones")
+	var heap := game.to_global(Stones.ROCK + Vector3.UP * (Stones.TOP + .06))
+	var stand := game.to_global(Stones.STAND)
+	await _day(suite, 100)
+	await _stand(suite, world, lake, 7.6, 4.5, -PI / 2)
+	suite.check(not game._stones.visible and child._thing_at(_seen_at(child, heap)) != game.use and _drawn(game) == 3 and _asleep(game), "in winter there is only the bare rock, and the drake on the lake (%d draws)" % _drawn(game))
+	await _day(suite, 45)
+	var saved := _memory()
+	suite.check(game._stones.visible and _drawn(game) == 4 and _asleep(game), "on a summer day flat stones lie on it, and nothing works (%d draws)" % _drawn(game))
+
+	# The first tap: the child walks over, takes a stone and throws it.
+	await _stand(suite, world, lake, 5.0, 5.8)
+	game.settle()
+	_tap(child, heap)
+	suite.check(child.walk_goal() != null and game.touches == 0, "from the bench the child walks over first")
+	for i in 400:
+		if game.touches > 0:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(game.touches == 1 and child.global_position.distance_to(stand) < .35 and game.lean.is_over(), "stops beside the rock, a good way from the water (%.2f m), and the view leans out over it" % child.global_position.distance_to(stand))
+	seed(3)
+	var one := _skim(game, 8.0)
+	suite.check(one.rings.size() > 2 and one.rings.size() < 10 and one.jolt < .17, "the stone skips %d times, without a jump (%.2f m)" % [one.rings.size(), one.jolt])
+	suite.check(one.from.distance_to(game.to_local(child.global_position)) < 1.35 and one.from.y > .45 and one.from.x > Stones.STAND.x, "it leaves from the child's hand, held out over the bank %s" % one.from)
+	suite.check(one.times[0] < 1.6, "and first touches the water %.1f s after the tap" % one.times[0])
+	child.teleport(stand + Vector3.UP * .05, -PI / 2)
+	var counts := {}
+	var ends: PackedVector3Array = []
+	var middle := Vector2(Terrain.LAKE.x, Terrain.LAKE.y)
+	var dry := 0.0
+	var room := INF
+	var shorter := 0
+	var hops := 0
+	for round in 16:
+		await _afresh(suite, world, game)
+		_tap(child, heap)
+		var flight := _skim(game, 7.0)
+		counts[flight.rings.size()] = true
+		ends.append(flight.rings.back())
+		for k in flight.rings.size():
+			var at: Vector3 = game._lake.to_global(flight.rings[k])
+			dry = maxf(dry, middle.distance_to(Vector2(at.x, at.z)))
+			for pad: Vector3 in Stones.PADS:
+				room = minf(room, Vector2(flight.rings[k].x - pad.x, flight.rings[k].z - pad.z).length() - pad.y)
+			if k > 1:
+				hops += 1
+				shorter += int(flight.times[k] - flight.times[k - 1] < flight.times[k - 1] - flight.times[k - 2] + .02)
+	suite.check(counts.size() > 3 and shorter == hops, "no two throws are alike: %s skips, each hop shorter than the one before" % [counts.keys()])
+	suite.check(dry < Terrain.LAKE_RADIUS + 1.2 and room > 0.0, "every touch is on open water, clear of the beach, the boat and the lilies (%.1f m from the middle, %.2f m to spare)" % [dry, room])
+
+	# With the view over the lake, a finger on the water says which way.
+	var strays := []
+	for aim: Vector3 in [Vector3(6.6, 0, 2.2), Vector3(4.6, 0, 0.1), Vector3(8.6, 0, -.4), Vector3(8.4, 0, 2.6)]:
+		await _afresh(suite, world, game)
+		game._drake_due = 99 # with him on his way the stone may go elsewhere
+		_tap(child, heap)
+		_skim(game, 5.0)
+		world.rig.snap()
+		await suite.frames(1)
+		_tap(child, game._lake.to_global(aim))
+		_skim(game, 5.0)
+		strays.append(snappedf(game._spot.distance_to(aim), .1))
+	suite.check(strays.max() < 1.8, "it goes where the finger points %s m off" % [strays])
+
+	# The drake comes to see, dips, looks at the child, and goes home.
+	await _afresh(suite, world, game)
+	game._drake_due = 1
+	_tap(child, heap)
+	seed(6)
+	var moods := [game.mood]
+	var leap := 0.0
+	var dip := 0.0
+	var watched := 0
+	var took := 0.0
+	var was: Vector3 = game.drake.position
+	for i in 60 * 50:
+		_run(game)
+		if moods.back() != game.mood:
+			moods.append(game.mood)
+		leap = maxf(leap, was.distance_to(game.drake.position))
+		was = game.drake.position
+		dip = maxf(dip, game.drake.under)
+		watched += int(game.lean.is_over())
+		took = i * STEP
+		if not game.is_processing():
+			break
+	suite.check(moods.filter(func(m: int) -> bool: return m != Stones.LISTENS) == [Stones.AT_HOME, Stones.COMES, Stones.DABBLES, Stones.NEARER, Stones.WATCHES, Stones.GOES_HOME, Stones.AT_HOME], "the drake paddles over, dabbles, comes close, and swims home %s" % [moods])
+	suite.check(leap < .05 and dip > .95 and took < 34.0 and _asleep(game), "in his own time (%.0f s), never with a leap (%.3f m), and then all is still" % [took, leap])
+	suite.check(watched * STEP > 9.0 and not game.lean.is_over(), "the view waits for him, and goes back after")
+	var near := INF
+	for round in 4:
+		await _afresh(suite, world, game)
+		game._drake_due = 1
+		for k in 9:
+			_tap(child, heap)
+			near = minf(near, _skim(game, 1.9).near)
+	suite.check(near > 1.0, "whatever a child throws meanwhile, no stone comes near him (%.2f m)" % near)
+	game.settle()
+	_tap(child, heap)
+	_skim(game, 5.0)
+	game.drake.position = Stones.NEAR
+	game._feel(Stones.WATCHES)
+	world.rig.snap()
+	await suite.frames(1)
+	var before := game.throws.size()
+	_tap(child, game._lake.to_global(game.drake.position + Vector3.UP * .1))
+	suite.check(game.mood == Stones.DABBLES and game.throws.size() == before and game._arm < 0.0, "a finger on the drake throws nothing at him: he takes a dip")
+
+	# Drumming fingers, a slow tablet, a finger that slides past.
+	await _afresh(suite, world, game)
+	var here := child.global_position
+	var touches := game.touches
+	var most := 0
+	for i in 60:
+		_tap(child, heap)
+		most = maxi(most, _skim(game, .1).most)
+	suite.check(game.touches == touches + 60 and most <= Stones.IN_AIR and game._heap >= Stones.STAYS and child.global_position.distance_to(here) < .1, "sixty quick taps keep at most %d stones in the air and leave %d on the rock" % [most, game._heap])
+	suite.check(_skim(game, 45.0).slept < 45.0, "and then it rests")
+	var spots := []
+	for fps: float in [60.0, 12.0]:
+		await _afresh(suite, world, game)
+		game._drake_due = 99
+		game._plain = 0
+		seed(8)
+		_tap(child, heap)
+		for i in int(fps * 5.0):
+			game._process(1.0 / fps)
+		spots.append(game._spot)
+	suite.check(spots[0].distance_to(spots[1]) < .05, "a slow tablet sees the same throw %s" % [spots])
+	await _afresh(suite, world, game)
+	touches = game.touches
+	suite.check(_slide(child, heap) and game.touches == touches and game._arm < 0.0, "a finger that slides past still leads the child, and no stone flies")
+
+	# What else is there keeps its touches, with the view leaning out or not.
+	suite.check(not game.use.is_marked() and not game.use in Interaction.nearby() and game.use.finished_today(), "no light, picture or button points at them")
+	var lost := []
+	var share := 0.0
+	for from: Vector2 in [Vector2(-8, 3), Vector2(5.0, 5.8), Vector2(6.8, 1.6), Vector2(6.6, -3.0), Vector2(7.6, 4.5)]:
+		await _stand(suite, world, lake, from.x, from.y, -PI / 2)
+		var kept := _keeps_touches(child, game.use)
+		lost.append_array(kept.lost)
+		share = maxf(share, kept.share)
+	suite.check(lost.is_empty() and share < .05, "Mr. Finn, the bench and the jetty keep their touches; the stones take at most %d%% of the view %s" % [roundi(share * 100), lost.slice(0, 4)])
+	await _afresh(suite, world, game)
+	_tap(child, heap)
+	world.rig.snap()
+	await suite.frames(1)
+	suite.check(game.lean.is_over() and _keeps_touches(child, game.use).lost.is_empty(), "nor does the water, while it is part of the game, take a touch from anything")
+	var grass := child.global_position + Vector3(-1.6, 0, -1.4)
+	suite.check(child._thing_at(_seen_at(child, grass)) == null, "and a tap on the grass still means: walk on")
+
+	# Walking off, flowers in hand, Christmas, a new day, the tablet put away.
+	await _afresh(suite, world, game)
+	_tap(child, heap)
+	for i in 20:
+		game._process(STEP)
+	var held: bool = game._held and game._heap == Stones.HEAP - 1
+	child.velocity = Vector3(2, 0, 0)
+	game._process(STEP)
+	child.velocity = Vector3.ZERO
+	suite.check(held and not game._held and game._arm < 0.0 and game._heap == Stones.HEAP and game.throws.is_empty(), "a child who walks on meanwhile leaves the stone on the rock")
+	await _afresh(suite, world, game)
+	child.model.hold_flowers(3)
+	_tap(child, heap)
+	var other := _skim(game, 1.0)
+	suite.check(game._left_hand(child) and other.from != Vector3.INF and other.from.z < one.from.z - .1, "with flowers in the right hand it is the left one that throws (%.2f, %.2f m)" % [other.from.z, one.from.z])
+	child.model.hold_flowers(0)
+	await _afresh(suite, world, game)
+	_tap(child, heap)
+	_skim(game, 1.0)
+	game._process(9.0)
+	suite.check(_asleep(game) and game.throws.is_empty() and game.drake.position.distance_to(Stones.HOME) < .05, "a tablet put away in mid-throw wakes to a quiet lake")
+	_tap(child, heap)
+	_skim(game, 1.0)
+	Days.day_started.emit(45)
+	suite.check(_asleep(game) and game.throws.is_empty(), "so does a new morning")
+	Settings.set_value(Christmas.KEY, true)
+	suite.check(not game._stones.visible and not game.use.enabled, "no stones in the snow")
+	Settings.set_value(Christmas.KEY, false)
+	await _afresh(suite, world, game)
+	_tap(child, heap)
+	child.teleport(Vector3(0, 0, 60), 0)
+	world.rig.snap()
+	game._process(STEP)
+	suite.check(_asleep(game), "nothing skips behind the child's back")
+	await _stand(suite, world, lake, 7.6, 4.5, -PI / 2)
+	Settings.set_value("reduced_motion", true)
+	_tap(child, heap)
+	suite.check(game.throws.is_empty() and game._arm < 0.0 and not game.is_processing() and game.rings._rings.visible and game.drake.looks != 0.0, "with Less motion the rings lie on the water at once, and the drake has turned his head")
+	game.drake.looks = 0.0
+	world.rig.snap()
+	await suite.frames(1)
+	_tap(child, game._lake.to_global(game.drake.position + Vector3.UP * .1))
+	suite.check(game.throws.is_empty() and not game.is_processing() and game.drake.looks != 0.0, "and turns it for a finger, too")
+	Settings.set_value("reduced_motion", false)
+	suite.check(_asleep(game) and _memory() == saved, "skipping stones leaves nothing in the save or the journal")
+
+
+## Runs the throws on by themselves for up to `seconds`: where stones touched
+## the water and when, how near the drake, and how they flew.
+static func _skim(game: Node3D, seconds: float) -> Dictionary:
+	var out := {"rings": [], "times": [], "from": Vector3.INF, "jolt": 0.0, "near": INF, "most": 0, "slept": INF}
+	game._ring_at = Vector3.INF
+	var ring := Vector3.INF
+	for i in int(seconds / STEP):
+		if not game.is_processing():
+			out.slept = i * STEP
+			break
+		game._process(STEP)
+		out.most = maxi(out.most, game.throws.size())
+		for one: Dictionary in game.throws:
+			var at: Vector3 = game._in_air(one).origin
+			if one.has("seen"):
+				out.jolt = maxf(out.jolt, at.distance_to(one.seen))
+			elif out.from == Vector3.INF:
+				out.from = at
+			one.seen = at
+			if at.y < game.water + .6:
+				out.near = minf(out.near, Vector2(at.x - game.drake.position.x, at.z - game.drake.position.z).length())
+		if game._ring_at != ring:
+			ring = game._ring_at
+			out.rings.append(ring)
+			out.times.append(i * STEP)
+	return out
+
+
 ## One frame for a toy and whatever moves in it.
 static func _run(toy: Node3D, delta := STEP) -> void:
 	for part: Node in [toy] + toy.find_children("*", "", true, false):
@@ -397,6 +821,14 @@ static func _stand(suite: Node, world: World, place: Node3D, x: float, z: float,
 	await suite.frames(4)
 	world.rig.snap()
 	await suite.get_tree().physics_frame
+
+
+## The toy at rest, and the view back where it was.
+static func _afresh(suite: Node, world: World, toy: Node3D) -> void:
+	toy.settle()
+	await suite.frames(1)
+	world.rig.snap()
+	await suite.frames(1)
 
 
 static func _seen_at(child: Player, at: Vector3) -> Vector2:

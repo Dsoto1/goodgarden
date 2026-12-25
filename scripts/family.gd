@@ -35,7 +35,7 @@ static func peer(slot: int) -> Dictionary:
 	var key := pair(me(), id)
 	var token := link(key)
 	return {"name": nickname if nickname else "Garden %d" % slot, "slot": slot, "id": id,
-		"icon": MARKS[slot-1], "older": level == "older", "key": key, "token": token,
+		"icon": MARKS[slot-1], "older": level in ["older", "oldest"], "key": key, "token": token,
 		"received": card(facts.get(CARD + str(SaveService.active_slot())), token),
 		"sent": card(WorldState.get_fact(CARD + str(slot)), token)}
 
@@ -88,7 +88,7 @@ static func send(person: Dictionary, gift: String, note: String) -> bool:
 	if current.sent.get("day") == Days.current_day or not GIFTS.has(gift) or not NOTES.has(note):
 		return false
 	WorldState.set_fact(CARD + str(person.slot), {"day": Days.current_day, "gift": gift, "note": note,
-		"token": current.token, "older": Settings.get_value("work_level") == "older"})
+		"token": current.token, "older": LearningRecord.level_for() != "younger"})
 	return true
 
 

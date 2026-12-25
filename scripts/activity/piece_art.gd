@@ -4,6 +4,7 @@ extends RefCounted
 ## Keep geometry for measurements, countable markings and precise fittings.
 
 const Paint := preload("res://scripts/activity/activity_art.gd")
+const Harvest := preload("res://scripts/activity/harvest_art.gd")
 const OUTLINE := Color(0.25, 0.18, 0.12, 0.55)
 const INK := Color("3b3430")
 ## Every "shape" a story figure may have ("" is the plain peg figure). Keep in
@@ -54,6 +55,12 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 	if kind.begins_with("letter:"):
 		_letter_tile(ci, kind.substr(7), size, outline)
 		return
+	if kind.begins_with("wedge:"):
+		Harvest.wedge(ci, kind.substr(6), data, outline)
+		return
+	if kind.begins_with("digit:"):
+		_letter_tile(ci, kind.substr(6), size, outline, Color("4d3019"))
+		return
 	if kind.begins_with("word:"):
 		_word_card(ci, kind.substr(5), size, outline, data)
 		return
@@ -89,6 +96,10 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 			BoardArt.coin_stamp(ci, c, size.y, value)
 		return
 	match kind:
+		"wheat_stalk":
+			Harvest.stalk(ci, size, outline)
+		"egg_tray":
+			Harvest.egg_tray(ci, size, outline)
 		"flag_red", "flag_yellow", "flag_blue", "flag_green":
 			# A bunting pennant hanging from its string.
 			var cloth: Color = {"flag_red": Color("d9473c"), "flag_yellow": Color("f2c14e"), "flag_blue": Color("5f8fd0"), "flag_green": Color("6fa84f")}[kind]
@@ -702,10 +713,11 @@ const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
 ## A wooden letter tile from a moveable alphabet: vowels blue, consonants
 ## red, as in Montessori classrooms. The empty place shows a faint letter.
 ## A tile may hold two letters that make one sound ("sh", "ee").
-static func _letter_tile(ci: CanvasItem, letter: String, size: Vector2, outline: bool) -> void:
+## Number tiles have an ink of their own.
+static func _letter_tile(ci: CanvasItem, letter: String, size: Vector2, outline: bool, number := Color.TRANSPARENT) -> void:
 	var r := Rect2(Vector2(2, 2), size - Vector2(4, 4))
 	var vowel := letter.left(1) in ["a", "e", "i", "o", "u"]
-	var ink := Color("2f5fa8") if vowel else Color("b8392f")
+	var ink := number if number.a > 0.0 else Color("2f5fa8") if vowel else Color("b8392f")
 	var font := UiStyle.font()
 	var fsize := int(size.y * 0.71)
 	var base := Vector2(0, size.y * 0.5 + fsize * 0.29 - 2)

@@ -4,6 +4,7 @@ extends Region
 ## the places, a meadow with sheep, and the trees that frame the playable area.
 
 ## Where stepping stones cross the river, between the mill and the bridge.
+const Treehouse := preload("res://scripts/world/soul/amos_treehouse.gd")
 const FORD_X := -12.5
 
 const BOUNDS := Rect2(-36, -46, 70, 59) # x, z, width, depth of the walkable area
@@ -163,6 +164,8 @@ func build() -> void:
 	_community_marks()
 
 	_trees()
+	preload("res://scripts/world/wonders/blossom_shower.gd").place(self)
+	VillageStories.site(self) # the old oak Mr. Amos has his eye on
 	preload("res://scripts/world/nature_seats.gd").build(self)
 	_patches() # after every trail has been laid
 	_boundary()
@@ -369,10 +372,11 @@ func _trees() -> void:
 	# edge; the two groves by the mill path and the tree by the sheepfold's
 	# path moved to where nobody walks past them on the north side. A tree
 	# someone does walk behind steps out of the picture (Region.steps_aside).
+	# The small grove on the lawn east of the corner house is now one old oak.
 	var spots := [
 		[-18.3, 16.0, 1.0, "tree_a"], [-34.6, -5.0, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-22.7, -1.3, 1.0, "grove_a_small"],
 		[12, 21.5, 1.0, "tree_a"], [20, 22.0, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
-		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [21.0, -7.2, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
+		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [21.0, -7.2, 1.0, "tree_b"], [Treehouse.OAK.x, Treehouse.OAK.z, Treehouse.OAK_SCALE, "tree_a", Treehouse.OAK_TURN],
 		[-33, -31, 1.0, "grove_b_medium"], [-12, -45, 1.0, "grove_a_small"],
 		[26, -43, 1.0, "tree_a"], [-22, 2.5, 1.0, "grove_a_medium"], [34.9, -20.3, 1.0, "tree_b"],
 		[-12.5, -8.6, 1.0, "tree_a"], [-33.5, -8.8, 1.0, "tree_b"], # behind the pets' pen; by the river
@@ -388,7 +392,9 @@ func _trees() -> void:
 			at.z = c + (Terrain.river_half_width(at.x, north) + 2.4) * (-1.0 if north else 1.0)
 		if at.z > BOUNDS.end.y:
 			at.y = Terrain.height(at.x, at.z) - 0.2 # out behind the lens
-		Props.place(self, s[3], at, rng.randf() * TAU, s[2])
+		var turn := rng.randf() * TAU
+		# The old oak Mr. Amos builds in stands just so (see the treehouse).
+		Props.place(self, s[3], at, s[4] if s.size() > 4 else turn, s[2])
 	# A few old twisted trees as landmarks the child can steer by.
 	Props.place(self, "twisted_tree", Vector3(-35.6, 0, -27.0), 0.6)
 	# Its red crown shows over the bakery's roof from the square. Nearer home
