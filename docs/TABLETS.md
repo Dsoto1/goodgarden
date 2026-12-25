@@ -37,6 +37,40 @@ Measured on a computer without a graphics card, so the numbers only compare the 
 - **A family's gardens:** two gardens and a backup were made by the live version and opened by this one: 27 checks for old facts, levels, siblings, closing right after a job, a new morning, and restoring an old and a new backup. All passed.
 
 **To try on an iPad:** open a letter for "Reaching" and lay the number tiles; drag the saw and the clock's long hand; open the Academy, search, and plan a lesson for a child whose garden is closed.
+## A whole day's play, measured (2026-12-25, against `417b654`)
+
+**Simulated.** Chromium on a Linux computer without a graphics chip, 1180 × 820, Balanced, day 97 of a grown garden with all eight beds planted. The drawing calls are counted and left out, so the milliseconds are the game's own work. They say nothing about how fast a tablet draws. No iPad and no Safari was measured.
+
+| Longest frame, or what is drawn | Before | After |
+|---|---|---|
+| Into the Grain Store (14), first / second visit | 122 / 116 ms | 41 / 35 ms |
+| Into room 42, first / second visit | 68 / 69 ms | 39 / 52 ms |
+| Into room 9, second visit | 70 ms | 27 ms |
+| Pause, first / later | 140 / 72 ms | 83 / 33 ms |
+| Mirror, opening | 178 to 227 ms | 109 to 137 ms |
+| Mirror, while open | 1,286 draws, 414,000 triangles | 976 draws, 96,000 |
+| Map, while open | 379 draws, 327,000 triangles, 8.2 ms | 69 draws, 4,000, 5.5 ms |
+| Christmas Mode switched on | ten or more frames of about 72 ms, one of 205 | four over 33 ms, one of 188 |
+| Christmas Mode switched off | 139 ms | 48 ms |
+| One remembered fact, days 12 and 35 (native) | 121 and 148 new nodes, 3.0 ms | none, 1.7 ms |
+
+What was already good and was left alone: walking (median 9 to 11 ms, no program built on the way), rain, snow, evening, the busy square, the backpack, the piano (a touch is answered within 0.1 ms), saving (2 to 3 ms) and memory (at most 0.04 MB more for each round through eight rooms, nothing for boards, pages and mornings). About 130 of 27,000 nodes work in a frame.
+
+What did it:
+- People who share a look share finished clothes (`CharacterModel`), and the child's portrait wears the child's own.
+- The two picture sheets of the rooms stay in memory between visits (about 7 MB).
+- The mirror and the map rest the garden's picture behind them.
+- `Region.due()` leaves the orchard, oak seedlings, stepping stones and bean row standing until something about *them* changes. **Use it for whatever is built from facts.**
+
+**With the evening, the kept patterns and the first two wonders** (`e862856`): the garden, the square and the walks take as long a frame as before, with 2 to 9% more draws. Sunset, neighbours walking home, roosting birds and nightfall stay under 33 ms a frame. The ladybug and the fish sleep before and after play. The eight kept patterns change no tap in 25,200. The fish took 18 of 831 taps near the fountain that would have meant the long table, the bench or the cat behind it.
+
+Again: `python3 tools/check_web_pace.py <export> -- --only=walk,dusk,wonders` on an export that keeps `tools/`, or natively `godot --headless --fixed-fps 60 --path . res://tools/guardian_probe.tscn -- --only=rooms`. Scenarios are listed at the top of `guardian_probe.gd`.
+
+**Next, in this order:**
+1. Play the same route on a real iPad: garden, square, Grain Store, Christmas Mode, sunset. The 700 to 970 draws outdoors are the likeliest limit there, and only a tablet can say.
+2. The wait from the button to the garden: 7 s after the title has had its time, up to 12 s for a child who taps at once.
+3. First openings: the journal (143 ms) and the pieces of a board (up to 132 ms), mostly unpacking pictures. Loading all of them ahead would take about 65 MB.
+4. The first frame of Christmas Mode (188 to 226 ms): put the decorations up over several frames.
 
 ## Smooth edges (2026-12-25, against `3f61410`)
 
