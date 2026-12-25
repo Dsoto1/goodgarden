@@ -6,16 +6,16 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `8b9a01f`, 8,640 checks, 0 failures, published on 25 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `417b654`. |
-| Game code on `main` | `4515844`, 8,805 checks, 0 failures: live, and a second pattern for eight jobs, the floured table and the misted window. Later commits on `main` are notes. |
+| Live on ToshiroPlay | `4515844`, 8,805 checks, 0 failures, published on 25 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `8b9a01f`, and `417b654` earlier. |
+| Game code on `main` | The same. Later commits on `main` are notes. |
 | Waiting for | A first try on a real tablet. |
 
 ## The seven assignments
 
 | | Branch, revision | State |
 |---|---|---|
-| 1 | `claude/world-remembers` `6b45a3f` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). Seven can be laid again on a free Saturday. A repeat brings the second pattern ([both](world-remembers/two.jpg)); that part is not live yet. |
-| 2 | `claude/valley-wonders` `7252e13` | **All six in `main`:** [ladybug, apple blossom, fountain fish, skipping stones, floured table, misted window](VALLEY_WONDERS.md). The last two are not live yet. |
+| 1 | `claude/world-remembers` `6b45a3f` | **In `main`.** [Eight patterns a child lays stay in the valley](WORLD_REMEMBERS.md). Seven can be laid again on a free Saturday. A repeat brings the second pattern ([both](world-remembers/two.jpg)). |
+| 2 | `claude/valley-wonders` `7252e13` | **All six in `main`:** [ladybug, apple blossom, fountain fish, skipping stones, floured table, misted window](VALLEY_WONDERS.md). |
 | 3 | `claude/tablet-guardian` `381e684` | **In `main`.** [Four fixes and a whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654). |
 | 4 | `claude/village-soul` `d99fd53` | **In `main`.** [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md). |
 | 5 | `claude/resurrection-garden` `1c45d47` | **Reviewed, stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md). Its 83 checks also pass on top of today's `main`. |
@@ -42,7 +42,7 @@ To look around yourself: Parent Garden → the trial garden opens any day. Treeh
 ## What was tested
 
 - The whole suite and the content validator (225 activities, 253 days) on `4515844`.
-- The live game and the newer build of `main` in Chromium: a new and a saved garden open with no error and no failed request.
+- The live game in Chromium: a new and a saved garden open with no error and no failed request.
 - Two siblings' gardens from the version before, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
 - Every board at all three levels, at two tablet sizes: over 8,600 screens.
 
