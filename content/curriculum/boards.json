@@ -1,0 +1,136 @@
+{
+	"id": "boards",
+	"comment": "What each kind of board practises, worked out from its own settings (scripts/learning/board_facts.gd), so a changed number or a new level updates the map by itself. Every rule that fits is used. 'when' compares a setting: a plain value must match, at_least and at_most compare numbers. Prayers and Bible stories never use these rules.",
+	"boards": {
+		"count_into_slots": [
+			{"skills": {"math.number.one_by_one": "guided"}},
+			{"when": {"uneven": false, "dots": true}, "skills": {"math.groups.equal_groups": "practised"}},
+			{"when": {"uneven": false, "dots": false}, "skills": {"math.groups.equal_groups": "guided", "math.number.count_out": "guided"}},
+			{"when": {"uneven": true, "dots": true}, "skills": {"math.number.read_numerals": "practised", "math.number.count_out": "practised"}},
+			{"when": {"uneven": true, "dots": false}, "skills": {"math.number.read_numerals": "guided", "math.number.count_out": "guided"}},
+			{"when": {"counts_in_steps": true}, "skills": {"math.groups.skip_count": "met"}},
+			{"when": {"asks": "count"}, "skills": {"math.number.count_what_you_see": "checked"}},
+			{"when": {"asks": "sum", "uneven": false}, "skills": {"math.groups.skip_count": "checked", "math.groups.times": "practised"}},
+			{"when": {"asks": "sum", "total": {"at_most": 20}}, "skills": {"math.number.add_within_20": "practised"}},
+			{"when": {"asks": "sum", "uneven": true, "total": {"at_least": 21}}, "skills": {"math.number.add_two_digit": "practised"}},
+			{"when": {"asks": "times"}, "skills": {"math.groups.times": "checked", "math.groups.times_facts": "practised"}},
+			{"when": {"tells_total": true, "groups": {"at_least": 3}, "per_group": {"at_least": 3}}, "skills": {"math.groups.times": "met"}}
+		],
+		"share_equally": [
+			{"skills": {"math.groups.fair_shares": "checked"}},
+			{"when": {"left": {"at_least": 1}}, "skills": {"math.groups.left_over": "checked"}}
+		],
+		"fill_order": [
+			{"skills": {"math.number.count_out": "checked", "math.number.read_numerals": "practised", "practical.planning.pack": "practised"}},
+			{"when": {"lines": {"at_least": 3}}, "skills": {"math.number.count_out_mixed": "checked"}},
+			{"when": {"pictures": true}, "skills": {"reading.use.picture_list": "checked"}},
+			{"when": {"pictures": false}, "skills": {"reading.use.word_list": "checked"}}
+		],
+		"build_word": [
+			{"when": {"letters_shown": true}, "skills": {"spelling.sounds.match": "practised", "reading.sounds.blend": "met"}},
+			{"when": {"letters_shown": false, "longest": {"at_most": 3}, "pairs": false}, "skills": {"spelling.words.short": "guided", "reading.sounds.blend": "met"}},
+			{"when": {"letters_shown": false, "longest": {"at_least": 4}, "pairs": false}, "skills": {"spelling.words.short": "guided", "spelling.words.longer_sounds": "guided", "reading.sounds.blend": "met"}},
+			{"when": {"letters_shown": true, "pairs": true}, "skills": {"reading.sounds.two_letters": "practised"}},
+			{"when": {"letters_shown": false, "pairs": true}, "skills": {"spelling.words.two_letters": "guided", "reading.sounds.two_letters": "practised"}}
+		],
+		"label_pictures": [
+			{"when": {"first_sound": true}, "skills": {"reading.sounds.first": "guided"}},
+			{"when": {"first_sound": false}, "skills": {"reading.words.short": "guided", "reading.sounds.blend": "practised"}}
+		],
+		"compose_letter": [
+			{"skills": {"reading.use.choose_words": "practised"}},
+			{"when": {"to_someone": true}, "skills": {"writing.letters.compose": "practised", "writing.letters.parts": "met"}}
+		],
+		"continue_pattern": [
+			{"skills": {"math.pattern.repeat": "guided"}},
+			{"when": {"repeat": {"at_least": 4}}, "skills": {"math.pattern.repeat_long": "guided"}},
+			{"when": {"decorates": true}, "skills": {"art.design.border": "practised"}}
+		],
+		"fit_shapes": [
+			{"skills": {"math.shape.match": "guided", "practical.making.fit": "practised"}},
+			{"when": {"must_turn": true}, "skills": {"math.shape.turn": "guided"}}
+		],
+		"match_to_outline": [
+			{"when": {"figures": false}, "skills": {"math.shape.match": "guided"}}
+		],
+		"follow_directions": [
+			{"skills": {"geography.maps.landmarks": "met"}},
+			{"when": {"arrows": true}, "skills": {"geography.maps.arrows": "checked", "geography.maps.compass": "practised"}},
+			{"when": {"arrows": false}, "skills": {"geography.maps.compass": "checked", "reading.use.directions": "checked"}}
+		],
+		"balance_scale": [
+			{"skills": {"math.measure.balance": "checked", "science.forces.balance": "checked", "math.measure.compare": "practised"}},
+			{"when": {"mixed": true}, "skills": {"math.measure.balance_mixed": "practised"}}
+		],
+		"measure_with_units": [
+			{"skills": {"math.measure.units": "guided", "math.number.one_by_one": "practised"}},
+			{"when": {"asks_difference": false}, "skills": {"math.measure.compare": "checked"}},
+			{"when": {"asks_difference": true}, "skills": {"math.measure.how_much_taller": "checked", "math.number.difference": "checked"}}
+		],
+		"space_along_line": [
+			{"skills": {"math.measure.units": "checked", "practical.planning.spacing": "checked"}}
+		],
+		"pour_to_line": [
+			{"skills": {"math.measure.pour_to_mark": "checked", "practical.home.pour": "practised"}},
+			{"when": {"named_parts": true}, "skills": {"math.fractions.half_quarter": "practised"}}
+		],
+		"sequence_cards": [
+			{"when": {"by_size": true}, "skills": {"math.pattern.size_order": "checked"}},
+			{"when": {"by_size": false}, "skills": {"reading.stories.order": "checked"}}
+		],
+		"sort_into_bins": [
+			{"skills": {"math.pattern.sort_rule": "guided"}}
+		],
+		"look_closely": [
+			{"skills": {"nature.looking.closely": "checked", "math.number.count_what_you_see": "checked", "writing.records.observe": "practised"}}
+		],
+		"pay_with_coins": [
+			{"when": {"mixed": false}, "skills": {"math.money.count_ones": "practised", "math.number.count_out": "practised"}},
+			{"when": {"mixed": true}, "skills": {"math.money.make_amounts": "checked"}}
+		],
+		"give_change": [
+			{"skills": {"math.money.give_change": "checked", "math.number.count_on": "checked"}},
+			{"when": {"paid": {"at_least": 10}}, "skills": {"math.money.give_change_mixed": "checked", "math.number.difference": "checked"}}
+		],
+		"tens_and_ones": [
+			{"skills": {"math.number.tens_and_ones": "checked"}},
+			{"when": {"changes": true}, "skills": {"math.number.add_two_digit": "checked"}}
+		],
+		"set_clock": [
+			{"when": {"mode": "set"}, "skills": {"math.time.clock_hours": "checked"}},
+			{"when": {"mode": "read"}, "skills": {"math.time.clock_hours": "checked"}},
+			{"when": {"mode": "later"}, "skills": {"math.time.elapsed": "checked"}},
+			{"when": {"mode": "long"}, "skills": {"math.time.elapsed": "checked"}}
+		],
+		"share_loaf": [
+			{"skills": {"math.fractions.parts_of_whole": "checked"}},
+			{"when": {"chooses_cut": true}, "skills": {"math.fractions.compare": "checked"}}
+		],
+		"plant_rows": [
+			{"skills": {"math.groups.equal_groups": "checked"}},
+			{"when": {"writes": true}, "skills": {"math.groups.times": "checked", "math.groups.times_facts": "practised"}},
+			{"when": {"finds_rows": true}, "skills": {"math.groups.times": "practised", "math.groups.times_facts": "practised"}}
+		],
+		"cut_timber": [
+			{"skills": {"math.measure.standard_units": "practised"}},
+			{"when": {"writes": true}, "skills": {"math.number.add_two_digit": "checked"}}
+		],
+		"spend_well": [
+			{"skills": {"math.money.add_prices": "practised", "practical.planning.pack": "practised"}},
+			{"when": {"writes": true}, "skills": {"math.money.add_prices": "checked"}}
+		],
+		"read_and_find": [
+			{"when": {"table": false}, "skills": {"reading.stories.details": "practised"}},
+			{"when": {"table": true}, "skills": {"reading.use.schedule": "practised"}}
+		],
+		"story_figures": []
+	},
+	"notes": {
+		"pay_with_coins": "A child paying with single coins may put down too many and still finish: the shopkeeper gives the rest back. So exact counting is practised, not checked.",
+		"pour_to_line": "The line is drawn on every glass, so filling to 'a quarter' needs the line, not the word. The fraction is practised, not checked.",
+		"count_into_slots": "Most of these boards tell the total. With 'ask' the child writes it. The groups lie there to be counted, so a multiplication fact is practised, not checked.",
+		"cut_timber": "The saw rests at every inch and the ruler shows the number, so measuring in inches is practised. What is left has to be worked out.",
+		"read_and_find": "Any line can be tapped and heard, and the garden doesn't note it. So finding the right line is practised, not checked.",
+		"honesty": "The one-coin-too-many moment in the money boards is never linked to anything. It is never scored."
+	}
+}

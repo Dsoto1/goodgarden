@@ -51,9 +51,13 @@ static func run(suite: Node) -> void:
 
 static func _ovens(suite: Node) -> void:
 	var errors := []
+	var baked := 0
 	for id in ["harvest_loaves", "lantern_buns", "road_bread_trays", "oven_bake"]:
 		for level in LearningRecord.LEVELS:
 			var cfg: Dictionary = Content.get_activity(id).at_level(level).steps[0]
+			if cfg.primitive != "match_to_outline":
+				continue # the oldest cut these loaves instead
+			baked += 1
 			var step: ActivityStep = suite._make_step("match_to_outline", cfg)
 			var o: Array = cfg["oven"]
 			var oven := Paint.fit(Book.art("hearth").get_size(), Rect2(o[0], o[1], o[2], o[3]))
@@ -70,4 +74,4 @@ static func _ovens(suite: Node) -> void:
 			if not step.is_done:
 				errors.append([id, level, "unfinished"])
 			step.queue_free()
-	suite.check(errors.is_empty(), "all bakery puzzles fit the stone and can be tapped to completion %s" % [errors])
+	suite.check(errors.is_empty() and baked >= 8, "all bakery puzzles fit the stone and can be tapped to completion %s" % [errors])

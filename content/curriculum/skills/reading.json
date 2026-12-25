@@ -1,0 +1,23 @@
+{
+	"id": "reading",
+	"subject": "reading",
+	"comment": "own_reading: the child must read the words without hearing them. Tapping words speaks them and the garden keeps no note of it, so today no such skill can go past 'attempted'. See LEARNING_ORCHARD.md, decision 2.",
+	"skills": [
+		{"id": "reading.sounds.first", "strand": "sounds", "level": "younger", "label": "First sounds", "can": "Hears the first sound in a word and finds its letter.", "look_for": "Finds things in the kitchen that start with the same sound."},
+		{"id": "reading.sounds.blend", "strand": "sounds", "level": "younger", "label": "Blending sounds into a word", "can": "Runs three sounds together to say a word.", "after": ["reading.sounds.first"]},
+		{"id": "reading.sounds.two_letters", "strand": "sounds", "level": "older", "label": "Two letters, one sound", "can": "Reads sh, ee, ow and other letter pairs as one sound.", "after": ["reading.sounds.blend"]},
+		{"id": "reading.words.short", "strand": "words", "level": "older", "label": "Reading short words", "can": "Reads a three-letter word and matches it to its picture.", "after": ["reading.sounds.blend"], "own_reading": true},
+		{"id": "reading.words.common", "strand": "words", "level": "older", "label": "Reading common words", "can": "Reads everyday words such as the, said and was at sight.", "after": ["reading.words.short"], "proposed": "These words are everywhere in letters, but no work practises them."},
+		{"id": "reading.words.longer", "strand": "words", "level": "oldest", "label": "Reading longer words", "can": "Breaks a longer word into parts to read it.", "after": ["reading.words.common", "reading.sounds.two_letters"], "proposed": "No work practises this."},
+		{"id": "reading.use.picture_list", "strand": "use", "level": "younger", "label": "Following a list with pictures", "can": "Uses a list to gather what is asked for, with pictures to help."},
+		{"id": "reading.use.word_list", "strand": "use", "level": "older", "label": "Following a list of words", "can": "Reads each line of a list and does what it says.", "after": ["reading.use.picture_list", "reading.words.short"], "own_reading": true, "look_for": "Finds three things in a shop from a written list."},
+		{"id": "reading.use.directions", "strand": "use", "level": "older", "label": "Following written directions", "can": "Reads a direction such as 'Go 3 squares east' and follows it.", "after": ["reading.words.short", "geography.maps.compass"], "own_reading": true},
+		{"id": "reading.use.choose_words", "strand": "use", "level": "younger", "label": "Choosing words that make sense", "can": "Picks a word or phrase that fits a sentence.", "after": ["reading.sounds.first"]},
+		{"id": "reading.use.schedule", "strand": "use", "level": "oldest", "label": "Reading a timetable or table", "can": "Finds the right line and column.", "after": ["reading.use.word_list", "math.time.clock_hours"]},
+		{"id": "reading.stories.listen", "strand": "stories", "level": "younger", "label": "Listening to a story", "can": "Listens to a short story or letter.", "kind": "experience"},
+		{"id": "reading.stories.order", "strand": "stories", "level": "younger", "label": "What happened first?", "can": "Puts the parts of something that happened in order.", "after": ["reading.stories.listen"]},
+		{"id": "reading.stories.retell", "strand": "stories", "level": "younger", "label": "Telling it again", "can": "Tells a story again in their own words.", "after": ["reading.stories.listen"], "proposed": "Story figures invite retelling, and the garden keeps only how long it lasted. A grown-up can record what they heard."},
+		{"id": "reading.stories.details", "strand": "stories", "level": "older", "label": "Finding out from a text", "can": "Answers a question by going back to the words.", "after": ["reading.words.common", "reading.stories.listen"]},
+		{"id": "reading.stories.why", "strand": "stories", "level": "oldest", "label": "Why did they do that?", "can": "Explains a character's reasons, using the story.", "after": ["reading.stories.details", "reading.stories.retell"], "proposed": "Nothing in the garden asks for this yet."}
+	]
+}
