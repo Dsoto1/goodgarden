@@ -189,6 +189,7 @@ func build() -> void:
 	var extent := Vector3(12, 3, SOUTH - NORTH)
 	add_discovery_zone(centre, extent)
 	add_camera_zone(centre, extent, {"pitch": 29.0, "height": 1.35, "distance": 9.25, "fov": 54.0, "yaw": 0.0})
+	VillageStories.site(self) # Miss Miriam's old wildflower border
 
 
 ## The workroom stands behind the cabbages with its own apron of ground.

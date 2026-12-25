@@ -213,10 +213,12 @@ func build() -> void:
 		bird.speed = 0.6
 		bird.radius = 3.0
 		bird.position = Vector3(-3 + i * 2.0, 0, 2.4 - (i % 2) * 4.8)
+		bird.add_to_group("village_birds") # Mr. Tobias's crumbs call two of them
 		add_child(bird)
 
 	add_anchor("village_plaza", Vector3(0, 0, 7.0), 0.0)
 	add_discovery_zone(Vector3(0, 1, -3), Vector3(36, 3, 28))
+	VillageStories.site(self) # Mr. Tobias's harvest loaf corner
 
 
 ## Cobbles laid in the square's outline, edged with a kerb of larger stones.

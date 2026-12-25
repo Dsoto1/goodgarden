@@ -12,11 +12,18 @@ class Stop:
 	var seconds: float
 	var yaw: float
 	var work: String
+	## A stop of the neighbour's own story (VillageStory) is made on one lap
+	## in so many, and only while `free` allows.
+	var often := 1
+	var turn := 0
+	var free := Callable()
 	func _init(x: float, z: float, duration: float, facing: float, action := "") -> void:
 		at = Vector3(x, 0, z)
 		seconds = duration
 		yaw = facing
 		work = action
+	func due(lap: int) -> bool:
+		return (often <= 1 or lap % often == turn) and (free.is_null() or free.call())
 
 
 # Two local errand routes on either side of the fountain, a pair of
@@ -41,6 +48,7 @@ var who: String
 var shopper := -1
 var route: Array[Stop] = []
 var station := 0
+var lap := 0 # times round today
 var elapsed := 0.0
 var working := ""
 var watching := false
@@ -89,6 +97,7 @@ func _morning(day: int) -> void:
 	_special = not who.is_empty() and Days.npc_anchor(who) != ("garden_miriam" if who == "miriam" else "")
 	_rain = Days.raining()
 	station = 0
+	lap = 0
 	_arrived = true
 	_greeted = false
 	_wave_time = -1.0
@@ -158,6 +167,11 @@ func _morning(day: int) -> void:
 			Stop.new(8.22, 4.86, 5.0, -0.42, "admire"),
 			Stop.new(7.52, 4.72, 1.0, 2.2, "bucket"),
 		]
+	if not _rain and shopper < 0 and not route.is_empty():
+		# Their own habits and stories, after the work everyone knows them by.
+		world.stories.weave(self, day)
+		if Settings.get_value("reduced_motion"):
+			station = world.stories.quiet_station(self, day)
 	for stop in route:
 		stop.at += area.global_position
 	_view_yaw = {"tobias":82.0, "amos":-82.0, "ruth":-158.0}.get(who, 0.0)
@@ -176,6 +190,7 @@ func _morning(day: int) -> void:
 func _set_tool(kind: String) -> void:
 	if working == kind:
 		return
+	world.stories.put_down(self)
 	if _prop:
 		_prop.hide()
 	_prop = null
@@ -222,7 +237,7 @@ func settle() -> void:
 	visiting = false
 	for i in route.size():
 		var stop := route[i]
-		if stop.at.distance_squared_to(world.player.global_position) > 0.85 * 0.85:
+		if stop.often <= 1 and stop.at.distance_squared_to(world.player.global_position) > 0.85 * 0.85:
 			station = i
 			actor.global_position = stop.at
 			actor.rotation.y = stop.yaw
@@ -350,6 +365,9 @@ func _advance(delta: float, to_child: Vector3) -> void:
 			model.look_at_point(actor.to_global(Vector3(0, 0.64, -0.62)))
 		if stop.work == "butterfly":
 			model.look_at_point(actor.to_global(Vector3(-0.27, 1.28, -0.44)))
+		var gaze: Variant = world.stories.gaze(self, stop.work)
+		if gaze != null:
+			model.look_at_point(actor.to_global(gaze))
 	model.animate(delta, speed, false)
 	if _rain:
 		_set_tool("umbrella" if talk else "")
@@ -363,9 +381,20 @@ func _advance(delta: float, to_child: Vector3) -> void:
 		task = ""
 	_work(task, stop.seconds)
 	if elapsed >= stop.seconds:
-		station = (station + 1) % route.size()
+		_next()
 		_arrived = false
 		elapsed = 0.0
+
+
+## On to the next stop that is made on this lap.
+func _next() -> void:
+	for i in route.size():
+		station += 1
+		if station >= route.size():
+			station = 0
+			lap += 1
+		if route[station].due(lap):
+			return
 
 
 func _umbrella() -> void:
@@ -416,6 +445,8 @@ func _work(action: String, duration: float) -> void:
 				var lower := Vector3(0, -0.15, -0.115) if bag else Vector3(0, -0.36, -0.17)
 				Poses.carry(model, _prop, load_kind, lower * (1.0 - lift) + Vector3.UP * 0.012 * sin(model._phase))
 		_:
+			if world.stories.perform(self, action, duration, amount):
+				return
 			_set_tool("")
 			if action == "admire":
 				Poses.lean(model, 0.16 * amount)
