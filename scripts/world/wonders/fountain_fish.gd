@@ -1,17 +1,11 @@
-extends Node3D
+extends "res://scripts/world/wonders/wonder.gd"
 ## Summer. A golden fish lives in the village fountain. A finger on the water
 ## makes a ring, and the fish comes to see what that was: it noses about, and
 ## dives. Another touch and it follows, all the way round if one likes. Some
 ## while after it has gone down it may be back, with a friend.
-##
-## It keeps no count and no place in the garden's memory. Nothing here works
-## while the fish is down (docs/review/VALLEY_WONDERS.md).
 
-const Plaything := preload("res://scripts/world/wonders/plaything.gd")
-const Lean := preload("res://scripts/world/wonders/lean.gd")
 const Rings := preload("res://scripts/world/wonders/water_rings.gd")
 const Art := preload("res://scripts/world/wonders/little_fish.gd")
-const SEASON := "Summer"
 
 # The pool, in metres from its middle (VillageFountain).
 const WATER := .50
@@ -32,12 +26,10 @@ const LOOK_AGAIN := 25.0 # seconds before it swims past by itself again
 
 enum {AWAY, COMES, LOOKS, LEAVES, TOGETHER, PASSES}
 
-var use: Plaything
 var mood := AWAY
 var touches := 0
 var fish: Array[Swimmer] = [Swimmer.new(.50), Swimmer.new(.40)]
 var rings := Rings.new()
-var lean := Lean.new()
 
 var _bodies := MultiMeshInstance3D.new()
 var _spot := Vector2.ZERO # where the water was touched
@@ -54,7 +46,7 @@ var _returning := INF
 var _alone := 0 # visits since it last brought its friend
 var _called := false # by a finger, since it was last here: only then does it come back
 var _rest_until := 0 # msec, before it swims past by itself again
-var _still := false
+var _heard := 0 # msec, when the water last made a sound
 
 
 ## One fish: where it is, where it is going, and how it gets there.
@@ -160,7 +152,8 @@ class Swimmer:
 
 func _init() -> void:
 	name = "FountainFish"
-	set_process(false)
+	season = "Summer"
+	across = 1.4
 
 
 func _ready() -> void:
@@ -187,7 +180,6 @@ func _ready() -> void:
 	rings.position.y = .004
 	add_child(rings)
 	rings.keep_within(RIM, STONE)
-	add_child(lean)
 	use = Water.new()
 	use.prompt = "Touch the water"
 	use.action = call_fish
@@ -202,10 +194,7 @@ func _ready() -> void:
 	use.landed.connect(_wet_finger)
 	var near := Zone.create(self, Vector3(0, .5, 0), Vector3(11, 3, 11))
 	near.player_entered.connect(beckon)
-	Days.day_started.connect(_morning.unbind(1))
-	Settings.changed.connect(_setting)
-	_still = Settings.get_value("reduced_motion")
-	_morning()
+	begin()
 
 
 ## The whole pool answers, and the stone and the falling water in it too.
@@ -215,19 +204,10 @@ class Water extends Plaything:
 		return global_position * Vector3(1, 0, 1) + (to.normalized() if to.length() > .1 else Vector3.BACK) * 2.2
 
 
-func _morning() -> void:
-	settle()
+func morning() -> void:
+	super()
 	_alone = 0
 	_rest_until = 0
-	var home := Days.season() == SEASON
-	visible = home
-	use.enabled = home
-
-
-func _setting(key: String) -> void:
-	if key == "reduced_motion":
-		_still = Settings.get_value(key)
-		settle()
 
 
 # --- A finger on the water ------------------------------------------------------
@@ -248,8 +228,8 @@ func _wet_finger() -> void:
 func call_fish() -> void:
 	touches += 1
 	if not _new_spot:
-		var child := get_tree().get_first_node_in_group("player") as Node3D
-		var p := to_local(child.global_position) if child else Vector3.BACK
+		var who := child()
+		var p := to_local(who.global_position) if who else Vector3.BACK
 		_spot = _in_pool(Vector2(p.x, p.z).rotated(randf_range(-.5, .5)), 1.1, 1.1)
 		_ring(_spot, 1.0, 1.9)
 	_new_spot = false
@@ -259,7 +239,8 @@ func call_fish() -> void:
 	_called = true
 	_patience = PATIENCE + randf_range(-.6, .8)
 	_lean_in()
-	if _still:
+	notice(to_global(Vector3(_spot.x, 0, _spot.y)))
+	if still:
 		_appear()
 		return
 	var first := fish[0]
@@ -285,9 +266,9 @@ func call_fish() -> void:
 
 
 func _lean_in() -> void:
-	var child := get_tree().get_first_node_in_group("player") as Node3D
-	if child and child.global_position.distance_to(global_position) < VIEW_FROM:
-		var side := (child.global_position - global_position) * Vector3(1, 0, 1)
+	var who := child()
+	if who and who.global_position.distance_to(global_position) < VIEW_FROM:
+		var side := (who.global_position - global_position) * Vector3(1, 0, 1)
 		lean.over(global_position + side.normalized() * .35 + Vector3.DOWN * .1, VIEW.pitch, VIEW.distance, 9.0)
 
 
@@ -296,9 +277,6 @@ func _ring(at: Vector2, strong: float, size := 1.25) -> void:
 	if strong > .7 and Time.get_ticks_msec() - _heard > 110: # not for every tap of a drumming hand
 		_heard = Time.get_ticks_msec()
 		ToyPiano.play_at(self, "plop", 4.0)
-
-
-var _heard := 0
 
 
 static func _in_pool(p: Vector2, nearest: float, farthest: float) -> Vector2:
@@ -314,7 +292,7 @@ static func _within(p: Vector2) -> Vector2:
 ## As the child comes to the fountain it glides past once, deep down: a bit of
 ## gold under the water. That is the only invitation.
 func beckon() -> void:
-	if not visible or _still or mood != AWAY or not is_inf(_returning) or Time.get_ticks_msec() < _rest_until or not _seen():
+	if not visible or still or mood != AWAY or not is_inf(_returning) or Time.get_ticks_msec() < _rest_until or not seen():
 		return
 	_rest_until = Time.get_ticks_msec() + int(LOOK_AGAIN * 1000.0)
 	var camera := get_viewport().get_camera_3d()
@@ -327,20 +305,11 @@ func beckon() -> void:
 	set_process(true)
 
 
-func _process(delta: float) -> void:
-	if delta > 3.0 or not _seen():
-		settle()
-		return
-	var left := delta
-	while left > 0.0:
-		_step(minf(left, 1.0 / 60.0))
-		left -= 1.0 / 60.0
-	_pose()
-	if mood == AWAY and is_inf(_returning) and not fish[0].shown() and not fish[1].shown():
-		set_process(false)
+func asleep() -> bool:
+	return mood == AWAY and is_inf(_returning) and not fish[0].shown() and not fish[1].shown()
 
 
-func _step(dt: float) -> void:
+func step(dt: float) -> void:
 	_clock += dt
 	var first := fish[0]
 	var before := first.at.angle()
@@ -355,7 +324,7 @@ func _step(dt: float) -> void:
 				mood = LOOKS
 				_circle = (first.at - _spot).angle()
 				_nibble = .12
-				if not _still and _lively >= 3 and first.can_leap():
+				if not still and _lively >= 3 and first.can_leap():
 					_leap(first)
 		LOOKS:
 			_look_about(dt)
@@ -472,7 +441,7 @@ func _follow(one: Swimmer, first: Swimmer) -> void:
 	one.goal = beside
 
 
-func _pose() -> void:
+func pose() -> void:
 	var seen := 0
 	for one in fish:
 		if one.shown():
@@ -487,9 +456,6 @@ func _pose() -> void:
 
 ## Less motion: the fish is simply there beside the ring, looking up at it, and
 ## a little later it is not. Now and then its friend is there too.
-var _waiting := 0
-
-
 func _appear() -> void:
 	mood = LOOKS
 	var two := touches % 3 == 0
@@ -504,40 +470,24 @@ func _appear() -> void:
 		one.sinking = 0.0
 		one.leaping = false
 		one.under = .04 if i == 0 or two else GONE
-	_pose()
-	_waiting += 1
-	var mine := _waiting
-	await get_tree().create_timer(2.6, false).timeout
-	if mine == _waiting and _still:
-		_empty() # the view stays: it goes back once, not after every touch
+	pose()
+	later(2.6, _empty) # the view stays: it goes back once, not after every touch
 
 
-## Everything as it was: the child has gone, or a new day begins.
 func settle() -> void:
+	super()
 	_empty()
 	_new_spot = false
 	_lively = 0
 	rings.clear()
-	lean.let_go()
 
 
+## No fish to be seen.
 func _empty() -> void:
-	set_process(false)
 	mood = AWAY
 	_returning = INF
-	_waiting += 1
 	for one in fish:
 		one.under = GONE
 		one.sinking = 0.0
 		one.leaping = false
-	_pose()
-
-
-func _seen() -> bool:
-	var camera := get_viewport().get_camera_3d()
-	if camera == null or not is_visible_in_tree() or camera.global_position.distance_squared_to(global_position) > 30.0 * 30.0:
-		return false
-	for corner: Vector3 in [Vector3.ZERO, Vector3(-1.4, 0, 0), Vector3(1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
-		if camera.is_position_in_frustum(to_global(corner)):
-			return true
-	return false
+	pose()

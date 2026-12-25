@@ -122,6 +122,7 @@ func build() -> void:
 	CraftedProps.flower_pot(self, Vector3(-3.6, 0, 4.0), "flower_blue", 1.1)
 	CraftedProps.woodpile(self, Vector3(-4.75, 0, -1.9), PI / 2.0)
 	CraftedProps.chopping_block(self, Vector3(-5.5, 0, -3.6), 0.6)
+	preload("res://scripts/world/wonders/ladybug_boat.gd").place(self)
 	# The washing hangs in the back garden, never between the camera and the door.
 	CraftedProps.clothesline(self, Vector3(-1.6, 0, -5.6), Vector3(2.6, 0, -5.9))
 	# The yard cat is the child's own from the start (see Pets): it wears the

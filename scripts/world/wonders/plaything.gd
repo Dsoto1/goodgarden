@@ -11,6 +11,9 @@ const FINGER := 7.0
 
 var beside := 1.6
 var far := FINGER
+## The one place to stand and see into it, in the parent's space, if there is
+## one: a child who is not there yet goes there first.
+var stand := Vector3.INF
 ## What the finger pointed along when it came down. Without a finger (keys, or
 ## another part of the game), `_look` is zero.
 var _eye := Vector3.ZERO
@@ -31,12 +34,19 @@ func spot_on(surface: Plane) -> Variant:
 func answer(on: bool) -> void:
 	reach = far if on else beside
 	_look = Vector3.ZERO
-	if on:
-		var child := get_tree().get_first_node_in_group("player") as Player
-		if child and child.camera and child._pointer_held:
-			_eye = child.camera.project_ray_origin(child._press_at)
-			_look = child.camera.project_ray_normal(child._press_at)
+	var child := get_tree().get_first_node_in_group("player") as Player
+	if not on or child == null or child.camera == null:
+		return
+	if child._pointer_held:
+		_eye = child.camera.project_ray_origin(child._press_at)
+		_look = child.camera.project_ray_normal(child._press_at)
 		landed.emit()
+	elif stand != Vector3.INF:
+		reach = 0.1 # on the way there: all the way, not just near it
+
+
+func approach_point(from: Vector3) -> Vector3:
+	return super(from) if stand == Vector3.INF else (get_parent() as Node3D).to_global(stand)
 
 
 func set_nearby(_on: bool) -> void:

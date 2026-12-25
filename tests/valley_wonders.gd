@@ -14,7 +14,7 @@ static func run(suite: Node) -> void:
 	await suite.frames(3)
 	var still: bool = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", false)
-	for discovery: Callable in [fountain_fish]:
+	for discovery: Callable in [ladybug_boat, fountain_fish]:
 		await discovery.call(suite, main)
 	randomize()
 	Settings.set_value("reduced_motion", still)
@@ -22,6 +22,192 @@ static func run(suite: Node) -> void:
 	await suite.frames(2)
 	main.queue_free()
 	await suite.frames(2)
+
+
+# --- Spring: the ladybug's little boat ------------------------------------------
+
+static func ladybug_boat(suite: Node, main: Main) -> void:
+	const Boat := preload("res://scripts/world/wonders/ladybug_boat.gd")
+	var world := main.world
+	var child := world.player
+	var home: Region = world.regions.home
+	var boat: Boat = home.get_node("LadybugBoat")
+	var middle := boat.global_position
+	var stand := boat.to_global(boat.use.stand)
+	await _day(suite, 50)
+	await _stand(suite, world, home, -5.62, 3.98)
+	suite.check(not boat.visible and child._thing_at(_seen_at(child, middle)) != boat.use, "in summer the rain tub is only a rain tub")
+	await _day(suite, 5)
+	var saved := _memory()
+	suite.check(boat.visible and _asleep(boat) and boat.aboard == 0.0 and _drawn(boat) == 4, "on a spring morning a ladybug sits on its rim beside a floating leaf, and nothing works (%d draws)" % _drawn(boat))
+
+	# The first tap: the child walks up beside the tub, and she climbs aboard.
+	await _stand(suite, world, home, -3.0, 6.2)
+	boat.settle()
+	_tap(child, middle + Vector3(.2, 0, .1))
+	suite.check(child.walk_goal() != null and not boat.rings.is_still() and boat.touches == 0, "the water answers at once, while the child walks over")
+	for i in 400:
+		if boat.touches > 0:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(boat.touches == 1 and child.global_position.distance_to(stand) < .35, "beside the tub, not in front of it, the child stops (%.2f m)" % child.global_position.distance_to(stand))
+	suite.check(boat.lean.is_over() and boat.mood == Boat.BOARDS, "the view leans over the water, and she sets out for the leaf")
+	seed(3)
+	var trip := _sail(boat, 3.0)
+	suite.check(trip.aboard < 1.6 and trip.apart < .03 and trip.jolt < .02, "she climbs aboard in %.1f s and stays aboard, without a jump (%.3f m)" % [trip.aboard, trip.jolt])
+	suite.check(boat.mood == Boat.SAILS and trip.far > .1, "and the leaf sails off across the water")
+
+	# A finger in the water sends it the other way. On the leaf, it turns it.
+	var worst := INF
+	for i in 8:
+		_afloat(boat, Vector2.ZERO, i * 2.1)
+		var from := Vector2.from_angle(TAU * i / 8.0) * .34
+		_tap(child, boat.to_global(Vector3(from.x, 0, from.y)))
+		_sail(boat, 1.5)
+		worst = minf(worst, boat.at.dot(-from.normalized()))
+	suite.check(worst > .09, "a ring from any side carries it away from the finger (%.2f m)" % worst)
+	var turns := []
+	for side: float in [-1.0, 1.0]:
+		_afloat(boat, Vector2(0, .05), .3)
+		var near := boat.at + Vector2.from_angle(.3).orthogonal() * -.09 * side
+		_tap(child, boat.to_global(Vector3(near.x, 0, near.y)))
+		_sail(boat, 1.2)
+		turns.append(snappedf(angle_difference(.3, boat.way), .01))
+	suite.check(turns[0] * turns[1] < 0.0 and absf(turns[0]) > .6 and absf(turns[1]) > .6, "a finger on either side of the leaf turns it round (%s)" % [turns])
+	var where := []
+	for i in 3:
+		_afloat(boat, Vector2.ZERO, .4)
+		_tap(child, boat.to_global(Vector3(.25, 0, .2)))
+		_sail(boat, 4.0)
+		where.append(boat.at)
+	suite.check(boat.at.length() > .05 and boat.rings.get_child_count() == 2, "it goes on by itself for a while %s" % [where])
+
+	# Drumming fingers, a slow tablet, and a finger that only slides past.
+	var here := child.global_position
+	var touches := boat.touches
+	var wild := {"outside": 0, "jolt": 0.0, "apart": 0.0}
+	for i in 60:
+		_tap(child, boat.to_global(Vector3(randf_range(-.4, .4), 0, randf_range(-.4, .4))))
+		var some := _sail(boat, .15)
+		wild.outside += some.outside
+		wild.jolt = maxf(wild.jolt, some.jolt)
+		wild.apart = maxf(wild.apart, some.apart)
+	suite.check(boat.touches == touches + 60 and wild.outside == 0 and wild.jolt < .03 and wild.apart < .03, "sixty quick taps leave her afloat, inside the rim and on her leaf %s" % wild)
+	suite.check(child.global_position.distance_to(here) < .1 and boat._waves.size() <= 6, "and the child where they were")
+	var ends := []
+	for fps: float in [60.0, 15.0]:
+		_afloat(boat, Vector2(.1, 0), 1.0)
+		_tap(child, boat.to_global(Vector3(-.2, 0, .1)))
+		for i in int(fps * 3.0):
+			boat._process(1.0 / fps)
+		ends.append(boat.at)
+	suite.check(ends[0].distance_to(ends[1]) < .005, "a slow tablet sees the same voyage (%s)" % [ends])
+	boat.settle()
+	touches = boat.touches
+	suite.check(_slide(child, middle) and boat.touches == touches and boat.mood == Boat.ASHORE, "a finger that slides past still leads the child")
+
+	# Left alone, she comes in.
+	child.teleport(stand + Vector3.UP * .05, -.7)
+	world.rig.snap()
+	_tap(child, middle)
+	trip = _sail(boat, 60.0)
+	suite.check(trip.slept > 9.0 and trip.slept < 40.0 and boat.mood == Boat.ASHORE and trip.jolt < .02, "left alone she comes in to the rim after a while, steps ashore, and the game rests (%.0f s)" % trip.slept)
+	suite.check(boat._bug.position.y > .09 and Vector2(boat._bug.position.x, boat._bug.position.z).length() > .57 and boat._leaf.position.y < .03, "she is back on the wood, and her leaf lies beside her")
+	_tap(child, middle)
+	_sail(boat, 4.0)
+	suite.check(boat.mood == Boat.SAILS and boat.aboard == 1.0, "another tap, and she is off again from there")
+	boat._patience = 0.0
+	_sail(boat, 1.0)
+	suite.check(boat.mood == Boat.COMES_IN, "on her way in")
+	_tap(child, middle)
+	suite.check(boat.mood == Boat.SAILS, "a tap calls her out again")
+
+	# Whatever else is there keeps its touches.
+	boat.settle()
+	suite.check(not boat.use.is_marked() and not boat.use in Interaction.nearby() and boat.use.finished_today(), "no light, picture or button points at it")
+	var lost := []
+	var most := 0.0
+	for from: Vector2 in [Vector2(-5.62, 3.98), Vector2(-3.0, 6.2), Vector2(-6.7, 5.4), Vector2(-1.4, 4.4), Vector2(-5.4, .4)]:
+		await _stand(suite, world, home, from.x, from.y)
+		var kept := _keeps_touches(child, boat.use)
+		lost.append_array(kept.lost)
+		most = maxf(most, kept.share)
+	suite.check(lost.is_empty() and most < .08, "bench, flowers, eggs and door keep their touches; the tub takes %d%% of the view for a child right behind it, and less from anywhere else %s" % [roundi(most * 100), lost.slice(0, 4)])
+	await _stand(suite, world, home, -5.62, 3.98)
+	boat.call_her()
+	suite.check(boat.mood == Boat.BOARDS and not boat.rings.is_still(), "a key works too")
+
+	# Rain, snow and Less motion; a day that ends; a tablet put away.
+	boat.settle()
+	await _day(suite, 7)
+	suite.check(_asleep(boat), "in the rain it sleeps like any other day")
+	_tap(child, middle)
+	boat.rings.clear()
+	for i in 90:
+		boat._process(STEP)
+	suite.check(Days.raining() and not boat.rings.is_still(), "and while somebody plays, drops ring on the water")
+	Settings.set_value(Christmas.KEY, true)
+	suite.check(not boat.visible and _asleep(boat) and not boat.use.enabled, "no ladybug sails in the snow")
+	Settings.set_value(Christmas.KEY, false)
+	suite.check(boat.visible and boat.mood == Boat.ASHORE, "and she is back with the spring")
+	_tap(child, middle)
+	boat._process(9.0)
+	suite.check(_asleep(boat) and boat.mood == Boat.ASHORE and not boat.lean.is_over(), "a tablet put away in mid-voyage wakes to a ladybug on the rim")
+	_tap(child, middle)
+	boat._process(STEP)
+	Days.day_started.emit(5)
+	suite.check(_asleep(boat) and boat.aboard == 0.0, "so does a new morning")
+	_tap(child, middle)
+	child.teleport(Vector3(60, 0, 60), 0)
+	world.rig.snap()
+	boat._process(STEP)
+	suite.check(_asleep(boat), "nothing sails behind the child's back")
+	await _day(suite, 5)
+	await _stand(suite, world, home, -5.62, 3.98)
+	Settings.set_value("reduced_motion", true)
+	_tap(child, middle)
+	var first := boat.at
+	suite.check(boat.aboard == 1.0 and not boat.is_processing() and boat.rings._look.get_shader_parameter("still"), "with Less motion she is simply aboard, and nothing moves")
+	_tap(child, boat.to_global(Vector3(-.3, 0, -.2)))
+	suite.check(boat.at.distance_to(first) > .1 and not boat.is_processing(), "and after the next touch the leaf lies somewhere else")
+	Settings.set_value("reduced_motion", false)
+	suite.check(boat.aboard == 0.0 and _memory() == saved, "a voyage leaves nothing in the save or the journal")
+
+
+## Out on the water, pointing that way, as if she had been sailing for a while.
+static func _afloat(boat: Node3D, at: Vector2, way: float) -> void:
+	boat.settle()
+	boat.mood = boat.SAILS
+	boat.aboard = 1.0
+	boat.at = at
+	boat.way = way
+	boat._facing = way
+	boat._clock = 0.0
+
+
+## Runs the boat on by itself for up to `seconds`, until it sleeps.
+static func _sail(boat: Node3D, seconds: float) -> Dictionary:
+	var out := {"aboard": INF, "apart": 0.0, "jolt": 0.0, "far": 0.0, "outside": 0, "slept": INF}
+	var from: Vector2 = boat.at
+	var before: Vector3 = boat._bug.position
+	var tip := Vector3(0, 0, .19)
+	for i in int(seconds / STEP):
+		if not boat.is_processing():
+			out.slept = i * STEP
+			break
+		boat._process(STEP)
+		out.jolt = maxf(out.jolt, boat._bug.position.distance_to(before))
+		before = boat._bug.position
+		out.far = maxf(out.far, boat.at.distance_to(from))
+		if boat.aboard >= 1.0:
+			out.aboard = minf(out.aboard, i * STEP)
+			if boat._hop <= 0.0:
+				out.apart = maxf(out.apart, boat._bug.position.distance_to(boat._leaf.transform * boat.CREW))
+		for end: Vector3 in [tip, -tip]:
+			var p: Vector3 = boat._leaf.transform * end
+			if Vector2(p.x, p.z).length() > .58:
+				out.outside += 1
+	return out
 
 
 # --- Summer: the fountain fish --------------------------------------------------
@@ -275,6 +461,18 @@ static func _at_rest(toy: Node3D) -> bool:
 		if part.is_processing() and not part is AudioStreamPlayer3D or part is GeometryInstance3D and (part as Node3D).is_visible_in_tree():
 			return false
 	return true
+
+
+## Nothing of it works. What there is to see of it lies still.
+static func _asleep(toy: Node3D) -> bool:
+	for part: Node in [toy] + toy.find_children("*", "", true, false):
+		if part.is_processing() and part.get_script() != null:
+			return false
+	return true
+
+
+static func _drawn(toy: Node3D) -> int:
+	return toy.find_children("*", "GeometryInstance3D", true, false).filter(func(part: GeometryInstance3D) -> bool: return part.is_visible_in_tree()).size()
 
 
 ## What a play must never touch: the child's garden, and the pages of the journal.
