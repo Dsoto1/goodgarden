@@ -9,51 +9,58 @@ extends RefCounted
 ##
 ## An item: {id, lesson ("" for an own one), title, words, note, materials,
 ## minutes, date, order, state, how, together, theme, unit, series, level,
-## done_on}
+## done_on, by}
+##
+## The plan lives in the child's own garden. The game reads some of its words
+## for the morning letter and ticks what a child finishes, so the fields named
+## in docs/design/LEARNING_CONTRACT.md must keep their names and meaning.
 
 const Dates := preload("res://scripts/academy/academy_dates.gd")
+const Link := preload("res://scripts/academy/garden_link.gd")
 const Store := preload("res://scripts/academy/academy_store.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
 const Rest := preload("res://scripts/academy/rest_days.gd")
 
 const MODES := ["village", "guided", "homeschool"]
-## planned: ahead of the child. done: a parent says so. skipped: not this time.
+## planned: ahead of the child. done: `by` the child in the game, or a parent
+## says so. skipped: not this time.
 const STATES := ["planned", "done", "skipped"]
 ## How the child hears of it: a thought, part of the day, or with a grown-up.
 const HOW := ["planned", "suggested", "guided"]
 const RECORDS := ["reading", "scripture", "offline", "observation", "project"]
-const MAX_ITEMS := 3000
+const MAX_ITEMS := 1000 # a plan is written with every autosave
 const TITLE := 60
 const WORDS := 140 # as long as a note in the morning letter (family_letters.gd)
 const NOTE := 400
 
 var key := ""
-## "ok", "new", "restored" (from the copy before), "damaged" or "newer".
+## "ok", "new" or "newer" (from a later version of the game, not to be changed).
 var status := "new"
 var mode := "village"
 var priorities: Array = [] # strands a guided family cares about most
 var placement: Dictionary = {} # subject -> work level, where it differs
 var items: Dictionary = {} # id -> item
 var records: Array = [] # {id, date, kind, title, note}
-var practice: Array = [] # {date, lesson, level, finished, help, fixed}
 var _next := 1
 
 
 static func open(child_key: String) -> RefCounted:
 	var plan := new()
 	plan.key = child_key
-	var found := Store.read(Store.child_file(child_key))
-	plan.status = found.status
-	plan._read(found.data)
+	var found := Link.papers(child_key)
+	if not found.is_empty():
+		plan.status = "newer" if Store.newer(found) else "ok"
+	if plan.status == "ok":
+		plan._read(found)
 	return plan
 
 
-## False when the papers could not be written. A file from a newer version
-## stays closed: nothing here may replace it.
+## False when the plan could not be kept. One from a newer version stays as it
+## is: nothing here may replace it.
 func save() -> bool:
-	return status != "newer" and Store.write(Store.child_file(key), {
-		"key": key, "mode": mode, "priorities": priorities, "placement": placement,
-		"items": items.values(), "records": records, "practice": practice, "next": _next,
+	return status != "newer" and Link.keep(key, {
+		"format": Store.FORMAT, "mode": mode, "priorities": priorities, "placement": placement,
+		"items": items.values(), "records": records, "next": _next,
 	})
 
 
@@ -77,20 +84,17 @@ func _read(data: Dictionary) -> void:
 			var id := Store.text(raw.get("id"), 20)
 			_next = maxi(_next, id.trim_prefix("r").to_int() + 1)
 			records.append({"id": id, "date": raw.date, "kind": Store.one_of(raw.get("kind"), RECORDS), "title": Store.text(raw.title, 120), "note": Store.text(raw.get("note"), NOTE)})
-	for raw: Dictionary in Store.dictionaries(data.get("practice")):
-		if Dates.valid(raw.get("date")) and Content.get_activity(str(raw.get("lesson"))):
-			practice.append({"date": raw.date, "lesson": raw.lesson, "level": Store.text(raw.get("level"), 20), "finished": raw.get("finished") == true,
-				"help": Store.number(raw.get("help"), 0, 999, 0), "fixed": Store.number(raw.get("fixed"), 0, 999, 0)})
 
 
-## An item with every field in place, whatever came in. A lesson that has left
-## the game keeps its title and becomes the family's own.
+## An item with every field in place, whatever came in. A lesson this game
+## doesn't have keeps its title and its id: another version may know it.
 static func clean(raw: Dictionary) -> Dictionary:
 	var lesson := Store.text(raw.get("lesson"), 80)
 	var known := Registry.lesson(lesson)
+	var title := Store.text(raw.get("title"), TITLE)
 	return {
-		"lesson": lesson if not known.is_empty() else "",
-		"title": known.title if not known.is_empty() else Store.text(raw.get("title"), TITLE),
+		"lesson": lesson if not (known.is_empty() and title.is_empty()) else "",
+		"title": known.title if not known.is_empty() else title,
 		"words": Store.text(raw.get("words"), WORDS), "note": Store.text(raw.get("note"), NOTE), "materials": Store.text(raw.get("materials"), NOTE),
 		"minutes": Store.number(raw.get("minutes"), 0, 600, known.get("minutes", 15)),
 		"date": raw.date if Dates.valid(raw.get("date")) else "",
@@ -99,6 +103,7 @@ static func clean(raw: Dictionary) -> Dictionary:
 		"together": raw.together if raw.get("together") is bool else known.get("together", true),
 		"theme": Store.text(raw.get("theme"), TITLE), "unit": Store.text(raw.get("unit"), 20), "series": Store.text(raw.get("series"), 20),
 		"level": Store.text(raw.get("level"), 20), "done_on": raw.done_on if Dates.valid(raw.get("done_on")) else "",
+		"by": raw.by if raw.get("by") in ["child", "parent"] else "",
 	}
 
 
@@ -136,23 +141,41 @@ func minutes_on(date: String) -> int:
 	return on(date).reduce(func(sum: int, i: Dictionary) -> int: return sum + (i.minutes if i.state != "skipped" else 0), 0)
 
 
-## The work level for a subject: the parent's own choice, or the child's.
-func level_for(lesson: Dictionary, child_level: String) -> String:
+## The level a parent chose for a subject this lesson belongs to, or "".
+func placed(lesson: Dictionary) -> String:
 	for subject: String in lesson.get("subjects", []):
-		if placement.has(subject):
+		if placement.has(subject) and not lesson.get("quiet", false):
 			return placement[subject]
-	return child_level
+	return ""
+
+
+func level_for(lesson: Dictionary, child_level: String) -> String:
+	var own := placed(lesson)
+	return own if not own.is_empty() else child_level
+
+
+## Another level for a subject ("" for the garden's own). What is planned and
+## still followed the old choice follows the new one.
+func place(subject: String, level: String) -> void:
+	var follow: Array = items.values().filter(func(i: Dictionary) -> bool: return i.state == "planned" and i.level == placed(Registry.lesson(i.lesson)))
+	if level.is_empty():
+		placement.erase(subject)
+	else:
+		placement[subject] = level
+	for item: Dictionary in follow:
+		item.level = placed(Registry.lesson(item.lesson))
 
 
 # --- Changing it --------------------------------------------------------------------
 
 ## Puts a new item at the end of a day ("" for the open list). Returns its id,
-## or "" when there is nothing to put there.
+## or "" when there is nothing to put there. The letter doesn't know levels for
+## subjects, so a lesson takes its own along; "" is the garden's level.
 func add(entry: Dictionary, date := "") -> String:
 	var item := clean(entry)
 	if items.size() >= MAX_ITEMS or not worth(item):
 		return ""
-	item.merge({"id": "i%d" % _next, "date": date if Dates.valid(date) else "", "state": "planned", "done_on": ""}, true)
+	item.merge({"id": "i%d" % _next, "date": date if Dates.valid(date) else "", "state": "planned", "done_on": "", "by": "", "level": item.level if not item.level.is_empty() else placed(Registry.lesson(item.lesson))}, true)
 	_next += 1
 	item.order = _end(item.date)
 	items[item.id] = item
@@ -204,6 +227,7 @@ func set_state(id: String, state: String) -> void:
 	if items.has(id) and state in STATES:
 		items[id].state = state
 		items[id].done_on = Dates.today() if state == "done" else ""
+		items[id].by = "parent" if state == "done" else ""
 
 
 ## Another lesson in the same place, for this child only. What the parent
@@ -214,8 +238,9 @@ func replace(id: String, entry: Dictionary) -> void:
 		var item: Dictionary = items[id]
 		for field: String in ["lesson", "title", "words", "note", "materials", "minutes", "together", "level"]:
 			item[field] = fresh[field]
-		item.state = "planned"
-		item.done_on = ""
+		item.merge({"state": "planned", "done_on": "", "by": ""}, true)
+		if item.level.is_empty():
+			item.level = placed(Registry.lesson(item.lesson))
 
 
 ## With `later_too`, also the repeats that come after it and are still ahead.
@@ -293,17 +318,3 @@ func note_down(kind: String, title: String, note := "", date := "") -> bool:
 
 func forget_record(id: String) -> void:
 	records = records.filter(func(r: Dictionary) -> bool: return r.id != id)
-
-
-func practised(lesson: String, level: String, seen: Dictionary) -> void:
-	practice.append({"date": Dates.today(), "lesson": lesson, "level": level, "finished": bool(seen.get("finished", false)), "help": int(seen.get("help", 0)), "fixed": int(seen.get("fixed", 0))})
-
-
-## The garden's evidence with this plan's practice beside it.
-func with_practice(progress: Dictionary) -> Dictionary:
-	var out := progress.duplicate(true)
-	for one: Dictionary in practice:
-		if one.finished:
-			var known: Dictionary = out.get_or_add(one.lesson, {})
-			known.practised = int(known.get("practised", 0)) + 1
-	return out

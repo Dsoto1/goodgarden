@@ -3,8 +3,9 @@ extends ModalPanel
 ## else there is today shows only when the child asks. Nothing is ticked or
 ## counted here, nothing is owed, and "Go and play" is always the big button.
 ##
-## Takes what MorningInvitation.today returns. Only the Academy's preview
-## opens it today; the morning letter could (docs/design/PARENT_ACADEMY.md).
+## Takes what MorningInvitation.today returns. The morning letter now carries
+## the invitation itself. This card, with its question, is a proposal for what
+## could open behind it (docs/design/PARENT_ACADEMY.md).
 
 const Letter := preload("res://scripts/academy/morning_invitation.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")

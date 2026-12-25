@@ -5,21 +5,23 @@ func build() -> void:
 	var lesson := Registry.lesson(args.id)
 	title = lesson.title
 	icon = lesson_icon(lesson)
-	var level: String = args.get("level", plan.level_for(lesson, child.level))
+	# "" until a parent picks one: the plan then follows the child's own level.
+	var picked: String = args.get("level", "")
+	var level: String = picked if not picked.is_empty() else plan.level_for(lesson, child.level)
 	if not desk.wish.is_empty():
 		tap(flow(), desk.wish.button, "yes", func() -> void:
 			var then: Callable = desk.wish.then
 			desk.wish = {}
-			then.call({"lesson": lesson.id, "level": level}), true).name = "Wish"
+			then.call({"lesson": lesson.id, "level": picked}), true).name = "Wish"
 	var about := card()
 	words(about, lesson_line(lesson), "SmallLabel")
 	words(about, "“%s”" % lesson.about)
 	if not lesson.skills.is_empty():
-		_fact(about, "Practises", ", ".join(lesson.skills))
+		_fact(about, "Practises", "  ·  ".join(lesson.skills))
 	_fact(about, "The hands are", ", ".join(lesson.kinds).to_lower())
 	_fact(about, "Suits", tr("about %d to %d years") % lesson.ages + ("; " + (tr("better with somebody who reads") if lesson.together else tr("a child can do it alone"))))
 	if not lesson.needs.is_empty():
-		_fact(about, "Goes well after", ", ".join(lesson.needs))
+		_fact(about, "Goes well after", "  ·  ".join(lesson.needs))
 	if not lesson.days.is_empty():
 		_fact(about, "In the story", tr("garden day %s (%s)") % [", ".join(lesson.days.slice(0, 4).map(str)), ", ".join(lesson.seasons)])
 	if not lesson.after.is_empty():
@@ -29,9 +31,11 @@ func build() -> void:
 
 	var use := card()
 	head(use, tr("For %s") % child.name)
-	var known: Dictionary = plan.with_practice(child.progress).get(lesson.id, {})
+	var known: Dictionary = child.progress.get(lesson.id, {})
 	var said := Family.said(known, lesson.quiet)
 	words(use, " ".join(said) if not said.is_empty() else "Not explored yet.")
+	if not lesson.quiet and not known.get("shows", []).is_empty():
+		_fact(use, "Shown without help", "  ·  ".join(Registry.skill_words(known.shows)))
 	if lesson.quiet:
 		words(use, "A story is never marked. Only that it was chosen is written down.", "SmallLabel")
 	elif lesson.levels.size() > 1:
@@ -43,11 +47,11 @@ func build() -> void:
 	var do := flow(use)
 	var today := Dates.today()
 	tap(do, "Add for today", "sun", func() -> void:
-		plan.add({"lesson": lesson.id, "level": level}, today)
+		plan.add({"lesson": lesson.id, "level": picked}, today)
 		desk.keep(plan, tr("Planned for %s today.") % child.name)
 		desk.redraw(), desk.wish.is_empty()).name = "Today"
-	tap(do, "Plan it…", "calendar", func() -> void: desk.go("assign", {"entry": {"lesson": lesson.id, "level": level}})).name = "Plan"
-	tap(do, "Put in a unit…", "box", _into_unit.bind({"lesson": lesson.id, "level": level})).name = "Unit"
+	tap(do, "Plan it…", "calendar", func() -> void: desk.go("assign", {"entry": {"lesson": lesson.id, "level": picked}})).name = "Plan"
+	tap(do, "Put in a unit…", "box", _into_unit.bind({"lesson": lesson.id, "level": picked})).name = "Unit"
 	var liked: bool = lesson.id in papers.favourites
 	tap(do, "Not a favourite" if liked else "Favourite", "star", func() -> void:
 		papers.set_favourite(lesson.id, not liked)
@@ -56,9 +60,10 @@ func build() -> void:
 
 	var try := card()
 	head(try, "Open it here")
-	words(try, tr("The garden stays exactly as it is: nothing is planted, given or ticked off. When %s does it with you, that is noted in their records.") % child.name, "SmallLabel")
+	words(try, tr("Nothing is planted, given or told in the village. When %s does it with you, it is remembered as done, also in the plan.") % child.name if child.open else tr("Nothing in the garden changes. To do it together with %s and have it remembered, open their garden first.") % child.name, "SmallLabel")
 	var open := flow(try)
-	tap(open, tr("Do it with %s") % child.name, child.icon, func() -> void: desk.practise(lesson.id, level, true)).name = "Practise"
+	if child.open:
+		tap(open, tr("Do it with %s") % child.name, child.icon, func() -> void: desk.practise(lesson.id, level, true)).name = "Practise"
 	tap(open, "Only look at it myself", "lens", func() -> void: desk.practise(lesson.id, level, false)).name = "Preview"
 
 	var close_by := Registry.related(lesson.id)

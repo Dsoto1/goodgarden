@@ -2,14 +2,13 @@ extends RefCounted
 ## The one door between the Parent Academy and the curriculum.
 ##
 ## This is an adapter, not a curriculum. Every lesson is a real activity from
-## content/activities, and what is said about it is read from that activity,
-## the day plan and the job spots. Nothing about a lesson is written down here
-## a second time.
+## content/activities. What it teaches comes from the Learning Orchard's map
+## (scripts/learning/curriculum.gd), and what the map leaves out is read from
+## the activity, the day plan and the job spots. Nothing about a lesson is
+## written down here a second time. The map is opened when a parent first looks
+## and let go of when the Academy closes.
 ##
-## When the Learning Orchard's registry is ready, hand it over once:
-##
-##   CurriculumRegistry.use(source)
-##
+## Another curriculum can be handed over instead: CurriculumRegistry.use(source).
 ## `source` needs one method, `lessons() -> Array` of dictionaries. Each has an
 ## "id" (an activity id) and any of the keys in SUPPLIED; what it says replaces
 ## what was derived here, and what it leaves out stays as derived. A lesson
@@ -19,6 +18,7 @@ extends RefCounted
 ## A lesson, as the rest of the Academy sees it:
 ##   id, title, about            what a parent reads
 ##   subjects, strands, skills   ids, ids, plain words
+##   areas                       the curriculum's own, finer subjects (ids)
 ##   needs                       skills that come first (only from a registry)
 ##   after                       lesson ids whose work this one builds on
 ##   ages, levels                [5, 9], work levels it suits
@@ -37,13 +37,19 @@ const Paths := preload("res://scripts/family_controls/learning_paths.gd")
 const SUBJECTS := [
 	["math", "Math", "egg", "Math"], ["reading", "Reading and writing", "letters", "Reading"],
 	["nature", "Nature and science", "seedling", "Nature"], ["maps", "Maps and places", "map", "Maps"],
-	["making", "Home and handwork", "bread", "Home"], ["bible", "Bible stories", "bible", "Bible"],
+	["making", "Home and arts", "bread", "Home"], ["bible", "Bible stories", "bible", "Bible"],
 ]
 ## The strands are the interests a parent already knows from Settings
 ## (learning_paths.gd), gathered into subjects.
 const STRANDS := {
 	"counting": "math", "measuring": "math", "shapes": "math", "money": "math",
 	"reading": "reading", "nature": "nature", "maps": "maps", "making": "making", "stories": "bible",
+}
+## Where the curriculum's subjects stand on the shelf. Six buttons are easier to
+## choose from than eleven; the finer ones are a filter.
+const SHELF := {
+	"math": "math", "reading": "reading", "spelling": "reading", "writing": "reading", "scripture": "bible",
+	"nature": "nature", "science": "nature", "geography": "maps", "practical": "making", "music": "making", "art": "making",
 }
 ## What each kind of board asks of the hands: words, its strand ("" when that
 ## depends on what is being sorted) and about how many minutes it takes.
@@ -78,8 +84,11 @@ const SUPPLIED := {
 	"skills": TYPE_ARRAY, "needs": TYPE_ARRAY, "after": TYPE_ARRAY, "ages": TYPE_ARRAY, "levels": TYPE_ARRAY,
 	"kinds": TYPE_ARRAY, "minutes": TYPE_INT, "seasons": TYPE_ARRAY, "together": TYPE_BOOL, "themes": TYPE_ARRAY,
 }
+const MAP := "res://scripts/learning/curriculum.gd"
+const JUDGE := "res://scripts/learning/learner.gd"
 
 static var _source: Object
+static var _map: Object # the Orchard's, while the Academy is open
 static var _lessons := {} # id -> lesson, made once, the first time a parent looks
 ## Ids a registry offered that are not activities in this game.
 static var refused := PackedStringArray()
@@ -92,8 +101,28 @@ static func use(source: Object) -> void:
 
 ## Lets go of the catalog (the Academy closes) or makes it anew.
 static func forget() -> void:
+	_map = null
 	_lessons = {}
 	refused = PackedStringArray()
+
+
+static func map() -> Object:
+	if _map == null and ResourceLoader.exists(MAP):
+		_map = load(MAP).open()
+	return _map
+
+
+## The Orchard's judgement of what a garden shows, or null.
+static func judge() -> Object:
+	return load(JUDGE).new(map()) if map() and ResourceLoader.exists(JUDGE) else null
+
+
+static func skill_words(ids: Array) -> Array:
+	return ids.map(func(id: String) -> String: return str(map().label(id)) if map() else id)
+
+
+static func area_name(id: String) -> String:
+	return str(map().label(id)) if map() else id.capitalize()
 
 
 static func all() -> Dictionary:
@@ -101,7 +130,7 @@ static func all() -> Dictionary:
 		_read_game()
 		_read_source()
 		for lesson: Dictionary in _lessons.values():
-			var words := [lesson.title, lesson.place_name, " ".join(lesson.skills), " ".join(lesson.kinds), " ".join(lesson.themes), " ".join(lesson.subjects.map(subject_name))]
+			var words := [lesson.title, lesson.place_name, " ".join(lesson.skills), " ".join(lesson.kinds), " ".join(lesson.themes), " ".join(lesson.subjects.map(subject_name)), " ".join(lesson.areas.map(area_name))]
 			if not lesson.story.is_empty():
 				words.append(lesson.story.reference)
 			lesson["search"] = " ".join(words).to_lower()
@@ -178,7 +207,7 @@ static func _read_game() -> void:
 		_lessons[def.id] = {
 			"id": def.id, "title": def.title, "about": _about(def),
 			"subjects": subjects, "strands": strands, "skills": Array(Paths.practises(def, "older")) if not def.is_reflection() else [],
-			"needs": [], "after": after,
+			"needs": [], "after": after, "areas": [],
 			"ages": def.readiness.get("ages", [5, 10]).map(func(n: Variant) -> int: return int(n)),
 			"levels": LEVELS.map(func(l: Array) -> String: return l[0]).filter(func(l: String) -> bool: return Paths.fits_level(def, l)),
 			"kinds": kinds, "place": def.location, "place_name": str(names.get(def.location, def.location.capitalize())),
@@ -248,9 +277,10 @@ static func _story(def: ActivityDefinition) -> Dictionary:
 # --- A supplied registry ----------------------------------------------------------
 
 static func _read_source() -> void:
-	if not is_instance_valid(_source) or not _source.has_method("lessons"):
+	var source: Object = _source if is_instance_valid(_source) else map()
+	if source == null or not source.has_method("lessons"):
 		return
-	var offered: Variant = _source.call("lessons")
+	var offered: Variant = source.call("lessons")
 	if not offered is Array:
 		return
 	for entry: Variant in offered:
@@ -261,6 +291,13 @@ static func _read_source() -> void:
 			refused.append(id)
 			continue
 		var mine: Dictionary = _lessons[id]
+		var areas: Variant = entry.get("subject_ids")
+		if areas is Array and not areas.is_empty():
+			mine.areas = areas.map(func(a: Variant) -> String: return str(a))
+			mine.subjects = []
+			for a: String in mine.areas:
+				if not SHELF.get(a, a) in mine.subjects:
+					mine.subjects.append(SHELF.get(a, a))
 		for key: String in SUPPLIED:
 			var value: Variant = entry.get(key)
 			if SUPPLIED[key] == TYPE_INT and value is float:
@@ -279,7 +316,7 @@ static func _read_source() -> void:
 # --- Looking for lessons ------------------------------------------------------------
 
 ## Lessons that fit every filter given, in the order of the story year.
-## Filters: text, subject, strand, skill, level, age, kind, place, minutes (at
+## Filters: text, subject, area, strand, skill, level, age, kind, place, minutes (at
 ## most), season, together (bool), book, chapter, theme, favourites (ids),
 ## seen ("new", "explored", "again", "soon"). `progress` (see
 ## academy_family.gd) and `day`, the child's garden day, are for "seen".
@@ -300,7 +337,7 @@ static func _fits(lesson: Dictionary, f: Dictionary, words: PackedStringArray) -
 	for word in words:
 		if not lesson.search.contains(word):
 			return false
-	for pair: Array in [["subject", "subjects"], ["strand", "strands"], ["skill", "skills"], ["level", "levels"], ["kind", "kinds"], ["theme", "themes"]]:
+	for pair: Array in [["subject", "subjects"], ["area", "areas"], ["strand", "strands"], ["skill", "skills"], ["level", "levels"], ["kind", "kinds"], ["theme", "themes"]]:
 		if f.has(pair[0]) and not f[pair[0]] in lesson[pair[1]]:
 			return false
 	if f.has("place") and lesson.place != f.place:
@@ -338,7 +375,7 @@ static func _seen(lesson: Dictionary, wish: String, progress: Dictionary, day: i
 ## Every value a filter can take, with how many lessons have it, most first:
 ## [[value, words, count]]. `within` narrows it (the skills of one subject).
 static func values_of(filter: String, within := {}) -> Array:
-	var field: String = {"skill": "skills", "kind": "kinds", "theme": "themes", "strand": "strands", "season": "seasons"}.get(filter, "")
+	var field: String = {"skill": "skills", "area": "areas", "kind": "kinds", "theme": "themes", "strand": "strands", "season": "seasons"}.get(filter, "")
 	var counts := {}
 	for lesson in find(within):
 		var held: Array = []
@@ -356,6 +393,8 @@ static func values_of(filter: String, within := {}) -> Array:
 		var words := str(value)
 		if filter == "place":
 			words = all().values().filter(func(l: Dictionary) -> bool: return l.place == value)[0].place_name
+		elif filter == "area":
+			words = area_name(value)
 		elif filter == "strand":
 			words = strand_name(value)
 		out.append([value, words.left(1).to_upper() + words.substr(1), counts[value]])

@@ -14,7 +14,7 @@ func build() -> void:
 	title = item.title
 	icon = lesson_icon(lesson) if not lesson.is_empty() else "home"
 	var now := card()
-	var said := {"planned": tr("Planned for %s") % day_words(item.date) if not item.date.is_empty() else tr("In the open list, without a day"), "done": tr("Done") + (", " + Dates.words(item.done_on) if not item.done_on.is_empty() else ""), "skipped": tr("Not this time")}
+	var said := {"planned": tr("Planned for %s") % day_words(item.date) if not item.date.is_empty() else tr("In the open list, without a day"), "done": (tr("%s did it") % child.name if item.by == "child" else tr("Done")) + (", " + Dates.words(item.done_on) if not item.done_on.is_empty() else ""), "skipped": tr("Not this time")}
 	head(now, said[item.state])
 	var state := flow(now)
 	if item.state == "planned":
@@ -23,7 +23,7 @@ func build() -> void:
 	else:
 		tap(state, "Put it back in the plan", "restart", _state.bind("planned")).name = "Undo"
 	if not lesson.is_empty():
-		tap(state, "Look at the lesson", "book", func() -> void: desk.go("lesson", {"id": item.lesson, "level": item.level if not item.level.is_empty() else plan.level_for(lesson, child.level)}))
+		tap(state, "Look at the lesson", "book", func() -> void: desk.go("lesson", {"id": item.lesson, "level": item.level}))
 
 	if item.state == "planned":
 		var when := card()

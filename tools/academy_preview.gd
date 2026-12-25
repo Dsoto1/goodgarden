@@ -1,6 +1,6 @@
 extends Control
 ## The Parent Academy by itself, in a real Parent Garden page, with made-up
-## children and papers of its own. Not part of the game.
+## children and a stand-in for their gardens. Not part of the game.
 ##   godot --path . res://tools/academy_preview.tscn
 ## to click through it, or with pictures:
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1024x768 \
@@ -29,7 +29,7 @@ func _ready() -> void:
 	Settings.set_value("parents_intro_seen", true)
 	SaveService.path = "user://academy_preview/save.json"
 	SaveService.new_game()
-	Children.move_in("user://academy_preview/papers")
+	Children.move_in()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiStyle.build_theme(UiStyle.text_scale())
 	parent = ParentPanel.new()
@@ -75,9 +75,12 @@ func _ready() -> void:
 	await _frames(4)
 	var seen: Control = desk.get_child(-1)
 	await shot("11_child_sees")
-	seen.show_plan(seen._plans, true)
+	seen.call("close")
+	var asks := preload("res://scripts/ui/academy/day_plan_card.gd").new()
+	desk.add_child(asks)
+	asks.show_plan(preload("res://scripts/academy/morning_invitation.gd").today(desk.plan, Dates.today()), true)
 	await shot("11b_child_asks")
-	seen.close()
+	asks.close()
 	desk.go("units")
 	await shot("12_units")
 	desk.go("unit", {"id": desk.papers.units[0].id})

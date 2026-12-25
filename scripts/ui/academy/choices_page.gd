@@ -44,10 +44,7 @@ func build() -> void:
 		var now: String = plan.placement.get(s[0], "")
 		tap(line, "Like the garden" if now.is_empty() else Registry.level_name(now), s[2], func() -> void:
 			ask(s[1], [["", "Like the garden"]] + Registry.LEVELS, now, func(level: String) -> void:
-				if level.is_empty():
-					plan.placement.erase(s[0])
-				else:
-					plan.placement[s[0]] = level
+				plan.place(s[0], level)
 				desk.keep())).name = "Level_" + s[0]
 	var days := card()
 	head(days, "Days your family learns on")
@@ -65,4 +62,4 @@ func build() -> void:
 			papers.rest.first = f[0]
 			desk.keep_papers()
 			desk.redraw())
-	words(self, "Plans and records are kept on this device, beside the gardens. They aren’t part of a garden’s backup yet, so save a page to print from Records if you want to keep them elsewhere.", "SmallLabel")
+	words(self, "Each child’s plan and records live in their own garden and go into its backup. Units, kept weeks and the days you learn on belong to this device.", "SmallLabel")

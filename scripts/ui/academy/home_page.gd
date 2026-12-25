@@ -31,7 +31,7 @@ func build() -> void:
 		desk.day = today
 		desk.go("plan"), true)
 	tap(next, "Look for a lesson", "lens", func() -> void: desk.go("lessons"))
-	if plan.mode != "village" and not due.is_empty():
+	if not Letter.next(plan, today).is_empty():
 		tap(next, tr("What %s would see") % child.name, "letter", func() -> void: desk.go("letter"))
 	_still_open(today)
 	_ideas()
@@ -40,8 +40,6 @@ func build() -> void:
 
 func _notice() -> void:
 	var said := {
-		"restored": "The newest copy of these papers couldn’t be read, so the one before it was opened. Please look whether the last change is there.",
-		"damaged": "These papers couldn’t be read. The garden itself is fine. A new plan begins here.",
 		"newer": "These papers were written by a newer version of the game. They can’t be changed here, so they stay safe.",
 	}
 	for status: String in [plan.status, papers.status]:
@@ -56,7 +54,7 @@ func _still_open(today: String) -> void:
 		return
 	var box := card()
 	head(box, "Still open from another day")
-	words(box, "Plans change, and that is fine. %s isn’t told about any of this." % child.name, "SmallLabel")
+	words(box, "Plans change, and that is fine. When a day has nothing of its own, the letter may offer the oldest of these. It never says it was meant for another day.", "SmallLabel")
 	for item in old.slice(0, 3):
 		item_row(box, item, false)
 	if old.size() > 3:
@@ -88,7 +86,7 @@ func _ideas() -> void:
 func _been() -> void:
 	var box := card()
 	head(box, tr("Where %s has been") % child.name)
-	words(box, "Lessons explored in the garden so far. Exploring something once isn’t the same as knowing it.", "SmallLabel")
+	words(box, "Lessons explored so far. Exploring something once isn’t the same as knowing it.", "SmallLabel")
 	var g := grid(2, box)
 	for s: Array in Registry.SUBJECTS:
 		var n := Registry.find({"subject": s[0], "seen": "explored"}, child.progress).size()

@@ -3,7 +3,7 @@ extends "res://scripts/ui/academy/academy_page.gd"
 
 const Lessons := preload("res://scripts/ui/academy/lessons_page.gd")
 const NAMES := [
-	["skill", "A certain skill", "yes"], ["strand", "Kind of learning", "leaf"], ["kind", "What the hands do", "hammer"],
+	["area", "School subject", "book"], ["skill", "A certain skill", "yes"], ["strand", "Kind of learning", "leaf"], ["kind", "What the hands do", "hammer"],
 	["seen", "What your child has done", "seedling"], ["place", "Where in the valley", "map"], ["minutes", "How long", "sun"],
 	["age", "Age", "child"], ["season", "Season", "tree"], ["together", "Alone or with a reader", "heart"],
 	["book", "Book of the Bible", "bible"], ["chapter", "Chapter", "bible"], ["theme", "Theme", "wonder"], ["favourites", "Favourites", "star"],
@@ -16,7 +16,7 @@ func build() -> void:
 	var find: Dictionary = args.find
 	var g := grid(columns(2))
 	for n: Array in NAMES:
-		if n[0] == "chapter" and not find.has("book"):
+		if n[0] == "chapter" and not find.has("book") or n[0] == "area" and options("area").is_empty():
 			continue
 		var value := said(n[0])
 		row(g, n[1], value if not value.is_empty() else tr("any"), n[2], _pick.bind(n), CHOSEN if not value.is_empty() else CARD)
@@ -53,7 +53,7 @@ func options(key: String) -> Array:
 			sorted.sort()
 			return sorted.map(func(c: int) -> Array: return [c, "%s %d" % [args.find.book, c]])
 	var within := {}
-	if args.find.has("subject") and key in ["skill", "strand", "kind"]:
+	if args.find.has("subject") and key in ["skill", "strand", "kind", "area"]:
 		within.subject = args.find.subject
 	return Registry.values_of(key, within).map(func(v: Array) -> Array: return [v[0], "%s (%d)" % [tr(v[1]), v[2]]])
 

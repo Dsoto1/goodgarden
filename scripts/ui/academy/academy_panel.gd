@@ -13,11 +13,11 @@ extends ModalPanel
 
 const Dates := preload("res://scripts/academy/academy_dates.gd")
 const Family := preload("res://scripts/academy/academy_family.gd")
+const Link := preload("res://scripts/academy/garden_link.gd")
 const Papers := preload("res://scripts/academy/family_papers.gd")
 const Plan := preload("res://scripts/academy/child_plan.gd")
 const Practice := preload("res://scripts/academy/practice_session.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
-const Store := preload("res://scripts/academy/academy_store.gd")
 
 const NAV := [["home", "Overview", "sun"], ["lessons", "Lessons", "book"], ["plan", "Plan", "calendar"], ["units", "Units", "box"], ["records", "Records", "journal"], ["choices", "Choices", "settings"]]
 const WIDTH := 922 # as wide as the Parent Garden, inside the painted paper
@@ -289,20 +289,33 @@ func plan_of(one: Dictionary) -> Plan:
 	return plan if one.key == child.key else Plan.open(one.key)
 
 
-## Opens a lesson over the Academy without touching any garden. With
-## `recorded`, that it was done goes into this child's plan, and only there.
+## Opens a lesson over the Academy. While it is open no garden is touched.
+## With `recorded`, for the child whose garden is open, finishing it is
+## remembered as learning (ActivityRunner.practised) and nothing else.
 func practise(id: String, level: String, recorded: bool, then := Callable()) -> Practice:
 	_leave_page()
 	var session := Practice.new()
 	session.left.connect(func(seen: Dictionary) -> void:
-		if recorded and seen.finished:
-			plan.practised(id, level, seen)
-			keep(plan, "Noted in this child’s records.")
+		if recorded and child.open and seen.finished:
+			_remember_lesson(id, seen.help > 0, level)
 		if then.is_valid():
 			then.call(seen)
 		redraw())
 	session.begin(self, Practice.lesson(id, child.day, level))
 	return session
+
+
+func _remember_lesson(id: String, helped: bool, level: String) -> void:
+	if not Link.practised(id, helped, level):
+		say(tr("This couldn’t be saved on this device."))
+		return
+	say(tr("Remembered for %s.") % child.name)
+	# The garden may have ticked it in the plan, and knows more about the child.
+	plan = Plan.open(child.key)
+	children = Family.children()
+	for one in children:
+		if one.key == child.key:
+			child = one
 
 
 func close() -> void:

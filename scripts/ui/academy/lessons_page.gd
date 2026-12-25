@@ -68,7 +68,7 @@ static func set_filter(find: Dictionary, key: String, value: Variant) -> void:
 	else:
 		find[key] = value
 	if key == "subject":
-		for narrower: String in ["skill", "strand"]:
+		for narrower: String in ["skill", "strand", "area"]:
 			find.erase(narrower) # it may not be in the new subject
 	elif key == "book":
 		find.erase("chapter")

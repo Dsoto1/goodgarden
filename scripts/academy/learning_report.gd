@@ -19,15 +19,15 @@ const NOTE := "A family’s own record from The Good Garden. It lists what was e
 
 
 static func build(child: Dictionary, plan: Plan, papers: Papers) -> Dictionary:
-	var progress := plan.with_practice(child.progress)
+	var progress: Dictionary = child.progress
 	var subjects := []
 	for s: Array in Registry.SUBJECTS:
 		var lessons := []
 		for id: String in progress:
 			var known: Dictionary = progress[id]
 			var lesson := Registry.lesson(id)
-			if s[0] in lesson.get("subjects", []) and (int(known.get("times", 0)) > 0 or int(known.get("practised", 0)) > 0):
-				lessons.append({"id": id, "title": lesson.title, "reference": lesson.story.get("reference", ""), "said": Array(Family.said(known, lesson.quiet)), "skills": lesson.skills})
+			if s[0] in lesson.get("subjects", []) and int(known.get("times", 0)) > 0:
+				lessons.append({"id": id, "title": lesson.title, "reference": lesson.story.get("reference", ""), "said": Array(Family.said(known, lesson.quiet)), "skills": lesson.skills, "shown": Registry.skill_words(known.get("shows", []))})
 		lessons.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.title < b.title)
 		if not lessons.is_empty():
 			subjects.append({"id": s[0], "name": s[1], "lessons": lessons})
@@ -97,7 +97,7 @@ static func report_html(report: Dictionary) -> String:
 	for subject: Dictionary in report.subjects:
 		body += "<section><h2>%s</h2><ul>" % subject.name.xml_escape()
 		for lesson: Dictionary in subject.lessons:
-			body += "<li>%s%s<br><small>%s</small></li>" % [lesson.title.xml_escape(), " (%s)" % lesson.reference.xml_escape() if not lesson.reference.is_empty() else "", " ".join(lesson.said).xml_escape()]
+			body += "<li>%s%s<br><small>%s</small></li>" % [lesson.title.xml_escape(), " (%s)" % lesson.reference.xml_escape() if not lesson.reference.is_empty() else "", (" ".join(lesson.said) + (" Shown without help: %s." % "; ".join(lesson.shown) if not lesson.shown.is_empty() else "")).xml_escape()]
 		body += "</ul></section>"
 	if not report.confirmed.is_empty():
 		body += "<section><h2>Done from the plan</h2><ul>"

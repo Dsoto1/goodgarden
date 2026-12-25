@@ -3,13 +3,13 @@ extends RefCounted
 ## Nobody's garden is read. The first one is the open (throwaway) garden.
 
 const Family := preload("res://scripts/academy/academy_family.gd")
-const Store := preload("res://scripts/academy/academy_store.gd")
+const Link := preload("res://scripts/academy/garden_link.gd")
+const StandIn := preload("res://tests/academy_stand_in.gd")
 const Dates := preload("res://scripts/academy/academy_dates.gd")
 const TODAY := "2026-09-14" # a Monday
 
 
-static func move_in(folder: String) -> void:
-	Store.folder = folder
+static func move_in() -> void:
 	clear()
 	Dates.today_override = TODAY
 	WorldState.set_fact("player.name", "Anna")
@@ -22,17 +22,15 @@ static func move_in(folder: String) -> void:
 
 
 static func move_out() -> void:
-	clear()
-	Store.folder = "user://academy"
+	Link.stand_in = null
 	Dates.today_override = ""
 	Family.roster = Callable()
 	Family.evidence = null
 
 
+## Fresh paper for everybody.
 static func clear() -> void:
-	if DirAccess.dir_exists_absolute(Store.folder):
-		for file in DirAccess.get_files_at(Store.folder):
-			DirAccess.remove_absolute(Store.folder.path_join(file))
+	Link.stand_in = StandIn.new()
 
 
 static func ben() -> Dictionary:

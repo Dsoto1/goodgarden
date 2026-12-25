@@ -5,12 +5,12 @@ extends RefCounted
 ## changing a unit later never disturbs a week already under way.
 
 const Dates := preload("res://scripts/academy/academy_dates.gd")
+const Link := preload("res://scripts/academy/garden_link.gd")
 const Store := preload("res://scripts/academy/academy_store.gd")
 const Plan := preload("res://scripts/academy/child_plan.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
 const Rest := preload("res://scripts/academy/rest_days.gd")
 
-const FILE := "family.json"
 const MAX_UNITS := 100
 const MAX_LESSONS := 60
 ## Lessons on each learning day; "own" leaves them all without a date.
@@ -47,14 +47,17 @@ var _next := 1
 
 static func open() -> RefCounted:
 	var papers := new()
-	var found := Store.read(FILE)
-	papers.status = found.status
-	papers._read(found.data)
+	var found := Link.family()
+	if not found.is_empty():
+		papers.status = "newer" if Store.newer(found) else "ok"
+	if papers.status == "ok":
+		papers._read(found)
 	return papers
 
 
 func save() -> bool:
-	return status != "newer" and Store.write(FILE, {
+	return status != "newer" and Link.keep_family({
+		"format": Store.FORMAT,
 		"units": units, "templates": templates, "favourites": favourites, "next": _next,
 		"rest": {"learning": rest.learning, "free": rest.free, "first": rest.first},
 	})
@@ -96,7 +99,7 @@ static func _lessons(raw: Variant) -> Array:
 	for entry: Dictionary in Store.dictionaries(raw).slice(0, MAX_LESSONS):
 		var item := Plan.clean(entry)
 		if Plan.worth(item):
-			for field: String in ["date", "order", "state", "done_on", "series", "unit", "theme"]:
+			for field: String in ["date", "order", "state", "done_on", "by", "series", "unit", "theme"]:
 				item.erase(field)
 			out.append(item)
 	return out

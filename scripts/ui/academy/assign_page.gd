@@ -65,9 +65,8 @@ func _give() -> void:
 			papers.give_unit(args.unit, theirs, args.date)
 		else:
 			var entry: Dictionary = args.entry.merged({"how": args.get("how", "planned"), "theme": args.get("theme", "")})
-			var lesson := Registry.lesson(entry.get("lesson", ""))
 			if one.key != child.key:
-				entry.level = theirs.level_for(lesson, one.level)
+				entry.level = "" # their own
 			theirs.add(entry, args.date)
 		saved = desk.keep(theirs) and saved
 	desk.back()
