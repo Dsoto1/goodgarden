@@ -141,11 +141,43 @@ static func _detail(suite: Node, world: World) -> void:
 	suite.eq(budget.level, 1, "a climb that didn't last isn't tried again at once")
 	run.call(10, 60)
 	suite.eq(budget.level, 0, "but it is, later")
+	# A device with strength to spare tries the finer picture, and keeps it.
+	var strong := preload("res://scripts/world/frame_budget.gd").new()
+	var play := func(seconds: int, fps: int) -> void:
+		for i in seconds * fps:
+			strong.sample(1.001 / fps)
+	play.call(20, 30)
+	suite.eq(strong.level, 0, "a screen held at 30 pictures a second stays where it is")
+	play.call(9, 60)
+	suite.eq(strong.level, -1, "a fast device goes on to the finer picture")
+	play.call(20, 52)
+	suite.eq(strong.level, -1, "and keeps it while it runs well")
+	play.call(3, 40)
+	suite.eq(strong.level, 0, "one that slows down goes back")
+	play.call(200, 60)
+	suite.eq(strong.level, 0, "and doesn't try it again")
+	# Smoothing goes last: every step but the final one keeps the edges clean.
+	var view := SubViewport.new()
+	suite.add_child(view)
+	var chosen: Variant = Settings.get_value("scenery_quality")
+	Settings.set_value("scenery_quality", "medium")
+	var smooth := []
+	for step in range(-1, strong.LAST + 1):
+		Quality.apply_viewport(view, step)
+		smooth.append(view.msaa_3d)
+	suite.eq(smooth, [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X, Viewport.MSAA_2X, Viewport.MSAA_DISABLED], "edges stay smooth until the last step")
+	var retina := Vector2i(2560, 1600)
+	var shares := range(-1, 3).map(func(step: int) -> float: return Quality.render_scale(retina, "medium", step))
+	suite.check(shares[0] > shares[1] and shares[1] > shares[2] and shares[2] > shares[3], "each step draws fewer pixels %s" % [shares])
+	Settings.set_value("scenery_quality", chosen)
+	Quality.apply_viewport(world.get_viewport(), world._budget.level)
+	view.queue_free()
 	# What the device needed last time is where the next garden starts.
 	var tier: Variant = Settings.get_value("scenery_quality")
 	Settings.set_value("picture_level", 2)
+	Settings.set_value("picture_finest", 0)
 	Settings.set_value("scenery_quality", "high" if tier != "high" else "low")
-	suite.eq(Settings.get_value("picture_level"), 0, "a new choice of detail starts afresh")
+	suite.eq([Settings.get_value("picture_level"), Settings.get_value("picture_finest")], [0, -1], "a new choice of detail starts afresh")
 	Settings.set_value("scenery_quality", tier)
 
 

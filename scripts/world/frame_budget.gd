@@ -5,7 +5,13 @@ extends RefCounted
 
 const WINDOW_SECONDS := 1.0
 const RECOVER_WINDOWS := 8
+## The last step down: no smoothing any more (see Quality.STEPS).
+const LAST := 3
 var level := 0
+## How far up this device may go. A screen shows 60 pictures a second however
+## easy they were, so the only way to learn whether the finer one is affordable
+## is to try it. If it isn't, it is not tried again.
+var finest := -1
 var _elapsed := 0.0
 var _frames := 0
 var _streak := 0
@@ -34,16 +40,18 @@ func sample(delta: float, open_air := true) -> bool:
 	var fps := _frames / _elapsed
 	_frames = 0
 	_elapsed = 0.0
-	var slow := 28.0 if level == 0 else 25.0
-	if level < 2 and fps < slow:
+	var slow: float = 48.0 if level < 0 else (28.0 if level == 0 else 25.0)
+	if level < LAST and fps < slow:
 		_streak = maxi(_streak, 0) + 1
 	elif not open_air:
 		_streak = mini(_streak, 0)
-	elif level > 0 and fps > 42.0:
+	elif level > finest and fps > (42.0 if level > 0 else 55.0):
 		_streak = mini(_streak, 0) - 1
 	else:
 		_streak = 0
 	if _streak >= 2:
+		if level < 0:
+			finest = 0
 		level += 1
 		if _climbed:
 			_patience *= 3

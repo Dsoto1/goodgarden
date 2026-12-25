@@ -6,13 +6,31 @@ and use, drag pieces, hold a button to hear it).
 
 ## The scrapbook and the pause menu
 
-Tap **Backpack → Scrapbook**. Choose a picture. If the book is empty, pick a picture to start it. With one memory the page opens directly. The heart under **My favorite** puts that picture on Pause. Tap it there to open the same page. **My daily journal** goes to the original letters and activities.
+Tap **Backpack → Scrapbook**. Choose a picture. If the book is empty, pick a picture to start it. With one memory the page opens directly. Pause shows the newest picture. Tap it there to open the same page. **My daily journal** goes to the original letters and activities.
 
 Try tapping the picture above the yarn at the Wool Cottage. Touch all six patches. Touch any patch again to change its colour. Choose **All done**, then tap the lamb. Check its colours on the page and on the front of the worktable. Try leaving another design unfinished and returning to this one. [See the rooms and the touch checks](review/PLAYROOMS.md).
 
 ## Activity pictures and labels
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
+
+## Smooth edges (2026-12-25, against `3f61410`)
+
+The owner sent a close-up of the market stall with steps along every stripe. In a browser "Automatic" starts at Balanced, and Balanced drew the 3D picture without any edge smoothing at 31% of the pixels of a MacBook Air's screen or 38% of an iPad mini's, and enlarged it. A device that had once stepped down drew 15 to 27%. Only the letters and buttons have the screen's full sharpness.
+
+![The stall and the bakery, before and now](review/smooth-edges/close-up.jpg)
+
+| Step | Most pixels | Smoothing before | Now |
+|---|---|---|---|
+| finer (new) | 2.4 million | | 2 samples |
+| normal | 1.28 million | none | 4 samples |
+| slow | 0.9 million | none | 4 samples |
+| slower, no moving shadows | 0.62 million | none | 2 samples |
+| last (new) | 0.62 million | | none, exactly as before |
+
+- The steps look right in Chromium at iPad mini size, and in WebKitGTK (Safari's engine, not Safari) at 1024 × 730. Left alone on this slow computer, Automatic went down to the last one within 30 seconds.
+- **Not measured: the cost on a real tablet.** Software drawing says nothing about it. By calculation the smoothed picture takes about 40 MB of graphics memory instead of 10. Some older iPads have been [slow with it in Safari 15](https://bugs.webkit.org/show_bug.cgi?id=235515).
+- **To try on the family's iPad:** walk about in the garden and the market for a minute. Look at the stripes and the white roof trim, and whether walking stays as smooth as before. After about ten seconds outdoors a fast device goes on to the finer picture. If it stutters for longer than a few seconds, **Settings → Scenery → Light** draws without smoothing.
 
 ## Sound, small fingers and first openings (2026-12-24, against `be4af82`)
 

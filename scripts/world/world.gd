@@ -39,7 +39,8 @@ func _ready() -> void:
 	add_to_group("world")
 	Style.apply_settings()
 	if Quality.adaptive():
-		_budget.level = clampi(int(Settings.get_value("picture_level")), 0, 2)
+		_budget.finest = clampi(int(Settings.get_value("picture_finest")), -1, 0)
+		_budget.level = clampi(int(Settings.get_value("picture_level")), _budget.finest, _budget.LAST)
 	Quality.apply_viewport(get_viewport(), _budget.level)
 	get_viewport().size_changed.connect(_resize_world)
 	set_process(Quality.adaptive())
@@ -199,8 +200,10 @@ func _on_setting_changed(key: String) -> void:
 		_apply_snow()
 	elif key == "scenery_quality":
 		_budget.level = 0
+		_budget.finest = -1
 		_budget.reset_samples()
 		Settings.set_value("picture_level", 0)
+		Settings.set_value("picture_finest", -1)
 		set_process(Quality.adaptive() or _free_play_left > 0.0)
 		_apply_budget()
 		air.refresh(mood == "outdoor")
@@ -230,6 +233,7 @@ func _process(delta: float) -> void:
 	if Quality.adaptive() and _budget.sample(delta, not rig.indoors()):
 		# Start there next time, rather than find it again on the doorstep.
 		Settings.set_value("picture_level", _budget.level)
+		Settings.set_value("picture_finest", _budget.finest)
 		_apply_budget()
 
 
@@ -348,7 +352,7 @@ func _shadow_quality() -> void:
 	var shadows: bool = _budget.level < 2
 	if sun.shadow_enabled != shadows:
 		light_shadows(shadows)
-	sun.directional_shadow_max_distance = Quality.value("shadow_distance") if _budget.level == 0 else 16.0
+	sun.directional_shadow_max_distance = Quality.value("shadow_distance") if _budget.level <= 0 else 16.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high else DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_split_1 = 0.38
 	sun.directional_shadow_blend_splits = high

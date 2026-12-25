@@ -4,6 +4,8 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Smooth edges, 25 December** — [What changed and what to try](TABLETS.md#smooth-edges-2026-12-25-against-3f61410). Next: a minute in the market on the family's iPad and MacBook, before and after.
+
 **Free time around the valley, 24 December** — [What changed](review/FREE_TIME.md), on `main` since 25 December. Next: the owner's choices on [ages and levels](design/AGES.md) and on when free play opens during the day.
 
 **The kitten and the pinwheel, 24 December.** [Leave room for curiosity](design/GAMEPLAY.md#curiosity-in-everyday-places) now guides optional play. The [cottage and garden scenes](design/CURIOSITY_AT_HOME.md) are the first examples. The [assignment prompts](design/CURIOSITY_BRIEFS.md) separate the two scenes and a joint playtest. Both are on `main` since 25 December: [the kitten](review/COTTAGE_SUNSPOT.md), which now waits indoors until the letter is read, and [the pinwheel](review/PINWHEEL.md). Next: watch whether a child finds them without being told.

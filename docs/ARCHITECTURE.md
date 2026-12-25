@@ -62,7 +62,7 @@ If localStorage fails and the browser still supplies a persistent filesystem, th
 
 ## Rendering on tablets
 
-Automatic starts at Balanced on mobile and Web. `frame_budget.gd` samples active exploration and reduces 3D cost after sustained slow frames. Stable faster periods restore detail more gradually. Fixed tiers do not adapt. Interface text and activity controls remain separate from 3D resolution. Balanced and Light render a one-time view behind stationary workspaces, the journal, the piano, the book and story shelves and the chapel window. The camera stays live elsewhere. Terrain shares normals across patch boundaries so the renderer can skip out-of-view hills without seams.
+Automatic starts at Balanced on mobile and Web. `frame_budget.gd` samples active exploration and reduces 3D cost after sustained slow frames. Stable faster periods restore detail more gradually. The steps are in `Quality.STEPS`: how many pixels the 3D picture has and how its edges are smoothed. A device that holds 60 pictures a second is given a finer one to try, and if that proves too much it is not tried again there. Smoothing is the last thing to go. Fixed tiers do not adapt. Interface text and activity controls remain separate from 3D resolution. Balanced and Light render a one-time view behind stationary workspaces, the journal, the piano, the book and story shelves and the chapel window. The camera stays live elsewhere. Terrain shares normals across patch boundaries so the renderer can skip out-of-view hills without seams.
 
 ## Getting a garden ready
 
