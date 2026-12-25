@@ -4,9 +4,34 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
+**Team snapshot at game revision `417b654`.** Main and [live](https://toshiroplay.com/play/the-good-garden/current.json) matched at the planning check. The seven names below are assigned branches. None was visible on origin at that check. The owner reports work underway. Replace each pending entry with the actual branch, tested SHA and review link as it arrives. Track merged and published revisions separately.
+
+| Owner | Branch or role | First result to review | Verified status |
+|---|---|---|---|
+| Claude lead | Shared integration | Three learning levels (roughly 5–6, 7–8, 9–10), seasonal math, free play and gradual evenings. Own save migration, backups, daily scheduling, activity launch and letter delivery. | Awaiting branch and SHA |
+| 1 | `claude/world-remembers` | Eight creations persist across visits, including flags, stones, flowers and book borders. Check a reload and sibling switch. | Pending |
+| 2 | `claude/valley-wonders` | Six optional discoveries across four seasons, from rain-barrel ladybugs to winter window drawings. Walk away mid-play without a prompt. | Pending |
+| 3 | `claude/tablet-guardian` | Record a baseline now, repeat after each combined build. Compare the same route on touch, including sound, frame pacing and saves. | Pending |
+| 4 | `claude/village-soul` | Miriam's wildflowers, Tobias's harvest loaf and Amos's treehouse develop through the year. Check routines, memory and a single instance of each villager. | Pending |
+| 5 | `claude/resurrection-garden` | Walkable olive grove, sealed tomb, rolling stone and empty interior. Isolated, on-demand preview with story-controlled states. | Pending |
+| 6 | `claude/learning-orchard` | Inventory real lessons and Scripture, publish versioned IDs, prerequisites, availability and evidence queries for 7. | Pending |
+| 7 | `claude/parent-academy` | PIN-protected lesson library, weekly plan, reusable unit, isolated persistence and morning letter preview. Consume 6's catalog. | Pending |
+| Astra | After the GPT reset | Review integrated builds, direct Easter storytelling and art, prototype the child's Orchard, parent study and milestone keepsakes. | Planned |
+
+### Bringing the branches together
+
+1. **While the sessions run**, the lead reserves shared files and agrees on the data contract with 6 and 7. Use stable child, lesson and skill IDs. Keep real dates distinct from game days. Mark unknown evidence explicitly. Use an adapter for previews until the registry arrives. No generated images this round.
+2. **Establish the baseline.** Compare the lead's changes with 3's measurements. On a temporary integration branch from fresh main, test an old garden, a new garden and two siblings through save, immediate close, restore and a day change. Reconcile shared test counts from the combined run.
+3. **Bring in village work one branch at a time** in order 1, 2, 4. Verify saved creations, seasonal triggers and villager schedules together. Protect ordinary invitations, tap targets and paths. Review 5 independently with the Easter event inactive. No garden loading cost on an ordinary day.
+4. **Connect the learning tools** in order 6 then 7 with the lead wiring persistence and daily play. Follow the [first family test](design/CURRICULUM_ROADMAP.md#first-family-test). This can proceed independently of Easter. Keep unfinished screens isolated.
+5. **After reset**, Astra checks the actual merged, pending and live revisions with the lead before starting art. Review 5's camera studies and [Easter sequence](#easter-morning), then try one math branch and one chapel book from both child and parent views. Test a ribbon ceremony and bedroom keepsake before extending to other subjects.
+6. **Before each release**, 3 repeats the baseline and checks touch-only navigation, Less motion, sound and immediate saves. Label simulated results and outstanding iPad or Safari checks. Follow [handoff](../HANDOFF.md) for Godot checks and material rehearsal. Assign one publisher, fetch before pushing, test the final combined revision and follow [playtest instructions](https://github.com/Dsoto1/toshiroplay/blob/main/docs/playtests.md). Verify the exact live revision and smoke-test a disposable garden. Skip already published builds.
+
+### Earlier work and open playtests
+
 **Smooth edges, 25 December** — [What changed and what to try](TABLETS.md#smooth-edges-2026-12-25-against-3f61410). Next: a minute in the market on the family's iPad and MacBook, before and after.
 
-**Free time around the valley, 24 December** — [What changed](review/FREE_TIME.md), on `main` since 25 December. Next: the owner's choices on [ages and levels](design/AGES.md) and on when free play opens during the day.
+**Free time around the valley, 24 December** — [What changed](review/FREE_TIME.md), on `main` since 25 December. The lead is working on [ages and levels](design/AGES.md) and when free play opens during the day.
 
 **The kitten and the pinwheel, 24 December.** [Leave room for curiosity](design/GAMEPLAY.md#curiosity-in-everyday-places) now guides optional play. The [cottage and garden scenes](design/CURIOSITY_AT_HOME.md) are the first examples. The [assignment prompts](design/CURIOSITY_BRIEFS.md) separate the two scenes and a joint playtest. Both are on `main` since 25 December: [the kitten](review/COTTAGE_SUNSPOT.md), which now stays in its basket until the child goes out, and [the pinwheel](review/PINWHEEL.md). Next: watch whether a child finds them without being told.
 
@@ -490,6 +515,8 @@ toward the day's work.
 
 
 ## Easter morning
+
+**Proposed family sequence.** Offer one sitting, three game days or a parent-selected weekend with resume and replay. Good Friday ends at the sealed tomb. On Saturday, a child may water a closed lily while the village waits. Before sunrise on Sunday the women approach, the angel rolls the stone away and the empty ledge catches the light. The child witnesses the event. The risen Jesus meets the women before the return to bells, shared breakfast and an open lily. Let the family revisit the garden. Keep the celebration available even if they missed a day.
 
 Planned for a future update. Begin with the chapel's [The Empty Tomb](../content/activities/empty_tomb.json) and its Matthew 28:1–10 telling. The center of the celebration is Jesus Christ, crucified and risen. Leave out egg hunts, Easter bunnies, chocolate and prize collecting.
 

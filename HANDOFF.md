@@ -7,6 +7,10 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Current round — Claude lead and seven parallel assignments.** Read the [master list](docs/ROADMAP.md#active-queue-for-claude) and [integration order](docs/ROADMAP.md#bringing-the-branches-together) first. The December notes below describe the previous release. For this round, contributors push their assigned branches only. Coordinate shared edits with the lead. Save image generation for Astra after the reset.
+
+**Return to the lead** with branch and tested SHA, base SHA, what works, how to try it, test count and device evidence, shared files or data changes, and any blocker. Distinguish fixtures from real integrations. The lead records integration and live revisions separately in the master list.
+
 **Leave room for curiosity.** Read the [play principle](docs/design/GAMEPLAY.md#curiosity-in-everyday-places) when planning new places and interactions. The [illustrated cottage and garden walkthrough](docs/design/CURIOSITY_AT_HOME.md) and [three session briefs](docs/design/CURIOSITY_BRIEFS.md) led to the two discoveries below; both are on `main` since 25 December. Only take up another assignment when the owner requests it.
 
 **A pawful of sunlight, 24 December** — [Moving capture, checks and open points](docs/review/COTTAGE_SUNSPOT.md). Assignment 1 of the curiosity briefs. The cat stays in its basket until the child goes out (`_glance` in `pet_follower.gd`); the owner chose that on 25 December. `claude/inspiring-bardeen-y56fyb` holds the review note with its pictures and another version of the same change: don't merge that one. `sunspot.gd` owns the amber and its light, `sunspot_kitten.gd` what the cat makes of them. The cat is always the one in the room already, and any way out of the game ends in `PetFollower.go_out` or its own wandering. Keep the hook clear of the quilt, or the bed loses its taps.
