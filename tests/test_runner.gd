@@ -10,7 +10,7 @@ extends Node
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 8563 # excludes the check of this count itself
+const MIN_CHECKS := 8640 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0

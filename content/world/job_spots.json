@@ -745,9 +745,11 @@
 				0,
 				-5.6
 			],
-			"prompt": "Make flags for Lantern Night",
+			"prompt": "Make paper flags",
 			"activity": "lantern_flags",
 			"from_day": 106,
+			"until_day": 9999,
+			"comes_back": true,
 			"look": "table"
 		},
 		{
@@ -952,6 +954,8 @@
 			"prompt": "Plant the trail flowers",
 			"activity": "wild_spring_flowers",
 			"from_day": 129,
+			"until_day": 9999,
+			"comes_back": true,
 			"look": "basket"
 		},
 		{
@@ -1181,6 +1185,8 @@
 			"prompt": "Mark the trail",
 			"activity": "mountain_trail_stones",
 			"from_day": 156,
+			"until_day": 9999,
+			"comes_back": true,
 			"look": "crate"
 		},
 		{
@@ -1387,6 +1393,8 @@
 			"prompt": "Hang the flags",
 			"activity": "road_city_flags",
 			"from_day": 178,
+			"until_day": 9999,
+			"comes_back": true,
 			"look": "crate"
 		},
 		{
@@ -1544,6 +1552,8 @@
 			"prompt": "Paint the border",
 			"activity": "book_border",
 			"from_day": 197,
+			"until_day": 9999,
+			"comes_back": true,
 			"look": "table"
 		},
 		{
@@ -1640,6 +1650,8 @@
 			"prompt": "Hang the bunting",
 			"activity": "city_fair_bunting",
 			"from_day": 207,
+			"until_day": 9999,
+			"comes_back": true,
 			"look": "crate"
 		},
 		{
@@ -1713,6 +1725,8 @@
 			"prompt": "Fly the signal flags",
 			"activity": "sea_signal_flags",
 			"from_day": 215,
+			"until_day": 9999,
+			"comes_back": true,
 			"look": "crate"
 		},
 		{

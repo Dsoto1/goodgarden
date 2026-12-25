@@ -88,7 +88,8 @@ A day's `"npcs"` can send a neighbour somewhere for the day (`"ruth": "sheepfold
 | `intro`, `outro` | lines `{"speaker"?, "text", "button"?}` shown on the prompt card |
 | `steps` | ordered steps, each `{"id", "primitive", "prompt", "hint"?, "feedback"?, ...config}` |
 | `world_effects` | `{"op": "set"/"increment"/"clear", "fact", "value"}`; values may use `$day` and `$<step_id>.<result key>` |
-| `replay` | `"free"` (repeat by choice) or `"once"` |
+| `replay` | `"free"` (repeat by choice, as far as the `prerequisites` allow) or `"once"` |
+| `again` | optional `intro`, `outro` and `journal_line` for when the child has done this work before, at every level. For words that only fit the first time ("Tomorrow's the fair!") |
 | `real_world_invitation` | id from `content/real_world` |
 | `journal_line` | child-voice sentence added to the Journal |
 | `achievement` | optional: what the finishing card says to the child, naming the work ("Your beans are planted! Miss Miriam's row is ready to grow."). One or two short sentences (110 characters at most), about the work, never praise or a score. Without it, the card tells back the first sentence of `journal_line` ("I planted…" becomes "You planted…!"). A date's `variations` entry or `older` may carry its own; a variation with its own `journal_line` and no `achievement` uses its journal line |
@@ -177,7 +178,7 @@ Until it opens, a place keeps to itself. Its road isn't painted, its signpost is
 
 ### Where work starts: job spots
 
-`content/world/job_spots.json` lists where each day's work is started in the world: `{"region", "at": [x, y, z] (region-local), "prompt", "activity", "from_day", "until_day"? (default: that week's Saturday), "look": "crate"|"basket"|"table"|"none", "conditions"?}`. The little prop shows from `from_day` to `until_day`; the prompt only while the activity can be started (the condition `{"can_start": "activity_id"}`, which any condition list may use).
+`content/world/job_spots.json` lists where each day's work is started in the world: `{"region", "at": [x, y, z] (region-local), "prompt", "activity", "from_day", "until_day"? (default: that week's Saturday), "look": "crate"|"basket"|"table"|"none", "conditions"?}`. With `"until_day": 9999, "comes_back": true` the prop goes when its own week ends and stands there again on any later day the work can be done (the seven pattern jobs of `KeptPattern`: once done, again on a Saturday). Otherwise the little prop shows from `from_day` to `until_day`; the prompt only while the activity can be started (the condition `{"can_start": "activity_id"}`, which any condition list may use).
 
 When several jobs share a spot, the one with the most recent start date takes priority. Finishing it makes earlier work available again while its dates still apply.
 

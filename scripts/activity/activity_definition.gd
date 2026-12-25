@@ -48,6 +48,9 @@ var oldest: Dictionary
 ## Alternative boards and narration for specific days of a repeatable job.
 ## The original ID, prerequisites and completion effects always stay the same.
 var variations: Array
+## Words for doing it again: "intro", "outro" and "journal_line" as they are
+## once the child has done this work before. See done_before().
+var again: Dictionary
 ## True when the heart of the activity is a prayer (a grace, a thank-you to
 ## God). Like a chapel story it ends quietly: no "Done!" seal and no confetti,
 ## so the prayer itself is never the thing accomplished.
@@ -79,6 +82,7 @@ static func from_dict(data: Dictionary) -> ActivityDefinition:
 	def.older = data.get("older", {})
 	def.oldest = data.get("oldest", {})
 	def.variations = data.get("variations", [])
+	def.again = data.get("again", {})
 	def.prayer = bool(data.get("prayer", false))
 	return def
 
@@ -113,6 +117,28 @@ func with_variation(choice: Dictionary) -> ActivityDefinition:
 	def.achievement = str(choice.get("achievement", "" if choice.has("journal_line") else achievement))
 	def.older = choice.get("older", {})
 	def.oldest = choice.get("oldest", {})
+	return def
+
+
+## The same board on another day, with words that fit: nobody says "Tomorrow's
+## the fair!" twice. They are for every level, so the older children's own
+## words from the first time go too.
+func done_before() -> ActivityDefinition:
+	if again.is_empty():
+		return self
+	var def := _copy()
+	def.again = {}
+	def.older = older.duplicate()
+	def.oldest = oldest.duplicate()
+	for key: String in ["intro", "outro", "journal_line"]:
+		if again.has(key):
+			def.set(key, again[key])
+			def.older.erase(key)
+			def.oldest.erase(key)
+	if again.has("journal_line"):
+		def.achievement = "" # named from the line, as on a varied board
+		def.older.erase("achievement")
+		def.oldest.erase("achievement")
 	return def
 
 

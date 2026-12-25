@@ -23,8 +23,34 @@
 	],
 	"prerequisites": [
 		{
-			"fact": "season3.sea_signal_flags_day",
-			"exists": false
+			"any": [
+				{
+					"fact": "season3.sea_signal_flags_day",
+					"exists": false
+				},
+				{
+					"weekday": "saturday"
+				}
+			]
+		},
+		{
+			"any": [
+				{
+					"fact": "season3.sea_signal_flags_day",
+					"exists": true
+				},
+				{
+					"not": {
+						"day_at_least": 217
+					}
+				}
+			]
+		},
+		{
+			"not": {
+				"fact": "season3.sea_signal_flags_day",
+				"is_today": true
+			}
 		}
 	],
 	"intro": [
@@ -79,6 +105,21 @@
 			"text": "Welcome home, shipmate. You're a real sailor now: you've sailed, fished, explored and signalled. Thank you."
 		}
 	],
+	"again": {
+		"intro": [
+			{
+				"speaker": "mara",
+				"text": "A good sailor keeps in practice! Shall we run up the signal flags again? Mind the pattern: it says all safe, all well."
+			}
+		],
+		"outro": [
+			{
+				"speaker": "mara",
+				"text": "All safe, all well. Smartly done, shipmate!"
+			}
+		],
+		"journal_line": "I flew the signal flags again on Captain Mara's ship."
+	},
 	"world_effects": [
 		{
 			"op": "set",
@@ -91,8 +132,8 @@
 			"value": "$day"
 		}
 	],
-	"replay": "once",
+	"replay": "free",
 	"real_world_invitation": "rw_patterns",
 	"journal_line": "I flew the signal flags as Captain Mara's ship came home.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done for now. Thank you!"
 }
