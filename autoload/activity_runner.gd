@@ -32,6 +32,9 @@ var practising := false
 var _committed := false
 var _helped := false
 var _level := ""
+## Whether the voice read out words the child was asked to read: true, false,
+## or null when the lesson asked for no reading.
+var _heard: Variant = null
 
 
 func is_running() -> bool:
@@ -79,6 +82,7 @@ func practised(activity_id: String, helped: bool, level: String) -> bool:
 		return false
 	_helped = helped
 	_level = level
+	_heard = null
 	_remember(def, int(WorldState.get_fact(completion_fact(activity_id), 0)), true)
 	SaveService.autosave()
 	return true
@@ -88,6 +92,7 @@ func _open(def: ActivityDefinition, level: String) -> void:
 	current = def.at_level(level)
 	_level = level
 	_helped = false
+	_heard = null
 	GameState.push_mode(GameState.Mode.REFLECTION if current.is_reflection() else GameState.Mode.ACTIVITY)
 	Observations.record("activity_started", current.id)
 	workspace = load(WORKSPACE_SCENE).instantiate()
@@ -149,7 +154,7 @@ func _commit(results: Dictionary, source: ActivityWorkspace) -> void:
 ## What a grown-up may want to look back on. Stories and prayers are only met:
 ## nothing says they were done alone, or at which level.
 func _remember(def: ActivityDefinition, before: int, practice := false) -> void:
-	Observations.record("activity_completed", def.id, {} if def.ends_quietly() else {"level": _level, "practice": practice})
+	Observations.record("activity_completed", def.id, {} if def.ends_quietly() else {"level": _level, "practice": practice, "heard": _heard})
 	LearningRecord.note(def.id, not _helped and not def.ends_quietly(), _level, before)
 	var unit := LearningPlan.finished(def.id)
 	if not unit.is_empty():
@@ -185,6 +190,8 @@ func _offer_real_world_invitation(def: ActivityDefinition) -> void:
 func _on_observed(kind: String, data: Dictionary) -> void:
 	if current:
 		_helped = _helped or kind == "help_requested"
+		if kind == "words_heard" or (kind == "words_to_read" and _heard == null):
+			_heard = kind == "words_heard"
 		Observations.record(kind, current.id, data)
 
 

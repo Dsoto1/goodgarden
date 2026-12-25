@@ -1,7 +1,7 @@
 {
 	"id": "reading",
 	"subject": "reading",
-	"comment": "own_reading: the child must read the words without hearing them. Tapping words speaks them and the garden keeps no note of it, so today no such skill can go past 'attempted'. See LEARNING_ORCHARD.md, decision 2.",
+	"comment": "own_reading: the child must read the words without hearing them. A finished lesson notes whether the voice read any of them out ('heard'). Heard, or not known, stops at 'attempted'. See LEARNING_ORCHARD.md.",
 	"skills": [
 		{"id": "reading.sounds.first", "strand": "sounds", "level": "younger", "label": "First sounds", "can": "Hears the first sound in a word and finds its letter.", "look_for": "Finds things in the kitchen that start with the same sound."},
 		{"id": "reading.sounds.blend", "strand": "sounds", "level": "younger", "label": "Blending sounds into a word", "can": "Runs three sounds together to say a word.", "after": ["reading.sounds.first"]},

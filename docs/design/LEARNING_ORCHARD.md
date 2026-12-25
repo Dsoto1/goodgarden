@@ -59,7 +59,7 @@ From these the map judges a skill, each time it is asked. Nothing is stored.
 
 A child can have several at once: alone on Monday, with help on Friday. Every state keeps the occasions behind it, so a parent can ask why.
 
-**What isn't known is said.** The garden doesn't note when words are read aloud by tapping, so skills that need the child's own reading stop at "tried". Work finished before the record began is "finished, and how isn't known". A skill only older work asks for isn't guessed when the level wasn't kept.
+**What isn't known is said.** Where a board has words for the child to read, the finished note says whether the voice read any of them out. Only a clear "no" can show reading alone; "yes", or an older note that doesn't say, stops at "tried". Somebody beside the child may still have read them, and the garden can't know that. Work finished before the record began is "finished, and how isn't known". A skill only older work asks for isn't guessed when the level wasn't kept.
 
 **No percentages, no totals of skills, no comparison.** A count appears only for a list that can be opened: "2 of the 15 sharing lessons". Suggestions come in an order, without the number that made it.
 

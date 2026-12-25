@@ -120,7 +120,10 @@ func _take(entry: Dictionary) -> void:
 
 
 func _finished(id: String, on: int, extra: Dictionary) -> void:
-	for touch in _sure(id, str(extra.get("level", "")), on, extra.get("practice")):
+	# A note that gives its level also says when it was practice. An older one
+	# gives neither.
+	var practice: Variant = extra.get("practice", false if extra.has("level") else null)
+	for touch in _sure(id, str(extra.get("level", "")), on, practice):
 		var skill := str(touch["skill"])
 		_mark(skill, "encountered", on, id, touch, "opened")
 		if touch["as"] == "met":
@@ -132,7 +135,7 @@ func _finished(id: String, on: int, extra: Dictionary) -> void:
 		if _now["help"] > 0:
 			_mark(skill, "assisted", on, id, touch, "finished after asking to be shown")
 			continue
-		var doubt := _doubt(touch, _now["put_back"])
+		var doubt := _doubt(touch, _now["put_back"], extra.get("heard"))
 		if doubt.is_empty():
 			_mark(skill, ALONE, on, id, touch, "finished without asking to be shown")
 			_alone_on(skill, on)
@@ -141,10 +144,14 @@ func _finished(id: String, on: int, extra: Dictionary) -> void:
 
 
 ## Why finishing alone doesn't show the skill, or "". `put_back` is how many
-## pieces came back, or -1 when that isn't known.
-func _doubt(touch: Dictionary, put_back: int) -> String:
+## pieces came back, or -1 when that isn't known. `heard` is whether the voice
+## read out words the child was asked to read, or null when that isn't known.
+func _doubt(touch: Dictionary, put_back: int, heard: Variant = null) -> String:
 	if curriculum.skill(touch["skill"]).get("own_reading", false):
-		return "the words may have been read aloud"
+		if not heard is bool:
+			return "the words may have been read aloud"
+		if heard:
+			return "some of the words were read aloud"
 	if touch["as"] == "guided":
 		if touch["board"] not in curriculum.notes_put_backs or put_back < 0:
 			return "the board gives back pieces that don't fit, and that isn't kept"
@@ -166,7 +173,7 @@ func _sure(id: String, level: String, on: int, practice: Variant = null) -> Arra
 		asked = curriculum.game_levels()
 	# Practice opens the usual board on any day, and the notes don't say which
 	# it was. So on a repeated job's special morning only what both boards ask
-	# for is sure, unless the note says {"practice": true} or false.
+	# for is sure, unless the note is new enough to say (_finished).
 	var dates: Array[int] = [on]
 	if on < 0:
 		dates = curriculum.board_days(id)

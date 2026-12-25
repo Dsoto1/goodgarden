@@ -210,8 +210,17 @@ static func _notes(suite: Node, map: Curriculum) -> void:
 	# The level isn't in the notes, so what only one level asks for is unsure.
 	var unsure := _reading(map, _garden([[51, "share_seeds"]])).about("math.groups.left_over")
 	suite.check(unsure["states"].is_empty() and unsure["unsure"] == ["share_seeds"], "what only older work asks for isn't guessed")
-	# Words may have been read aloud.
-	suite.check(not _reading(map, _garden([[10, "cart_route"], [12, "cart_route"]])).has("reading.use.directions", "independent"), "reading alone is never claimed")
+	# Reading counts only when the note says that the voice stayed quiet.
+	for reads: Array in [["reading.use.directions", "cart_route"], ["reading.use.word_list", "market_list"]]:
+		for heard: Variant in [true, false, null]:
+			var walk := _garden([[10, reads[1]]])
+			walk["observations"].back()["data"] = {"level": "older", "heard": heard} if heard != null else {"level": "older"}
+			var read := _reading(map, walk)
+			suite.check(read.has(reads[0], "attempted") and read.has(reads[0], "independent") == (heard == false), "%s with heard %s" % [reads[0], heard])
+		var asked := _garden([[10, reads[1], "help_requested"]])
+		asked["observations"].back()["data"] = {"level": "older", "heard": false}
+		suite.check(not _reading(map, asked).has(reads[0], "independent"), "shown how is not alone")
+	suite.check(not _reading(map, _garden([[10, "cart_route"], [12, "cart_route"]])).has("reading.use.directions", "independent"), "an older note doesn't say, so reading alone isn't claimed")
 	# Old notes are trimmed from the front, so a visit may lack its start.
 	var trimmed := _garden([[10, "share_rolls"]])
 	trimmed["observations"].pop_front()
@@ -282,7 +291,7 @@ static func _record(suite: Node, map: Curriculum) -> void:
 			continue
 		var visit := _garden([[row_on["days"][0], row_on["material"]]])
 		suite.check(not _reading(map, visit).has(SHARE, "attempted") and row_on["material"] in _reading(map, visit).about(SHARE)["unsure"], "%s: which board it was isn't guessed" % row_on["material"])
-		visit["observations"].back()["data"] = {"practice": false, "level": row_on["levels"][0]}
+		visit["observations"].back()["data"] = {"level": row_on["levels"][0]}
 		suite.check(_reading(map, visit).has(SHARE, "attempted"), "%s: unless the note says so" % row_on["material"])
 	suite.check(both.so_far("math.groups")["all"].size() >= so_far["all"].size(), "or of a whole branch")
 

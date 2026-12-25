@@ -80,6 +80,26 @@ func begin(step_config: Dictionary, step_context: Dictionary) -> void:
 	_build()
 
 
+## The words this board asks the child to read without a picture to help, or
+## none. Only for a board that has some, a finished lesson notes whether the
+## voice read any of them out: yes or no, never which.
+func words_to_read() -> PackedStringArray:
+	return PackedStringArray()
+
+
+## `text` has been spoken. Tells ActivityRunner when it gave such words away.
+func was_spoken(text: String) -> void:
+	if is_done:
+		return
+	var said := " %s " % text.to_lower()
+	for mark: String in [".", ",", "!", "?", ":", "“", "”", "\""]:
+		said = said.replace(mark, " ")
+	for words in words_to_read():
+		if said.contains(" %s " % words.to_lower().trim_suffix(".")):
+			observed.emit("words_heard", {})
+			return
+
+
 func _watch_piece(child: Node) -> void:
 	if child is DragPiece:
 		child.tapped.connect(_pick)

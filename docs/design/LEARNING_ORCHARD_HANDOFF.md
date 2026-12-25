@@ -25,7 +25,7 @@ godot --headless --path . res://tools/check_curriculum.tscn
 
 1. **`MIN_CHECKS`** is left as it was on `main`, as you asked. The new test is `test_curriculum`. The only files we both touch are `HANDOFF.md` and `tests/test_runner.gd`.
 2. **When Reaching arrives:** set `"in_game": true` for `oldest` in `content/curriculum/subjects.json`, run the check, and add rules for new boards to `boards.json`. Until then new boards show as notes and break nothing.
-3. **The record** fits: pass `LearningRecord.read(facts)` to `Learner.read`. It gives times, alone, level and days. From `Observations` the reader also takes `self_correction`, because the record rightly doesn't keep it and without it no board that hands pieces back could ever show anything. One request: write the finished note with `{"practice": practising, "level": _level}`. Practice opens the usual board even on a morning when the village has another (eggs are shared on day 176), and today the notes can't tell the two apart. Until then such mornings count only for what both boards ask.
+3. **The record** fits: pass `LearningRecord.read(facts)` to `Learner.read`. It gives times, alone, level and days. From `Observations` the reader also takes `self_correction`, because the record rightly doesn't keep it and without it no board that hands pieces back could ever show anything. The finished note now gives its level and says when it was practice, so special mornings are told apart. Older notes count only for what both boards ask.
 4. **Four boards that forget a returned piece** ([gap 1](CURRICULUM_GAPS.md#1-four-boards-forget-that-a-piece-came-back)): the smallest change that frees the most. Add the boards to `notes_put_backs` when it is done.
 5. **`practise()`** opens the board of an ordinary day. A repeated job's special mornings aren't offered for practice.
 6. **Plans** aren't stored or edited here. `Lessons.gather` suggests, and `for_papers` gives the Academy's shape. If a thing in the plan could keep an optional `skills` list, a family's own lesson could sit on the map.
@@ -42,11 +42,19 @@ godot --headless --path . res://tools/check_curriculum.tscn
 5. Please show minutes as estimates. No lesson has ever been timed.
 6. Show `known: false` as "finished, and how isn't known", never as help or as alone.
 
+## Words heard: what changed in the game
+
+- **What is kept.** A finished lesson's note may carry `"heard": true` or `false`: whether the voice read out any of the words the child was asked to read. Never which words, or how often. It is only there for a list without pictures, directions without arrows and whole-word cards. Stories, prayers and every other board keep nothing new.
+- **Where.** A board names its words in `words_to_read()`, and calls `was_spoken()` when it reads one out by itself. The workspace does that for the prompt. `ActivityRunner` keeps the yes or no until the lesson is finished. The grown-ups' notes show it.
+- **For the lead.** It touches `activity_runner.gd`, `observations.gd`, `activity_step.gd`, `activity_workspace.gd` and three boards. No save format or number in `LearningRecord` changes. So once old notes are trimmed, reading alone can no longer be shown for that visit. Whether the record should keep it is yours to say, and the contract page needs a line.
+- **For the Academy.** `ActivityRunner.practised` doesn't say whether words were heard, so a lesson done together there never counts as reading alone.
+- A new board that asks for reading without a picture should name its words too.
+
 ## Decisions for Astra and the owner
 
 1. **The child's orchard.** Does a child see it at all? I suggest it grows from things done, and that a child never sees bare branches, locks, levels or states.
 2. **Names of the states:** Met it, Tried it, Did it with help, Did it alone, Came back to it, Used it somewhere else.
 3. **Where a milestone goes.** Contract and roadmap speak of ribbons for a finished unit. I suggest none for a skill: "did it alone" is one good day.
-4. **Noting that words were heard** ([gap 3](CURRICULUM_GAPS.md#3-the-garden-cant-tell-reading-from-listening)). It would let the garden recognise reading. It is also one more thing kept about a child.
+4. **Noting that words were heard**: decided. The owner said yes on 25 December. See below.
 5. **Theological review** of the themes, the grouping of passages and the eight suggestions in `scripture.json`. New presentations stay paused.
 6. **What comes first** after the lead's third level. I suggest adding within 20, letter pairs everywhere, and a sentence of the child's own.

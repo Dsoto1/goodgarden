@@ -100,7 +100,7 @@ Two rules for a **skill** are stricter than for a **lesson**, because one lesson
 
 When only totals are left, "reviewed" is given only if it must be true: three finishes on three days, one of them with help, leaves at least two days alone.
 
-A repeated job has other boards on some mornings, and practice always opens the usual one. The notes don't say which it was, so on such a morning only what both boards ask for is counted. A finished note with `{"practice": false, "level": "older"}` would settle it, and the reader already accepts both.
+A repeated job has other boards on some mornings, and practice always opens the usual one. A finished note says its level, and `"practice": true` when it was practice. Older notes say neither, so for those only what both boards ask for is counted on such a morning. `"heard"` is there only when the child was asked to read words: true when the voice read any of them out, false when it didn't.
 
 `learner.add_home` reads plan rows with `by: "parent"` and `state: "done"`. It also reads an optional `skills` list, for a family's own lesson that isn't on the map.
 

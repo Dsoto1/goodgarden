@@ -38,7 +38,7 @@ Five boards note it when a child puts a returned piece somewhere better (`self_c
 
 ### 3. The garden can't tell reading from listening
 
-Any word can be tapped and heard, which is right for the child. The garden doesn't note it, so following a written list or direction never counts as reading. *Decision for the owner:* may an activity's own note say "words were heard: yes or no"? Without that, a parent is the only witness, and the map says so.
+Any word can be tapped and heard, which is right for the child. The garden didn't note it, so following a written list or direction never counted as reading. **Closed: the owner agreed on 25 December.** Lists without pictures, directions without arrows and word cards now note "words were heard: yes or no". With the reading voice on, directions are always read out, so those can only show reading while it is off. Reading a letter or timetable to find something out isn't covered: its answers can be tried until one is right.
 
 ### 4. Letters and sounds disagree
 

@@ -29,7 +29,7 @@ func _ready() -> void:
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
 		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_storybook_paint, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_free_time, test_gentle_evening, test_small_finds,
-		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_year_of_work, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
+		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_year_of_work, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_words_heard, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
 		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_parent_academy, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_curriculum, test_vertical_slice_end_to_end,
 	]
@@ -948,6 +948,11 @@ func test_share_equally() -> void:
 	step.queue_free()
 
 
+## A lesson with words to read notes whether the voice gave them away.
+func test_words_heard() -> void:
+	await preload("res://tests/words_heard.gd").run(self)
+
+
 ## Every activity from weeks 3 to 12 builds at both work levels.
 func test_weeks_3_to_12_activities_build() -> void:
 	var ids := ["home_eggs", "garden_weed", "village_pantry", "garden_flower_border", "garden_measure_again",
@@ -1097,6 +1102,10 @@ func test_keeps_only_what_it_shows() -> void:
 	Observations.record("activity_completed", "home_eggs", {"level": "oldest", "practice": true, "seconds": 9})
 	Observations.record("activity_completed", "home_eggs", {"level": "genius", "practice": false})
 	eq([Observations.entries()[1]["data"], Observations.entries()[2]["data"]], [{"level": "oldest", "practice": true}, {}], "finished work says at which level, and whether it was practice, and nothing else")
+	Observations.record("activity_completed", "market_list", {"heard": false, "words": ["nail"]})
+	Observations.record("activity_completed", "market_list", {"heard": "often"})
+	eq([Observations.entries()[3]["data"], Observations.entries()[4]["data"]], [{"heard": false}, {}], "a yes or no about words read aloud, and never which words")
+	check("\n".join(Observations.summarize()).contains("without the voice 1 time"), "and the grown-ups' page shows it")
 	var kept: Dictionary = Observations.entries()[0]
 	check(not kept.has("time") and kept["data"] == {"seconds": 90}, "only the minutes retold stay")
 	check(not SaveService.snapshot().has("saved_at"), "the save carries no clock time")
