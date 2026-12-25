@@ -14,7 +14,7 @@ static func run(suite: Node) -> void:
 	await suite.frames(3)
 	var still: bool = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", false)
-	for discovery: Callable in [ladybug_boat, blossom_shower, fountain_fish, lake_stones]:
+	for discovery: Callable in [ladybug_boat, blossom_shower, fountain_fish, lake_stones, flour_board]:
 		await discovery.call(suite, main)
 	randomize()
 	Settings.set_value("reduced_motion", still)
@@ -797,6 +797,307 @@ static func _skim(game: Node3D, seconds: float) -> Dictionary:
 	return out
 
 
+# --- Autumn: flour-covered fingers ----------------------------------------------
+
+static func flour_board(suite: Node, main: Main) -> void:
+	const Flour := preload("res://scripts/world/wonders/flour_board.gd")
+	const Slate := preload("res://scripts/world/wonders/slate.gd")
+	var world := main.world
+	var child := world.player
+	var room: BakeryRoom = world.regions.village_bakery
+	var board: Flour = room.get_node("FlourBoard")
+	var stand := board.to_global(Flour.STAND)
+	await _day(suite, 50)
+	await _stand(suite, world, room, 0, 2.3)
+	world.settle()
+	suite.check(not board.visible and board.slate == null and _at_rest(board) and child._thing_at(_seen_at(child, _on(board, Vector2.ZERO))) != board.use, "in summer it is only a table, and keeps no picture")
+	await _day(suite, 76)
+	var saved := _memory()
+	await suite.frames(4)
+	suite.check(board.visible and board.slate.marks == 0 and board.slate.has_near(Flour.DRAWN, .2, Slate.LINE) and board.slate.has_near(Flour.DRAWN + Vector2(.31, 0), .1, Slate.HAND), "with the harvest it is white with flour, and somebody has drawn in it")
+	suite.check(_asleep(board) and _drawn(board) == 2, "nothing works, and it is drawn in %d goes" % _drawn(board))
+
+	# The first tap: the child walks round the table, and a hand is where it was touched.
+	world.rig.snap()
+	await suite.frames(1)
+	var spot := Vector2(.23, -.25)
+	_tap(child, _on(board, spot))
+	suite.check(child.walk_goal() != null and board.slate.marks == 0, "from the door the child walks over first")
+	for i in 500:
+		if board.slate.marks > 0:
+			break
+		await suite.get_tree().physics_frame
+	suite.check(board.slate.marks == 1 and child.global_position.distance_to(stand) < .35 and board.slate.has_near(spot, .06, Slate.HAND), "stands behind the table, and a hand is just where the finger was")
+	for i in 50:
+		await suite.get_tree().process_frame
+	world.rig.snap()
+	var close := world.rig.camera.global_position.distance_to(board.to_global(Vector3.UP * Flour.HIGH))
+	suite.check(board.lean.is_over() and close < Flour.VIEW.distance + .3 and close > Flour.VIEW.distance - .4 and absf(wrapf(child.rotation.y - PI, -PI, PI)) < .1, "the view leans in over it (%.1f m), and the child faces us" % close)
+
+	# A finger draws, and doesn't lead the child away.
+	var here := child.global_position
+	board._strew()
+	var way := PackedVector2Array()
+	for i in 41:
+		way.append(Vector2.from_angle(PI * i / 40.0 + PI) * .15 + Vector2(-.3, -.12))
+	await _draw(suite, board, child, way)
+	suite.check(board.slate.marks == 1 and [0, 20, 40].all(func(i: int) -> bool: return board.slate.has_near(way[i], .05, Slate.LINE)) and not board.slate.has_near(Vector2(-.3, -.12), .07), "it leaves a line where it went, and nowhere else")
+	suite.check(child.global_position.distance_to(here) < .02 and not child._steering and not child._pointer_held and not board.drawing, "and the child stays")
+	var fine: PackedByteArray = board.slate._cells.duplicate()
+	board._strew()
+	var few := PackedVector2Array()
+	for i in range(0, 41, 8):
+		few.append(way[i])
+	await _draw(suite, board, child, few)
+	var other := 0
+	var of_it := 0
+	for i in fine.size():
+		of_it += int(fine[i] == Slate.LINE)
+		other += int(fine[i] != board.slate._cells[i])
+	suite.check(other <= of_it / 5, "on a slow tablet, with six touches for the whole of it, it is as round (%d of %d places differ)" % [other, of_it])
+
+	# Taps: hands, dots beside a line, and a hand where a finger rests.
+	board._strew()
+	var first: bool = board._right
+	for at: Vector2 in [Vector2(-.45, -.25), Vector2(.40, .25)]:
+		_tap_on(board, child, at)
+		await suite.frames(1)
+	suite.check(board.slate.marks >= 2 and board.slate.has_near(Vector2(-.45, -.25), .05, Slate.HAND) and board.slate.has_near(Vector2(.40, .25), .05, Slate.HAND) and board._right == first, "a tap leaves a hand, the left and the right by turns")
+	await _draw(suite, board, child, [Vector2(-.1, -.3), Vector2(.1, -.3)])
+	_tap_on(board, child, Vector2(0, -.2))
+	suite.check(board.slate.has_near(Vector2(0, -.2), .05, Slate.LINE) and not board.slate.has_near(Vector2(0, -.2), .05, Slate.HAND), "close to a line it leaves a dot: two of them are eyes")
+	board._strew()
+	var rests := Vector2(.05, -.3)
+	_touch(child, _seen_at(child, _on(board, rests)), true)
+	for i in 40:
+		board._process(STEP)
+	var rested: bool = board.slate.has_near(rests, .05, Slate.HAND) and board.drawing
+	var marks: int = board.slate.marks
+	_touch(child, _seen_at(child, _on(board, rests)), false)
+	suite.check(rested and board.slate.marks == marks and not board.drawing, "a finger that rests there leaves one, too, and no second when it is lifted")
+
+	# Drumming fingers, and a finger that never stops: no more work than a tablet can do.
+	await _afresh(suite, world, board)
+	_tap_in(board, child)
+	var painted := [0]
+	var count := func() -> void: painted[0] += 1
+	board.slate._ink.draw.connect(count)
+	for i in 60:
+		_tap_on(board, child, Vector2(.4 * sin(i * 1.7), .3 * cos(i * 2.3)))
+		await suite.get_tree().process_frame
+	suite.check(painted[0] > 10 and painted[0] <= 32 and child.global_position.distance_to(here) < .05, "sixty taps in a second are painted in %d goes, and lead nobody away" % painted[0])
+	board.slate._ink.draw.disconnect(count)
+	board._strew()
+	var round := PackedVector2Array()
+	for i in 240:
+		round.append(Vector2.from_angle(i * .21) * (.1 + .0012 * i) * Vector2(1.6, 1))
+	var before := OS.get_static_memory_usage()
+	await _draw(suite, board, child, round)
+	await suite.frames(6)
+	suite.check(board.slate._points.is_empty() and board.slate._colors.is_empty() and OS.get_static_memory_usage() - before < 1500000, "a long scribble leaves nothing behind in memory")
+	board._strew()
+	_touch(child, _seen_at(child, _on(board, Vector2(.3, -.3))), true)
+	for x in 12:
+		_move(child, _seen_at(child, _on(board, Vector2(.3 + .06 * x, -.3))))
+	var beyond: bool = board.drawing and board.slate.has_near(Vector2(.66, -.3), .05, Slate.LINE)
+	board.notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
+	suite.check(beyond and not board.drawing and not board.is_processing_input(), "a line runs out over the edge, and ends where the finger leaves the screen")
+	_touch(child, _seen_at(child, _on(board, Vector2(.3, -.3))), true)
+	var lifted := InputEventMouseMotion.new()
+	lifted.position = _seen_at(child, _on(board, Vector2(0, -.3)))
+	child.get_viewport().push_input(lifted, true)
+	suite.check(not board.drawing and not board.slate.has_near(Vector2(0, -.3), .04), "a finger lifted somewhere else draws no further when it comes back")
+
+	# The brush.
+	for x in 6:
+		board._print(Vector2(-.5 + .2 * x, .28 - .56 * (x % 2)))
+	var full: float = board.slate.touched()
+	await _afresh(suite, world, board)
+	_tap_in(board, child)
+	_tap_on(board, child, Flour.REST)
+	var was: Vector2 = board.brush_at
+	var jolt := 0.0
+	var off := 0.0
+	var took := 0.0
+	for i in 60 * 5:
+		_run(board)
+		jolt = maxf(jolt, was.distance_to(board.brush_at))
+		was = board.brush_at
+		off = maxf(off, maxf(absf(was.x) - Flour.TABLE.x / 2.0, absf(was.y) + Flour.BRUSH.y - Flour.TABLE.y / 2.0))
+		if board._round < 0.0:
+			took = i * STEP
+			break
+	suite.check(took > 2.0 and took < 3.5 and jolt < .04 and off < .02 and board.brush_at.distance_to(Flour.REST) < .001, "a tap on the brush: once round the table in %.1f s, evenly (%.3f m) and never off it, and back to its place" % [took, jolt])
+	suite.check(full > .2 and board.slate.touched() < full * .12, "and the flour is smooth again (%d%% touched, then %d%%)" % [roundi(full * 100), roundi(board.slate.touched() * 100)])
+	board._strew()
+	_touch(child, _seen_at(child, _on(board, Flour.REST)), true)
+	for i in 50:
+		_move(child, _seen_at(child, _on(board, Flour.REST - Vector2(.016 * i, 0))))
+		_run(board)
+	_touch(child, _seen_at(child, _on(board, Flour.REST - Vector2(.016 * 50, 0))), false)
+	for i in 30:
+		_run(board)
+	suite.check(board._round < 0.0 and board.brush_at.distance_to(Flour.REST - Vector2(.8, 0)) < .05 and not board.slate.has_near(Flour.DRAWN + Vector2(.31, 0), .1, Slate.HAND), "it comes along with a finger, wipes what it passes over, and stays where it is put down")
+
+	# Mr. Tobias.
+	await _afresh(suite, world, board)
+	_tap_in(board, child)
+	board._strew()
+	seed(4)
+	for at: Vector2 in [Vector2(.35, -.2), Vector2(-.1, -.28), Vector2(.4, .2)]:
+		_tap_on(board, child, at)
+	here = child.global_position
+	var baker: Wanderer = board._baker
+	var home := baker.position
+	var near := INF
+	var stood := false
+	var wrote := false
+	took = 0.0
+	for i in 60 * 25:
+		await suite.get_tree().physics_frame
+		near = minf(near, baker.global_position.distance_to(child.global_position))
+		stood = stood or board.visit.is_there()
+		if stood and not wrote:
+			wrote = _draw_now(board, child, Vector2(.1, -.33))
+		if stood and not board.visit.is_on():
+			took = i * STEP
+			break
+	suite.check(stood and took > 6.0 and took < 18.0 and near > .5 and board.slate.has_near(Vector2(-.47, .10), .1, Slate.HAND), "Mr. Tobias comes to look, sets his big hand beside the small ones, and goes back to his work (%.0f s, %.1f m from the child)" % [took, near])
+	suite.check(wrote and child.global_position.distance_to(here) < .1, "the child draws on meanwhile, and is in nobody's way")
+	suite.check(baker.position.distance_to(home) < .9 and baker.routine == null, "he is back at his oven")
+
+	# Leaving, at any point.
+	await _afresh(suite, world, board)
+	_tap_in(board, child)
+	world.rig.snap()
+	await suite.frames(1)
+	suite.check(not CameraRig.see_through_on, "nothing in the picture is thinned out while the child draws")
+	_touch(child, _seen_at(child, _on(board, Vector2(-.2, -.2))), true)
+	var held: bool = board.drawing
+	GameState.push_mode(GameState.Mode.MENU)
+	var ended: bool = not board.drawing and not board.is_processing_input()
+	await suite.frames(2)
+	suite.check(held and ended and not board.lean.is_over() and CameraRig.see_through_on, "the pause ends the line, and the view goes back")
+	GameState.pop_mode(GameState.Mode.MENU)
+	await _afresh(suite, world, board)
+	_tap_in(board, child)
+	world.rig.snap()
+	await suite.frames(1)
+	var floor_spot := board.to_global(Vector3(-1.5, 0, -.5))
+	_tap(child, floor_spot)
+	suite.check(child.walk_goal() != null and not board.drawing, "a tap on the floor beside it means: walk on")
+	for i in 60:
+		await suite.get_tree().physics_frame
+	suite.check(not board.lean.is_over() and CameraRig.see_through_on, "and the view follows")
+	child.stop()
+	await _stand(suite, world, room, 2.2, 1.9)
+	await _afresh(suite, world, board)
+	marks = board.slate.marks
+	suite.check(_slide(child, _on(board, Vector2.ZERO)) and board.slate.marks == marks and not board.drawing, "a finger that slides over the table from farther off still leads the child")
+	await _stand(suite, world, room, 3.72, -1.25, PI)
+	_tap_in(board, child)
+	_touch(child, _seen_at(child, _on(board, Vector2.ZERO)), true)
+	board._process(9.0)
+	await suite.frames(6)
+	suite.check(_asleep(board) and not board.drawing and CameraRig.see_through_on, "a tablet put away in the middle of a line wakes to a table at rest")
+	_tap_in(board, child)
+	_tap_on(board, child, Vector2(.3, -.3))
+	Days.day_started.emit(76)
+	await suite.frames(6)
+	suite.check(_asleep(board) and board.slate.marks == 0 and not board.slate.has_near(Vector2(.3, -.3), .06), "a new morning brings fresh flour")
+
+	# What else is there keeps its touches.
+	suite.check(not board.use.is_marked() and not board.use in Interaction.nearby() and board.use.finished_today(), "no light, picture or button points at it")
+	var lost := []
+	var share := 0.0
+	BakeryRoom.send_flour()
+	await _day(suite, 77)
+	for from: Vector2 in [Vector2(0, 2.3), Vector2(2.2, 1.9), Vector2(-2.3, 1.2), Vector2(2.6, 1.7)]:
+		await _stand(suite, world, room, from.x, from.y)
+		var kept := _keeps_touches(child, board.use)
+		lost.append_array(kept.lost)
+		share = maxf(share, kept.share)
+	suite.check(room._delivery.visible and lost.is_empty() and share < .05, "the door, the stool and the morning's flour keep their touches; the table takes at most %d%% of the view %s" % [roundi(share * 100), lost.slice(0, 4)])
+	WorldState.clear_fact("discovery.flour.deliveries")
+	await _day(suite, 76)
+	await _stand(suite, world, room, 3.72, -1.25, PI)
+
+	# Less motion.
+	Settings.set_value("reduced_motion", true)
+	_tap_in(board, child)
+	await suite.frames(4)
+	close = world.rig.camera.global_position.distance_to(board.to_global(Vector3.UP * Flour.HIGH))
+	suite.check(board.lean.is_over() and absf(close - Flour.VIEW.distance) < .3, "with Less motion the view is there at once, and as near (%.1f m)" % close)
+	for at: Vector2 in [Vector2(.35, -.2), Vector2(-.1, -.28), Vector2(.4, .2)]:
+		_tap_on(board, child, at)
+	_run(board)
+	suite.check(board.slate.marks >= 3 and not board._dust.visible and not board.visit.is_on(), "hands appear without a puff")
+	await _afresh(suite, world, board)
+	suite.check(board.slate.has_near(Vector2(-.47, .10), .1, Slate.HAND), "and when the child has gone, Mr. Tobias has been there")
+	_tap_in(board, child)
+	_tap_on(board, child, Flour.REST)
+	suite.check(board._round < 0.0 and board.brush_at.distance_to(Flour.REST) < .001 and board.slate.touched() < .1, "the brush has done its work at once")
+	Settings.set_value("reduced_motion", false)
+	board.settle()
+	await suite.frames(6)
+	suite.check(_asleep(board) and _memory() == saved, "flour leaves nothing in the save or the journal")
+	await _day(suite, 100)
+	suite.check(not board.visible and board.slate == null and _at_rest(board), "and in winter the table is only a table again")
+
+
+## A place on something to draw on, in the world.
+static func _on(board: Node3D, at: Vector2) -> Vector3:
+	return board.sheet.to_global(Vector3(at.x, at.y, 0))
+
+
+## Beside it already, with the view leaning in, as after the first tap.
+static func _tap_in(board: Node3D, child: Player) -> void:
+	child.teleport(board.to_global(board.snug) + Vector3.UP * .05, board.facing)
+	board.look_closely()
+	board.set_process(true)
+	(child.camera.get_parent() as CameraRig).snap()
+
+
+## A finger or the mouse, all the way through the game's own input.
+static func _touch(child: Player, at: Vector2, down: bool) -> void:
+	var touch := InputEventMouseButton.new()
+	touch.button_index = MOUSE_BUTTON_LEFT
+	touch.pressed = down
+	touch.position = at
+	touch.global_position = at
+	touch.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	child.get_viewport().push_input(touch, true)
+
+
+static func _move(child: Player, at: Vector2) -> void:
+	var slide := InputEventMouseMotion.new()
+	slide.position = at
+	slide.global_position = at
+	slide.button_mask = MOUSE_BUTTON_MASK_LEFT
+	child.get_viewport().push_input(slide, true)
+
+
+static func _tap_on(board: Node3D, child: Player, at: Vector2) -> void:
+	_touch(child, _seen_at(child, _on(board, at)), true)
+	_touch(child, _seen_at(child, _on(board, at)), false)
+
+
+static func _draw(suite: Node, board: Node3D, child: Player, way: PackedVector2Array) -> void:
+	_touch(child, _seen_at(child, _on(board, way[0])), true)
+	for at in way:
+		_move(child, _seen_at(child, _on(board, at)))
+	_touch(child, _seen_at(child, _on(board, way[-1])), false)
+	await suite.frames(1)
+
+
+## A short line while something else goes on there. Says whether it is there.
+static func _draw_now(board: Node3D, child: Player, at: Vector2) -> bool:
+	_touch(child, _seen_at(child, _on(board, at)), true)
+	_move(child, _seen_at(child, _on(board, at + Vector2(.1, 0))))
+	_touch(child, _seen_at(child, _on(board, at + Vector2(.1, 0))), false)
+	return board.slate.has_near(at + Vector2(.08, 0), .05, board.slate.LINE)
+
+
 ## One frame for a toy and whatever moves in it.
 static func _run(toy: Node3D, delta := STEP) -> void:
 	for part: Node in [toy] + toy.find_children("*", "", true, false):
@@ -905,5 +1206,8 @@ static func _drawn(toy: Node3D) -> int:
 
 
 ## What a play must never touch: the child's garden, and the pages of the journal.
+## (The clock of the free play before the evening runs on, whatever a child does.)
 static func _memory() -> Array:
-	return [WorldState.to_save().hash(), Journal.entries().size()]
+	var garden := WorldState.to_save().duplicate()
+	garden.erase("valley.free_play")
+	return [garden.hash(), Journal.entries().size()]
