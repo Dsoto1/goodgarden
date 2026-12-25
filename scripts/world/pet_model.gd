@@ -40,14 +40,21 @@ static func make(kind: String, look := {}) -> Node3D:
 
 ## The whole pet as one mesh with one surface.
 static func _shape(kind: String, look: Dictionary) -> Mesh:
-	var root := _cat(look) if kind == "cat" else _bunny(look) if kind == "bunny" else _bird(look)
-	if look.has("ribbon"):
-		var at: Array = {"cat": [Vector3(0, 0.324, -0.063), 1.0], "bunny": [Vector3(0, 0.3, -0.05), 1.0], "bird": [Vector3(0, 0.142, -0.004), 0.5]}[kind]
-		_ribbon(root, at[0], at[1], look.ribbon)
+	var root := parts(kind, look)
 	StaticBatch.bake_accessories(root)
 	var mesh := (root.get_child(0) as MeshInstance3D).mesh
 	root.free()
 	return mesh
+
+
+## The pieces a cat, bunny or bird is made of, before they are joined into one
+## mesh (KittenJoints hangs the same pieces of the cat on its joints).
+static func parts(kind: String, look: Dictionary) -> Node3D:
+	var root := _cat(look) if kind == "cat" else _bunny(look) if kind == "bunny" else _bird(look)
+	if look.has("ribbon"):
+		var at: Array = {"cat": [Vector3(0, 0.324, -0.063), 1.0], "bunny": [Vector3(0, 0.3, -0.05), 1.0], "bird": [Vector3(0, 0.142, -0.004), 0.5]}[kind]
+		_ribbon(root, at[0], at[1], look.ribbon)
+	return root
 
 
 static var _soft := {} # material instance id -> the same colour with a soft finish
@@ -71,6 +78,11 @@ static func _one_finish(root: Node3D) -> void:
 static func coat_color(kind: String, look: Dictionary) -> String:
 	var default: String = {"cat": "ginger", "bunny": "brown", "bird": "bluebird"}.get(kind, "")
 	return str(Pets.COATS.get(str(look.get("coat", default)), "cloth_gold"))
+
+
+## The cat's question-mark tail, from the root to the tip.
+const CAT_TAIL := [Vector3(0, 0.196, 0.186), Vector3(0.014, 0.226, 0.254), Vector3(0.035, 0.275, 0.3),
+	Vector3(0.061, 0.34, 0.327), Vector3(0.093, 0.404, 0.32), Vector3(0.129, 0.444, 0.294), Vector3(0.17, 0.439, 0.26)]
 
 
 ## Rounded head and haunches, tapered ears, a question-mark tail. Ring
@@ -97,11 +109,9 @@ static func _cat(look: Dictionary) -> Node3D:
 	if marks == "tabby":
 		for i in 3:
 			MeshKit.sphere(root, 0.126, Vector3(0, 0.188, -0.026 + 0.062 * i), stripe, Vector3(0.97, 1, 0.16), 14, 6)
-	var tail := [Vector3(0, 0.196, 0.186), Vector3(0.014, 0.226, 0.254), Vector3(0.035, 0.275, 0.3),
-		Vector3(0.061, 0.34, 0.327), Vector3(0.093, 0.404, 0.32), Vector3(0.129, 0.444, 0.294), Vector3(0.17, 0.439, 0.26)]
-	for i in tail.size() - 1:
-		var start: Vector3 = tail[i]
-		var end: Vector3 = tail[i + 1]
+	for i in CAT_TAIL.size() - 1:
+		var start: Vector3 = CAT_TAIL[i]
+		var end: Vector3 = CAT_TAIL[i + 1]
 		var tint := stripe if marks == "tabby" and i % 2 else fur
 		var radius := 0.034 + 0.008 * sin(i * 0.56)
 		var link := MeshKit.cylinder(root, radius, radius, start.distance_to(end), (end + start) * 0.5, tint, 9)
