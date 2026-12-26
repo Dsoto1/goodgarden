@@ -72,6 +72,21 @@ static func grow(day: int, after_work: bool, kept := {}) -> void:
 			WorldState.set_fact("stars." + str(section[2]), day)
 
 
+## For a look at the Learning Orchard and a first celebration (orchard_gate.gd):
+## a day when "Bread to Share" is the work, and the last lesson left of a unit
+## that a grown-up planned. Its keepsake comes as soon as that one is finished,
+## in the village or from the orchard. No plan or unit of the family is used.
+const ORCHARD_DAY := 45
+
+
+static func plan_bread() -> void:
+	var items := []
+	for lesson: String in ["mill_flour", "oven_bake", "share_rolls"]:
+		var done := WorldState.has_fact(ActivityRunner.completion_fact(lesson))
+		items.append({"id": "i%d" % (items.size() + 1), "lesson": lesson, "date": LearningPlan.today(), "order": items.size(), "state": "done" if done else "planned", "unit": "preview", "theme": TranslationServer.translate("From Seed to Bread")})
+	WorldState.set_fact(LearningPlan.FACT, JSON.stringify({"items": items}))
+
+
 static func _live_through(day: int) -> void:
 	Days.current_day = day
 	for place: Dictionary in Content.get_world("regions").get("regions", []):

@@ -42,6 +42,9 @@ var _caption_timer: SceneTreeTimer
 var _invite: Button
 var _invite_heading: Label
 var _invite_card: PanelContainer
+const Gate := preload("res://scripts/learning/orchard_gate.gd")
+var _present: Button # a keepsake that waits to be opened (Milestones). Only while the orchard is there
+var _shortcut: Button # to the orchard, below the pockets
 var _note: Button # something from home that came after the letter
 var _note_id := ""
 # Let a child walk past things without a succession of big action cards.
@@ -149,6 +152,9 @@ func _ready() -> void:
 	invite.resized.connect(_fit_invite)
 	_right.add_child(invite)
 	_right.add_child(_note)
+	if Gate.open():
+		_present = _home_note("Present", "present", tr("Something for you"), "open_milestone")
+		_right.add_child(_present)
 	_right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 
 	_tiles = HBoxContainer.new()
@@ -178,6 +184,13 @@ func _ready() -> void:
 	var close := Story.hit(tr("Close"))
 	Story.place(_pocket, close, 0.876, 0, 0.12, 0.21)
 	close.pressed.connect(_show_pack.bind(false))
+	if Gate.open():
+		_shortcut = UiStyle.story_button(tr("My orchard"), true, "tree")
+		_shortcut.name = "Orchard"
+		Story.place(_pocket, _shortcut, 0.375, 0.868, 0.25, 0.115)
+		_shortcut.pressed.connect(func() -> void:
+			_show_pack(false)
+			get_tree().call_group("main", "open_orchard"))
 	_pack_title = Story.caption(_pocket, "", 35)
 	_pack_title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_pack_title.anchor_bottom = 0.115
@@ -302,20 +315,20 @@ func _ready() -> void:
 
 ## A small heart below the day's own note, only while there is something from
 ## home the child hasn't heard of. It asks for nothing and points nowhere.
-func _home_note() -> Button:
+func _home_note(called := "HomeNote", icon := "heart", says := "", opens := "open_home_note") -> Button:
 	var note := Button.new()
-	note.name = "HomeNote"
+	note.name = called
 	note.flat = true
 	note.focus_mode = Control.FOCUS_NONE
 	note.size_flags_horizontal = Control.SIZE_SHRINK_END
-	note.pressed.connect(func() -> void: get_tree().call_group("main", "open_home_note"))
+	note.pressed.connect(func() -> void: get_tree().call_group("main", opens))
 	var card := _chip()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(Icon.Glyph.new("heart", 40))
-	var words := UiStyle.label(tr("A note from home"), "SmallLabel")
+	row.add_child(Icon.Glyph.new(icon, 40))
+	var words := UiStyle.label(says if not says.is_empty() else tr("A note from home"), "SmallLabel")
 	words.autowrap_mode = TextServer.AUTOWRAP_OFF
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -430,7 +443,8 @@ func _input(event: InputEvent) -> void:
 		var uv := point / _pocket.size
 		var on_tools := Rect2(0.10, 0.24, 0.84, 0.62).has_point(uv)
 		var on_close := uv.x >= 0.87 and uv.y <= 0.22
-		if not on_tools and not on_close:
+		var on_shortcut := _shortcut != null and _shortcut.get_rect().has_point(point)
+		if not on_tools and not on_close and not on_shortcut:
 			_show_pack(false)
 			get_viewport().set_input_as_handled()
 
@@ -524,6 +538,8 @@ func refresh() -> void:
 	_invite.set_meta(&"spoken", _invite_heading.text + " " + _invite_text.text)
 	if exploring:
 		var quiet_corner := not _invite.visible or bedtime or Invitations.has_unread()
+		if _present:
+			_present.visible = not quiet_corner and not Milestones.waiting().is_empty()
 		_show_home_note({} if quiet_corner else LearningPlan.news(Days.current_day, TodaysWork.next_in(jobs).is_empty()))
 	_fit_invite.call_deferred()
 	# Finishing the last job, however it happened, is said once, after any

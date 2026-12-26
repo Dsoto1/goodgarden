@@ -1,17 +1,18 @@
 extends RefCounted
-## The Learning Orchard prototype: what it says about a child, what a finger
-## does in it, and that nothing in the game opens it.
+## The Learning Orchard: what it says about a child, what fingers do in it,
+## and that only the trial garden has a way in.
 
 const Children := preload("res://tests/orchard_children.gd")
-const Branch := preload("res://scripts/learning/orchard_branch.gd")
+const Orchard := preload("res://scripts/learning/orchard.gd")
+const Gate := preload("res://scripts/learning/orchard_gate.gd")
 const Page := preload("res://scripts/ui/orchard/orchard_page.gd")
-const Land := preload("res://scripts/ui/orchard/orchard_land.gd")
+const Grove := preload("res://scripts/ui/orchard/orchard_grove.gd")
 
 const ROOT := "math.number.one_by_one"
 const SHARING := "math.groups.fair_shares"
 const FAR := "math.fractions.compare"
 ## Nothing of the grown-ups' pages, and nothing that closes a door.
-const NEVER := ["lock", "level", "First steps", "Reaching", "%", "score", "wrong", "fail", "not yet", "too hard", "must", "missing", "missed", "remaining", "behind", "best", "points", "checked", "practised", "assisted", "independent"]
+const NEVER := ["lock", "locked", "level", "First steps", "Reaching", "%", "score", "wrong", "fail", "not yet", "too hard", "must", "missing", "missed", "remaining", "behind", "best", "points", "checked", "practised", "assisted", "independent"]
 
 
 static func run(suite: Node) -> void:
@@ -19,9 +20,13 @@ static func run(suite: Node) -> void:
 	var host := ActivityRunner.host
 	var garden: bool = Settings.garden_active
 	var level: Variant = Settings.get_value("work_level")
-	SaveService.path = "user://orchard_test/save.json"
+	var calm: Variant = Settings.get_value("reduced_motion")
+	SaveService.path = SaveService.garden_path(SaveService.TRIAL)
 	_apart(suite)
 	_child(suite)
+	_ground(suite)
+	Settings.set_value("reduced_motion", true)
+	await _meadow(suite)
 	await _wander(suite)
 	await _work(suite)
 	await _shapes(suite)
@@ -29,6 +34,7 @@ static func run(suite: Node) -> void:
 	SaveService.path = saved
 	ActivityRunner.host = host if is_instance_valid(host) else null
 	Settings.set_value("work_level", level)
+	Settings.set_value("reduced_motion", calm)
 	Settings.garden_active = garden
 
 
@@ -37,68 +43,111 @@ static func _garden(who: String, level := "younger") -> void:
 	Children.move_in(who, level)
 
 
-## A prototype: no page, scene or script of the game leads here.
+## In preview: the gate is open in the trial garden and nowhere else.
 static func _apart(suite: Node) -> void:
-	var led: Array[String] = []
-	var folders := ["res://scripts", "res://autoload", "res://scenes"]
-	while not folders.is_empty():
-		var folder: String = folders.pop_back()
-		for inside in DirAccess.get_directories_at(folder):
-			folders.append(folder.path_join(inside))
-		if folder.ends_with("ui/orchard"):
-			continue
-		for file in DirAccess.get_files_at(folder):
-			var path := folder.path_join(file)
-			if file.get_extension() in ["gd", "tscn"] and path != "res://scripts/learning/orchard_branch.gd":
-				var words := FileAccess.get_file_as_string(path)
-				if words.contains("ui/orchard/") or words.contains("orchard_branch"):
-					led.append(path)
-	suite.eq(led, [] as Array[String], "nothing in the game opens the prototype")
+	var trial := SaveService.path
+	Settings.garden_active = true
+	suite.check(Gate.open(), "the trial garden has its orchard")
+	for slot in range(1, SaveService.GARDENS + 1):
+		SaveService.path = SaveService.garden_path(slot)
+		suite.check(not Gate.open(), "garden %d has none" % slot)
+	var yard := Node3D.new()
+	suite.add_child(yard)
+	suite.check(preload("res://scripts/world/learning_tree.gd").offer(yard) == null and yard.get_child_count() == 0, "so no tree stands in a child's yard")
+	suite.check(not preload("res://scripts/ui/scrapbook_sections.gd").there(), "and the scrapbook is as it was")
+	yard.free()
+	SaveService.path = trial
+	Settings.garden_active = false
+	suite.check(not Gate.open(), "nor on the title page")
 
 
 static func _child(suite: Node) -> void:
 	_garden("new")
-	var orchard := Branch.new()
+	var orchard := Orchard.new()
 	orchard.read()
-	var all := orchard.skills()
-	suite.check(all.size() == 13 and all[0] in [ROOT, "math.measure.pour_to_mark"] and SHARING in all and FAR in all, "the branch and all it grows from (%d places)" % all.size())
-	suite.check(all.all(func(id: String) -> bool: return orchard.map.status(id) == "existing"), "work that isn't built is for the grown-ups' pages")
+	var subjects := orchard.subjects()
+	suite.eq(subjects.size(), 11, "ten subjects and the Bible")
+	suite.check(subjects.all(func(id: String) -> bool: return not orchard.subject_name(id).is_empty()), "each with a name for a child")
+	var places := []
+	var strange := []
+	for subject in subjects:
+		if subject == Orchard.SCRIPTURE:
+			continue
+		for tree in orchard.trees(subject):
+			places.append_array(tree["skills"])
+		var fresh := orchard.blossoms(subject)
+		if fresh.is_empty():
+			strange.append(subject)
+	# Spelling begins with letters that reading brings.
+	suite.eq(strange, ["spelling"], "something is in blossom in every other subject on the first day")
+	suite.check(orchard.skills("spelling").all(func(id: String) -> bool: return orchard.look(orchard.way_to(id)) == "blossom"), "and what isn't leads back to a blossom")
+	strange.clear()
+	suite.eq(places.size(), orchard.map.skills.keys().filter(func(id: String) -> bool: return orchard.map.status(id) == "existing" and orchard.map.skill(id)["subject"] != Orchard.SCRIPTURE).size(), "every skill of the curriculum that the garden has work for has one place")
+	suite.check(places.size() > 100 and places.all(func(id: String) -> bool: return orchard.map.status(id) == "existing"), "work that isn't built is only a bud (%d places)" % places.size())
 	suite.eq([orchard.look(ROOT), orchard.look(SHARING), orchard.look(FAR)], ["blossom", "ahead", "ahead"], "on the first day the roots are in blossom")
-	suite.eq([orchard.blossoms()[0], orchard.way_to(FAR), orchard.basket().size()], [ROOT, ROOT, 0], "the trunk comes first, and every branch leads back to it")
+	suite.check(orchard.current() in places and orchard.way_to(FAR) == ROOT, "a new child begins at a blossom, and every branch leads back to it")
 	suite.check(orchard.lessons(FAR)[0]["level"] == "oldest" and orchard.lessons(ROOT)[0]["level"] == "", "work for later opens the way it is made for later")
-	suite.eq(orchard.lessons("math.fractions.parts_of_whole").slice(0, 1), [{"id": "share_pies", "level": "", "done": false}], "a small child meets slices of pie before written fractions")
-	suite.eq(orchard.stories().map(func(s: Dictionary) -> String: return s["activity"]), ["fishers", "sower", "mustard_seed", "calming_storm", "jesus_and_children"], "five stories of Mark, in the book's order")
+	suite.check(orchard.leads_to(ROOT).size() > 1 and places.any(func(id: String) -> bool: return not orchard.crosses(id).is_empty()), "what comes next can be seen, and work that reaches another subject")
+	for pair: Array in orchard.paths():
+		if orchard.map.crossings(pair[0]).filter(func(c: Dictionary) -> bool: return pair[1] in [orchard.subject_of(c["from"]), orchard.subject_of(c["to"])]).is_empty():
+			strange.append(pair)
+	suite.check(strange.is_empty() and orchard.paths().size() >= 8, "a path in the grass only where one subject really leans on another %s" % [strange])
 	_garden("begun")
 	orchard.read()
 	suite.eq([orchard.look(ROOT), orchard.look(SHARING), orchard.look("math.fractions.parts_of_whole"), orchard.look("math.groups.times")], ["fruit", "fruit", "blossom", "ahead"], "what was done bears fruit, what comes next is in blossom")
 	suite.check("share_seeds" in orchard.done(SHARING) and orchard.lessons(SHARING)[0]["done"], "work done with help is fruit like any other, and comes first to do again")
-	suite.eq(orchard.stories().filter(func(s: Dictionary) -> bool: return s["opened"]).map(func(s: Dictionary) -> String: return s["activity"]), ["sower"], "an opened story has its ribbon")
-	suite.check(orchard.basket().size() == 4 and orchard.basket().all(func(one: Dictionary) -> bool: return one["id"] != "sower"), "a story is never counted among the work")
+	var opened := []
+	for book in orchard.books():
+		for story: Dictionary in orchard.stories(book):
+			if orchard.is_opened(story["activity"]):
+				opened.append(story["activity"])
+	suite.eq(opened, ["sower"], "an opened story has its ribbon, and no other")
+	suite.check(orchard.place_of("sower").is_empty() and orchard.done(ROOT).all(func(id: String) -> bool: return orchard.map.passage_of(id).is_empty()), "a story is never counted among the work")
+	suite.eq(orchard.subject_of(orchard.current()), orchard.subject_of(orchard.place_of("home_pour_water")), "\"Where I was\" is the place of the last work done")
 	for level: String in LearningRecord.LEVELS:
 		_garden("begun", level)
 		orchard.read()
-		suite.eq(all.filter(func(id: String) -> bool: return orchard.lessons(id).filter(func(row: Dictionary) -> bool: return not row["done"]).is_empty()), [], "%s: every place has something new to open, with fruit or without" % level)
+		suite.eq(orchard.skills("math").filter(func(id: String) -> bool: return orchard.lessons(id).filter(func(row: Dictionary) -> bool: return not row["done"]).is_empty()), [], "%s: every place in math has something new to open, with fruit or without" % level)
 	var fruit := {}
 	_garden("grown")
 	orchard.read()
-	for id in all:
+	for id: String in places:
 		fruit[id] = orchard.done(id)
 	var lost := []
 	for next: String in ["older", "oldest", "younger"]:
 		Settings.set_value("work_level", next)
 		orchard.read()
-		for id in all:
+		for id: String in places:
 			for lesson: String in fruit[id]:
 				if lesson not in orchard.done(id):
 					lost.append([next, id, lesson])
 	suite.eq(lost, [], "no fruit ever goes when the level changes")
-	for topic in orchard.joins():
-		suite.check(Land.TOPICS.has(topic["id"]) and Land.TOPICS[topic["id"]][1] in topic["skills"], "the garland of \"%s\" is tied to work that has it" % topic["label"])
-	var bare := all.filter(func(id: String) -> bool: return str(orchard.map.skill(id).get("child", "")).is_empty())
-	suite.eq(bare, [], "each place has a sentence for a child")
 
 
-static func _open(suite: Node, box := Vector2(1280, 720), text := 1.0) -> Array:
+## Every subject finds room for all it has, at any size of words.
+static func _ground(suite: Node) -> void:
+	_garden("grown")
+	var orchard := Orchard.new()
+	orchard.read()
+	var wrong := []
+	for text: float in [1.0, UiStyle.MAX_TEXT]:
+		Settings.set_value("text_scale", text)
+		for subject in orchard.subjects():
+			var on: Page.Ground = Page.Arbour.new() if subject == Orchard.SCRIPTURE else Grove.new()
+			on.lay(orchard, subject)
+			var ids := on.places.keys()
+			for id: String in ids:
+				if minf(on.size_of(id).x, on.size_of(id).y) < 130.0 or not Rect2(Vector2.ZERO, on.size).encloses(on.reach(id)):
+					wrong.append([subject, id])
+				for other: String in ids:
+					if other > id and on.reach(id).intersects(Rect2(on.places[other] - on.size_of(other) / 2.0, on.size_of(other)).grow(-10)):
+						wrong.append([subject, id, other])
+			on.free()
+	Settings.set_value("text_scale", 1.0)
+	suite.eq(wrong, [], "in every subject places are large, stand apart and stay on the ground")
+
+
+static func _open(suite: Node, box := Vector2(1280, 720), text := 1.0, at := "") -> Array:
 	var room := Control.new()
 	room.theme = UiStyle.build_theme(text)
 	room.size = box
@@ -110,8 +159,8 @@ static func _open(suite: Node, box := Vector2(1280, 720), text := 1.0) -> Array:
 	room.add_child(page)
 	room.add_child(desk)
 	ActivityRunner.host = desk
-	page.show_orchard()
-	suite.check(page.find_child("Leave", true, false) != null and page.spots.is_empty(), "the way back is there at once, before anything is planted")
+	page.show_orchard(at)
+	suite.check(page.find_child("Leave", true, false) != null and page.ground == null, "the way back is there at once, before anything is planted")
 	await page.planted
 	await suite.frames(3)
 	return [room, page]
@@ -137,8 +186,33 @@ static func _finger(suite: Node, from: Vector2, to := Vector2.INF) -> void:
 	await suite.frames(3)
 
 
+## Two fingers, from one distance apart to another.
+static func _pinch(suite: Node, page: Page, middle: Vector2, from: float, to: float) -> void:
+	for n in 7:
+		var apart := lerpf(from, to, n / 6.0) / 2.0
+		for finger in 2:
+			var at := middle + Vector2(apart if finger else -apart, 0)
+			if n == 0:
+				var press := InputEventScreenTouch.new()
+				press.index = finger
+				press.pressed = true
+				press.position = at
+				page._gui_input(press)
+			else:
+				var drag := InputEventScreenDrag.new()
+				drag.index = finger
+				drag.position = at
+				page._gui_input(drag)
+	for finger in 2:
+		var lift := InputEventScreenTouch.new()
+		lift.index = finger
+		lift.position = middle
+		page._gui_input(lift)
+	await suite.frames(3)
+
+
 static func _on_screen(page: Page, id: String) -> Vector2:
-	return page.land.position + page.spots[id].middle() * page.land.scale
+	return page.ground.position + page.ground.places[id] * page.ground.scale
 
 
 static func _words(page: Control) -> String:
@@ -151,22 +225,69 @@ static func _words(page: Control) -> String:
 	return " | ".join(out)
 
 
-static func _wander(suite: Node) -> void:
+static func _learned(suite: Node, page: Page) -> void:
+	while not page._to_learn.is_empty():
+		await suite.get_tree().process_frame
+
+
+static func _meadow(suite: Node) -> void:
 	_garden("begun")
-	var calm: Variant = Settings.get_value("reduced_motion")
-	Settings.set_value("reduced_motion", true)
 	var facts := JSON.stringify(WorldState.to_save())
 	var made := await _open(suite)
 	var page: Page = made[1]
-	var start := page.land.position
-	suite.check(page.spots.size() == 13 + 5 + 1 + 2 and page.near, "thirteen places, five stories, the book and two garlands")
-	await _finger(suite, Vector2(640, 60), Vector2(840, 200))
-	suite.check(page.land.position.is_equal_approx(page._within(start + Vector2(200, 140))) and not is_instance_valid(page.card), "a finger that moves looks round and opens nothing")
-	page.look_at_spot(SHARING, false)
-	var drawn := page.land.position
+	await _learned(suite, page)
+	suite.check(page.ground == page.meadow and page.meadow.spots.size() == 11, "it opens on all the trees, and each can be tapped")
+	var room := Rect2(Vector2.ZERO, page.size).grow(1)
+	suite.check(page.meadow.places.keys().all(func(id: String) -> bool: return room.encloses(Rect2(page.meadow.position + page.meadow.reach(id).position * page.meadow.scale, page.meadow.reach(id).size * page.meadow.scale))), "all of it is on one screen")
+	suite.check(page.meadow.places.keys().all(func(id: String) -> bool: return (page.meadow.size_of(id) * page.meadow.scale).x >= 130.0), "with large trees for small fingers")
+	suite.check(page.meadow._known["math"]["fruit"] > 0 and page.meadow.now == page.orchard.subject_of(page.orchard.current()), "what was done shows from afar, and the bluebird where the child was")
+	await _finger(suite, _on_screen(page, "nature"))
+	suite.check(page.ground is Grove and page.ground.id == "nature", "a tap goes in among a subject's trees")
+	var spots := page.ground.spots.size()
+	suite.check(spots > 0 and spots < page.ground.places.size(), "with buttons only for the %d of %d places in sight" % [spots, page.ground.places.size()])
+	page.step_out()
+	suite.check(page.ground == page.meadow and page.meadow.visible, "one button goes back to all of them")
+	await suite.frames(2)
+	await _pinch(suite, page, _on_screen(page, "math"), 160, 420)
+	suite.check(page.ground != page.meadow and page.ground.id == "math", "two fingers that spread go in to the nearest tree")
+	var near := page.zoom
+	await _pinch(suite, page, Vector2(640, 300), 500, 380)
+	suite.check(page.ground.id == "math" and page.zoom < near - 0.1, "closing them stands back a little")
+	for n in 4:
+		await _pinch(suite, page, Vector2(640, 300), 600, 150)
+	suite.check(page.ground == page.meadow and page._fingers.is_empty(), "and further, back to the whole meadow")
+	page.show_mine()
+	await suite.frames(3)
+	suite.check(page.orchard.current() in page.ground.places and Rect2(Vector2.ZERO, page._room()).has_point(_on_screen(page, page.orchard.current())), "\"Where I was\" goes there from anywhere")
+	page.visit("sower")
+	await suite.frames(3)
+	suite.check(page.ground.id == Orchard.SCRIPTURE and is_instance_valid(page.card), "a card leads to another subject's place")
+	suite.eq(JSON.stringify(WorldState.to_save()), facts, "looking writes nothing")
+	page.close()
+	await suite.frames(2)
+	made[0].queue_free()
+	for to: String in ["share_rolls", "math", FAR, "sower"]:
+		made = await _open(suite, Vector2(1280, 720), 1.0, to)
+		suite.check(made[1].ground != made[1].meadow, "it can open straight at %s" % to)
+		made[1].close()
+		made[0].queue_free()
+
+
+static func _wander(suite: Node) -> void:
+	_garden("begun")
+	var facts := JSON.stringify(WorldState.to_save())
+	var made := await _open(suite, Vector2(1280, 720), 1.0, SHARING)
+	var page: Page = made[1]
+	page._look_at(page.ground.size / 2.0, false)
+	var start := page.ground.position
+	await _finger(suite, Vector2(640, 60), Vector2(840, 160))
+	suite.check(page.ground.position.is_equal_approx(page._within(start + Vector2(200, 100))) and not is_instance_valid(page.card), "a finger that moves looks round and opens nothing")
+	page.look_at_place(SHARING, false)
+	await suite.frames(3)
+	var drawn := page.ground.position
 	await _finger(suite, _on_screen(page, SHARING))
 	suite.check(is_instance_valid(page.card) and page.card.body.find_children("Lesson_*", "Button", true, false).size() == 3, "a tap opens a card with work to do")
-	suite.check(page.land.position != drawn and _on_screen(page, SHARING).x < page.card.position.x - 60, "and the tree moves over, so that the place stays in sight beside it")
+	suite.check(page.ground.position != drawn and _on_screen(page, SHARING).x < page.card.position.x - 60, "and the tree moves over, so that the place stays in sight beside it")
 	page.visit(FAR)
 	suite.check(page.card.body.find_child("Way", true, false) != null and page.card.body.find_children("Lesson_*", "Button", true, false).size() == 3, "a place further along shows where it grows from, and can be tried now")
 	(page.card.body.find_child("Lesson_*", true, false) as Button).pressed.emit()
@@ -177,16 +298,36 @@ static func _wander(suite: Node) -> void:
 	page.card.back()
 	await suite.frames(1)
 	suite.check(is_instance_valid(page.card) and page.card.body.find_child("Way", true, false) != null, "Back goes to the card before")
+	page.card.back()
+	await suite.frames(2)
+	suite.check(not is_instance_valid(page.card), "and Back again leaves the tree")
+	page.show_whole(true)
+	await suite.frames(3)
+	var room := Rect2(Vector2.ZERO, page.size).grow(1)
+	suite.check(page.ground.places.keys().all(func(id: String) -> bool: return room.has_point(_on_screen(page, id))) and page.ground.spots.is_empty(), "every place of a subject can be seen at once, without a single button")
+	await _finger(suite, _on_screen(page, SHARING))
+	suite.check(page.zoom == page.ground.near and not is_instance_valid(page.card) and room.has_point(_on_screen(page, SHARING)), "a tap from there comes closer")
+	var new := []
+	for n in page.orchard.blossoms("math").size():
+		page._show_new()
+		new.append(page._last_new)
+	suite.check(new.size() > 2 and new.size() == page.orchard.blossoms("math").filter(func(id: String) -> bool: return id in new).size(), "the bluebird shows each blossom in turn")
+	# Every card there is, in every subject.
 	var said := ""
-	for id: String in page.spots:
-		page.visit(id)
-		said += _words(page)
-		for row in page.card.body.find_children("Lesson_*", "Button", true, false):
-			page.card.show_lesson(str(row.name).trim_prefix("Lesson_"), "", id)
-			said += _words(page)
-			page.card.back()
-	page._open_card().show_basket()
-	said += _words(page)
+	var bare := []
+	for subject in page.orchard.subjects():
+		page.enter(subject)
+		for id: String in page.ground.places:
+			page.visit(id)
+			said += _words(page.card) + " | "
+			if page.card.body.get_child_count() < 2:
+				bare.append(id)
+			if page.ground.kinds[id] == "skill" and str(page.orchard.map.skill(id).get("child", "")).is_empty():
+				bare.append(id)
+	for topic: String in page.orchard.map.topics:
+		page.card.show_topic(topic)
+		said += _words(page.card) + " | "
+	suite.eq(bare, [], "every place has its card, with a sentence for a child")
 	var found := []
 	for word: String in NEVER:
 		var look_for := RegEx.create_from_string("(?i)[^|]*" + ("\\b%s\\b" % word if word != "%" else word) + "[^|]*")
@@ -196,34 +337,18 @@ static func _wander(suite: Node) -> void:
 			if not line.contains("“") and not line.begins_with(TranslationServer.translate("At home:")):
 				found.append(line)
 	suite.eq(found, [], "no card speaks of locks, marks or levels")
-	var story: Page.Spot = page.spots["calming_storm"]
-	suite.check(story.look == "" and story.fruit.is_empty() and not story.opened, "a story has no state, whatever was read")
-	page.card.back()
-	await suite.frames(2)
-	suite.check(not is_instance_valid(page.card), "and Back again leaves the tree")
-	page.show_whole(true)
-	suite.check(page.spots.values().all(func(s: Control) -> bool: return Rect2(Vector2.ZERO, page.size).grow(1).encloses(Rect2(page.land.position + s.position * page.land.scale, s.size * page.land.scale))), "every place can be seen at once")
-	await _finger(suite, _on_screen(page, "sower"))
-	suite.check(page.near and is_instance_valid(page.card), "a tap from there comes closer and opens it")
-	var new := []
-	for n in page.orchard.blossoms().size():
-		page._show_new()
-		new.append(page._last_new)
-	suite.eq(new, page.orchard.blossoms(), "the bluebird shows each blossom in turn")
-	suite.eq(JSON.stringify(WorldState.to_save()), facts, "looking writes nothing")
+	suite.eq(JSON.stringify(WorldState.to_save()), facts, "and looking at all of it writes nothing")
 	page.close()
 	await suite.frames(2)
 	made[0].queue_free()
-	Settings.set_value("reduced_motion", calm)
 
 
 static func _work(suite: Node) -> void:
 	_garden("begun")
-	Settings.set_value("reduced_motion", true)
 	var mode := GameState.mode()
-	var made := await _open(suite)
-	var page: Page = made[1]
 	var next := "math.fractions.parts_of_whole"
+	var made := await _open(suite, Vector2(1280, 720), 1.0, next)
+	var page: Page = made[1]
 	page.visit(next)
 	var lesson: Dictionary = page.orchard.lessons(next)[0]
 	suite.check(lesson["level"] == "" and page.card.body.find_child("Lesson_" + str(lesson["id"]), true, false) != null, "the child's own work comes first")
@@ -239,23 +364,22 @@ static func _work(suite: Node) -> void:
 	suite.check(page.play(lesson["id"], lesson["level"], next), "and it can be opened again")
 	ActivityRunner._on_workspace_finished({}, ActivityRunner.workspace)
 	await suite.frames(3)
-	suite.check(page.visible and page.orchard.look(next) == "fruit" and page.spots[next].fruit.size() == 1, "done, it bears fruit at once")
+	suite.check(page.visible and page.orchard.look(next) == "fruit" and page.ground.fruit_on(next).size() == 1, "done, it bears fruit at once")
 	suite.check(page.card.body.get_child(1) is Label and page.card.body.get_child(1).text.contains(TranslationServer.translate(Content.get_activity(lesson["id"]).title)), "and the card says what it grew from")
 	var changed: Array = WorldState.to_save().keys().filter(func(k: String) -> bool: return not facts.has(k) or facts[k] != WorldState.get_fact(k))
 	suite.eq(changed, [LearningRecord.FACT], "nothing in the village has changed")
 	var kept: Dictionary = JSON.parse_string(SaveService.save_text())
-	var again := Branch.new()
+	var again := Orchard.new()
 	again.read(kept)
-	suite.check(lesson["id"] in again.done(next), "a saved garden grows the same tree")
+	suite.check(lesson["id"] in again.done(next) and again.current() == again.place_of(lesson["id"]), "a saved garden grows the same tree")
 	suite.check(page.play("calming_storm", "", "calming_storm"), "a story opens too")
 	ActivityRunner._on_workspace_finished({}, ActivityRunner.workspace)
 	await suite.frames(3)
-	suite.check(page.spots["calming_storm"].opened and page.orchard.basket().all(func(one: Dictionary) -> bool: return one["id"] != "calming_storm"), "it has its ribbon, and no fruit")
+	suite.check(page.orchard.is_opened("calming_storm") and page.orchard.place_of("calming_storm").is_empty(), "it has its ribbon, and no fruit")
 	page.close()
 	await suite.frames(2)
 	suite.eq(GameState.mode(), mode, "closing gives the garden back")
 	made[0].queue_free()
-	Settings.set_value("reduced_motion", false)
 
 
 static func _shapes(suite: Node) -> void:
@@ -265,23 +389,15 @@ static func _shapes(suite: Node) -> void:
 		var made := await _open(suite, shape[0], shape[1])
 		var page: Page = made[1]
 		var where := "%s at %s" % [shape[0], shape[1]]
-		var small := []
-		var over := []
-		for id: String in page.spots:
-			var spot: Control = page.spots[id]
-			if minf(spot.size.x, spot.size.y) < 130.0 or not Rect2(Vector2.ZERO, Land.LAND).encloses(spot.reach()):
-				small.append(id)
-			for other: String in page.spots:
-				if other > id and spot.reach().intersects(Rect2(page.spots[other].position, page.spots[other].size).grow(-10)):
-					over.append([id, other])
-		suite.check(small.is_empty() and over.is_empty(), "%s: places are large and stand apart %s %s" % [where, small, over])
-		for open: bool in [false, true]:
-			if open:
+		for step: String in ["the meadow", "a subject", "a card"]:
+			if step == "a subject":
+				page.enter("math", SHARING)
+			elif step == "a card":
 				page.visit(SHARING)
 			await suite.frames(3)
 			var buttons := page._bar.get_children().filter(func(b: Button) -> bool: return b.visible)
-			var room := Rect2(Vector2.ZERO, page._room())
-			suite.check(buttons.all(func(b: Button) -> bool: return room.encloses(Rect2(b.global_position - page.global_position, b.size)) and b.size.y >= 54), "%s: every button is on the page%s" % [where, " beside a card" if open else ""])
+			var on := Rect2(Vector2.ZERO, Vector2(page._room().x, page.size.y))
+			suite.check(buttons.size() >= 2 and buttons.all(func(b: Button) -> bool: return on.encloses(Rect2(b.global_position - page.global_position, b.size)) and b.size.y >= 54), "%s: every button is on the page in %s" % [where, step])
 		suite.check(Rect2(Vector2.ZERO, page.size).encloses(Rect2(page.card.position, page.card.size)) and page.card._foot.get_children().all(func(b: Control) -> bool: return page.card.get_global_rect().encloses(b.get_global_rect())), "%s: the card fits, with its buttons" % where)
 		page.close()
 		await suite.frames(2)

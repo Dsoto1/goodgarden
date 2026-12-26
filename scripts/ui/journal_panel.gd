@@ -33,6 +33,12 @@ var _index := -1
 var _return_day := 1
 var _shelf := false
 const PER_PAGE := 6
+const Sections := preload("res://scripts/ui/scrapbook_sections.gd")
+## The part of the scrapbook that is open (scrapbook_sections.gd), its pages,
+## and the five big tabs that stand on the left where the picture was.
+var _section := ""
+var _items: Array = []
+var _tabs: VBoxContainer
 var _scroll: ScrollContainer
 
 
@@ -59,6 +65,8 @@ func show_journal(album := false, entry := {}, pictures := false) -> void:
 	_print_button = Story.hit(tr("Open my scrapbook"))
 	_print_button.pressed.connect(_press_picture)
 	Story.place(book, _print_button, .115, .29, .34, .426)
+	if Sections.there():
+		_add_tabs(book)
 	_album_button = UiStyle.story_button(tr("My scrapbook"), true, "book")
 	_album_button.add_theme_font_size_override("font_size", 27)
 	_album_button.pressed.connect(_toggle_album)
@@ -115,6 +123,51 @@ func show_journal(album := false, entry := {}, pictures := false) -> void:
 	AudioService.narrate(_spoken_page())
 
 
+## The scrapbook at one of its sections, from the orchard.
+func show_section(section: String) -> void:
+	show_journal(false, {}, true)
+	_open_section(section)
+
+
+func _add_tabs(book: Control) -> void:
+	_tabs = VBoxContainer.new()
+	_tabs.name = "Sections"
+	_tabs.add_theme_constant_override("separation", 4)
+	Story.place(book, _tabs, .124, .3, .322, .425)
+	for section: String in Sections.SECTIONS:
+		var about: Array = Sections.SECTIONS[section]
+		var b := UiStyle.story_button(tr(about[0]), false, about[1])
+		b.name = "Section_" + section
+		b.toggle_mode = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_vertical = SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 55
+		_tabs.add_child(b) # it has its look only from here on
+		for state in ["normal", "hover", "pressed", "hover_pressed"]:
+			var box := b.get_theme_stylebox(state).duplicate() as StyleBox
+			box.content_margin_top = 4
+			box.content_margin_bottom = 4
+			b.add_theme_stylebox_override(state, box)
+		b.add_theme_font_size_override("font_size", mini(33, roundi(27 * UiStyle.text_scale())))
+		b.pressed.connect(_open_section.bind(section), CONNECT_DEFERRED)
+
+
+func _open_section(section: String) -> void:
+	_choosing = false
+	_found_button.show()
+	_section = section
+	_items = Sections.entries(section)
+	_index = _items.size() - 1
+	_album = true
+	_shelf = true
+	_refresh()
+
+
+## The pages of the part that is open.
+func _pages() -> Array:
+	return _items if not _section.is_empty() else Journal.entries()
+
+
 func _press_picture() -> void:
 	if _album:
 		_toggle_shelf()
@@ -123,6 +176,7 @@ func _press_picture() -> void:
 
 
 func _toggle_album() -> void:
+	_section = ""
 	if _album:
 		_day = _return_day
 		_album = false
@@ -149,7 +203,7 @@ func _refresh() -> void:
 func _turn(delta: int) -> void:
 	if _album:
 		var step := PER_PAGE if _shelf else 1
-		_index = clampi(_index + step * delta, 0, Journal.entries().size() - 1)
+		_index = clampi(_index + step * delta, 0, maxi(0, _pages().size() - 1))
 		_refresh()
 		return
 	var days := Journal.days_with_entries()
@@ -180,8 +234,10 @@ func _spoken_page() -> String:
 		return tr("Tap a picture to start your scrapbook.")
 	if _album:
 		if _shelf:
-			return tr("Tap any picture to see what you did.")
-		var e := Journal.entries()[_index]
+			if _pages().is_empty():
+				return tr(Sections.EMPTY[_section])
+			return tr("Tap any picture to see what you did.") if _section.is_empty() else "%s. %s" % [tr(Sections.SECTIONS[_section][0]), tr("Tap any picture to see what you did.")]
+		var e: Dictionary = _pages()[_index]
 		var verse := Album.excerpt(e)
 		return " ".join([_date(), Album.label(e), str(e.text), Album.note(e), str(verse.get("text", ""))])
 	if _found:
@@ -209,7 +265,7 @@ func _spoken_page() -> String:
 		match e["kind"]:
 			"invitation":
 				parts.append(_letter_heading(e) + " " + str(e["text"]))
-			"work", "found":
+			"work", "found", "milestone":
 				parts.append(str(e["text"]))
 				var clue := _story_clue(e)
 				if not clue.is_empty():
@@ -247,11 +303,17 @@ func _render() -> void:
 		_page.remove_child(c)
 		c.queue_free()
 	var all := Journal.entries()
-	_album = _album and not all.is_empty()
+	_album = _album and (not all.is_empty() or not _section.is_empty())
 	_album_button.visible = not _found and not all.is_empty()
 	_album_button.text = tr("My daily journal") if _album else tr("My scrapbook")
 	_print_button.visible = _album_button.visible
 	_print_button.tooltip_text = tr("Pick a picture") if _album else tr("Open my scrapbook")
+	if _tabs:
+		_tabs.visible = _album and _shelf and not _choosing
+		_print_button.visible = _print_button.visible and not _tabs.visible
+		_illustration.visible = not _tabs.visible
+		for b: Button in _tabs.get_children():
+			b.set_pressed_no_signal(b.name == "Section_" + _section)
 	if _choosing:
 		_starter()
 		return
@@ -271,7 +333,7 @@ func _render() -> void:
 			continue
 		if _index < 0:
 			_index = i
-		if all[i].kind in ["work", "found", "family"]:
+		if all[i].kind in ["work", "found", "family", "milestone"]:
 			_index = i
 			break
 	_show_print(all[_index] if _index >= 0 else {"kind":"invitation"})
@@ -292,7 +354,7 @@ func _render() -> void:
 				var l := UiStyle.label(preload("res://scripts/ui/greeting_words.gd").opening(e["text"]))
 				l.add_theme_color_override("font_color", Color("5a4636"))
 				_page.add_child(l)
-			"work", "found":
+			"work", "found", "milestone":
 				# The day's work and finds, each a postcard with a picture.
 				if cards == null:
 					cards = GridContainer.new()
@@ -367,12 +429,16 @@ func _choose_cover(n: int) -> void:
 
 
 func _memory() -> void:
-	var items := Journal.entries()
+	var items := _pages()
+	if items.is_empty():
+		_empty_section()
+		return
 	_index = clampi(_index, 0, items.size() - 1)
-	var e := items[_index]
+	var e: Dictionary = items[_index]
 	_day = int(e.day)
 	_show_print(e)
-	_heading.text = tr("My scrapbook") + "\n" + _date()
+	_heading.text = tr("My scrapbook") + "\n" + (_date() if _section.is_empty() or not _shelf else tr(Sections.SECTIONS[_section][0]))
+	_found_button.show()
 	_found_button.text = tr("Open picture") if _shelf else tr("All pictures")
 	var from_end := items.size() - 1 - _index
 	_prev.disabled = (from_end / PER_PAGE + 1) * PER_PAGE >= items.size() if _shelf else _index == 0
@@ -400,6 +466,14 @@ func _memory() -> void:
 		var note := UiStyle.label(Album.note(e), "SmallLabel")
 		note.add_theme_color_override("font_color", Color("19554c"))
 		_page.add_child(note)
+	if e.kind == Milestones.KIND and Sections.there():
+		var again := UiStyle.story_button(tr("Look at it again"), true, "star")
+		again.name = "Again"
+		again.pressed.connect(func() -> void:
+			var party := preload("res://scripts/ui/milestone_card.gd").new()
+			add_child(party)
+			party.show_for(e, false))
+		_page.add_child(again)
 	var verse := Album.excerpt(e)
 	if not verse.is_empty():
 		var quote := UiStyle.label(str(verse.text))
@@ -420,6 +494,15 @@ func _memory() -> void:
 				frame.custom_minimum_size.x = 96
 				photos.add_child(frame)
 				Album.portrait(frame, relative)
+
+
+func _empty_section() -> void:
+	_heading.text = tr("My scrapbook") + "\n" + tr(Sections.SECTIONS[_section][0])
+	_prev.disabled = true
+	_next.disabled = true
+	_found_button.text = tr("All pictures")
+	_found_button.hide()
+	_page.add_child(UiStyle.label(tr(Sections.EMPTY[_section])))
 
 
 ## The pictures the journal opens on, read before the child can play.

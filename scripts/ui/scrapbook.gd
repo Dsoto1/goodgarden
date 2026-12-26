@@ -56,6 +56,8 @@ static func label(e: Dictionary) -> String:
 		return TranslationServer.translate(Pages.ROOMS[room][2])
 	if e.get("ref") == "first_picture":
 		return "My first picture"
+	if e.get("kind") == Milestones.KIND:
+		return Milestones.title_of(e)
 	var ref := str(e.get("ref", ""))
 	var def := Content.get_activity(ref)
 	if def:
@@ -79,6 +81,8 @@ static func token(e: Dictionary) -> String:
 	var room := Pages.number(e)
 	if room in Pages.ROOMS:
 		return Pages.ICON[Pages.ROOMS[room][0]]
+	if e.get("kind") == Milestones.KIND:
+		return "star"
 	var ref := str(e.get("ref", ""))
 	if ref.begins_with("grew_") or ref.begins_with("seeds_"):
 		var kind := ref.get_slice("_", 1)
@@ -147,6 +151,8 @@ static func picture(e: Dictionary) -> Texture2D:
 	if e.get("ref") == "first_picture":
 		var n := int(e.get("details", {}).get("cover",1))
 		return Pages.painting(n if n in [5,6,7,10] else 7)
+	if e.get("kind") == Milestones.KIND:
+		return Milestones.picture_of(e)
 	var i := scene(e)
 	if i < 0:
 		var ref := str(e.get("ref", ""))

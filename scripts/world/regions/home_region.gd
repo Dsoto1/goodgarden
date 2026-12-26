@@ -155,6 +155,10 @@ func build() -> void:
 	keepsakes.name = "Keepsakes"
 	add_child(keepsakes)
 	keepsakes.build()
+	var shelf := preload("res://scripts/world/keepsake_shelf.gd").new()
+	shelf.name = "KeepsakeShelf"
+	add_child(shelf)
+	preload("res://scripts/world/learning_tree.gd").offer(self)
 	surprises = HomeSurprises.new()
 	surprises.name = "Surprises"
 	add_child(surprises)

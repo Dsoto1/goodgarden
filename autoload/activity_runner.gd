@@ -163,6 +163,7 @@ func _remember(def: ActivityDefinition, before: int, practice := false) -> void:
 	LearningRecord.note(def.id, not _helped and not def.ends_quietly(), _level, before)
 	var unit := LearningPlan.finished(def.id)
 	if not unit.is_empty():
+		Milestones.remember(unit)
 		unit_finished.emit(unit)
 
 
