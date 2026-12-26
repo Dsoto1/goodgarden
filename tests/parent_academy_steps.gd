@@ -5,13 +5,14 @@ extends RefCounted
 
 const Children := preload("res://tests/academy_children.gd")
 const Dates := preload("res://scripts/academy/academy_dates.gd")
-const Entry := preload("res://scripts/ui/academy/academy_entry.gd")
+const Family := preload("res://scripts/academy/academy_family.gd")
 const Link := preload("res://scripts/academy/garden_link.gd")
 const Papers := preload("res://scripts/academy/family_papers.gd")
 const Plan := preload("res://scripts/academy/child_plan.gd")
 const Records := preload("res://scripts/ui/academy/records_page.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
 const Rest := preload("res://scripts/academy/rest_days.gd")
+const WeekView := preload("res://scripts/academy/week_view.gd")
 const MONDAY := Children.TODAY
 
 
@@ -144,8 +145,6 @@ static func _open(suite: Node) -> ParentPanel:
 	suite.add_child(parent)
 	parent.show_gate()
 	parent._show_page()
-	Entry.mount(parent._body, parent)
-	(parent.find_child("OpenAcademy", true, false) as Button).pressed.emit()
 	await suite.frames(2)
 	return parent
 
@@ -182,7 +181,7 @@ static func _can_undo(desk: Control) -> bool:
 static func _pages(suite: Node) -> void:
 	var intro: Variant = Settings.get_value("parents_intro_seen")
 	var parent: ParentPanel = await _open(suite)
-	var desk := parent.get_child(-1) as Control
+	var desk := parent.academy as Control
 	var anna: String = desk.children[0].key
 	var ben: String = desk.children[1].key
 
@@ -274,6 +273,8 @@ static func _pages(suite: Node) -> void:
 	suite.check(desk.plan.records.size() == 2 and desk.plan.records[1].note == "Laughed out loud", "a note can be opened and changed")
 
 	await _curriculum(suite, desk)
+	await _menu(suite, desk)
+	await _overview(suite, desk)
 
 	# Escape turns one page back, and closes only from the front.
 	desk.go("lessons")
@@ -285,7 +286,6 @@ static func _pages(suite: Node) -> void:
 	await suite.frames(2)
 	suite.check(is_instance_valid(desk) and desk.is_inside_tree() and desk._at.id == "lessons", "Escape goes one page back")
 	desk.close()
-	parent.close()
 	await suite.frames(2)
 	Settings.set_value("parents_intro_seen", intro)
 
@@ -296,8 +296,8 @@ static func _curriculum(suite: Node, desk: Control) -> void:
 	Link.stand_in.done["Anna"] = {"share_seeds": {"times": 2, "alone": 2, "level": "younger", "first": 3, "last": 12, "days": 2, "known": true}}
 	desk.use_child(desk.children[0])
 	desk.go("home")
-	await _tap(suite, desk, "Subject_math")
-	suite.eq(desk._at.id, "curriculum", "a subject on the overview opens what there is to learn")
+	await _tap(suite, desk, "Nav_curriculum")
+	suite.eq(desk._at.id, "curriculum", "Progress opens on what there is to learn")
 	var strands := _with(desk, &"strand").map(func(c: Control) -> String: return c.get_meta(&"strand"))
 	suite.eq(strands.size(), map.subjects.math.strands.size(), "every strand of math is on the page")
 	var seen := {}
@@ -315,7 +315,7 @@ static func _curriculum(suite: Node, desk: Control) -> void:
 	desk.go("skill", {"skill": "math.groups.fair_shares"})
 	await suite.frames(2)
 	var words := " ".join(desk.page.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
-	suite.check(words.contains("Garden day 12") and words.contains("Garden day 3"), "a skill shows the days behind what it says")
+	suite.check((words.contains("day 12") or words.contains("Day 12")) and (words.contains("day 3") or words.contains("Day 3")), "a skill shows the days behind what it says")
 	var added := _with(desk, &"lesson")
 	suite.check(not added.is_empty(), "with work to plan for it")
 	await _tap(suite, desk, "Own")
@@ -334,3 +334,95 @@ static func _curriculum(suite: Node, desk: Control) -> void:
 	suite.check(desk.page.find_child("Add_good_samaritan", true, false) == null, "Bible stories come seven to a page")
 	await _tap(suite, desk, "Strand_parables")
 	suite.check(desk.page.find_child("Add_good_samaritan", true, false) != null, "and a part of the Bible can be opened by itself")
+
+
+## The menu at the side: always there, always right about where one is.
+static func _menu(suite: Node, desk: Control) -> void:
+	for section: Array in desk.SECTIONS:
+		await _tap(suite, desk, "Nav_" + section[0])
+		suite.eq(desk._at.id, section[0], "%s is one tap away" % section[1])
+		suite.check(desk.find_child("Back", true, false) == null, "%s: nowhere to go back to from a page of the menu" % section[1])
+		for tab: Array in section[3]:
+			await _tap(suite, desk, "Tab_" + tab[0])
+			suite.check(desk._at.id == tab[0] and (desk.find_child("Tab_" + tab[0], true, false) as Button).button_pressed and _lit(desk) == [section[0]], "%s: its %s tab" % [section[1], tab[1]])
+	desk.go("lessons")
+	desk.go("lesson", {"id": "mill_flour"})
+	await suite.frames(2)
+	suite.check(_lit(desk) == ["lessons"] and desk.find_child("Tabs", true, false) == null, "a page further in belongs to its section, and has Back in place of the tabs")
+	await _tap(suite, desk, "Back")
+	suite.eq(desk._at.id, "lessons", "Back leads to the page before")
+
+
+static func _lit(desk: Control) -> Array:
+	return desk.SECTIONS.map(func(s: Array) -> String: return s[0]).filter(func(id: String) -> bool: return (desk.find_child("Nav_" + id, true, false) as Button).button_pressed)
+
+
+## The overview: what a parent wants to see first, for a closed garden too.
+static func _overview(suite: Node, desk: Control) -> void:
+	var entries := [
+		{"kind": "invitation", "ref": "", "text": "", "day": 63}, {"kind": "work", "ref": "mill_flour", "text": "", "day": 61},
+		{"kind": "work", "ref": "mill_flour", "text": "", "day": 64}, {"kind": "work", "ref": "good_samaritan", "text": "", "day": 64},
+		{"kind": "found", "ref": "star_1", "text": "", "day": 64}, {"kind": "found", "ref": "old_coin", "text": "", "day": 64},
+		{"kind": "work", "ref": "mill_flour", "text": "", "day": 55}, {"kind": "letter", "text": "a page from an odd save"},
+	]
+	var week := WeekView.stats(entries, 64)
+	suite.eq([week.week, week.of_days], [10, 1], "day 64 is the first of its week")
+	suite.eq([week.days, week.work, week.letters, week.found], [1, 1, 0, 1], "only this week counts, and a star or a story isn't work")
+	suite.eq(Array(week.stories), ["The Good Samaritan"], "a story is named")
+	week = WeekView.stats(entries, 63)
+	suite.eq([week.days, week.work, week.letters, week.favourite], [2, 1, 1, "Flour from the Mill"], "and the week before had its own")
+	suite.eq(WeekView.finished({"a": {"times": 1, "last_day": 3}, "b": {"times": 0, "last_day": 9}, "c": {"times": 2, "last_day": 8}}), ["c", "a"], "finished lessons, the last one first")
+	desk.go("home")
+	await suite.frames(2)
+	for part: String in ["Today", "Week", "Talk", "Child_1", "Child_2", "Child_3"]:
+		suite.check(desk.page.find_child(part, true, false) != null, "the overview has %s" % part)
+	var tick: Button
+	var id: String = desk.plan.add({"title": "Set the table"}, MONDAY)
+	desk.keep()
+	desk.redraw()
+	await suite.frames(2)
+	for line: Control in _with(desk, &"item"):
+		if line.get_meta(&"item") == id:
+			tick = line.find_child("Tick", true, false)
+	tick.pressed.emit()
+	await suite.frames(2)
+	suite.eq(desk.plan.items[id].state, "done", "one tap says that something of today is done")
+	for b: Button in desk.page.find_children("*", "Button", true, false):
+		if b.get_meta(&"row", "") == "Ben":
+			b.pressed.emit()
+			break
+	await suite.frames(3)
+	suite.check(desk.child.name == "Ben" and desk._at.id == "home", "a child's line opens that child")
+	desk.go("work")
+	await suite.frames(2)
+	suite.eq(_with(desk, &"lesson").size(), WeekView.finished(desk.child.progress).size(), "everything a child has finished, though the garden is closed")
+	desk.go("play")
+	await suite.frames(2)
+	suite.check(desk.page.find_child("Elsewhere", true, false) != null and desk.page.find_child("Limit", true, false) == null, "what only an open garden can change isn't offered for a closed one")
+	desk.use_child(desk.children[0])
+	desk.go("play")
+	await suite.frames(2)
+	suite.check(desk.page.find_child("Limit", true, false) != null and desk.page.find_child("bedtime_prayer", true, false) != null, "and is there for the open one")
+	# Right after the family's gate, for "who lives in the village".
+	var house := ParentPanel.new()
+	house.family_first = true
+	suite.add_child(house)
+	house.show_gate()
+	house._show_page()
+	await suite.frames(2)
+	suite.eq(house.academy._at.id, "family", "a relative is asked for on the family's page")
+	house.academy.close()
+	await suite.frames(2)
+	# Before the first garden there is only the overview.
+	var roster := Family.roster
+	Family.roster = func() -> Array: return []
+	var empty := ParentPanel.new()
+	suite.add_child(empty)
+	empty.show_gate()
+	empty._show_page()
+	await suite.frames(2)
+	empty.academy.go("plan")
+	suite.check(empty.academy._at.id == "home" and empty.academy.page.get_child_count() > 0 and (empty.academy.find_child("Nav_plan", true, false) as Button).disabled, "without a garden the page says how to begin")
+	empty.academy.close()
+	await suite.frames(2)
+	Family.roster = roster

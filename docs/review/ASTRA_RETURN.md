@@ -27,9 +27,15 @@ One branch of mathematics and the five stories of Mark from the chapel, as an or
 
 To try it: `godot --path . res://tools/orchard_preview.tscn -- --who=begun` (or `new`, `grown`). A short film is with the owner.
 
-### 2. The Parent Academy, from the first tap to the finished lesson
+### 2. The Parent Academy, one plain workspace
 
-A parent's whole way was walked with real taps in the real game, and what got in the way was changed. [The table before and after, and every page](../design/PARENT_ACADEMY.md).
+**The owner's own direction, 26 December:** “more professional and easy to navigate for the parents … menus have true purpose, meaning, organization”. The Parent Garden's tabs and the Academy behind them are one place now, with a side menu of six sections, plain words, and no painted frame or stamps. The child's pages keep the storybook look.
+
+| | |
+|---|---|
+| ![Overview](../screenshots/academy_overview.jpg) | ![Schedule](../screenshots/academy_week.jpg) |
+
+Before that, a parent's whole way was walked with real taps in the real game, and what got in the way was changed. [The table before and after, and every page](../design/PARENT_ACADEMY.md).
 
 - **Finding:** the library finds while you type, by subject, level, skill and theme. **Add** is on every row.
 - **What is left:** every subject, strand and skill, with what this child's garden shows for it and the work that would grow it.
@@ -55,7 +61,7 @@ The first page of a new child, the learning pages and the orchard open without t
 5. **Pictures and words for the orchard:** `"art"`, `"child_name"` and `"child"` on each skill are ready to fill. All 13 places have a first sentence. The moment a fruit ripens is one small swell today.
 6. **Two small moments that would gain from a drawing:** the page that hands the tablet back, and the note from home (perhaps pinned to the cottage door).
 7. **The three signs** ★ ✓ ♯ are plain shapes from `tools/make_marks_font.py`. Redraw them if you like.
-8. **The Academy's look.** It wears today's stationery. [Where a look goes in, and which stamps are missing](../design/PARENT_ACADEMY.md#for-astra).
+8. **The Academy's look** is decided: the owner asked on 26 December for plain, professional pages without storybook dress, and they are built so. No art is needed there. Open are the two pages a child sees. [Why, and what is left](../design/PARENT_ACADEMY.md#for-astra).
 9. **Keepsakes.** What a finished unit gives. `ActivityRunner.unit_finished` is sent once for each unit, and nothing listens yet. Suggested: nothing for a single skill, because "did it alone" is one good day.
 10. **Easter.** How the morning is told, who is seen and heard, and the light. The garden has states and a stone the story can hold and move. The folded linen (John 20) and the names of its marks wait for the Scripture review. The Easter session goes on with it.
 11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs are simple shapes.

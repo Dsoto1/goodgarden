@@ -44,6 +44,7 @@ static func build_theme(factor: float) -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
 	t.default_font_size = roundi(26 * factor)
+	t.set_constant("plain", "Button", 0) # pictures on buttons, also inside the grown-ups' plain pages
 	t.set_color("font_color", "Label", INK)
 	_variation(t, "PromptLabel", "Label", roundi(30 * factor))
 	_variation(t, "SmallLabel", "Label", roundi(23 * factor))

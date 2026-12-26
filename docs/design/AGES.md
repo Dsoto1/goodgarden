@@ -5,7 +5,7 @@ Reviewed on 24 December and built on 25 December. The first review found two lev
 **In short**
 
 1. There are three levels: **First steps** (about 5 to 6), **Growing** (about 7 to 8) and **Reaching** (about 9 to 10).
-2. A grown-up picks the level in the Parent Garden, for each child. The game never changes it by itself, and work already done stays done.
+2. A grown-up picks the level in the Parent Academy, for each child. The game never changes it by itself, and work already done stays done.
 3. Each level asks a little more as the seasons go by.
 4. Of the 209 jobs, 206 are different in Growing and 83 have a part of their own for Reaching. The others stay as they are in Growing.
 5. Bible stories, prayers and play are the same for everyone.
@@ -71,7 +71,7 @@ Eight pattern jobs are [kept in the world](../review/WORLD_REMEMBERS.md) at ever
 
 ## For parents
 
-- **Parent Garden → Settings** shows the three levels with a sentence each. The choice belongs to one child's garden, so brothers and sisters each keep their own.
+- **Parent Academy → Settings → Learning** shows the three levels with a sentence each. The choice belongs to one child's garden, so brothers and sisters each keep their own.
 - **Parent Academy → a lesson** says what the board asks for at the chosen level, for example "multiplication: 6 × 4". One subject, or one lesson, can have another level than the garden.
 - A garden from before keeps its level: the old "older" is now called Growing.
 

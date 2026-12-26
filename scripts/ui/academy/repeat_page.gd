@@ -3,13 +3,12 @@ extends "res://scripts/ui/academy/academy_page.gd"
 
 func build() -> void:
 	var item: Dictionary = plan.items[args.id]
-	title = "Again and again"
-	icon = "calendar"
-	own_words(self, item.title, "HeadingLabel")
+	title = "Repeat"
+	own_words(card(), item.title, "PromptLabel")
 	var days: Array = args.get_or_add("days", [Dates.weekday(item.date)])
 	var weeks: int = args.get_or_add("weeks", 4)
-	head(self, "On which days?")
-	var week := flow()
+	var on := card("Days")
+	var week := flow(on)
 	for n in 7:
 		var d := (n + papers.rest.first) % 7
 		chip(week, Dates.WEEKDAYS[d], d in days, func() -> void:
@@ -18,14 +17,14 @@ func build() -> void:
 			else:
 				days.append(d)
 			desk.redraw())
-	head(self, "For how long?")
-	var long := flow()
+	var span := card("For")
+	var long := flow(span)
 	for w: int in [1, 2, 4, 8, 12]:
 		chip(long, tr("%d weeks") % w if w > 1 else tr("1 week"), w == weeks, func() -> void:
 			args.weeks = w
 			desk.redraw())
-	words(self, "Each one can be moved or changed by itself. Days kept free are passed over.", "SmallLabel")
-	foot("Put them in the plan", "yes", func() -> void:
+	small(span, "Each one can be moved or changed on its own. Days off are skipped.")
+	foot("Add to schedule", func() -> void:
 		var n := plan.repeat(args.id, days, weeks, papers.rest)
-		desk.keep(plan, tr("%d more in the plan.") % n)
+		desk.keep(plan, tr("%d added.") % n)
 		desk.back(), "Repeat").disabled = days.is_empty()

@@ -1,51 +1,42 @@
 extends "res://scripts/ui/academy/academy_page.gd"
-## How this child learns with the garden, and which days the family keeps.
-## Changing any of it loses nothing: plans and records stay.
+## How this child learns, and which days the family keeps. Changing any of it
+## loses nothing: plans and records stay.
 
-const MODES := [
-	["village", "Village Life", "village", "The garden as it is. Your child chooses, and nothing is planned unless you want it."],
-	["guided", "Guided Garden", "seedling", "You choose subjects that matter to you and get ideas for them, beside ordinary village life."],
-	["homeschool", "Homeschool", "book", "You put lessons and units together for each day, as closely or as loosely as you like."],
-]
+const MODES := [["village", "Free play"], ["guided", "Guided"], ["homeschool", "Homeschool"]]
+const ABOUT := {
+	"village": "Your child chooses. You can still schedule lessons.",
+	"guided": "Free play, with lessons suggested in your focus subjects.",
+	"homeschool": "You schedule the lessons for each day.",
+}
 
 
 func build() -> void:
-	title = "Choices"
-	icon = "settings"
-	head(self, tr("How %s learns here") % child.name)
-	for m: Array in MODES:
-		row(self, m[1], tr(m[3]), m[2], func() -> void:
-			plan.mode = m[0]
-			desk.keep(plan, "Plans and records stay as they are.")
-			desk.redraw(), CHOSEN if plan.mode == m[0] else CARD)
-	var levels := card()
-	head(levels, "A level for each subject")
-	words(levels, tr("%s’s garden is at “%s”. A subject can be easier or harder: then its lessons and the village’s own jobs come that way. You can change it at any time, and nothing already done is lost.") % [child.name, Registry.level_short(child.level)], "SmallLabel")
+	title = "Learning"
+	var who := list(child.name)
+	choice(setting(who, "Planning", ABOUT[plan.mode]), MODES, plan.mode, func(mode: String) -> void:
+		plan.mode = mode
+		desk.keep(plan, "Saved.")
+		desk.redraw()).name = "Mode"
+	var line := setting(who, "Overall level", LearningRecord.LEVEL_NAMES.get(child.level, ["", ""])[1])
+	var level := choice(line, Registry.LEVELS.map(func(l: Array) -> Array: return [l[0], Registry.level_short(l[0])]), child.level, func(to: String) -> void:
+		Settings.set_value("work_level", to)
+		desk.look_again()
+		desk.redraw())
+	level.name = "WorkLevel"
+	if not child.open:
+		level.disabled = true
+		note(who, tr("To change the overall level, open %s’s garden.") % child.name)
+	var levels := list("Level by subject", self, "The game uses these too. Only you change them.")
 	for s: Array in Registry.SUBJECTS:
-		if s[0] == "bible":
-			continue # a story has no level
-		var line := HBoxContainer.new()
-		levels.add_child(line)
-		var name_of := words(line, s[1])
-		name_of.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_of.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var now: String = plan.placement.get(s[0], "")
-		tap(line, "Like the garden" if now.is_empty() else Registry.level_short(now), s[2], ask_level.bind(s[0])).name = "Level_" + s[0]
-	var likes := card()
-	head(likes, "What matters most to you now")
-	words(likes, "This only steers the ideas on the first page.", "SmallLabel")
+		if s[0] != "bible": # a story has no level
+			level_choice(setting(levels, s[1]), s[0])
+	var likes := card("Focus subjects")
+	small(likes, "Used for suggested lessons.")
 	var strands := flow(likes)
 	for s: String in Registry.STRANDS:
-		chip(strands, Registry.strand_name(s), s in plan.priorities, func() -> void:
-			if s in plan.priorities:
-				plan.priorities.erase(s)
-			else:
-				plan.priorities.append(s)
-			desk.keep()
-			desk.redraw())
-	var days := card()
-	head(days, "Days your family learns on")
-	words(days, "For all your children. Other days stay free, and you can still plan something on them.", "SmallLabel")
+		chip(strands, Registry.strand_name(s), s in focus(), _toggle_focus.bind(s)).name = "Focus_" + s
+	var days := card("Learning days")
+	small(days, "For all children. Other days are days off.")
 	var week := flow(days)
 	for n in 7:
 		var d := (n + papers.rest.first) % 7
@@ -53,10 +44,20 @@ func build() -> void:
 			papers.rest.set_weekday(d, not d in papers.rest.learning)
 			desk.keep_papers()
 			desk.redraw())
-	var first := flow(days)
-	for f: Array in [[0, "Weeks begin on Monday"], [6, "Weeks begin on Sunday"]]:
-		chip(first, f[1], papers.rest.first == f[0], func() -> void:
-			papers.rest.first = f[0]
-			desk.keep_papers()
-			desk.redraw())
-	words(self, "Each child’s plan and records live in their own garden and go into its backup. Units, kept weeks and the days you learn on belong to this device.", "SmallLabel")
+	choice(setting(list(), "Week starts on", "In the schedule."), [[0, "Monday"], [6, "Sunday"]], papers.rest.first, func(f: int) -> void:
+		papers.rest.first = f
+		desk.keep_papers()
+		desk.redraw()).name = "First"
+
+
+func _toggle_focus(strand: String) -> void:
+	var now := focus().duplicate()
+	if strand in now:
+		now.erase(strand)
+	else:
+		now.append(strand)
+	plan.priorities.assign(now)
+	if child.open: # from now on only this list counts
+		Interests.set_chosen(PackedStringArray())
+	desk.keep()
+	desk.redraw()

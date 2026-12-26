@@ -25,7 +25,7 @@ static func run(suite: Node, main: Main) -> void:
 	var plain := _day(main)
 	var bare := _clothes(world)
 	await _bit_by_bit(suite, town)
-	_switch(suite, main)
+	await _switch(suite, main)
 	await _hung(suite, town)
 	suite.check(town.is_up() and _found(world).size() >= 12, "the switch in Parent Garden dresses the valley (%d pieces)" % _found(world).size())
 	suite.eq(_day(main), plain, "the day, its letter, the jobs and the child's garden stay as they were")
@@ -70,17 +70,13 @@ static func _day(main: Main) -> Array:
 
 
 static func _switch(suite: Node, main: Main) -> void:
-	var panel := ParentPanel.new()
-	main.add_overlay(panel)
-	panel.open(940)
-	panel._body = VBoxContainer.new()
-	panel.content.add_child(panel._body)
-	panel._settings_tab()
-	var found := panel.find_children("*", "CheckButton", true, false).filter(func(c: Node) -> bool: return (c as CheckButton).text == "Christmas Mode")
+	var panel := preload("res://tests/grown_ups.gd").open(main, "device")
+	var found := panel.find_children("Christmas", "CheckButton", true, false)
 	suite.check(found.size() == 1 and not (found[0] as CheckButton).button_pressed, "the grown-ups' settings have the switch, showing it off")
 	if not found.is_empty():
 		(found[0] as CheckButton).button_pressed = true
-	panel.close()
+	await suite.frames(2)
+	panel.academy.close()
 	suite.check(Christmas.on(), "and it works")
 
 

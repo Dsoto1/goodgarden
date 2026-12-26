@@ -8,11 +8,8 @@ const EACH := 6
 
 func build() -> void:
 	title = "Units"
-	icon = "box"
-	foot("Make a unit", "seedling", func() -> void: _open(papers.add_unit({"title": tr("New unit"), "shelf": args.get("shelf", "")}), ""), "New")
-	words(self, "A unit gathers lessons and things you do at home around one idea. Give it to one child or to several, as often as you like.", "SmallLabel")
-	var do := flow()
-	tap(do, "Start from an idea…", "wonder", func() -> void: desk.go("ideas"), papers.units.is_empty()).name = "Ideas"
+	foot("Start from a template", func() -> void: desk.go("ideas"), "Ideas", false)
+	foot("New unit", func() -> void: _open(papers.add_unit({"title": tr("New unit"), "shelf": args.get("shelf", "")}), ""), "New")
 	var shelves := papers.shelves()
 	var only: String = args.get("shelf", "") if args.get("shelf", "") in shelves else ""
 	if not shelves.is_empty():
@@ -31,18 +28,19 @@ func build() -> void:
 		return a.title.naturalnocasecmp_to(b.title) < 0)
 	var pages := ceili(shown.size() / float(EACH))
 	var at := clampi(int(args.get("at", 0)), 0, maxi(pages - 1, 0))
+	var box := list("", self)
 	for unit: Dictionary in shown.slice(at * EACH, (at + 1) * EACH):
-		var under := PackedStringArray([tr("%d things") % unit.lessons.size()])
+		var under := PackedStringArray([tr("%d lessons") % unit.lessons.size()])
 		if not unit.shelf.is_empty() and only.is_empty():
 			under.append(unit.shelf)
 		var so: Dictionary = so_far[unit.id]
 		if so.over:
-			under.append(tr("%s has finished it") % child.name)
+			under.append(tr("%s: completed") % child.name)
 		elif so.total > 0:
-			under.append(tr("in %s’s plan, %d of %d done") % [child.name, so.done, so.total])
-		row(self, unit.title, "  ·  ".join(under), "box", func() -> void: desk.go("unit", {"id": unit.id}), CARD, true)
+			under.append(tr("%s: %d of %d done") % [child.name, so.done, so.total])
+		row(box, unit.title, "  ·  ".join(under), func() -> void: desk.go("unit", {"id": unit.id}), true)
 	if papers.units.is_empty():
-		words(self, "No units yet. An idea is the quickest way to begin: it comes filled, and you change what you like.")
+		note(box, "No units yet. A unit groups lessons and activities so you can assign them together.")
 	pager(self, at, pages, func(to: int) -> void:
 		args.at = to
 		desk.redraw())

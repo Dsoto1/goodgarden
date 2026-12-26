@@ -1,30 +1,27 @@
 extends VBoxContainer
-## What every page of the Parent Academy is made of: big buttons, cards and
-## plain words, all in the look the Parent Garden has now. A new look goes in
-## here and in academy_panel.gd; the pages only say what they hold.
+## What every page of the Parent Academy is made of: cards, lists, buttons and
+## short plain words. How they look stands in look.gd; the pages only say what
+## they hold.
 
 const Dates := preload("res://scripts/academy/academy_dates.gd")
 const Family := preload("res://scripts/academy/academy_family.gd")
+const Interests := preload("res://scripts/family_controls/learning_paths.gd")
 const Letter := preload("res://scripts/academy/morning_invitation.gd")
+const Look := preload("res://scripts/ui/academy/look.gd")
 const Papers := preload("res://scripts/academy/family_papers.gd")
 const Plan := preload("res://scripts/academy/child_plan.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
 
-const CARD := Color("fffaf0e6")
-const CHOSEN := Color("dff0c8")
-const QUIET := Color("6b5847")
-const HEAD := Color("7a4a24")
-const HOW := {"planned": ["Planned", "calendar"], "suggested": ["Only an idea", "wonder"], "guided": ["With me", "heart"]}
+## How something planned reaches the child: a mere idea, a line in the letter,
+## or work to do with a parent.
+const HOW := {"suggested": "Optional", "planned": "Assigned", "guided": "Together"}
 
 var desk: Control # academy_panel.gd; untyped there would load in a circle
 var args := {}
 ## Shown at the top when the page was opened from another.
 var title := ""
-var icon := "book"
-## Buttons for the foot of the page (see `foot`). With `alone` they are also
-## the way back.
+## Buttons beside the title (see `foot`): what the page is for.
 var feet: Array[Button] = []
-var alone := false
 var _dated: Variant
 
 var child: Dictionary:
@@ -36,7 +33,7 @@ var papers: Papers:
 
 
 func _init() -> void:
-	add_theme_constant_override("separation", 10)
+	add_theme_constant_override("separation", 14)
 
 
 func build() -> void:
@@ -48,16 +45,16 @@ func leaving() -> void:
 	pass
 
 
-static func points(size: int) -> int:
-	return roundi(size * UiStyle.text_scale())
-
+# --- Words, cards and lists --------------------------------------------------------
 
 func words(into: Control, said: String, kind := "") -> Label:
 	var l := UiStyle.label(tr(said), kind)
-	if kind == "SmallLabel":
-		l.add_theme_color_override("font_color", QUIET)
 	into.add_child(l)
 	return l
+
+
+func small(into: Control, said: String) -> Label:
+	return words(into, said, "SmallLabel")
 
 
 ## Words somebody in the family wrote: shown as they are, never translated.
@@ -68,24 +65,68 @@ func own_words(into: Control, said: String, kind := "") -> Label:
 	return l
 
 
-func head(into: Control, said: String) -> Label:
-	var l := words(into, said)
-	l.add_theme_color_override("font_color", HEAD)
-	return l
-
-
-func card(into: Control = self, fill := CARD) -> VBoxContainer:
+func card(name_of := "", into: Control = self, fill := Look.PAPER) -> VBoxContainer:
 	var paper := PanelContainer.new()
-	var box := UiStyle.card(fill, 14)
-	box.set_content_margin_all(14)
-	box.shadow_size = 3
+	paper.add_theme_stylebox_override("panel", Look.card(fill))
+	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	into.add_child(paper)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	paper.add_child(col)
+	if not name_of.is_empty():
+		words(col, name_of, "PromptLabel")
+	return col
+
+
+## A card whose lines reach from edge to edge.
+func list(name_of := "", into: Control = self, under := "") -> VBoxContainer:
+	var paper := PanelContainer.new()
+	var box := Look.box(Look.PAPER, Look.LINE, 10, 1, 1)
 	paper.add_theme_stylebox_override("panel", box)
 	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	into.add_child(paper)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
+	col.add_theme_constant_override("separation", 0)
 	paper.add_child(col)
+	if not name_of.is_empty():
+		var top := _line(col)
+		var both := VBoxContainer.new()
+		both.add_theme_constant_override("separation", 0)
+		both.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		both.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		top.add_child(both)
+		words(both, name_of, "PromptLabel")
+		if not under.is_empty():
+			small(both, under)
 	return col
+
+
+func _line(into: Control) -> HBoxContainer:
+	var strip := PanelContainer.new()
+	strip.add_theme_stylebox_override("panel", Look.line())
+	into.add_child(strip)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 14)
+	line.custom_minimum_size.y = Look.TOUCH - 8
+	strip.add_child(line)
+	return line
+
+
+## A few words where a list has nothing to show, or something to add.
+func note(into: Control, said: String) -> Label:
+	var line := _line(into)
+	var l := small(line, said)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+
+## The buttons that belong to a whole list, on its last line.
+func ending(into: Control) -> HFlowContainer:
+	var line := _line(into)
+	var f := flow(line)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return f
 
 
 func flow(into: Control = self) -> HFlowContainer:
@@ -96,19 +137,45 @@ func flow(into: Control = self) -> HFlowContainer:
 	return f
 
 
-func grid(columns: int, into: Control = self) -> GridContainer:
+func grid(many: int, into: Control = self) -> GridContainer:
 	var g := GridContainer.new()
-	g.columns = columns
+	g.columns = many
 	g.add_theme_constant_override("h_separation", 8)
 	g.add_theme_constant_override("v_separation", 8)
 	into.add_child(g)
 	return g
 
 
-## Columns that turn into fewer when the family reads large letters.
-static func columns(normal: int) -> int:
-	return maxi(1, normal - 1) if UiStyle.text_scale() > 1.25 else normal
+## Two columns side by side, or one under the other with large letters.
+func halves(left := 1.0, right := 1.0) -> Array[VBoxContainer]:
+	var both := BoxContainer.new()
+	both.vertical = Look.roomy()
+	both.add_theme_constant_override("separation", 14)
+	add_child(both)
+	var out: Array[VBoxContainer] = []
+	for part: float in [left, right]:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 14)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.size_flags_stretch_ratio = part
+		both.add_child(col)
+		out.append(col)
+	return out
 
+
+## "Subject   Math": a name and what belongs to it.
+func fact(into: Control, name_of: String, value: String) -> void:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 12)
+	into.add_child(line)
+	var l := small(line, name_of)
+	l.custom_minimum_size.x = Look.points(130)
+	var v := words(line, value)
+	v.add_theme_font_size_override("font_size", Look.points(18))
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+# --- Things to tap ------------------------------------------------------------------
 
 ## What a button does waits until the tap is over, because it may well throw
 ## this page away. What was typed is kept first, so taking the tap back never
@@ -119,18 +186,28 @@ func _does(b: Button, then: Callable) -> void:
 		then.call(), CONNECT_DEFERRED)
 
 
-func tap(into: Control, said: String, kind: String, then: Callable, primary := false) -> Button:
-	var b := UiStyle.story_button(tr(said), primary, kind)
-	b.add_theme_font_size_override("font_size", points(22))
+func _button(said: String, kind := "") -> Button:
+	var b := Button.new()
+	b.text = tr(said)
+	b.theme_type_variation = kind
+	b.custom_minimum_size = Vector2(Look.TOUCH, Look.TOUCH)
+	return b
+
+
+## `kind`: "PrimaryButton" for the one thing a page is for, "QuietButton" for
+## a way to somewhere else, or nothing.
+func tap(into: Control, said: String, then: Callable, kind := "") -> Button:
+	var b := _button(said, kind)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_does(b, then)
 	into.add_child(b)
 	return b
 
 
-## What the page is for, as a button at its foot. It is always in sight,
+## What the page is for, as a button beside its title. It is always in sight,
 ## however long the page is.
-func foot(said: String, kind: String, then: Callable, name_of: String, primary := true) -> Button:
-	var b := UiStyle.story_button(tr(said), primary, kind)
+func foot(said: String, then: Callable, name_of: String, primary := true) -> Button:
+	var b := _button(said, "PrimaryButton" if primary else "")
 	b.name = name_of
 	_does(b, then)
 	feet.append(b)
@@ -138,63 +215,62 @@ func foot(said: String, kind: String, then: Callable, name_of: String, primary :
 
 
 ## One of several choices, or a thing that is on or off.
-func chip(into: Control, said: String, on: bool, then: Callable, kind := "") -> Button:
-	var b := tap(into, said, kind, then)
+func chip(into: Control, said: String, on: bool, then: Callable) -> Button:
+	var b := tap(into, said, then, "ChipButton")
 	b.toggle_mode = true
 	b.button_pressed = on
-	var chosen := _chosen()
-	b.add_theme_stylebox_override("pressed", chosen)
-	b.add_theme_stylebox_override("hover_pressed", chosen)
 	return b
 
 
-static func _chosen() -> StyleBox:
-	var box := UiStyle.card(CHOSEN, 14)
-	box.border_color = UiStyle.LEAF_DARK
-	box.set_border_width_all(4)
-	box.set_content_margin_all(10)
-	box.content_margin_left = 24
-	box.content_margin_right = 24
-	box.shadow_size = 0
-	return box
+## A name on the left and what is chosen on the right, in a list.
+func setting(into: Control, name_of: String, under := "") -> HBoxContainer:
+	var line := _line(into)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(col)
+	words(col, name_of)
+	if not under.is_empty():
+		small(col, under)
+	return line
 
 
-## A choice that opens a page of its own: it says what is chosen now, green
-## when that is anything.
-func picker(into: Control, said: String, on: bool, kind: String, then: Callable, name_of: String) -> Button:
-	var b := tap(into, said, kind, then)
-	b.name = name_of
-	b.clip_text = true
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size.x = 120
-	b.tooltip_text = tr(said)
-	if on:
-		for state in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(state, _chosen())
+func choice(into: Control, options: Array, current: Variant, then: Callable) -> OptionButton:
+	var b := OptionButton.new()
+	b.custom_minimum_size = Vector2(Look.points(190), Look.TOUCH)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for o: Array in options:
+		b.add_item(tr(o[1]))
+		if o[0] == current:
+			b.select(b.item_count - 1)
+	b.item_selected.connect(func(i: int) -> void:
+		leaving()
+		then.call(options[i][0]), CONNECT_DEFERRED)
+	into.add_child(b)
 	return b
 
 
-## A whole card to tap: a picture, a title and a line under it. Long titles
-## wrap, which a button's own words can't do.
-func row(into: Control, name_words: String, under: String, kind: String, then: Callable, fill := CARD, own := false) -> HBoxContainer:
-	var paper := PanelContainer.new()
-	var box := UiStyle.card(fill, 14)
-	box.set_content_margin_all(10)
-	box.content_margin_left = 14
-	box.shadow_size = 2
-	paper.add_theme_stylebox_override("panel", box)
-	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	into.add_child(paper)
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 12)
-	line.custom_minimum_size.y = 56
-	paper.add_child(line)
+func toggle(into: Control, said: String, on: bool, then: Callable, under := "") -> CheckButton:
+	var line := setting(into, said, under)
+	var c := CheckButton.new()
+	c.custom_minimum_size = Vector2(80, Look.TOUCH)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.button_pressed = on
+	c.set_meta(&"spoken", tr(said))
+	c.toggled.connect(then, CONNECT_DEFERRED)
+	line.add_child(c)
+	return c
+
+
+## A line of a list to tap: a title and a line under it. Long titles wrap.
+## What comes back takes more buttons at its end.
+func row(into: Control, name_words: String, under: String, then: Callable, own := false) -> HBoxContainer:
+	var line := _line(into)
+	line.custom_minimum_size.y = Look.TOUCH
 	var part := HBoxContainer.new()
-	part.add_theme_constant_override("separation", 12)
 	part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(part)
-	part.add_child(Icon.Glyph.new(kind, 40))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -205,9 +281,14 @@ func row(into: Control, name_words: String, under: String, kind: String, then: C
 	else:
 		words(col, name_words)
 	if not under.is_empty():
-		words(col, under, "SmallLabel").add_theme_font_size_override("font_size", points(20))
+		small(col, under)
+	var more := small(part, "›")
+	more.autowrap_mode = TextServer.AUTOWRAP_OFF
+	more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	more.add_theme_font_size_override("font_size", Look.points(24))
+	line.child_entered_tree.connect(func(_b: Node) -> void: more.visible = more.visible and (not _b is Button or _b is Look.Tick)) # another button says enough
 	var b := Button.new()
-	b.flat = true
+	b.theme_type_variation = "RowButton"
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.set_meta(&"spoken", tr(name_words))
 	b.set_meta(&"row", name_words)
@@ -224,26 +305,30 @@ func _cover(b: Button, part: Control) -> void:
 	over.add_child(b)
 	var fit := func() -> void:
 		if is_instance_valid(b) and b.is_inside_tree():
-			b.position = -over.position
-			b.size = part.size
+			b.position = Vector2(-10, 0) - over.position
+			b.size = part.size + Vector2(20, 0)
 	part.sort_children.connect(fit)
 	over.resized.connect(fit)
 
 
 ## A line to write in. `then` hears every change, so nothing typed is lost.
 func field(into: Control, said: String, value: String, limit: int, then: Callable, hint := "") -> LineEdit:
+	var both := into
 	if not said.is_empty():
-		words(into, said, "SmallLabel")
+		both = VBoxContainer.new()
+		both.add_theme_constant_override("separation", 4)
+		into.add_child(both)
+		small(both, said)
 	var line := LineEdit.new()
 	line.text = value
 	line.max_length = limit
 	line.placeholder_text = tr(hint)
-	line.custom_minimum_size.y = 62
+	line.custom_minimum_size.y = Look.TOUCH
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	line.set_meta(&"spoken", tr(said))
 	line.text_changed.connect(then)
-	into.add_child(line)
+	both.add_child(line)
 	return line
 
 
@@ -255,38 +340,43 @@ func pager(into: Control, at: int, pages: int, then: Callable) -> void:
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	line.add_theme_constant_override("separation", 14)
 	into.add_child(line)
-	tap(line, "Before", "back", then.bind(at - 1)).disabled = at == 0
-	var here := words(line, tr("Page %d of %d") % [at + 1, pages])
+	tap(line, "Previous", then.bind(at - 1)).disabled = at == 0
+	var here := small(line, tr("Page %d of %d") % [at + 1, pages])
 	here.autowrap_mode = TextServer.AUTOWRAP_OFF
 	here.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tap(line, "More", "next", then.bind(at + 1)).disabled = at >= pages - 1
+	tap(line, "Next", then.bind(at + 1)).disabled = at >= pages - 1
+
+
+## For pages about the running game: only the child whose garden is open can
+## be changed there. Says so, and is true, for anybody else.
+func elsewhere() -> bool:
+	if child.open:
+		return false
+	small(card(), tr("These belong to %s’s garden, which isn’t open now. Open it from the main menu to see and change them.") % child.name).name = "Elsewhere"
+	return true
 
 
 # --- Lessons and plans ---------------------------------------------------------------
 
-func lesson_icon(lesson: Dictionary) -> String:
-	return Registry.subject_icon(lesson.subjects[0]) if not lesson.get("subjects", []).is_empty() else "home"
-
-
 func lesson_line(lesson: Dictionary) -> String:
-	var parts := PackedStringArray([", ".join(lesson.subjects.slice(0, 2).map(Registry.subject_name)), lesson.place_name, tr("about %d min") % lesson.minutes])
+	var parts := PackedStringArray([", ".join(lesson.subjects.slice(0, 2).map(Registry.subject_name)), lesson.place_name, tr("%d min") % lesson.minutes])
 	if not lesson.story.is_empty():
 		parts[0] = lesson.story.reference
 	if lesson.id in papers.favourites:
-		parts.append(tr("a favourite"))
+		parts.append(tr("Favorite"))
 	return "  ·  ".join(parts)
 
 
 func lesson_row(into: Control, lesson: Dictionary) -> HBoxContainer:
 	var stands := where_it_stands(lesson.id)
-	return row(into, lesson.title, lesson_line(lesson) + ("\n" + stands if not stands.is_empty() else ""), lesson_icon(lesson), func() -> void: desk.go("lesson", {"id": lesson.id}))
+	return row(into, lesson.title, lesson_line(lesson) + ("\n" + stands if not stands.is_empty() else ""), func() -> void: desk.go("lesson", {"id": lesson.id}))
 
 
 ## The same with a button that puts it where the parent wants it: on the day or
 ## into the unit they went looking for, or else in today's plan.
 func lesson_to_add(into: Control, lesson: Dictionary, level := "") -> void:
 	var line := lesson_row(into, lesson)
-	var add := tap(line, desk.wish.get("add", "Add"), "", func() -> void: add_lesson(lesson.id, level))
+	var add := tap(line, desk.wish.get("add", "Add"), func() -> void: add_lesson(lesson.id, level))
 	add.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add.name = "Add_" + lesson.id
 	add.set_meta(&"spoken", tr("Add %s") % lesson.title)
@@ -297,7 +387,7 @@ func add_lesson(id: String, level := "") -> void:
 	var wish: Dictionary = desk.wish
 	if wish.is_empty():
 		plan.add({"lesson": id, "level": level}, Dates.today())
-		desk.keep(plan, tr("“%s” is planned for today.") % Registry.lesson(id).title)
+		desk.keep(plan, tr("“%s” added to today.") % Registry.lesson(id).title)
 	else:
 		if not wish.get("more", false):
 			desk.wish = {}
@@ -314,59 +404,44 @@ func _still_ahead() -> Dictionary:
 	return _dated
 
 
-## "In the plan for Tuesday", "Finished twice", both, or nothing.
+## "Scheduled for Tuesday", "Completed twice", both, or nothing.
 func where_it_stands(id: String) -> String:
 	var parts := PackedStringArray()
 	if desk.wish.has("holds"):
 		if desk.wish.holds.call(id):
-			parts.append(tr("chosen"))
+			parts.append(tr("Added"))
 	elif _still_ahead().has(id):
 		var date: String = _still_ahead()[id]
-		parts.append(tr("in the plan for %s") % day_words(date) if not date.is_empty() else tr("on the open list"))
+		parts.append(tr("Scheduled for %s") % day_words(date) if not date.is_empty() else tr("Unscheduled"))
 	var times := int(child.progress.get(id, {}).get("times", 0))
 	if times > 0:
-		parts.append(tr("chosen %s") % Family.often(times) if Registry.lesson(id).quiet else tr("finished %s") % Family.often(times))
-	return "✓ " + ", ".join(parts) if not parts.is_empty() else ""
+		parts.append(tr("Heard %s") % Family.often(times) if Registry.lesson(id).quiet else tr("Completed %s") % Family.often(times))
+	return "✓ " + "  ·  ".join(parts) if not parts.is_empty() else ""
 
 
-## A planned thing with its place in the day and its tick. Tapping the words
-## opens everything else that can be done with it.
-func item_row(into: Control, item: Dictionary, movable := true) -> HBoxContainer:
+## A planned thing with its tick. Tapping the words opens everything else that
+## can be done with it.
+func item_row(into: Control, item: Dictionary) -> HBoxContainer:
 	var lesson := Registry.lesson(item.lesson)
-	var parts := PackedStringArray([tr("about %d min") % item.minutes])
-	if item.state == "done":
-		parts = [tr("done")]
-	elif item.state == "skipped":
-		parts = [tr("not this time")]
-	elif item.how != "planned":
-		parts.insert(0, tr(HOW[item.how][0]))
+	var parts := PackedStringArray([", ".join(lesson.subjects.slice(0, 1).map(Registry.subject_name)) if not lesson.is_empty() else tr("Custom activity"), tr("%d min") % item.minutes])
+	if item.state == "skipped":
+		parts.append(tr("Skipped"))
+	elif item.state == "planned" and item.how != "planned":
+		parts.append(tr(HOW[item.how]))
 	if not item.theme.is_empty():
 		parts.append(item.theme)
-	var line := row(into, item.title, "  ·  ".join(parts), lesson_icon(lesson) if not lesson.is_empty() else "home", func() -> void: desk.go("item", {"id": item.id}), CHOSEN if item.state == "done" else CARD, item.lesson.is_empty())
+	var line := row(into, item.title, "  ·  ".join(parts), func() -> void: desk.go("item", {"id": item.id}), item.lesson.is_empty())
 	line.set_meta(&"item", item.id)
-	if movable:
-		var day := plan.on(item.date)
-		var at := day.find(item)
-		for by: int in [-1, 1]:
-			var b := tap(line, "", "", _shift.bind(item.id, by))
-			b.add_child(Arrow.new(by > 0))
-			b.name = "Up" if by < 0 else "Down"
-			b.set_meta(&"spoken", tr("Earlier") if by < 0 else tr("Later"))
-			b.custom_minimum_size = Vector2(62, 60)
-			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			b.disabled = at + by < 0 or at + by >= day.size()
-			b.modulate.a = 0.0 if b.disabled else 1.0 # it keeps its place
-	if item.state == "planned" or item.state == "done":
-		var tick := tap(line, "Done" if item.state == "planned" else "Undo", "yes" if item.state == "planned" else "restart", _tick.bind(item.id))
+	if item.state == "skipped":
+		line.modulate.a = 0.6
+	else:
+		var tick := Look.Tick.new(item.state == "done")
 		tick.name = "Tick"
-		tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tick.set_meta(&"spoken", tr("%s: done") % item.title)
+		_does(tick, _tick.bind(item.id))
+		line.add_child(tick)
+		line.move_child(tick, 0)
 	return line
-
-
-func _shift(id: String, by: int) -> void:
-	if plan.shift(id, by):
-		desk.keep()
-	desk.redraw()
 
 
 func _tick(id: String) -> void:
@@ -375,10 +450,19 @@ func _tick(id: String) -> void:
 	desk.redraw()
 
 
+## The subjects a parent wants more of. Before anything is chosen here, what
+## they once chose under their child's interests counts.
+func focus() -> Array:
+	if plan.priorities.is_empty() and child.open:
+		return Array(Interests.chosen())
+	return plan.priorities
+
+
 ## Work the family might like next: what the story brings soon and what is
 ## still new, from the strands they chose, at this child's levels.
 func ideas(limit := 3) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var wanted := focus()
 	var ahead := plan.items.values().filter(func(i: Dictionary) -> bool: return i.state == "planned").map(func(i: Dictionary) -> String: return i.lesson)
 	for seen: String in ["soon", "new"]:
 		for lesson in Registry.find({"seen": seen}, child.progress, child.day):
@@ -386,7 +470,7 @@ func ideas(limit := 3) -> Array[Dictionary]:
 				return out
 			if lesson in out or lesson.id in ahead or not plan.level_for(lesson, child.level) in lesson.levels:
 				continue
-			if plan.priorities.is_empty() or lesson.strands.any(func(s: String) -> bool: return s in plan.priorities):
+			if wanted.is_empty() or lesson.strands.any(func(s: String) -> bool: return s in wanted):
 				out.append(lesson)
 	return out
 
@@ -396,19 +480,24 @@ func garden() -> Dictionary:
 	return {"day": child.day, "facts": child.facts, "placement": {"": child.level}.merged(plan.placement, true)}
 
 
-## A picture for how far a skill has grown. The words beside it say the same.
-static func skill_icon(learner: RefCounted, skill: String) -> String:
+## How far a skill has grown, in a word or two. Never "mastered".
+static func skill_words(learner: RefCounted, skill: String) -> String:
 	if learner.shown_alone(skill):
-		return "flower"
-	return "seedling" if learner.worked_on(skill) else "leaf" if learner.has(skill, "encountered") else "acorn"
+		return "On their own"
+	return "Practicing" if learner.worked_on(skill) else "Introduced" if learner.has(skill, "encountered") else "Not started"
 
 
-## A level of its own for one subject, or the garden's.
-func ask_level(subject: String) -> void:
-	ask(tr("%s: which level?") % Registry.subject_name(subject), [["", tr("Like the garden: %s") % Registry.level_short(child.level)]] + Registry.LEVELS, plan.placement.get(subject, ""), func(level: String) -> void:
+## A level of its own for one subject, or the child's overall one.
+func level_choice(into: Control, subject: String) -> OptionButton:
+	var b := choice(into, [["", tr("Overall (%s)") % Registry.level_short(child.level)]] + Registry.LEVELS.map(func(l: Array) -> Array: return [l[0], Registry.level_short(l[0])]), plan.placement.get(subject, ""), func(level: String) -> void:
 		plan.place(subject, level)
-		desk.keep(plan, "It counts from now on, here and in the village."), "Only this subject changes. The next work begins at the new level; nothing already done is lost.")
+		desk.keep(plan, tr("%s level changed.") % Registry.subject_name(subject))
+		desk.redraw())
+	b.name = "Level_" + subject
+	return b
 
+
+# --- Days -------------------------------------------------------------------------------
 
 ## "today", "tomorrow" or the day's own name.
 func day_words(date: String) -> String:
@@ -432,33 +521,45 @@ func ask(question: String, options: Array, current: Variant, then: Callable, abo
 
 
 ## A question before something is thrown away.
-func _confirm(question: String, then: Callable, no := "No, keep it") -> void:
+func confirm(question: String, yes: String, no: String, then: Callable) -> void:
 	var sure := ConfirmCard.new()
 	desk.add_child(sure)
-	sure.ask(question, tr("Yes"), tr(no), then)
+	sure.ask(tr(question), tr(yes), tr(no), then)
+	sure.content.get_parent().add_theme_stylebox_override("panel", Look.box(Look.PAPER, Look.LINE, 12, 28, 24))
 
 
 func ask_day(question: String, then: Callable, from := "") -> void:
 	desk.go("day", {"title": question, "then": then, "month": Dates.month_start(from if not from.is_empty() else Dates.today())})
 
 
+## "‹  14 – 20 Sep  ›", with a way back to today.
+func turner(into: Control, said: String, before: Callable, after: Callable, today := Callable()) -> void:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	line.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	into.add_child(line)
+	if today.is_valid():
+		tap(line, "Today", today, "QuietButton").name = "ToToday"
+	var back := tap(line, "‹", before)
+	back.name = "Before"
+	back.set_meta(&"spoken", tr("Earlier"))
+	var middle := words(line, said, "PromptLabel")
+	middle.autowrap_mode = TextServer.AUTOWRAP_OFF
+	middle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	middle.custom_minimum_size.x = Look.points(190)
+	var on := tap(line, "›", after)
+	on.name = "After"
+	on.set_meta(&"spoken", tr("Later"))
+
+
 ## A month, six rows at most. `marks` gives the words under a day's number.
 func month(first: String, marks: Callable, then: Callable, chosen := "") -> void:
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 10)
-	add_child(line)
-	tap(line, "Before", "back", func() -> void: _turn_month(Dates.add_months(first, -1)))
-	var name_of := words(line, Dates.month_words(first))
-	name_of.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_of.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_of.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tap(line, "After", "next", func() -> void: _turn_month(Dates.add_months(first, 1)))
-	var g := grid(7)
-	g.add_theme_constant_override("h_separation", 4)
-	g.add_theme_constant_override("v_separation", 4)
+	var g := grid(7, card())
+	g.add_theme_constant_override("h_separation", 6)
+	g.add_theme_constant_override("v_separation", 6)
 	var start := Dates.week_start(first, papers.rest.first)
 	for n in 7:
-		var l := words(g, Dates.WEEKDAYS[Dates.weekday(Dates.add(start, n))].left(3), "SmallLabel")
+		var l := small(g, Dates.WEEKDAYS[Dates.weekday(Dates.add(start, n))].left(3))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for n in 42:
@@ -471,38 +572,30 @@ func month(first: String, marks: Callable, then: Callable, chosen := "") -> void
 		day_tile(g, date, str(int(date.right(2))), str(marks.call(date)), date == chosen, then.bind(date))
 
 
-func _turn_month(to: String) -> void:
-	args.month = to
+## Under a day: how much there is, and how much of it is done.
+func so_many(done: int, all: int) -> String:
+	if Look.roomy():
+		return "%d/%d" % [done, all] if done > 0 else str(all)
+	return tr("%d of %d done") % [done, all] if done > 0 else tr("%d planned") % all
+
+
+func turn_month(by: int) -> void:
+	args.month = Dates.add_months(args.month, by)
 	desk.redraw()
 
 
 func day_tile(into: Control, date: String, top: String, under: String, on: bool, then: Callable) -> Button:
 	var b := chip(into, top + ("\n" + under if not under.is_empty() else ""), on, then)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_text = true # seven days are equally wide
 	b.set_meta(&"date", date)
 	b.set_meta(&"spoken", "%s. %s" % [Dates.words(date), under.replace("\n", " ")])
-	b.add_theme_font_size_override("font_size", points(20))
-	for state in ["normal", "hover", "pressed", "hover_pressed"]:
-		var box := UiStyle.card(CHOSEN if on else CARD if papers.rest.is_learning(date) else Color("e9dcc2"), 12)
-		box.set_content_margin_all(6)
-		box.shadow_size = 0
-		if on or date == Dates.today():
-			box.set_border_width_all(4)
-			box.border_color = UiStyle.LEAF_DARK if on else Color("c98a2b")
+	b.add_theme_font_size_override("font_size", Look.points(17))
+	for state: String in ["normal", "hover"]:
+		var box := Look.box(Look.PAPER if papers.rest.is_learning(date) else Look.GROUND, Look.GREEN if date == Dates.today() else Look.LINE, 8, 6, 6)
+		if date == Dates.today():
+			box.set_border_width_all(2)
 		b.add_theme_stylebox_override(state, box)
+	for state: String in ["pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, Look.box(Look.TINT, Look.GREEN, 8, 6, 6))
 	return b
-
-
-class Arrow:
-	extends Control
-	var _down: bool
-
-	func _init(down: bool) -> void:
-		_down = down
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	func _draw() -> void:
-		if _down:
-			draw_set_transform(size, PI)
-		Icon.draw(self, "up", Rect2(Vector2.ZERO, size).grow(-12))

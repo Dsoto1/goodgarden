@@ -216,7 +216,7 @@ static func set_look(kind: String, part: String, value: String) -> void:
 			return
 
 
-## Whether a grown-up lets pets walk along (Parent Garden, per child).
+## Whether a grown-up lets pets walk along (Parent Academy, per child).
 static func may_walk() -> bool:
 	return bool(Settings.get_value("pets_follow"))
 

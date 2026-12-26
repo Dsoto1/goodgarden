@@ -382,26 +382,21 @@ func _learning() -> void:
 	for i in 20:
 		main.hud.refresh()
 	_say("once", {"what": "the corner of the screen with 900 things planned", "first_ms": first, "ms": snappedf(_since(t) / 20.0, .001)})
-	Settings.set_value("parents_intro_seen", true) # which opens This week
+	Settings.set_value("parents_intro_seen", true)
 	var parent := ParentPanel.new()
 	main.add_overlay(parent)
 	parent.show_gate()
 	await _wait(30) # keeping those 900 things isn't part of the page
-	_begin()
-	t = Time.get_ticks_usec()
-	parent._show_page()
-	_say("once", {"what": "open This week", "ms": _since(t)})
-	await _wait(4)
-	_end("open This week", true)
-	_begin()
-	await _wait(80)
-	_end("the Academy is read ahead", true)
 	for lap in 2:
+		if lap > 0:
+			parent = ParentPanel.new()
+			main.add_overlay(parent)
+			parent.show_gate()
+			await _wait(80) # what it reads ahead is measured by its own frames
 		_begin()
 		t = Time.get_ticks_usec()
-		var desk: Control = load(Academy).new()
-		parent.add_child(desk)
-		desk.open_academy()
+		parent._show_page()
+		var desk: Control = parent.academy
 		var call_ms := _since(t)
 		await _wait(12)
 		_end("open the Academy, %d" % (lap + 1), true, {"call_ms": call_ms})

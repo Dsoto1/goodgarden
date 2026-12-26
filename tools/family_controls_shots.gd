@@ -1,12 +1,10 @@
 extends Node
-## Pictures of Parent Garden's learning and time controls for review, at the
+## Pictures of the grown-ups' time controls for review, at the
 ## sizes a tablet shows them. Not part of the game.
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1024x768 \
 ##     res://tools/family_controls_shots.tscn -- --out=/abs/dir [--text=1.6] [--level=older]
-## Uses a throwaway garden; the controls go on the grown-ups' page the way
-## docs/family-controls-integration.md describes, without changing it.
+## Uses a throwaway garden, on the grown-ups' own page (Settings, Play and time).
 
-const FamilyControls := preload("res://scripts/ui/family_controls.gd")
 const Paths := preload("res://scripts/family_controls/learning_paths.gd")
 const Limit := preload("res://scripts/family_controls/playtime_limit.gd")
 var out_dir := "user://family_controls_shots"
@@ -47,12 +45,7 @@ func _ready() -> void:
 	main.add_overlay(page)
 	page.show_gate()
 	page._show_page()
-	page.show_tab("settings")
-	for c in page._body.get_children():
-		page._body.remove_child(c)
-		c.queue_free()
-	FamilyControls.build(page._body)
-	page.refit()
+	page.academy.go("play")
 	await _frames(20)
 	await shot("controls_" + tag)
 	# The bottom of the page: scroll to the end.

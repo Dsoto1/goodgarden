@@ -64,6 +64,7 @@ func _note(kind: String, _data: Dictionary) -> void:
 
 func _on_leave_pressed() -> void:
 	var card := ConfirmCard.new()
+	card.theme = theme # the child's look, not the grown-ups'
 	get_parent().add_child(card)
 	card.ask(tr("Stop for now? The garden stays as it is."), tr("Yes, stop"), tr("Keep going"), _leave)
 

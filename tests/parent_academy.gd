@@ -4,7 +4,6 @@ extends RefCounted
 
 const Children := preload("res://tests/academy_children.gd")
 const Dates := preload("res://scripts/academy/academy_dates.gd")
-const Entry := preload("res://scripts/ui/academy/academy_entry.gd")
 const Family := preload("res://scripts/academy/academy_family.gd")
 const HandBack := preload("res://scripts/ui/academy/hand_back.gd")
 const Link := preload("res://scripts/academy/garden_link.gd")
@@ -365,7 +364,7 @@ static func _practice(suite: Node) -> void:
 	suite.eq(GameState.mode, mode, "and the game where it was")
 
 
-## The pages themselves, opened from a real Parent Garden, tap by tap.
+## The pages themselves, opened from behind the real gate, tap by tap.
 static func _pages(suite: Node) -> void:
 	var garden := SaveService.snapshot()
 	garden.erase("saved_at")
@@ -375,20 +374,20 @@ static func _pages(suite: Node) -> void:
 	var parent := ParentPanel.new()
 	suite.add_child(parent)
 	parent.show_gate()
-	suite.check(parent.find_child("OpenAcademy", true, false) == null, "nothing of the Academy in front of the gate")
+	suite.check(parent.academy == null and parent.find_child("Child", true, false) == null, "nothing of the Academy in front of the gate")
 	parent._show_page()
-	Entry.mount(parent._body, parent)
-	(parent.find_child("OpenAcademy", true, false) as Button).pressed.emit()
 	await suite.frames(2)
-	var desk := parent.get_child(-1) as Control
+	var desk := parent.academy as Control
 	suite.eq(desk.child.name, "Anna", "the open garden's child comes first")
-	await _tap(suite, desk, "Child")
-	await _row(suite, desk, "Ben")
-	suite.eq(desk.child.name, "Ben", "another child is one tap away")
+	desk.go("plan")
+	await _menu_child(suite, desk, "Ben")
+	suite.check(desk.child.name == "Ben" and desk._at.id == "plan", "another child is one tap away, on the same page")
 	desk.go("lessons")
 	await _tap(suite, desk, "Subject_math")
-	await _tap(suite, desk, "Level")
+	await _tap(suite, desk, "Filters")
+	await _row(suite, desk, "Level")
 	await _choose(suite, desk, Registry.level_name("older"))
+	await _tap(suite, desk, "Show")
 	suite.eq(desk.page.args.find, {"subject": "math", "level": "older"}, "filtered by subject and level")
 	(desk.page.find_child("Search", true, false) as LineEdit).text_changed.emit("mill")
 	await suite.frames(20)
@@ -401,7 +400,9 @@ static func _pages(suite: Node) -> void:
 	(desk.page.find_child("Name", true, false) as LineEdit).text_changed.emit("Bake bread")
 	await _tap(suite, desk, "Add")
 	suite.eq(_titles(desk.plan.on(Children.TODAY)), ["Flour from the Mill", "Bake bread"], "something of their own beside it")
+	await _row(suite, desk, "Flour from the Mill")
 	await _tap(suite, desk, "Down")
+	desk.go("plan")
 	suite.eq(_titles(desk.plan.on(Children.TODAY)), ["Bake bread", "Flour from the Mill"], "put in another order")
 	await _row(suite, desk, "Bake bread")
 	(desk.page.find_child("Words", true, false) as LineEdit).text_changed.emit("Come and bake!")
@@ -468,26 +469,29 @@ static func _pages(suite: Node) -> void:
 	var item: String = desk.plan.on("2026-09-17")[0].id
 	for text: float in [1.0, 1.6]:
 		Settings.set_value("text_scale", text)
-		desk.theme = UiStyle.build_theme(UiStyle.text_scale())
-		for turn: Array in [["home", {}], ["lessons", {}], ["filters", {"find": {"book": "Mark"}}], ["lesson", {"id": "mill_flour"}], ["lesson", {"id": "good_samaritan"}], ["assign", {"entry": {"lesson": "mill_flour"}}], ["plan", {"view": "day"}], ["plan", {"view": "week"}], ["plan", {"view": "month"}], ["plan", {"view": "open"}], ["item", {"id": item}], ["letter", {"id": item}], ["repeat", {"id": item}], ["week", {}], ["own", {"then": Callable()}], ["units", {}], ["unit", {"id": desk.papers.units[0].id}], ["records", {}], ["note", {}], ["choices", {}], ["children", {}], ["ideas", {}], ["curriculum", {"shelf": "math"}], ["curriculum", {"shelf": "making"}], ["curriculum", {"shelf": "bible"}], ["strand", {"subject": "math", "strand": "number"}], ["skill", {"skill": "math.groups.fair_shares"}], ["ask", {"title": "Which one?", "about": "", "options": range(40).map(func(n: int) -> Array: return [n, "Number %d" % n]), "current": 0, "then": Callable()}], ["day", {"title": "Which day?", "month": "2026-09-01", "then": Callable()}]]:
+		await suite.frames(2)
+		suite.eq(desk.theme.default_font_size, desk.Look.points(20), "another text size is seen at once")
+		for turn: Array in [["home", {}], ["lessons", {}], ["filters", {"find": {"book": "Mark"}}], ["lesson", {"id": "mill_flour"}], ["lesson", {"id": "good_samaritan"}], ["assign", {"entry": {"lesson": "mill_flour"}}], ["plan", {"view": "week"}], ["plan", {"view": "month"}], ["plan", {"view": "open"}], ["item", {"id": item}], ["letter", {"id": item}], ["repeat", {"id": item}], ["week", {}], ["own", {"then": Callable()}], ["units", {}], ["unit", {"id": desk.papers.units[0].id}], ["records", {}], ["note", {}], ["choices", {}], ["work", {}], ["letters", {}], ["family", {}], ["play", {}], ["sound", {}], ["device", {}], ["about", {}], ["ideas", {}], ["curriculum", {"shelf": "math"}], ["curriculum", {"shelf": "making"}], ["curriculum", {"shelf": "bible"}], ["strand", {"subject": "math", "strand": "number"}], ["skill", {"skill": "math.groups.fair_shares"}], ["ask", {"title": "Which one?", "about": "", "options": range(40).map(func(n: int) -> Array: return [n, "Number %d" % n]), "current": 0, "then": Callable()}], ["day", {"title": "Which day?", "month": "2026-09-01", "then": Callable()}]]:
 			desk.go(turn[0], turn[1])
 			await suite.frames(3)
 			var name_of: String = "%s %s at %.1f" % [turn[0], turn[1].get("view", ""), text]
 			suite.check(desk.page.get_child_count() > 0, "%s has something on it" % name_of)
 			suite.check(not desk._title.text.is_empty(), "%s says what it is" % name_of)
-			suite.check(desk.content.get_combined_minimum_size().x <= desk.WIDTH, "%s fits its paper (%d)" % [name_of, desk.content.get_combined_minimum_size().x])
+			var room: float = desk.size.x - (desk.content.get_parent().get_parent().get_child(0) as Control).size.x - 48
+			suite.check(desk.content.get_combined_minimum_size().x <= room, "%s fits beside the menu (%d)" % [name_of, desk.content.get_combined_minimum_size().x])
 			var buttons: Array = desk.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree())
 			suite.check(buttons.all(func(b: Button) -> bool: return b.size.y >= 55.0 and b.size.x >= 55.0), "%s has big buttons" % name_of)
 			suite.check(desk.find_children("*", "Control", true, false).size() < 420, "%s builds only what it shows (%d)" % [name_of, desk.find_children("*", "Control", true, false).size()])
 	Settings.set_value("text_scale", scale)
 	Settings.set_value("parents_intro_seen", intro)
-	desk.close()
-	await suite.frames(2)
-	suite.check(is_instance_valid(parent) and parent.is_inside_tree(), "Done goes back to the Parent Garden")
+	await _tap(suite, desk, "Close")
+	suite.check(not is_instance_valid(parent) and not is_instance_valid(desk), "Exit leaves all of it")
 	Registry.forget()
-	parent.show_tab("week")
+	parent = ParentPanel.new()
+	suite.add_child(parent)
+	parent.show_gate()
 	await suite.frames(60)
-	suite.check(not Registry._lessons.is_empty() and Registry._map != null, "while its button is in sight, the Academy is read ahead")
+	suite.check(not Registry._lessons.is_empty() and Registry._map != null, "while the gate is in sight, the Academy is read ahead")
 	parent.close()
 	await suite.frames(2)
 	suite.check(Registry._map == null and Registry._lessons.is_empty(), "and the catalog goes with the page")
@@ -517,11 +521,8 @@ static func _together(suite: Node) -> void:
 	suite.add_child(parent)
 	parent.show_gate()
 	parent._show_page()
-	if parent.find_child("OpenAcademy", true, false) == null:
-		Entry.mount(parent._body, parent)
-	(parent.find_child("OpenAcademy", true, false) as Button).pressed.emit()
 	await suite.frames(2)
-	var desk := parent.get_child(-1) as Control
+	var desk := parent.academy as Control
 	suite.check(desk.child.name == "Fern" and desk.child.key == "4-b4", "real gardens: the open one's child comes first")
 	var ash: Dictionary = desk.children.filter(func(c: Dictionary) -> bool: return c.name == "Ash")[0]
 	var closed := FileAccess.get_file_as_string(SaveService.garden_path(5))
@@ -587,7 +588,7 @@ static func _together(suite: Node) -> void:
 	await suite.frames(2)
 	(desk.find_child("Play", true, false) as Button).pressed.emit()
 	await suite.frames(2)
-	suite.check(not is_instance_valid(desk) and not is_instance_valid(parent), "“Go and play” closes the Academy and the Parent Garden with it")
+	suite.check(not is_instance_valid(desk) and not is_instance_valid(parent), "“Go and play” closes the Academy and the gate with it")
 	# Ash comes back to the garden: the plan made meanwhile moves in.
 	SaveService.path = SaveService.garden_path(5)
 	SaveService.load_game()
@@ -633,6 +634,16 @@ static func _hand_back(suite: Node, desk: Control, finished: bool) -> void:
 
 static func _reads(page: Control, words: String) -> bool:
 	return page.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return words in l.text) or page.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == words)
+
+
+## Somebody else, from the menu at the side.
+static func _menu_child(suite: Node, desk: Control, name_of: String) -> void:
+	var who := desk.find_child("Child", true, false) as OptionButton
+	for i in who.item_count:
+		if who.get_item_text(i) == name_of:
+			who.select(i)
+			who.item_selected.emit(i)
+	await suite.frames(3)
 
 
 static func _tap(suite: Node, desk: Control, name_of: String) -> void:

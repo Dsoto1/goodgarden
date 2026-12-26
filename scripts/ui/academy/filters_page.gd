@@ -3,28 +3,31 @@ extends "res://scripts/ui/academy/academy_page.gd"
 ## on this page and has the most wanted ones in front.
 ## args: find, shared with the library.
 
-const SEEN := [["new", "Not tried yet"], ["explored", "Explored before"], ["again", "Worth another visit"], ["soon", "Coming soon in the story"]]
-## Key, the question, its picture.
+const SEEN := [["new", "Not started"], ["explored", "Completed before"], ["again", "Worth repeating"], ["soon", "Coming up in the story"]]
 const NAMES := [
-	["level", "Level", "child"], ["skill", "A certain skill", "yes"], ["theme", "Theme", "wonder"],
-	["area", "School subject", "book"], ["strand", "Kind of learning", "leaf"], ["kind", "What the hands do", "hammer"],
-	["seen", "What your child has done", "seedling"], ["place", "Where in the valley", "map"], ["minutes", "How long", "sun"],
-	["age", "Age", "tree"], ["season", "Season", "leaf"], ["together", "Alone or with a reader", "heart"],
-	["book", "Book of the Bible", "bible"], ["chapter", "Chapter", "bible"], ["favourites", "Favourites", "star"],
+	["level", "Level"], ["skill", "Skill"], ["theme", "Theme"], ["area", "School subject"], ["strand", "Strand"],
+	["kind", "Type of activity"], ["seen", "Progress"], ["place", "Place in the game"], ["minutes", "Length"], ["age", "Age"],
+	["season", "Season"], ["together", "Supervision"], ["book", "Book of the Bible"], ["chapter", "Chapter"], ["favourites", "Favorites"],
 ]
 
 
 func build() -> void:
-	title = "Find a certain kind of lesson"
-	icon = "settings"
+	title = "Filters"
 	var find: Dictionary = args.find
-	var g := grid(columns(2))
+	var box := list()
 	for n: Array in NAMES:
 		if n[0] == "chapter" and not find.has("book") or n[0] == "area" and options("area").is_empty():
 			continue
 		var value := said(n[0])
-		row(g, n[1], value if not value.is_empty() else tr("any"), n[2], pick.bind(n[0], n[1]), CHOSEN if not value.is_empty() else CARD)
-	foot(tr("Show %d lessons") % Registry.find(find, child.progress, child.day).size(), "book", func() -> void: desk.back(), "Show")
+		row(box, n[1], value if not value.is_empty() else tr("Any"), pick.bind(n[0], n[1])).name = "Filter_" + n[0]
+	foot(tr("Show %d lessons") % Registry.find(find, child.progress, child.day).size(), func() -> void: desk.back(), "Show")
+
+
+static func name_of(key: String) -> String:
+	for n: Array in NAMES:
+		if n[0] == key or n[0] == "theme" and key == "topic":
+			return n[1]
+	return key
 
 
 ## The answer a filter has now, in words.
@@ -34,7 +37,7 @@ func said(key: String) -> String:
 	if not args.find.has(key):
 		return ""
 	if key == "favourites":
-		return tr("only favourites")
+		return tr("Only favorites")
 	if key == "topic":
 		return args.find.topic
 	for o: Array in options(key):
@@ -50,11 +53,11 @@ func options(key: String) -> Array:
 		"seen":
 			return SEEN
 		"minutes":
-			return [5, 10, 15].map(func(m: int) -> Array: return [m, tr("up to %d min") % m])
+			return [5, 10, 15].map(func(m: int) -> Array: return [m, tr("Up to %d min") % m])
 		"age":
 			return range(4, 13).map(func(a: int) -> Array: return [a, tr("%d years") % a])
 		"together":
-			return [[false, tr("A child can do it alone")], [true, tr("Better with somebody who reads")]]
+			return [[false, tr("Child can do it alone")], [true, tr("Best with an adult or reader")]]
 		"chapter":
 			var chapters := {}
 			for l in Registry.find({"book": args.find.get("book")}):
@@ -72,9 +75,9 @@ func pick(key: String, question: String) -> void:
 	args.at = 0
 	var find: Dictionary = args.find
 	if key == "theme": # what a lesson is about, and what it is good for
-		var options_of := func(kind: String, picture: String) -> Array: return Registry.values_of(kind).map(func(v: Array) -> Array: return [[kind, v[0]], "%s (%d)" % [v[1], v[2]], picture])
+		var options_of := func(kind: String) -> Array: return Registry.values_of(kind).map(func(v: Array) -> Array: return [[kind, v[0]], "%s (%d)" % [v[1], v[2]]])
 		var now: Array = ["topic", find.topic] if find.has("topic") else ["theme", find.theme] if find.has("theme") else []
-		ask(question, [[[], "Any"]] + options_of.call("topic", "leaf") + options_of.call("theme", "heart"), now, func(chosen: Array) -> void:
+		ask(question, [[[], "Any"]] + options_of.call("topic") + options_of.call("theme"), now, func(chosen: Array) -> void:
 			find.erase("topic")
 			find.erase("theme")
 			if not chosen.is_empty():
@@ -92,6 +95,8 @@ static func set_filter(find: Dictionary, key: String, value: Variant) -> void:
 		find.erase(key)
 	else:
 		find[key] = value
+	if key == "theme":
+		find.erase("topic")
 	if key == "subject":
 		for narrower: String in ["skill", "strand", "area"]:
 			find.erase(narrower) # it may not be in the new subject

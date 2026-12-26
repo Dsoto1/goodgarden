@@ -14,7 +14,7 @@ const Plan := preload("res://scripts/academy/child_plan.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
 const Rest := preload("res://scripts/academy/rest_days.gd")
 
-const KINDS := {"reading": "Reading", "scripture": "Scripture together", "offline": "Learning away from the game", "observation": "What we noticed", "project": "Things made"}
+const KINDS := {"reading": "Reading", "scripture": "Scripture", "offline": "Offline learning", "observation": "Observations", "project": "Projects"}
 const NOTE := "A family’s own record from The Good Garden. It lists what was explored; it is not a grade, a certificate or proof of meeting any school requirement."
 
 

@@ -10,25 +10,27 @@ The gardener and playmates share a young child's proportions. Watch how neighbou
 
 On the first Monday, linger outside by the garden gate to see Mr. Tobias bring Miss Miriam fresh bread. Pause near the fountain to watch the children play catch and shoppers greet one another. On a dry Sunday, come out of chapel and sit down for a conversation over lunch.
 
-## Parent Garden
+## Parent Academy: the grown-ups’ side
 
 After starting your first garden, choose **Family gardens → Add a gardener** on the title screen. Hold for three seconds, then create the next child. Up to six gardeners can play on one device. With siblings, choose **Choose my garden** at startup. Return through **Pause → Save and go to the main menu** to switch.
 
-Open your child's garden, then **Pause → For grown-ups → hold for three seconds → Letters**. Write a small invitation or adapt an idea, and tap **Add to letter**. You can edit or remove up to five pending notes per child. Each weekday letter they open carries one note, including today's if still unread. The journal keeps it. “I tried it” is optional and self-reported.
+Open your child's garden, then **Pause → For grown-ups** and hold for three seconds, or enter your PIN. The **Parent Academy** opens. Its menu has six sections: **Overview** (every child, today, this week), **Schedule**, **Lessons**, **Progress**, **Family** and **Settings**. Choose a child at the top of the menu. Everything is kept at once, and **Undo** takes back the last change. More in [Parent Academy](docs/design/PARENT_ACADEMY.md).
+
+For a note in the morning letter choose **Family → Letters**. Write a small invitation or adapt an idea, and tap **Add to letter**. You can edit or remove up to five pending notes per child. Each weekday letter they open carries one note, including today's if still unread. The journal keeps it. “I tried it” is optional and self-reported.
 
 These are local saves. Anyone with access to this browser profile can open any garden and see its notes. Use pretend names and avoid private information. Clearing browser data can erase every garden.
 
 ### Learning and playtime
 
-In **For grown-ups → Settings**, choose interests for activity suggestions based on that child’s upcoming days and work level. The optional daily playtime limit starts off. When enabled, it counts active play on this device’s calendar day. The child gets a warning and can finish a story or activity. A grown-up can add 10 or 20 minutes for today. Each child has separate choices.
+Under **Settings → Learning**, choose the child’s level, a level for a single subject, and focus subjects for lesson suggestions. Under **Settings → Play and time** are the daily limit and the play aids. The optional daily playtime limit starts off. When enabled, it counts active play on this device’s calendar day. The child gets a warning and can finish a story or activity. A grown-up can add 10 or 20 minutes for today. Each child has separate choices.
 
 ### Christmas Mode
 
-In **For grown-ups → Settings → Christmas**, turn on **Christmas Mode** to put the whole valley under snow, with lights, carols, a big tree to decorate and a present to open each day. The days, letters and jobs go on as usual. It applies to every garden on the device, and turning it off brings back the valley as it was.
+Under **Settings → This device**, turn on **Christmas Mode** to put the whole valley under snow, with lights, carols, a big tree to decorate and a present to open each day. The days, letters and jobs go on as usual. It applies to every garden on the device, and turning it off brings back the valley as it was.
 
 ### Siblings and relatives
 
-Open **Pause → For grown-ups → Family** inside a child’s garden. Choose **Connect** beside a sibling on the same device and browser profile. That one choice connects them both. **Kindness ideas** adds an optional activity for the current child to do for their sibling. You can edit or remove it under **Letters**.
+In the Parent Academy open **Family → Siblings and family tree** inside a child’s garden. Choose **Connect** beside a sibling on the same device and browser profile. That one choice connects them both. **Kindness ideas** adds an optional activity for the current child to do for their sibling. You can edit or remove it under **Family → Letters**.
 
 In **Backpack → Family**, tap a gardener, choose a picture gift and a preset note, then review it and tap **Send with Bluebird**. Each child can send one card per sibling per game day. The other child sees the latest card when they open Family. Wording uses the gardens’ younger or older work levels. No birthdays, chat or purchases are involved. Disconnecting hides both cards. Already queued or delivered parent letters stay in the garden.
 

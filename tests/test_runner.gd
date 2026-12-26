@@ -9,8 +9,9 @@ extends Node
 ## through the same calls real input uses.
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
+const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 9221 # excludes the check of this count itself
+const MIN_CHECKS := 9316 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -2573,6 +2574,8 @@ func test_vertical_slice_end_to_end() -> void:
 	var glance := ParentPanel.at_a_glance()
 	check(glance.size() >= 4 and " ".join(glance).contains("Letters read"), "the grown-ups' page sums up the child's time in a few lines")
 	# The grown-ups' gate: a short press does nothing; holding it opens the page.
+	var open_garden := {"slot": 1, "open": true, "data": SaveService.snapshot()}
+	AcademyFamily.roster = func() -> Array: return [open_garden]
 	main.open_parents()
 	await frames(2)
 	var parents: ParentPanel = main.find_children("*", "ParentPanel", true, false)[0]
@@ -2580,22 +2583,24 @@ func test_vertical_slice_end_to_end() -> void:
 	await frames(3)
 	parents._hold.button_up.emit()
 	await frames(2)
-	check(parents._body == null, "a quick tap doesn't open the grown-ups' page")
+	check(parents.academy == null, "a quick tap doesn't open the grown-ups' page")
 	eq(parents._hold.progress, 0.0, "a second press cannot inherit time from a first")
 	parents._hold.button_down.emit()
 	parents._hold._started_ms -= 3000
 	parents._hold.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await frames(2)
-	check(parents._body == null and parents._hold.progress == 0.0, "leaving the game cancels the hold")
+	check(parents.academy == null and parents._hold.progress == 0.0, "leaving the game cancels the hold")
 	parents._hold.button_down.emit()
 	parents._hold._started_ms -= 3000
 	await frames(3)
-	check(parents._body != null and parents.tab == "about", "holding the button opens the page, on what the game is the first time")
-	for parent_tab: String in ["week", "letters", "family", "talk", "settings", "about"]:
-		parents.show_tab(parent_tab)
-		await frames(1)
-	check(parents._body.get_child_count() > 0, "every tab of the grown-ups' page fills in")
-	parents.close()
+	check(parents.academy != null and parents.academy._at.id == "home" and parents.academy.find_child("About", true, false) != null, "holding the button opens the overview, with a way to what the game is the first time")
+	for section: Array in parents.academy.SECTIONS:
+		for tab: String in [section[0]] + section[3].map(func(t: Array) -> String: return t[0]):
+			parents.academy.go(tab)
+			await frames(1)
+			check(parents.academy.page.get_child_count() > 0, "the grown-ups' %s page fills in" % tab)
+	parents.academy.close()
+	AcademyFamily.roster = Callable()
 	await frames(2)
 	var questions := ParentPanel.talk_questions()
 	check(questions.size() >= 1 and questions.size() <= 3, "a few questions to talk about tonight, from what the child did")

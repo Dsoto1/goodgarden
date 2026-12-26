@@ -1,102 +1,127 @@
 extends "res://scripts/ui/academy/academy_page.gd"
-## What a parent sees first: today, what is still open, and where a child has
-## been. Nothing here says a child is behind.
+## The overview: every child in a line, then today and this week for the one
+## chosen. Each part leads to the page that has the rest. Counts only: nothing
+## here ranks children or says that one is behind.
 
-const MODES := {
-	"village": "Village Life: %s chooses from the letter and the valley. Nothing here needs planning.",
-	"guided": "Guided Garden: ideas from the subjects you chose, beside ordinary village life.",
-	"homeschool": "Homeschool: you put the days together, as closely or as loosely as you like.",
-}
+const Week := preload("res://scripts/academy/week_view.gd")
 
 
 func build() -> void:
+	title = "Overview"
 	if child.is_empty():
-		words(self, "There is no garden yet.", "HeadingLabel")
-		words(self, "Start a garden for your child first. Then their plan and records can live here.")
+		words(card("No gardens yet"), "Start a garden from the main menu. Then this page shows what your child is doing.")
 		return
-	_notice()
+	foot("Add lesson", func() -> void: desk.go("lessons"), "AddLesson")
+	_notices()
+	if desk.children.size() > 1:
+		_children()
+	var both := halves(1.45)
+	_today(both[0])
+	_left_over(both[0])
+	_suggested(both[0])
+	_week(both[1])
+	_recent(both[1])
+	_talk(both[1])
+
+
+func _notices() -> void:
+	if "newer" in [plan.status, papers.status]:
+		words(card("", self, Look.NOTICE), "This plan was saved by a newer version of the game. It can be read here but not changed.")
+	if not Settings.get_value("parents_intro_seen"):
+		Settings.set_value("parents_intro_seen", true)
+		var hello := card("Welcome", self, Look.TINT)
+		words(hello, "Children play and learn freely by themselves. Here you can follow what they do, plan lessons if you wish, and change settings.")
+		tap(flow(hello), "About the game", func() -> void: desk.go("about")).name = "About"
+
+
+func _children() -> void:
+	var all := list("Children")
+	for one: Dictionary in desk.children:
+		var week := Week.stats(one.journal, one.day)
+		var due: Array = desk.plan_of(one).on(Dates.today()).filter(func(i: Dictionary) -> bool: return i.state != "skipped")
+		var done := due.filter(func(i: Dictionary) -> bool: return i.state == "done").size()
+		var under := "%s  ·  %s  ·  %s" % [tr("Day %d") % one.day, tr("%d of %d done today") % [done, due.size()] if not due.is_empty() else tr("nothing scheduled today"), tr("1 activity this week") if week.work == 1 else tr("%d activities this week") % week.work]
+		var line := row(all, one.name, under, func() -> void: desk.switch_child(one), true)
+		line.name = "Child_%d" % one.slot
+		if one.key == child.key:
+			line.get_parent().add_theme_stylebox_override("panel", _marked())
+
+
+func _marked() -> StyleBox:
+	var box := Look.line()
+	box.bg_color = Look.TINT
+	return box
+
+
+func _today(into: Control) -> void:
 	var today := Dates.today()
 	var due := plan.on(today)
-	var box := card()
-	head(box, tr("Today, %s") % Dates.words(today))
-	words(box, tr(MODES[plan.mode]) % child.name if plan.mode == "village" else tr(MODES[plan.mode]), "SmallLabel")
+	var minutes := plan.minutes_on(today)
+	var box := list(tr("Today, %s") % Dates.words(today), into, tr("About %d min") % minutes if minutes > 0 else "")
+	box.name = "Today"
+	for item in due.slice(0, 5):
+		item_row(box, item)
 	if due.is_empty():
-		words(box, "Nothing is planned for today." if papers.rest.is_learning(today) else "A day kept free.")
-	for item in due.slice(0, 4):
-		item_row(box, item, false)
-	if due.size() > 4:
-		words(box, tr("And %d more.") % (due.size() - 4), "SmallLabel")
-	var next := flow(box)
-	tap(next, "Open the plan", "calendar", func() -> void:
-		desk.day = today
-		desk.go("plan"), true)
-	tap(next, "Look for a lesson", "lens", func() -> void: desk.go("lessons"))
-	if not Letter.next(plan, today).is_empty():
-		tap(next, tr("What %s would see") % child.name, "letter", func() -> void: desk.go("letter"))
-	_still_open(today)
-	_ideas()
-	_been()
+		note(box, "Nothing scheduled." if papers.rest.is_learning(today) else "Day off.")
+	tap(ending(box), "Open schedule" if due.size() <= 5 else tr("Open schedule (%d more)") % (due.size() - 5), func() -> void: desk.go("plan"), "QuietButton").name = "OpenPlan"
 
 
-func _notice() -> void:
-	var said := {
-		"newer": "These papers were written by a newer version of the game. They can’t be changed here, so they stay safe.",
-	}
-	for status: String in [plan.status, papers.status]:
-		if said.has(status):
-			words(card(self, Color("fff0b8")), said[status])
-			return
-
-
-func _still_open(today: String) -> void:
+func _left_over(into: Control) -> void:
+	var today := Dates.today()
 	var old := plan.left_over(today)
 	if old.is_empty():
 		return
-	var box := card()
-	head(box, "Still open from another day")
-	words(box, "Plans change, and that is fine. When a day has nothing of its own, the letter may offer the oldest of these. It never says it was meant for another day.", "SmallLabel")
+	var box := list("Unfinished from earlier days", into)
 	for item in old.slice(0, 3):
-		item_row(box, item, false)
+		item_row(box, item)
 	if old.size() > 3:
-		words(box, tr("And %d more.") % (old.size() - 3), "SmallLabel")
-	var next := flow(box)
-	tap(next, tr("Move to %s") % day_words(papers.rest.next(today)), "next", func() -> void:
+		note(box, tr("%d more") % (old.size() - 3))
+	var do := ending(box)
+	tap(do, tr("Move all to %s") % day_words(papers.rest.next(today)), func() -> void:
 		plan.carry_on(today, papers.rest)
 		desk.keep(plan, "Moved.")
 		desk.redraw()).name = "CarryOn"
-	tap(next, "Leave them open, without a day", "box", func() -> void:
+	tap(do, "Unschedule all", func() -> void:
 		plan.leave_open(today)
-		desk.keep(plan, "They wait in the open list.")
+		desk.keep(plan, "Moved to Unscheduled.")
 		desk.redraw()).name = "LeaveOpen"
 
 
-func _ideas() -> void:
-	if plan.mode == "village":
-		return
-	var some := ideas()
+func _suggested(into: Control) -> void:
+	var some := ideas() if plan.mode != "village" else ([] as Array[Dictionary])
 	if some.is_empty():
 		return
-	var box := card()
-	head(box, tr("Ideas for %s") % child.name)
-	words(box, "From the story ahead and work not tried yet, in the subjects you chose." if not plan.priorities.is_empty() else "From the story ahead and work not tried yet. Choose subjects under Choices.", "SmallLabel")
+	var box := list("Suggested lessons", into)
+	box.name = "Suggested"
 	for lesson in some:
 		lesson_to_add(box, lesson)
 
 
-func _been() -> void:
-	var box := card()
-	head(box, tr("Where %s has been, and what is ahead") % child.name)
-	words(box, "Tap a subject to see its skills. Exploring something once isn’t the same as knowing it.", "SmallLabel")
-	var g := grid(2, box)
-	for s: Array in Registry.SUBJECTS:
-		var all := Registry.find({"subject": s[0]}).size()
-		var n := Registry.find({"subject": s[0], "seen": "explored"}, child.progress).size()
-		var b := tap(g, "%s\n%s" % [tr(s[1]), tr("%d explored, %d ahead") % [n, all - n] if n > 0 else tr("%d still ahead") % all], s[2], func() -> void: desk.go("curriculum", {"shelf": s[0]}))
-		b.name = "Subject_" + s[0]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var again := Registry.find({"seen": "again"}, child.progress)
-	if not again.is_empty():
-		words(box, "Perhaps worth another visit: set aside, or finished after asking to be shown.", "SmallLabel")
-		for lesson in again.slice(0, 2):
-			lesson_to_add(box, lesson)
+func _week(into: Control) -> void:
+	var week := Week.stats(child.journal, child.day)
+	var box := card(tr("Week %d in the garden") % week.week, into)
+	box.name = "Week"
+	fact(box, "Days played", tr("%d of %d") % [week.days, week.of_days])
+	fact(box, "Activities", str(week.work))
+	fact(box, "Letters read", str(week.letters))
+	fact(box, "Things found", str(week.found))
+	if not week.stories.is_empty():
+		fact(box, "Bible stories", ", ".join(week.stories))
+
+
+func _recent(into: Control) -> void:
+	var box := list("Recently completed", into)
+	var some := Week.finished(child.progress)
+	for id: String in some.slice(0, 3):
+		row(box, Registry.lesson(id).title, tr("Day %d") % int(child.progress[id].last_day), func() -> void: desk.go("lesson", {"id": id}))
+	if some.is_empty():
+		note(box, "Nothing yet.")
+	else:
+		tap(ending(box), "All completed work", func() -> void: desk.go("work"), "QuietButton").name = "AllWork"
+
+
+func _talk(into: Control) -> void:
+	var box := card("Ask about it", into)
+	box.name = "Talk"
+	for question in ParentPanel.talk_questions(2, child.journal, child.day):
+		small(box, question)

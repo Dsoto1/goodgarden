@@ -1,7 +1,7 @@
 class_name PetFollower
 extends Wanderer
 ## The one pet walking with the child ("Walk with me" on its card; a grown-up
-## can switch walking off in Parent Garden). It asks the navigation map for a
+## can switch walking off in the Parent Academy). It asks the navigation map for a
 ## way to a point about 1.4 m behind her, trots faster when far behind, and
 ## reappears just behind her after travel or when it has lost the way. It
 ## waits outside separate rooms and the chapel, sits still during jobs and

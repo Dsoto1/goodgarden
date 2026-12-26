@@ -1,5 +1,5 @@
 extends RefCounted
-## Parent Garden's learning and time controls (scripts/ui/family_controls.gd,
+## The grown-ups' learning and time controls (scripts/ui/family_controls.gd,
 ## scripts/family_controls/). Wired from tests/test_runner.gd:
 ##   func test_family_controls() -> void:
 ##       await preload("res://tests/family_controls.gd").run(self)
@@ -8,6 +8,7 @@ extends RefCounted
 
 const Paths := preload("res://scripts/family_controls/learning_paths.gd")
 const Limit := preload("res://scripts/family_controls/playtime_limit.gd")
+const GrownUps := preload("res://tests/grown_ups.gd")
 const FamilyControls := preload("res://scripts/ui/family_controls.gd")
 
 
@@ -42,12 +43,13 @@ static func run(suite: Node) -> void:
 	WorldState.set_fact("player.name", "Fern")
 
 	_interests(suite)
-	_suggestions(suite)
+	_practises(suite)
 	_limit_rules(suite)
 	await _guard(suite)
 	await _panel(suite, 1.0)
 	await _panel(suite, 1.6)
-	_level_choice(suite)
+	await _level_choice(suite)
+	await _focus(suite)
 	_switching_children(suite, original)
 
 	SaveService.path = original + ".controls_fern"
@@ -77,29 +79,7 @@ static func _interests(suite: Node) -> void:
 	suite.check(Paths.chosen().is_empty(), "turning off an unset interest is harmless")
 
 
-static func _suggestions(suite: Node) -> void:
-	var before_world := JSON.stringify(WorldState.to_save())
-	var before_day := Days.current_day
-	var before_letter := Invitations.pending_id
-	var unread := Invitations.has_unread()
-	var all_real := true
-	var all_placed := true
-	var any_story := false
-	for level: String in LearningRecord.LEVELS:
-		for k: Array in Paths.KINDS:
-			var ideas := Paths.suggestions(PackedStringArray([str(k[0])]), level)
-			suite.check(ideas.size() >= 2 and ideas.size() <= 3, "2 to 3 ideas for %s at %s level (got %d)" % [k[0], level, ideas.size()])
-			for idea: Dictionary in ideas:
-				var def := Content.get_activity(str(idea.id))
-				all_real = all_real and def != null and Paths.fits_level(def, level)
-				any_story = any_story or (def != null and def.ends_quietly())
-				all_placed = all_placed and not str(idea.where).is_empty() and not str(idea.when).is_empty() and not str(idea.where).contains("%")
-	suite.check(all_real, "every idea is real work suited to the level")
-	suite.check(not any_story, "Bible stories and prayers are never suggested as practice")
-	suite.check(all_placed, "every idea says when and where")
-	var today := Paths.suggestions(PackedStringArray(["nature"]), "younger")
-	suite.check(today.size() > 0 and today[0].id == "garden_bean_row" and today[0].when == "In today's letter", "today's letter work comes first when it matches")
-	suite.check(str(today[0].where).contains("Miss Miriam"), "where names the place and who asks: %s" % today[0].where)
+static func _practises(suite: Node) -> void:
 	# Levels differ in what the same work practises.
 	var shown := false
 	for def: ActivityDefinition in Content.activities.values():
@@ -130,15 +110,6 @@ static func _suggestions(suite: Node) -> void:
 	var ages := ActivityDefinition.new()
 	ages.readiness = {"ages": [8, 10]}
 	suite.check(not Paths.fits_level(ages, "younger") and Paths.fits_level(ages, "older"), "age range decides the level fit")
-	# Later in the year the ideas move on, and finished work isn't suggested.
-	WorldState.set_fact(ActivityRunner.completion_fact("garden_bean_row"), true)
-	var after := Paths.suggestions(PackedStringArray(["nature"]), "younger")
-	suite.check(after.all(func(i: Dictionary) -> bool: return i.id != "garden_bean_row"), "finished work drops out")
-	WorldState.clear_fact(ActivityRunner.completion_fact("garden_bean_row"))
-	var later := Paths.suggestions(PackedStringArray(["money"]), "older", 3, 60)
-	suite.check(later.size() >= 2 and later.all(func(i: Dictionary) -> bool: return int(i.day) >= 60), "ideas from day 60 onward")
-	suite.check(JSON.stringify(WorldState.to_save()) == before_world and Days.current_day == before_day, "looking for ideas changes nothing in the garden")
-	suite.check(Invitations.pending_id == before_letter and Invitations.has_unread() == unread, "the day's letter is untouched")
 
 
 static func _limit_rules(suite: Node) -> void:
@@ -261,15 +232,6 @@ static func _panel(suite: Node, scale: float) -> void:
 	Settings.set_value("work_level", "younger")
 	FamilyControls.build(body)
 	await suite.get_tree().process_frame
-	var chips := body.find_child("Interests", true, false)
-	var list := body.find_child("Suggestions", true, false)
-	suite.check(chips != null and chips.get_child_count() == Paths.KINDS.size(), "one choice per interest")
-	suite.check(list != null and list.get_child_count() == 1, "asks for a choice first")
-	(chips.get_child(2) as Button).button_pressed = true # maps
-	await suite.get_tree().process_frame
-	var cards := list.get_children().filter(func(c: Node) -> bool: return c.name.begins_with("Idea_"))
-	suite.check(cards.size() >= 2 and cards.size() <= 3 and Paths.chosen() == PackedStringArray(["maps"]), "choosing shows 2 to 3 ideas")
-	suite.check((chips.get_child(2) as Button).theme_type_variation == "PrimaryButton" and (chips.get_child(0) as Button).theme_type_variation == "", "a chosen interest stands out")
 	var limit := body.find_child("Limit", true, false) as OptionButton
 	limit.select(2)
 	limit.item_selected.emit(2)
@@ -292,20 +254,37 @@ static func _panel(suite: Node, scale: float) -> void:
 ## The grown-ups' page: three levels by name, and only the one they pick.
 static func _level_choice(suite: Node) -> void:
 	Settings.set_value("work_level", "younger")
-	var panel := ParentPanel.new()
-	suite.add_child(panel)
-	panel.open(940)
-	panel._body = VBoxContainer.new()
-	panel.content.add_child(panel._body)
-	panel._settings_tab()
+	var panel := GrownUps.open(suite, "choices")
 	var pick := panel.find_child("WorkLevel", true, false) as OptionButton
 	suite.check(pick != null and pick.item_count == 3 and pick.selected == 0, "three levels to choose from, at the one chosen")
 	var told := func() -> bool: return panel.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text == LearningRecord.LEVEL_NAMES[LearningRecord.level_for()][1])
 	for i in [2, 1, 0]:
+		pick = panel.find_child("WorkLevel", true, false)
 		pick.select(i)
 		pick.item_selected.emit(i)
+		await suite.frames(3)
 		suite.check(LearningRecord.level_for() == LearningRecord.LEVELS[i] and told.call(), "%s: chosen, and told what it asks" % LearningRecord.LEVEL_NAMES[LearningRecord.LEVELS[i]][0])
-	panel.free()
+	panel.academy.close()
+	await suite.frames(2)
+
+
+## Interests once chosen under the older page go on as focus subjects, until a
+## parent changes one of those; then only the new list counts.
+static func _focus(suite: Node) -> void:
+	Paths.set_chosen(PackedStringArray(["maps"]))
+	var panel := GrownUps.open(suite, "choices")
+	var on := func() -> Array: return Paths.KINDS.map(func(k: Array) -> String: return k[0]).filter(func(id: String) -> bool:
+		var b := panel.find_child("Focus_" + id, true, false) as Button
+		return b != null and b.theme_type_variation == "ChipButton" and b.button_pressed)
+	suite.eq(on.call(), ["maps"], "an interest chosen before is a focus subject now, and stands out")
+	(panel.find_child("Focus_nature", true, false) as Button).pressed.emit()
+	await suite.frames(3)
+	suite.eq(on.call(), ["maps", "nature"], "another joins it")
+	(panel.find_child("Focus_maps", true, false) as Button).pressed.emit()
+	await suite.frames(3)
+	suite.check(on.call() == ["nature"] and Paths.chosen().is_empty(), "and a subject taken out stays out")
+	panel.academy.close()
+	await suite.frames(2)
 
 
 static func _switching_children(suite: Node, original: String) -> void:

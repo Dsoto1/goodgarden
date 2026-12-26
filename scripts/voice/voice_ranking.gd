@@ -3,7 +3,7 @@ extends RefCounted
 ##
 ## Pure functions, so tests can use made-up voice lists for an iPad, an
 ## Android tablet or a desktop. AudioService gathers the real list and keeps
-## the family's choice; the Parent Garden shows `rank` to a grown-up.
+## the family's choice; the Parent Academy shows `rank` to a grown-up.
 ##
 ## Each voice is a Dictionary:
 ##   id        what DisplayServer.tts_speak needs (a browser voice's name)

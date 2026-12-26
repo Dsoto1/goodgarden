@@ -817,6 +817,7 @@ class IconButton:
 	const EDGE := 30
 	static var _blank: ImageTexture
 	var kind := ""
+	var _plain := false
 
 	func _init(icon_kind: String, label: String) -> void:
 		kind = icon_kind
@@ -829,7 +830,15 @@ class IconButton:
 		icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		add_theme_constant_override("h_separation", 10)
 
+	## The grown-ups' pages (scripts/ui/academy/look.gd) go without pictures.
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_THEME_CHANGED or what == NOTIFICATION_ENTER_TREE:
+			_plain = has_theme_constant("plain", "Button") and get_theme_constant("plain", "Button") == 1
+			icon = null if _plain else _blank
+
 	func _draw() -> void:
+		if _plain:
+			return
 		var box := get_theme_stylebox("normal")
 		var left := box.get_margin(SIDE_LEFT) if box else 12.0
 		# Large menu buttons have room for a bigger picture without

@@ -83,7 +83,7 @@ LearningPlan.today()                             the family's date, "2026-12-28"
 
 ## Room for Astra
 
-6 keeps an optional `"art"` name for each skill and branch, 7 keeps its colours, frames and headings in one file (`academy_look.gd`) with today's stationery. No final art, ribbons or ceremonies yet. The lead sends one signal, `ActivityRunner.unit_finished(unit_id)`, once for each unit, for the ribbon scene that Astra will design.
+6 keeps an optional `"art"` name for each skill and branch, 7 keeps its colours, letters and boxes in one file (`scripts/ui/academy/look.gd`): plain since 26 December, by the owner's decision, so no art goes there. No final art, ribbons or ceremonies yet. The lead sends one signal, `ActivityRunner.unit_finished(unit_id)`, once for each unit, for the ribbon scene that Astra will design.
 
 ## Checks before it goes in
 

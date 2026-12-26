@@ -1,5 +1,5 @@
 extends Control
-## The Parent Academy by itself, in a real Parent Garden page, with made-up
+## The Parent Academy by itself, behind its real gate, with made-up
 ## children and a stand-in for their gardens. Not part of the game.
 ##   godot --path . res://tools/academy_preview.tscn
 ## to click through it, or with pictures (of some pages only, with --only):
@@ -33,6 +33,9 @@ func _ready() -> void:
 	SaveService.path = "user://academy_preview/save.json"
 	SaveService.new_game()
 	Children.move_in()
+	for did: Array in [[15, "invitation", ""], [15, "work", "share_seeds"], [16, "work", "garden_bean_row"], [16, "found", "old_coin"], [17, "invitation", ""], [17, "work", "mill_flour"], [18, "work", "good_samaritan"], [19, "found", "blue_feather"], [19, "work", "share_seeds"]]:
+		Days.current_day = did[0]
+		Journal.add(did[1], "I shared out the seeds, the same for everyone.", did[2])
 	Days.current_day = 20
 	Link.stand_in.done["Anna"] = _done()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -40,14 +43,16 @@ func _ready() -> void:
 	parent = ParentPanel.new()
 	add_child(parent)
 	parent.show_gate()
+	if not out_dir.is_empty():
+		DirAccess.make_dir_recursive_absolute(out_dir)
+		await _frames(4)
+		await shot("00_gate")
 	parent._show_page()
+	desk = parent.academy
+	desk.children[1].journal = [{"kind": "work", "ref": "harvest_flour", "text": "", "day": 64}]
+	desk.children[2].journal = [{"kind": "work", "ref": "share_seeds", "text": "", "day": 1}, {"kind": "work", "ref": "mill_flour", "text": "", "day": 2}]
 	if out_dir.is_empty():
 		return
-	DirAccess.make_dir_recursive_absolute(out_dir)
-	await _frames(8)
-	await shot("00_parent_garden")
-	(parent._body.find_child("OpenAcademy", true, false) as Button).pressed.emit()
-	desk = parent.get_child(-1)
 	_fill()
 	desk.go("home")
 	await shot("01_overview")
@@ -88,15 +93,15 @@ func _ready() -> void:
 	var seen: Control = desk.get_child(-1)
 	await shot("11_child_sees")
 	seen.call("close")
-	var note := InvitationCard.new()
+	var note: InvitationCard = desk.storybook(InvitationCard.new())
 	desk.add_child(note)
 	note.show_note(preload("res://scripts/academy/morning_invitation.gd").next(desk.plan, Dates.today()))
 	await shot("11b_note_from_home")
 	note.close()
 	for finished: bool in [true, false]:
-		var hand := preload("res://scripts/ui/academy/hand_back.gd").new()
+		var hand: ModalPanel = desk.storybook(preload("res://scripts/ui/academy/hand_back.gd").new())
 		desk.add_child(hand)
-		hand.show_card(Content.get_activity("mill_flour"), finished)
+		hand.call("show_card", Content.get_activity("mill_flour"), finished)
 		await shot("11c_hand_back" if finished else "11d_hand_back_stopped")
 		hand.close()
 	desk.go("units")
@@ -123,8 +128,16 @@ func _ready() -> void:
 	await scrolled("17b_week_tools_more", 100000)
 	desk.go("repeat", {"id": desk.plan.on(Dates.today())[0].id})
 	await shot("18_repeat")
-	desk.go("children")
-	await shot("19_children")
+	for one: String in ["work", "letters", "family", "play", "sound", "device", "about"]:
+		desk.go(one)
+		await shot("30_" + one)
+	desk.go("family", {"house": true})
+	await shot("31_house")
+	var copies: Control = load("res://scripts/ui/garden_safety.gd").new()
+	add_child(copies)
+	copies.show_home()
+	await shot("32_backup")
+	copies.free()
 	desk.go("home")
 	desk.go("curriculum", {"shelf": "math"})
 	await shot("21_math")
@@ -153,7 +166,7 @@ func _ready() -> void:
 ## What Anna's garden would have kept by day 20: {lesson: [times, alone, first, last, days]}.
 func _done() -> Dictionary:
 	var out := {}
-	var rows := {"share_seeds": [2, 2, 3, 12, 2], "home_table": [3, 2, 1, 9, 3], "mill_flour": [1, 0, 8, 8, 1], "garden_bean_row": [2, 1, 4, 11, 2], "market_labels": [1, 1, 6, 6, 1], "good_samaritan": [2, 2, 7, 14, 2], "sower": [1, 1, 12, 12, 1]}
+	var rows := {"share_seeds": [2, 2, 3, 19, 2], "home_table": [3, 2, 1, 9, 3], "mill_flour": [1, 0, 17, 17, 1], "garden_bean_row": [2, 1, 4, 16, 2], "market_labels": [1, 1, 6, 6, 1], "good_samaritan": [2, 2, 7, 18, 2], "sower": [1, 1, 12, 12, 1]}
 	for id: String in rows:
 		if Content.get_activity(id):
 			var r: Array = rows[id]
