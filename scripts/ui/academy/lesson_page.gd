@@ -58,7 +58,7 @@ func build() -> void:
 			chip(pick, Registry.level_name(l), l == level, func() -> void:
 				args.level = l
 				desk.redraw())
-		var asks := BoardSkills.of(Content.get_activity(lesson.id).at_level(level).steps)
+		var asks := BoardSkills.of(Content.get_activity(lesson.id).steps_at(level))
 		if not asks.is_empty():
 			_fact(use, "Here it asks for", "  ·  ".join(asks))
 

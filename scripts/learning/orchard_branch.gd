@@ -34,7 +34,13 @@ var where := {}
 var _record := {}
 var _looks := {} # skill -> FRUIT, BLOSSOM or AHEAD
 var _done := {} # skill -> lessons
-var _next: Array[Dictionary] = []
+var _next: Array[Dictionary] = []: # worked out when first asked for
+	get:
+		if not _asked:
+			_asked = true
+			_find_next()
+		return _next
+var _asked := false
 
 
 func _init(branch := STRANDS, shelf := BOOK) -> void:
@@ -54,6 +60,10 @@ func read(data := {}, levels := {}) -> void:
 	learner.read(data, _record)
 	_looks.clear()
 	_done.clear()
+	_asked = false
+
+
+func _find_next() -> void:
 	_next.clear()
 	var subjects := {}
 	for strand: String in strands:

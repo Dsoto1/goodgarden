@@ -5,7 +5,10 @@ extends RefCounted
 ##
 ## It adds a card with a button to a page of the Parent Garden. The Academy
 ## then opens over that page, inside it, so it is always behind the same PIN
-## or gate and closes with it. Nothing of the Academy loads before the tap.
+## or gate and closes with it. Nothing of the Academy loads before that page.
+
+const Ahead := preload("res://scripts/ui/academy/academy_ahead.gd")
+
 
 static func mount(into: Control, panel: Control) -> Button:
 	var paper := PanelContainer.new()
@@ -19,10 +22,11 @@ static func mount(into: Control, panel: Control) -> Button:
 	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	said.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.add_child(said)
+	paper.add_child(Ahead.new())
 	var b := UiStyle.story_button(TranslationServer.translate("Parent Academy"), true, "calendar")
 	b.name = "OpenAcademy"
 	b.pressed.connect(func() -> void:
-		var academy: Control = load("res://scripts/ui/academy/academy_panel.gd").new()
+		var academy: ModalPanel = Ahead.piece(Ahead.PANEL).new()
 		panel.add_child(academy)
 		academy.call("open_academy"))
 	line.add_child(b)

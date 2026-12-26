@@ -58,6 +58,7 @@ func open_academy(slot := 0) -> void:
 		if child.is_empty() or one.slot == slot or (slot == 0 and one.open):
 			child = one
 	if not child.is_empty():
+		Family.known(child)
 		plan = Plan.open(child.key)
 	go("home")
 
@@ -119,7 +120,7 @@ func drop_page() -> void:
 
 func use_child(one: Dictionary) -> void:
 	_leave_page()
-	child = one
+	child = Family.known(one)
 	plan = Plan.open(child.key)
 	_learner = null
 	_was = {}
@@ -430,7 +431,7 @@ func _remember_lesson(id: String, helped: bool, level: String) -> void:
 	children = Family.children()
 	for one in children:
 		if one.key == child.key:
-			child = one
+			child = Family.known(one)
 
 
 ## Escape turns one page back, like the button.
@@ -447,6 +448,10 @@ func close() -> void:
 	super()
 
 
+func _enter_tree() -> void:
+	Registry.hold()
+
+
 func _exit_tree() -> void:
 	_forget_trail()
-	Registry.forget()
+	Registry.let_go()

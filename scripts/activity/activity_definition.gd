@@ -172,23 +172,11 @@ func with_other(standing: Array) -> ActivityDefinition:
 ## the usual board is left but the step's id. A step may name the "levels" it is
 ## for; others never meet it.
 func at_level(level: String) -> ActivityDefinition:
-	var layers: Array = {"older": ["older"], "oldest": ["older", "oldest"]}.get(level, [])
+	var layers := _layers(level)
 	if layers.is_empty() and not steps.any(func(step: Variant) -> bool: return step is Dictionary and step.has("levels")):
 		return self
 	var def := _copy()
-	def.steps = []
-	for step: Variant in steps:
-		var cfg: Dictionary = (step as Dictionary).duplicate(true)
-		if not level in cfg.get("levels", [level]):
-			continue
-		var over := layers.map(func(name: String) -> Dictionary: return cfg.get(name, {}))
-		for key: String in ["older", "oldest", "levels"]:
-			cfg.erase(key)
-		for extra: Dictionary in over:
-			if extra.has("primitive"):
-				cfg = {"id": cfg.get("id", "")}
-			cfg.merge(extra, true)
-		def.steps.append(cfg)
+	def.steps = steps_at(level).duplicate(true) # a board may change its settings as it goes
 	for name: String in layers:
 		var words: Dictionary = get(name)
 		def.intro = words.get("intro", def.intro)
@@ -196,6 +184,31 @@ func at_level(level: String) -> ActivityDefinition:
 		def.journal_line = str(words.get("journal_line", def.journal_line))
 		def.achievement = str(words.get("achievement", def.achievement))
 	return def
+
+
+static func _layers(level: String) -> Array:
+	return {"older": ["older"], "oldest": ["older", "oldest"]}.get(level, [])
+
+
+## Only the steps of at_level(), to look at and not to change: what is inside
+## them belongs to the lesson itself. For a page that reads the whole library.
+func steps_at(level: String) -> Array:
+	var out := []
+	for step: Dictionary in steps:
+		if not level in step.get("levels", [level]):
+			continue
+		var cfg := step
+		if step.has("older") or step.has("oldest") or step.has("levels"):
+			cfg = step.duplicate()
+			for key: String in ["older", "oldest", "levels"]:
+				cfg.erase(key)
+			for name: String in _layers(level):
+				var extra: Dictionary = step.get(name, {})
+				if extra.has("primitive"):
+					cfg = {"id": cfg.get("id", "")}
+				cfg.merge(extra, true)
+		out.append(cfg)
+	return out
 
 
 func is_reflection() -> bool:

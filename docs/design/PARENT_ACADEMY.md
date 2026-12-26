@@ -41,8 +41,8 @@ The preview opens a real Parent Garden page with the Academy mounted on it. It h
 1. **Parent Academy** → tap the name at the top right → **Ben**.
 2. **Lessons** → type a word: the list follows as you type. **Math**, **Level**, **Skill** and **Theme** narrow it. **Add** puts a lesson into today.
 3. Tap a lesson: what it is, what it practises, what Ben has done with it. **Another day, or for others too…** plans it for several children.
-4. **Plan**: arrows reorder, tapping a line opens it. **Change the week…** moves a day, pushes everything back by a day, keeps a day free, or keeps the whole week to use again.
-5. **Units** → **Ideas to begin from** → **Bread From Seed to Table** → **Give it to…**
+4. **Plan**: arrows reorder, tapping a line opens it. **Move or copy…** moves a day, pushes everything back by a day, keeps a day free, or keeps the whole week to use again.
+5. **Units** → **Start from an idea…** → **Bread From Seed to Table** → **Give it to…**
 6. **Records** → **What each subject holds** → **Math** → a strand → a skill: what it is, what Ben's garden shows about it, and the work for it.
 7. On a planned thing, **See the letter** → **See it as Ben would**.
 8. The line at the foot says what was just done, with **Undo**.
@@ -54,7 +54,7 @@ The preview opens a real Parent Garden page with the Academy mounted on it. It h
 | ![Overview](../screenshots/academy_overview.jpg) | ![Library](../screenshots/academy_library.jpg) |
 | ![A lesson](../screenshots/academy_lesson.jpg) | ![For several children](../screenshots/academy_assign.jpg) |
 | ![A planned thing](../screenshots/academy_item.jpg) | ![Changing a week](../screenshots/academy_week_tools.jpg) |
-| ![A unit](../screenshots/academy_unit.jpg) | ![Ideas to begin from](../screenshots/academy_ideas.jpg) |
+| ![A unit](../screenshots/academy_unit.jpg) | ![Ideas for a unit](../screenshots/academy_ideas.jpg) |
 | ![What math holds](../screenshots/academy_math.jpg) | ![One skill and its evidence](../screenshots/academy_skill.jpg) |
 | ![Records](../screenshots/academy_records.jpg) | ![Choices](../screenshots/academy_choices.jpg) |
 | ![The letter as the child sees it](../screenshots/academy_child.jpg) | |

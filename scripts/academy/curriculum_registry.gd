@@ -93,7 +93,8 @@ const MAP := "res://scripts/learning/curriculum.gd"
 const JUDGE := "res://scripts/learning/learner.gd"
 
 static var _source: Object
-static var _map: Object # the Orchard's, while the Academy is open
+static var _held := 0 # by the Academy, and by the page with its button
+static var _map: Object # the Orchard's, while somebody holds it
 static var _lessons := {} # id -> lesson, made once, the first time a parent looks
 ## Ids a registry offered that are not activities in this game.
 static var refused := PackedStringArray()
@@ -104,7 +105,19 @@ static func use(source: Object) -> void:
 	forget()
 
 
-## Lets go of the catalog (the Academy closes) or makes it anew.
+## Whoever shows the catalog holds it, and it goes with the last of them.
+static func hold() -> void:
+	_held += 1
+
+
+static func let_go() -> void:
+	_held -= 1
+	if _held < 1:
+		_held = 0
+		forget()
+
+
+## Lets go of the catalog at once, or makes it anew.
 static func forget() -> void:
 	_map = null
 	_lessons = {}
@@ -130,15 +143,16 @@ static func area_name(id: String) -> String:
 	return str(map().label(id)) if map() else id.capitalize()
 
 
+## In the order of the story year, then the work that no letter brings.
 static func all() -> Dictionary:
 	if _lessons.is_empty():
 		_read_game()
 		_read_source()
-		for lesson: Dictionary in _lessons.values():
-			var about: String = lesson.title + " " + lesson.story.get("reference", "")
-			var teaches := " ".join(lesson.skills + lesson.topics + lesson.themes + lesson.kinds + lesson.areas.map(area_name) + lesson.subjects.map(subject_name))
-			# What a word is found in, the closest first.
-			lesson["search"] = [_plain(about), _plain(teaches), _plain(lesson.place_name + " " + lesson.about)]
+		var sorted := _lessons.values().map(func(l: Dictionary) -> Array: return [l.days[0] if not l.days.is_empty() else 999, l.title, l.id, l])
+		sorted.sort()
+		_lessons = {}
+		for one: Array in sorted:
+			_lessons[one[2]] = one[3]
 	return _lessons
 
 
@@ -339,22 +353,31 @@ static func _read_source() -> void:
 static func find(f: Dictionary, progress := {}, day := 1) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var asked := _asked(str(f.get("text", "")))
-	var near := {} # lesson -> how closely the typed words fit
+	var near := {} # how closely the typed words fit -> lessons
 	for lesson: Dictionary in all().values():
 		if not _fits(lesson, f) or not _seen(lesson, str(f.get("seen", "")), progress, day):
 			continue
-		if not asked.is_empty():
-			near[lesson.id] = _nearness(lesson.search, asked)
-			if near[lesson.id] == 0:
-				continue
-		out.append(lesson)
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if near.get(a.id, 0) != near.get(b.id, 0):
-			return near[a.id] > near[b.id]
-		var first: int = a.days[0] if not a.days.is_empty() else 999
-		var other: int = b.days[0] if not b.days.is_empty() else 999
-		return first < other if first != other else a.title < b.title)
+		if asked.is_empty():
+			out.append(lesson)
+			continue
+		var fit := _nearness(_search(lesson), asked)
+		if fit > 0:
+			near.get_or_add(fit, []).append(lesson)
+	var fits := near.keys()
+	fits.sort()
+	fits.reverse()
+	for fit: int in fits:
+		out.append_array(near[fit])
 	return out
+
+
+## What a word is found in, the closest first. Put together when somebody types.
+static func _search(lesson: Dictionary) -> Array:
+	if not lesson.has("search"):
+		var about: String = lesson.title + " " + lesson.story.get("reference", "")
+		var teaches := " ".join(lesson.skills + lesson.topics + lesson.themes + lesson.kinds + lesson.areas.map(area_name) + lesson.subjects.map(subject_name))
+		lesson["search"] = [_plain(about), _plain(teaches), _plain(lesson.place_name + " " + lesson.about)]
+	return lesson.search
 
 
 ## Words a school uses for what the lessons call something else.
@@ -411,9 +434,13 @@ static func hears(words: String, text: String) -> bool:
 	return _nearness([_plain(words)], _asked(text)) > 0
 
 
+## Filters that look for one word in one of a lesson's lists.
+const LISTS := {"subject": "subjects", "area": "areas", "strand": "strands", "skill": "skills", "level": "levels", "kind": "kinds", "theme": "themes", "topic": "topics"}
+
+
 static func _fits(lesson: Dictionary, f: Dictionary) -> bool:
-	for pair: Array in [["subject", "subjects"], ["area", "areas"], ["strand", "strands"], ["skill", "skills"], ["level", "levels"], ["kind", "kinds"], ["theme", "themes"], ["topic", "topics"]]:
-		if f.has(pair[0]) and not f[pair[0]] in lesson[pair[1]]:
+	for key: Variant in f:
+		if LISTS.has(key) and not f[key] in lesson[LISTS[key]]:
 			return false
 	if f.has("place") and lesson.place != f.place:
 		return false

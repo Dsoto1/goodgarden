@@ -111,6 +111,8 @@ static func _open(suite: Node, box := Vector2(1280, 720), text := 1.0) -> Array:
 	room.add_child(desk)
 	ActivityRunner.host = desk
 	page.show_orchard()
+	suite.check(page.find_child("Leave", true, false) != null and page.spots.is_empty(), "the way back is there at once, before anything is planted")
+	await page.planted
 	await suite.frames(3)
 	return [room, page]
 

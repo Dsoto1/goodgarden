@@ -16,7 +16,7 @@ extends Node
 ## --who names the scripts that take the most time in each place.
 ## Prints "GUARD {json}" lines. Uses its own throwaway garden.
 
-const SCENARIOS := ["load", "cottage", "walk", "garden", "rain", "snow", "christmas", "evening", "dusk", "wonders", "square", "parade", "rooms", "pages", "boards", "piano", "save", "memory"]
+const SCENARIOS := ["load", "cottage", "walk", "taps", "garden", "rain", "snow", "christmas", "evening", "dusk", "wonders", "square", "parade", "rooms", "pages", "learning", "boards", "piano", "save", "memory"]
 const ROUTE := [
 	["to the square", "village_plaza", Vector3(0, 0, 1.5)],
 	["to the chapel", "chapel_door", Vector3(0, 0, 2.0)],
@@ -147,6 +147,51 @@ func _walk() -> void:
 			await get_tree().process_frame
 			n += 1
 		_end("walk " + leg[0])
+
+
+## One finger on the world, all over the picture: how long the game works on
+## it, and how many steps of the world pass (60 a second) before the child has
+## set off.
+func _taps() -> void:
+	for place: Array in [["the cottage", "home_spawn"], ["the garden", "my_garden"], ["the square", "village_plaza"]]:
+		var home := world.anchor(place[1]).global_position + Vector3(0, 0, 1.2)
+		var down: Array[float] = []
+		var up: Array[float] = []
+		var steps: Array[float] = []
+		var box := get_viewport().get_visible_rect().size
+		for n in 24:
+			world.player.teleport(home, 0)
+			world.rig.snap()
+			await _wait(4)
+			var at := box * Vector2((n % 6 + 0.5) / 6.0, 0.28 + floorf(n / 6.0) * 0.17)
+			var finger := InputEventMouseButton.new()
+			finger.button_index = MOUSE_BUTTON_LEFT
+			finger.position = at
+			finger.pressed = true
+			var t := Time.get_ticks_usec()
+			world.player._unhandled_input(finger)
+			down.append(_since(t))
+			await _wait(3)
+			finger = finger.duplicate()
+			finger.pressed = false
+			var from := world.player.global_position
+			var step := Engine.get_physics_frames()
+			t = Time.get_ticks_usec()
+			world.player._input(finger)
+			var took := _since(t)
+			if world.player.walk_goal() == null:
+				_close_pages() # something within reach was used instead
+				continue
+			up.append(took)
+			while world.player.global_position.distance_to(from) < 0.01 and Engine.get_physics_frames() - step < 30 and world.player.walk_goal() != null:
+				await get_tree().physics_frame
+			steps.append(Engine.get_physics_frames() - step)
+			world.player.stop()
+		for one: Array[float] in [down, up, steps]:
+			one.sort()
+		if not up.is_empty():
+			_say("once", {"what": "a finger in " + place[0], "down_ms": down[down.size() / 2], "down_max": down.back(), "lifted_ms": up[up.size() / 2], "lifted_max": up.back(),
+				"steps": steps[steps.size() / 2], "steps_max": steps.back(), "taps": up.size()})
 
 
 func _rain() -> void:
@@ -311,6 +356,92 @@ func _pages() -> void:
 			_close_pages()
 			main.hud._show_pack(false)
 			await _wait(8)
+
+
+## A family that teaches at home: a year of plans, the Academy's pages and the
+## orchard prototype. Every page twice; the first time reads what it needs.
+func _learning() -> void:
+	const Academy := "res://scripts/ui/academy/academy_panel.gd"
+	const Orchard := "res://scripts/ui/orchard/orchard_page.gd"
+	var t := Time.get_ticks_usec()
+	for i in 20:
+		main.hud.refresh()
+	_say("once", {"what": "the corner of the screen without a plan", "ms": snappedf(_since(t) / 20.0, .001)})
+	load("res://scripts/academy/academy_family.gd").roster = func() -> Array: return [{"slot": SaveService.active_slot(), "open": true, "data": SaveService.snapshot()}]
+	var plan: Object = load("res://scripts/academy/child_plan.gd").open(preload("res://scripts/family.gd").me())
+	var day := LearningPlan.today()
+	var dates: Variant = load("res://scripts/academy/academy_dates.gd")
+	var lessons := Content.activities.keys()
+	for i in 900:
+		plan.items["probe%d" % i] = plan.clean({"id": "probe%d" % i, "lesson": lessons[i % lessons.size()], "title": "", "date": dates.add(day, i / 4 - 100), "order": i % 4, "state": "done" if i < 398 else "planned", "how": "planned"})
+	plan.save()
+	t = Time.get_ticks_usec()
+	main.hud.refresh()
+	var first := _since(t)
+	t = Time.get_ticks_usec()
+	for i in 20:
+		main.hud.refresh()
+	_say("once", {"what": "the corner of the screen with 900 things planned", "first_ms": first, "ms": snappedf(_since(t) / 20.0, .001)})
+	t = Time.get_ticks_usec()
+	LearningRecord.level_of("share_seeds")
+	_say("once", {"what": "which level a lesson is laid out at", "ms": _since(t)})
+	Settings.set_value("parents_intro_seen", true) # which opens This week
+	var parent := ParentPanel.new()
+	main.add_overlay(parent)
+	parent.show_gate()
+	_begin()
+	t = Time.get_ticks_usec()
+	parent._show_page()
+	_say("once", {"what": "open This week", "ms": _since(t)})
+	await _wait(4)
+	_end("open This week", true)
+	_begin()
+	await _wait(80)
+	_end("the Academy is read ahead", true)
+	for lap in 2:
+		_begin()
+		t = Time.get_ticks_usec()
+		var desk: Control = load(Academy).new()
+		parent.add_child(desk)
+		desk.open_academy()
+		var call_ms := _since(t)
+		await _wait(12)
+		_end("open the Academy, %d" % (lap + 1), true, {"call_ms": call_ms})
+		for page: Array in [["lessons", {}], ["lessons", {"find": {"text": "sharing"}}], ["plan", {}], ["units", {}], ["ideas", {}], ["records", {}], ["choices", {}],
+				["curriculum", {}], ["curriculum", {"shelf": "math"}], ["skill", {"skill": "math.groups.fair_shares"}]]:
+			if not ResourceLoader.exists("res://scripts/ui/academy/%s_page.gd" % page[0]):
+				continue
+			_begin()
+			t = Time.get_ticks_usec()
+			desk.go(page[0], page[1])
+			call_ms = _since(t)
+			await _wait(12)
+			_end("Academy, %s%s, %d" % [page[0], str(page[1].values().front()) if not page[1].is_empty() else "", lap + 1], true, {"call_ms": call_ms})
+		desk.close()
+		await _wait(60)
+	parent.close()
+	load("res://scripts/academy/academy_family.gd").roster = Callable()
+	await _wait(8)
+	if not ResourceLoader.exists(Orchard):
+		return
+	for lap in 3:
+		_begin()
+		t = Time.get_ticks_usec()
+		var orchard: Control = load(Orchard).new()
+		main.add_overlay(orchard)
+		orchard.show_orchard()
+		var call_ms := _since(t)
+		await _wait(12)
+		_end("open the orchard, %d" % (lap + 1), true, {"call_ms": call_ms})
+		if lap == 0:
+			await _measure("the orchard, standing open")
+			_begin()
+			for i in 60:
+				orchard._look_at(orchard.land_middle() + Vector2(sin(i * .1) * 300, 0), false)
+				await get_tree().process_frame
+			_end("moving about in the orchard")
+		orchard.close()
+		await _wait(8)
 
 
 func _boards() -> void:

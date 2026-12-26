@@ -42,6 +42,8 @@ var _mirror := Control.new()
 var _paper := PanelContainer.new()
 var _name_input := LineEdit.new()
 var _pages: Array[VBoxContainer] = []
+var _later := {} # page -> what puts its choices there: see _fill
+var _rest := 3 # frames: the mirror itself comes first
 var _tabs: Array[Button] = []
 var _options := {}
 var _colour_labels := {}
@@ -52,6 +54,7 @@ var _ended := false
 var _holding := false # the garden's picture is asleep for this
 var _large := false
 var _pictures: Texture2D
+var _boxes := {}
 
 
 func open(new_garden: bool) -> void:
@@ -151,22 +154,7 @@ func _build_book() -> void:
 		book.add_child(page)
 		_pages.append(page)
 	_build_me(_pages[0])
-	_add_swatches(_pages[1], tr("Hair color"), "hair")
-	_add_grid(_pages[1], tr("Hairstyle"), "hair_style", 3)
-	_add_swatches(_pages[2], tr("Skin tone"), "skin")
-	_add_swatches(_pages[2], tr("Eyes"), "eyes")
-	_add_grid(_pages[2], tr("Freckles"), "freckles", 2)
-	_add_grid(_pages[3], tr("Outfit"), "outfit", 4)
-	_add_swatches(_pages[3], tr("Shirt"), "shirt")
-	var bottoms := _row(_pages[3], 22)
-	for k: String in ["pants", "shoes"]:
-		var side := VBoxContainer.new()
-		side.size_flags_horizontal = SIZE_EXPAND_FILL
-		bottoms.add_child(side)
-		_add_swatches(side, tr("Skirt or pants") if k == "pants" else tr("Shoes"), k, false)
-	_add_grid(_pages[4], tr("Headwear"), "hat", 3)
-	_add_grid(_pages[4], tr("Glasses"), "glasses", 2)
-	_add_swatches(_pages[4], tr("Backpack"), "backpack")
+	_later = {1: _build_hair, 2: _build_face, 3: _build_clothes, 4: _build_extras}
 	var line := ColorRect.new()
 	line.color = Color("dfc398")
 	line.custom_minimum_size.y = 2
@@ -186,6 +174,55 @@ func _build_book() -> void:
 	yes.add_theme_font_size_override("font_size", _font(27))
 	yes.pressed.connect(_accept)
 	footer.add_child(yes)
+
+
+func _build_hair(page: VBoxContainer) -> void:
+	_add_swatches(page, tr("Hair color"), "hair")
+	_add_grid(page, tr("Hairstyle"), "hair_style", 3)
+
+
+func _build_face(page: VBoxContainer) -> void:
+	_add_swatches(page, tr("Skin tone"), "skin")
+	_add_swatches(page, tr("Eyes"), "eyes")
+	_add_grid(page, tr("Freckles"), "freckles", 2)
+
+
+func _build_clothes(page: VBoxContainer) -> void:
+	_add_grid(page, tr("Outfit"), "outfit", 4)
+	_add_swatches(page, tr("Shirt"), "shirt")
+	var bottoms := _row(page, 22)
+	for k: String in ["pants", "shoes"]:
+		var side := VBoxContainer.new()
+		side.size_flags_horizontal = SIZE_EXPAND_FILL
+		bottoms.add_child(side)
+		_add_swatches(side, tr("Skirt or pants") if k == "pants" else tr("Shoes"), k, false)
+
+
+func _build_extras(page: VBoxContainer) -> void:
+	_add_grid(page, tr("Headwear"), "hat", 3)
+	_add_grid(page, tr("Glasses"), "glasses", 2)
+	_add_swatches(page, tr("Backpack"), "backpack")
+
+
+## Only the first page is there when the mirror opens. The others are laid out
+## in the frames after it, one at a time, or when their tab is touched sooner.
+func _fill(index: int) -> void:
+	if _later.has(index):
+		var build: Callable = _later[index]
+		_later.erase(index)
+		build.call(_pages[index])
+		_sync()
+
+
+func _process(_delta: float) -> void:
+	_rest -= 1
+	if _rest > 0:
+		return
+	_rest = 2
+	if _later.is_empty() or _ended:
+		set_process(false)
+	else:
+		_fill(_later.keys()[0])
 
 
 func _build_me(page: VBoxContainer) -> void:
@@ -369,6 +406,7 @@ func _sync() -> void:
 
 
 func _show_page(index: int) -> void:
+	_fill(index)
 	_page = index
 	for i in TABS.size():
 		_tabs[i].button_pressed = i == _page
@@ -498,8 +536,12 @@ func _row(parent: Control, gap := 12) -> HBoxContainer:
 	return row
 
 
+## The same one for everything that looks the same.
 func _box(fill: Color, edge: Color) -> StyleBoxFlat:
+	if _boxes.has([fill, edge]):
+		return _boxes[[fill, edge]]
 	var s := StyleBoxFlat.new()
+	_boxes[[fill, edge]] = s
 	s.bg_color = fill
 	s.set_corner_radius_all(12)
 	s.border_color = edge

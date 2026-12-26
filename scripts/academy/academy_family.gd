@@ -4,8 +4,8 @@ extends RefCounted
 ## the running game, the others from their saved files, without loading them.
 ##
 ## A child here: {key, slot, name, open, day, level, garden, facts, progress,
-## journal}. `garden` has the shape of a save, and nobody changes it.
-## `progress` is evidence, never a verdict: lesson id -> {
+## journal}. `garden` has the shape of a save, and nobody changes it. known()
+## adds `progress`: evidence, never a verdict. lesson id -> {
 ##   times      how often it was finished, in the village or as practice
 ##   last_day   the garden day it was last finished on
 ##   days       on how many garden days (0 when that wasn't kept)
@@ -60,8 +60,15 @@ static func _child(slot: int, open: bool, data: Dictionary) -> Dictionary:
 		"day": int(data.get("days", {}).get("current_day", 1)),
 		"level": level if level is String else "younger",
 		"garden": data, "facts": facts, "journal": data.get("journal", []),
-		"progress": progress(facts, data.get("observations", [])),
 	}
+
+
+## The same child with `progress`. It takes a while to work out, so only the
+## one a parent looks at gets it.
+static func known(one: Dictionary) -> Dictionary:
+	if not one.has("progress"):
+		one["progress"] = progress(one.facts, one.garden.get("observations", []))
+	return one
 
 
 static func progress(facts: Dictionary, observations: Array) -> Dictionary:

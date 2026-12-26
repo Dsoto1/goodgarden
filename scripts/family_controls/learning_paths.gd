@@ -73,7 +73,7 @@ static func kind(id: String) -> Array:
 ## numbers were written for the first two levels, so work with a part of its own at
 ## the third leaves them out.
 static func practises(def: ActivityDefinition, at_level: String) -> PackedStringArray:
-	var out := BoardSkills.of(def.at_level(at_level).steps)
+	var out := BoardSkills.of(def.steps_at(at_level))
 	var own := at_level == "oldest" and def.steps.any(func(cfg: Dictionary) -> bool: return cfg.has("oldest") or cfg.get("levels", []) == ["oldest"])
 	var math := str(def.readiness.get("math", ""))
 	var lines := PackedStringArray()

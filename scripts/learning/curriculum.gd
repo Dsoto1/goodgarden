@@ -58,6 +58,7 @@ var _by_skill := {}:
 		return _by_skill
 var _indexed := false
 var _openings := {} # material -> Array
+var _spots := {} # activity -> its job spots
 var _passage_of := {} # material -> passage id
 var _depth := {}
 
@@ -148,32 +149,43 @@ func _read_path(path: String) -> Dictionary:
 	return json.data
 
 
+## For a page with a frame to spare: makes the index before the first question.
+func get_ready() -> void:
+	if not _indexed:
+		_index()
+
+
 ## Skill -> work, once, so every question after this is a look-up.
 func _index() -> void:
 	_indexed = true
+	var played := game_levels()
 	for id: String in Content.activities:
-		var def: ActivityDefinition = Content.activities[id]
-		for level in game_levels():
-			for day in board_days(id):
+		var rows := {} # skill -> its row for this one
+		var days := board_days(id)
+		for level in played:
+			for day in days:
 				for link: Dictionary in touches(id, level, day):
-					_note(id, link, level, day)
+					_note(rows, id, link, level, day)
 	for id: String in materials:
+		var rows := {}
 		for link: Dictionary in materials[id].get("links", []):
-			for level in game_levels():
-				_note(id, link, level)
+			for level in played:
+				_note(rows, id, link, level)
+	for skill_id: String in _by_skill:
+		_by_skill[skill_id].sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var x := EVIDENCE.find(a["as"])
+			var y := EVIDENCE.find(b["as"])
+			return x > y if x != y else str(a["material"]) < str(b["material"]))
 
 
 ## `days` stays empty for work that always asks for the skill. A repeated job
 ## that only asks for it on some mornings lists them.
-func _note(material: String, link: Dictionary, level: String, day := 0) -> void:
-	var rows: Array = _by_skill.get_or_add(str(link["skill"]), [])
-	var found: Dictionary = {}
-	for row: Dictionary in rows:
-		if row["material"] == material:
-			found = row
+func _note(rows: Dictionary, material: String, link: Dictionary, level: String, day := 0) -> void:
+	var found: Dictionary = rows.get(link["skill"], {})
 	if found.is_empty():
 		found = {"material": material, "as": str(link["as"]), "levels": [], "turns": link.get("turns", []), "days": [], "always": false}
-		rows.append(found)
+		rows[link["skill"]] = found
+		_by_skill.get_or_add(str(link["skill"]), []).append(found)
 	found["as"] = stronger(found["as"], str(link["as"]))
 	if level not in found["levels"]:
 		found["levels"].append(level)
@@ -383,7 +395,7 @@ func touches(activity_id: String, at_level := "younger", day := 0) -> Array:
 	var key := "%s|%s|%d" % [activity_id, at_level, 0 if on_day == def else hash(str(on_day.steps))]
 	if _touches.has(key):
 		return _touches[key]
-	var steps: Array = on_day.at_level(at_level).steps
+	var steps := on_day.steps_at(at_level)
 	var found := {}
 	if not def.ends_quietly(): # stories and prayers are never practice
 		var earlier := {}
@@ -441,12 +453,7 @@ func links_of(material: String, at_level := "younger", day := 0) -> Array:
 ## [{material, as, levels, turns, days}]. `days` lists the only garden days a
 ## repeated job asks for this skill; it is empty for all other work.
 func materials_for(skill_id: String, at_level := "") -> Array:
-	var out: Array = _by_skill.get(skill_id, []).filter(func(r: Dictionary) -> bool: return at_level.is_empty() or at_level in r["levels"])
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var x := EVIDENCE.find(a["as"])
-		var y := EVIDENCE.find(b["as"])
-		return x > y if x != y else str(a["material"]) < str(b["material"]))
-	return out
+	return _by_skill.get(skill_id, []).filter(func(r: Dictionary) -> bool: return at_level.is_empty() or at_level in r["levels"])
 
 
 ## The subjects one piece of work touches. By default only what the child
@@ -501,7 +508,7 @@ func moves(activity_id: String, at_level := "younger", day := 0) -> int:
 		return 0
 	var n := 0
 	var earlier := {}
-	for step: Dictionary in def.on_day(day).at_level(at_level).steps:
+	for step: Dictionary in def.on_day(day).steps_at(at_level):
 		var facts := BoardFacts.of(step, earlier)
 		earlier[str(step.get("id", ""))] = facts
 		n += int(facts.get("moves", 0))
@@ -518,20 +525,21 @@ func openings(material: String) -> Array:
 		return _openings[material]
 	var out := []
 	if is_activity(material):
-		var id := material
-		for spot: Dictionary in Content.get_world("job_spots").get("spots", []):
-			if str(spot.get("activity", "")) == id:
-				var from := int(spot.get("from_day", 1))
-				# As in Region._build_job_spots: to the end of that week.
-				var until := int(spot.get("until_day", from + 5 - (from - 1) % 7))
-				out.append(_opening("spot", str(spot["region"]), str(spot.get("prompt", "")), from, 0 if until > YEAR else until))
+		if _spots.is_empty():
+			for spot: Dictionary in Content.get_world("job_spots").get("spots", []):
+				_spots.get_or_add(str(spot.get("activity", "")), []).append(spot)
+		for spot: Dictionary in _spots.get(material, []):
+			var from := int(spot.get("from_day", 1))
+			# As in Region._build_job_spots: to the end of that week.
+			var until := int(spot.get("until_day", from + 5 - (from - 1) % 7))
+			out.append(_opening("spot", str(spot["region"]), str(spot.get("prompt", "")), from, 0 if until > YEAR else until))
 		for place: Dictionary in places:
-			if place["activity"] == id:
+			if place["activity"] == material:
 				var o := _opening("place", str(place["region"]), str(place["prompt"]), int(place["from_day"]), 0)
 				o["shares_bench"] = place.get("shares_bench", false)
 				out.append(o)
 		for item: Dictionary in Content.get_world("atrium_shelf").get("items", []):
-			if item.get("activity", "") == id:
+			if item.get("activity", "") == material:
 				out.append(_opening("shelf", "chapel", "Choose a story", 1, 0))
 	elif material.begins_with("room.") and materials.has(material):
 		out.append(_room_opening(int(material.trim_prefix("room."))))

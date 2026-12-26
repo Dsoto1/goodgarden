@@ -92,7 +92,7 @@ static func _catalog(suite: Node) -> void:
 	for f: String in ["skill", "kind", "theme", "strand", "season", "place", "book"]:
 		for v: Array in Registry.values_of(f).slice(0, 2):
 			suite.eq(Registry.find({f: v[0]}).size() >= v[2], true, "%s: %s finds as many as it says" % [f, v[1]])
-	var ben := Family.children()[1]
+	var ben := Family.known(Family.children()[1])
 	suite.check(Registry.find({"seen": "explored"}, ben.progress).size() == 4, "explored lessons can be found again")
 	suite.check(Registry.find({"seen": "soon"}, {}, 1).all(func(l: Dictionary) -> bool: return l.days.any(func(d: int) -> bool: return d > 1 and d <= 15)), "coming soon follows the garden's own days")
 	suite.check(Registry.related("mill_flour").all(func(l: Dictionary) -> bool: return l.id != "mill_flour" and not l.quiet), "lessons like it, without itself or a Bible story")
@@ -113,7 +113,8 @@ static func _children(suite: Node) -> void:
 	var all := Family.children()
 	suite.eq(all.map(func(c: Dictionary) -> String: return c.name), ["Anna", "Ben", "Clara"], "every garden's child")
 	suite.check(all[0].open and not all[1].open and all[1].level == "older" and all[1].day == 64, "whose garden is open, and how far each is")
-	var ben: Dictionary = all[1].progress
+	suite.check(not all[1].has("progress"), "nobody waits for the evidence of a child they aren't looking at")
+	var ben: Dictionary = Family.known(all[1]).progress
 	suite.check(ben.mill_flour.help == 1 and ben.mill_flour.alone == 0 and ben.mill_flour.again, "finished with help: worth another visit")
 	suite.check(ben.harvest_flour.alone == 1 and not ben.harvest_flour.again, "finished alone")
 	suite.check(ben.good_samaritan.help == 0 and ben.good_samaritan.alone == 0 and not ben.good_samaritan.again, "nothing about a Bible story but that it was chosen")
@@ -122,7 +123,7 @@ static func _children(suite: Node) -> void:
 		for never in ["master", "fail", "score", "behind", "%"]:
 			suite.check(not said.contains(never), "%s is told without “%s”" % [id, never])
 	Family.evidence = Evidence.new()
-	var more: Dictionary = Family.children()[1].progress
+	var more: Dictionary = Family.known(Family.children()[1]).progress
 	suite.check(more.mill_flour.shown == "sorting" and more.mill_flour.times == 2 and not more.has("no_such_work"), "evidence from elsewhere is laid beside the garden's own")
 	suite.check(" ".join(Family.said(more.mill_flour)).contains("other work"), "and told in plain words")
 	suite.check(not " ".join(Family.said({"times": 5, "last_day": 3, "known": false})).contains("without asking") and " ".join(Family.said({"times": 5, "last_day": 3, "known": false})).contains("didn’t keep"), "what an older garden didn't keep is said to be unknown")
@@ -315,7 +316,7 @@ static func _letters(suite: Node) -> void:
 
 
 static func _report(suite: Node) -> void:
-	var ben := Family.children()[1]
+	var ben := Family.known(Family.children()[1])
 	var plan: Plan = Plan.open(ben.key)
 	var papers: Papers = Papers.open()
 	plan.note_down("project", "A <boat> & sail", "\"Blue\"")
@@ -483,9 +484,13 @@ static func _pages(suite: Node) -> void:
 	desk.close()
 	await suite.frames(2)
 	suite.check(is_instance_valid(parent) and parent.is_inside_tree(), "Done goes back to the Parent Garden")
-	suite.check(Registry._map == null and Registry._lessons.is_empty(), "and the catalog is let go of")
+	Registry.forget()
+	parent.show_tab("week")
+	await suite.frames(60)
+	suite.check(not Registry._lessons.is_empty() and Registry._map != null, "while its button is in sight, the Academy is read ahead")
 	parent.close()
 	await suite.frames(2)
+	suite.check(Registry._map == null and Registry._lessons.is_empty(), "and the catalog goes with the page")
 	var after := SaveService.snapshot()
 	after.erase("saved_at")
 	suite.eq(after, garden, "all of that, and the garden is as it was")

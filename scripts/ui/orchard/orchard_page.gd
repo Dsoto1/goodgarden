@@ -7,6 +7,9 @@ extends ModalPanel
 ## Nothing is counted out loud, nothing is closed, and nothing is stored: the
 ## orchard is worked out from what the garden already remembers.
 
+## Everything stands there and can be touched.
+signal planted
+
 const Branch := preload("res://scripts/learning/orchard_branch.gd")
 const Land := preload("res://scripts/ui/orchard/orchard_land.gd")
 const Spot := preload("res://scripts/ui/orchard/orchard_spot.gd")
@@ -42,20 +45,32 @@ var _last_new := ""
 var _calm := false
 
 
+## The meadow and the way back stand there at once. The orchard is worked out
+## and planted in the next frames, so that no tap waits for all of it.
 func show_orchard(at := "") -> void:
 	open_surface()
 	clip_contents = true
 	_calm = Settings.get_value("reduced_motion")
-	orchard = Branch.new()
-	orchard.read({}, levels)
 	_meadow = Storybook.Board.new() # which keeps the garden asleep behind the page
 	_meadow.texture = Storybook.art("meadow")
 	_meadow.mouse_filter = MOUSE_FILTER_IGNORE
+	_meadow.size = size
 	add_child(_meadow)
+	_way_back()
+	for step: Callable in [func() -> void: orchard = Branch.new(), func() -> void: orchard.map.get_ready(),
+			func() -> void: orchard.read({}, levels), func() -> void: orchard.blossoms()]:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		step.call()
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	_view = Control.new()
 	_view.clip_contents = true
 	_view.mouse_filter = MOUSE_FILTER_IGNORE
 	Storybook.place(self, _view, 0, 0, 1, 1)
+	move_child(_view, _meadow.get_index() + 1)
 	land = Land.new()
 	_view.add_child(land)
 	_plant()
@@ -66,6 +81,7 @@ func show_orchard(at := "") -> void:
 	ActivityRunner.practice_finished.connect(_came_back)
 	var new := orchard.blossoms()
 	look_at_spot(at if spots.has(at) else (new[0] if not new.is_empty() else orchard.skills()[0]), false)
+	planted.emit()
 	AudioService.narrate(tr("Your orchard. Tap a picture to see what is there."))
 
 
@@ -142,7 +158,7 @@ func _grow_vine(way: PackedVector2Array) -> void:
 	land.vine = out
 
 
-func _buttons() -> void:
+func _way_back() -> void:
 	_bar = HFlowContainer.new() # two rows of buttons with the largest words
 	_bar.add_theme_constant_override("h_separation", 12)
 	_bar.add_theme_constant_override("v_separation", 8)
@@ -156,6 +172,9 @@ func _buttons() -> void:
 	back.name = "Leave"
 	back.pressed.connect(close)
 	_bar.add_child(back)
+
+
+func _buttons() -> void:
 	_whole = UiStyle.story_button(tr("See it all"), false, "tree")
 	_whole.name = "Whole"
 	_whole.pressed.connect(func() -> void: show_whole(near))
@@ -256,6 +275,8 @@ func spot_at(point: Vector2) -> String:
 # --- The finger ------------------------------------------------------------------------------
 
 func _gui_input(event: InputEvent) -> void:
+	if land == null: # nothing is planted yet
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_down = event.position
@@ -313,6 +334,9 @@ func _lay_meadow() -> void:
 
 
 func _process(_delta: float) -> void:
+	if land == null:
+		_meadow.size = size
+		return
 	_lay_meadow()
 	# As with every button in the game, a finger that rests hears the words.
 	if _under and _down.is_finite() and not _moved and not _said and AudioService.reading_enabled() and Time.get_ticks_msec() - _held_since > HOLD * 1000.0:

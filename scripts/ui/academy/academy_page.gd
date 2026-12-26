@@ -25,6 +25,7 @@ var icon := "book"
 ## the way back.
 var feet: Array[Button] = []
 var alone := false
+var _dated: Variant
 
 var child: Dictionary:
 	get: return desk.child
@@ -305,14 +306,22 @@ func add_lesson(id: String, level := "") -> void:
 		desk.redraw()
 
 
+## The plan is looked through once for a page, which is made anew when the plan
+## changes.
+func _still_ahead() -> Dictionary:
+	if _dated == null:
+		_dated = plan.ahead()
+	return _dated
+
+
 ## "In the plan for Tuesday", "Finished twice", both, or nothing.
 func where_it_stands(id: String) -> String:
 	var parts := PackedStringArray()
 	if desk.wish.has("holds"):
 		if desk.wish.holds.call(id):
 			parts.append(tr("chosen"))
-	elif plan.ahead().has(id):
-		var date: String = plan.ahead()[id]
+	elif _still_ahead().has(id):
+		var date: String = _still_ahead()[id]
 		parts.append(tr("in the plan for %s") % day_words(date) if not date.is_empty() else tr("on the open list"))
 	var times := int(child.progress.get(id, {}).get("times", 0))
 	if times > 0:

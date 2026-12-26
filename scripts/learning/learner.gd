@@ -25,6 +25,7 @@ var _skills := {} # skill -> {first: {state: day}, last, alone_days, alone_at_le
 var _lessons := {} # lesson -> {started, times, alone, days, first, last, known, minutes, home}
 var _now := {} # the work open at the moment
 var _touched := {} # skills changed since the last signal
+var _sure_of := {} # what is sure of a lesson, by its level and days: see _sure
 
 
 func _init(map: Curriculum) -> void:
@@ -37,6 +38,7 @@ func _init(map: Curriculum) -> void:
 func read(garden: Dictionary, record := {}) -> void:
 	_skills.clear()
 	_lessons.clear()
+	_sure_of.clear()
 	_now = {}
 	day = int(garden.get("days", {}).get("current_day", 1))
 	for entry: Variant in garden.get("observations", []):
@@ -165,22 +167,28 @@ func _doubt(touch: Dictionary, put_back: int, heard: Variant = null) -> String:
 ## counts at its weakest evidence. Skills that only some of them ask for are
 ## listed as unsure.
 func _sure(id: String, level: String, on: int, practice: Variant = null) -> Array[Dictionary]:
+	# Practice opens the usual board on any day, and the notes don't say which
+	# it was. So on a repeated job's special morning only what both boards ask
+	# for is sure, unless the note is new enough to say (_finished).
+	var usual := Content.get_activity(id)
+	var dates: Array[int] = [on]
+	if on < 0:
+		dates = curriculum.board_days(id)
+	elif practice == true or usual.on_day(on) == usual:
+		dates = [0]
+	elif practice == null:
+		dates = [0, on]
+	# The same work comes up many times in a year of notes.
+	var key := "%s|%s|%s" % [id, level, dates]
+	if _sure_of.has(key):
+		return _sure_of[key]
 	var out: Array[Dictionary] = []
+	_sure_of[key] = out
 	var asked: Array[String] = []
 	if curriculum.level_order(level) >= 0:
 		asked.append(curriculum.played_level(level))
 	else:
 		asked = curriculum.game_levels()
-	# Practice opens the usual board on any day, and the notes don't say which
-	# it was. So on a repeated job's special morning only what both boards ask
-	# for is sure, unless the note is new enough to say (_finished).
-	var dates: Array[int] = [on]
-	if on < 0:
-		dates = curriculum.board_days(id)
-	elif practice == true:
-		dates = [0]
-	elif practice == null and Content.get_activity(id).on_day(on) != Content.get_activity(id):
-		dates = [0, on]
 	var seen := {}
 	for each in asked:
 		for date in dates:
