@@ -1,5 +1,6 @@
 extends ModalPanel
-## The Learning Orchard as a child sees it. First the whole meadow, with a tree
+## The Learning Orchard as a child sees it. Astra's painted meadow comes first
+## (painted_orchard.gd). "All the trees" leads on to the wide one, with a tree
 ## for each subject. A tap goes in among that subject's branches, one finger
 ## moves about there, two fingers come closer or stand back, and a tap on a
 ## place opens a card about it. Work opened from there comes back here.
@@ -9,7 +10,7 @@ extends ModalPanel
 ## Nothing is counted out loud, nothing is closed, and nothing is stored: the
 ## orchard is worked out from what the garden already remembers.
 
-## Everything on the ground stands there.
+## Everything on the page stands there: the painted one, or a new ground.
 signal planted
 
 const Orchard := preload("res://scripts/learning/orchard.gd")
@@ -18,6 +19,7 @@ const Meadow := preload("res://scripts/ui/orchard/orchard_meadow.gd")
 const Grove := preload("res://scripts/ui/orchard/orchard_grove.gd")
 const Arbour := preload("res://scripts/ui/orchard/orchard_arbour.gd")
 const Card := preload("res://scripts/ui/orchard/orchard_card.gd")
+const Front := preload("res://scripts/ui/orchard/painted_orchard.gd")
 const Celebration := preload("res://scripts/ui/milestone_card.gd")
 const Storybook := preload("res://scripts/ui/storybook.gd")
 
@@ -29,6 +31,7 @@ const READABLE := 0.6
 const PIECES := 4
 
 var orchard: Orchard
+var front: Front # Astra's paintings, while they are the page
 var meadow: Meadow
 var ground: Ground # the one looked at
 var card: Card
@@ -77,6 +80,61 @@ func show_orchard(at := "") -> void:
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
+	ActivityRunner.practice_finished.connect(_came_back)
+	if at.is_empty():
+		show_front()
+	else:
+		show_wide(at)
+
+
+# --- The painted front ------------------------------------------------------------------------
+
+## The page a child comes to first.
+func show_front() -> void:
+	if front == null:
+		front = Front.new()
+		Storybook.place(self, front, 0, 0, 1, 1)
+		front.leave.connect(close)
+		front.wide.connect(show_wide)
+		front.practice.connect(func(id: String, level: String) -> void: play(id, level))
+		front.scrapbook.connect(_open_book.bind("ribbons"))
+		front.present.connect(func() -> void: celebrate(Milestones.waiting()))
+		front.laid.connect(func() -> void: planted.emit(), CONNECT_ONE_SHOT)
+		front.setup(orchard)
+		AudioService.narrate(tr("Your orchard. Tap a tree to go in."))
+	else:
+		_away_with_card()
+		front.refresh()
+		AudioService.play("page")
+	front.show()
+	_bar.hide()
+	if _view:
+		_view.hide()
+
+
+func at_front() -> bool:
+	return front != null and front.visible
+
+
+## All the trees there are, or straight in among the ones of `at`.
+func show_wide(at := "") -> void:
+	if front:
+		front.hide()
+	_bar.show()
+	if meadow == null:
+		_plant()
+	_view.show()
+	if not orchard.map.subjects.has(at) and orchard.subject_of(at).is_empty():
+		at = orchard.place_of(at) # a lesson: where it grew
+	var subject := _subject_of(at)
+	if subject.is_empty():
+		if ground != meadow:
+			_stand_on(meadow)
+	else:
+		enter(subject, at if at != subject else "", at != subject and front != null)
+
+
+func _plant() -> void:
 	_view = Control.new()
 	_view.clip_contents = true
 	_view.mouse_filter = MOUSE_FILTER_IGNORE
@@ -88,18 +146,9 @@ func show_orchard(at := "") -> void:
 	meadow.ribbons = Milestones.on_subjects(orchard.map)
 	_buttons()
 	resized.connect(_resized)
-	ActivityRunner.practice_finished.connect(_came_back)
 	for subject: String in orchard.subjects():
 		if subject != Orchard.SCRIPTURE:
 			_to_learn.append(subject)
-	if not orchard.map.subjects.has(at) and orchard.subject_of(at).is_empty():
-		at = orchard.place_of(at) # a lesson: where it grew
-	var subject := _subject_of(at)
-	if subject.is_empty():
-		_stand_on(meadow)
-		AudioService.narrate(tr("Your orchard. Tap a tree to go in."))
-	else:
-		enter(subject, at if at != subject else "")
 
 
 func _subject_of(at: String) -> String:
@@ -205,7 +254,15 @@ func _way_back() -> void:
 	add_child(_bar)
 	_bar.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE, PRESET_MODE_MINSIZE, 14)
 	_bar.grow_vertical = GROW_DIRECTION_BEGIN
-	_button("Leave", tr("Garden"), "back", close).set_meta(&"spoken", tr("Back to the garden"))
+	_button("Leave", tr("Garden"), "back", _step_back).set_meta(&"spoken", tr("Back to the garden"))
+
+
+## Out of the wide orchard to the painted one, if that is where the child came from.
+func _step_back() -> void:
+	if front and not at_front():
+		show_front()
+	else:
+		close()
 
 
 func _button(called: String, words: String, icon: String, then: Callable, first := false) -> Button:
@@ -221,7 +278,7 @@ func _buttons() -> void:
 	_button("Whole", tr("See it all"), "lens", func() -> void: show_whole(zoom > _least() * 1.05))
 	_button("Mine", tr("Where I was"), "walk", show_mine, true)
 	_button("New", tr("Something new"), "bird", _show_new, true)
-	_button("Book", tr("My scrapbook"), "journal", _open_book, true)
+	_button("Book", tr("My scrapbook"), "journal", _open_book.bind("learned"), true)
 
 
 ## Only what fits beside an open card stays.
@@ -229,6 +286,8 @@ func _bar_beside_card(open: bool) -> void:
 	if not _bar.has_node("Trees"):
 		return
 	var inside := ground != meadow
+	_bar.get_node("Leave").text = tr("My orchard") if front else tr("Garden")
+	_bar.get_node("Leave").set_meta(&"spoken", tr("Back to the garden") if front == null else tr("My orchard"))
 	_bar.get_node("Trees").visible = inside
 	_bar.get_node("Whole").visible = inside and not open
 	_bar.get_node("Mine").visible = not open
@@ -256,12 +315,12 @@ func _show_new() -> void:
 
 
 ## What was made and done is kept in one place: the scrapbook.
-func _open_book() -> void:
+func _open_book(section := "learned") -> void:
 	var book := JournalPanel.new()
 	_aside(true)
 	get_parent().add_child(book)
 	book.closed.connect(func() -> void: _aside(false), CONNECT_ONE_SHOT)
-	book.show_section("learned")
+	book.show_section(section)
 
 
 ## Out of the way for the scrapbook, a piece of work or a celebration.
@@ -354,7 +413,7 @@ func place_at(point: Vector2) -> String:
 # --- The finger ------------------------------------------------------------------------------
 
 func _gui_input(event: InputEvent) -> void:
-	if ground == null or _going: # nothing is planted yet
+	if ground == null or _going or at_front(): # nothing is planted yet
 		return
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		_two_fingers(event)
@@ -456,7 +515,7 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if ground == null:
+	if ground == null or at_front():
 		_paper.size = size
 		return
 	_lay_paper()
@@ -498,11 +557,15 @@ func _lay_paper() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")) and (is_instance_valid(card) or (ground and ground != meadow)):
-		if is_instance_valid(card):
+	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")) and (front or is_instance_valid(card) or (ground and ground != meadow)):
+		if at_front():
+			front.back()
+		elif is_instance_valid(card):
 			card.back()
-		else:
+		elif ground != meadow:
 			step_out()
+		else:
+			show_front()
 		get_viewport().set_input_as_handled()
 	else:
 		super(event)
@@ -563,6 +626,11 @@ func _came_back(def: ActivityDefinition, completed: bool) -> void:
 	_aside(false)
 	if not completed:
 		return
+	if ground == null:
+		orchard.read({}, levels)
+		front.refresh()
+		AudioService.play("celebrate")
+		return
 	var before := {}
 	for id: String in ground.places:
 		before[id] = orchard.done(id).size() if ground.kinds[id] == "skill" else 0
@@ -574,6 +642,8 @@ func _came_back(def: ActivityDefinition, completed: bool) -> void:
 		if ground.spots.has(id):
 			ground.spots[id].look = ground.look_of(id)
 		ground.renew(id)
+	if front:
+		front.refresh()
 	for subject: String in orchard.map.subjects_of(def.id, "older", true):
 		if subject not in _to_learn and subject != Orchard.SCRIPTURE:
 			_to_learn.append(subject)
@@ -602,7 +672,10 @@ func celebrate(entry: Dictionary) -> void:
 	get_parent().add_child(party)
 	party.closed.connect(func() -> void:
 		_aside(false)
-		show_ribbons()
+		if front:
+			front.refresh()
+		if meadow:
+			show_ribbons()
 		var there := card.body.find_child("Present", true, false) if is_instance_valid(card) else null
 		if there:
 			there.get_parent().hide(), CONNECT_ONE_SHOT)

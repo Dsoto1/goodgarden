@@ -26,6 +26,7 @@ static func run(suite: Node) -> void:
 	_child(suite)
 	_ground(suite)
 	Settings.set_value("reduced_motion", true)
+	await _front(suite)
 	await _meadow(suite)
 	await _wander(suite)
 	await _work(suite)
@@ -230,13 +231,87 @@ static func _learned(suite: Node, page: Page) -> void:
 		await suite.get_tree().process_frame
 
 
+## Astra's paintings: the first page, with every way on from it.
+static func _front(suite: Node) -> void:
+	_garden("begun")
+	var facts := JSON.stringify(WorldState.to_save())
+	var made := await _open(suite)
+	var page: Page = made[1]
+	var front := page.front
+	suite.check(page.at_front() and front.screen == "meadow" and page.meadow == null and not page._bar.visible, "the painted meadow comes first, and nothing behind it is planted yet")
+	await _press(suite, front, "Numbers")
+	suite.check(front.screen == "branch" and front.find_children("Skill*", "Button", true, false).size() == 5, "the apple tree opens on five pictures")
+	await _press(suite, front, "Skill2")
+	suite.check(front._index == 2 and (front._mat.get_node("About") as Button).text == page.orchard.name_of(front._skills[2]), "a tap moves the bird, and the board says what it is")
+	var met := {}
+	for n in ceili(front._skills.size() / 5.0):
+		for b in front.find_children("Skill*", "Button", true, false):
+			met[b.text] = true
+		if front._mat.has_node("More"):
+			await _press(suite, front, "More")
+	suite.check(met.size() == front._skills.size() and front._skills.size() == page.orchard.skills("math").size(), "page by page the bough holds every place of the wide orchard (%d)" % met.size())
+	await _press(suite, front, "Back")
+	await _press(suite, front, "Continue")
+	suite.eq(front._skills[front._index], page.orchard.blossoms("math")[0], "\"Keep growing\" is the same suggestion as everywhere")
+	await _press(suite, front, "Try")
+	suite.check(ActivityRunner.is_running() and ActivityRunner.practising and not page.visible, "\"Try it\" opens the real work")
+	ActivityRunner.set_aside()
+	await suite.frames(3)
+	suite.check(page.visible and page.at_front() and front.screen == "branch", "and comes back to the same picture")
+	await _press(suite, front, "Sharing")
+	await _press(suite, front, "Read")
+	suite.check(ActivityRunner.is_running() and ActivityRunner.current.id == "five_thousand", "the book of sharing leads to its story")
+	ActivityRunner.set_aside()
+	await suite.frames(3)
+	await _press(suite, front, "Back")
+	suite.check(front.screen == "branch", "and closes where it was opened")
+	await _press(suite, front, "About")
+	await suite.frames(3)
+	suite.check(not page.at_front() and page.ground.id == "math" and is_instance_valid(page.card), "the name board leads to that place in the wide orchard, with its card")
+	page._step_back()
+	await suite.frames(2)
+	suite.check(page.at_front() and not is_instance_valid(page.card) and not page._bar.visible, "and back to the painting")
+	page.front._open("meadow")
+	await suite.frames(2)
+	await _press(suite, front, "Bible")
+	await suite.frames(3)
+	suite.check(page.ground.id == Orchard.SCRIPTURE and page._view.visible, "the olive tree leads to the arbour")
+	page._step_back()
+	await suite.frames(2)
+	suite.eq(JSON.stringify(WorldState.to_save()), facts, "looking at the paintings writes nothing")
+	await _press(suite, front, "Keepsakes")
+	var books := (made[0] as Control).get_children().filter(func(c: Node) -> bool: return c is JournalPanel)
+	suite.check(books.size() == 1 and books[0]._section == "ribbons" and not page.visible, "keepsakes are in the scrapbook, and nowhere else")
+	books[0].close()
+	await suite.frames(2)
+	suite.check(page.visible and front._mat.get_node_or_null("Present") == null, "nobody has brought anything")
+	page.close()
+	await suite.frames(2)
+	made[0].queue_free()
+
+
+static func _press(suite: Node, front: Control, called: String) -> void:
+	var b: Button = front._mat.get_node_or_null(called)
+	suite.check(b != null, "there is a button %s" % called)
+	if b:
+		b.pressed.emit()
+	await suite.frames(3)
+
+
+static func _wide(suite: Node, page: Page) -> void:
+	page.show_wide()
+	await page.planted
+	await suite.frames(3)
+
+
 static func _meadow(suite: Node) -> void:
 	_garden("begun")
 	var facts := JSON.stringify(WorldState.to_save())
 	var made := await _open(suite)
 	var page: Page = made[1]
+	await _wide(suite, page)
 	await _learned(suite, page)
-	suite.check(page.ground == page.meadow and page.meadow.spots.size() == 11, "it opens on all the trees, and each can be tapped")
+	suite.check(page.ground == page.meadow and page.meadow.spots.size() == 11, "all the trees stand there, and each can be tapped")
 	var room := Rect2(Vector2.ZERO, page.size).grow(1)
 	suite.check(page.meadow.places.keys().all(func(id: String) -> bool: return room.encloses(Rect2(page.meadow.position + page.meadow.reach(id).position * page.meadow.scale, page.meadow.reach(id).size * page.meadow.scale))), "all of it is on one screen")
 	suite.check(page.meadow.places.keys().all(func(id: String) -> bool: return (page.meadow.size_of(id) * page.meadow.scale).x >= 130.0), "with large trees for small fingers")
@@ -389,6 +464,14 @@ static func _shapes(suite: Node) -> void:
 		var made := await _open(suite, shape[0], shape[1])
 		var page: Page = made[1]
 		var where := "%s at %s" % [shape[0], shape[1]]
+		for screen: String in ["meadow", "branch", "sharing"]:
+			page.front._open(screen)
+			await suite.frames(2)
+			var on_it := page.front._mat.get_children().filter(func(b: Node) -> bool: return b is Button and not b.flat)
+			var frame := Rect2(Vector2.ZERO, page.size)
+			suite.check(on_it.size() >= 3 and on_it.all(func(b: Button) -> bool: return b.size.y * page.front._mat.scale.y >= 54 and frame.encloses(b.get_global_rect())), "%s: the painted %s has large buttons, all on the page" % [where, screen])
+			suite.check(on_it.all(func(b: Button) -> bool: return on_it.all(func(c: Button) -> bool: return c == b or not c.get_global_rect().intersects(b.get_global_rect()))), "%s: and none over another in the %s" % [where, screen])
+		await _wide(suite, page)
 		for step: String in ["the meadow", "a subject", "a card"]:
 			if step == "a subject":
 				page.enter("math", SHARING)

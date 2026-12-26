@@ -15,7 +15,14 @@ After the creative review that one function is the only thing to change.
 - **On a desk:** `godot --path . res://tools/orchard_preview.tscn -- --who=begun` (`new`, `begun`, `grown`; `--level=older`,
   `--level=oldest`, `--text=1.6`, `--out=/folder` for pictures).
 
+Pictures: [docs/review/orchard-prototype](../review/orchard-prototype).
+
 ## What a child finds
+
+**The painted meadow, first.** [Astra's paintings](../review/PAINTED_ORCHARD.md): an apple tree for numbers, a tree in blossom with
+the book of sharing, an olive tree for the Bible. The bough of numbers shows five pictures at a time, a bluebird on the
+chosen one, and one large "Try it". Nothing has to be pinched or pulled. *Keepsakes* opens the scrapbook's ribbons, and
+a present waits in the corner when somebody has brought one. **All the trees**, or the name on the bough, leads on to the wide orchard.
 
 **All the trees.** One tree for each subject and an arbour for the Bible, all on one screen. Fruit and
 blossom show from afar, without a number. Paths in the grass join subjects that really lean on one another. A
@@ -33,7 +40,7 @@ bluebird sits where the child was last. A tap, or two fingers that spread, goes 
 | A bow | A finished unit had this in it | The same card |
 
 - One finger pulls, two fingers come closer or stand back, and further back leads to all the trees again.
-- **All the trees** goes back from anywhere. **Where I was** goes to the last work done. **Something new** goes round what is
+- **My orchard** goes back to the painted meadow, **All the trees** to the whole of it. **Where I was** goes to the last work done. **Something new** goes round what is
   in blossom.
 - A card says what comes next and what goes with it in other subjects, and leads there.
 - A lesson's card shows **its own board, small and still**. Then "Let's do it" or "Do it again". The child comes back to
@@ -49,17 +56,20 @@ One curriculum, one record. The page keeps nothing.
 
 - `scripts/learning/orchard.gd` works out what a child may see from the map (`curriculum.gd`), the judgement
   (`learner.gd`) and the suggestions (`lessons.gd`), which are the parents' own. A subject is only worked out when its trees are looked at.
+- `scripts/ui/orchard/painted_orchard.gd` is the painted front. It only shows and asks: the page behind it opens the work and
+  owns everything that is saved. The wide orchard is not built until a child goes there.
 - `scripts/ui/orchard/orchard_page.gd` is the page: fingers, buttons, opening work and coming back. Work opens with
   `ActivityRunner.practise()`, so the village stays as it was and the record and a parent's plan know of it.
 - `orchard_meadow.gd` (all the trees), `orchard_grove.gd` (a subject) and `orchard_arbour.gd` (the Bible) lay out places and draw
   them. Only places in sight have a button (`orchard_spot.gd`); the rest is drawn once. From far away there are none.
 - `orchard_card.gd` is the paper beside the tree, `board_peek.gd` the small board.
-- The page opens in steps, the way back first (`planted` says when the trees stand).
+- The page opens in steps, the way back first (`planted` says when all of it stands there).
 
 ## Where Astra's work goes in
 
 Nothing below needs a change in the learning code.
 
+- **Another painted bough or book:** `painted_orchard.gd` lays any subject's places on its bough (`SUBJECT`), five at a time.
 - **A picture for each skill:** `"art"` on the skill in `content/curriculum/skills/*.json`. Until then `PICTURES` in
   `orchard_spot.gd` borrows from the game's paintings.
 - **The words:** `"child_name"` and `"child"` on a skill, a subject or a Bible book. Every place has a sentence now.

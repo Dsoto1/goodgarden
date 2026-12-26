@@ -59,7 +59,12 @@ func _open() -> void:
 
 
 func _pictures(who: String) -> void:
-	await shot("1_first_look")
+	await page.planted
+	for screen: String in ["meadow", "branch", "sharing"]:
+		page.front._open(screen)
+		await shot("0_painted_" + screen)
+	page.show_wide()
+	await shot("1_all_the_trees")
 	page.enter("math", "math.groups.fair_shares")
 	await shot("2_math")
 	page.show_whole(true)

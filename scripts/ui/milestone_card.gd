@@ -146,13 +146,18 @@ func _what_i_did(to: Control) -> void:
 		col.add_child(under)
 
 
-## A story by its painting, other work by the stamp it leaves in the journal.
+## A story by its painting, other work by the stamp it leaves in the journal, or
+## by what stands for it in the orchard when that is only a star.
 static func _picture_of(def: ActivityDefinition) -> Texture2D:
 	var painted := preload("res://scripts/activity/story_paint.gd").illustration(def.id)
 	if painted:
 		return painted
 	var stamp := Paint.picture(DoneSeal.stamp_icon(def))
-	return stamp if stamp else Paint.picture("star")
+	if stamp and DoneSeal.stamp_icon(def) != "star":
+		return stamp
+	const Spot := preload("res://scripts/ui/orchard/orchard_spot.gd")
+	var skills := Curriculum.open().touches(def.id).map(func(t: Dictionary) -> String: return t["skill"])
+	return Spot.picture(Spot.sign_of(skills[0])) if not skills.is_empty() else Paint.picture("star")
 
 
 func _to_shelf() -> void:

@@ -34,10 +34,14 @@ small celebration, a ribbon and a keepsake. In preview, behind the same gate as 
 | `words` | what they say: about the work, never about being good or better than anyone |
 | `ribbon` | its colour |
 | `keepsake` | `name`, and `picture`, one of the game's own |
-| `art` | a painting of the keepsake. It is used everywhere instead of `picture` |
+| `art` | a painting of the keepsake, used everywhere instead of `picture`. One of the six pins of `assets/orchard_painted/keepsakes.webp` (`apple`, `book`, `oak`, `bird`, `tools`, `bookmark`) or a path under `assets/` |
 | `scene` | a painting behind the whole celebration |
 
-The card is `scripts/ui/milestone_card.gd`, the shelf `scripts/world/keepsake_shelf.gd`, the bows `orchard_paint.gd`.
+Five of the pins are in use: the apple for number work, the book for reading, the oak leaf for nature, the bird for
+music, the medal for making. **The bookmark is not**, because nothing here rewards Bible reading. It is Astra's and the owner's to decide.
+
+The card is `scripts/ui/milestone_card.gd`, the shelf `scripts/world/keepsake_shelf.gd`, the bows
+`orchard_paint.gd`, the pins `painted_keepsakes.gd`.
 
 ## Where it is kept
 

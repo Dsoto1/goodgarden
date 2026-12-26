@@ -185,11 +185,13 @@ static func keepsake(entry: Dictionary) -> Dictionary:
 	return design(str(entry["details"].get("award", "")))["keepsake"]
 
 
-## Its painting: Astra's own ("art", a path under assets/), or one of the game's.
+## Its painting: Astra's own ("art", one of the six pins or a path under
+## assets/), or one of the game's.
 static func picture_of(entry: Dictionary) -> Texture2D:
 	var what := keepsake(entry)
 	if what.has("art"):
-		return load("res://assets/" + str(what["art"]))
+		var pin := preload("res://scripts/ui/orchard/painted_keepsakes.gd").picture(str(what["art"]))
+		return pin if pin else load("res://assets/" + str(what["art"]))
 	return preload("res://scripts/ui/orchard/orchard_paint.gd").picture(str(what["picture"]))
 
 

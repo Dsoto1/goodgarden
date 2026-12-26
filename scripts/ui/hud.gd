@@ -539,7 +539,7 @@ func refresh() -> void:
 	if exploring:
 		var quiet_corner := not _invite.visible or bedtime or Invitations.has_unread()
 		if _present:
-			_present.visible = not quiet_corner and not Milestones.waiting().is_empty()
+			_present.visible = not Discovery.current.begins_with("visit_") and not bedtime and not Milestones.waiting().is_empty()
 		_show_home_note({} if quiet_corner else LearningPlan.news(Days.current_day, TodaysWork.next_in(jobs).is_empty()))
 	_fit_invite.call_deferred()
 	# Finishing the last job, however it happened, is said once, after any

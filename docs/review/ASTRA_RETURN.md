@@ -14,18 +14,30 @@ Three sessions go on: the lead (this page), environmental discoveries, and Easte
 
 ## New in this round
 
-### 1. The child's Learning Orchard, to play with
+### 1. The Learning Orchard, with your paintings as its front
 
-One branch of mathematics and the five stories of Mark from the chapel, as an orchard a child can wander about in. It opens the real work, keeps nothing of its own, and reads the same record and map as the parents' pages. **Nothing in the game opens it yet.** [What a child finds, how it is made, where your pictures and words go in](../design/ORCHARD_PROTOTYPE.md).
-
-![The whole orchard, a season later: places with fruit, places in blossom, paler ones further along, and Mark's stories in frames](orchard-prototype/3-see-it-all-a-season-later.jpg)
+**To try it on a tablet:** For grown-ups → Settings → This device → *Learning Orchard (preview)*. It opens in the trial garden only. In a child's own garden there is no button, no tree and no shelf, and a test holds that. [What a child finds, how it is made, where more art goes in](../design/ORCHARD_PROTOTYPE.md).
 
 | | |
 |---|---|
-| ![A lesson shows its own board, small and still](orchard-prototype/5-a-lesson-with-its-own-board.jpg) | ![Seeds are in the work and in the stories](orchard-prototype/8-seeds-join-work-and-stories.jpg) |
-| ![Further along: what it grows from, and what can be tried all the same](orchard-prototype/6-further-along.jpg) | ![My basket](orchard-prototype/9-my-basket.jpg) |
+| ![Your painted meadow comes first](orchard-prototype/1-the-painted-meadow.jpg) | ![The bough of numbers at 4:3](orchard-prototype/2-the-bough-of-numbers-4x3.jpg) |
+| ![All the trees: ten subjects and the Bible](orchard-prototype/3-all-the-trees-4x3.jpg) | ![Among the number trees](orchard-prototype/4-among-the-number-trees-4x3.jpg) |
 
-To try it: `godot --path . res://tools/orchard_preview.tscn -- --who=begun` (or `new`, `grown`). A short film is with the owner.
+- `codex/orchard-painted` (`0113978`) is integrated: meadow, bough and book of sharing open the real lessons and come back to the same picture. All 40-odd number skills turn page by page on the bough.
+- **All the trees** leads from there to everything the game has work for: one tree a subject, places on branches, stories in an arbour. Pan, pinch or just tap. Buds show work that nobody has built yet, without a word about it.
+- Fruit, blossom and ribbons come from the same record the parents' pages read. How well something is known, or that help was asked, is told to parents only.
+
+### 1b. The first celebration
+
+A grown-up's unit, finished for the first time, brings a present that waits in the corner until the child opens it. [How it works and what it never does](../design/MILESTONES.md).
+
+| | |
+|---|---|
+| ![A present waits](orchard-prototype/6-a-present-waits.jpg) | ![Mr. Tobias says thank you](orchard-prototype/7-the-celebration.jpg) |
+| ![The loaf stands over the bed](orchard-prototype/8-the-loaf-over-the-bed.jpg) | ![My ribbons in the scrapbook](orchard-prototype/10-my-ribbons.jpg) |
+
+- Five of your pins are in use: apple (numbers), book (reading), oak leaf (nature), bird (music), medal (making). The other units keep a loaf, a jar of honey, a boat. `"art"` and `"scene"` in `milestones.json` take a painting for any of them, or for the whole card.
+- **One place to look back.** "My basket" is gone, and *Keepsakes* opens the scrapbook, which now has five parts: all pages, things I made, what I learned, my ribbons, special memories.
 
 ### 2. The Parent Academy, one plain workspace
 
@@ -54,15 +66,15 @@ The first page of a new child, the learning pages and the orchard open without t
 
 ## Decisions that need you
 
-1. **Does a child see the orchard, and from where?** A place in the world (the Grove's oak, a gate in the garden wall) or a page in the backpack? The lead suggests a first try on the family's tablet from the trial garden, behind the grown-ups' gate, before it gets a place in the world.
-2. **How much of it at once?** One branch reads well on a tablet. The whole map is 155 skills in ten subjects, so it would need a meadow of trees with a way from one to the next.
-3. **The pale places further along:** enough to look forward to, or should they be more of a surprise?
-4. **"My basket"** holds everything done. Is it wanted beside the scrapbook, which also remembers?
-5. **Pictures and words for the orchard:** `"art"`, `"child_name"` and `"child"` on each skill are ready to fill. All 13 places have a first sentence. The moment a fruit ripens is one small swell today.
+1. **Is the orchard ready for a child's own garden?** The learning tree stands by the signpost and *My orchard* is under the backpack's pockets, both in the trial garden only. One line opens them for everybody (`orchard_gate.gd`).
+2. **The painted front and the wide orchard.** Your meadow has three trees. Should the other seven subjects get painted trees too, or is "All the trees" the right second step? Its trees and wreaths are drawn in code (`orchard_paint.gd`).
+3. **The tree called Reading** opens the book of sharing, as you painted it. A reading bough would tell a child more clearly what is behind it. `painted_orchard.gd` can lay any subject on a bough.
+4. **The bookmark for Bible reading is not given.** The owner's rule is that faith is never scored, so units of stories or prayers end without a ribbon or a pin. If you want it, please say how it stays a memory and not a reward.
+5. **The celebration's card** is plain paper with game art. A painted frame or a small scene goes in with `"scene"`. The present in the corner is an icon.
 6. **Two small moments that would gain from a drawing:** the page that hands the tablet back, and the note from home (perhaps pinned to the cottage door).
 7. **The three signs** ★ ✓ ♯ are plain shapes from `tools/make_marks_font.py`. Redraw them if you like.
 8. **The Academy's look** is decided: the owner asked on 26 December for plain, professional pages without storybook dress, and they are built so. No art is needed there. Open are the two pages a child sees. [Why, and what is left](../design/PARENT_ACADEMY.md#for-astra).
-9. **Keepsakes.** What a finished unit gives. `ActivityRunner.unit_finished` is sent once for each unit, and nothing listens yet. Suggested: nothing for a single skill, because "did it alone" is one good day.
+9. **The learning tree in the yard** is one of the game's own trees with apples and bows on it. It could be a special one.
 10. **Easter.** How the morning is told, who is seen and heard, and the light. The garden has states and a stone the story can hold and move. The folded linen (John 20) and the names of its marks wait for the Scripture review. The Easter session goes on with it.
 11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs are simple shapes.
 12. **A real child in the treehouse?** Pip, Tom or Rosie would first have to be free from hide-and-seek, the playmates and Saturday.

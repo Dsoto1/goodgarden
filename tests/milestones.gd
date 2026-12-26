@@ -8,7 +8,6 @@ const Shelf := preload("res://scripts/world/keepsake_shelf.gd")
 const YardTree := preload("res://scripts/world/learning_tree.gd")
 const Sections := preload("res://scripts/ui/scrapbook_sections.gd")
 const Trial := preload("res://scripts/trial_garden.gd")
-const Paint := preload("res://scripts/ui/orchard/orchard_paint.gd")
 const NEVER := ["best", "score", "points", "win", "won", "winner", "perfect", "streak", "level", "%", "faith", "holy", "good child", "better", "only", "must"]
 
 
@@ -61,7 +60,7 @@ static func _designs(suite: Node) -> void:
 	var wrong := []
 	var said := ""
 	for one: Dictionary in Milestones.designs():
-		if Paint.picture(str(one["keepsake"].get("picture", ""))) == null or not Color.html_is_valid(str(one["ribbon"])):
+		if Milestones.picture_of({"details": {"award": one["id"]}}) == null or not Color.html_is_valid(str(one["ribbon"])):
 			wrong.append(one["id"])
 		if not str(one["who"]).is_empty() and preload("res://scripts/ui/storybook.gd").portrait(one["who"]) == null:
 			wrong.append(one["who"])
@@ -199,6 +198,59 @@ static func _shown(suite: Node) -> void:
 	var orchard := Orchard.new()
 	orchard.read()
 	suite.check(Milestones.on_subjects(orchard.map).has("math") and Milestones.on_skills(orchard).has("math.groups.fair_shares") and not Milestones.on_subjects(orchard.map).has("scripture"), "and so have the places in the orchard where the work grew")
+
+
+## The whole way in the running game, as a grown-up tries it: the orchard opens,
+## the last lesson is done from Astra's book, and somebody has a present.
+static func in_game(suite: Node, main: Main) -> void:
+	main.open_orchard_preview()
+	var page: ModalPanel = null
+	for n in 900:
+		await suite.frames(1)
+		page = _open_page(main)
+		if page and page.at_front():
+			break
+	await suite.frames(3)
+	suite.check(page != null and page.at_front() and Days.current_day == Trial.ORCHARD_DAY, "the preview opens the painted orchard in the trial garden")
+	suite.check(main.hud._shortcut != null and not main.hud._present.visible, "with a way there from the backpack, and nobody waiting yet")
+	page.front._open("sharing")
+	await suite.frames(3)
+	page.front._mat.get_node("Rolls").pressed.emit()
+	await suite.frames(3)
+	suite.check(ActivityRunner.is_running() and ActivityRunner.current.id == "share_rolls", "the last lesson of the unit starts from the book")
+	ActivityRunner._on_workspace_finished({}, ActivityRunner.workspace)
+	await suite.frames(5)
+	suite.check(page.at_front() and page.front._mat.has_node("Present") and main.find_child("Celebration", true, false) == null, "a present waits in the corner, and nothing opens by itself")
+	page.close()
+	await suite.frames(3)
+	suite.check(main.hud._present.visible, "it waits in the garden just the same")
+	main.open_milestone()
+	await suite.frames(3)
+	var party: ModalPanel = main.find_child("Celebration", true, false)
+	suite.check(party != null and Milestones.waiting().is_empty(), "the child opens it from there")
+	(party.find_child("Shelf", true, false) as Button).pressed.emit()
+	party.close()
+	await suite.frames(3)
+	var home: Node3D = main.world.regions["home"]
+	var shelf := home.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == Shelf)
+	var trees := home.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == YardTree)
+	suite.check(not main.hud._present.visible and shelf.size() == 1 and shelf[0].shown() == 1, "the loaf stands over the bed")
+	suite.check(trees.size() == 1 and trees[0].shown().y == 1 and trees[0].shown().x > 0, "and the learning tree has its apples and a ribbon")
+
+
+static func _open_page(main: Main) -> ModalPanel:
+	for c in main.find_children("*", "ModalPanel", true, false):
+		if c.has_method("show_orchard") and not c.is_queued_for_deletion():
+			return c
+	return null
+
+
+static func not_there(suite: Node, main: Main) -> void:
+	main.open_orchard()
+	main.open_milestone()
+	suite.check(_open_page(main) == null and main.find_child("Celebration", true, false) == null, "in a child's own garden nothing opens")
+	suite.check(main.hud._shortcut == null and main.hud._present == null, "there is no button for it")
+	suite.check(main.world.regions["home"].find_children("*", "Node3D", true, false).all(func(n: Node) -> bool: return n.get_script() != YardTree and (n.get_script() != Shelf or n.get_child_count() == 0)), "no tree in the yard, and no shelf in the room")
 
 
 ## The scrapbook is the one place to look back.
