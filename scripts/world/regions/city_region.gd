@@ -61,8 +61,9 @@ func build() -> void:
 		Props.place(self, str(p[0]), p[1], 0.3)
 	for l: Vector3 in [Vector3(-3.6, 0, 16.0), Vector3(3.6, 0, 16.0), Vector3(-3.6, 0, 6.0), Vector3(3.6, 0, 6.0), Vector3(-9.5, 0, -13.5), Vector3(9.5, 0, -13.5)]:
 		Props.place(self, "lantern_post", l, 0.0)
-	for b: Array in [[Vector3(-3.4, 0, -12.6), 0.0], [Vector3(3.4, 0, -12.6), 0.0]]:
-		RestSpots.garden_bench(self, b[0], b[1])
+	# On the lawns either side of the gate, well off the street and the square.
+	for side: float in [-1.0, 1.0]:
+		RestSpots.garden_bench(self, Vector3(side * 5.6, 0, -15.4), side * PI / 3.0)
 	Props.place(self, "well", Vector3(10.5, 0, 11.0), 0.4, 0.9)
 	# What the child hung here: bunting for the fair, and flags on the gate.
 	Kept.place(self, "city_fair_bunting", Transform3D.IDENTITY, KeptArt.fair_bunting.bind(BUNTING))

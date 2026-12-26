@@ -85,6 +85,7 @@ const TAP_FAR := 0.035 # and so far with the ground there somewhere else, as bes
 const TAP_BESIDE := 0.02 # and so far for a child who already stands by it
 const TAP_GROUND := 1.6 # metres
 const TAP_METRES := 45.0 # nothing farther off is worth a look
+const SEAT_LEAST := 0.04 # a seat is its own size to a finger, and never less than this
 
 
 ## What a tap at `screen_pos` was most likely meant for, null for the ground.
@@ -95,7 +96,7 @@ const TAP_METRES := 45.0 # nothing farther off is worth a look
 ## far off, or one half hidden behind another.
 ## `ground` is the ground under the finger, `from` where the child stands.
 ## Doors need a tap on the door itself, so walking past a house never takes
-## the child inside by surprise.
+## the child inside by surprise. So do seats: nobody is sat down on the way.
 func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Vector3.INF) -> Interactable:
 	if camera == null:
 		return null
@@ -112,10 +113,12 @@ func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Ve
 		for patch in target.patches(camera):
 			var wide := _at_least(patch, TAP_LEAST * tall)
 			var edge := wide if beside else patch
+			if target.is_seat:
+				edge = _at_least(patch, SEAT_LEAST * tall)
 			gap = minf(gap, screen_pos.distance_to(screen_pos.clamp(edge.position, edge.end)))
 			cover = maxf(cover, _covers(screen_pos.x, wide.position.x, wide.end.x, FINGER * tall) * _covers(screen_pos.y, wide.position.y, wide.end.y, FINGER * tall) / wide.get_area())
 		var slack := TAP_FAR
-		if target.is_door():
+		if target.is_door() or target.is_seat:
 			slack = 0.0
 		elif beside:
 			slack = TAP_BESIDE # a tap on the grass means "walk on"
@@ -127,7 +130,7 @@ func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Ve
 			continue
 		if target.is_next():
 			cover *= 3.0
-		elif not target.is_offered():
+		elif not target.is_offered() or target.is_seat:
 			cover *= 0.3
 		likely.append([cover / (1.0 + away * away / 144.0), target, gap == 0.0, camera.global_position.distance_to(target.middle())])
 	for back: Array in likely:

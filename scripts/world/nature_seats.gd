@@ -13,6 +13,7 @@ static func build(valley: Region) -> void:
 		_sit(valley, bench, false, 0.22, 43.0, 12.0), 0.62, 1.1)
 	use.round_thing(Vector3(11.5, 0.24, -9.46), Vector2(1.5, 0.48))
 	use.reach = 1.42
+	use.is_seat = true
 
 
 static func _grass(valley: Region, at: Vector3, prompt: String, colour: String, facing: float, yaw: float, pitch: float) -> void:
@@ -21,6 +22,7 @@ static func _grass(valley: Region, at: Vector3, prompt: String, colour: String, 
 		_sit(valley, at, true, facing, yaw, pitch), 0.61, 0.88)
 	use.round_thing(at + Vector3.UP * 0.1, Vector2(1.6, 0.2))
 	use.reach = 1.25
+	use.is_seat = true
 	use.add_to_group("nature_seats")
 	# Batched into the valley scenery with no collision or animation.
 	var patch := Node3D.new()

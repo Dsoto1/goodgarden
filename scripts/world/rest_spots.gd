@@ -10,6 +10,7 @@ static func offer(parent: Node3D, surface: Vector3, facing: float, prompt: Strin
 		var cutaway := seat + Vector3.UP * 0.39 + near * 0.46
 		parent.get_tree().call_group("main", "take_seat", seat, facing, false, parent.to_global(aim), distance, pitch, yaw, cutaway), radius, 0.98)
 	use.reach = 1.04 if radius < 0.55 else 1.26
+	use.is_seat = true
 	use.add_to_group("seats")
 	return use
 
