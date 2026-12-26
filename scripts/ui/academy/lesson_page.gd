@@ -2,6 +2,7 @@ extends "res://scripts/ui/academy/academy_page.gd"
 ## One lesson: what it is, where this child stands with it, and what can be
 ## done with it. args: id, level.
 
+const Lessons := preload("res://scripts/learning/lessons.gd")
 const BoardSkills := preload("res://scripts/learning/board_skills.gd")
 
 
@@ -32,7 +33,8 @@ func build() -> void:
 		fact(about, "Practices", ", ".join(lesson.skills))
 	fact(about, "Length", tr("About %d min") % lesson.minutes)
 	fact(about, "Ages", (tr("%d to %d") % lesson.ages) + "  ·  " + (tr("best with an adult or reader") if lesson.together else tr("child can do it alone")))
-	fact(about, "In the game", lesson.place_name + (("  ·  " + tr("garden day %s") % ", ".join(lesson.days.slice(0, 4).map(str))) if not lesson.days.is_empty() else ""))
+	fact(about, "Where", lesson.place_name)
+	fact(about, "When", _when(lesson))
 	if not lesson.needs.is_empty():
 		fact(about, "Goes well after", ", ".join(lesson.needs))
 	var do := flow(about)
@@ -77,6 +79,29 @@ func build() -> void:
 		var alike := list("Similar lessons")
 		for other in close_by:
 			lesson_to_add(alike, other)
+
+
+## When the garden brings it by itself. A lesson started or assigned from here
+## doesn't wait for that.
+func _when(lesson: Dictionary) -> String:
+	var next: Array = lesson.days.filter(func(d: int) -> bool: return d >= child.day)
+	if lesson.days.is_empty():
+		var there := Lessons.now(Registry.map() as Curriculum, lesson.id, garden())
+		match there["is"]:
+			"now", "today":
+				return tr("Any day")
+			"later":
+				return tr("From garden day %d on") % there["at"]["from_day"]
+			"needs":
+				return tr("After other work in the garden")
+			"season":
+				return tr("In another season")
+			"done":
+				return tr("Once, and it is done")
+		return tr("Not by itself. Start or assign it.")
+	if next.is_empty():
+		return tr("Came on garden day %d. You can still start or assign it.") % lesson.days.back()
+	return in_days(next[0]) + (tr(", and %d more times") % (next.size() - 1) if next.size() > 2 else tr(", and again on day %d") % next[1] if next.size() == 2 else "")
 
 
 ## What the parent came to the library for. If they may choose more than one,

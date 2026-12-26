@@ -9,7 +9,7 @@ const REGISTRY := "academy/curriculum_registry"
 const PIECES := ["academy/academy_dates", "learning/curriculum", REGISTRY, "academy/garden_link", "academy/child_plan",
 	"academy/family_papers", "academy/week_view", "academy/academy_family", "academy/practice_session", "learning/learner",
 	"ui/academy/academy_page", PANEL, "ui/academy/home_page", "ui/academy/lessons_page", "ui/academy/lesson_page",
-	"ui/academy/plan_page", "ui/academy/records_page", "ui/academy/curriculum_page", "ui/academy/choices_page"]
+	"ui/academy/plan_page", "ui/academy/records_page", "ui/academy/progress_page", "ui/academy/curriculum_page", "ui/academy/choices_page"]
 
 var _left: Array[Callable] = []
 var _kept: Array[GDScript] = []

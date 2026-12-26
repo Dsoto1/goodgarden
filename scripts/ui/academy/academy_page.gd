@@ -480,6 +480,14 @@ func garden() -> Dictionary:
 	return {"day": child.day, "facts": child.facts, "placement": {"": child.level}.merged(plan.placement, true)}
 
 
+## A garden day from where this child is: "Garden day 22, in 2 days".
+func in_days(on: int) -> String:
+	var ahead: int = on - child.day
+	if ahead <= 0:
+		return tr("Garden day %d, today") % on if ahead == 0 else tr("Garden day %d") % on
+	return tr("Garden day %d, tomorrow") % on if ahead == 1 else tr("Garden day %d, in %d days") % [on, ahead]
+
+
 ## How far a skill has grown, in a word or two. Never "mastered".
 static func skill_words(learner: RefCounted, skill: String) -> String:
 	if learner.shown_alone(skill):

@@ -362,7 +362,6 @@ func _pages() -> void:
 ## orchard prototype. Every page twice; the first time reads what it needs.
 func _learning() -> void:
 	const Academy := "res://scripts/ui/academy/academy_panel.gd"
-	const Orchard := "res://scripts/ui/orchard/orchard_page.gd"
 	var t := Time.get_ticks_usec()
 	for i in 20:
 		main.hud.refresh()
@@ -404,7 +403,7 @@ func _learning() -> void:
 		await _wait(12)
 		_end("open the Academy, %d" % (lap + 1), true, {"call_ms": call_ms})
 		for page: Array in [["lessons", {}], ["lessons", {"find": {"text": "sharing"}}], ["plan", {}], ["units", {}], ["ideas", {}], ["records", {}], ["choices", {}],
-				["curriculum", {}], ["curriculum", {"shelf": "math"}], ["skill", {"skill": "math.groups.fair_shares"}]]:
+				["progress", {}], ["curriculum", {}], ["curriculum", {"shelf": "math"}], ["curriculum", {"shelf": "bible"}], ["skill", {"skill": "math.groups.fair_shares"}]]:
 			if not ResourceLoader.exists("res://scripts/ui/academy/%s_page.gd" % page[0]):
 				continue
 			_begin()
@@ -413,30 +412,61 @@ func _learning() -> void:
 			call_ms = _since(t)
 			await _wait(12)
 			_end("Academy, %s%s, %d" % [page[0], str(page[1].values().front()) if not page[1].is_empty() else "", lap + 1], true, {"call_ms": call_ms})
-		desk.close()
+		desk.close() # and its gate with it
 		await _wait(60)
-	parent.close()
 	load("res://scripts/academy/academy_family.gd").roster = Callable()
 	await _wait(8)
+	await _orchard()
+
+
+## The Learning Orchard: the paintings, the wide meadow, every tree, and moving
+## about with a finger.
+func _orchard() -> void:
+	const Orchard := "res://scripts/ui/orchard/orchard_page.gd"
 	if not ResourceLoader.exists(Orchard):
 		return
-	for lap in 3:
+	for lap in 2:
 		_begin()
-		t = Time.get_ticks_usec()
-		var orchard: Control = load(Orchard).new()
-		main.add_overlay(orchard)
-		orchard.show_orchard()
+		var t := Time.get_ticks_usec()
+		var page: Control = load(Orchard).new()
+		main.add_overlay(page)
+		page.show_orchard()
 		var call_ms := _since(t)
-		await _wait(12)
+		await _wait(20)
 		_end("open the orchard, %d" % (lap + 1), true, {"call_ms": call_ms})
+		if not page.has_method("show_wide"):
+			page.close()
+			await _wait(8)
+			continue
 		if lap == 0:
-			await _measure("the orchard, standing open")
+			await _measure("the painted orchard, standing open")
+		var steps := {"the bough of numbers": func() -> void: page.front._open("branch"), "the next five": func() -> void: page.front._pick(5),
+			"the book of sharing": func() -> void: page.front._open("sharing"), "all the trees": page.show_wide}
+		for subject: String in Curriculum.open().subjects:
+			steps["into " + subject] = page.enter.bind(subject)
+			steps["out of " + subject] = page.step_out
+		for step: String in steps:
+			_begin()
+			t = Time.get_ticks_usec()
+			(steps[step] as Callable).call()
+			call_ms = _since(t)
+			await _wait(45)
+			_end("orchard, %s, %d" % [step, lap + 1], true, {"call_ms": call_ms})
+		if lap == 0:
+			page.enter("math")
+			await _wait(60)
+			await _measure("the number trees, standing open")
 			_begin()
 			for i in 60:
-				orchard._look_at(orchard.land_middle() + Vector2(sin(i * .1) * 300, 0), false)
+				page._look_at(page.ground.size / 2.0 + Vector2(sin(i * .1) * 300, 0), false)
 				await get_tree().process_frame
-			_end("moving about in the orchard")
-		orchard.close()
+			_end("moving about among the number trees")
+			_begin()
+			for i in 60:
+				page.zoom_by(1.02 if i % 30 < 15 else 1.0 / 1.02, page.size / 2.0)
+				await get_tree().process_frame
+			_end("zooming among the number trees")
+		page.close()
 		await _wait(8)
 
 
@@ -605,6 +635,33 @@ func _memory_scenario() -> void:
 			await _wait(4)
 			_close_pages()
 			await _wait(3))
+	await _memory_growth("the orchard and five of its trees", func() -> void:
+		var page: Control = load("res://scripts/ui/orchard/orchard_page.gd").new()
+		main.add_overlay(page)
+		page.show_orchard()
+		await _wait(4)
+		page.show_wide()
+		for subject: String in ["math", "nature", "scripture", "music", "geography"]:
+			page.enter(subject)
+			await _wait(60)
+			page.step_out()
+			await _wait(40)
+		page.close()
+		await _wait(8), 4)
+	await _memory_growth("the Academy, seven pages", func() -> void:
+		var parent := ParentPanel.new()
+		main.add_overlay(parent)
+		parent._show_page()
+		for page: String in ["progress", "curriculum", "lessons", "plan", "units", "work", "choices"]:
+			parent.academy.go(page)
+			await _wait(4)
+		parent.academy.close()
+		await _wait(8), 4)
+	await _memory_growth("round every part of the valley", func() -> void:
+		for region: Region in world.regions.values():
+			world.player.teleport(region.global_position + Vector3(0, .3, 0), 0.0)
+			world.settle()
+			await _wait(10), 4)
 	await _memory_growth("a new morning", func() -> void:
 		Days.start_day(_day)
 		await _wait(5)

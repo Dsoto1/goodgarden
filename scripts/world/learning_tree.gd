@@ -9,11 +9,15 @@ const Gate := preload("res://scripts/learning/orchard_gate.gd")
 ## South of the path, beside the letterbox: in sight from the door, and with
 ## nothing behind it that a child would want to reach.
 const AT := Vector3(5.9, 0, 7.9)
+## What the orchard is made of, each after those it needs itself.
+const PIECES := ["learning/learner", "learning/orchard", "ui/orchard/orchard_paint", "ui/orchard/orchard_spot", "ui/orchard/orchard_ground",
+	"ui/orchard/painted_orchard", "ui/orchard/orchard_card", "ui/orchard/orchard_page"]
 const APPLES := 12
 const RIBBONS := 5
 const TALL := 2.9
 
 var _hung: Node3D
+var _kept: Array[GDScript] = []
 var _wide := 1.8 # its crown
 var _shown := Vector2i(-1, -1)
 
@@ -48,6 +52,22 @@ func _build(yard: Node3D) -> void:
 	Journal.entry_added.connect(func(_e: Dictionary) -> void: refresh())
 	ActivityRunner.practice_finished.connect(func(_def: ActivityDefinition, _done: bool) -> void: refresh())
 	refresh()
+	_read_ahead()
+
+
+## Read a piece at a time while the child stands still, so that the first tap
+## on the tree doesn't wait for all of it.
+func _read_ahead() -> void:
+	var steps: Array[Callable] = [func() -> void: Curriculum.open(), func() -> void: Curriculum.open().get_ready()]
+	for piece: String in PIECES:
+		steps.append(func() -> void: _kept.append(load("res://scripts/%s.gd" % piece)))
+	while not steps.is_empty():
+		await get_tree().create_timer(0.4).timeout
+		if not is_inside_tree():
+			return
+		var child := get_tree().get_first_node_in_group("player") as CharacterBody3D
+		if child and child.velocity.length_squared() < 0.01:
+			(steps.pop_front() as Callable).call()
 
 
 ## What hangs on it now, worked again only when that changes.

@@ -15,7 +15,7 @@ The menu at the side is on every page, with the child's name above it. Six secti
 | **Overview** | How are the children doing, and what is on today? | |
 | **Schedule** | What is planned, and when? | |
 | **Lessons** | What can I give my child? | Library, Units |
-| **Progress** | What have they learned, and what is left? | Skills, Completed work, Reading and notes |
+| **Progress** | What have they learned, and what is left? | Summary, Skills, Completed work, Reading and notes |
 | **Family** | What do I tell my child, and who is who? | Letters, Siblings and family tree |
 | **Settings** | How should the game behave? | Learning, Play and time, Sound, This device, About |
 
@@ -28,6 +28,23 @@ Rules for whoever adds to it:
 - **A change says what it did**, in a dark line at the foot with **Undo**. There is no such line when there is nothing to say.
 
 What went together: the old Parent Garden page with its six tabs and the Academy behind a button on one of them are one place now. **Talk** became “Ask about it” on the Overview. **Interests** became **Focus subjects** (Settings, Learning); what a family chose before still counts until they change it.
+
+## What a parent can see at a glance
+
+**Progress → Summary** answers six questions on one page, for any child, also one whose garden is closed:
+
+| Question | Where it stands |
+|---|---|
+| What has my child explored? | **Subjects**: skills met, out of those the game has work for |
+| What do they do on their own? | the dark part of each subject's bar, and **Does on their own**: each skill leads to the days it was seen |
+| What is left? | new lessons in each subject; tap it for every strand and skill |
+| When and where does it come? | **Coming up in the garden**: the garden day, how many days from now, the place. Every lesson also says **Where** and **When** |
+| How do I start it now? | a tap on the lesson: **Start with Anna**, **Add to today**, **Assign…** |
+| Which milestones are reached? | **Units**: finished ones with their date, for good, and those in progress |
+
+It reads the same `Learner`, `Lessons` and `learning.units_done` as everything else and keeps nothing. Explored, helped, alone and used elsewhere stay four different things. Bible stories are counted as heard and nothing more. There is no percentage, no comparison and no word for "late".
+
+![Progress, Summary](../screenshots/academy_progress.jpg)
 
 ## The way through it
 
@@ -66,7 +83,7 @@ The preview opens the real pages with three made-up children (Anna, Ben and Clar
 3. Tap a lesson: what it is, what it practises, what Ben has done with it. **Assign…** plans it for several children and another day.
 4. **Schedule** → a day → a line opens it. **Move or copy** moves a day, moves everything a day later, keeps a day off, or saves the week as a template.
 5. **Lessons → Units → Start from a template** → **Bread From Seed to Table** → **Assign…**
-6. **Progress** → **Math** → a strand → a skill: what it is, what Ben's garden shows about it, and the lessons for it.
+6. **Progress** opens on a **Summary**. **Math** → a strand → a skill: what it is, what Ben's garden shows about it, and the lessons for it.
 7. On a scheduled thing, **Preview letter** shows it as Ben would see it.
 
 ## Pictures

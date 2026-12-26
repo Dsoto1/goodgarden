@@ -31,6 +31,7 @@ var _mat: Control
 var _desk: Book.Board
 var _scheduled := false
 var _pair := true
+var _paintings := {}
 
 
 func setup(model: Orchard) -> void:
@@ -46,6 +47,7 @@ func setup(model: Orchard) -> void:
 			_skills.push_front(id)
 	_suggest()
 	_open("meadow")
+	_read_ahead()
 
 
 ## The child's record was read again, or somebody has brought something.
@@ -110,7 +112,7 @@ func _build() -> void:
 	_mat.size = frame
 	_mat.scale = Vector2.ONE * factor
 	_mat.position = (size - frame * factor) * 0.5
-	var tex := load(Art + screen + ".webp") as Texture2D
+	var tex := _painting(screen)
 	if tall and screen in ["meadow", "branch"]:
 		_label(tr("Choose a tree") if screen == "meadow" else tr("Pick a picture"), Rect2(215, 240, 850, 108), 55)
 	if tall and screen == "sharing":
@@ -135,6 +137,22 @@ func _build() -> void:
 	laid.emit()
 
 
+## A painting stays while the orchard is open: coming back to it reads nothing.
+func _painting(of: String) -> Texture2D:
+	if not _paintings.has(of):
+		_paintings[of] = load(Art + of + ".webp")
+	return _paintings[of]
+
+
+## The next pages are read while a child looks at the first.
+func _read_ahead() -> void:
+	for of: String in ["branch", "sharing"]:
+		await get_tree().create_timer(0.7).timeout
+		if not is_inside_tree():
+			return
+		_painting(of)
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("143b37"))
 
@@ -157,8 +175,12 @@ func _place(node: Control, rect: Rect2) -> void:
 func _fit_font(words: String, box: Rect2, start: int) -> int:
 	var font := UiStyle.font()
 	var points := mini(68, roundi(start * UiStyle.text_scale()))
-	while points > 18 and (font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > box.size.x - 52 or font.get_height(points) > box.size.y - 16):
-		points -= 1
+	# Letters grow evenly with their size: one look tells which size fits.
+	var room := minf((box.size.x - 52) / maxf(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x, 1.0), (box.size.y - 16) / font.get_height(points))
+	if room < 1.0:
+		points = maxi(18, floori(points * room))
+		while points > 18 and font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > box.size.x - 52:
+			points -= 1
 	return points
 
 
