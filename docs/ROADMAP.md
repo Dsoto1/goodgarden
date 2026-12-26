@@ -4,7 +4,7 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
-**State on 25 December (UTC).** [Live](https://toshiroplay.com/play/the-good-garden/current.json) is `4515844` (8,805 checks, 0 failures), published on 25 December with the owner's yes: everything marked "In `main`" below. On `main` since, tested and not live yet: the [benches out of the way](../HANDOFF.md) and [first openings and the Christmas switch without a stop](TABLETS.md#first-openings-and-the-christmas-switch-against-1e77e13) (8,824 checks, 0 failures). The lead updates this table with each merge. "In `main`" and "live" are tracked separately.
+**State on 26 December (UTC).** [Live](https://toshiroplay.com/play/the-good-garden/current.json) is `5aedfe7` (8,824 checks, 0 failures), published on 26 December with the owner's yes: everything marked "In `main`" below, the [benches out of the way](../HANDOFF.md) and [first openings and the Christmas switch without a stop](TABLETS.md#first-openings-and-the-christmas-switch-against-1e77e13). Later commits on `main` are notes. The lead updates this table with each merge. "In `main`" and "live" are tracked separately.
 
 | Owner | Branch or role | First result to review | Verified status |
 |---|---|---|---|

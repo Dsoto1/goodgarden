@@ -6,8 +6,8 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `4515844`, 8,805 checks, 0 failures, published on 25 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `8b9a01f`, and `417b654` earlier. |
-| Game code on `main` | The live version, and since 26 December: [benches in two corners of their own, off the square](benches/square.jpg), and [first openings and the Christmas switch without a stop](../TABLETS.md#first-openings-and-the-christmas-switch-against-1e77e13). 8,824 checks, 0 failures, not live yet. |
+| Live on ToshiroPlay | `5aedfe7`, 8,824 checks, 0 failures, published on 26 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `4515844`, and `8b9a01f` earlier. |
+| Game code on `main` | The same. New on 26 December: [benches in two corners of their own, off the square](benches/square.jpg), and [first openings and the Christmas switch without a stop](../TABLETS.md#first-openings-and-the-christmas-switch-against-1e77e13). Later commits on `main` are notes. |
 | Waiting for | A first try on a real tablet. |
 
 ## The seven assignments
@@ -41,7 +41,7 @@ To look around yourself: Parent Garden → the trial garden opens any day. Treeh
 
 ## What was tested
 
-- The whole suite and the content validator (225 activities, 253 days) on `4515844`.
+- The whole suite and the content validator (225 activities, 253 days) on `5aedfe7`.
 - The live game in Chromium: a new and a saved garden open with no error and no failed request.
 - Two siblings' gardens from the version before, restored from their backup: 29 checks for old facts, levels, closing right after a job, a new morning, a parent's plan for the closed garden, and restoring old and new backups.
 - Every board at all three levels, at two tablet sizes: over 8,600 screens.
