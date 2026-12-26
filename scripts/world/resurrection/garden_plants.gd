@@ -47,8 +47,12 @@ static func _blade(work: Rock, root: Vector3, way: float, high: float, lean: flo
 	work.tri(knee - side * 0.7, end, knee + side * 0.7, foot.lerp(tip, 0.6), tip, foot.lerp(tip, 0.6))
 
 
-static func lily() -> ArrayMesh:
+## `open` is how far the flowers are, from a closed bud (0) to a trumpet (1). The
+## corners are always the same ones in the same order, unless `shared` lets the
+## mesh join them, so easter_lilies.gd can turn one into the other.
+static func lily(open := 1.0, shared := true) -> ArrayMesh:
 	var work := Rock.new(true)
+	work._soft = shared
 	var high := 0.66
 	work.tube(3, 4, func(k: int, a: float) -> Vector3:
 		var t := k / 2.0
@@ -58,29 +62,33 @@ static func lily() -> ArrayMesh:
 		_blade(work, Vector3(0.03 * t * t, high * t, 0), i * 2.4, 0.13 - 0.05 * t, 0.19 - 0.12 * t, 0.02, STALK.darkened(0.1), BLADE.lightened(0.1))
 	for i in 3:
 		var way := TAU * i / 3.0 + 0.5
-		_trumpet(work, Vector3(0.03, high - 0.015 * i, 0), (Vector3(cos(way), 0.16 + 0.2 * i, sin(way))).normalized(), 0.17)
+		_trumpet(work, Vector3(0.03, high - 0.015 * i, 0), (Vector3(cos(way), lerpf(1.7, 0.16, open) + 0.2 * i, sin(way))).normalized(), lerpf(0.145, 0.17, open), open)
 	return work.mesh()
 
 
 ## A white trumpet: narrow at the stalk, six petals curling back at its mouth.
-static func _trumpet(work: Rock, at: Vector3, way: Vector3, long: float) -> void:
+static func _trumpet(work: Rock, at: Vector3, way: Vector3, long: float, open := 1.0) -> void:
 	var across := way.cross(Vector3.UP).normalized()
 	var up := across.cross(way)
 	var rows: Array[PackedVector3Array] = []
-	for step: Vector2 in [Vector2(0.0, 0.05), Vector2(0.45, 0.13), Vector2(0.82, 0.24), Vector2(1.0, 0.46)]:
+	var shut := [0.05, 0.135, 0.105, 0.035]
+	var wide := [0.05, 0.13, 0.24, 0.46]
+	for j in 4:
+		var far: float = [0.0, 0.45, 0.82, 1.0][j]
 		var row := PackedVector3Array()
 		for i in 13:
 			var a := TAU * (i % 12) / 12.0
-			var petal := 1.0 if i % 2 == 0 else (0.62 if step.x > 0.9 else 0.94)
-			var back := 0.12 if step.x > 0.9 and i % 2 == 0 else 0.0
-			row.append(at + (way * (step.x - back) + (across * cos(a) + up * sin(a)) * step.y * petal) * long)
+			var petal := 1.0 if i % 2 == 0 else (0.62 if far > 0.9 else 0.94)
+			var back := 0.12 * open if far > 0.9 and i % 2 == 0 else 0.0
+			row.append(at + (way * (far - back) + (across * cos(a) + up * sin(a)) * lerpf(shut[j], wide[j], open) * petal) * long)
 		rows.append(row)
 	work.skin(rows, func(_p: Vector3, j: int, i: int) -> Color:
-		return [Color("dfe6b8"), WHITE.darkened(0.05), WHITE.darkened(0.03 if i % 2 else 0.0), WHITE][j])
+		var tint: Color = [Color("dfe6b8"), WHITE.darkened(0.05), WHITE.darkened(0.03 if i % 2 else 0.0), WHITE][j]
+		return tint.lerp(Color("e3ebc6"), (1.0 - open) * (0.75 if i % 2 else 0.3)))
 	# Gold inside.
 	for k in 3:
 		var a := TAU * k / 3.0
-		var end := at + (way * 0.98 + (across * cos(a) + up * sin(a)) * 0.12) * long
+		var end := at + (way * lerpf(0.8, 0.98, open) + (across * cos(a) + up * sin(a)) * lerpf(0.04, 0.12, open)) * long
 		work.tri(at + way * long * 0.55, end + across * 0.006, end - across * 0.006, Color("d9c46a"), YELLOW, YELLOW)
 
 

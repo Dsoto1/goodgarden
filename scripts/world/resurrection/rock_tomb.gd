@@ -203,7 +203,7 @@ static func _chamber() -> ArrayMesh:
 		_ring(vault, -11.2, 1.02, 0.06), _ring(vault, -12.1, 1.0, 0.05), _ring(vault, WALL_Z, 0.95, 0.03),
 		_ring(bed, WALL_Z - 0.0, 1.06, 0.015), _ring(bed, WALL_Z - 0.1, 1.0, 0.02), _ring(bed, LEDGE_Z + 0.12, 0.97, 0.03),
 	]
-	for shrink: float in [0.72, 0.4, 0.02]:
+	for shrink: float in [0.72, 0.4, 0.0]: # closed, with no chink of daylight
 		rings.append(_ring(bed, LEDGE_Z - 0.05, shrink, 0.02))
 	work.skin(rings, func(p: Vector3, j: int, _i: int) -> Color:
 		var c := Rock.rock(p * 0.8 + Vector3(9, 0, 4), 0.3 if j == 6 else 0.0).lerp(Color("ecd3a6"), 0.38)

@@ -1,5 +1,5 @@
 extends Node3D
-## The light over the Garden of the Resurrection, in five moods of the Easter
+## The light over the Garden of the Resurrection, in the moods of the Easter
 ## story. The garden brings its own sky and its own sun, worn only by the camera
 ## while the child is there: the valley's sky, weather, evening and day are never
 ## touched, and are found exactly as they were left.
@@ -51,6 +51,70 @@ const STATES := {
 		"sun": Color("ffe7c6"), "sun_power": 0.78, "sun_high": -37.0, "sun_way": 38.0,
 		"fill": Color("c9ddfc"), "fill_power": 0.28, "haze": Color("b4cde2"), "haze_thick": 0.0042, "colour": 1.08, "contrast": 1.07,
 		"breeze": 1.0, "lamp": 1.25,
+	},
+	# The steps between, for the Easter story (easter_story.gd).
+	"friday_noon": {
+		"title": "Friday, Midday", "open": false,
+		"sky": Color("93a9c6"), "horizon": Color("e3ddd2"), "below": Color("8c9a78"), "cloud": Color("e6e2dd"), "clouds": 0.9, "disc": 0.0,
+		"sun": Color("f6e8d6"), "sun_power": 0.55, "sun_high": -52.0, "sun_way": 24.0,
+		"fill": Color("cdd6e6"), "fill_power": 0.34, "haze": Color("c0c8d2"), "haze_thick": 0.005, "colour": 0.88, "contrast": 1.03,
+		"breeze": 0.3, "lamp": 0.7,
+	},
+	"friday_hush": {
+		"title": "Friday, The Hush", "open": false,
+		"sky": Color("6a7391"), "horizon": Color("b7a9ab"), "below": Color("6f7469"), "cloud": Color("a9a4b0"), "clouds": 1.0, "disc": 0.0,
+		"sun": Color("dcccd0"), "sun_power": 0.27, "sun_high": -40.0, "sun_way": -40.0,
+		"fill": Color("aeb4d2"), "fill_power": 0.33, "haze": Color("9a9db4"), "haze_thick": 0.0062, "colour": 0.72, "contrast": 1.0,
+		"breeze": 0.0, "lamp": 0.7,
+	},
+	"friday_evening": {
+		"title": "Friday Evening", "open": false,
+		"sky": Color("8791b8"), "horizon": Color("f1cfa6"), "below": Color("8b8668"), "cloud": Color("e6c9b8"), "clouds": 0.7, "disc": 0.8,
+		"sun": Color("f4c492"), "sun_power": 0.6, "sun_high": -17.0, "sun_way": -64.0,
+		"fill": Color("b9bfe0"), "fill_power": 0.31, "haze": Color("d3bfb4"), "haze_thick": 0.0058, "colour": 0.92, "contrast": 1.04,
+		"breeze": 0.2, "lamp": 1.3,
+	},
+	"friday_dusk": {
+		"title": "Friday, Dusk", "open": false,
+		"sky": Color("5a6196"), "horizon": Color("caa9b4"), "below": Color("64677f"), "cloud": Color("a99bbd"), "clouds": 0.7, "disc": 0.0,
+		"sun": Color("c3bfe8"), "sun_power": 0.32, "sun_high": -34.0, "sun_way": -40.0,
+		"fill": Color("98a0dc"), "fill_power": 0.31, "haze": Color("8c8db6"), "haze_thick": 0.006, "colour": 0.92, "contrast": 1.03,
+		"breeze": 0.0, "lamp": 1.2,
+	},
+	"silver_morning": {
+		"title": "Saturday, Silver Morning", "open": false,
+		"sky": Color("a3b8d2"), "horizon": Color("eef0ee"), "below": Color("93a08c"), "cloud": Color("f4f5f4"), "clouds": 0.85, "disc": 0.9,
+		"sun": Color("eef1f2"), "sun_power": 0.54, "sun_high": -26.0, "sun_way": 52.0,
+		"fill": Color("cbd8ee"), "fill_power": 0.35, "haze": Color("cfdae4"), "haze_thick": 0.0068, "colour": 0.8, "contrast": 1.04,
+		"breeze": 0.15, "lamp": 0.8,
+	},
+	"saturday_evening": {
+		"title": "Saturday Evening", "open": false,
+		"sky": Color("7387bb"), "horizon": Color("f3cdb4"), "below": Color("7f8570"), "cloud": Color("efcdc6"), "clouds": 0.6, "disc": 0.7,
+		"sun": Color("f7cba2"), "sun_power": 0.54, "sun_high": -18.0, "sun_way": -58.0,
+		"fill": Color("b4bfe6"), "fill_power": 0.31, "haze": Color("c9bcc6"), "haze_thick": 0.0056, "colour": 0.98, "contrast": 1.05,
+		"breeze": 0.2, "lamp": 1.1,
+	},
+	"first_birds": {
+		"title": "The First Birds", "open": false,
+		"sky": Color("5a66ae"), "horizon": Color("dcb6c4"), "below": Color("6a6f8c"), "cloud": Color("c2a6cc"), "clouds": 0.5, "disc": 0.0,
+		"sun": Color("d2c8f4"), "sun_power": 0.42, "sun_high": -26.0, "sun_way": 46.0,
+		"fill": Color("9ca8ee"), "fill_power": 0.31, "haze": Color("9a97c4"), "haze_thick": 0.0055, "colour": 1.03, "contrast": 1.05,
+		"breeze": 0.4, "lamp": 1.0,
+	},
+	"first_light": {
+		"title": "The First Sunlight", "open": true,
+		"sky": Color("7690d2"), "horizon": Color("ffcfa8"), "below": Color("968c7a"), "cloud": Color("ffd9c4"), "clouds": 0.45, "disc": 2.6,
+		"sun": Color("ffc88c"), "sun_power": 1.0, "sun_high": -9.0, "sun_way": 2.0,
+		"fill": Color("b4bff2"), "fill_power": 0.27, "haze": Color("e8c4b8"), "haze_thick": 0.005, "colour": 1.04, "contrast": 1.07,
+		"breeze": 0.45, "lamp": 0.35,
+	},
+	"golden_morning": {
+		"title": "The Sun Is Up", "open": true,
+		"sky": Color("68a2e2"), "horizon": Color("ffdca6"), "below": Color("a6a368"), "cloud": Color("fff0d2"), "clouds": 0.5, "disc": 3.4,
+		"sun": Color("ffd594"), "sun_power": 0.96, "sun_high": -21.0, "sun_way": 34.0,
+		"fill": Color("c8d2fc"), "fill_power": 0.29, "haze": Color("f2dcc2"), "haze_thick": 0.0044, "colour": 1.1, "contrast": 1.08,
+		"breeze": 0.9, "lamp": 1.4,
 	},
 }
 

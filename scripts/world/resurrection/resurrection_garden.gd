@@ -515,7 +515,6 @@ func _on_setting(key: String) -> void:
 		if _still:
 			wonders.rest()
 			light.show_state(light.state)
-			if stone.is_moving():
-				stone.seek(1.0)
+			stone.finish()
 	elif key == "scenery_quality" and is_inside_tree():
 		light.match_quality.call_deferred()

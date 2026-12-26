@@ -12,6 +12,8 @@ extends Node3D
 ##                        may drive this instead of roll_away)
 ##   rest(open)           stand closed or open, at once
 ##   settle_back()        after an interruption: to the last place it rested
+##   roll_shut(seconds)   the other way, once, for the burial on Good Friday
+##                        (Joseph of Arimathea, Matthew 27:60)
 ##
 ## Where the stone stands comes only from `share`, never from adding up frames,
 ## so a slow tablet and a fast one show the same movement. It rolls without
@@ -21,7 +23,7 @@ signal phase_changed(phase: Phase)
 signal opened ## it has come to rest beside the doorway
 signal moved(share: float, uncovered: float) ## how much of the doorway is clear, 0 to 1
 
-enum Phase { CLOSED, STIRRING, ROLLING, SETTLING, OPEN }
+enum Phase { CLOSED, STIRRING, ROLLING, SETTLING, OPEN, CLOSING }
 
 const Rock := preload("res://scripts/world/resurrection/stone_work.gd")
 const Tomb := preload("res://scripts/world/resurrection/rock_tomb.gd")
@@ -45,6 +47,7 @@ var still := false # Less motion
 var wheel := Node3D.new()
 var _seconds := SECONDS
 var _running := false
+var _shutting := false
 var _shape := PackedVector2Array()
 var _dust: CPUParticles3D
 var _grains: CPUParticles3D
@@ -61,7 +64,7 @@ func build(cut: Callable) -> void:
 	_dust = _puffs()
 	_grains = _crumbs()
 	set_process(false)
-	_pose()
+	_pose(0.0)
 
 
 # --- For the story, and the preview tool ------------------------------------
@@ -77,6 +80,21 @@ func roll_away(seconds := SECONDS) -> void:
 		seek(1.0)
 		return
 	_seconds = maxf(seconds, 1.0)
+	_shutting = false
+	_running = true
+	set_process(true)
+
+
+## Slowly down its channel until it stands before the doorway.
+func roll_shut(seconds := SECONDS) -> void:
+	if share <= 0.0:
+		return
+	if still:
+		_enter(Phase.CLOSING)
+		seek(0.0)
+		return
+	_seconds = maxf(seconds, 1.0)
+	_shutting = true
 	_running = true
 	set_process(true)
 
@@ -89,18 +107,25 @@ func hold() -> void:
 
 func go_on() -> void:
 	if share > 0.0 and share < 1.0:
-		roll_away(_seconds)
+		if _shutting:
+			roll_shut(_seconds)
+		else:
+			roll_away(_seconds)
 
 
 func seek(to: float) -> void:
+	_shutting = false
 	share = clampf(to, 0.0, 1.0)
-	_pose()
+	_pose(distance_at(share))
 	if share >= 1.0:
 		_running = false
 		set_process(false)
 		_quiet()
 		rested_open = true
 	elif share <= 0.0:
+		_running = false
+		set_process(false)
+		_quiet()
 		rested_open = false
 	_enter(phase_at(share))
 
@@ -112,6 +137,12 @@ func rest(open: bool) -> void:
 
 func settle_back() -> void:
 	rest(rested_open)
+
+
+## The end of whatever movement it is in, at once.
+func finish() -> void:
+	if _running:
+		rest(not _shutting)
 
 
 func is_moving() -> bool:
@@ -154,7 +185,17 @@ static func uncovered_at(metres: float) -> float:
 
 
 func _process(delta: float) -> void:
-	seek(share + minf(delta, 0.1) / _seconds)
+	var step := minf(delta, 0.1) / _seconds
+	if not _shutting:
+		seek(share + step)
+	elif share - step <= 0.0:
+		seek(0.0)
+	else:
+		share -= step
+		# One long push: it goes heavily, and comes up softly against the rock.
+		var u := 1.0 - share
+		_pose(TRAVEL * (1.0 - u * u * (3.0 - 2.0 * u)))
+		_enter(Phase.CLOSING)
 
 
 func _enter(next: Phase) -> void:
@@ -162,8 +203,8 @@ func _enter(next: Phase) -> void:
 		return
 	phase = next
 	if _running and not still:
-		_grains.emitting = phase in [Phase.STIRRING, Phase.ROLLING]
-		_dust.emitting = phase in [Phase.ROLLING, Phase.SETTLING]
+		_grains.emitting = phase in [Phase.STIRRING, Phase.ROLLING, Phase.CLOSING]
+		_dust.emitting = phase in [Phase.ROLLING, Phase.SETTLING, Phase.CLOSING]
 	phase_changed.emit(phase)
 	if phase == Phase.OPEN:
 		opened.emit()
@@ -174,8 +215,7 @@ func _quiet() -> void:
 	_dust.emitting = false
 
 
-func _pose() -> void:
-	var metres := distance_at(share)
+func _pose(metres: float) -> void:
 	var turned := -metres / RADIUS
 	# The rim is not quite round. The lowest point is what stands in the channel.
 	var low := 0.0
