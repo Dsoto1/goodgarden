@@ -6,8 +6,8 @@ Updated on 26 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `5aedfe7` (8,824 checks, 0 failures), since 26 December, without this round. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
-| Game code on `main` | All of this round: 9,221 checks, 0 failures. |
+| Live on ToshiroPlay | `486fa09` (9,221 checks, 0 failures), since 26 December, with all of this round. The one before it was `5aedfe7`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
 Three sessions go on: the lead (this page), environmental discoveries, and Easter. Only the lead merges and publishes.
@@ -67,8 +67,8 @@ For the owner: nothing open but the first try on a real tablet.
 
 ## What was tested
 
-- **The whole game:** 9,221 checks, 0 failures (397 more than the live version). The content check and the learning map's own check find nothing wrong.
-- **Families that play already:** the live version made two gardens with plans, a unit, records, a letter already read, and a plan waiting for a closed garden. The new version opened them, closed at once after a lesson, came back, went on to the next morning, copied both and brought them in again. The live version could still read what the new one had kept. Nothing was lost and neither child's garden touched the other (49 checks).
+- **The whole game:** 9,221 checks, 0 failures (397 more than `5aedfe7`). The content check and the learning map's own check find nothing wrong.
+- **Families that play already:** the version before (`5aedfe7`) made two gardens with plans, a unit, records, a letter already read, and a plan waiting for a closed garden. The new version opened them, closed at once after a lesson, came back, went on to the next morning, copied both and brought them in again. The older version could still read what the new one had kept. Nothing was lost and neither child's garden touched the other (49 checks).
 - **Real taps** through a parent's whole way and a child's, at two letter sizes, simulated at 1024×768.
 - **In a browser** (Chromium): a new and a saved garden without an error; four taps in the Academy, each followed by the page being left in the same moment, all four kept; the title's music, both pianos and the return from another page heard in the recorded output.
 

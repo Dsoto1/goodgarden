@@ -13,7 +13,9 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **Astra, start here:** [Welcome back](docs/review/ASTRA_RETURN.md) has the revisions, all seven assignments, pictures, open decisions and the next five steps on one page.
 
-**Live since 26 December as `5aedfe7`** (8,824 checks, 0 failures; a new and a saved garden checked in the live game; the build before it was `4515844`, and `8b9a01f` before that; [measured against `417b654`](docs/TABLETS.md#the-levels-the-learning-map-and-the-parent-academy-2026-12-25-against-the-live-417b654)):
+**Live since 26 December as `486fa09`** (9,221 checks, 0 failures; GitHub's tests green; the build before it was `5aedfe7`). New in it: the reworked Parent Academy, a level for one subject that counts in the village too, a note from home, quicker first pages, the signs ★ ✓ ♯. The Learning Orchard prototype is in the files, and nothing in the game opens it.
+
+**Live before that, and still in it, from `5aedfe7`** ([measured against `417b654`](docs/TABLETS.md#the-levels-the-learning-map-and-the-parent-academy-2026-12-25-against-the-live-417b654)):
 
 - **Three learning levels** — [What each asks, and how it grows](docs/design/AGES.md). First steps, Growing, Reaching, chosen by a grown-up for each child. 206 of 209 jobs differ in Growing, 83 have a part of their own for Reaching. Seven new boards: bundling tens, the clock, round loaves, rows, timber, the market purse, reading to find out. [How to write them](docs/CONTENT_GUIDE.md#three-levels). The answer is written with number tiles after the hands have done the work; nothing is judged before every place is filled.
 - **The gentle evening and free time** — [Pictures, order of the evening, checks](docs/review/EVENING.md). After the day's work the discoveries stay open and stir by themselves. The sun goes down slowly, stalls are covered, neighbours walk home, windows light one by one, family and kitten are at home. Nobody is sent to bed. `village_evening.gd` leads, `day_light.gd` owns the light. Somebody who has gone home doesn't speak, wave or wait: ask `VillageEvening` before you give a neighbour something to do. No new real-time lights.
