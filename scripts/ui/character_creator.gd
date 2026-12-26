@@ -7,6 +7,8 @@ signal closed
 
 const Profile := preload("res://scripts/child_profile.gd")
 const Portrait := preload("res://scripts/ui/gardener_portrait.gd")
+const CHOICES_PICTURE := "res://assets/gardener_choices.png"
+const GLASS := "res://assets/looking_glass.svg"
 const TABS := ["Me", "Hair", "Face", "Clothes", "Extras"]
 const NAMES := ["Poppy", "Pip", "Robin", "Fern"]
 const COLOURS := {
@@ -57,15 +59,18 @@ var _pictures: Texture2D
 var _boxes := {}
 
 
+## Who looks out of the glass before a new garden is begun.
+static func newcomer() -> Dictionary:
+	return Profile.defaults().merged({"gender": "girl", "hair_style": "braid", "hair": "hair_red",
+			"outfit": "dress", "pants": "cloth_blue", "eyes": "iris_green", "freckles": true}, true)
+
+
 func open(new_garden: bool) -> void:
 	name = "MyGardener"
 	_new = new_garden
-	draft = Profile.defaults() if _new else Profile.read()
-	if _new:
-		draft.merge({"gender": "girl", "hair_style": "braid", "hair": "hair_red",
-				"outfit": "dress", "pants": "cloth_blue", "eyes": "iris_green", "freckles": true}, true)
+	draft = newcomer() if _new else Profile.read()
 	_large = UiStyle.text_scale() > 1.25
-	_pictures = load("res://assets/gardener_choices.png")
+	_pictures = load(CHOICES_PICTURE)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	GameState.push_mode(GameState.Mode.MENU)
@@ -89,7 +94,7 @@ func _build_mirror() -> void:
 	add_child(_mirror)
 	_mirror.size = Vector2(540, 704)
 	var art := TextureRect.new()
-	art.texture = load("res://assets/looking_glass.svg")
+	art.texture = load(GLASS)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.mouse_filter = MOUSE_FILTER_IGNORE
 	_mirror.add_child(art)

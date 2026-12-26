@@ -153,8 +153,8 @@ func _walk() -> void:
 ## it, and how many steps of the world pass (60 a second) before the child has
 ## set off.
 func _taps() -> void:
-	for place: Array in [["the cottage", "home_spawn"], ["the garden", "my_garden"], ["the square", "village_plaza"]]:
-		var home := world.anchor(place[1]).global_position + Vector3(0, 0, 1.2)
+	for place: Array in [["the cottage", "home_spawn", 0.0], ["the garden", "my_garden", 0.0], ["the square", "village_plaza", 1.5]]:
+		var home := world.anchor(place[1]).global_position + Vector3(0, 0, place[2])
 		var down: Array[float] = []
 		var up: Array[float] = []
 		var steps: Array[float] = []
@@ -382,13 +382,11 @@ func _learning() -> void:
 	for i in 20:
 		main.hud.refresh()
 	_say("once", {"what": "the corner of the screen with 900 things planned", "first_ms": first, "ms": snappedf(_since(t) / 20.0, .001)})
-	t = Time.get_ticks_usec()
-	LearningRecord.level_of("share_seeds")
-	_say("once", {"what": "which level a lesson is laid out at", "ms": _since(t)})
 	Settings.set_value("parents_intro_seen", true) # which opens This week
 	var parent := ParentPanel.new()
 	main.add_overlay(parent)
 	parent.show_gate()
+	await _wait(30) # keeping those 900 things isn't part of the page
 	_begin()
 	t = Time.get_ticks_usec()
 	parent._show_page()

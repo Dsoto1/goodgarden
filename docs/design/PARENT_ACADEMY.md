@@ -81,7 +81,7 @@ scripts/ui/academy/       the pages; academy_page.gd holds everything they share
   hand_back.gd            the child's page after a lesson together
 ```
 
-One page is built at a time and thrown away when the next opens. A list shows a few rows and turns pages, never 225. The catalog is made when a parent first opens the Academy and is let go of when it closes. What a skill's page says is worked out when it is opened (`scripts/learning/learner.gd`), never stored. Nothing runs during play. Timings are in [TABLETS.md](../TABLETS.md).
+One page is built at a time and thrown away when the next opens. A list shows a few rows and turns pages, never 225. The Academy's scripts, the learning map and the catalog are read a piece at a time while the page with its button stands open (`academy_ahead.gd`), so the tap doesn't wait for them. The catalog goes when that page and the Academy are closed (`Registry.hold()` and `let_go()`). What a skill's page says, and what a child has done, are worked out when somebody looks (`scripts/learning/learner.gd`, `Family.known`), never stored. Nothing runs during play. Timings are in [TABLETS.md](../TABLETS.md).
 
 ## The rules it keeps
 

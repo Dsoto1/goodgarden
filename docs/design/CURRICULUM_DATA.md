@@ -25,7 +25,7 @@ Catalog version 1. It follows the lead's learning contract: this branch owns the
 | `links.json` | what a board can't tell: `{skill, as, activities, levels?}` |
 | `places.json` | the 44 starts that aren't job spots, with the script that makes each |
 | `materials.json` | rooms, books, things in the world and at home, with the trace each leaves in a garden |
-| `scripture.json` | Bible books and passages |
+| `scripture.json` | Bible books and passages. A book may carry `child_name` and `child`, one sentence, for the child's orchard |
 | `units.json` | topics and sample units |
 
 A skill:

@@ -4,10 +4,13 @@ extends Node
 ## at. So while it is up, a piece at a time, this gets ready what every garden
 ## needs: the places' scripts, the models with their pictures, the land, the
 ## neighbours' bodies, and in a browser the long sounds and the materials'
-## programs (Rehearsal). Whatever isn't ready when the button is pressed is made
-## then, as it always was: nothing depends on this having run.
+## programs (Rehearsal). And the looking glass, a new child's first page.
+## Whatever isn't ready when the button is pressed is made then, as it always
+## was: nothing depends on this having run.
 
 const Storybook := preload("res://scripts/ui/storybook.gd")
+const Creator := preload("res://scripts/ui/character_creator.gd")
+const Portrait := preload("res://scripts/ui/gardener_portrait.gd")
 const SLICE := 24 # milliseconds of work in a frame; the title is a still picture, and one piece may take longer
 const REST := 400 # and none for this long after a touch, so that buttons answer at once
 ## Models in the catalogue that no garden starts with.
@@ -48,6 +51,32 @@ func _ready() -> void:
 		_jobs.append(read.bind(step))
 	for part in ResourceLoader.get_dependencies(Rehearsal.SHEET):
 		_jobs.append(read.bind(part.get_slice("::", part.get_slice_count("::") - 1)))
+	var first: Array[Callable] = [_hold.bind(Creator.CHOICES_PICTURE), _hold.bind(Creator.GLASS), _body, _portrait]
+	if SaveService.has_save():
+		_jobs.append_array(first)
+	else:
+		_jobs = first + _jobs
+
+
+## The mirror's two pictures are large. They go with the title.
+func _hold(path: String) -> bool:
+	get_parent().set_meta(path.get_file().get_basename(), load(path))
+	return true
+
+
+## The child a new garden begins with, and then a small picture of them out of
+## sight: the light in the glass isn't the garden's, and wants programs of its own.
+func _body() -> bool:
+	var look := Creator.Profile.look(Creator.newcomer())
+	return BodyMesh.build(look, look.get("build", 1.0)) != null
+
+
+func _portrait() -> bool:
+	var picture := Portrait.new()
+	picture.snapshot = true
+	add_child(picture)
+	picture.show_child(Creator.newcomer())
+	return true
 
 
 ## The people whose looks are known before a garden is.

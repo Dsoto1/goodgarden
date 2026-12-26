@@ -32,6 +32,13 @@ static func _pieces(suite: Node) -> void:
 		if turns == 500:
 			stuck.append(job)
 	suite.check(stuck.is_empty(), "every piece comes to an end")
+	var glass: Variant = HeadStart.Creator
+	var first: Dictionary = glass.Profile.look(glass.newcomer())
+	suite.check(BodyMesh._own.has("%s %s" % [first, first.get("build", 1.0)]) and start.find_children("*", "CharacterModel", true, false).size() == 1, "a new child is ready to step before the looking glass")
+	for picture: String in [glass.GLASS, glass.CHOICES_PICTURE]:
+		var kept := picture.get_file().get_basename()
+		suite.check(suite.get_meta(kept, null) is Texture2D, "and so is its %s" % kept)
+		suite.remove_meta(kept)
 	var missing := HeadStart._kept.keys().filter(func(path: String) -> bool: return HeadStart._kept[path] == null)
 	suite.check(missing.is_empty(), "every file it reads is there: %s" % ", ".join(missing))
 	start._jobs.clear()

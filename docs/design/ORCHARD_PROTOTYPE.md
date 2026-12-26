@@ -47,6 +47,8 @@ One curriculum, one record. The page keeps nothing.
   `Branch.new(["reading.words"], "luke")`.
 - `scripts/ui/orchard/orchard_page.gd` is the page: fingers, buttons, opening work and coming back.
   Work opens with `ActivityRunner.practise()`, so the village stays as it was and the record and a parent's plan know of it.
+- It opens in steps: the meadow and the way back at once, the trees over the next frames (`planted` says when they stand).
+  Whatever opens it in the game should read its scripts ahead, as `academy_ahead.gd` does, or the first opening waits for them.
 - `orchard_land.gd` draws the tree and the arbour, once. `orchard_spot.gd` is one place. `orchard_card.gd` is the paper
   beside the tree. `board_peek.gd` is the small board.
 

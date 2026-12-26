@@ -14,6 +14,48 @@ Try tapping the picture above the yarn at the Wool Cottage. Touch all six patche
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
 
+## First pages and the learning pages (2026-12-26, against `5aedfe7`)
+
+**All of this is simulated.** Chromium on a computer without a graphics card, with the drawing itself left out, so it counts the game's own work. Nobody has measured an iPad, an Android tablet or Safari yet. The garden is on day 97 with 900 things in the plan. Longest frame; four runs of this version and two of the live one, unless it says otherwise.
+
+| | Live `5aedfe7` | Now |
+|---|---|---|
+| "Begin a new garden": the tap (one run each) | 367 ms | 51 ms |
+| and the longest frame while the looking glass comes | 260 ms | 135 ms |
+| Pause, the first time (one run each) | 98 ms | 40 ms |
+| Parent Academy, the first time | 307 to 343 ms | 94 to 129 ms |
+| Parent Academy, again | 306 to 323 ms | 77 to 108 ms |
+| Records | 56 to 75 ms | 43 to 46 ms |
+| Library; a word typed into it | 48 to 70 ms | 47 to 94 ms, no better: it holds more now |
+| Week, units, choices | 18 to 77 ms | 21 to 91 ms, no better |
+| **This week**, with the Academy's button | 72 to 77 ms | 57 to 89 ms, no better |
+| All of math; one skill with its evidence | weren't there | 63 to 100 ms; 47 to 104 ms |
+| Looking glass in the garden | 107 to 144 ms | 100 to 153 ms, no better |
+| Backpack, journal, scrapbook, calendar, map, pets, settings | 12 to 54 ms | 12 to 75 ms, no better |
+| The Learning Orchard (a prototype no child can open): first, again | wasn't there | 155 to 238 ms; 65 to 101 ms |
+| standing in it; moving about in it | | 13 to 18 ms; 10 to 21 ms |
+
+**A finger, walking, Christmas** (one to three runs, no change to their code in this round):
+
+- The game takes in a touch in 4 to 5 ms (9 at most), in the cottage, in the garden and on the square. The child has moved a centimetre after 3 to 4 steps of the world, 60 of which make a second. The live version does the same.
+- Three long walks: longest frame 33 to 47 ms, one or two over 33.
+- Christmas Mode on: longest frame 50 to 72 ms, spread over 9 to 18 frames. Off: 59 to 79 ms. Standing in the snowy garden 29 to 34 ms, on the square 22 to 24.
+
+**Sound.** No change either. The browser's real output was recorded: the meadow at the first touch, sound coming back after another page was in front, after a stopped clock and after an interruption, a walk over the keys, the backpack's keys, drum and cat were all heard. How long a real speaker takes can't be measured this way.
+
+**What was done**
+
+- `HeadStart` gets the looking glass ready while the title is up: its two pictures, the new child's figure, and one small picture of the child out of sight, for the shader programs of the glass's own light. Without a garden on the device this comes first, otherwise last. The first Pause shows the same small picture, so it gains as well.
+- `academy_ahead.gd` reads the Academy in pieces while **This week** stands open. Its longest piece takes 70 to 82 ms, while a parent is reading. A tap in the middle only waits for what is left.
+- The map's index is made once and only when a page asks for it. A child's evidence is worked out for the child being looked at, once, instead of for the whole family at each opening. Catalog, index and scripts take about 5 MB, and all but the scripts go when the grown-ups' page closes.
+- The orchard and the looking glass lay themselves out over several frames: what is in sight first.
+
+**What only a tablet can say:** whether the looking glass comes quickly on a first visit, when a new child taps before the title has had its few seconds; the Academy's search with the keyboard on the screen; whether 100 ms before a grown-up's page is felt at all; heat after half an hour.
+
+**Next:** the looking glass in the garden (its two pictures take 35 to 50 ms to read, the large book the rest), then the library's first page.
+
+Repeat: `python3 tools/check_web_pace.py build/web -- --only=pages,taps,learning`, or without a browser `godot --headless --path . res://tools/guardian_probe.tscn -- --only=learning`.
+
 ## The levels, the learning map and the Parent Academy (2026-12-25, against the live `417b654`)
 
 Measured on a computer without a graphics card, so the numbers only compare the two versions. **No tablet has run this yet.** `tools/guardian_probe.tscn`, day 97, medium scenery, four runs each, the middle value.
@@ -94,7 +136,7 @@ Again: `python3 tools/check_web_pace.py <export> -- --only=walk,dusk,wonders` on
 - `ChristmasTown` hangs everything up as a row of jobs, about 5 ms of work in each frame, the nearest place first, and then changes everybody's clothes the same way. A garden that is being opened still has it all at once. A test that switches Christmas on waits for `world.christmas.is_done()`.
 - The magnifying glass is tried out at the title (`Rehearsal`), so its five programs are built there.
 
-A child who taps past the opening words within about a second still waits for the sheets that are left, as before. Open: Pause (58 to 87 ms) and the mirror (109 to 169 ms), which weren't part of this.
+A child who taps past the opening words within about a second still waits for the sheets that are left, as before. Open then: Pause (58 to 87 ms) and the mirror (109 to 169 ms). [What became of them](#first-pages-and-the-learning-pages-2026-12-26-against-5aedfe7).
 
 ## Smooth edges (2026-12-25, against `3f61410`)
 

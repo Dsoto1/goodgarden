@@ -104,7 +104,7 @@ func _open(def: ActivityDefinition, level: String) -> void:
 	workspace.observed.connect(_on_observed)
 	workspace.work_completed.connect(_commit.bind(workspace))
 	workspace.finished.connect(_on_workspace_finished.bind(workspace))
-	(host if host else get_tree().root).add_child(workspace)
+	(host if is_instance_valid(host) else get_tree().root).add_child(workspace) # the runner outlives the gardens
 	workspace.run(current)
 	activity_started.emit(current)
 

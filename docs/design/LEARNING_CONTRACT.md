@@ -87,4 +87,4 @@ LearningPlan.today()                             the family's date, "2026-12-28"
 
 ## Checks before it goes in
 
-An old garden, a new garden, two siblings: plan, close at once, open, back up, restore, change the day. A lesson done twice on one real day. A plan with a lesson that no longer exists. No catalog read before a page asks for it, and nothing running during play in the village.
+An old garden, a new garden, two siblings: plan, close at once, open, back up, restore, change the day. A lesson done twice on one real day. A plan with a lesson that no longer exists. No catalog read before a grown-up is on the page with the Academy's button, and nothing running during play in the village.
