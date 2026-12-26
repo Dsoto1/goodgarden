@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Good Garden · Orchard studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#143936;color:#fff6dc;font:18px Georgia,serif;text-align:center}main{max-width:1600px;margin:auto;padding:10px}nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}button{min-height:46px;font:inherit;cursor:pointer;border:1px solid #c9ab71;color:inherit;background:#184641;border-radius:14px;padding:6px 14px}button[aria-pressed=true]{color:#462508;background:#fff1ce}button:focus-visible{outline:4px solid #ffbc55}figure{position:relative;margin:12px auto;width:min(100%,calc((100svh - 156px)*16/9));aspect-ratio:16/9;background:#15302c;border-radius:12px}img{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px;position:absolute}figure button{position:absolute;min-height:0;border:0;background:transparent;padding:0}figure button:hover{box-shadow:inset 0 0 0 3px #ffefb3}p{margin:8px auto;max-width:70ch;line-height:1.35}small{color:#e8d9ac} @media(max-width:680px){main{padding:5px}body{font-size:16px}nav button{padding:4px 9px}figure{width:100%}}
+</style>
+<main>
+<nav aria-label="Design studies"></nav>
+<figure><img alt=""></figure>
+<p aria-live="polite"></p>
+<small>Orchard art study · Sample journey only · No progress saved</small>
+</main>
+<script>
+const pages=[
+['Orchard','meadow','A path through three trees with a bluebird at Numbers.','Follow the bluebird to Numbers, or open Bible stories to see the book.',[['Numbers',1,8,35,24,38],['Reading study',2,39,30,25,20],['Bible stories',2,70,40,26,35],['Keep growing',1,60,80,39,19]]],
+['Numbers','branch','An apple branch connects five picture medallions.','Tap the bread to see how a lesson could lead to a story. Try it previews the same idea.',[['Orchard',0,0,0,24,15],['Bread',2,55,12,19,32],['Try it',2,73,78,27,22]]],
+['Storybook','sharing','Two children share bread beside a scene of Jesus blessing the loaves.','Imagine sharing bread, then reading together. Choose Keepsakes above to see the collection.',[['Orchard',0,0,0,20,11],['Back to sharing on the branch',1,19,77,29,15]]],
+['Keepsakes','keepsakes','Apple ribbon, book brooch, oak leaf, songbird, woodworking medal and olive bookmark.','One keepsake for a finished unit. Let the child choose a favorite to display at home.',[]]]
+const nav=document.querySelector('nav'),fig=document.querySelector('figure'),pic=document.querySelector('img')
+function show(i){
+ const [label,file,description,caption,links]=pages[i]
+ pic.alt=description;pic.src=file+'.webp';document.querySelector('p').textContent=caption
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ fig.querySelectorAll('button').forEach(b=>b.remove())
+ for(const [title,d,x,y,w,h] of links){let b=document.createElement('button');b.setAttribute('aria-label',title);b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';b.onclick=()=>show(d);fig.append(b)}
+}
+pages.forEach(([label],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>show(i);nav.append(b)})
+show(0)
+</script></html>
