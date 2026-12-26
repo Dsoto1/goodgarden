@@ -11,6 +11,8 @@ extends Node3D
 ## When set, the wanderer stops and faces the child while this dialogue runs.
 var talk_dialogue_id := ""
 var routine: Node
+## Something else moves its limbs (lives/hen_life.gd), so it only goes about.
+var posed := false
 
 ## Places nobody potters to and stands on, in world space: the parade's chalk
 ## pictures, so the child can always hop onto the next one (Playmates).
@@ -171,6 +173,8 @@ func _process(delta: float) -> void:
 		model.animate(delta, pace, Settings.get_value("reduced_motion"))
 	elif model is FarmAnimal:
 		(model as FarmAnimal).set_moving(true, pace)
+	elif posed:
+		pass
 	elif gait == "hop":
 		model.rotation.x = 0.0
 		model.position.y = absf(sin(_t * 10.0)) * 0.06
@@ -257,7 +261,7 @@ func _settle(delta: float) -> void:
 		model.animate(delta, 0.0, Settings.get_value("reduced_motion"))
 	elif model is FarmAnimal:
 		(model as FarmAnimal).set_moving(false)
-	else:
+	elif not posed:
 		model.position.y = 0.0
 		var peck: bool = is_visiting() and not Settings.get_value("reduced_motion")
 		model.rotation.x = -maxf(sin(_t * 7.0 + _rng.seed % 5), 0.0) * 0.5 if peck else 0.0

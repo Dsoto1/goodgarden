@@ -160,6 +160,7 @@ func _use(k: int) -> void:
 				return
 			WorldState.set_fact(_fact(k, "kind"), chosen)
 			WorldState.set_fact(_fact(k, "waters"), 0)
+			WorldState.set_fact(_fact(k, "planted_day"), Days.current_day)
 			WorldState.set_fact(_fact(k, "watered_day"), -1)
 			AudioService.play("place")
 			_say(tr("You planted %s. Water them every day, and see them grow!") % tr(crop_name(chosen)))
@@ -221,6 +222,8 @@ func _harvest(k: int, kind: String) -> void:
 ## Shows each bed as it is: empty soil, seeds, a sprout, a leafy plant, or in bloom.
 func sync() -> void:
 	var perches: Array[Vector3] = []
+	var oldest := 1 << 30
+	_visits.loved = 0
 	for k in _plots.size():
 		var root := _plots[k]
 		var it: Interactable = root.find_children("*", "Interactable", false, false)[0]
@@ -251,6 +254,10 @@ func sync() -> void:
 			if not kind.is_empty():
 				_draw_plant(plant, kind, s)
 		if s == 3 and not kind.is_empty() and produce(kind) == "flowers":
+			var since := int(WorldState.get_fact(_fact(k, "planted_day"), 0))
+			if since < oldest:
+				oldest = since
+				_visits.loved = perches.size() # it keeps to the flower planted first
 			perches.append(root.position + (plant.get_meta("nectar") as Vector3))
 	_visits.visit(perches)
 

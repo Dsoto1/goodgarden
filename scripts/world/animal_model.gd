@@ -9,7 +9,17 @@ extends RefCounted
 const BIG := ["cow", "horse", "deer"]
 
 
+## Which animal a model is, for its habits (lives/animal_lives.gd).
+const SPECIES := &"species"
+
+
 static func make(kind: String) -> Node3D:
+	var animal := _make(kind)
+	animal.set_meta(SPECIES, kind)
+	return animal
+
+
+static func _make(kind: String) -> Node3D:
 	if FarmAnimal.is_kind(kind):
 		var animal := FarmAnimal.make(kind)
 		Style.no_snow(animal, not kind in BIG)
@@ -18,22 +28,8 @@ static func make(kind: String) -> Node3D:
 		return PetModel.make("cat", {"marks": "tabby"})
 	if kind == "bird":
 		return PetModel.make("bird")
-	var root := Node3D.new()
+	var root := _hen() if kind == "chicken" else Node3D.new()
 	match kind:
-		"chicken":
-			MeshKit.sphere(root, 0.18, Vector3(0, 0.25, 0), "white", Vector3(0.9, 0.9, 1.2), 8, 4)
-			MeshKit.sphere(root, 0.1, Vector3(0, 0.42, -0.14), "white", Vector3.ONE, 7, 4)
-			for k in 3:
-				MeshKit.sphere(root, 0.03, Vector3(0, 0.513 - abs(k - 1) * 0.011, -0.18 + k * 0.038), "cloth_red", Vector3(0.65, 1.27, 1), 7, 4)
-			for side: float in [-1.0, 1.0]:
-				MeshKit.sphere(root, 0.017, Vector3(side * 0.065, 0.437, -0.21), "hair_black", Vector3.ONE, 7, 4)
-				MeshKit.sphere(root, 0.006, Vector3(side * 0.072, 0.443, -0.222), "white", Vector3.ONE, 6, 3)
-				MeshKit.sphere(root, 0.10, Vector3(side * 0.131, 0.261, 0.026), "cloth_cream", Vector3(0.51, 0.85, 1.49), 8, 5).rotation.x = 0.22
-				MeshKit.sphere(root, 0.064, Vector3(side * 0.042, 0.327, 0.183), "white", Vector3(0.62, 0.84, 1.7), 8, 4).rotation.x = -0.77
-			var beak := MeshKit.cone(root, 0.03, 0.08, Vector3(0, 0.42, -0.25), "gold", 5)
-			beak.rotation.x = -PI / 2
-			for side: float in [-0.06, 0.06]:
-				MeshKit.cylinder(root, 0.012, 0.012, 0.14, Vector3(side, 0.07, 0), "gold", 4)
 		"deer":
 			# A slender red deer: body, neck, head, white tail, thin legs, antlers.
 			MeshKit.sphere(root, 0.32, Vector3(0, 0.78, 0), "trunk", Vector3(0.8, 0.85, 1.6), 9, 5)
@@ -76,3 +72,34 @@ static func make(kind: String) -> Node3D:
 		StaticBatch.bake_accessories(root)
 		(root.get_child(0).material_override as ShaderMaterial).set_shader_parameter("stays_whole", true)
 	return root
+
+
+## The pieces of a hen, each marked with the joint it hangs on (lives/joints.gd).
+static func _hen() -> Node3D:
+	var root := Node3D.new()
+	MeshKit.sphere(root, 0.18, Vector3(0, 0.25, 0), "white", Vector3(0.9, 0.9, 1.2), 10, 6)
+	for side: float in [-1.0, 1.0]:
+		_on(MeshKit.sphere(root, 0.10, Vector3(side * 0.131, 0.261, 0.026), "cloth_cream", Vector3(0.51, 0.85, 1.49), 8, 5), &"wing_l" if side < 0.0 else &"wing_r").rotation.x = 0.22
+		MeshKit.sphere(root, 0.064, Vector3(side * 0.042, 0.327, 0.183), "white", Vector3(0.62, 0.84, 1.7), 8, 4).rotation.x = -0.77
+	_on(MeshKit.sphere(root, 0.1, Vector3(0, 0.42, -0.14), "white", Vector3.ONE, 9, 5), &"head")
+	_on(MeshKit.sphere(root, 0.085, Vector3(0, 0.34, -0.12), "white", Vector3(1.0, 1.1, 0.9), 8, 5), &"neck")
+	for k in 3:
+		_on(MeshKit.sphere(root, 0.03, Vector3(0, 0.513 - abs(k - 1) * 0.011, -0.18 + k * 0.038), "cloth_red", Vector3(0.65, 1.27, 1), 7, 4), &"head")
+	_on(MeshKit.sphere(root, 0.02, Vector3(0, 0.372, -0.232), "cloth_red", Vector3(0.7, 1.3, 0.7), 6, 4), &"head")
+	for side: float in [-1.0, 1.0]:
+		_on(MeshKit.sphere(root, 0.017, Vector3(side * 0.065, 0.437, -0.21), "hair_black", Vector3.ONE, 7, 4), &"head")
+		_on(MeshKit.sphere(root, 0.006, Vector3(side * 0.072, 0.443, -0.222), "white", Vector3.ONE, 6, 3), &"head")
+	_on(MeshKit.cone(root, 0.03, 0.08, Vector3(0, 0.42, -0.25), "gold", 5), &"head").rotation.x = -PI / 2
+	for side: float in [-1.0, 1.0]:
+		var leg := &"leg_l" if side < 0.0 else &"leg_r"
+		_on(MeshKit.cylinder(root, 0.012, 0.012, 0.14, Vector3(side * 0.06, 0.07, 0), "gold", 4), leg)
+		for toe in 3:
+			var way := Vector3(sin((toe - 1) * 0.55), 0, -cos((toe - 1) * 0.55))
+			var claw := _on(MeshKit.cylinder(root, 0.004, 0.010, 0.075, Vector3(side * 0.06, 0.010, 0) + way * 0.034, "gold", 3), leg)
+			claw.quaternion = Quaternion(Vector3.UP, way)
+	return root
+
+
+static func _on(piece: MeshInstance3D, joint: StringName) -> MeshInstance3D:
+	piece.set_meta(&"joint", joint)
+	return piece
