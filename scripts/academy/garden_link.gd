@@ -43,3 +43,9 @@ static func record(facts: Dictionary) -> Dictionary:
 ## garden. It is remembered like any other, and may tick a thing in the plan.
 static func practised(lesson: String, helped: bool, level: String) -> bool:
 	return stand_in.call("practised", lesson, helped, level) if _apart() else ActivityRunner.practised(lesson, helped, level)
+
+
+## What a child has been told of today by a letter or a note, from a garden's
+## facts: ids, the last one first. The others are things without a lesson.
+static func told(facts: Dictionary) -> Array:
+	return [] if _apart() else LearningPlan.told_today(facts)

@@ -14,6 +14,7 @@ var restored := false
 var _expected := ""
 var _notice: Label
 var _pending: Array = []
+var _family := {} # what the gardens of that copy share
 var _unread := 0 # gardens here that can't be read, and so can't be copied
 
 
@@ -59,7 +60,7 @@ func show_home() -> void:
 	var both := HBoxContainer.new()
 	both.add_theme_constant_override("separation", 14)
 	content.add_child(both)
-	_tile(both, "keep", tr("Save a copy"), tr("One file with everything in it: letters, pets, names. Keep it somewhere private, for another device or just in case."), _choose_copy)
+	_tile(both, "keep", tr("Save a copy"), tr("One file with everything in it: letters, pets, names, lesson plans and units. Keep it somewhere private, for another device or just in case."), _choose_copy)
 	if Settings.garden_active:
 		_tile(both, "bring", tr("Bring in a garden"), tr("Open a copy you saved, here or on another device. You do that from the main menu. This garden is saved first."), _to_menu, tr("Go to the main menu"))
 	else:
@@ -202,7 +203,7 @@ func _left_out() -> String:
 
 
 func _copy(gardens: Array) -> void:
-	var text := Backup.pack(gardens.map(func(g: Dictionary) -> Dictionary: return LearningPlan.with_waiting(g.slot, g.data)))
+	var text := Backup.pack(gardens.map(func(g: Dictionary) -> Dictionary: return LearningPlan.with_waiting(g.slot, g.data)), LearningPlan.family())
 	if Backup.unpack(text).size() != gardens.size():
 		_say(tr("The copy could not be checked. Keep your gardens on this device."))
 		return
@@ -269,6 +270,7 @@ func _preview(text: String) -> void:
 	if not is_inside_tree() or is_queued_for_deletion():
 		return
 	_pending = Backup.unpack(text)
+	_family = Backup.family_of(text)
 	if _pending.is_empty():
 		show_home()
 		_say(tr("That file isn’t a garden this game can open. Nothing was changed."))
@@ -305,14 +307,22 @@ func _confirm(index: int) -> void:
 
 func _install(slot: int, index: int) -> void:
 	var label := title_of(_pending[index])
-	if _expected != Pin.read() or not Backup.install(slot, _pending[index]):
+	# Its plan names learning units. They come first, so that it finds them.
+	var papers: RefCounted = load("res://scripts/academy/family_papers.gd").open()
+	var had: int = papers.units.size() + papers.templates.size()
+	var names: Dictionary = papers.bring(_family)
+	if _expected != Pin.read() or not Backup.install(slot, LearningPlan.with_units(_pending[index], papers.known_as.bind(names))):
 		show_home()
 		_say(tr("Couldn’t bring it in. Check storage and the garden list before trying again."))
 		return
+	if not _family.is_empty():
+		papers.save()
 	restored = true
 	_pending.remove_at(index)
 	_page(tr("%s is here now") % label)
 	content.add_child(UiStyle.label(tr("From now on you find it in the main menu, with your other gardens.") if _gardens().size() > 1 else tr("From now on you find it in the main menu.")))
+	if papers.units.size() + papers.templates.size() > had:
+		content.add_child(UiStyle.label(tr("Its learning units and kept weeks are in the Parent Academy.")))
 	_button(tr("Open this garden"), func() -> void:
 		restored = false # the main menu is about to go
 		close()

@@ -388,19 +388,34 @@ func plan_of(one: Dictionary) -> Plan:
 
 
 ## Opens a lesson over the Academy. While it is open no garden is touched.
-## With `recorded`, for the child whose garden is open, finishing it is
-## remembered as learning (ActivityRunner.practised) and nothing else.
-func practise(id: String, level: String, recorded: bool, then := Callable()) -> Practice:
+## `together`: with the child whose garden is open. Finishing it is remembered
+## as learning (ActivityRunner.practised) and nothing else, and because the
+## tablet is in the child's hands then, a page of their own stands in front of
+## the Academy afterwards.
+func practise(id: String, level: String, together: bool) -> Practice:
 	_leave_page()
+	var with_child: bool = together and child.open
 	var session := Practice.new()
+	var def := Practice.lesson(id, level)
 	session.left.connect(func(seen: Dictionary) -> void:
-		if recorded and child.open and seen.finished:
-			_remember_lesson(id, seen.help > 0, level)
-		if then.is_valid():
-			then.call(seen)
+		if with_child:
+			if seen.finished:
+				_remember_lesson(id, seen.help > 0, level)
+			var card := preload("res://scripts/ui/academy/hand_back.gd").new()
+			add_child(card)
+			card.show_card(def, seen.finished)
+			card.play.connect(go_and_play)
 		redraw())
-	session.begin(self, Practice.lesson(id, level))
+	session.begin(self, def, with_child)
 	return session
+
+
+## Straight back to the garden, through the Parent Garden this was opened in.
+func go_and_play() -> void:
+	var around := get_parent() as ParentPanel
+	close()
+	if around:
+		around.close()
 
 
 func _remember_lesson(id: String, helped: bool, level: String) -> void:

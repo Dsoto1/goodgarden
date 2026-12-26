@@ -6,6 +6,7 @@ const Children := preload("res://tests/academy_children.gd")
 const Dates := preload("res://scripts/academy/academy_dates.gd")
 const Entry := preload("res://scripts/ui/academy/academy_entry.gd")
 const Family := preload("res://scripts/academy/academy_family.gd")
+const HandBack := preload("res://scripts/ui/academy/hand_back.gd")
 const Link := preload("res://scripts/academy/garden_link.gd")
 const Letter := preload("res://scripts/academy/morning_invitation.gd")
 const Papers := preload("res://scripts/academy/family_papers.gd")
@@ -298,9 +299,8 @@ static func _letters(suite: Node) -> void:
 	plan.add({"title": "Old one"}, "2026-09-10")
 	suite.eq(Letter.words(Letter.next(plan, today)), MOM, "what a parent planned comes, letter for letter")
 	plan.mode = "homeschool"
-	var said := Letter.today(plan, today)
-	suite.eq(said.next.title, "Rhymes", "with ideas wanted, the parent's order counts")
-	suite.check(said.also.size() == Letter.ALSO and not JSON.stringify(said).contains("Old one"), "never a long list, and nothing about another day")
+	suite.eq(Letter.next(plan, today).title, "Rhymes", "with ideas wanted, the parent's order counts")
+	suite.eq(Letter.next(plan, today, [Letter.next(plan, today).id]).title, "Bake", "and what has been said today is passed over")
 	for item in plan.on(today):
 		plan.set_state(item.id, "skipped")
 	suite.eq(Letter.next(plan, today).title, "Old one", "an empty day offers what still stands")
@@ -431,17 +431,26 @@ static func _pages(suite: Node) -> void:
 	var planned: String = desk.plan.add({"lesson": "mill_flour"}, Children.TODAY)
 	desk.keep()
 	session = desk.practise("mill_flour", "older", true)
+	suite.check(_reads(session, "Stop for now") and not _reads(session, "Back to the Academy"), "on the child's board nothing speaks of the grown-ups' pages")
 	session.observed.emit("help_requested", {})
 	session.work_completed.emit({})
 	session._leave()
 	await suite.frames(2)
+	await _hand_back(suite, desk, true)
 	suite.check(desk.child.progress.mill_flour.times == 1 and desk.child.progress.mill_flour.alone == 0, "practice with the child is remembered, with the help it had")
 	suite.check(desk.plan.items[planned].state == "done" and desk.plan.items[planned].by == "child", "and the page reads the plan again")
 	session = desk.practise("mill_flour", "older", false)
+	suite.check(_reads(session, "Back to the Academy"), "a parent alone goes straight back")
 	session.work_completed.emit({})
 	session._leave()
 	await suite.frames(2)
+	suite.check(desk.find_children("*", "", true, false).all(func(n: Node) -> bool: return n.get_script() != HandBack), "with no page between")
 	suite.eq(desk.child.progress.mill_flour.times, 1, "a parent's own look isn't")
+	session = desk.practise("mill_flour", "older", true)
+	session._leave()
+	await suite.frames(2)
+	await _hand_back(suite, desk, false)
+	suite.eq(desk.child.progress.mill_flour.times, 1, "nor is a lesson that was set aside")
 	session = desk.practise("mill_flour", "older", true)
 	WorldState.set_fact("player.name", "Somebody")
 	var back := InputEventAction.new()
@@ -471,15 +480,6 @@ static func _pages(suite: Node) -> void:
 			suite.check(desk.find_children("*", "Control", true, false).size() < 420, "%s builds only what it shows (%d)" % [name_of, desk.find_children("*", "Control", true, false).size()])
 	Settings.set_value("text_scale", scale)
 	Settings.set_value("parents_intro_seen", intro)
-	var asks := preload("res://scripts/ui/academy/day_plan_card.gd").new()
-	desk.add_child(asks)
-	asks.show_plan({"next": Plan.clean({"title": "Bake"}), "also": [Plan.clean({"title": "Sing"})]})
-	var said := func() -> String: return " ".join(asks.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return not l.is_queued_for_deletion()).map(func(l: Label) -> String: return l.text))
-	suite.check(said.call().contains("Bake") and not said.call().contains("Sing"), "a child would see one thing")
-	(asks.find_child("More", true, false) as Button).pressed.emit()
-	await suite.frames(2)
-	suite.check(said.call().contains("Sing"), "and more only after asking")
-	asks.close()
 	desk.close()
 	await suite.frames(2)
 	suite.check(is_instance_valid(parent) and parent.is_inside_tree(), "Done goes back to the Parent Garden")
@@ -567,6 +567,8 @@ static func _together(suite: Node) -> void:
 		session.work_completed.emit({})
 		session._leave()
 		await suite.frames(2)
+		if look:
+			await _hand_back(suite, desk, true)
 		var times: int = desk.child.progress.get("share_seeds", {}).get("times", 0)
 		suite.eq(times, 1 if look else 0, "real record: %s" % ("done together is remembered" if look else "a parent's own look isn't"))
 	suite.check(desk.plan.on(Children.TODAY).any(func(i: Dictionary) -> bool: return i.lesson == "share_seeds" and i.state == "done" and i.by == "child"), "real record: and ticked in the plan the page shows")
@@ -575,9 +577,12 @@ static func _together(suite: Node) -> void:
 		suite.check(Registry.refused.is_empty() and Registry.all().values().any(func(l: Dictionary) -> bool: return not l.needs.is_empty()) and Registry.values_of("area").size() > 6, "real curriculum: every lesson it names is in the game, with what comes first")
 		suite.check(desk.child.progress.share_seeds.has("states"), "real curriculum: with its judgement beside the garden's evidence")
 		suite.check(Registry.all().values().all(func(l: Dictionary) -> bool: return l.subjects.all(func(s: String) -> bool: return Registry.SUBJECTS.any(func(r: Array) -> bool: return r[0] == s))), "real curriculum: each of its subjects has a place on the shelf")
-	desk.close()
-	parent.close()
+	# The child has the tablet, and goes back to the garden with one tap.
+	desk.practise("share_seeds", "younger", true)._leave()
 	await suite.frames(2)
+	(desk.find_child("Play", true, false) as Button).pressed.emit()
+	await suite.frames(2)
+	suite.check(not is_instance_valid(desk) and not is_instance_valid(parent), "“Go and play” closes the Academy and the Parent Garden with it")
 	# Ash comes back to the garden: the plan made meanwhile moves in.
 	SaveService.path = SaveService.garden_path(5)
 	SaveService.load_game()
@@ -596,6 +601,33 @@ static func _together(suite: Node) -> void:
 	SaveService.path = was
 	SaveService.new_game()
 	Registry.forget() # looking at Ash's plan opened it once more
+
+
+## After a lesson with the child: a page of their own, in front of the
+## Academy, and only the family's gate leads back to it.
+static func _hand_back(suite: Node, desk: Control, finished: bool) -> void:
+	var card := desk.get_child(-1) as ModalPanel
+	suite.check(card != null and card.get_script() == HandBack, "the tablet is handed back on a page for the child")
+	if card == null:
+		return
+	var page: Control = desk.page
+	suite.check(_reads(card, "is finished") == finished and card.size.is_equal_approx(desk.size) and (card.get_child(0) as ColorRect).color.a == 1.0, "it covers the Academy, and says how it went: %s" % finished)
+	(card.find_child("GrownUps", true, false) as Button).pressed.emit()
+	await suite.frames(2)
+	var gate := card.get_child(-1) as ParentPanel
+	suite.check(gate != null and gate._hold != null, "a grown-up passes the gate")
+	gate.close()
+	await suite.frames(2)
+	suite.check(is_instance_valid(card), "without it the page stays")
+	(card.find_child("GrownUps", true, false) as Button).pressed.emit()
+	await suite.frames(2)
+	(card.get_child(-1) as ParentPanel)._hold.held.emit()
+	await suite.frames(2)
+	suite.check(not is_instance_valid(card) and desk.page == page and page.is_visible_in_tree(), "and finds the Academy as it was")
+
+
+static func _reads(page: Control, words: String) -> bool:
+	return page.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return words in l.text) or page.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == words)
 
 
 static func _tap(suite: Node, desk: Control, name_of: String) -> void:

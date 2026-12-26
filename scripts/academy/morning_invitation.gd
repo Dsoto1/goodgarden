@@ -1,11 +1,11 @@
 extends RefCounted
-## What the child's morning letter makes of a plan, for a parent to see.
+## What a child is told of a plan, for a parent to see.
 ##
 ## The letter, its jobs and the garden's own days stay as they are. Below its
-## own words it carries at most one planned thing. The game chooses and brings
-## it (LearningPlan.next_for_letter, InvitationCard); nothing here delivers.
-## `next` keeps the same rules for a child whose garden is closed, and
-## tests/parent_academy.gd holds the two together:
+## own words it carries at most one planned thing, and what is planned later in
+## the day comes as a little note. The game chooses and brings it (LearningPlan.
+## offer, news); nothing here delivers. `next` keeps the same rules for a child
+## whose garden is closed, and tests/parent_academy.gd holds the two together:
 ##  - the first thing planned for that date, in the parent's order;
 ##  - without one, what still stands on an earlier date, the oldest first. The
 ##    letter doesn't say that it was meant for another day;
@@ -13,27 +13,18 @@ extends RefCounted
 
 const Plan := preload("res://scripts/academy/child_plan.gd")
 
-## How many other things a child would be shown at once.
-const ALSO := 3
 
-
-static func next(plan: Plan, date: String) -> Dictionary:
+## `passed`: the ids of things that need no telling again (Link.told).
+static func next(plan: Plan, date: String, passed := []) -> Dictionary:
 	for ahead: Array in [plan.on(date), plan.left_over(date)]:
 		for item: Dictionary in ahead:
-			if _offered(item, plan.mode):
+			if _offered(item, plan.mode) and not item.id in passed:
 				return item
 	return {}
 
 
 static func _offered(item: Dictionary, mode: String) -> bool:
 	return item.state == "planned" and (item.how != "suggested" or mode != "village") and (item.lesson.is_empty() or Content.get_activity(item.lesson) != null)
-
-
-## The invitation, and what else the day holds for a child who asks.
-static func today(plan: Plan, date: String) -> Dictionary:
-	var first := next(plan, date)
-	var also := plan.on(date).filter(func(i: Dictionary) -> bool: return i.id != first.get("id") and _offered(i, plan.mode))
-	return {"next": first, "also": also.slice(0, ALSO)}
 
 
 ## Exactly what the parent wrote, or the letter's own plain line.

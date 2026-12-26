@@ -61,7 +61,7 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 	if not _preview.is_empty():
 		spoken += _offer(_preview)
 	elif invitation_id == Days.definition().get("invitation"):
-		spoken += _offer(LearningPlan.offer(Days.current_day))
+		spoken += _offer(LearningPlan.offer(Days.current_day, step.is_empty()))
 	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
 	var keep := UiStyle.story_button(tr("Keep it in my journal") if mark_read else tr("Close"), true, "journal" if mark_read else "yes")
@@ -80,10 +80,25 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 		AudioService.narrate(spoken)
 
 
+## Something from home that came after the letter was read, or on a day without
+## one (LearningPlan.news): the same line, on a little note of its own.
+func show_note(item: Dictionary) -> void:
+	painted_page(820, "letter")
+	var title := heading(tr("A little note from home"), "heart")
+	var spoken := title.text + "." + _offer(item, "LetterLabel")
+	var hear := UiStyle.read_button(tr("Hear it"))
+	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
+	var play := UiStyle.story_button(tr("Go and play"), true, "sun")
+	play.name = "Play"
+	play.pressed.connect(close)
+	add_buttons([hear, play]).alignment = BoxContainer.ALIGNMENT_CENTER
+	AudioService.narrate(spoken)
+
+
 ## What a grown-up planned (LearningPlan): one line below the day's own letter,
 ## to open, to leave, or to come back to. Something of the family's own ("Come
 ## find me, we're baking bread") has nothing to open. Returns the words to read.
-func _offer(item: Dictionary) -> String:
+func _offer(item: Dictionary, size_of := "SmallLabel") -> String:
 	var def := Content.get_activity(str(item.get("lesson", "")))
 	var line := str(item.get("words", ""))
 	if line.is_empty():
@@ -95,7 +110,8 @@ func _offer(item: Dictionary) -> String:
 	row.name = "Planned"
 	row.add_theme_constant_override("separation", 10)
 	row.add_child(Icon.Glyph.new(DoneSeal.stamp_icon(def) if def else "heart", 44 * UiStyle.text_scale()))
-	var words := UiStyle.label(line, "SmallLabel")
+	var words := UiStyle.label(line, size_of)
+	words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(words)

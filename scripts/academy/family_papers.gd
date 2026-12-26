@@ -297,3 +297,48 @@ func use_week(id: String, plan: Plan, start: String) -> int:
 			for lesson: Dictionary in template.days[Dates.weekday(date)]:
 				made += 1 if not plan.add(lesson, date).is_empty() else 0
 	return made
+
+
+# --- From a copy of the family's gardens --------------------------------------------------
+
+## Takes over the units, kept weeks and favourites of a copy. What is here
+## stays as it is, and what is here already, word for word, doesn't come twice.
+## A device where nothing was planned yet takes the learning days too. Returns
+## what each of the copy's units is called here.
+func bring(copy: Dictionary) -> Dictionary:
+	var names := {}
+	if status == "newer" or copy.is_empty() or Store.newer(copy):
+		return names
+	var other: RefCounted = get_script().new()
+	other._read(copy)
+	if status == "new":
+		rest = other.rest
+	for unit: Dictionary in other.units:
+		names[unit.id] = _take(units, unit, "u")
+	for week: Dictionary in other.templates:
+		_take(templates, week, "t")
+	for lesson: String in other.favourites:
+		set_favourite(lesson, true)
+	return names
+
+
+## A new number for whatever comes: an old one may still stand in a plan here.
+func _take(mine: Array, one: Dictionary, letter: String) -> String:
+	for here: Dictionary in mine:
+		if here.merged({"id": ""}, true) == one.merged({"id": ""}, true):
+			return here.id
+	if mine.size() >= MAX_UNITS:
+		return ""
+	var came: Dictionary = one.duplicate(true)
+	came.id = letter + str(_next)
+	_next += 1
+	mine.append(came)
+	return came.id
+
+
+## A unit in the plan of a garden from a copy: what it is called here, or ""
+## when it isn't here. A copy without the family's units names only the theme.
+func known_as(unit: String, theme: String, names: Dictionary) -> String:
+	if names.has(unit):
+		return names[unit]
+	return unit if not theme.is_empty() and find_unit(unit).get("title") == theme else ""

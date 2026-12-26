@@ -15,6 +15,7 @@ const Storybook := preload("res://scripts/ui/storybook.gd")
 ## What happened, for the parent's own record. A story has only "finished".
 var seen := {"finished": false, "help": 0, "fixed": 0}
 var _facts := {}
+var _together := false
 var _mode: GameState.Mode
 var _closed := false
 
@@ -24,7 +25,10 @@ static func lesson(id: String, level: String) -> ActivityDefinition:
 	return Content.get_activity(id).at_level(level)
 
 
-func begin(host: Control, def: ActivityDefinition) -> void:
+## `together`: a child is doing it, so nothing on the board leads to the
+## grown-ups' pages (hand_back.gd comes next).
+func begin(host: Control, def: ActivityDefinition, together := false) -> void:
+	_together = together
 	_facts = WorldState.to_save()
 	process_mode = Node.PROCESS_MODE_ALWAYS # the grown-ups' page keeps the garden waiting
 	host.add_child(self)
@@ -46,7 +50,7 @@ func _build_layout() -> void:
 	for button: Button in find_children("*", "Button", true, false):
 		if button.text == tr("Pause"):
 			button.hide()
-	_leave_button.text = tr("Back to the Academy")
+	_leave_button.text = tr("Stop for now") if _together else tr("Back to the Academy")
 
 
 func _note(kind: String, _data: Dictionary) -> void:

@@ -1,6 +1,6 @@
 # Learning contract
 
-What the Learning Orchard (6), the Parent Academy (7) and the game (lead) agree on. Version 3, 26 December 2026 (a level for each subject; things of the family's own that name a skill). The record, the plan's place, practice and the letter's line are built (`scripts/learning/`, checks in `tests/learning.gd`). The lead keeps this page. Ask for a change here before building around it.
+What the Learning Orchard (6), the Parent Academy (7) and the game (lead) agree on. Version 4, 26 December 2026 (a level for each subject; things of the family's own that name a skill; a note from home once the letter is read; units in copies of the gardens). The record, the plan's place, practice and the letter's line are built (`scripts/learning/`, checks in `tests/learning.gd`). The lead keeps this page. Ask for a change here before building around it.
 
 ## One of each
 
@@ -15,7 +15,7 @@ What the Learning Orchard (6), the Parent Academy (7) and the game (lead) agree 
 
 There is no second store of progress. A screen that needs something missing asks the lead for it.
 
-**No new save format, and no files beside the gardens.** Both facts travel with the garden like every other fact. So autosave, backup, restore and separate siblings already work. An older garden has neither fact, and that is a valid empty state.
+**No new save format, and no files beside the gardens.** Both facts travel with the garden like every other fact. So autosave, backup, restore and separate siblings already work. A copy of the gardens carries the family papers beside them, with a checksum of their own. An older game passes over them, and an older copy has none. An older garden has neither fact, and that is a valid empty state.
 
 ## Names that never change
 
@@ -64,17 +64,21 @@ LearningPlan.today()                             the family's date, "2026-12-28"
 - In the garden the plan is one piece of text, without empty words, because it is written with every autosave. A year of lessons at home (900) is about 130 KB and adds 3 to 4 ms to a save on the test machine. Keep it below 1,000 things, and don't put anything in it that the catalog knows.
 - The game reads these fields of a thing in the plan, so their names and meaning are fixed: `id`, `lesson`, `title`, `words`, `date`, `order`, `state` (planned, done, skipped), `how` (planned, suggested, guided), `unit`, `level`; and `mode` and `placement` of the plan. It writes `state`, `done_on` and `by` (`child`). A parent's own tick has `by` `parent`.
 - A thing of the family's own may carry `skills`, up to eight ids of the catalog it was planned for. Once a parent says it is done, `Learner.add_home(items)` puts it beside what the garden saw, as something from home. It never counts as finished in the game.
-- **What the letter brings** (`LearningPlan.next_for_letter(date)`, for a preview too): the first thing for today. Without one, what still stands on an earlier date, oldest first, and the letter doesn't say so. Never the open list. Ideas (`suggested`) only in Guided Garden and Homeschool. What a parent planned comes in Village Life too: they asked for it.
+- **What the child is told** (`LearningPlan.offer(day, free)` for the letter, `news(day, free)` for the note in the corner): one thing at a time. First what stands on today, in the parent's order. Without one, what still stands on an earlier date, oldest first, and nothing says so. Never the open list. Ideas (`suggested`) only in Guided Garden and Homeschool. What a parent planned comes in Village Life too: they asked for it.
+  - The morning letter brings one, and says the same when it is read again, as long as that thing is still ahead.
+  - After the letter, or on a day without one, a small note from home brings what was planned or moved to today since. If more was planned for today all along, the next one follows when the last is done and the day's own work is over (`free`). Something without a lesson ("Come and bake with me") has been said once it was opened, and holds nothing up.
+  - What still stands from an earlier day comes only with a letter, one a morning.
+  - The game notes what was told in `learning.offer`. `LearningPlan.told_today(facts)` reads it for a grown-up's page. An older garden's `[day, id]` is understood.
 - **What the child finishes**, in the village or as practice, ticks one thing: today's, else an older one, else one on the open list. Next week's stays. So read the plan again after a lesson.
 - A planned lesson is an offer. Nothing is late, nothing counts missed days, nothing in the village waits for it.
 
 ## Practice and the letter (lead)
 
 - `ActivityRunner.practise(lesson, level := "")` opens the same board from any page. It writes the record, and nothing else: no job done, no gift, no journal page, no quest step, no village effect.
-- The morning letter carries at most one planned thing, as a line with a picture below the day's own letter, in the parent's words if they wrote some. Something of the family's own has no button. The child can open it, leave it or come back. Skipping needs no word. On a day without a letter there is none for the lesson either; it waits.
+- The morning letter carries at most one planned thing, as a line with a picture below the day's own letter, in the parent's words if they wrote some. The note from home (`InvitationCard.show_note`) is the same line on a card of its own, behind a small heart in the corner. Something of the family's own has no button. The child can open it, leave it or come back. Skipping needs no word. Nothing shows while a letter waits, in a neighbour's room, or once the stars are out.
 - Doing it twice changes `times`, never a keepsake.
 - 7 shows a preview with `InvitationCard.show_preview(invitation_id, item)`. Looking changes nothing. 7 does not deliver.
-- A board on another page, with parent and child together, says so when it is finished: `ActivityRunner.practised(lesson, helped, level) -> bool`. It writes the same record. Only for the child whose garden is open; looking at a lesson alone writes nothing.
+- A board on another page, with parent and child together, says so when it is finished: `ActivityRunner.practised(lesson, helped, level) -> bool`. It writes the same record. Only for the child whose garden is open; looking at a lesson alone writes nothing. The tablet is in the child's hands then, so a page for the child comes next, and only the family's gate leads back to the grown-ups' pages (`hand_back.gd`).
 - Practice needs an open garden. `practise()` answers `false` on the title page, and while another board is open. Close the page first, then open the lesson. `ActivityRunner.practice_finished(def, completed)` tells when it is over.
 
 ## Room for Astra

@@ -15,7 +15,7 @@ extends RefCounted
 
 const Family := preload("res://scripts/family.gd")
 const FACT := "learning.plan"
-## Written by the game only: [game day, item id] of the last letter, and the
+## Written by the game only: what the child was told of last (_told), and the
 ## units that are complete, {unit id: date}.
 const OFFER := "learning.offer"
 const UNITS := "learning.units_done"
@@ -27,6 +27,8 @@ const FAMILY := "learning_family"
 static var date_override := "" # for the tests
 static var _text := ""
 static var _read := {} # what _text says
+static var _asked := [] # what _news answers
+static var _news := {}
 
 
 static func today() -> String:
@@ -118,6 +120,32 @@ static func with_waiting(slot: int, data: Dictionary) -> Dictionary:
 	return out
 
 
+## A garden from a copy: its plan names units, and this device may call them
+## something else. `name_of` gets a unit's id and the theme of the things in
+## it, and gives its id here, or "" when it isn't here.
+static func with_units(data: Dictionary, name_of: Callable) -> Dictionary:
+	var world: Variant = data.get("world")
+	var plan := _unpack(world.get(FACT)) if world is Dictionary else {}
+	if plan.is_empty():
+		return data
+	var names := {}
+	for one: Dictionary in _items(plan):
+		var unit := _word(one, "unit")
+		if not unit.is_empty():
+			if not names.has(unit):
+				names[unit] = str(name_of.call(unit, _word(one, "theme")))
+			one["unit"] = names[unit]
+	var facts := {FACT: _pack(plan)}
+	if world.get(UNITS) is Dictionary:
+		facts[UNITS] = {}
+		for unit: Variant in world[UNITS]:
+			if not str(names.get(unit, "")).is_empty():
+				facts[UNITS][names[unit]] = world[UNITS][unit]
+	var out := data.duplicate()
+	out.world = world.merged(facts, true)
+	return out
+
+
 static func _merged(before: Dictionary, after: Dictionary) -> Dictionary:
 	var done := {}
 	for one: Dictionary in _items(before):
@@ -132,34 +160,74 @@ static func _merged(before: Dictionary, after: Dictionary) -> Dictionary:
 	return out
 
 
-## What the letter of this game day offers, or {}. It is chosen when the letter
-## is first opened, so reading it again never brings another.
-static func offer(day: int) -> Dictionary:
+## What the letter of this garden day brings from home, or {}, and what a
+## little note brings later on (news). The same letter read again says the same
+## thing, as long as it is still ahead. `free`: the day's own work is over.
+static func offer(day: int, free := false) -> Dictionary:
 	if not WorldState.has_fact(FACT):
 		return {}
-	var last: Variant = WorldState.get_fact(OFFER)
-	if last is Array and last.size() == 2 and (last[0] is int or last[0] is float) and int(last[0]) == day:
-		for one: Dictionary in _items(_plan()):
-			if _word(one, "id") == str(last[1]) and _word(one, "state") == "planned":
-				return one.duplicate()
+	var next := news(day, free)
+	if next.is_empty():
+		var told := _told()
+		if told.day == day:
+			var same := _thing(told.id)
+			return same.duplicate() if _waits(same) else {}
+		next = next_for_letter(today()) # told before today, and there is nothing else
+	if not next.is_empty():
+		_tell(day, next)
+	return next
+
+
+## Something from home that the child hasn't heard of on this garden day, or
+## {}: for the letter, and for the little note in the corner once the letter is
+## read (hud.gd). One thing at a time:
+##  - nothing was told today, because nothing was planned yet or because the
+##    day has no letter: what a letter would bring;
+##  - what comes first today was planned, or moved here, since the last one was
+##    told: at once;
+##  - more was planned for today all along: the next one, when the day's own
+##    work is over and the last is done, or was only to be told ("Come and bake
+##    with me"). It never comes in front of a lesson that still waits.
+static func news(day: int, free := false) -> Dictionary:
+	if not WorldState.has_fact(FACT):
 		return {}
-	var next := next_for_letter(today())
-	WorldState.note_fact(OFFER, [day, _word(next, "id")])
+	# The corner asks at every step; a year of plans takes a while to look through.
+	var asked := [day, free, today(), WorldState.get_fact(OFFER), WorldState.get_fact(FACT)]
+	if asked != _asked:
+		_asked = asked
+		_news = _look_for_news(day, free)
+	return _news.duplicate()
+
+
+static func _look_for_news(day: int, free: bool) -> Dictionary:
+	var told := _told()
+	var date := today()
+	var next := next_for_letter(date, told.said if told.date == date else [])
+	if next.is_empty() or told.day != day:
+		return next
+	var id := _word(next, "id")
+	if id == told.id or _word(next, "date") != date:
+		return {}
+	if told.date == date and id in told.known:
+		var last := _thing(told.id)
+		if not free or (_waits(last) and not _word(last, "lesson").is_empty()):
+			return {}
 	return next
 
 
 ## The first thing planned for that date. Without one, what still stands on an
 ## earlier date, the oldest first: the child isn't told that it does. The open
 ## list (no date) waits until the parent takes something from it, and an idea
-## ("suggested") is only offered to a family that asked for ideas.
-static func next_for_letter(date: String) -> Dictionary:
+## ("suggested") is only offered to a family that asked for ideas. `passed`
+## are the ids of things that need no telling again.
+static func next_for_letter(date: String, passed := []) -> Dictionary:
 	var plan := _plan()
 	var ideas := _word(plan, "mode") in ["guided", "homeschool"]
 	var best := {}
 	var rank := []
 	for one: Dictionary in _items(plan):
 		var on := _word(one, "date")
-		if _word(one, "state") != "planned" or on.is_empty() or on > date or (_word(one, "how") == "suggested" and not ideas):
+		if _word(one, "state") != "planned" or on.is_empty() or on > date or (_word(one, "how") == "suggested" and not ideas) or _word(one, "id") in passed:
 			continue
 		var lesson := _word(one, "lesson")
 		if Content.get_activity(lesson) == null if not lesson.is_empty() else (_word(one, "words") + _word(one, "title")).is_empty():
@@ -170,6 +238,47 @@ static func next_for_letter(date: String) -> Dictionary:
 			best = one
 			rank = place
 	return best.duplicate()
+
+
+## What a garden's child was told of last: {day (the garden's), id, date (the
+## family's), known (what stood on that date then), said (things without a
+## lesson told on that date; only a parent can say they are done)}.
+static func _told(facts := {}) -> Dictionary:
+	var kept: Variant = WorldState.get_fact(OFFER) if facts.is_empty() else facts.get(OFFER)
+	if kept is Array and kept.size() == 2: # until 26 December 2026
+		kept = {"day": kept[0], "id": kept[1]}
+	var out := {"day": -1, "id": "", "date": "", "known": [], "said": []}
+	for key: String in out:
+		var value: Variant = kept.get(key) if kept is Dictionary else null
+		if typeof(value) == typeof(out[key]):
+			out[key] = value
+		elif key == "day" and value is float:
+			out.day = int(value)
+	return out
+
+
+static func _tell(day: int, one: Dictionary) -> void:
+	var date := today()
+	var told := _told()
+	var said: Array = told.said.duplicate() if told.date == date else []
+	if _word(one, "lesson").is_empty() and not _word(one, "id") in said:
+		said.append(_word(one, "id"))
+	var known := _items(_plan()).filter(func(i: Dictionary) -> bool: return _word(i, "date") == date and _word(i, "state") == "planned").map(func(i: Dictionary) -> String: return _word(i, "id"))
+	WorldState.note_fact(OFFER, {"day": day, "id": _word(one, "id"), "date": date, "known": known, "said": said})
+
+
+## The next of several things that stood in the plan all along, and not
+## something a grown-up has just put there.
+static func expected(id: String) -> bool:
+	var told := _told()
+	return told.date == today() and id in told.known
+
+
+## For a grown-up's page: the ids of what a child has been told of today, from
+## that garden's facts. The last one stands first.
+static func told_today(facts: Dictionary) -> Array:
+	var told := _told(facts) if not facts.is_empty() else {"date": ""}
+	return [told.id] + told.said if told.date == today() else []
 
 
 ## The child finished this lesson, in the village or as practice: what stands
@@ -221,6 +330,18 @@ static func _garden(child: String) -> Dictionary:
 		return {}
 	var world: Variant = SaveService.garden_data(slot).get("world")
 	return world if world is Dictionary and Family.identity(slot, world) == child else {}
+
+
+## Still ahead, today or from before.
+static func _waits(one: Dictionary) -> bool:
+	return _word(one, "state") == "planned" and not _word(one, "date").is_empty() and _word(one, "date") <= today()
+
+
+static func _thing(id: String) -> Dictionary:
+	for one: Dictionary in _items(_plan()):
+		if _word(one, "id") == id:
+			return one
+	return {}
 
 
 ## The open garden's plan. Not a copy.

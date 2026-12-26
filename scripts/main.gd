@@ -580,6 +580,17 @@ func reread_invitation() -> void:
 		card.show_invitation(id, false)
 
 
+## A little note from home (LearningPlan.news), tapped in the corner.
+func open_home_note() -> void:
+	var item := LearningPlan.offer(Days.current_day, TodaysWork.next_in(TodaysWork.today()).is_empty())
+	if item.is_empty():
+		return
+	var card := InvitationCard.new()
+	_overlay_root.add_child(card)
+	card.show_note(item)
+	SaveService.autosave()
+
+
 ## `yaw` (degrees) turns the view of `focus`, for a sign that faces away
 ## from the south.
 func start_activity_here(activity_id: String, focus: Vector3, yaw := 0.0) -> void:

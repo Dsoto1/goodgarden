@@ -2,20 +2,23 @@ extends "res://scripts/ui/academy/academy_page.gd"
 ## What the next morning letter makes of the plan. The game brings it by
 ## itself; a parent only looks. args: id (one thing, whenever it is planned).
 
+const Link := preload("res://scripts/academy/garden_link.gd")
+
 
 func build() -> void:
 	title = "The morning letter"
 	icon = "letter"
 	var alone: bool = args.has("id")
-	var item: Dictionary = plan.items.get(args.id, {}) if alone else Letter.next(plan, Dates.today())
+	var told: Array = Link.told(child.facts)
+	var item: Dictionary = plan.items.get(args.id, {}) if alone else Letter.next(plan, Dates.today(), told.slice(1))
 	if item.is_empty():
 		words(self, tr("The letter brings %s nothing from the plan now. The letter from the valley comes as always.") % child.name)
 		return
-	words(self, "The day’s own letter comes first. Below it stands one line from the plan: to open, to leave, or to come back to. Nothing is ever counted or missed.", "SmallLabel")
+	words(self, "The day’s own letter comes first. Below it stands one line from the plan: to open, to leave, or to come back to. If the letter has been read, a little note brings it. Nothing is ever counted or missed.", "SmallLabel")
 	var note := card(self, Color("e9f2df"))
 	own_words(note, Letter.words(item), "LetterLabel").name = "LetterWords"
 	foot(tr("See it as %s would") % child.name, child.icon, _see.bind(item), "See")
-	words(self, _when(item) if alone else tr("It comes with the next letter %s opens. Another garden day on the same real day may bring the next thing.") % child.name, "SmallLabel").name = "When"
+	words(self, tr("%s has been told today. It stays in the letter while it is ahead.") % child.name if item.state == "planned" and item.id in told else _when(item) if alone else tr("It comes with the next letter %s opens, or in a little note. Whatever else is planned for the day follows one at a time, when the day’s own work is over.") % child.name, "SmallLabel").name = "When"
 
 
 func _see(item: Dictionary) -> void:

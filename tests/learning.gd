@@ -12,6 +12,7 @@ static func run(suite: Node) -> void:
 	_record(suite)
 	_older_garden(suite)
 	_letter(suite)
+	_notes(suite)
 	_finished(suite)
 	_damaged(suite)
 	_subjects(suite)
@@ -91,12 +92,66 @@ static func _letter(suite: Node) -> void:
 	LearningPlan.finished("home_pour_water")
 	suite.eq(LearningPlan.offer(5), {}, "the same letter brings no second one")
 	suite.eq(LearningPlan.offer(6).id, "c", "the next garden morning may, on the same real day")
+	suite.eq(LearningPlan.offer(6).id, "c", "read again, it says the same")
 	_change("c", {"state": "skipped"})
 	suite.eq(LearningPlan.offer(6), {}, "skipped in the meantime: the letter says nothing")
 	_put([_item("a", "", "2026-12-28", {"how": "suggested", "title": "Bake bread"}), _item("b", "a_lesson_from_later", "2026-12-28"), _item("c", "", "2026-12-28")])
 	suite.eq(LearningPlan.next_for_letter("2026-12-28"), {}, "an idea isn't pushed, a lesson this game doesn't have is kept and not offered, an empty line isn't shown")
 	_put([_item("a", "", "2026-12-28", {"how": "suggested", "title": "Bake bread"})], "guided")
 	suite.eq(LearningPlan.next_for_letter("2026-12-28").id, "a", "a family that wants ideas gets them, also for the kitchen table")
+
+
+static func _news(day: int, free := false) -> String:
+	return str(LearningPlan.news(day, free).get("id", ""))
+
+
+## What comes after the letter has been read: planned later in the day, or the
+## next of several things. One at a time, and never pushed.
+static func _notes(suite: Node) -> void:
+	SaveService.new_game()
+	LearningPlan.date_override = "2026-12-28"
+	suite.check(LearningPlan.news(3).is_empty() and not WorldState.has_fact(LearningPlan.OFFER), "without a plan there is no news, and asking writes nothing")
+	_put([_item("open", LESSON)])
+	suite.check(LearningPlan.offer(3).is_empty() and _news(3).is_empty(), "the letter is read, and nothing was planned for today")
+	_put([_item("old", "home_eggs", "2026-12-21"), _item("a", LESSON, "2026-12-28", {"order": 1}), _item("b", "home_eggs", "2026-12-28", {"order": 2}), _item("bake", "", "2026-12-28", {"order": 3, "title": "Bake bread"}), _item("e", "home_pour_water", "2026-12-28", {"order": 4})])
+	suite.eq(_news(3), "a", "planned after the letter was read: it comes all the same")
+	suite.check(LearningPlan.news(3).id == "a" and not WorldState.has_fact(LearningPlan.OFFER), "looking whether there is news is not telling it")
+	suite.eq(LearningPlan.offer(3).id, "a", "told")
+	suite.check(_news(3).is_empty() and _news(3, true).is_empty(), "the next one doesn't come while the first still waits")
+	LearningPlan.finished(LESSON)
+	suite.check(_news(3).is_empty() and LearningPlan.offer(3).is_empty(), "nor while the day's own work isn't done")
+	suite.eq(_news(3, true), "b", "after that it does")
+	_put([_item("new", "home_pour_water", "2026-12-28", {"order": 0}), _item("b", "home_eggs", "2026-12-28", {"order": 2}), _item("bake", "", "2026-12-28", {"order": 3, "title": "Bake bread"})])
+	suite.eq(_news(3), "new", "something planned just now comes at once")
+	LearningPlan.offer(3)
+	_change("new", {"date": "2026-12-30"})
+	suite.eq(LearningPlan.offer(3), {}, "moved to another day: the letter stops saying it")
+	suite.check(_news(3).is_empty() and _news(3, true) == "b", "and the rest of the day goes on")
+	LearningPlan.offer(3, true)
+	LearningPlan.finished("home_eggs")
+	suite.eq(LearningPlan.offer(3, true).id, "bake", "one after the other")
+	suite.eq(LearningPlan.offer(3, true).id, "bake", "“Come and bake with me” has been said, and stays in the letter")
+	_put([_item("bake", "", "2026-12-28", {"order": 3, "title": "Bake bread"}), _item("e", "home_pour_water", "2026-12-28", {"order": 4}), _item("old", LESSON, "2026-12-21")])
+	suite.eq(_news(3, true), "e", "it doesn't hold up what comes after it")
+	LearningPlan.offer(3, true)
+	LearningPlan.finished("home_pour_water")
+	suite.check(_news(3).is_empty() and _news(3, true).is_empty(), "what still stands from last week never comes in a note")
+	suite.eq(LearningPlan.offer(4).id, "old", "only in the next letter, and what was said today isn't said again")
+	LearningPlan.date_override = "2026-12-29"
+	suite.eq(LearningPlan.offer(5).id, "old", "tomorrow the oldest comes first, as always")
+	_put([_item("bake", "", "2026-12-28", {"title": "Bake bread"})])
+	suite.eq([LearningPlan.offer(6).get("id"), LearningPlan.offer(7).get("id")], ["bake", "bake"], "yesterday's stands until a grown-up says what became of it")
+	# A garden saved by the game of before: [day, id].
+	LearningPlan.date_override = "2026-12-28"
+	_put([_item("a", LESSON, "2026-12-28"), _item("b", "home_eggs", "2026-12-28", {"order": 1})])
+	WorldState.set_fact(LearningPlan.OFFER, [9.0, "a"])
+	suite.check(_news(9, true).is_empty() and LearningPlan.offer(9).id == "a", "an older garden: what its letter said still counts")
+	WorldState.set_fact(LearningPlan.OFFER, [9.0, ""])
+	suite.eq(LearningPlan.offer(9).id, "a", "and where its letter had nothing, there is something now")
+	suite.eq(LearningPlan.told_today(WorldState.to_save()), ["a"], "a grown-up's page knows what was told today")
+	LearningPlan.date_override = "2026-12-29"
+	suite.eq(LearningPlan.told_today(WorldState.to_save()), [], "today only")
+	suite.eq(LearningPlan.told_today({}), [], "and nothing about a garden that never opened")
 
 
 static func _finished(suite: Node) -> void:
@@ -338,6 +393,29 @@ static func in_game(suite: Node, main: Main) -> void:
 	suite.check(own != null and own.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Come find me, we're baking bread!") and main.find_child("OpenPlanned", true, false) == null, "a family's own invitation is in the letter, word for word")
 	for again in main.find_children("*", "InvitationCard", true, false):
 		again.close()
+	# Planned later in the day: a small heart in the corner, and a note.
+	var hud: Hud = main.find_children("*", "Hud", true, false)[0]
+	suite.check(GameState.is_exploring() and not hud._note.visible, "what the letter has said needs no note")
+	_put([_item("i4", "home_pour_water", "2026-12-28", {"order": -1, "words": "Shall we pour the water?"}), _item("i2", "", "2026-12-28", {"words": "Come find me, we're baking bread!"})])
+	await suite.frames(2)
+	suite.check(hud._note.visible and hud._note.is_visible_in_tree() and hud._note.size.y >= 55.0, "a grown-up has planned something since: a heart in the corner")
+	suite.check(hud.get_global_rect().encloses(hud._note.get_global_rect()) and hud._note.size.x >= (hud._note.get_child(0) as Control).get_combined_minimum_size().x, "whole, and not over the edge")
+	suite.check(hud._invite.visible and hud._note.get_global_rect().position.y >= hud._invite.get_global_rect().end.y, "below the day's own note, which stays as it is")
+	Invitations.pending_id = today
+	hud.refresh()
+	suite.check(not hud._note.visible, "while a letter waits, the letter brings it")
+	Invitations.pending_id = ""
+	hud.refresh()
+	hud._note.pressed.emit()
+	await suite.frames(2)
+	var note: Node = main.find_child("Planned", true, false)
+	suite.check(note != null and note.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Shall we pour the water?"), "a tap opens the note, with the parent's words")
+	(main.find_child("OpenPlanned", true, false) as Button).pressed.emit()
+	await suite.frames(3)
+	suite.check(ActivityRunner.practising and ActivityRunner.current.id == "home_pour_water", "and the lesson from there")
+	ActivityRunner._on_workspace_finished({}, ActivityRunner.workspace)
+	await suite.frames(2)
+	suite.check(_get_item("i4").state == "done" and GameState.is_exploring() and not hud._note.visible, "done, and the corner is as it was")
 	# On another page, with the child beside the parent.
 	suite.check(ActivityRunner.practised("home_eggs", true, "older") and LearningRecord.of("home_eggs").times == 1 and LearningRecord.of("home_eggs").alone == 0, "a lesson done together elsewhere is remembered the same way")
 	suite.eq(Observations.entries().back()["data"], {"level": "older", "practice": true}, "and noted as practice, at its level")
