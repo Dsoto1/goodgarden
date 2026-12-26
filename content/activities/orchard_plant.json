@@ -50,6 +50,28 @@
 				"out_of_order": "Some pictures came back. What comes next?",
 				"all_good": "Seed, sprout, young tree, blossom, apples! That's how it grows."
 			}
+		},
+		{
+			"id": "flowers",
+			"primitive": "plant_rows",
+			"levels": ["older", "oldest"],
+			"speaker": "miriam",
+			"rows": 2,
+			"each": 5,
+			"plant": "flower_yellow",
+			"one": "flower",
+			"many": "flowers",
+			"prompt": "Apple trees need bees, and bees love flowers. Plant two rows of five.",
+			"oldest": {
+				"primitive": "plant_rows",
+				"speaker": "miriam",
+				"total": 12,
+				"ways": 2,
+				"plant": "flower_yellow",
+				"one": "flower",
+				"many": "flowers",
+				"prompt": "Apple trees need bees, and bees love flowers. Plant these twelve in equal rows. Then find another way."
+			}
 		}
 	],
 	"outro": [

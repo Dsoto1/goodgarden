@@ -4,6 +4,7 @@ extends Region
 ## the places, a meadow with sheep, and the trees that frame the playable area.
 
 ## Where stepping stones cross the river, between the mill and the bridge.
+const Treehouse := preload("res://scripts/world/soul/amos_treehouse.gd")
 const FORD_X := -12.5
 
 const BOUNDS := Rect2(-36, -46, 70, 59) # x, z, width, depth of the walkable area
@@ -87,6 +88,7 @@ func build() -> void:
 	_fishing_spot()
 	Waterfall.build(self)
 	StoneBridge.build(self, Vector3(5.5, 0, -14))
+	preload("res://scripts/world/lane_lanterns.gd").build(self)
 	# A riverbank seat east of the bridge, where the view turns west along the
 	# river: the arch in front, the waterfall far off.
 	MeshKit.box(self, Vector3(1.6, 0.45, 0.5), Vector3(11.5, 0.22, -9.4), "wood", true)
@@ -162,6 +164,8 @@ func build() -> void:
 	_community_marks()
 
 	_trees()
+	preload("res://scripts/world/wonders/blossom_shower.gd").place(self)
+	VillageStories.site(self) # the old oak Mr. Amos has his eye on
 	preload("res://scripts/world/nature_seats.gd").build(self)
 	_patches() # after every trail has been laid
 	_boundary()
@@ -238,13 +242,12 @@ func _orchard_and_pond() -> void:
 
 
 func _sync_orchard() -> void:
-	for c in _orchard.get_children():
-		c.queue_free()
 	var planted: Variant = WorldState.get_fact("orchard.planted")
 	_saplings.visible = planted == null
-	if planted == null:
+	var age := Days.current_day - int(planted) if planted != null else 0
+	var blossom := age >= 2 and Days.current_day < 43 # in spring, gone by summer
+	if not due(_orchard, [planted != null, age < 2, blossom]) or planted == null:
 		return
-	var age := Days.current_day - int(planted)
 	for i in ORCHARD.size():
 		var at: Vector3 = ORCHARD[i]
 		var h := 1.4 if age < 2 else 1.8
@@ -256,8 +259,8 @@ func _sync_orchard() -> void:
 		# A second, smaller lump so the crown isn't a perfect ball.
 		MeshKit.sphere(_orchard, crown * 0.6, top + Vector3(crown * 0.45, crown * 0.3, -crown * 0.25), "leaf", Vector3.ONE, 7, 4)
 		MeshKit.sphere(_orchard, 0.4, at + Vector3(0, 0.03, 0), "soil_dark", Vector3(1, 0.06, 1), 8, 2)
-		if age >= 2 and Days.current_day < 43:
-			# Spring blossom, dotted over the outside of the crown (gone by summer).
+		if blossom:
+			# Dotted over the outside of the crown.
 			for k in 24:
 				var a := TAU * k / 24.0 * 5.0 + i
 				var up := lerpf(-0.2, 0.85, fmod(k * 0.618, 1.0))
@@ -369,10 +372,11 @@ func _trees() -> void:
 	# edge; the two groves by the mill path and the tree by the sheepfold's
 	# path moved to where nobody walks past them on the north side. A tree
 	# someone does walk behind steps out of the picture (Region.steps_aside).
+	# The small grove on the lawn east of the corner house is now one old oak.
 	var spots := [
 		[-18.3, 16.0, 1.0, "tree_a"], [-34.6, -5.0, 1.0, "grove_b_small"], [-31.5, 10.5, 1.1, "tree_b"], [-22.7, -1.3, 1.0, "grove_a_small"],
 		[12, 21.5, 1.0, "tree_a"], [20, 22.0, 1.0, "grove_b_small"], [25, -1, 1.1, "tree_b"], [26, -8, 1.0, "grove_a_medium"],
-		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [21.0, -7.2, 1.0, "tree_b"], [24, -33, 1.0, "grove_a_small"],
+		[-4.7, -9.4, 0.9, "tree_a"], [-34, -23, 1.0, "grove_b_medium"], [21.0, -7.2, 1.0, "tree_b"], [Treehouse.OAK.x, Treehouse.OAK.z, Treehouse.OAK_SCALE, "tree_a", Treehouse.OAK_TURN],
 		[-33, -31, 1.0, "grove_b_medium"], [-12, -45, 1.0, "grove_a_small"],
 		[26, -43, 1.0, "tree_a"], [-22, 2.5, 1.0, "grove_a_medium"], [34.9, -20.3, 1.0, "tree_b"],
 		[-12.5, -8.6, 1.0, "tree_a"], [-33.5, -8.8, 1.0, "tree_b"], # behind the pets' pen; by the river
@@ -388,7 +392,9 @@ func _trees() -> void:
 			at.z = c + (Terrain.river_half_width(at.x, north) + 2.4) * (-1.0 if north else 1.0)
 		if at.z > BOUNDS.end.y:
 			at.y = Terrain.height(at.x, at.z) - 0.2 # out behind the lens
-		Props.place(self, s[3], at, rng.randf() * TAU, s[2])
+		var turn := rng.randf() * TAU
+		# The old oak Mr. Amos builds in stands just so (see the treehouse).
+		Props.place(self, s[3], at, s[4] if s.size() > 4 else turn, s[2])
 	# A few old twisted trees as landmarks the child can steer by.
 	Props.place(self, "twisted_tree", Vector3(-35.6, 0, -27.0), 0.6)
 	# Its red crown shows over the bakery's roof from the square. Nearer home
@@ -754,11 +760,9 @@ func _sync_grove() -> void:
 	CraftedProps.sync_name_signs(_trail_signs, TRAIL, "grove.signs")
 	var acorns: Variant = WorldState.get_fact("grove.acorns")
 	_acorn_basket.visible = acorns == null
-	for c in _seedlings.get_children():
-		c.queue_free()
-	if acorns is Dictionary:
-		# Oak seedlings come up slowly: a marker stick first, then a little shoot.
-		var grown := Days.current_day - int(acorns.get("day", Days.current_day))
+	# Oak seedlings come up slowly: a marker stick first, then a little shoot.
+	var grown := Days.current_day - int(acorns.get("day", Days.current_day)) if acorns is Dictionary else 0
+	if due(_seedlings, [acorns, grown >= 2]) and acorns is Dictionary:
 		for f: Variant in acorns.get("positions", []):
 			var at: Vector3 = (ACORN_ROW[0] as Vector3).lerp(ACORN_ROW[1], float(f))
 			MeshKit.box(_seedlings, Vector3(0.03, 0.4, 0.03), at + Vector3(0.12, 0.2, 0), "wood_light")
@@ -768,9 +772,7 @@ func _sync_grove() -> void:
 				MeshKit.sphere(_seedlings, 0.06, at + Vector3(0, 0.24, 0), "leaf", Vector3(1, 0.5, 1), 5, 2)
 	var pattern: Variant = WorldState.get_fact("grove.stone_path")
 	_stone_pile.visible = pattern == null
-	for c in _stones.get_children():
-		c.queue_free()
-	if pattern is Array and not (pattern as Array).is_empty():
+	if due(_stones, [pattern]) and pattern is Array and not (pattern as Array).is_empty():
 		var n := 9
 		for i in n:
 			var at: Vector3 = (STONE_PATH[0] as Vector3).lerp(STONE_PATH[1], i / (n - 1.0))

@@ -5,6 +5,7 @@ extends Node3D
 
 var _sun: Shader = load("res://shaders/sunbeam.gdshader")
 var _glow: Shader = load("res://shaders/window_bloom.gdshader")
+const LaneLanterns := preload("res://scripts/world/lane_lanterns.gd")
 const FACADES := &"window_light_sources"
 
 var _room := Node3D.new()
@@ -13,13 +14,35 @@ var _dust: MultiMeshInstance3D
 var _grove: MultiMeshInstance3D
 
 
+## In the evening the windows light up one by one: each has its turn, 1 to
+## TURNS, mixed so that neighbours never go together. (0: the cottage, first.)
+const TURNS := 8
+static var _panes := 0
+
+
+## The village is about to be built: always the same turns.
+static func start() -> void:
+	_panes = 0
+
+
 ## Record the real glazing before the village is batched. Local +Z faces
-## out. A lantern is a point rather than a rectangle of glass.
-static func mark(parent: Node3D, center: Vector3, size := Vector2.ZERO) -> void:
+## out. A lantern is a point rather than a rectangle of glass. Returns the
+## palette name of the pane, which carries its turn.
+static func mark(parent: Node3D, center: Vector3, size := Vector2.ZERO) -> String:
 	if not parent.has_meta(FACADES):
 		parent.add_to_group(FACADES)
 		parent.set_meta(FACADES, [])
-	parent.get_meta(FACADES).append([center, size])
+	var turn := 0
+	if size != Vector2.ZERO:
+		turn = (_panes * 5) % TURNS + 1
+		_panes += 1
+	parent.get_meta(FACADES).append([center, size, turn])
+	return "glass@%d" % turn
+
+
+## Lanterns come on along the way from the cottage, as in evening_lamps.gdshaderinc.
+static func way_from_home(at: Vector3) -> float:
+	return clampf(Vector2(at.x - 5.0, at.z - 1.0).length() / 52.0, 0.0, 1.0) * 0.8
 
 
 func _ready() -> void:
@@ -60,7 +83,8 @@ func _on_settings(key: String) -> void:
 
 ## Each entry pairs a unit quad's transform with its shader controls.
 ## Red selects the effect (beam, pane, or particle), green its strength.
-## The spare channels carry a stable phase and speed for each mote.
+## The spare channels carry a stable phase and speed for each mote, or a
+## window's turn in the evening.
 static func _batch(parent: Node3D, shader: Shader, parts: Array, center := Vector3.ZERO) -> MultiMeshInstance3D:
 	var node := MultiMeshInstance3D.new()
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -147,6 +171,15 @@ func _porch(home: Node3D) -> void:
 		_glass(parts, Transform3D.IDENTITY, Vector3(x, 1.54, 3.12), Vector2(1.23, 1.01))
 	_glass(parts, Transform3D.IDENTITY, Vector3(0, 3.17, 4.0), Vector2(0.64, 0.64))
 	_glass(parts, Transform3D.IDENTITY, Vector3(1.18, 1.76, 3.36), Vector2.ZERO)
+	# The lanterns along the lane, seen from the valley.
+	var here := home.global_position
+	for each: Array in LaneLanterns.lights():
+		var flame: Vector3 = each[0] - here
+		var turn := way_from_home(each[0])
+		parts.append([Transform3D(Basis.from_scale(Vector3.ONE * 0.8), flame), Color(1, 3.2, turn)])
+		if each[1] != Vector3.INF:
+			var pool := Basis(Vector3.RIGHT * 2.7, Vector3.FORWARD * 2.7, Vector3.UP)
+			parts.append([Transform3D(pool, each[1] - here + Vector3.UP * 0.06), Color(0.6, 1.5, turn)])
 	_batch(_street, _glow, parts, _street.to_local(home.global_position))
 
 
@@ -157,20 +190,23 @@ func _square(village: Node3D) -> void:
 		if wall == village or village.is_ancestor_of(wall):
 			var frame := local * wall.global_transform
 			for source: Array in wall.get_meta(FACADES):
-				_glass(parts, frame, source[0], source[1])
+				var turn: float = float(source[2]) / TURNS
+				if source[1] == Vector2.ZERO:
+					turn = way_from_home(wall.global_transform * (source[0] as Vector3))
+				_glass(parts, frame, source[0], source[1], turn)
 	if not parts.is_empty():
 		_batch(_street, _glow, parts, _street.to_local(village.global_position))
 
 
-static func _glass(parts: Array, wall: Transform3D, center: Vector3, size: Vector2) -> void:
+static func _glass(parts: Array, wall: Transform3D, center: Vector3, size: Vector2, turn := 0.0) -> void:
 	if size == Vector2.ZERO:
-		parts.append([Transform3D(Basis.IDENTITY, wall * center), Color(1, 1, 0)])
+		parts.append([Transform3D(Basis.IDENTITY, wall * center), Color(1, 1, turn)])
 		return
 	var glass := Basis.from_scale(Vector3(size.x + 1.62, size.y + 1.62, 1))
 	var point := wall * (center + Vector3.BACK * 0.155)
-	parts.append([Transform3D(wall.basis * glass, point), Color(0, 1, 0)])
+	parts.append([Transform3D(wall.basis * glass, point), Color(0, 1, turn)])
 	if center.y < 2.0:
 		var foot := wall * (center + Vector3.BACK * 1.2)
 		foot.y = 0.052
 		var pool := Basis(Vector3.RIGHT * (size.x + 0.74), Vector3.FORWARD * 2.2, Vector3.UP)
-		parts.append([Transform3D(wall.basis * pool, foot), Color(0.5, 1, 0)])
+		parts.append([Transform3D(wall.basis * pool, foot), Color(0.5, 1, turn)])

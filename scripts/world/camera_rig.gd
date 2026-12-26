@@ -75,6 +75,12 @@ func indoors() -> bool:
 	return not _zones.is_empty() and float(_zones.back().get("pitch", 0.0)) > 40.0
 
 
+## A room, or a view that leans in over something small (wonders/lean.gd): soon
+## drawn, which says nothing about how long the valley takes.
+func soon_drawn() -> bool:
+	return indoors() or not _zones.is_empty() and _zones.back().has("leans")
+
+
 ## Frames a point for conversation or activity. Cleared with release_focus().
 func focus_on(point: Vector3, distance: float, pitch: float, yaw := 0.0, cutaway: Variant = null) -> void:
 	_focus = {"point": point, "distance": distance, "pitch": pitch, "yaw": yaw}

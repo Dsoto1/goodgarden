@@ -39,13 +39,18 @@ var achievement: String
 var unavailable_text: String
 var review_status: String
 var source: Dictionary
-## Changes for older children (about 8-10): "intro", "outro" and
-## "journal_line" replace the usual ones; each step may also carry its own
+## Changes for older children (about 7-8): "intro", "outro", "journal_line" and
+## "achievement" replace the usual ones; each step may also carry its own
 ## "older" settings. See at_level().
 var older: Dictionary
+## The same for the oldest (about 9-10), on top of "older".
+var oldest: Dictionary
 ## Alternative boards and narration for specific days of a repeatable job.
 ## The original ID, prerequisites and completion effects always stay the same.
 var variations: Array
+## Words for doing it again: "intro", "outro" and "journal_line" as they are
+## once the child has done this work before. See done_before().
+var again: Dictionary
 ## True when the heart of the activity is a prayer (a grace, a thank-you to
 ## God). Like a chapel story it ends quietly: no "Done!" seal and no confetti,
 ## so the prayer itself is never the thing accomplished.
@@ -75,7 +80,9 @@ static func from_dict(data: Dictionary) -> ActivityDefinition:
 	def.review_status = str(data.get("review_status", ""))
 	def.source = data.get("source", {})
 	def.older = data.get("older", {})
+	def.oldest = data.get("oldest", {})
 	def.variations = data.get("variations", [])
+	def.again = data.get("again", {})
 	def.prayer = bool(data.get("prayer", false))
 	return def
 
@@ -109,28 +116,99 @@ func with_variation(choice: Dictionary) -> ActivityDefinition:
 	# A different board on this date did different work: name that work.
 	def.achievement = str(choice.get("achievement", "" if choice.has("journal_line") else achievement))
 	def.older = choice.get("older", {})
+	def.oldest = choice.get("oldest", {})
 	return def
 
 
-## This activity as it is offered at a work level ("younger" or "older").
-## For older children each step's "older" settings are laid over its usual
-## ones, so the same work asks a little more (bigger numbers, fewer helps).
-func at_level(level: String) -> ActivityDefinition:
-	if level != "older":
+## The same board on another day, with words that fit: nobody says "Tomorrow's
+## the fair!" twice. They are for every level, so the older children's own
+## words from the first time go too.
+func done_before() -> ActivityDefinition:
+	if again.is_empty():
 		return self
 	var def := _copy()
-	def.steps = []
-	for step: Variant in steps:
-		var cfg: Dictionary = (step as Dictionary).duplicate(true)
-		var extra: Dictionary = cfg.get("older", {})
-		cfg.erase("older")
-		cfg.merge(extra, true)
-		def.steps.append(cfg)
-	def.intro = older.get("intro", intro)
-	def.outro = older.get("outro", outro)
-	def.journal_line = str(older.get("journal_line", journal_line))
-	def.achievement = str(older.get("achievement", achievement))
+	def.again = {}
+	def.older = older.duplicate()
+	def.oldest = oldest.duplicate()
+	for key: String in ["intro", "outro", "journal_line"]:
+		if again.has(key):
+			def.set(key, again[key])
+			def.older.erase(key)
+			def.oldest.erase(key)
+	if again.has("journal_line"):
+		def.achievement = "" # named from the line, as on a varied board
+		def.older.erase("achievement")
+		def.oldest.erase("achievement")
 	return def
+
+
+## A pattern done again lays the one that isn't up: a step's "other" settings
+## take the place of its own while the row `standing` in the world is its first
+## pattern. Nothing known of it (an older garden) means the same,
+## so what the child made changes every time. Ask after at_level(), as each
+## level has its own pair.
+func with_other(standing: Array) -> ActivityDefinition:
+	if not steps.any(func(step: Dictionary) -> bool: return step.has("other")):
+		return self
+	var def := _copy()
+	def.steps = steps.map(func(step: Dictionary) -> Dictionary:
+		var cfg := step.duplicate(true)
+		var unit: Array = cfg.get("unit", [])
+		var first := not unit.is_empty()
+		for i in standing.size():
+			first = first and str(standing[i]) == str(unit[i % unit.size()])
+		if first:
+			cfg.merge(cfg.get("other", {}), true)
+		cfg.erase("other")
+		return cfg)
+	return def
+
+
+## This activity as it is offered at a work level (LearningRecord.LEVELS).
+## "older" lays each step's "older" settings over its usual ones, so the same
+## work asks a little more (bigger numbers, fewer helps). "oldest" lays its own
+## on top of those: where a lesson has none, the oldest children get the older
+## version. Settings that name another "primitive" stand on their own: nothing of
+## the usual board is left but the step's id. A step may name the "levels" it is
+## for; others never meet it.
+func at_level(level: String) -> ActivityDefinition:
+	var layers := _layers(level)
+	if layers.is_empty() and not steps.any(func(step: Variant) -> bool: return step is Dictionary and step.has("levels")):
+		return self
+	var def := _copy()
+	def.steps = steps_at(level).duplicate(true) # a board may change its settings as it goes
+	for name: String in layers:
+		var words: Dictionary = get(name)
+		def.intro = words.get("intro", def.intro)
+		def.outro = words.get("outro", def.outro)
+		def.journal_line = str(words.get("journal_line", def.journal_line))
+		def.achievement = str(words.get("achievement", def.achievement))
+	return def
+
+
+static func _layers(level: String) -> Array:
+	return {"older": ["older"], "oldest": ["older", "oldest"]}.get(level, [])
+
+
+## Only the steps of at_level(), to look at and not to change: what is inside
+## them belongs to the lesson itself. For a page that reads the whole library.
+func steps_at(level: String) -> Array:
+	var out := []
+	for step: Dictionary in steps:
+		if not level in step.get("levels", [level]):
+			continue
+		var cfg := step
+		if step.has("older") or step.has("oldest") or step.has("levels"):
+			cfg = step.duplicate()
+			for key: String in ["older", "oldest", "levels"]:
+				cfg.erase(key)
+			for name: String in _layers(level):
+				var extra: Dictionary = step.get(name, {})
+				if extra.has("primitive"):
+					cfg = {"id": cfg.get("id", "")}
+				cfg.merge(extra, true)
+		out.append(cfg)
+	return out
 
 
 func is_reflection() -> bool:

@@ -16,6 +16,9 @@ signal triggered
 @export var reach := 2.0
 ## A plaything among things to do: the grass round it belongs to them.
 var leaves_room := false
+## A bench, a chair, a tuft to sit on. Only a tap on the seat itself means it:
+## one beside it, or on the ground there, is about walking on.
+var is_seat := false
 @export var enabled := true
 ## The prompt's picture (an Icon kind); "" picks one from the words.
 var icon := ""

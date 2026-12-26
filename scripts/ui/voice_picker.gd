@@ -1,5 +1,5 @@
 extends RefCounted
-## "Reading voice" on the grown-ups' page (Parent Garden): turn reading aloud
+## "Reading voice" on the grown-ups' pages (academy/sound_page.gd): turn reading aloud
 ## on, choose among the voices that run on this device, hear one, and learn
 ## how to download a softer voice. The choice is kept on this device
 ## (Settings "reading_voice"), like the other comfort settings.
@@ -8,15 +8,12 @@ extends RefCounted
 ##   VoicePicker.build(_body)
 
 const VoiceRanking := preload("res://scripts/voice/voice_ranking.gd")
-const CARD := Color("fffdf6")
-const HEADING := Color("7a4a24")
 const SAMPLE := "Good morning! Shall we see what the garden needs today?"
 
 
 static func build(parent: VBoxContainer) -> VBoxContainer:
 	var card := PanelContainer.new()
 	card.name = "ReadingVoice"
-	card.add_theme_stylebox_override("panel", UiStyle.card(CARD, 12))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(card)
 	var body := VBoxContainer.new()
@@ -32,10 +29,8 @@ static func fill(body: VBoxContainer) -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var head := UiStyle.label(TranslationServer.translate("Reading voice"))
-	head.add_theme_color_override("font_color", HEADING)
-	body.add_child(head)
-	body.add_child(UiStyle.label(TranslationServer.translate("Words can be read aloud with a voice that runs on this device. Nothing is sent over the internet."), "SmallLabel"))
+	body.add_child(UiStyle.label(TranslationServer.translate("Reading voice"), "PromptLabel"))
+	body.add_child(UiStyle.label(TranslationServer.translate("Uses a voice on this device. Nothing is sent over the internet."), "SmallLabel"))
 	var read := UiStyle.toggle_row(TranslationServer.translate("Read words aloud"), Settings.get_value("read_aloud"), func(on: bool) -> void: Settings.set_value("read_aloud", on))
 	read.name = "ReadAloud"
 	body.add_child(read)

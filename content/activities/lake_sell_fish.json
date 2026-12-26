@@ -9,7 +9,7 @@
 			5,
 			9
 		],
-		"math": "making change from 5 (older: from 10)",
+		"math": "counting on from a price",
 		"reading": "pre-reader friendly"
 	},
 	"concepts": [
@@ -127,6 +127,14 @@
 			},
 			"feedback": {
 				"all_good": "Every coin of change was right. You're a fine fishmonger!"
+			},
+			"oldest": {
+				"sales": [
+					{"item": "basket of fish", "icon": "fish", "price": 18, "paid": [10, 10]},
+					{"item": "big fish", "icon": "fish", "price": 7, "paid": [10]},
+					{"item": "two smoked fish", "icon": "fish", "price": 14, "paid": [10, 10]}
+				],
+				"cash": [1, 1, 1, 1, 2, 2, 2, 2, 5, 5, 10, 10]
 			}
 		}
 	],

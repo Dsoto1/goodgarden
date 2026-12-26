@@ -54,11 +54,19 @@
 				"per_slot": 5,
 				"show_dimples": false,
 				"prompt": "Five pods in each of five baskets. No dips to help: count in fives. How many in all?",
-				"hint": "Count the pods as you put them in. Stop at five, then start the next basket."
+				"hint": "Count the pods as you put them in. Stop at five, then start the next basket.",
+				"ask": "times"
 			},
 			"feedback": {
 				"full": "That basket is full. Try the next one.",
 				"all_good": "{Places} baskets of {each}: {total} pods, from one little row!"
+			},
+			"ask": "count",
+			"oldest": {
+				"per_slot": 9,
+				"slots": 4,
+				"prompt": "Nine pods in each of four baskets. How many in all?",
+				"hint": "Count the pods as you put them in. Stop at nine, then start the next basket."
 			}
 		}
 	],
@@ -86,5 +94,8 @@
 			}
 		]
 	},
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"outro": [{"speaker": "miriam", "text": "Four baskets of nine: thirty-six pods! What a harvest."}]
+	}
 }

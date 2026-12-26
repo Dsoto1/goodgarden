@@ -62,6 +62,21 @@
 				"out_of_order": "Some cards came back. What happens after the wheat grows?",
 				"all_good": "Sown, grown, ground and baked! Every loaf began as a tiny seed."
 			}
+		},
+		{
+			"id": "ears",
+			"primitive": "tens_and_ones",
+			"speaker": "hannah",
+			"mode": "count",
+			"number": 14,
+			"prompt": "Here's some of our wheat. Lay the ears in the rack. When it is full, tie them in a bundle. How many are there?",
+			"older": {"number": 24},
+			"oldest": {
+				"mode": "add",
+				"number": 38,
+				"by": 27,
+				"prompt": "38 ears lie here already, and 27 more come from the field. How many are there?"
+			}
 		}
 	],
 	"outro": [

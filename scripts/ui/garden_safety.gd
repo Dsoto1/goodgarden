@@ -9,24 +9,29 @@ signal open_garden(slot: int)
 const Pin := preload("res://scripts/parent_pin.gd")
 const Backup := preload("res://scripts/garden_backup.gd")
 const Profile := preload("res://scripts/child_profile.gd")
+const Look := preload("res://scripts/ui/academy/look.gd")
 const Files := preload("res://scripts/web_files.gd")
 var restored := false
 var _expected := ""
 var _notice: Label
 var _pending: Array = []
+var _family := {} # what the gardens of that copy share
 var _unread := 0 # gardens here that can't be read, and so can't be copied
 
 
 func _page(page_title: String) -> void:
 	if not content:
-		painted_page(900, "desk")
+		theme = Look.theme()
+		open(900, Look.PAPER)
+		(get_child(0) as ColorRect).color = Look.GROUND
+		content.get_parent().add_theme_stylebox_override("panel", Look.box(Look.PAPER, Look.LINE, 12, 32, 28))
 	for child in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
 	_button_rows.clear()
-	heading(page_title, "lock")
+	content.add_child(UiStyle.label(page_title, "HeadingLabel"))
 	_notice = UiStyle.label("")
-	_notice.add_theme_color_override("font_color", UiStyle.LEAF_DARK)
+	_notice.add_theme_color_override("font_color", Look.GREEN)
 	_notice.visible = false
 	content.add_child(_notice)
 	refit()
@@ -52,18 +57,18 @@ func _footer(home := false) -> void:
 
 
 func show_home() -> void:
-	_page(tr("Save or bring in a garden"))
+	_page(tr("Backup and parent PIN"))
 	_expected = Pin.read()
 	var web := OS.has_feature("web")
 	content.add_child(UiStyle.label(tr("Gardens save by themselves while you play, in this browser on this device.") if web else tr("Gardens save by themselves while you play, on this device."), "SmallLabel"))
 	var both := HBoxContainer.new()
 	both.add_theme_constant_override("separation", 14)
 	content.add_child(both)
-	_tile(both, "keep", tr("Save a copy"), tr("One file with everything in it: letters, pets, names. Keep it somewhere private, for another device or just in case."), _choose_copy)
+	_tile(both, tr("Save a copy"), tr("One file with everything in it: letters, pets, names, lesson plans and units. Keep it somewhere private, for another device or just in case."), _choose_copy)
 	if Settings.garden_active:
-		_tile(both, "bring", tr("Bring in a garden"), tr("Open a copy you saved, here or on another device. You do that from the main menu. This garden is saved first."), _to_menu, tr("Go to the main menu"))
+		_tile(both, tr("Bring in a garden"), tr("Open a copy you saved, here or on another device. You do that from the main menu. This garden is saved first."), _to_menu, tr("Go to the main menu"))
 	else:
-		_tile(both, "bring", tr("Bring in a garden"), tr("Open a copy you saved, here or on another device. It gets its own spot. The gardens you have stay as they are."), _pick)
+		_tile(both, tr("Bring in a garden"), tr("Open a copy you saved, here or on another device. It gets its own spot. The gardens you have stay as they are."), _pick)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	content.add_child(row)
@@ -77,23 +82,17 @@ func show_home() -> void:
 	_footer(true)
 
 
-## One of the two things to do: a picture, a sentence and its button.
-func _tile(row: Control, icon: String, title: String, about: String, action: Callable, words := "") -> void:
+## One of the two things to do: its name, a sentence and its button.
+func _tile(row: Control, title: String, about: String, action: Callable, words := "") -> void:
 	var tile := PanelContainer.new()
-	var paper := UiStyle.card(Color("fffaf0"), 16)
-	paper.border_color = UiStyle.PAPER_EDGE
-	paper.shadow_size = 0
-	tile.add_theme_stylebox_override("panel", paper)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.size_flags_stretch_ratio = 1.0
-	tile.custom_minimum_size.x = 420
+	tile.custom_minimum_size.x = 400
 	row.add_child(tile)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	tile.add_child(col)
-	var picture := Icon.Glyph.new(icon, 60)
-	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(picture)
+	col.add_child(UiStyle.label(title, "PromptLabel"))
 	var text := UiStyle.label(about, "SmallLabel")
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(text)
@@ -202,7 +201,7 @@ func _left_out() -> String:
 
 
 func _copy(gardens: Array) -> void:
-	var text := Backup.pack(gardens.map(func(g: Dictionary) -> Dictionary: return g.data))
+	var text := Backup.pack(gardens.map(func(g: Dictionary) -> Dictionary: return LearningPlan.with_waiting(g.slot, g.data)), LearningPlan.family())
 	if Backup.unpack(text).size() != gardens.size():
 		_say(tr("The copy could not be checked. Keep your gardens on this device."))
 		return
@@ -269,6 +268,7 @@ func _preview(text: String) -> void:
 	if not is_inside_tree() or is_queued_for_deletion():
 		return
 	_pending = Backup.unpack(text)
+	_family = Backup.family_of(text)
 	if _pending.is_empty():
 		show_home()
 		_say(tr("That file isn’t a garden this game can open. Nothing was changed."))
@@ -305,14 +305,22 @@ func _confirm(index: int) -> void:
 
 func _install(slot: int, index: int) -> void:
 	var label := title_of(_pending[index])
-	if _expected != Pin.read() or not Backup.install(slot, _pending[index]):
+	# Its plan names learning units. They come first, so that it finds them.
+	var papers: RefCounted = load("res://scripts/academy/family_papers.gd").open()
+	var had: int = papers.units.size() + papers.templates.size()
+	var names: Dictionary = papers.bring(_family)
+	if _expected != Pin.read() or not Backup.install(slot, LearningPlan.with_units(_pending[index], papers.known_as.bind(names))):
 		show_home()
 		_say(tr("Couldn’t bring it in. Check storage and the garden list before trying again."))
 		return
+	if not _family.is_empty():
+		papers.save()
 	restored = true
 	_pending.remove_at(index)
 	_page(tr("%s is here now") % label)
 	content.add_child(UiStyle.label(tr("From now on you find it in the main menu, with your other gardens.") if _gardens().size() > 1 else tr("From now on you find it in the main menu.")))
+	if papers.units.size() + papers.templates.size() > had:
+		content.add_child(UiStyle.label(tr("Its learning units and kept weeks are in the Parent Academy.")))
 	_button(tr("Open this garden"), func() -> void:
 		restored = false # the main menu is about to go
 		close()

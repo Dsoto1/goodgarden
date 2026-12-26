@@ -29,6 +29,7 @@ var achievement := ""
 var next := {}
 ## The picture on the stamp this work left in the journal.
 var stamp := "heart"
+var in_journal := true
 
 var _t := 0.0
 var _leaving := -1.0
@@ -39,16 +40,22 @@ var _sticker: Sticker
 var _want := Vector2.ZERO
 
 
-static func show_for(parent: Control, work_title: String) -> DoneSeal:
+## `practised`: the lesson, when nothing in the village was done. The card names
+## it and claims no work, no next job and no page in the journal.
+static func show_for(parent: Control, work_title: String, practised: ActivityDefinition = null) -> DoneSeal:
 	var seal := DoneSeal.new()
 	seal.title = work_title
-	var def := ActivityRunner.last_completed
+	seal.in_journal = practised == null
+	var def := ActivityRunner.last_completed if practised == null else null
+	if practised:
+		seal.stamp = stamp_icon(practised)
 	if def != null and TranslationServer.translate(def.title) == work_title:
 		seal.achievement = achievement_for(def)
 		seal.stamp = stamp_icon(def)
 	if seal.achievement.is_empty():
 		seal.achievement = TranslationServer.translate("You finished %s.") % work_title
-	seal.next = next_job()
+	if practised == null:
+		seal.next = next_job()
 	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(seal)
 	return seal
@@ -206,7 +213,8 @@ func _build() -> void:
 	words.add_child(line)
 	if not next.is_empty():
 		words.add_child(_small_row(str(next["icon"]), str(next["text"]), Color("5a4636"), text_width, s))
-	words.add_child(_small_row("book", tr("A new stamp is on today's journal page."), Color("7a6a55"), text_width, s))
+	if in_journal:
+		words.add_child(_small_row("book", tr("A new stamp is on today's journal page."), Color("7a6a55"), text_width, s))
 
 
 func _small_row(icon: String, text: String, colour: Color, width: float, s: float) -> HBoxContainer:

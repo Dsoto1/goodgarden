@@ -64,6 +64,24 @@
 				"out_of_order": "Some steps came back. Which must come first?",
 				"all_good": "Plan, measure, saw, nail, paint. That's how good work is done!"
 			}
+		},
+		{
+			"id": "places",
+			"primitive": "plant_rows",
+			"levels": ["older", "oldest"],
+			"speaker": "amos",
+			"look": "crates",
+			"rows": 3,
+			"each": 4,
+			"plant": "bread_roll",
+			"one": "roll",
+			"many": "rolls",
+			"prompt": "Three tables, and four guests at each. Lay a roll for every guest. How many must Mr. Tobias bake?",
+			"oldest": {
+				"rows": 5,
+				"each": 7,
+				"prompt": "Five tables, and seven guests at each. Lay a roll for every guest. How many must Mr. Tobias bake?"
+			}
 		}
 	],
 	"outro": [

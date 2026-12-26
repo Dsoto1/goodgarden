@@ -1,0 +1,21 @@
+{
+	"id": "science",
+	"subject": "science",
+	"skills": [
+		{"id": "science.living.alive", "strand": "living", "level": "younger", "label": "Living or not living", "can": "Tells living things from things that never lived or live no longer."},
+		{"id": "science.living.plant_animal", "strand": "living", "level": "younger", "label": "Plants and animals", "can": "Sorts living things into plants and animals.", "after": ["science.living.alive"]},
+		{"id": "science.living.animal_groups", "strand": "living", "level": "oldest", "label": "Families of animals", "can": "Groups animals as birds, fish, insects and mammals, and says why.", "after": ["science.living.plant_animal", "nature.animals.homes"], "proposed": "Creature boards sort by home, not by kind of animal."},
+		{"id": "science.food.bread", "strand": "food", "level": "younger", "label": "From wheat to bread", "can": "Tells the steps from seed to loaf."},
+		{"id": "science.food.sources", "strand": "food", "level": "younger", "label": "Where our food comes from", "can": "Says whether food comes from the farm, the bakery, the wood or the sea."},
+		{"id": "science.food.changes", "strand": "food", "level": "older", "label": "How cooking changes things", "can": "Notices that dough rises and that heat changes it for good.", "after": ["science.food.bread"], "kind": "experience"},
+		{"id": "science.forces.balance", "strand": "forces", "level": "younger", "label": "Balance", "can": "Sees that the heavier side goes down, and makes both sides level."},
+		{"id": "science.forces.wind_water", "strand": "forces", "level": "younger", "label": "Wind and water at work", "can": "Knows that wind and rivers can turn a mill.", "kind": "experience"},
+		{"id": "science.forces.machines", "strand": "forces", "level": "oldest", "label": "Simple machines", "can": "Shows how a lever, wheel or ramp makes work easier.", "after": ["science.forces.balance", "science.forces.wind_water"], "proposed": "Nothing in the garden asks for this yet."},
+		{"id": "science.matter.sound", "strand": "matter", "level": "older", "label": "High and low sounds", "can": "Notices that more or less water changes the note of a glass.", "kind": "experience"},
+		{"id": "science.matter.light", "strand": "matter", "level": "older", "label": "Light and shadow", "can": "Shows how a shadow changes as the light moves.", "proposed": "Lanterns and sun catchers are lovely starting points, but no work explores light."},
+		{"id": "science.matter.materials", "strand": "matter", "level": "older", "label": "What is it made of?", "can": "Chooses a material for a job and says why.", "after": ["science.living.alive"], "proposed": "Sorting nails, screws and hooks sorts by shape, not material."},
+		{"id": "science.finding.growth", "strand": "finding", "level": "younger", "label": "Measuring change over time", "can": "Measures the same thing again later and says what changed.", "after": ["math.measure.units"]},
+		{"id": "science.finding.predict", "strand": "finding", "level": "older", "label": "Guess, then find out", "can": "Says what may happen, tries it, and compares.", "after": ["science.finding.growth"], "proposed": "No board asks for a prediction before the result."},
+		{"id": "science.finding.fair_test", "strand": "finding", "level": "oldest", "label": "Changing one thing at a time", "can": "Plans a simple fair test.", "after": ["science.finding.predict"], "proposed": "The home invitation to sow seeds in two soils is a good beginning."}
+	]
+}

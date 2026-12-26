@@ -150,6 +150,18 @@
 			"feedback": {
 				"all_good": "You found the way to {place}! You can read a map."
 			}
+		},
+		{
+			"id": "when",
+			"primitive": "set_clock",
+			"levels": ["oldest"],
+			"speaker": "miriam",
+			"mode": "later",
+			"start": "10:35",
+			"minutes": 50,
+			"step": 5,
+			"about": "You set off at",
+			"prompt": "It's 50 minutes on foot to the farm. If you set off at 10:35, when will you be there?"
 		}
 	],
 	"outro": [

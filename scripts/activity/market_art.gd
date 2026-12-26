@@ -122,7 +122,7 @@ static func _price_tag(ci: CanvasItem, price: int) -> void:
 	ci.draw_arc(Vector2(342, 107), 26, PI * 0.28, PI * 2.1, 28, INK, 5, true)
 	ci.draw_arc(Vector2(342, 106), 26, PI * 0.28, PI * 2.1, 28, Color("dba75d"), 2.5, true)
 	ci.draw_string(UiStyle.font(), Vector2(306, 202), str(price), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 68, INK)
-	for k in price:
+	for k in price if price <= 10 else 0: # nobody counts twenty-three dots
 		var row := k / 5
 		var count := mini(price - row * 5, 5)
 		var p := Vector2(358 + (k % 5 - (count - 1) * 0.5) * 17, 221 + row * 16)

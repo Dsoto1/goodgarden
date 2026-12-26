@@ -63,6 +63,31 @@
 				"out_of_order": "Some cards came back. What comes after spring?",
 				"all_good": "Spring, summer, autumn, winter, and round again to spring!"
 			}
+		},
+		{
+			"id": "year",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "elias",
+			"heading": "The monastery's year",
+			"rows": [
+				["Season", "In the garden", "Indoors"],
+				["Spring", "Sowing beans", "Mending tools"],
+				["Summer", "Cutting herbs", "Drying herbs"],
+				["Autumn", "Picking apples", "Pressing cider"],
+				["Winter", "Resting the soil", "Copying books"]
+			],
+			"questions": [
+				{"ask": "When do we copy books?", "line": 3},
+				{"ask": "In which season is the cider made?", "line": 2},
+				{
+					"ask": "Why do we mend the tools in spring?",
+					"choices": ["The garden work begins", "The apples are ripe", "It is too cold outside"],
+					"answer": 0,
+					"line": 0
+				}
+			],
+			"prompt": "And this is what we do all year. Find the line that gives the answer."
 		}
 	],
 	"outro": [

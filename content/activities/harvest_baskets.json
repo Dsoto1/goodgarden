@@ -45,7 +45,7 @@
 			"prompt": "Share the apples so every basket has the same.",
 			"hint": "Show me",
 			"piece": "apple",
-			"total": 12,
+			"total": 18,
 			"plates": 3,
 			"look": "basket",
 			"names": [
@@ -57,16 +57,14 @@
 				"total": 19,
 				"plates": 4,
 				"leftover": true,
-				"names": [
-					"Mrs. Ada",
-					"the Millers",
-					"the new family",
-					"the chapel"
-				],
-				"prompt": "Share nineteen apples among four baskets. What shall we do with any left over?"
+				"names": ["Mrs. Ada", "the Millers", "the new family", "the chapel"],
+				"prompt": "Share nineteen apples among four baskets. What shall we do with any left over?",
+				"ask": true
 			},
-			"feedback": {
-				"all_good": "Four each. Nobody forgotten, and nobody left out."
+			"feedback": {"all_good": "{Each} each. Nobody forgotten, and nobody left out."},
+			"oldest": {
+				"total": 31,
+				"prompt": "Share thirty-one apples among four baskets. What shall we do with any left over?"
 			}
 		}
 	],

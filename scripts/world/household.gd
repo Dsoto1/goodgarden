@@ -8,18 +8,23 @@ const SPOTS := {
 	"flowers": ["home", Vector3(2.15,0,6.95), PI],
 	"bakery": ["village_bakery", Vector3(-2.11,0,-1.43), PI],
 	"shop": ["village_workshop", Vector3(-2.93,0,-.96), -2.56],
-	"hearth": ["home", Vector3(2.04,.1,1.88), .5]
+	"hearth": ["home", Vector3(2.04,.1,1.88), .5],
+	"porch": ["home", Vector3(-1.75, 0, 4.85), -2.0] # by the door, looking out for the child
 }
+## In the evening the family comes home, wherever they spent the day.
+const TOGETHER := ["home", "hearth", "porch"]
 const MOMENTS := {
 	"home": ["%s saves a seat for you.", "%s smiles. What made you smile today?"],
 	"hearth": ["%s waves you over for supper.", "%s notices how carefully you set the table."],
 	"market": ["%s points to the fruit. Can you find a pear?", "%s waves from the market stall."],
 	"flowers": ["%s is watching for butterflies with you.", "%s stops to admire your garden."],
 	"bakery": ["%s is shaping a loaf. Can you smell the bread?", "%s saves a warm roll for supper."],
+	"porch": ["%s waited for you by the door. How was your day?", "%s is listening to the crickets with you."],
 	"shop": ["%s taps out a rhythm on the wood.", "%s is making a little stool. Who could sit here?"]
 }
 var world: World
 var guests := {}
+var evening := false
 var _last := {}
 var _selections := {}
 
@@ -34,6 +39,13 @@ func build(scene: World) -> void:
 		if key in ["households","family_tree","christmas_mode"]:
 			sync())
 	sync()
+
+
+## Called while nobody is looking (VillageEvening), and in the morning.
+func gather(home: bool) -> void:
+	if evening != home:
+		evening = home
+		sync()
 
 
 func sync() -> void:
@@ -61,6 +73,14 @@ func sync() -> void:
 			var from: String = returning[posmod(day-1, returning.size())]
 			next["hearth" if next.has("home") else "home"] = next[from]
 			next.erase(from)
+	if evening:
+		var free := TOGETHER.filter(func(spot: String) -> bool: return not next.has(spot))
+		for spot: String in next.keys():
+			if spot not in TOGETHER:
+				var person: Dictionary = next[spot]
+				next.erase(spot)
+				if not free.is_empty():
+					next[free.pop_front()] = person
 	if _selections == next and _last.get("winter") == Christmas.on():
 		return
 	_selections = next

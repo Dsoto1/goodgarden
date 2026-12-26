@@ -6,6 +6,7 @@ render_mode specular_disabled, cull_back;
 #include "res://shaders/storybook_common.gdshaderinc"
 #include "res://shaders/patterns.gdshaderinc"
 #include "res://shaders/daylight.gdshaderinc"
+#include "res://shaders/evening_lamps.gdshaderinc"
 uniform sampler2D pigment : filter_linear_mipmap, repeat_enable;
 // Small animals: too low to hide the child, so the camera never cuts them
 // away (see_through.gdshaderinc). The hen being petted keeps her head.
@@ -126,7 +127,9 @@ void fragment() {
 	}
 	EMISSION = emission_color;
 	if (window_pane) {
-		float lamplight = clamp(0.10 + 0.86 * gg_dusk + 0.27 * gg_rain + 0.5 * gg_christmas, 0.0, 1.0);
+		// Every window has its own moment in the evening (Palette.pane).
+		float lit = lamp_lit(clamp((1.0 - c.a) * 2.0, 0.0, 1.0));
+		float lamplight = clamp(0.10 + 0.86 * lit + 0.27 * gg_rain + 0.5 * gg_christmas, 0.0, 1.0);
 		float pane = fract((world_pos.x + world_pos.z - world_pos.y * .66) * 1.46);
 		float glint = smoothstep(.71,.80,pane) - smoothstep(.83,.93,pane);
 		glint += .6 * (1. - smoothstep(.006,.03,abs(pane-.64)));

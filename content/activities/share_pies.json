@@ -64,6 +64,14 @@
 			},
 			"feedback": {
 				"all_good": "Fair shares: {n} slices each! That's half a pie for every table."
+			},
+			"oldest": {
+				"primitive": "share_loaf",
+				"speaker": "tobias",
+				"parts": 8,
+				"orders": [{"part": "1/2", "name": "The long table"}, {"part": "1/4", "name": "The small table"}],
+				"left": ["1/8", "1/4", "1/2"],
+				"prompt": "Eight slices: eighths! Lay half of them on one plate and a quarter on the other."
 			}
 		}
 	],
@@ -103,5 +111,25 @@
 	"replay": "once",
 	"real_world_invitation": "rw_share_snack",
 	"journal_line": "I shared the apple pie slices fairly among the tables.",
-	"unavailable_text": "The pies are shared."
+	"unavailable_text": "The pies are shared.",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "tobias",
+				"text": "A great round apple bread, made with the apples you picked! I've cut it into eight slices: eighths."
+			},
+			{
+				"speaker": "tobias",
+				"text": "The long table gets half of it, and the small table a quarter. Would you put them on the plates?"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "tobias",
+				"text": "Two quarters make a half, and two eighths make a quarter. And sharing makes everything taste better!",
+				"button": "Thank you, Mr. Tobias"
+			}
+		],
+		"journal_line": "I shared Mr. Tobias's apple bread: half for the long table, and a quarter for the small one."
+	}
 }

@@ -36,9 +36,8 @@ func _home(message := "") -> void:
 	_clear()
 	if message:
 		add_child(UiStyle.label(message, "PromptLabel"))
-	_button(self, "Our family in the village", "home", _house, true)
-	add_child(UiStyle.label("Connect this garden", "PromptLabel"))
-	add_child(UiStyle.label("Allow one picture gift with a preset note per sibling each game day, both ways. Only the latest stays on display. Disconnecting hides both cards. Anyone here can open any garden.", "SmallLabel"))
+	add_child(UiStyle.label("Siblings", "PromptLabel"))
+	add_child(UiStyle.label("Connected gardens can send each other one picture gift with a preset note each game day. Disconnecting hides both cards.", "SmallLabel"))
 	var count := 0
 	for slot in range(1, SaveService.GARDENS + 1):
 		var person := Family.peer(slot)
@@ -50,23 +49,27 @@ func _home(message := "") -> void:
 		var connected: bool = not person.token.is_empty()
 		_button(row, ("Disconnect " if connected else "Connect ") + person.name, person.icon, _toggle.bind(person), not connected)
 		if connected:
-			_button(row, "Kindness ideas", "heart", _ideas.bind(person))
+			_button(row, "Suggest something kind", "heart", _ideas.bind(person))
 			for side in ["sent", "received"]:
 				var card: Dictionary = person[side]
 				if not card.is_empty():
-					var older: bool = person.older if side == "sent" else Settings.get_value("work_level") == "older"
+					var older: bool = person.older if side == "sent" else LearningRecord.level_for() != "younger"
 					add_child(UiStyle.label(("%s %s · %s · %s" % ["To" if side == "sent" else "From", person.name, Family.GIFTS[card.gift], Family.words(card.note, card.older, older)]), "SmallLabel"))
 	if count == 0:
-		add_child(UiStyle.label("To add a sibling, choose Family gardens on the title screen. You can still build a tree here.", "SmallLabel"))
-	add_child(UiStyle.label("Our family tree", "PromptLabel"))
-	add_child(UiStyle.label("One shared tree on this device. Only show it to gardens that share these relationships. Use familiar names, not private details. The tree and connections aren’t in garden backups.", "SmallLabel"))
+		add_child(UiStyle.label("No other gardens yet. Add one from the main menu.", "SmallLabel"))
+	add_child(UiStyle.label("Family tree", "PromptLabel"))
+	add_child(UiStyle.label("One tree is shared by all gardens on this device. Use familiar names, not private details. It is not included in backups.", "SmallLabel"))
 	var allow := CheckButton.new()
 	allow.text = "Show the tree in this garden"
 	allow.custom_minimum_size.y = 58
 	allow.button_pressed = Family.can_read()
 	allow.toggled.connect(Family.share_tree)
 	add_child(allow)
-	_button(self, "Add a relative", "tree", _edit.bind({}), true)
+	var do := HFlowContainer.new()
+	do.add_theme_constant_override("h_separation", 8)
+	add_child(do)
+	_button(do, "Add a relative", "tree", _edit.bind({}), true)
+	_button(do, "Who lives in the village", "home", _house)
 	var names := {"": "the children"}
 	for p in Family.tree():
 		names[p.id] = p.name
@@ -86,9 +89,9 @@ func _toggle(person: Dictionary) -> void:
 
 func _ideas(person: Dictionary) -> void:
 	_clear()
-	add_child(UiStyle.label("For this gardener to do for " + person.name, "PromptLabel"))
-	add_child(UiStyle.label("Choose one for the next available weekday letter. Edit or remove it in Letters. Disconnecting won’t erase a letter.", "SmallLabel"))
-	var older: bool = Settings.get_value("work_level") == "older"
+	add_child(UiStyle.label("Suggest something kind for " + person.name, "PromptLabel"))
+	add_child(UiStyle.label("Goes into the next free weekday letter. You can edit it under Letters.", "SmallLabel"))
+	var older: bool = LearningRecord.level_for() != "younger"
 	var ideas := [
 		"Ask %s what they would like to play and let them teach you." if older else "Let %s pick a game to play together.",
 		"Ask %s what would help today. Could you do one small part together?" if older else "Help %s put away a toy.",
@@ -108,7 +111,7 @@ func _assign(text: String) -> void:
 func _edit(person: Dictionary, from_house := false) -> void:
 	_clear()
 	var id: String = person.get("id", "")
-	add_child(UiStyle.label("Someone in our family", "PromptLabel"))
+	add_child(UiStyle.label("Relative" if id else "New relative", "PromptLabel"))
 	var nickname := LineEdit.new()
 	nickname.placeholder_text = "Name the children know, like Grandma Rose"
 	nickname.max_length = 32
@@ -157,7 +160,7 @@ func _edit(person: Dictionary, from_house := false) -> void:
 	add_child(remembered)
 	var actions := HFlowContainer.new()
 	add_child(actions)
-	var save := _button(actions, "Save to tree", "tree", func() -> void:
+	var save := _button(actions, "Save", "tree", func() -> void:
 		if Family.store_person(id, nickname.text, Family.RELATIONS[role.selected], _anchors[anchor.selected], memory.text, remembered.button_pressed, origin.text):
 			if from_house:
 				_house()
@@ -184,12 +187,12 @@ func _confirm(person: Dictionary) -> void:
 
 func _house() -> void:
 	_clear()
-	add_child(UiStyle.label("Our family in the village", "PromptLabel"))
-	add_child(UiStyle.label("Choose together who appears in this garden. Only people you place can come home. Those who share a spot take turns each day.", "SmallLabel"))
+	add_child(UiStyle.label("Who lives in the village", "PromptLabel"))
+	add_child(UiStyle.label("Choose who appears in this garden, and where. People who share a place take turns by day.", "SmallLabel"))
 	var controls := HFlowContainer.new()
 	add_child(controls)
-	_button(controls, "Add to family tree", "tree", _edit.bind({}, true), true)
-	_button(controls, "Family settings", "back", _home)
+	_button(controls, "Add a relative", "tree", _edit.bind({}, true), true)
+	_button(controls, "Back", "back", _home)
 	var saved := {}
 	for member in Family.household():
 		saved[member.id] = member.style
@@ -205,8 +208,8 @@ func _house() -> void:
 		row.add_child(title)
 		_button(row, "Change" if style else "Choose look", "paint", _portrait.bind(person,style),style.is_empty())
 		if style:
-			_button(row,"Stay in album","book",_save_role.bind(person.id,{}))
-	add_child(UiStyle.label("These choices stay on this device. A grown-up can come home from work when the child sets the table. People in loving memory stay in the album.", "SmallLabel"))
+			_button(row,"Album only","book",_save_role.bind(person.id,{}))
+	add_child(UiStyle.label("People marked “In loving memory” stay in the album.", "SmallLabel"))
 
 
 func _save_role(id: String, style: Dictionary) -> void:

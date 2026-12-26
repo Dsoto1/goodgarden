@@ -105,6 +105,25 @@
 			},
 			"feedback": {
 				"all_good": "My stall looks wonderful! Just what the list said."
+			},
+			"oldest": {
+				"primitive": "spend_well",
+				"speaker": "greta",
+				"purse": 40,
+				"need": ["jam_jar", "bread_roll"],
+				"at_least": 5,
+				"write": "cost",
+				"goods": [
+					{"item": "jam_jar", "name": "jam", "price": 9},
+					{"item": "bread_roll", "name": "buns", "price": 6},
+					{"item": "honey", "name": "honey", "price": 11},
+					{"item": "cheese", "name": "cheese", "price": 14},
+					{"item": "pretzel", "name": "pretzels", "price": 5},
+					{"item": "apple", "name": "apples", "price": 4},
+					{"item": "cake", "name": "a cake", "price": 13},
+					{"item": "pear", "name": "pears", "price": 7}
+				],
+				"prompt": "Buy for my stall: jam and buns, and three more things that you choose. You have 40 coins."
 			}
 		}
 	],
@@ -124,5 +143,24 @@
 	"replay": "once",
 	"real_world_invitation": "rw_read_list",
 	"journal_line": "I stocked Mrs. Greta's stall for Bellhaven's winter market.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "greta",
+				"text": "Welcome to Bellhaven, my dear! Sam told me you'd come. The winter market opens today!"
+			},
+			{
+				"speaker": "greta",
+				"text": "My stall is still empty. Here are forty coins. People always ask for jam and buns; choose three more things, and mind the money!"
+			}
+		],
+		"outro": [
+			{
+				"speaker": "greta",
+				"text": "Now we're ready for customers, and you chose so well! Look how the lanterns are going up along the high street."
+			}
+		],
+		"journal_line": "I bought the goods for Mrs. Greta's stall at Bellhaven's winter market, and added up what they cost."
+	}
 }

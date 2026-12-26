@@ -98,10 +98,19 @@ func _gui_input(event: InputEvent) -> void:
 		var at := (event as InputEventMouseButton).position
 		for i in _lines.size():
 			if _lines[i].has_point(at):
-				AudioService.narrate(line_text(i), true)
+				_read_line(i)
 				prompt_changed.emit(line_text(i))
 				accept_event()
 				return
+
+
+func words_to_read() -> PackedStringArray:
+	return PackedStringArray() if config.get("pictures", true) else PackedStringArray(range(order.size()).map(line_text))
+
+
+func _read_line(i: int) -> void:
+	if AudioService.narrate(line_text(i), true):
+		was_spoken(line_text(i))
 
 
 func _on_grabbed(p: DragPiece) -> void:
@@ -182,7 +191,7 @@ func show_hint() -> void:
 	for i in order.size():
 		var kind := str(order[i]["item"])
 		if count_in_basket(kind) != int(order[i]["count"]):
-			AudioService.narrate(line_text(i), true)
+			_read_line(i)
 			prompt_changed.emit(tr("Read this line: %s. Count them into the basket.") % line_text(i))
 			Sparkle.burst(self, _lines[i].get_center())
 			return

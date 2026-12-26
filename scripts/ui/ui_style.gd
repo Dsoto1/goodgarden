@@ -8,6 +8,8 @@ const INK := Color("3b2a1e")
 const PAPER := Color("f7ecd3")
 const PAPER_EDGE := Color("c9a675")
 const FONT_PATH := "res://assets/third_party/fonts/eb_garamond/EBGaramond-wght.ttf"
+## The few signs it doesn't have: a star, a tick, a sharp (tools/make_marks_font.py).
+const MARKS_PATH := "res://assets/fonts/marks.ttf"
 
 static var _font: Font
 
@@ -19,6 +21,7 @@ static func font() -> Font:
 		var v := FontVariation.new()
 		v.base_font = base
 		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
+		v.fallbacks = [load(MARKS_PATH) as Font]
 		_font = v
 	return _font
 const LEAF := Color("6f9a52")
@@ -41,6 +44,7 @@ static func build_theme(factor: float) -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
 	t.default_font_size = roundi(26 * factor)
+	t.set_constant("plain", "Button", 0) # pictures on buttons, also inside the grown-ups' plain pages
 	t.set_color("font_color", "Label", INK)
 	_variation(t, "PromptLabel", "Label", roundi(30 * factor))
 	_variation(t, "SmallLabel", "Label", roundi(23 * factor))

@@ -1,0 +1,12 @@
+{
+	"id": "spelling",
+	"subject": "spelling",
+	"skills": [
+		{"id": "spelling.sounds.match", "strand": "sounds", "level": "younger", "label": "Matching letters to sounds", "can": "Puts wooden letters in place as each sound is said.", "after": ["reading.sounds.first"]},
+		{"id": "spelling.words.short", "strand": "words", "level": "older", "label": "Spelling short words", "can": "Spells a three-letter word by its sounds, with no letters shown.", "after": ["spelling.sounds.match", "reading.sounds.blend"], "look_for": "Writes 'jam' for a jar label."},
+		{"id": "spelling.words.two_letters", "strand": "words", "level": "older", "label": "Spelling with two-letter sounds", "can": "Uses a letter pair such as sh or ee where a word needs it.", "after": ["spelling.words.short", "reading.sounds.two_letters"]},
+		{"id": "spelling.words.longer_sounds", "strand": "words", "level": "older", "label": "Spelling four-letter words", "can": "Spells words such as milk and pets, hearing every sound.", "after": ["spelling.words.short"]},
+		{"id": "spelling.words.common", "strand": "words", "level": "oldest", "label": "Spelling common words", "can": "Spells everyday words that don't follow their sounds.", "after": ["spelling.words.two_letters", "reading.words.common"], "proposed": "Boards so far keep to words with a picture."},
+		{"id": "spelling.words.patterns", "strand": "words", "level": "oldest", "label": "Word families and endings", "can": "Uses a known word to spell another: light, night, lights.", "after": ["spelling.words.two_letters"], "proposed": "Nothing in the garden asks for this yet."}
+	]
+}

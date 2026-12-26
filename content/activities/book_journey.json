@@ -150,6 +150,18 @@
 			"feedback": {
 				"all_good": "You've reached {place}, and the book is safe and dry!"
 			}
+		},
+		{
+			"id": "when",
+			"primitive": "set_clock",
+			"levels": ["oldest"],
+			"speaker": "elias",
+			"mode": "later",
+			"start": "8:20",
+			"minutes": 135,
+			"step": 5,
+			"about": "You set off at",
+			"prompt": "It's 8:20 now, and the road takes two hours and a quarter. When will you be in Bellhaven?"
 		}
 	],
 	"outro": [

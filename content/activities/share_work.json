@@ -63,7 +63,8 @@
 			},
 			"feedback": {
 				"all_good": "Fair shares: {n} nails each! Many hands make light work."
-			}
+			},
+			"oldest": {"total": 25, "ask": true}
 		}
 	],
 	"outro": [

@@ -105,7 +105,8 @@ func _build_job_spots() -> void:
 		it.conditions = [{"can_start": activity}] + spot.get("conditions", [])
 		if not _job_spots.has(at):
 			_job_spots[at] = []
-		_job_spots[at].append({"prop": holder, "use": it, "from_day": from_day, "until_day": until_day})
+		_job_spots[at].append({"prop": holder, "use": it, "from_day": from_day, "until_day": until_day,
+			"returns_after": from_day + 5 - (from_day - 1) % 7 if spot.get("comes_back", false) else until_day})
 
 
 func _sync_job_spots() -> void:
@@ -118,9 +119,14 @@ func _sync_job_spots() -> void:
 		for job: Dictionary in jobs:
 			if Days.current_day < job.from_day or Days.current_day > job.until_day:
 				continue
+			# After its own week the bench only comes out for a day when the
+			# work can be done again, and stays until that day is over.
+			var offered := WorldState.matches(job.use.conditions)
+			if Days.current_day > job.returns_after and not offered and int(WorldState.get_fact("activity.%s.last_day" % job.use.get_meta(&"activity"), 0)) != Days.current_day:
+				continue
 			if job.prop.get_child_count() > 0:
 				prop = job.prop # a shared basket stays if the new job has no prop
-			if (pick.is_empty() or job.from_day > pick.from_day) and WorldState.matches(job.use.conditions):
+			if (pick.is_empty() or job.from_day > pick.from_day) and offered:
 				pick = job
 		if not pick.is_empty() and pick.prop.get_child_count() > 0:
 			prop = pick.prop
@@ -144,10 +150,22 @@ func sync_with_world() -> void:
 	pass
 
 
+## For what is built from facts, piece by piece. True the first time and when
+## `made_of` isn't what it was: then the old pieces go and new ones are due.
+## Every fact of every job comes past here, and few have to do with an orchard.
+func due(holder: Node3D, made_of: Array) -> bool:
+	if holder.has_meta(&"made_of") and holder.get_meta(&"made_of") == made_of:
+		return false
+	holder.set_meta(&"made_of", made_of.duplicate(true))
+	for c in holder.get_children():
+		c.queue_free()
+	return true
+
+
 func _on_fact_changed(key: String, _value: Variant) -> void:
 	# These record the time of a visit. No scenery or workbench depends on
 	# them. A smile should never rebuild the orchard and the child's beds.
-	if key.begins_with("friendship.heard.") or key == "valley.free_evening_day":
+	if key.begins_with("friendship.heard.") or key.begins_with(VillageStories.SAID) or key == "valley.free_play":
 		return
 	# Activity counters and personal history can unlock jobs, but only
 	# the associated world effects (a bed, a sign, etc.) change scenery.

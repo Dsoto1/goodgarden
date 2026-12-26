@@ -374,7 +374,7 @@ func refresh_voices() -> void:
 	_told_no_voice = false
 
 
-## Lets a grown-up hear one voice in the Parent Garden, even before reading
+## Lets a grown-up hear one voice in the Parent Academy, even before reading
 ## aloud is on. Children cannot reach this: it is only behind the grown-ups'
 ## gate, and the reading voice's volume still applies.
 func preview_voice(id: String, text: String) -> bool:

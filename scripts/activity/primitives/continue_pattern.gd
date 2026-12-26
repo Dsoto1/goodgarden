@@ -18,7 +18,9 @@ extends ActivityStep
 ##   look: "border" | "path" | "plank" | "bunting"   a soil border, a path of
 ##         earth, a painted plank, or a string of bunting (default "border")
 ## Feedback keys: "wrong", "all_good".
-## Result: {"unit": [kind], "length": int}
+## Result: {"unit": [kind], "length": int, "row": [kind]}, the row being the
+## pieces as they lie on the board, first to last (KeptPattern puts it out in
+## the world).
 
 const PLACE := Vector2(74, 74)
 
@@ -131,6 +133,7 @@ func _on_dropped(p: DragPiece) -> void:
 		reject(p, p.home)
 		return
 	target.put(p)
+	came_right(p)
 	p.draggable = false
 	tween_to(p, target.center() - p.size / 2.0, 0.12)
 	AudioService.play("place")
@@ -140,7 +143,7 @@ func _on_dropped(p: DragPiece) -> void:
 			return
 	say("all_good", "The pattern goes all the way along. Beautiful!")
 	AudioService.play("step")
-	finish({"unit": unit.duplicate(), "length": places.size()})
+	finish({"unit": unit.duplicate(), "length": places.size(), "row": places.map(func(p: DropSlot) -> String: return (p.contents[0] as DragPiece).kind)})
 
 
 func _draw() -> void:

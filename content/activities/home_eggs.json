@@ -54,18 +54,19 @@
 			"supply_label": "the nest box",
 			"spare": 1,
 			"older": {
-				"counts": [
-					4,
-					2,
-					3
-				],
+				"counts": [4, 2, 3],
 				"show_dimples": false,
 				"prompt": "Each basket has a number. Put that many eggs in it: four for our kitchen, two for Mr. Tobias, three for Mrs. Ruth.",
-				"hint": "Read the number on the basket, then count the eggs in, one at a time."
+				"hint": "Read the number on the basket, then count the eggs in, one at a time.",
+				"ask": "sum"
 			},
 			"feedback": {
 				"full": "That basket has all its eggs. Try another basket.",
 				"all_good": "Every basket has its eggs, and not one cracked!"
+			},
+			"oldest": {
+				"counts": [6, 5, 8],
+				"prompt": "Each basket has a number. Put that many eggs in it: six for our kitchen, five for Mr. Tobias, eight for Mrs. Ruth."
 			}
 		}
 	],

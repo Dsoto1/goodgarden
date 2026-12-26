@@ -39,6 +39,31 @@
 	],
 	"steps": [
 		{
+			"id": "about_sam",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "narrator",
+			"heading": "About my grandson",
+			"from": "Ruth",
+			"lines": [
+				"Sam lives in Bellhaven, on the far side of the hills.",
+				"He likes maps best of all, and draws every street he walks down.",
+				"The post cart leaves on Thursday, so your letter has to be ready by then.",
+				"He was very small when he last came here. It's time he saw the valley again!"
+			],
+			"questions": [
+				{"ask": "What does Sam like best?", "line": 1},
+				{"ask": "When does your letter have to be ready?", "line": 2},
+				{
+					"ask": "What does Mrs. Ruth hope for?",
+					"choices": ["That Sam comes to visit", "That Sam sends a map", "That Sam gets well soon"],
+					"answer": 0,
+					"line": 3
+				}
+			],
+			"prompt": "Mrs. Ruth has written down a few things about Sam. Read them, and find the line that gives the answer."
+		},
+		{
 			"id": "letter",
 			"primitive": "compose_letter",
 			"speaker": "narrator",

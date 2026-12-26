@@ -1,0 +1,34 @@
+{
+	"id": "curriculum_sample",
+	"comment": "A made-up garden for tools/ask_curriculum.tscn. No real child's garden was read for it. 'garden' has the shape of a save, 'record' that of LearningRecord.read(), 'plan' that of the \"items\" in LearningPlan.papers(child).",
+	"placement": {"math": "older", "": "younger"},
+	"garden": {
+		"days": {"current_day": 52},
+		"world": {"garden.bed_1": {"planted_day": 1}, "music.songs.0": 6, "family.settings.work_level": "younger", "activity.home_set_table.completed": 3, "activity.home_set_table.last_day": 4},
+		"journal": [
+			{"day": 8, "kind": "found", "text": "", "ref": "room_picture_1"},
+			{"day": 11, "kind": "real_world", "text": "", "ref": "rw_shape_hunt", "tried": true}
+		],
+		"observations": [
+			{"day": 5, "kind": "activity_started", "activity": "garden_look_closely", "data": {}},
+			{"day": 5, "kind": "activity_completed", "activity": "garden_look_closely", "data": {}},
+			{"day": 7, "kind": "activity_started", "activity": "good_shepherd", "data": {}},
+			{"day": 7, "kind": "retold", "activity": "good_shepherd", "data": {"seconds": 150}},
+			{"day": 7, "kind": "activity_completed", "activity": "good_shepherd", "data": {}},
+			{"day": 16, "kind": "activity_started", "activity": "garden_weed", "data": {}},
+			{"day": 16, "kind": "self_correction", "activity": "garden_weed", "data": {}},
+			{"day": 16, "kind": "activity_completed", "activity": "garden_weed", "data": {}},
+			{"day": 40, "kind": "activity_started", "activity": "market_buy", "data": {}},
+			{"day": 40, "kind": "help_requested", "activity": "market_buy", "data": {}},
+			{"day": 40, "kind": "activity_completed", "activity": "market_buy", "data": {}}
+		]
+	},
+	"record": {
+		"share_rolls": {"times": 1, "alone": 1, "level": "younger", "first": 45, "last": 45, "days": 1, "known": true},
+		"share_seeds": {"times": 2, "alone": 2, "level": "older", "first": 51, "last": 52, "days": 2, "known": true},
+		"cart_route": {"times": 1, "alone": 1, "level": "younger", "first": 26, "last": 26, "days": 1, "known": true}
+	},
+	"plan": [
+		{"id": "p1", "lesson": "offline.rw_pour_home", "unit": "", "date": "2026-12-20", "state": "done", "by": "parent", "done_on": "2026-12-20", "note": "Poured the juice for everyone."}
+	]
+}

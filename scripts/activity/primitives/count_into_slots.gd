@@ -18,10 +18,12 @@ extends ActivityStep
 ##   supply_label: text      name beside the supply (default "seed bowl")
 ##   spare: int              extra pieces in the supply (default 2)
 ##   show_dimples: bool      default true; false for children ready for less support
+##   ask: "count" | "sum" | "times"    afterwards the child writes how many there
+##                           are altogether; the paper says 6 + 6 + 6 or 3 × 6
 ## Feedback keys: "full" and "all_good"; "{n}" in them becomes the place's
 ## count. Number words fit both levels: "{each}" (pieces in each place),
 ## "{places}", "{total}" and "{skip}" (counting on by each place: "five, ten,
-## fifteen"); "{Each}" and the rest start a sentence.
+## fifteen"); "{Each}" and the rest start a sentence. "write" asks for the sum.
 ## Result: {"slots": int, "per_slot": int, "pieces": int} (+ "counts" when given)
 
 var holes: Array[DropSlot] = []
@@ -61,7 +63,7 @@ func _build() -> void:
 	var kind := str(config.get("piece", "bean_seed"))
 	for i in total:
 		# Rolls and hay bundles are a little bigger than seeds and drops.
-		var p := DragPiece.create(kind, Vector2(40, 30) if _baskets() else Vector2(30, 22))
+		var p := DragPiece.create(kind, Vector2(40, 30) if _baskets() else Vector2(30, 22), {"plain": _counts.max() > 5})
 		p.home = _bowl + _bowl_offset(i, total) - p.size / 2.0
 		p.position = p.home
 		p.dropped.connect(_on_dropped)
@@ -103,17 +105,22 @@ func _bowl_offset(i: int, total: int) -> Vector2:
 
 
 func reset_step() -> void:
+	clear_sum()
 	for h in holes:
 		h.contents.clear()
 		h.queue_redraw()
 	for p in pieces:
 		p.placed_in = null
+		p.draggable = true
+		p.show()
 		tween_to(p, p.home)
 	prompt_changed.emit(tr(str(config.get("prompt", ""))))
 	queue_redraw()
 
 
 func show_hint() -> void:
+	if hint_sum():
+		return
 	super.show_hint()
 	for h in holes:
 		if h.contents.size() < _count_of(h):
@@ -203,6 +210,35 @@ func _check() -> void:
 			return
 	for p in pieces:
 		p.draggable = false
+	if config.has("ask") and sum == null:
+		_ask()
+	else:
+		_finish()
+
+
+## How many is that? The box of numbers lies where the pieces came from.
+func _ask() -> void:
+	for p in pieces:
+		if p.placed_in == null:
+			p.hide()
+	var numbers := PackedStringArray(_counts.map(func(n: int) -> String: return str(n)))
+	var so_far := 0
+	var on := PackedStringArray()
+	for n in _counts:
+		so_far += n
+		on.append(str(so_far))
+	on.resize(maxi(1, on.size() - 1)) # the last one is for the child
+	var parts: Array = [tr("Altogether:"), _needed()]
+	match str(config.ask):
+		"sum": parts = [" + ".join(numbers) + " =", _needed()]
+		"times": parts = ["%d × %d =" % [_counts.size(), _per_slot], _needed()]
+	# Watered beans stand tall: there the paper lies below them.
+	var tall := _container() == "plant"
+	ask_sum(parts, Rect2(170, 352, 660, 84) if tall else Rect2(170, 8, 660, 92), Rect2(36, 444, 928, 112) if tall else Rect2(36, 410, 928, 134), "How many are there altogether? Write it on the paper.", \
+		tr("Count on, one after the other: %s…") % ", ".join(on), _finish)
+
+
+func _finish() -> void:
 	say_count("all_good", "Every hole has {n} seeds.", _per_slot)
 	AudioService.play("step")
 	var result := {"slots": holes.size(), "per_slot": _per_slot, "pieces": _needed()}
@@ -265,6 +301,9 @@ func _draw() -> void:
 				draw_arc(c, 42, 0, TAU, 32, Color(1, 0.95, 0.7), 4.0)
 			if _cover > 0.0:
 				_mound(c, _cover)
+	draw_sum()
+	if sum:
+		return
 	# The supply: a bowl of seeds, or a cloth-lined bread tray.
 	if config.get("piece", "bean_seed") == "bean_seed" and not config.has("supply_color"):
 		_seed_bowl()

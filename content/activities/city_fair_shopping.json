@@ -89,6 +89,24 @@
 			},
 			"feedback": {
 				"all_good": "Just right! Our picnic basket is filling up."
+			},
+			"oldest": {
+				"primitive": "spend_well",
+				"speaker": "greta",
+				"purse": 50,
+				"need": ["bread_roll", "cheese"],
+				"at_least": 5,
+				"goods": [
+					{"item": "bread_roll", "name": "rolls", "price": 12},
+					{"item": "cheese", "name": "cheese", "price": 18},
+					{"item": "apple", "name": "apples", "price": 9},
+					{"item": "honey", "name": "honey", "price": 15},
+					{"item": "pear", "name": "pears", "price": 8},
+					{"item": "pretzel", "name": "pretzels", "price": 4},
+					{"item": "cake", "name": "a cake", "price": 25},
+					{"item": "grapes", "name": "grapes", "price": 7}
+				],
+				"prompt": "Pack our picnic: rolls and cheese, and three more things that you choose. You have 50 coins."
 			}
 		}
 	],
@@ -108,5 +126,19 @@
 	"replay": "free",
 	"real_world_invitation": "rw_shop_home",
 	"journal_line": "I bought things for the summer fair in Bellhaven.",
-	"unavailable_text": "Done for today. Thank you!"
+	"unavailable_text": "Done for today. Thank you!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "greta",
+				"text": "The Bellhaven summer fair is on Friday! Sam and I are making a picnic for it."
+			},
+			{
+				"speaker": "greta",
+				"text": "Here are fifty coins. We must have rolls and cheese; the rest you may choose. Will it be enough?"
+			}
+		],
+		"outro": [{"speaker": "greta", "text": "What a feast! Sam's already peeking in the basket."}],
+		"journal_line": "I chose a picnic for the Bellhaven summer fair, and the coins were enough."
+	}
 }

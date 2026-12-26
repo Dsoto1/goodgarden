@@ -191,6 +191,17 @@
 			"feedback": {
 				"mismatch": "That loaf doesn't fit there. Look at the shape.",
 				"all_good": "Every loaf is in its place. Into the oven they go!"
+			},
+			"oldest": {
+				"primitive": "plant_rows",
+				"speaker": "tobias",
+				"look": "crates",
+				"total": 24,
+				"ways": 3,
+				"plant": "bread_roll",
+				"one": "bun",
+				"many": "buns",
+				"prompt": "Twenty-four buns, and the same number on every tray. How could they lie? Find three ways."
 			}
 		}
 	],
@@ -210,5 +221,18 @@
 	"replay": "once",
 	"real_world_invitation": "rw_bake_together",
 	"journal_line": "I loaded the oven with Lantern Night buns with Mr. Tobias.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "tobias",
+				"text": "Lantern Night buns! Round and golden, like little lanterns. We'll take a whole basket to Bellhaven."
+			},
+			{
+				"speaker": "tobias",
+				"text": "Would you please lay them on the trays? The same number on each, so that they all bake alike."
+			}
+		],
+		"journal_line": "I laid out twenty-four Lantern Night buns with Mr. Tobias, and found three ways to do it."
+	}
 }

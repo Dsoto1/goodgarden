@@ -63,6 +63,14 @@
 			},
 			"feedback": {
 				"all_good": "{Each} slices each. Fair and square, and plenty for all!"
+			},
+			"oldest": {
+				"primitive": "share_loaf",
+				"speaker": "tobias",
+				"cuts": [4, 6, 8, 12],
+				"orders": [{"part": "1/3", "name": "Mr. Silas"}, {"part": "1/4", "name": "Mrs. Greta and Sam"}],
+				"left": ["1/3", "5/12", "1/2"],
+				"prompt": "A third for one, and a quarter for the other. How do you cut it, so that both come out right?"
 			}
 		}
 	],
@@ -82,5 +90,24 @@
 	"replay": "once",
 	"real_world_invitation": "rw_share_fairly",
 	"journal_line": "I shared harvest pies onto plates for our friends from far away.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "tobias",
+				"text": "Guests from far away should take some of our harvest bread home with them!"
+			},
+			{
+				"speaker": "tobias",
+				"text": "Mr. Silas has the longest road, so he gets a third of this loaf. Mrs. Greta and Sam get a quarter. The rest is for us."
+			}
+		],
+		"outro": [
+			{
+				"speaker": "tobias",
+				"text": "Twelfths! I thought about that all morning, and you just did it. I can hardly wait for Friday!"
+			}
+		],
+		"journal_line": "I shared Mr. Tobias's harvest bread for the guests: a third, a quarter, and the rest for us."
+	}
 }

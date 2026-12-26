@@ -378,7 +378,8 @@ func _pointer_at(screen_pos: Vector2, meant: Interactable = null) -> void:
 
 
 ## The ground round something to use, where the child would stand for it. A tap
-## there means that thing too, except for a child who stands there already.
+## there means that thing too, except for a child who stands there already, and
+## except for seats.
 func _spot_under(from: Vector3, direction: Vector3, ground: Vector3) -> Interactable:
 	var end := ground if ground != Vector3.INF else from + direction * 200.0
 	var ray := PhysicsRayQueryParameters3D.create(from, end, MeshKit.LAYER_INTERACTABLE)
@@ -390,7 +391,7 @@ func _spot_under(from: Vector3, direction: Vector3, ground: Vector3) -> Interact
 		if hit.is_empty():
 			return null
 		var target := hit.collider as Interactable
-		if target and target.is_available() and Interaction.in_view(camera, target, global_position):
+		if target and not target.is_seat and target.is_available() and Interaction.in_view(camera, target, global_position):
 			if target.is_door() or _level(target.global_position - global_position).length() > target.reach + 0.5:
 				return target
 		skipped.append(hit.rid)

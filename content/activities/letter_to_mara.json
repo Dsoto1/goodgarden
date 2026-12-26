@@ -35,6 +35,31 @@
 	],
 	"steps": [
 		{
+			"id": "about_mara",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "narrator",
+			"heading": "About Captain Mara",
+			"from": "Brother Elias",
+			"lines": [
+				"Captain Mara has been at sea since she was fourteen.",
+				"She finds her way by the stars, for there are no signposts on the water.",
+				"In winter her ship lies in the harbour, and she mends the sails.",
+				"That is when she likes letters best, because the evenings are long."
+			],
+			"questions": [
+				{"ask": "How does she find her way?", "line": 1},
+				{"ask": "What does she do in winter?", "line": 2},
+				{
+					"ask": "Why is now a good time to write?",
+					"choices": ["She is out at sea", "She has long evenings to read", "She has lost her way"],
+					"answer": 1,
+					"line": 3
+				}
+			],
+			"prompt": "Brother Elias has written down what he knows about her. Read it, and find the line that gives the answer."
+		},
+		{
 			"id": "letter",
 			"primitive": "compose_letter",
 			"speaker": "narrator",

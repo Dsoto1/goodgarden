@@ -45,12 +45,14 @@ func build() -> void:
 	path([Vector3(-8.0, 0, 2.0), Vector3(-6.0, 0, -5.6)], 1.2, "path")
 	for t: Array in [["tree_a", Vector3(-13.0, 0, -11.0)], ["tree_b", Vector3(-13.5, 0, 11.0)], ["grove_b_small", Vector3(2.0, 0, -12.0)], ["tree_a", Vector3(2.5, 0, 11.5)]]:
 		Props.place(self, str(t[0]), t[1], t[1].x, 1.2)
-	for k in 3:
-		var duck := AnimalModel.make("bird")
-		duck.scale = Vector3.ONE * 2.6
-		duck.position = Vector3(shore + 9.0 + k * 1.2, water_y + 0.05, -3.0 + k * 1.5)
+	for k in 2:
+		var duck := preload("res://scripts/world/wonders/lake_duck.gd").resting()
+		duck.position = Vector3(shore + 9.0 + k * 1.2, water_y, -3.0 + k * 1.5)
+		duck.rotation.y = 0.5 - k * 1.1
 		add_child(duck)
-		preload("res://scripts/world/water_ripples.gd").place(self, duck.position - Vector3.UP * 0.02)
+		preload("res://scripts/world/water_ripples.gd").place(self, duck.position + Vector3.UP * 0.03)
+	# The third, a drake, goes to see what a skipping stone was.
+	preload("res://scripts/world/wonders/lake_stones.gd").place(self, shore)
 	neighbour("finn", start + Vector3(-2.0, 0, -1.4), 0.5)
 	add_anchor("lake_finn", start + Vector3(-1.4, 0, -1.0), -PI / 2.0)
 	add_activity_focus(start + Vector3(0, 0.8, 0))

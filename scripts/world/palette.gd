@@ -117,6 +117,8 @@ const PATTERNS := {
 	"cloth_cream": 8, "cloth_blue": 8, "cloth_red": 8, "cloth_green": 8, "cloth_gold": 8, "cloth_purple": 8, "felt_blue": 8,
 }
 
+const WindowLight := preload("res://scripts/world/window_light.gd")
+
 static var _materials := {}
 
 
@@ -130,6 +132,13 @@ static func mat(name: String) -> Material:
 	if _materials.has(name):
 		return _materials[name]
 	var m: Material
+	if "@" in name:
+		# A window with a moment of its own in the evening, "glass@3" of 0 to 8.
+		# It travels in the colour's alpha, so all windows still share one draw.
+		var pane := name.split("@")
+		m = Style.flat(Color(color(pane[0]), 1.0 - 0.5 * int(pane[1]) / WindowLight.TURNS), {"window_pane": true})
+		_materials[name] = m
+		return m
 	match name:
 		"water":
 			m = Style.material("water")

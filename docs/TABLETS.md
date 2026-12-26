@@ -14,6 +14,145 @@ Try tapping the picture above the yarn at the Wool Cottage. Touch all six patche
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
 
+## The one-place Parent Academy (2026-12-26, against `486fa09`)
+
+**All of this is simulated**, in the same way as the next section: Chromium without a graphics card, day 97, 900 things in the plan. Longest frame.
+
+| | Live `486fa09` | Now |
+|---|---|---|
+| From the gate to the Academy, the first time | two pages: **This week** 57 to 89 ms, then the Academy 94 to 129 ms | one page: 134 to 151 ms |
+| again | 77 to 108 ms | 86 to 92 ms |
+| While the button is held for three seconds | reading ahead came later, on **This week** | 70 to 84 ms at most, 12 frames over 33 ms |
+| Library; a word typed into it | 47 to 94 ms | 50 to 133 ms; 64 to 79 ms |
+| Schedule, units, completed work, settings | 21 to 91 ms | 22 to 87 ms |
+| All of math; one skill | 63 to 100 ms; 47 to 104 ms | 81 to 152 ms; 58 to 107 ms |
+
+The Overview now holds what two pages held, so its one first frame is longer and there is one page less to wait for. Everything the child uses measured as before. `tools/guardian_probe` waits the three seconds of the hold, as a grown-up does.
+
+## First pages and the learning pages (2026-12-26, against `5aedfe7`)
+
+**All of this is simulated.** Chromium on a computer without a graphics card, with the drawing itself left out, so it counts the game's own work. Nobody has measured an iPad, an Android tablet or Safari yet. The garden is on day 97 with 900 things in the plan. Longest frame; four runs of this version and two of the live one, unless it says otherwise.
+
+| | Live `5aedfe7` | Now |
+|---|---|---|
+| "Begin a new garden": the tap (one run each) | 367 ms | 51 ms |
+| and the longest frame while the looking glass comes | 260 ms | 135 ms |
+| Pause, the first time (one run each) | 98 ms | 40 ms |
+| Parent Academy, the first time | 307 to 343 ms | 94 to 129 ms |
+| Parent Academy, again | 306 to 323 ms | 77 to 108 ms |
+| Records | 56 to 75 ms | 43 to 46 ms |
+| Library; a word typed into it | 48 to 70 ms | 47 to 94 ms, no better: it holds more now |
+| Week, units, choices | 18 to 77 ms | 21 to 91 ms, no better |
+| **This week**, with the Academy's button | 72 to 77 ms | 57 to 89 ms, no better |
+| All of math; one skill with its evidence | weren't there | 63 to 100 ms; 47 to 104 ms |
+| Looking glass in the garden | 107 to 144 ms | 100 to 153 ms, no better |
+| Backpack, journal, scrapbook, calendar, map, pets, settings | 12 to 54 ms | 12 to 75 ms, no better |
+| The Learning Orchard (a prototype no child can open): first, again | wasn't there | 155 to 238 ms; 65 to 101 ms |
+| standing in it; moving about in it | | 13 to 18 ms; 10 to 21 ms |
+
+**A finger, walking, Christmas** (one to three runs, no change to their code in this round):
+
+- The game takes in a touch in 4 to 5 ms (9 at most), in the cottage, in the garden and on the square. The child has moved a centimetre after 3 to 4 steps of the world, 60 of which make a second. The live version does the same.
+- Three long walks: longest frame 33 to 47 ms, one or two over 33.
+- Christmas Mode on: longest frame 50 to 72 ms, spread over 9 to 18 frames. Off: 59 to 79 ms. Standing in the snowy garden 29 to 34 ms, on the square 22 to 24.
+
+**Sound.** No change either. The browser's real output was recorded: the meadow at the first touch, sound coming back after another page was in front, after a stopped clock and after an interruption, a walk over the keys, the backpack's keys, drum and cat were all heard. How long a real speaker takes can't be measured this way.
+
+**What was done**
+
+- `HeadStart` gets the looking glass ready while the title is up: its two pictures, the new child's figure, and one small picture of the child out of sight, for the shader programs of the glass's own light. Without a garden on the device this comes first, otherwise last. The first Pause shows the same small picture, so it gains as well.
+- `academy_ahead.gd` reads the Academy in pieces while **This week** stands open (since then: while the gate is in sight). Its longest piece takes 70 to 82 ms, while a parent is reading. A tap in the middle only waits for what is left.
+- The map's index is made once and only when a page asks for it. A child's evidence is worked out for the child being looked at, once, instead of for the whole family at each opening. Catalog, index and scripts take about 5 MB, and all but the scripts go when the grown-ups' page closes.
+- The orchard and the looking glass lay themselves out over several frames: what is in sight first.
+
+**What only a tablet can say:** whether the looking glass comes quickly on a first visit, when a new child taps before the title has had its few seconds; the Academy's search with the keyboard on the screen; whether 100 ms before a grown-up's page is felt at all; heat after half an hour.
+
+**Next:** the looking glass in the garden (its two pictures take 35 to 50 ms to read, the large book the rest), then the library's first page.
+
+Repeat: `python3 tools/check_web_pace.py build/web -- --only=pages,taps,learning`, or without a browser `godot --headless --path . res://tools/guardian_probe.tscn -- --only=learning`.
+
+## The levels, the learning map and the Parent Academy (2026-12-25, against the live `417b654`)
+
+Measured on a computer without a graphics card, so the numbers only compare the two versions. **No tablet has run this yet.** `tools/guardian_probe.tscn`, day 97, medium scenery, four runs each, the middle value.
+
+| | Live | Now |
+|---|---|---|
+| Scripts per picture, in the garden | 0.81 ms | 0.81 ms |
+| Scripts per picture, evening in the square | 0.82 ms | 0.84 ms |
+| From the button to a saved garden | 3.7 s | 3.2 s |
+| Building a new garden | 3.7 s | 3.5 s |
+| Going into rooms 14 and 42 | 53 and 31 ms | 14 and 15 ms |
+| A morning with rain | 25 ms | 31 ms |
+| Memory of the game's own data | 618 MB | 611 MB |
+| Draw calls, garden with 8 beds | 770 | 789 |
+| Draw calls, busy square | 695 | 704 |
+
+- **First opening of a new board:** 26 to 42 ms, like the old boards (18 to 42). The second time takes about 1 ms.
+- **Growth:** eight rooms, five boards, the backpack and a new morning leave nothing behind.
+- **Learning map and Academy:** nothing of them is read before a grown-up opens the Academy.
+- **Layout:** every board at all three levels, at 1280 × 720 and 1024 × 768, over 8,600 screens: every button is large enough and inside its board, no loose piece lies off the table or on top of another, no dialogue reaches past the screen. `tools/tablet_layout.tscn -- --level=younger|older|oldest`, one level at a time, with the two flags in the script's head.
+- **A family's gardens:** two gardens and a backup were made by the live version and opened by this one: 27 checks for old facts, levels, siblings, closing right after a job, a new morning, and restoring an old and a new backup. All passed.
+
+**With the villagers' stories and the skipping stones** (`c292c2d`, later the same day): scripts per picture 0.81 ms in the garden and 0.85 ms in the evening square, a saved garden in 3.4 s, memory 618 MB. Draw calls 792 in the garden with 8 beds and 719 in the busy square, with 3 to 4% more triangles than live. A save takes 1.8 ms and nothing grows over repeated visits. On a nearly full disk two of the four runs waited up to 345 ms for a save, so those two are left out.
+
+**To try on an iPad:** open a letter for "Reaching" and lay the number tiles; drag the saw and the clock's long hand; open the Academy, search, and plan a lesson for a child whose garden is closed.
+## A whole day's play, measured (2026-12-25, against `417b654`)
+
+**Simulated.** Chromium on a Linux computer without a graphics chip, 1180 × 820, Balanced, day 97 of a grown garden with all eight beds planted. The drawing calls are counted and left out, so the milliseconds are the game's own work. They say nothing about how fast a tablet draws. No iPad and no Safari was measured.
+
+| Longest frame, or what is drawn | Before | After |
+|---|---|---|
+| Into the Grain Store (14), first / second visit | 122 / 116 ms | 41 / 35 ms |
+| Into room 42, first / second visit | 68 / 69 ms | 39 / 52 ms |
+| Into room 9, second visit | 70 ms | 27 ms |
+| Pause, first / later | 140 / 72 ms | 83 / 33 ms |
+| Mirror, opening | 178 to 227 ms | 109 to 137 ms |
+| Mirror, while open | 1,286 draws, 414,000 triangles | 976 draws, 96,000 |
+| Map, while open | 379 draws, 327,000 triangles, 8.2 ms | 69 draws, 4,000, 5.5 ms |
+| Christmas Mode switched on | ten or more frames of about 72 ms, one of 205 | four over 33 ms, one of 188 |
+| Christmas Mode switched off | 139 ms | 48 ms |
+| One remembered fact, days 12 and 35 (native) | 121 and 148 new nodes, 3.0 ms | none, 1.7 ms |
+
+What was already good and was left alone: walking (median 9 to 11 ms, no program built on the way), rain, snow, evening, the busy square, the backpack, the piano (a touch is answered within 0.1 ms), saving (2 to 3 ms) and memory (at most 0.04 MB more for each round through eight rooms, nothing for boards, pages and mornings). About 130 of 27,000 nodes work in a frame.
+
+What did it:
+- People who share a look share finished clothes (`CharacterModel`), and the child's portrait wears the child's own.
+- The two picture sheets of the rooms stay in memory between visits (about 7 MB).
+- The mirror and the map rest the garden's picture behind them.
+- `Region.due()` leaves the orchard, oak seedlings, stepping stones and bean row standing until something about *them* changes. **Use it for whatever is built from facts.**
+
+**With the evening, the kept patterns and the first two wonders** (`e862856`): the garden, the square and the walks take as long a frame as before, with 2 to 9% more draws. Sunset, neighbours walking home, roosting birds and nightfall stay under 33 ms a frame. The ladybug and the fish sleep before and after play. The eight kept patterns change no tap in 25,200. The fish took 18 of 831 taps near the fountain that would have meant the long table, the bench or the cat behind it.
+
+Again: `python3 tools/check_web_pace.py <export> -- --only=walk,dusk,wonders` on an export that keeps `tools/`, or natively `godot --headless --fixed-fps 60 --path . res://tools/guardian_probe.tscn -- --only=rooms`. Scenarios are listed at the top of `guardian_probe.gd`.
+
+**Next, in this order:**
+1. Play the same route on a real iPad: garden, square, Grain Store, Christmas Mode, sunset. The 700 to 970 draws outdoors are the likeliest limit there, and only a tablet can say.
+2. The wait from the button to the garden: 7 s after the title has had its time, up to 12 s for a child who taps at once.
+
+### First openings and the Christmas switch (against `1e77e13`)
+
+**Simulated**, as above. Longest frame in the browser, three runs of each version.
+
+| The first time | Before | After |
+|---|---|---|
+| Christmas Mode switched on | 148 to 210 ms | 48 to 62 ms |
+| Christmas Mode switched off | 43 to 56 ms | 49 to 60 ms, no better |
+| Journal | 98 to 152 ms | 43 to 83 ms (32 to 54 ms from then on, in both) |
+| First board of the day | 44 to 73 ms | 25 to 44 ms |
+| A Bible story opens | 77 to 109 ms | 41 to 56 ms |
+| Pieces: a Bible story | 37 to 48 ms | 35 to 38 ms |
+| Pieces: picture cards in order | 76 to 105 ms | 23 to 46 ms |
+| Pieces: following directions | 57 to 83 ms | 13 to 31 ms |
+| Pieces: the magnifying glass | 50 to 70 ms | 14 to 20 ms |
+| Pieces: words, sorting, counting | 38 to 51 ms | 11 to 17 ms |
+
+- `Storybook.EVERYDAY` has four more sheets (9 MB), read while the title or the loading picture is up, and `JournalPanel.read_ahead()` reads the pictures the journal opens on.
+- `paintings_ahead.gd` unpacks the sheets of the boards (15 MB) one at a time during the opening words of the first board. Its longest frame there is 36 to 39 ms, while nothing moves. It stops as soon as there are pieces to pick up. All of these sheets stayed in memory after their first use before too, so a day with many boards ends with as much as it did. **A new sheet for boards goes into its `SHEETS`.**
+- `ChristmasTown` hangs everything up as a row of jobs, about 5 ms of work in each frame, the nearest place first, and then changes everybody's clothes the same way. A garden that is being opened still has it all at once. A test that switches Christmas on waits for `world.christmas.is_done()`.
+- The magnifying glass is tried out at the title (`Rehearsal`), so its five programs are built there.
+
+A child who taps past the opening words within about a second still waits for the sheets that are left, as before. Open then: Pause (58 to 87 ms) and the mirror (109 to 169 ms). [What became of them](#first-pages-and-the-learning-pages-2026-12-26-against-5aedfe7).
+
 ## Smooth edges (2026-12-25, against `3f61410`)
 
 The owner sent a close-up of the market stall with steps along every stripe. In a browser "Automatic" starts at Balanced, and Balanced drew the 3D picture without any edge smoothing at 31% of the pixels of a MacBook Air's screen or 38% of an iPad mini's, and enlarged it. A device that had once stepped down drew 15 to 27%. Only the letters and buttons have the screen's full sharpness.
@@ -411,7 +550,7 @@ coast in 5 s, without turning back.
 - In Backpack → Music, play all eight white keys quickly, alternate black and white keys, switch to Bells and try Listen. Close and reopen. Record missed notes, delay and whether the world resumes.
 - Tap the spines and reading table in the chapel and Bellhaven. Turn a page, return to Shelf and choose another book. In the Atrium try both walls and all four pages. Open Jesus Calms the Storm. Repeat with large text.
 - Try a gold selection outline followed by a destination tap, a wrong destination, a second tap to cancel and an ordinary drag. Cover matching, sorting, counting, sharing, sequencing, patterns, words and labels.
-- Reading voice (branch `claude/voice-picker`): open Parent Garden → Settings → Reading voice. Note which voices the list shows and which one "Best on this device" names. On an iPad, check that no joke voice (Albert, Bubbles, Zarvox) or old one (Rocko, Grandpa) is chosen. Download an Enhanced voice as the card's steps say, reload the page, choose Look for new voices and confirm it appears as "softer" and reads. On Android, note whether Google's offline voices appear at all in Chrome; the game drops any voice the browser does not mark as on the device. Tests use made-up voice lists, so these are the first real ones.
+- Reading voice (branch `claude/voice-picker`): open For grown-ups → Settings → Sound. Note which voices the list shows and which one "Best on this device" names. On an iPad, check that no joke voice (Albert, Bubbles, Zarvox) or old one (Rocko, Grandpa) is chosen. Download an Enhanced voice as the card's steps say, reload the page, choose Look for new voices and confirm it appears as "softer" and reads. On Android, note whether Google's offline voices appear at all in Chrome; the game drops any voice the browser does not mark as on the device. Tests use made-up voice lists, so these are the first real ones.
 - Check an immediate close after progress, sibling isolation and a day 167 parade. Use the [handoff](../HANDOFF.md) for the festival dates and save cases.
 
 ## Android tablet (or Amazon Fire)

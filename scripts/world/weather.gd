@@ -35,6 +35,8 @@ func build(player: Node3D) -> void:
 
 ## How golden the evening light is (set by World.set_evening).
 var evening := 0.0
+## And how far the night has come after it (World.set_night).
+var night := 0.0
 
 
 ## Rain on, the sky greyed, puddles and rainbow shown as the day says.
@@ -69,8 +71,19 @@ func paint_sky(sky: ShaderMaterial) -> void:
 	sky.set_shader_parameter("horizon_day", horizon)
 	sky.set_shader_parameter("horizon_sunset", horizon)
 	sky.set_shader_parameter("cloud_color", (Color("c3c9cf") if rain else Color(1.0, 0.98, 0.94)).lerp(Color("ffd2b8"), e))
+	if night > 0.0:
+		var n := smoothstep(0.0, 0.85, night)
+		var dark := Color("2b3a86") if not rain else Color("39436f")
+		for name: String in ["sky_day", "sky_sunset"]:
+			sky.set_shader_parameter(name, sky_col.lerp(dark, n))
+		for name: String in ["horizon_day", "horizon_sunset"]:
+			sky.set_shader_parameter(name, horizon.lerp(Color("6f7fc4"), n))
+		sky.set_shader_parameter("cloud_color", Color("ffd2b8").lerp(Color("5c69aa"), n))
 	sky.set_shader_parameter("cloud_density", 1.7 if rain else 0.55)
-	sky.set_shader_parameter("sun_strength", 0.6 if rain else 3.0)
+	# The sun in the picture is the moon once the light has changed over.
+	var by_moon := night > 0.45
+	sky.set_shader_parameter("sun_strength", (0.6 if rain else 3.0) * (1.0 - smoothstep(0.0, 0.45, night)) if not by_moon else (0.3 if rain else 1.5) * smoothstep(0.45, 0.8, night))
+	sky.set_shader_parameter("sun_color", Color("dfe8ff") if by_moon else Color(1, 0.93, 0.6))
 
 
 ## How bright the sun is out of doors today (softer on a rainy day).

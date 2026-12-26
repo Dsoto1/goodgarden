@@ -39,6 +39,31 @@
 	],
 	"steps": [
 		{
+			"id": "from_silas",
+			"primitive": "read_and_find",
+			"levels": ["oldest"],
+			"speaker": "miriam",
+			"heading": "Dear friend,",
+			"from": "Mr. Silas",
+			"lines": [
+				"The flock is down in the valley, and it is very quiet up here now.",
+				"I have stacked enough wood to last until the lambs come.",
+				"In the evenings I sit by the fire and wish somebody would tell me a story.",
+				"In three weeks the first snow will close the path, and then no post can come up."
+			],
+			"questions": [
+				{"ask": "What has he done to get ready for winter?", "line": 1},
+				{"ask": "Why should you write soon?", "line": 3},
+				{
+					"ask": "What would please him most?",
+					"choices": ["A box of wood", "A long letter with a story", "A new lamb"],
+					"answer": 1,
+					"line": 2
+				}
+			],
+			"prompt": "Mr. Silas has written. Read his letter before you answer it. Find the line that says so."
+		},
+		{
 			"id": "letter",
 			"primitive": "compose_letter",
 			"speaker": "miriam",

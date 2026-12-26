@@ -54,11 +54,22 @@
 				"per_slot": 5,
 				"show_dimples": false,
 				"prompt": "Five sheep in each of five pens. No dips this time: count in fives. How many sheep came?",
-				"hint": "Count the sheep as you put them in. Stop at five, then start the next pen."
+				"hint": "Count the sheep as you put them in. Stop at five, then start the next pen.",
+				"ask": "times"
 			},
 			"feedback": {
 				"full": "That pen has five. Try the next one.",
 				"all_good": "{Places} pens of {each}: {total} sheep, all safe for the night!"
+			},
+			"oldest": {
+				"slots": 4,
+				"per_slot": 7,
+				"prompt": "Seven sheep in each of four pens. How many sheep came?",
+				"hint": "Count the sheep as you put them in. Stop at seven, then start the next pen.",
+				"feedback": {
+					"full": "That pen has seven. Try the next one.",
+					"all_good": "{Places} pens of {each}: {total} sheep, all safe for the night!"
+				}
 			}
 		}
 	],
@@ -86,5 +97,13 @@
 			}
 		]
 	},
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"outro": [
+			{
+				"speaker": "hannah",
+				"text": "Four pens of seven: twenty-eight sheep! They'll go on to Bellhaven in the morning."
+			}
+		]
+	}
 }

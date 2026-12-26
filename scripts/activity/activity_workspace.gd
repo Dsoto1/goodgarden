@@ -62,6 +62,7 @@ func run(def: ActivityDefinition) -> void:
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.4)
 	_play_lines(intro_lines(def), _next_step)
+	preload("res://scripts/activity/paintings_ahead.gd").start(self, ["bethlehem"] if _paintings else [])
 	if ActivityRunner.workspace == self:
 		preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self, 1.0)
 
@@ -318,6 +319,8 @@ func _next_step() -> void:
 	step.speaker_changed.connect(func(name: String) -> void: _speaker.text = name if not name.is_empty() else own_speaker)
 	_set_prompt_buttons([])
 	step.begin(cfg, ctx)
+	if not step.words_to_read().is_empty():
+		observed.emit("words_to_read", {})
 	if not definition.is_reflection() and not WorldState.has_fact("activity.%s.last_day" % definition.id):
 		StepExamples.offer(step)
 	_update_controls()
@@ -404,7 +407,8 @@ func _set_prompt(text: String) -> void:
 	# A board can move from arranging pieces to answering a question
 	# within the same step. Offer only controls that work at this point.
 	_update_controls()
-	AudioService.narrate(text, force)
+	if AudioService.narrate(text, force) and is_instance_valid(step):
+		step.was_spoken(text)
 
 
 func _open_verse() -> void:
@@ -456,6 +460,8 @@ func _on_hear_pressed() -> void:
 		# No system voice: the caption is already on screen; make it a little more prominent.
 		_prompt.modulate = Color(1.2, 1.2, 1.2)
 		create_tween().tween_property(_prompt, "modulate", Color.WHITE, 0.6)
+	elif is_instance_valid(step):
+		step.was_spoken(_words)
 
 
 func _on_hint_pressed() -> void:

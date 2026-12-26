@@ -77,6 +77,16 @@
 			"feedback": {
 				"full": "That post has its nails. Try another.",
 				"all_good": "The fence is mended!"
+			},
+			"oldest": {
+				"primitive": "cut_timber",
+				"speaker": "ruth",
+				"length": 120,
+				"cuts": [45, 45],
+				"names": ["The upper rail", "The lower rail"],
+				"write": true,
+				"prompt": "Now the rails. Mr. Amos needs two of 45 inches. Slide the saw to the right place on the ruler.",
+				"feedback": {"all_good": "The fence is mended, and {left} {unit} are left over!"}
 			}
 		}
 	],

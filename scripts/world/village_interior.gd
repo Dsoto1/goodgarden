@@ -77,6 +77,17 @@ static func _sconce(room: Node3D, at: Vector3, side: int) -> void:
 		MeshKit.cylinder(room,.023,.023,.407,at+Vector3(.122*s,0,.119),"way_slate")
 
 
+## The sheets of pictures stay once a room has shown one: let go with the
+## room, a sheet was unpacked again at the next door (100 ms in a browser).
+static var _sheets := {}
+
+
+static func _sheet(sheet: String) -> Texture2D:
+	if not _sheets.has(sheet):
+		_sheets[sheet] = load("res://assets/storybook/"+sheet+".webp")
+	return _sheets[sheet]
+
+
 static func picture(room: RoomRegion, n: int, at: Vector3, across: Vector3, up: Vector3, sheet: String, columns := 4, rows := 2) -> void:
 	var tile := Vector2((n-1)%columns, (n-1)/columns)
 	var st := SurfaceTool.new()
@@ -92,7 +103,7 @@ static func picture(room: RoomRegion, n: int, at: Vector3, across: Vector3, up: 
 	picture.mesh = st.commit()
 	picture.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	picture.material_override = Style.flat(Color.WHITE, {
-		"use_texture": true, "albedo_texture": load("res://assets/storybook/"+sheet+".webp"), "wrap":.46,
+		"use_texture": true, "albedo_texture": _sheet(sheet), "wrap":.46,
 	})
 	room.add_child(picture)
 

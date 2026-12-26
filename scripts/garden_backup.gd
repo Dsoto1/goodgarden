@@ -5,9 +5,23 @@ const FORMAT := "good-garden-family-1"
 const MAX_BYTES := 16777216
 
 
-static func pack(gardens: Array) -> String:
+## `family` is what the gardens share: the Parent Academy's units, kept weeks
+## and favourites (LearningPlan.family). It stands beside the gardens, where a
+## game from before Christmas 2026 passes over it.
+static func pack(gardens: Array, family := {}) -> String:
 	var payload := JSON.stringify(gardens)
-	return JSON.stringify({"format": FORMAT, "payload": payload, "checksum": payload.sha256_text()})
+	var copy := {"format": FORMAT, "payload": payload, "checksum": payload.sha256_text()}
+	if not family.is_empty():
+		copy.family = JSON.stringify(family)
+		copy.family_checksum = str(copy.family).sha256_text()
+	return JSON.stringify(copy)
+
+
+## {} for a copy without it, and when it isn't whole. The gardens still are.
+static func family_of(text: String) -> Dictionary:
+	var copy := SaveService._decode(text) if text.length() <= MAX_BYTES else {}
+	var kept: Variant = copy.get("family")
+	return SaveService._decode(kept) if kept is String and kept.sha256_text() == copy.get("family_checksum") else {}
 
 
 static func unpack(text: String) -> Array:

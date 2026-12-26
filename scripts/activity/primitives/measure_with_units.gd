@@ -30,6 +30,7 @@ var measured := false
 var _unit := 40.0
 var _box: Rect2
 var _plants: Array[Control] = []
+var _compared_again := false
 
 
 func _build() -> void:
@@ -139,6 +140,7 @@ func _on_dropped(p: DragPiece) -> void:
 		reject(p, p.home)
 		return
 	target.put(p)
+	came_right(p)
 	AudioService.play("place")
 	AudioService.narrate(_count_word(target.contents.size()))
 	_lay_stack(target)
@@ -193,6 +195,7 @@ func choose_tallest(index: int) -> void:
 	if heights[index] == tallest_height():
 		_done()
 	else:
+		_compared_again = true
 		observed.emit("compare_retry", {"step": config.get("id", "")})
 		say_n("wrong_tallest", "That one is {n} blocks tall. Is there a stack with more blocks?", heights[index])
 
@@ -204,11 +207,14 @@ func answer_difference(n: int) -> void:
 		actions_changed.emit([])
 		_done()
 	else:
+		_compared_again = true
 		observed.emit("compare_retry", {"step": config.get("id", "")})
 		say_n("wrong_difference", "Count again. The tallest has {n} blocks. How many more is that than the shortest?", tallest_height())
 
 
 func _done() -> void:
+	if _compared_again:
+		observed.emit("self_correction", {"step": config.get("id", "")})
 	say("all_good", "Yes! You measured every plant and compared them.")
 	AudioService.play("step")
 	finish({"heights": heights.duplicate(), "tallest": heights.find(tallest_height()), "difference": tallest_height() - shortest_height()})

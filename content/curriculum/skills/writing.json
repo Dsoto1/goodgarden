@@ -1,0 +1,14 @@
+{
+	"id": "writing",
+	"subject": "writing",
+	"skills": [
+		{"id": "writing.letters.compose", "strand": "letters", "level": "younger", "label": "Making a letter", "can": "Chooses words to finish a letter or card to someone.", "after": ["reading.use.choose_words"], "look_for": "Dictates a short note to a grandparent."},
+		{"id": "writing.letters.parts", "strand": "letters", "level": "younger", "label": "The parts of a letter", "can": "Knows that a letter has a greeting, a message and a name at the end.", "kind": "experience"},
+		{"id": "writing.records.log", "strand": "records", "level": "younger", "label": "Writing down what happened", "can": "Makes a short record of what was done or seen.", "after": ["reading.use.choose_words"]},
+		{"id": "writing.records.observe", "strand": "records", "level": "younger", "label": "Noting what you saw", "can": "Records a number or fact in a nature notebook.", "after": ["math.number.count_what_you_see"]},
+		{"id": "writing.own.sentence", "strand": "own", "level": "older", "label": "Writing a sentence", "can": "Writes one clear sentence of their own.", "after": ["spelling.words.short", "writing.letters.compose"], "proposed": "Letters are made from word cards. Nothing asks for a child's own sentence."},
+		{"id": "writing.own.paragraph", "strand": "own", "level": "oldest", "label": "Writing a short piece", "can": "Writes several sentences that belong together.", "after": ["writing.own.sentence", "spelling.words.common"], "proposed": "Best begun on paper and recorded by a grown-up."},
+		{"id": "writing.own.punctuation", "strand": "own", "level": "oldest", "label": "Capitals and full stops", "can": "Marks where sentences begin and end.", "after": ["writing.own.sentence"], "proposed": "Nothing in the garden asks for this yet."},
+		{"id": "writing.hand.letters", "strand": "hand", "level": "younger", "label": "Forming letters by hand", "can": "Writes letters with a pencil, starting in the right place.", "proposed": "A screen is a poor place for this. It belongs on paper, recorded by a grown-up."}
+	]
+}

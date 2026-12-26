@@ -147,6 +147,14 @@ static func accessory_season() -> String:
 	return "Rain" if Days.raining() else Days.season()
 
 
+## Clothes that are made already: what was put on -> the two finished meshes
+## (weakly held, so they go with the last one to wear them) and the height of
+## the head. Fifty-four people share some thirty looks, and a portrait of the
+## child is the same child: nobody need have their hair done twice.
+static var _wardrobe := {}
+static var _own := [] # the gardener's last two, kept for the next portrait
+
+
 ## Puts on the clothes that ride on the bones: ears, hair and hat on the head,
 ## and collar, bag and scarf on the chest.
 func dress() -> void:
@@ -157,6 +165,56 @@ func dress() -> void:
 	for holder: Node3D in [_crown, _wear]:
 		for old in holder.get_children():
 			old.free()
+	var key := "%s %s %s" % [look, _season, _build]
+	var made: Array = _wardrobe.get(key, [])
+	if made.is_empty() or made[0].get_ref() == null or made[1].get_ref() == null:
+		_make_clothes(look)
+		made = [weakref(_finished(_crown)), weakref(_finished(_wear)), _perch]
+		if _wardrobe.size() > 150: # trying things on at the mirror
+			for old: String in _wardrobe.keys():
+				if _wardrobe[old][0].get_ref() == null:
+					_wardrobe.erase(old)
+		_wardrobe[key] = made
+	else:
+		_wrap(_crown, made[0].get_ref())
+		_wrap(_wear, made[1].get_ref())
+		_perch = made[2]
+	if look.get("own_clothes", false):
+		_own.append([_finished(_crown), _finished(_wear)])
+		if _own.size() > 2:
+			_own.pop_front()
+	for holder: Node3D in [_crown, _wear]:
+		var painted := holder.get_node_or_null("Batched") as MeshInstance3D
+		if painted:
+			painted.material_override.set_shader_parameter("tailored", true)
+	# Far off, a whole person is a few pixels: on tablets, skip drawing them there.
+	var far: float = Quality.value("character_range")
+	if far > 0.0:
+		# Leave room for the head, shoes and the renderer's 2 m margin.
+		_out_of_range_squared = (far + 5.0) * (far + 5.0)
+		for g in find_children("*", "GeometryInstance3D", true, false):
+			var gi := g as GeometryInstance3D
+			if gi.visibility_range_end == 0.0:
+				gi.visibility_range_end = far
+				gi.visibility_range_end_margin = 2.0
+
+
+static func _finished(holder: Node3D) -> Mesh:
+	var made := holder.get_node_or_null("Batched") as MeshInstance3D
+	return made.mesh if made else null
+
+
+static func _wrap(holder: Node3D, mesh: Mesh) -> void:
+	if mesh == null:
+		return
+	var made := MeshInstance3D.new()
+	made.name = "Batched"
+	made.mesh = mesh
+	made.material_override = StaticBatch.baked_material()
+	holder.add_child(made)
+
+
+func _make_clothes(look: Dictionary) -> void:
 	var skin: String = look.get("skin", "skin_1")
 	var clothes := Node3D.new()
 	if _is_child():
@@ -189,19 +247,6 @@ func dress() -> void:
 	_perch = _head_top() if look.get("own_clothes", false) else -1.0
 	for holder: Node3D in [_crown, _wear]:
 		StaticBatch.bake_accessories(holder)
-		var painted := holder.get_node_or_null("Batched") as MeshInstance3D
-		if painted:
-			painted.material_override.set_shader_parameter("tailored", true)
-	# Far off, a whole person is a few pixels: on tablets, skip drawing them there.
-	var far: float = Quality.value("character_range")
-	if far > 0.0:
-		# Leave room for the head, shoes and the renderer's 2 m margin.
-		_out_of_range_squared = (far + 5.0) * (far + 5.0)
-		for g in find_children("*", "GeometryInstance3D", true, false):
-			var gi := g as GeometryInstance3D
-			if gi.visibility_range_end == 0.0:
-				gi.visibility_range_end = far
-				gi.visibility_range_end_margin = 2.0
 
 
 func _is_child() -> bool:

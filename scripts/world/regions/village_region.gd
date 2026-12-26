@@ -5,6 +5,8 @@ extends Region
 
 const VillageArt := preload("res://scripts/world/village_art.gd")
 const Fountain := preload("res://scripts/world/village_fountain.gd")
+const WindowLight := preload("res://scripts/world/window_light.gd")
+const StallCover := preload("res://scripts/world/stall_cover.gd")
 
 ## The market square: an even octagon of cobbles (corner radius, metres).
 ## Wide enough for the chalk parade to go right round the fountain.
@@ -37,6 +39,11 @@ var _flags_up: Node3D # the harvest bunting the child made, across the square
 var _sam: Node3D # Mrs. Ruth's grandson, come from Bellhaven for the supper
 var _guests: Node3D # friends from the wider world, at the Spring Festival
 
+## Where to sit down: a paved corner on the lawn west of the square, by the
+## yellow house, and one east of it, by the blue house. A metre at least from
+## every way, so that nobody meets a bench who only walks by.
+const RESTS := [Vector3(-9.3, 0, -2.4), Vector3(9.9, 0, -3.35)]
+
 ## The long table for the Harvest Supper, north of the fountain.
 const LONG_TABLE := Vector3(0, 0, -4.6)
 
@@ -47,6 +54,9 @@ const BREAD_STALL_JOBS := [[37, "market_scales"], [39, "market_count_coins"], [4
 ## What ChristmasTown dresses: the market stalls, the lanterns' posts, and the
 ## flour cart that makes room for the big tree.
 var stalls: Array[Node3D] = []
+## What lies on each, measured for the cloth over it at night (StallCover).
+var goods: Array[Array] = []
+var birds: Array[Wanderer] = []
 var lantern_posts: Array[Vector3] = []
 var flour_cart: Node3D
 var _stall_labels: Node3D # the labels the child made for Tobias's stall
@@ -58,15 +68,19 @@ var dough: MeshInstance3D
 var fresh_bread: Node3D
 var overlook: Interactable
 const LOOKOUT := Vector3(-3.0, 0, -15.8)
+const Kept := preload("res://scripts/world/kept_pattern.gd")
+const KeptArt := preload("res://scripts/world/kept_art.gd")
 
 
 func build() -> void:
+	WindowLight.start()
 	# The market square: an even octagon of cobbles with the fountain at its
 	# heart, stalls in two rows facing each other across it, and the south side
 	# open to the road from the bridge.
 	var square := square_outline()
 	_square(square)
 	Fountain.new().build(self, Vector3.ZERO)
+	add_child(preload("res://scripts/world/wonders/fountain_fish.gd").new())
 	SoundSpot.looping(self, "fountain", Vector3(0, 1.0, 0), 13.0, -6.0)
 	SoundSpot.calling(self, "hens", Vector3(14.3, 0.4, 9.8), 18.0, Vector2(9, 20), -8.0)
 	Props.place(self, "well", Vector3(6.4, 0, 6.0), -0.6, 0.85)
@@ -84,19 +98,18 @@ func build() -> void:
 		else:
 			add_anchor(["bread_stall_tobias", "veg_stall", "market_miriam"][i], at + Vector3(-side * 1.2, 0, 1.3 * (1 if at.z > 0 else -1)), side * PI / 2.0)
 	_market_week()
-	# Benches sit along the square's outer edge, each turned to face the
-	# fountain: either side of the road in from the bridge, on the south-east
-	# side, and by the north road. The middle of the square stays open.
-	var inset := SQUARE_RADIUS * cos(PI / 8.0) - 0.6
-	for b: Array in [[2.3, 90.0], [-1.5, 90.0], [0.0, 45.0], [2.2, -90.0]]:
-		var a := deg_to_rad(b[1])
-		var along := Vector2(-sin(a), cos(a)) * float(b[0])
-		var at := Vector2(cos(a), sin(a)) * inset + along
-		_bench(Vector3(at.x, 0, at.y), atan2(cos(a), sin(a)))
+	# Two places to sit, each a paved corner of its own between the houses. The
+	# square, the roads into it and the ways to the doors have no bench.
+	for corner: Vector3 in RESTS:
+		_rest(corner)
 	# A lantern at every other corner.
 	for k in [1, 3, 5, 7]:
 		var corner: Vector2 = square[k]
 		_lantern(Vector3(corner.x, 0, corner.y) * 0.92)
+
+	# The child's paper flags for Lantern Night, from the lantern at the corner
+	# to the bread stall.
+	Kept.place(self, "lantern_flags", Transform3D.IDENTITY, KeptArt.paper_flags.bind(Vector3(-5.96, 2.46, -3.17), Vector3(-2.96, 2.4, -7.14)))
 
 	var bakery := VillageArt.building(self, "bakery", Vector3(-7.5, 0, -12.5), 0.0)
 	_room_door(bakery, "Go into the bakery", "village_bakery", "village_bakery_door")
@@ -143,7 +156,7 @@ func build() -> void:
 		MeshKit.cylinder(self,.046,.069,1.38,top-Vector3.UP*.58,"wood_dark")
 		MeshKit.sphere(self,.101,top+Vector3.UP*.154,"gold")
 	_bunting(left,right)
-	for p: Array in [[-9.4, 3.4], [10.4, -4.3], [-10.6, -4.4], [8.9, -3.3]]:
+	for p: Array in [[-9.4, 3.4], [10.5, -4.7], [-10.0, -3.8]]: # two of them beside the benches
 		_planter(Vector3(p[0], 0, p[1]))
 	Props.place(self, "lumber", Vector3(12.0, 0, -5.4), 0.4, 0.8)
 	Props.place(self, "wheelbarrow", Vector3(13.0, 0, -6.2), 2.2)
@@ -181,6 +194,7 @@ func build() -> void:
 	overlook.round_thing(LOOKOUT + Vector3(0, 0.45, 0), Vector2(1.6, 0.9))
 	overlook.icon = "lens"
 	overlook.reach = 1.65
+	overlook.is_seat = true
 	# Nest the sign beside the parapet, clear of the view through the gap. It
 	# goes up when the road opens (Roads).
 	_bellhaven_sign = group_node("BellhavenSign")
@@ -214,9 +228,11 @@ func build() -> void:
 		bird.radius = 3.0
 		bird.position = Vector3(-3 + i * 2.0, 0, 2.4 - (i % 2) * 4.8)
 		add_child(bird)
+		birds.append(bird)
 
 	add_anchor("village_plaza", Vector3(0, 0, 7.0), 0.0)
 	add_discovery_zone(Vector3(0, 1, -3), Vector3(36, 3, 28))
+	VillageStories.site(self) # Mr. Tobias's harvest loaf corner
 
 
 ## Cobbles laid in the square's outline, edged with a kerb of larger stones.
@@ -229,7 +245,7 @@ static func square_outline() -> Array[Vector2]:
 	return pts
 
 
-func _square(outline: Array[Vector2]) -> void:
+func _square(outline: Array[Vector2], stone := 0.5) -> void:
 	var pts := PackedVector2Array(outline)
 	var tris := Geometry2D.triangulate_polygon(pts)
 	var st := SurfaceTool.new()
@@ -245,7 +261,7 @@ func _square(outline: Array[Vector2]) -> void:
 	for i in pts.size():
 		var a := pts[i]
 		var b := pts[(i + 1) % pts.size()]
-		var n := int(a.distance_to(b) / 0.5)
+		var n := int(a.distance_to(b) / stone)
 		for k in n:
 			var q := a.lerp(b, (k + 0.5) / n)
 			MeshKit.box(self, Vector3(0.46, 0.08, 0.3), Vector3(q.x, 0.04, q.y), "stone", false, atan2(b.x - a.x, b.y - a.y) + PI / 2.0)
@@ -292,7 +308,7 @@ func _village_life() -> void:
 				get_tree().call_group("main", "show_caption", tr("The little dog wants to come along with you!"), 3.5))
 	for b: Array in [[Vector3(-10.6, 0, 1.8), "barrel"], [Vector3(11.4, 0, 1.6), "barrel"], [Vector3(9.9, 0, 5.4), "crate"], [Vector3(-16.0, 0, 2.2), "barrel"]]:
 		Props.place(self, b[1], b[0], b[0].x)
-	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-10.2, 0, -1.6), "flower_white"]]:
+	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-9.85, 0, -1.25), "flower_white"], [Vector3(10.45, 0, -2.2), "flower_yellow"]]:
 		CraftedProps.flower_pot(self, f[0], f[1])
 	# In Christmas Mode the cart makes room here for the big tree.
 	flour_cart = group_node("FlourCart")
@@ -334,11 +350,27 @@ func _watch_sky() -> void:
 		child.model.look_at_point(null))
 
 
+## A few cobbles with a kerb like the square's, and a bench at their outer end,
+## turned to the fountain.
+func _rest(corner: Vector3) -> void:
+	var outward := signf(corner.x)
+	var outline: Array[Vector2] = []
+	for k in 8:
+		var a := PI / 8.0 + k * PI / 4.0
+		outline.append(Vector2(corner.x + cos(a) * 1.05, corner.z + sin(a) * 1.2))
+	_square(outline, 0.38)
+	var at := corner + Vector3(outward * 0.42, 0, 0)
+	var yaw := atan2(at.x, at.z)
+	_bench(at, yaw)
+	var ahead := Vector3.FORWARD.rotated(Vector3.UP, yaw)
+	# The view comes from the north, between the houses.
+	var use := RestSpots.offer(self, at + Vector3.UP * 0.49 + ahead * 0.075, yaw, "Sit and watch the market",
+		at + Vector3.UP * 1.1 + ahead * 1.16, 4.18, 15.0, rad_to_deg(yaw) + outward * 28.0, 0.63)
+	# As wide as one sees it, nearly end on.
+	use.round_thing(at + Vector3.UP * 0.45, Vector2(absf(cos(yaw)) * 1.6 + absf(sin(yaw)) * 0.5, 0.9))
+
+
 func _bench(at: Vector3, yaw: float) -> void:
-	if at != LOOKOUT:
-		var ahead := Vector3.FORWARD.rotated(Vector3.UP, yaw)
-		RestSpots.offer(self, at + Vector3.UP * 0.49 + ahead * 0.075, yaw, "Sit by the fountain",
-			at + Vector3.UP * 1.1 + ahead * 1.16, 4.18, 15.0, rad_to_deg(yaw) - 28.0, 0.63).round_thing(at + Vector3.UP * 0.45, Vector2(1.6, 0.9))
 	var root := Node3D.new()
 	root.position = at
 	root.rotation.y = yaw
@@ -359,32 +391,36 @@ func _room_door(b: Node3D, prompt: String, room_id: String, anchor: String) -> v
 
 
 ## Market stall: counter, produce, and a striped awning.
-func _stall(at: Vector3, rot: float, awning: String, goods: Array) -> void:
+func _stall(at: Vector3, rot: float, awning: String, wares: Array) -> void:
 	var root := Node3D.new()
 	root.position = at
 	root.rotation.y = rot
 	add_child(root)
 	VillageArt.stall(root, awning)
 	stalls.append(root)
-	if goods == ["bread"]:
-		CraftedProps.bread_stall_goods(root, Vector3(0, 0.8, 0.05)) # Tobias's bread
+	if wares == ["bread"]:
+		var bread := CraftedProps.bread_stall_goods(root, Vector3(0, 0.8, 0.05)) # Tobias's bread
+		goods.append(StallCover.measure(bread, root))
 		_stall_labels = Node3D.new()
 		_stall_labels.name = "StallLabels"
 		root.add_child(_stall_labels)
 		# From Thursday of the first week the child can label what's on it.
 		var label := Interactable.create(root, Vector3(0, 0, 1.2), "Label the market stall", func() -> void:
+			_open_stall(0)
 			get_tree().call_group("main", "start_activity_here", "market_labels", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
 		label.round_thing(Vector3(0, 0.9, 0.3), Vector2(1.0, 0.5)) # the goods on the counter
 		label.conditions = [{"day_at_least": 4}, {"fact": "village.stall_labels", "exists": false}]
 		label.guide_jobs.append("market_labels")
 		# From the second week the child can shop here, counting out coins.
 		var shop := Interactable.create(root, Vector3(0.7, 0, 1.2), "Buy food for supper", func() -> void:
+			_open_stall(0)
 			get_tree().call_group("main", "start_activity_here", "market_buy", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
 		shop.round_thing(Vector3(0.5, 0.9, 0.3), Vector2(0.8, 0.5))
 		shop.conditions = [{"day_at_least": 8}, {"not": {"fact": "home.bought_day", "is_today": true}}]
 		shop.guide_jobs.append("market_buy")
 		# In the market week Mr. Tobias has work here: weighing, counting, minding.
 		var help := Interactable.create(root, Vector3(-0.7, 0, 1.2), "Help at the bread stall", func() -> void:
+			_open_stall(0)
 			_start_job(BREAD_STALL_JOBS, root.global_position + Vector3(0, 1.0, 0), tr("Mr. Tobias has everything in hand today.")), 0.7, 1.6)
 		help.round_thing(Vector3(-0.5, 0.9, 0.3), Vector2(0.8, 0.5))
 		help.conditions = [{"day_at_least": 37}]
@@ -392,10 +428,18 @@ func _stall(at: Vector3, rot: float, awning: String, goods: Array) -> void:
 			help.guide_jobs.append(job[1])
 		return
 	# The produce, spread along the counter (crates a little smaller).
-	for i in goods.size():
-		var x := -0.6 + i * 1.2 / maxf(goods.size() - 1, 1)
-		var food := str(goods[i]).begins_with("food_")
-		Props.place(root, goods[i], Vector3(x, 0.8, 0.05 + (0.08 if i % 2 else -0.06)), i * 0.7, 1.0 if food else 0.75)
+	var laid := Node3D.new()
+	root.add_child(laid)
+	for i in wares.size():
+		var x := -0.6 + i * 1.2 / maxf(wares.size() - 1, 1)
+		var food := str(wares[i]).begins_with("food_")
+		Props.place(laid, wares[i], Vector3(x, 0.8, 0.05 + (0.08 if i % 2 else -0.06)), i * 0.7, 1.0 if food else 0.75)
+	goods.append(StallCover.measure(laid, root))
+
+
+## Late in the day a cloth lies over it, but nothing is ever closed.
+func _open_stall(stall: int) -> void:
+	get_tree().call_group("village_evening", "uncover", stall)
 
 
 ## Little card labels hung on the front of Tobias's stall, one under each

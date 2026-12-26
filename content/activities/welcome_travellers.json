@@ -76,6 +76,19 @@
 				"too_full": "Over the line! Tap that cup to pour it back.",
 				"all_good": "Every cup is ready. Welcome, travellers!"
 			}
+		},
+		{
+			"id": "how_long",
+			"primitive": "set_clock",
+			"levels": ["oldest"],
+			"speaker": "ruth",
+			"mode": "long",
+			"start": "2:30",
+			"time": "4:15",
+			"step": 15,
+			"choices": [75, 105, 135],
+			"about": "From now until the cart leaves",
+			"prompt": "It's half past two, and the cart home leaves at quarter past four. How long can our guests stay? Turn the hands to find out."
 		}
 	],
 	"outro": [

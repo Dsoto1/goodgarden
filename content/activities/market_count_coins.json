@@ -9,7 +9,7 @@
 			5,
 			9
 		],
-		"math": "counting in fives (older: tens); equal groups",
+		"math": "counting in fives (older: counting in tens); equal groups",
 		"reading": "pre-reader friendly; all text can be read aloud"
 	},
 	"concepts": [
@@ -58,12 +58,14 @@
 				"show_dimples": false,
 				"spare": 3,
 				"prompt": "Make piles of ten coins this time. There are no dips: count them yourself.",
-				"hint": "Count the coins as you put them on. Stop at ten, then start the next pile."
+				"hint": "Count the coins as you put them on. Stop at ten, then start the next pile.",
+				"ask": "sum"
 			},
 			"feedback": {
 				"full": "That pile has its {n}. Start another pile.",
 				"all_good": "{Places} piles! {Skip}."
-			}
+			},
+			"oldest": {"slots": 4, "ask": "times"}
 		}
 	],
 	"older": {

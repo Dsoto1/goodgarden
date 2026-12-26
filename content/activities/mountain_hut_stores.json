@@ -101,6 +101,17 @@
 			"feedback": {
 				"all_good": "Just what the list says! Enough to last till the shearing."
 			}
+		},
+		{
+			"id": "cheese",
+			"primitive": "share_loaf",
+			"item": "cheese",
+			"levels": ["oldest"],
+			"speaker": "silas",
+			"cuts": [3, 4, 6, 8],
+			"orders": [{"part": "1/2", "name": "The hut"}, {"part": "3/8", "name": "The shepherds"}],
+			"left": ["1/4", "1/6", "1/8"],
+			"prompt": "One cheese we share: half stays in the hut, and three eighths go up to the other shepherds. How do you cut it?"
 		}
 	],
 	"outro": [

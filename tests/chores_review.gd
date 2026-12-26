@@ -26,7 +26,7 @@ static func run(suite: Node) -> void:
 		suite.check(base.on_day(1) == base and base.on_day(168) == base, "earlier seasons keep the original " + id)
 		for choice: Dictionary in base.variations:
 			var day := int(choice.days.front())
-			for level in ["younger", "older"]:
+			for level in LearningRecord.LEVELS:
 				var board := base.on_day(day).at_level(level)
 				_play(suite, board.steps[0], "%s day %d %s" % [id, day, level])
 

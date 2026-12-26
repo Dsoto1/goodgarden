@@ -115,6 +115,32 @@
 			],
 			"feedback": {
 				"all_good": "A full oven! The harbour will smell of bread by tomorrow."
+			},
+			"older": {
+				"primitive": "plant_rows",
+				"speaker": "tobias",
+				"look": "crates",
+				"rows": 4,
+				"each": 6,
+				"plant": "bread_roll",
+				"one": "roll",
+				"many": "rolls",
+				"prompt": "Four trays, and six rolls on each. Pull the red handle until they are all laid out.",
+				"feedback": {
+					"all_good": "{Rows} trays of {each}: {total} rolls! The harbour will smell of bread by tomorrow."
+				}
+			},
+			"oldest": {
+				"primitive": "plant_rows",
+				"speaker": "tobias",
+				"look": "crates",
+				"total": 40,
+				"ways": 3,
+				"plant": "bread_roll",
+				"one": "roll",
+				"many": "rolls",
+				"prompt": "Forty rolls, and the same number on every tray. How could they lie? Find three ways.",
+				"feedback": {"all_good": "Forty rolls in three ways! The harbour will smell of bread by tomorrow."}
 			}
 		}
 	],
@@ -134,5 +160,17 @@
 	"replay": "once",
 	"real_world_invitation": "rw_bake_together",
 	"journal_line": "I loaded the oven with bread for the harbour with Mr. Tobias.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"older": {
+		"intro": [
+			{
+				"speaker": "tobias",
+				"text": "I'm back from the harbour, and they want more bread! The sailors loved it."
+			},
+			{
+				"speaker": "tobias",
+				"text": "Rolls are easy to carry, so rolls it is. Will you lay them on the trays, the same number on each?"
+			}
+		]
+	}
 }

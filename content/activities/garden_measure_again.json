@@ -71,6 +71,16 @@
 			"feedback": {
 				"all_good": "Look how tall they are now!"
 			}
+		},
+		{
+			"id": "stakes",
+			"primitive": "cut_timber",
+			"levels": ["oldest"],
+			"speaker": "miriam",
+			"length": 60,
+			"cuts": [25, 15],
+			"names": ["For the tallest bean", "For the smallest"],
+			"prompt": "They need something to climb! Cut two stakes from this stick. Slide the saw to the right place on the ruler."
 		}
 	],
 	"outro": [

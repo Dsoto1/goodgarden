@@ -58,19 +58,17 @@
 			"supply_label": "just picked",
 			"spare": 2,
 			"older": {
-				"counts": [
-					6,
-					8,
-					7
-				],
+				"counts": [6, 8, 7],
 				"show_dimples": false,
 				"spare": 3,
-				"prompt": "Read the number on each basket, and count that many pods in."
+				"prompt": "Read the number on each basket, and count that many pods in.",
+				"ask": "sum"
 			},
 			"feedback": {
 				"full": "This basket has its {n}. Try another.",
 				"all_good": "So many beans, from those few little seeds!"
-			}
+			},
+			"oldest": {"counts": [9, 8, 7]}
 		}
 	],
 	"outro": [

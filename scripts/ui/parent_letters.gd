@@ -1,7 +1,6 @@
 extends VBoxContainer
 ## All edits stay with the open garden. A draft is private until queued.
 const Mail := preload("res://scripts/family_letters.gd")
-const Profile := preload("res://scripts/child_profile.gd")
 const EXAMPLES := [
 	"Could you water a plant at home and tell me what you notice?",
 	"At supper, could you put out one napkin for each person?",
@@ -23,16 +22,14 @@ func _build() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
-	var child := Profile.nickname()
-	var heading := "Letters for " + (child if not child.is_empty() else "your gardener")
-	add_child(UiStyle.label(heading, "HeadingLabel"))
-	add_child(UiStyle.label("One note goes into each weekday letter they open. Weekends stay free. Use nicknames and leave out private details.", "SmallLabel"))
+	add_child(UiStyle.label("Add a note to the morning letter", "PromptLabel"))
+	add_child(UiStyle.label("One note goes into each weekday letter. Leave out private details.", "SmallLabel"))
 	var lines := Mail.pending()
 	var place := _editing if _editing >= 0 else lines.size()
 	var date := Mail.next_day(place)
 	if place < Mail.LIMIT and date > 0:
 		editor = LineEdit.new()
-		editor.placeholder_text = "Write one small thing to try together…"
+		editor.placeholder_text = "Your note"
 		editor.max_length = Mail.LENGTH
 		editor.custom_minimum_size.y = 62
 		if _editing >= 0:
@@ -86,7 +83,7 @@ func _build() -> void:
 		if e.kind != "family":
 			continue
 		if count == 0:
-			add_child(UiStyle.label("Recently opened"))
+			add_child(UiStyle.label("Recently opened", "PromptLabel"))
 		add_child(UiStyle.label("Day %d · %s · %s" % [e.day, "Tried" if e.tried else "Opened", e.text], "SmallLabel"))
 		count += 1
 		if count == 5:

@@ -39,6 +39,18 @@
 	],
 	"steps": [
 		{
+			"id": "saw",
+			"primitive": "cut_timber",
+			"levels": ["oldest"],
+			"speaker": "amos",
+			"length": 72,
+			"cuts": [25, 19],
+			"snap": 1,
+			"names": ["The roof", "The floor"],
+			"write": true,
+			"prompt": "Bees like it snug, so every inch counts. Slide the saw to the right place on the ruler."
+		},
+		{
 			"id": "build",
 			"primitive": "fit_shapes",
 			"speaker": "amos",

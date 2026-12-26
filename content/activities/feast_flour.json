@@ -41,6 +41,21 @@
 	],
 	"steps": [
 		{
+			"id": "wheat",
+			"primitive": "tens_and_ones",
+			"levels": ["older", "oldest"],
+			"speaker": "tobias",
+			"mode": "count",
+			"number": 23,
+			"prompt": "A little wheat for the table, too! Lay the ears in the rack. Ten make a bundle. How many are there?",
+			"oldest": {
+				"mode": "add",
+				"number": 36,
+				"by": 18,
+				"prompt": "Wheat for the tables! 36 ears lie here, and Mrs. Hannah brings 18 more. How many are there?"
+			}
+		},
+		{
 			"id": "weigh",
 			"primitive": "balance_scale",
 			"speaker": "tobias",

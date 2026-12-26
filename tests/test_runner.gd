@@ -9,8 +9,9 @@ extends Node
 ## through the same calls real input uses.
 
 const SAVE_PATH := "user://test_saves/test_garden.json"
+const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 6545 # excludes the check of this count itself
+const MIN_CHECKS := 9399 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -28,10 +29,10 @@ func _ready() -> void:
 		test_content_is_valid, test_validator_catches_errors, test_conditions_and_tokens,
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
 		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_storybook_paint, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
-		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_free_time,
-		test_continue_pattern, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_share_equally,
+		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_lettering, test_free_time, test_gentle_evening, test_small_finds,
+		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_year_of_work, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_words_heard, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_resurrection_garden, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_parent_academy, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_seats, test_curriculum, test_orchard, test_resurrection_garden, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -488,6 +489,51 @@ func test_free_time() -> void:
 	await preload("res://tests/free_time.gd").in_game(self)
 
 
+## In gardens of their own: they turn many days and hours.
+func test_gentle_evening() -> void:
+	await _in_a_garden("res://tests/evening.gd")
+
+
+func test_small_finds() -> void:
+	await _in_a_garden("res://tests/finds.gd")
+
+
+## The record, the plan, practice and the letter's line for lessons.
+func test_learning_contract() -> void:
+	load("res://tests/learning.gd").run(self)
+	await _in_a_garden("res://tests/learning.gd", "in_game")
+
+
+func test_reaching_boards() -> void:
+	await load("res://tests/reaching_boards.gd").run(self)
+
+
+func test_year_of_work() -> void:
+	await load("res://tests/year_of_work.gd").run(self)
+
+
+func _in_a_garden(file: String, part := "run") -> void:
+	var main: Main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await frames(2)
+	main.start_new_game()
+	await frames(5)
+	await load(file).call(part, self, main)
+	main.quit_to_title()
+	await frames(2)
+	main.queue_free()
+	await frames(2)
+	SaveService.delete_save()
+## The learning orchard's map, and what a garden can say about a child.
+func test_curriculum() -> void:
+	await preload("res://tests/curriculum.gd").run(self)
+
+
+## The child's page of it: a prototype that nothing in the game opens.
+func test_orchard() -> void:
+	await load("res://tests/orchard.gd").run(self)
+
+
 ## Pictures travel with their own garden.
 func test_scrapbook() -> void:
 	await preload("res://tests/scrapbook.gd").run(self)
@@ -798,6 +844,11 @@ func test_continue_pattern() -> void:
 	step.queue_free()
 
 
+## What was laid on the board hangs, stands or grows in the world afterwards.
+func test_world_remembers() -> void:
+	await preload("res://tests/world_remembers.gd").run(self)
+
+
 func test_fit_shapes() -> void:
 	var step := _make_step("fit_shapes", {"id": "w", "shapes": [{"kind": "shape_triangle", "pos": [300, 150], "turn": 0}, {"kind": "shape_triangle", "pos": [300, 150], "turn": 2}, {"kind": "shape_square", "pos": [500, 150]}]})
 	eq(step.pieces.size(), 3, "a piece for each outline")
@@ -908,6 +959,11 @@ func test_share_equally() -> void:
 	step.queue_free()
 
 
+## A lesson with words to read notes whether the voice gave them away.
+func test_words_heard() -> void:
+	await preload("res://tests/words_heard.gd").run(self)
+
+
 ## Every activity from weeks 3 to 12 builds at both work levels.
 func test_weeks_3_to_12_activities_build() -> void:
 	var ids := ["home_eggs", "garden_weed", "village_pantry", "garden_flower_border", "garden_measure_again",
@@ -924,11 +980,12 @@ func test_weeks_3_to_12_activities_build() -> void:
 		check(def != null, "%s exists" % id)
 		if def == null:
 			continue
-		for level: String in ["younger", "older"]:
+		for level: String in LearningRecord.LEVELS:
 			var ctx := {"space_holes": {"count": 4, "positions": [0.2, 0.4, 0.6, 0.8]}, "space_posts": {"count": 4, "positions": [0.2, 0.4, 0.6, 0.8]}}
 			for cfg: Dictionary in def.at_level(level).steps:
 				var step := _make_step(str(cfg["primitive"]), cfg, ctx)
-				check(step != null and not step.is_done and step.get_child_count() > 0, "%s (%s): step %s builds" % [id, level, cfg["id"]])
+				# The garden bed and the clock are painted, without separate pieces.
+				check(step != null and not step.is_done and (step.get_child_count() > 0 or cfg["primitive"] in ["plant_rows", "set_clock"]), "%s (%s): step %s builds" % [id, level, cfg["id"]])
 				step.queue_free()
 
 
@@ -1053,6 +1110,13 @@ func test_keeps_only_what_it_shows() -> void:
 		{"time": 1765500100, "day": 3, "kind": "retold", "activity": "good_samaritan", "data": {"seconds": 90, "extra": 1}},
 	])
 	eq(Observations.entries().size(), 1, "an older save's mistakes are dropped when it loads")
+	Observations.record("activity_completed", "home_eggs", {"level": "oldest", "practice": true, "seconds": 9})
+	Observations.record("activity_completed", "home_eggs", {"level": "genius", "practice": false})
+	eq([Observations.entries()[1]["data"], Observations.entries()[2]["data"]], [{"level": "oldest", "practice": true}, {}], "finished work says at which level, and whether it was practice, and nothing else")
+	Observations.record("activity_completed", "market_list", {"heard": false, "words": ["nail"]})
+	Observations.record("activity_completed", "market_list", {"heard": "often"})
+	eq([Observations.entries()[3]["data"], Observations.entries()[4]["data"]], [{"heard": false}, {}], "a yes or no about words read aloud, and never which words")
+	check("\n".join(Observations.summarize()).contains("without the voice 1 time"), "and the grown-ups' page shows it")
 	var kept: Dictionary = Observations.entries()[0]
 	check(not kept.has("time") and kept["data"] == {"seconds": 90}, "only the minutes retold stay")
 	check(not SaveService.snapshot().has("saved_at"), "the save carries no clock time")
@@ -1391,6 +1455,20 @@ func test_calendar() -> void:
 	await preload("res://tests/calendar.gd").run(self)
 
 
+## The six small discoveries of the seasons, out in the valley.
+func test_valley_wonders() -> void:
+	await preload("res://tests/valley_wonders.gd").run(self)
+
+
+## Benches, chairs and tufts to sit on: never in the way of a tap to walk.
+func test_seats() -> void:
+	await preload("res://tests/seats.gd").run(self)
+
+
+func test_parent_academy() -> void:
+	await preload("res://tests/parent_academy.gd").run(self)
+
+
 func test_family_controls() -> void:
 	await preload("res://tests/family_controls.gd").run(self)
 
@@ -1398,6 +1476,10 @@ func test_family_controls() -> void:
 func test_family_gardens() -> void:
 	preload("res://tests/family_gardens.gd").run(self)
 	await preload("res://tests/family_tree.gd").run(self)
+
+
+func test_lettering() -> void:
+	preload("res://tests/lettering.gd").run(self)
 
 
 func test_garden_safety() -> void:
@@ -1424,6 +1506,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(main.title.visible and not SaveService.has_save() and GameState.mode() == GameState.Mode.TITLE, "backing out of the creator leaves the title intact")
 	main.title.new_pressed.emit()
 	check(main.creator.draft.name.is_empty() and main.creator.draft.gender == "girl", "a new visit starts fresh")
+	main.creator._tabs[1].pressed.emit()
 	main.creator._options.hair.hair_dirty_blond.pressed.emit()
 	main.creator._options.hair_style.long.pressed.emit()
 	main.creator._options.gender.boy.pressed.emit()
@@ -2496,6 +2579,9 @@ func test_vertical_slice_end_to_end() -> void:
 	var glance := ParentPanel.at_a_glance()
 	check(glance.size() >= 4 and " ".join(glance).contains("Letters read"), "the grown-ups' page sums up the child's time in a few lines")
 	# The grown-ups' gate: a short press does nothing; holding it opens the page.
+	var open_garden := {"slot": 1, "open": true, "data": SaveService.snapshot()}
+	AcademyFamily.roster = func() -> Array: return [open_garden]
+	Settings.set_value("parents_intro_seen", false) # whatever ran before, this is a first visit
 	main.open_parents()
 	await frames(2)
 	var parents: ParentPanel = main.find_children("*", "ParentPanel", true, false)[0]
@@ -2503,22 +2589,24 @@ func test_vertical_slice_end_to_end() -> void:
 	await frames(3)
 	parents._hold.button_up.emit()
 	await frames(2)
-	check(parents._body == null, "a quick tap doesn't open the grown-ups' page")
+	check(parents.academy == null, "a quick tap doesn't open the grown-ups' page")
 	eq(parents._hold.progress, 0.0, "a second press cannot inherit time from a first")
 	parents._hold.button_down.emit()
 	parents._hold._started_ms -= 3000
 	parents._hold.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await frames(2)
-	check(parents._body == null and parents._hold.progress == 0.0, "leaving the game cancels the hold")
+	check(parents.academy == null and parents._hold.progress == 0.0, "leaving the game cancels the hold")
 	parents._hold.button_down.emit()
 	parents._hold._started_ms -= 3000
 	await frames(3)
-	check(parents._body != null and parents.tab == "about", "holding the button opens the page, on what the game is the first time")
-	for parent_tab: String in ["week", "letters", "family", "talk", "settings", "about"]:
-		parents.show_tab(parent_tab)
-		await frames(1)
-	check(parents._body.get_child_count() > 0, "every tab of the grown-ups' page fills in")
-	parents.close()
+	check(parents.academy != null and parents.academy._at.id == "home" and parents.academy.find_child("About", true, false) != null, "holding the button opens the overview, with a way to what the game is the first time")
+	for section: Array in parents.academy.SECTIONS:
+		for tab: String in [section[0]] + section[3].map(func(t: Array) -> String: return t[0]):
+			parents.academy.go(tab)
+			await frames(1)
+			check(parents.academy.page.get_child_count() > 0, "the grown-ups' %s page fills in" % tab)
+	parents.academy.close()
+	AcademyFamily.roster = Callable()
 	await frames(2)
 	var questions := ParentPanel.talk_questions()
 	check(questions.size() >= 1 and questions.size() <= 3, "a few questions to talk about tonight, from what the child did")
@@ -2603,9 +2691,9 @@ func test_vertical_slice_end_to_end() -> void:
 	check(light_count > 0 and light_count < world.air.multimesh.visible_instance_count, "lighter tiers draw fewer petals")
 	Settings.set_value("scenery_quality", quality)
 	var day_direction := world.sun.rotation
-	world.begin_evening()
+	world.set_evening(1.0)
 	Settings.set_value("reduced_motion", true)
-	check(not world.air.visible and world.evening == 1.0, "Less motion hides petals and finishes the sunset")
+	check(not world.air.visible and world.evening == 1.0, "Less motion hides petals and leaves the sunset")
 	check(not day_direction.is_equal_approx(world.sun.rotation), "the sun moves over the valley")
 	for chimney in world.find_children("ChimneySmoke*", "CPUParticles3D", true, false):
 		check(not chimney.visible and not chimney.emitting, "Less motion stops the smoke")
@@ -2627,8 +2715,7 @@ func test_vertical_slice_end_to_end() -> void:
 	world._start_morning(today)
 	world.set_evening(1.0)
 	check(world.sun.light_color.is_equal_approx(World.SUN_EVENING) and world.weather.evening == 1.0, "the evening light turns golden")
-	world.set_evening(0.0)
-	world.begin_evening()
+	world.set_evening(0.6)
 	Days.day_started.emit(Days.current_day)
 	await frames(3)
 	check(world.evening == 0.0 and world.weather.evening == 0.0, "the new morning cancels yesterday's sunset")
@@ -2728,7 +2815,9 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/blue_flowers.gd").run(self, main)
 		preload("res://tests/meadow_friends_review.gd").run(self, main)
 		await preload("res://tests/village_life_review.gd").run(self, main)
+		await preload("res://tests/village_soul.gd").run(self, main)
 		await preload("res://tests/child_profile.gd").run(self, main)
+		await preload("res://tests/shared_work.gd").run(self, main)
 		await preload("res://tests/pets.gd").run(self, main)
 		await preload("res://tests/pets_pen.gd").run(self, main)
 		await preload("res://tests/pets_page.gd").run(self, main)

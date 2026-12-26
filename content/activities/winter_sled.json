@@ -85,6 +85,17 @@
 			"feedback": {
 				"all_good": "Just what I need! You read that note like a real carpenter."
 			}
+		},
+		{
+			"id": "runners",
+			"primitive": "cut_timber",
+			"levels": ["oldest"],
+			"speaker": "amos",
+			"length": 100,
+			"cuts": [35, 35, 20],
+			"names": ["The left runner", "The right runner", "The seat"],
+			"write": true,
+			"prompt": "Now the wood for the sled: two runners and a seat. Slide the saw to the right place on the ruler."
 		}
 	],
 	"outro": [

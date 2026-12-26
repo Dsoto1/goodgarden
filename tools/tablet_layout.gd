@@ -2,6 +2,7 @@ extends Node
 ## Exercise real font metrics and container layout without drawing the 3D world.
 ## Use a windowed display (or xvfb), as headless mode ignores the tablet aspect.
 ## godot --path . --resolution 1280x720 --fixed-fps 30 --disable-render-loop res://tools/tablet_layout.tscn
+## `-- --level=oldest` looks at one level only, so the three can run side by side.
 
 var _page: Control
 var _screens := 0
@@ -20,7 +21,13 @@ func _ready() -> void:
 	_page = Control.new()
 	layer.add_child(_page)
 	_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for level: String in ["younger", "older"]:
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--level="):
+			only = a.substr(8)
+	for level: String in LearningRecord.LEVELS:
+		if not only in ["", level]:
+			continue
 		Settings.set_value("work_level", level)
 		for factor: float in [1.0, UiStyle.MAX_TEXT]:
 			Settings.set_value("text_scale", factor)

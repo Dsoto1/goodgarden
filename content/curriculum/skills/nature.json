@@ -1,0 +1,24 @@
+{
+	"id": "nature",
+	"subject": "nature",
+	"skills": [
+		{"id": "nature.plants.life_cycle", "strand": "plants", "level": "younger", "label": "From seed to fruit", "can": "Tells how a plant grows from a seed and makes seeds again."},
+		{"id": "nature.plants.needs", "strand": "plants", "level": "younger", "label": "What plants need", "can": "Knows that plants need water, light, food and room.", "kind": "experience"},
+		{"id": "nature.plants.leaves", "strand": "plants", "level": "younger", "label": "Telling leaves apart", "can": "Looks at a leaf's shape and says which tree or herb it is from.", "look_for": "Sorts leaves from a walk by shape."},
+		{"id": "nature.plants.fruit_veg", "strand": "plants", "level": "younger", "label": "Fruit and vegetables", "can": "Sorts common fruit from vegetables."},
+		{"id": "nature.plants.pollination", "strand": "plants", "level": "older", "label": "Flowers and their visitors", "can": "Knows that bees and butterflies help flowers make seeds.", "after": ["nature.plants.life_cycle", "nature.animals.homes"], "kind": "experience"},
+		{"id": "nature.plants.parts", "strand": "plants", "level": "older", "label": "Roots, stems, leaves and flowers", "can": "Names the parts of a plant and what each does.", "after": ["nature.plants.needs"], "proposed": "Nothing in the garden asks for this yet."},
+		{"id": "nature.animals.homes", "strand": "animals", "level": "younger", "label": "Where animals live", "can": "Matches animals to water, land or air.", "look_for": "Says why a frog and a rabbit live in different places."},
+		{"id": "nature.animals.sea_life", "strand": "animals", "level": "younger", "label": "Fish, crabs and shells", "can": "Tells common sea creatures apart."},
+		{"id": "nature.animals.farm", "strand": "animals", "level": "younger", "label": "Farm animals and what they eat", "can": "Knows some farm animals, their food and what they give us.", "kind": "experience"},
+		{"id": "nature.animals.young", "strand": "animals", "level": "younger", "label": "Baby animals", "can": "Knows that animals have young, and that tadpoles grow into frogs.", "kind": "experience"},
+		{"id": "nature.animals.birds", "strand": "animals", "level": "younger", "label": "Knowing some birds", "can": "Recognises a few birds and how to care for them.", "kind": "experience"},
+		{"id": "nature.animals.winter", "strand": "animals", "level": "older", "label": "How animals spend the winter", "can": "Knows that some animals fly away, some stay and some sleep.", "after": ["nature.animals.homes", "nature.seasons.order"]},
+		{"id": "nature.animals.food_chain", "strand": "animals", "level": "oldest", "label": "Who eats what?", "can": "Follows food from a plant to the animals that need it.", "after": ["nature.animals.homes", "nature.plants.needs"], "proposed": "Nothing in the garden asks for this yet."},
+		{"id": "nature.seasons.order", "strand": "seasons", "level": "younger", "label": "The four seasons", "can": "Puts the seasons in order and says what changes."},
+		{"id": "nature.seasons.weather", "strand": "seasons", "level": "younger", "label": "Noticing the weather", "can": "Notices rain, wind, sun and snow.", "kind": "experience"},
+		{"id": "nature.seasons.weather_record", "strand": "seasons", "level": "older", "label": "Keeping a weather record", "can": "Records the weather for a week and says what changed.", "after": ["nature.seasons.weather", "math.data.tally"], "proposed": "One rain gauge job comes close."},
+		{"id": "nature.seasons.night_sky", "strand": "seasons", "level": "older", "label": "The night sky", "can": "Knows that the moon seems to change shape, and can find a star pattern.", "kind": "experience"},
+		{"id": "nature.looking.closely", "strand": "looking", "level": "younger", "label": "Looking closely", "can": "Looks long enough to notice small things.", "look_for": "Spots the legs on an ant with a magnifying glass."}
+	]
+}

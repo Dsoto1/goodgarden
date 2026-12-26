@@ -76,6 +76,29 @@
 			"feedback": {
 				"wrong": "Listen again. Does that sound match?",
 				"all_good": "Every label is right. The little ones will love these!"
+			},
+			"oldest": {
+				"primitive": "read_and_find",
+				"speaker": "greta",
+				"heading": "Bellhaven Library in winter",
+				"rows": [
+					["Day", "Open", "In the reading corner"],
+					["Monday", "9:00 to 4:00", "Animal tales"],
+					["Wednesday", "1:00 to 7:00", "Sea stories"],
+					["Friday", "9:00 to 12:00", "Riddles"],
+					["Saturday", "10:00 to 3:00", "Sam reads aloud"]
+				],
+				"questions": [
+					{"ask": "A sailor's child would like a story about ships. Which day?", "line": 1},
+					{"ask": "On which day is the library open longest?", "line": 0},
+					{
+						"ask": "Sam reads aloud on Saturday. How long is the library open then?",
+						"choices": ["3 hours", "5 hours", "7 hours"],
+						"answer": 1,
+						"line": 3
+					}
+				],
+				"prompt": "Here is the notice on the library door. Find the line that gives the answer."
 			}
 		}
 	],
@@ -95,5 +118,18 @@
 	"replay": "once",
 	"real_world_invitation": "rw_kitchen_labels",
 	"journal_line": "I helped sort the reading cards in Bellhaven's library.",
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"intro": [
+			{
+				"speaker": "greta",
+				"text": "Sam helps in the library on winter afternoons. All day long people ask him when they can come."
+			},
+			{
+				"speaker": "greta",
+				"text": "Here's the notice from the door. Would you please help them find the right day?"
+			}
+		],
+		"journal_line": "I helped people find the right day for Bellhaven's library."
+	}
 }

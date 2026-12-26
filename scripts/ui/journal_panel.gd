@@ -422,6 +422,12 @@ func _memory() -> void:
 				Album.portrait(frame, relative)
 
 
+## The pictures the journal opens on, read before the child can play.
+static func read_ahead() -> void:
+	for e: Dictionary in Journal.entries().slice(-PER_PAGE):
+		Album.picture(e)
+
+
 func _shelf_page(items: Array) -> void:
 	var grid := GridContainer.new()
 	grid.columns = 3

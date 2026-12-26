@@ -42,6 +42,8 @@ var _caption_timer: SceneTreeTimer
 var _invite: Button
 var _invite_heading: Label
 var _invite_card: PanelContainer
+var _note: Button # something from home that came after the letter
+var _note_id := ""
 # Let a child walk past things without a succession of big action cards.
 # Direct taps, keyboard and gamepad are always available, even before a pause.
 const PAUSE_TO_NOTICE := 0.75
@@ -74,6 +76,7 @@ func _ready() -> void:
 	# Continuing a finished day restores the sunset without replaying the celebration.
 	_was_done = TodaysWork.all_done()
 	add_to_group("hud")
+	add_to_group("mood_listeners")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -142,8 +145,10 @@ func _ready() -> void:
 	card.add_child(row)
 	invite.add_child(card)
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_note = _home_note()
 	invite.resized.connect(_fit_invite)
 	_right.add_child(invite)
+	_right.add_child(_note)
 	_right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 
 	_tiles = HBoxContainer.new()
@@ -293,6 +298,48 @@ func _ready() -> void:
 			_caption.visible = false # "Who will you give them to?" has its answer.
 		refresh())
 	refresh()
+
+
+## A small heart below the day's own note, only while there is something from
+## home the child hasn't heard of. It asks for nothing and points nowhere.
+func _home_note() -> Button:
+	var note := Button.new()
+	note.name = "HomeNote"
+	note.flat = true
+	note.focus_mode = Control.FOCUS_NONE
+	note.size_flags_horizontal = Control.SIZE_SHRINK_END
+	note.pressed.connect(func() -> void: get_tree().call_group("main", "open_home_note"))
+	var card := _chip()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(Icon.Glyph.new("heart", 40))
+	var words := UiStyle.label(tr("A note from home"), "SmallLabel")
+	words.autowrap_mode = TextServer.AUTOWRAP_OFF
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(words)
+	card.add_child(row)
+	note.add_child(card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	note.hide()
+	return note
+
+
+func _show_home_note(news: Dictionary) -> void:
+	var id := str(news.get("id", ""))
+	_note.visible = not id.is_empty()
+	if id != _note_id:
+		_note_id = id
+		_say_home_note.call_deferred(id)
+
+
+## Said once, and only when a grown-up has just put it there: a morning's
+## letter may still be on its way, and the next of several comes quietly.
+func _say_home_note(id: String) -> void:
+	if id == _note_id and _note.is_visible_in_tree() and not LearningPlan.expected(id) and not _announce_done and not _caption.visible and not AudioService.is_speaking():
+		show_caption(tr("A little note from home has come for you."))
 
 
 func _pack_item(row: Control, id: String, label: String, action: String, center: float) -> Button:
@@ -463,13 +510,21 @@ func refresh() -> void:
 				_invite_text.text = tr("Tap for your next idea.")
 				waiting = true
 				break
+	var bedtime := is_night() and _step.is_empty() and not waiting and not Invitations.has_unread()
+	if bedtime:
+		_invite_glyph.kind = "moon"
+		_invite_heading.text = tr("Ready for bed?")
+		_invite_text.text = tr("The stars are out. Your bed is ready, whenever you are.")
 	_invite_glyph.queue_redraw()
 	# A completed or free day needs only a badge. Tap it for details.
-	_invite_text.visible = not _invite_text.text.is_empty() and (waiting or Invitations.has_unread() or not _step.is_empty())
+	_invite_text.visible = not _invite_text.text.is_empty() and (waiting or Invitations.has_unread() or not _step.is_empty()) and not bedtime
 	_invite_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _invite_text.visible else TextServer.AUTOWRAP_OFF
 	_invite.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_invite_card.add_theme_stylebox_override("panel", _chip_box(Color("e4efd3"), Color("6f9a52")) if done else _chip_box())
 	_invite.set_meta(&"spoken", _invite_heading.text + " " + _invite_text.text)
+	if exploring:
+		var quiet_corner := not _invite.visible or bedtime or Invitations.has_unread()
+		_show_home_note({} if quiet_corner else LearningPlan.news(Days.current_day, TodaysWork.next_in(jobs).is_empty()))
 	_fit_invite.call_deferred()
 	# Finishing the last job, however it happened, is said once, after any
 	# activity has handed control back.
@@ -620,6 +675,19 @@ func _invitation_summary() -> String:
 	return tr("A free day. Go wherever you like.")
 
 
+## The stars are out, after the work and some free play. It is an offer, said
+## once: the badge in the corner shows the moon, and the bird knows the way.
+func on_night() -> void:
+	refresh()
+	if GameState.is_exploring() and not _caption.visible and not AudioService.is_speaking():
+		show_caption(tr("Look, the stars are out! Your bed is ready, whenever you are."), 5.0)
+
+
+func is_night() -> bool:
+	var world := get_tree().get_first_node_in_group("world") as World if is_inside_tree() else null
+	return world != null and world.free_play >= 0.0 and world.night >= World.NIGHT_IS_HERE
+
+
 ## True once every job today's letter asked for has been finished today.
 func todays_work_done() -> bool:
 	return TodaysWork.all_done()
@@ -638,8 +706,8 @@ func _say_day_done(quiet := false) -> void:
 		return
 	if not quiet:
 		Celebrate.burst(self, Vector2.ZERO, true)
-	show_caption(tr("Today's work is done! Play a little longer or rest at home."), 5.0)
-	get_tree().call_group("mood_listeners", "begin_evening")
+	show_caption(tr("Today's work is done! Now it's time to play."), 5.0)
+	get_tree().call_group("mood_listeners", "begin_free_play")
 
 
 ## The note's button is as big as its card, so a long list of jobs in large
@@ -647,6 +715,7 @@ func _say_day_done(quiet := false) -> void:
 func _fit_invite() -> void:
 	var want := _invite_card.get_combined_minimum_size()
 	_invite.custom_minimum_size = Vector2(want.x, maxf(60.0, want.y))
+	_note.custom_minimum_size = (_note.get_child(0) as Control).get_combined_minimum_size().max(Vector2(60, 60))
 	# Shrink back too (when jobs are ticked off or the day ends), still
 	# pinned to the top-right corner.
 	_right.reset_size()
@@ -654,8 +723,11 @@ func _fit_invite() -> void:
 
 
 func _on_invitation_pressed() -> void:
-	if SaturdayPlan.available() and GameState.is_exploring():
+	if SaturdayPlan.available() and GameState.is_exploring() and _invite_glyph.kind != "moon":
 		get_tree().call_group("main", "open_saturday")
+	elif is_night() and _step.is_empty() and not Invitations.has_unread() and GameState.is_exploring():
+		show_caption(tr("The stars are out. Your bed is ready, whenever you are."))
+		get_tree().call_group("guide_bird", "show_home")
 	elif Invitations.has_unread():
 		var stand := get_tree().get_first_node_in_group("letter_stand") as Interactable
 		if stand and stand == Interaction.focused:

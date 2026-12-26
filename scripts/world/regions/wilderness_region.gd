@@ -5,11 +5,17 @@ extends FarRegion
 ## grazing in a clearing, and leaves of every shape underfoot.
 
 
+const Kept := preload("res://scripts/world/kept_pattern.gd")
+const KeptArt := preload("res://scripts/world/kept_art.gd")
+## The forest trail from the valley to the waterfall.
+const TRAIL := [Vector3(16.5, 0, 12.0), Vector3(10.0, 0, 8.5), Vector3(3.0, 0, 3.0), Vector3(-3.0, 0, -3.0), Vector3(-9.0, 0, -9.0), Vector3(-14.0, 0, -15.5)]
+
+
 func build() -> void:
 	area = Rect2(-17, -17, 34, 34)
 	# Arrive from the valley (east) looking north-west, toward the waterfall.
 	lay_ground(Vector3(13.0, 0, 11.0), 0.9)
-	path([Vector3(16.5, 0, 12.0), Vector3(10.0, 0, 8.5), Vector3(3.0, 0, 3.0), Vector3(-3.0, 0, -3.0), Vector3(-9.0, 0, -9.0), Vector3(-14.0, 0, -15.5)], 1.6, "path")
+	path(TRAIL, 1.6, "path")
 	path([Vector3(3.0, 0, 3.0), Vector3(-4.0, 0, 9.0), Vector3(-11.0, 0, 11.0)], 1.2, "path")
 	CraftedProps.signpost(self, Vector3(5.2, 0, 2.8), [["Waterfall", 0.79], ["Valley", PI + 0.9]])
 	# Big old trees round the clearings.
@@ -28,6 +34,9 @@ func build() -> void:
 		Props.place(self, "mushroom", m, m.x)
 	MeshKit.flowers(self, Vector3(-3.0, 0, 4.0), 2.6, 22, 83)
 	MeshKit.flowers(self, Vector3(7.0, 0, -9.0), 2.0, 14, 84)
+	# The border the child plants along the trail, on the way in.
+	Kept.place(self, "wild_spring_flowers", Transform3D.IDENTITY, func(row: Array) -> Mesh:
+		return KeptArt.flower_border(row, Kept.beside(TRAIL, row.size(), 5.6, 14.4, -1.24), Kept.winter())).grows()
 	Props.place(self, "fallen_log", Vector3(6.0, 0, 1.0), 0.7)
 	Props.place(self, "fallen_log", Vector3(-6.6, 0, -2.6), 2.2, 0.8)
 	# A little woodcutter's camp off the side path.

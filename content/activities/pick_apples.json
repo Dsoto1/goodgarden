@@ -67,6 +67,13 @@
 			},
 			"feedback": {
 				"all_good": "Fair shares: {n} apples each!"
+			},
+			"oldest": {
+				"total": 28,
+				"plates": 6,
+				"ask": true,
+				"names": ["Miss Miriam", "Mr. Tobias", "Mrs. Ruth", "Mr. Amos", "the chapel", "your house"],
+				"prompt": "Share the apples fairly among six houses. Any that can't be shared fairly go in the left-over bowl, for pies!"
 			}
 		}
 	],

@@ -54,11 +54,22 @@
 				"per_slot": 6,
 				"show_dimples": false,
 				"prompt": "Six eggs in each of four boxes. No dips to help: count carefully. How many eggs is that?",
-				"hint": "Count the eggs as you put them in. Stop at six, then start the next box."
+				"hint": "Count the eggs as you put them in. Stop at six, then start the next box.",
+				"ask": "times"
 			},
 			"feedback": {
 				"full": "That box is full. Try the next one.",
 				"all_good": "{Places} boxes of {each}: {total} eggs, and not one cracked!"
+			},
+			"ask": "count",
+			"oldest": {
+				"primitive": "tens_and_ones",
+				"speaker": "hannah",
+				"item": "egg",
+				"mode": "take",
+				"number": 53,
+				"by": 26,
+				"prompt": "There are 53 eggs. Lay 26 of them in the basket for the market. How many do we keep?"
 			}
 		}
 	],
@@ -86,5 +97,21 @@
 			}
 		]
 	},
-	"unavailable_text": "That's all done. Thank you!"
+	"unavailable_text": "That's all done. Thank you!",
+	"oldest": {
+		"intro": [
+			{"speaker": "hannah", "text": "The hens have been busy! Look at all these eggs."},
+			{
+				"speaker": "hannah",
+				"text": "They lie in trays of ten, so they're easy to count. The market would like twenty-six of them."
+			}
+		],
+		"outro": [
+			{
+				"speaker": "hannah",
+				"text": "Twenty-seven left, for us and for Mr. Tobias's cakes. Thank you!"
+			}
+		],
+		"journal_line": "I counted out twenty-six eggs for the market, and worked out how many were left."
+	}
 }

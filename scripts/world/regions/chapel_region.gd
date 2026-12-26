@@ -214,6 +214,7 @@ func _main_hall() -> void:
 	var sit := Interactable.create(self, Vector3(0, 0, -2.6), "Sit quietly", _sit_at_altar, 0.5, 1.2)
 	sit.round_thing(Vector3(0, 0.18, -3.0), Vector2(0.6, 0.24)) # the cushion
 	sit.reach = 1.5
+	sit.is_seat = true
 
 
 func _sit_at_altar() -> void:

@@ -9,7 +9,7 @@
 			5,
 			9
 		],
-		"math": "counting on from a price to give change (younger: from 5; older: from 10, with 1, 2 and 5-coins)",
+		"math": "counting on from a price",
 		"reading": "pre-reader friendly; all text can be read aloud"
 	},
 	"concepts": [
@@ -127,6 +127,14 @@
 			},
 			"feedback": {
 				"all_good": "Every customer went home happy, with the right change. Thank you, dear!"
+			},
+			"oldest": {
+				"sales": [
+					{"item": "box of eggs", "icon": "egg", "price": 6, "paid": [10]},
+					{"item": "basket of eggs", "icon": "egg", "price": 13, "paid": [10, 10]},
+					{"item": "big basket of eggs", "icon": "egg", "price": 11, "paid": [10, 5]}
+				],
+				"cash": [1, 1, 1, 1, 2, 2, 2, 2, 5, 5, 10, 10]
 			}
 		}
 	],

@@ -73,12 +73,14 @@
 				"show_dimples": false,
 				"per_slot": 3,
 				"prompt": "Three acorns in each hole this time. There are no little dips: count them yourself.",
-				"hint": "Count as you drop them in: one, two, three. Then the next hole."
+				"hint": "Count as you drop them in: one, two, three. Then the next hole.",
+				"ask": "sum"
 			},
 			"feedback": {
 				"full": "That hole has its acorns. Try another hole.",
 				"all_good": "Every hole has its acorns."
-			}
+			},
+			"oldest": {"ask": "times"}
 		}
 	],
 	"outro": [

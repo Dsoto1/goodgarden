@@ -1,0 +1,14 @@
+{
+	"id": "art",
+	"subject": "art",
+	"comment": "Choices of colour and design are the child's own and are never judged.",
+	"skills": [
+		{"id": "art.colour.choose", "strand": "colour", "level": "younger", "label": "Choosing colours", "can": "Chooses colours for a picture, sign or quilt.", "kind": "experience"},
+		{"id": "art.colour.mix", "strand": "colour", "level": "older", "label": "Mixing colours", "can": "Mixes two colours to make a third.", "after": ["art.colour.choose"], "proposed": "Colours always come ready. Best begun with real paint."},
+		{"id": "art.design.border", "strand": "design", "level": "younger", "label": "Borders and bunting", "can": "Uses a repeating pattern to decorate something.", "after": ["math.pattern.repeat"]},
+		{"id": "art.design.quilt", "strand": "design", "level": "younger", "label": "Designing a patchwork", "can": "Plans where colours go in a design with parts.", "kind": "experience"},
+		{"id": "art.design.card", "strand": "design", "level": "younger", "label": "Decorating a card", "can": "Arranges small things neatly on a card.", "kind": "experience"},
+		{"id": "art.picture.draw", "strand": "picture", "level": "younger", "label": "Drawing what you see", "can": "Draws something from looking at it.", "after": ["nature.looking.closely"], "proposed": "Best on paper, recorded by a grown-up."},
+		{"id": "art.picture.look", "strand": "picture", "level": "older", "label": "Looking at a painting", "can": "Says what they notice in a painting.", "proposed": "The garden is full of painted pages, but nothing invites a child to talk about one."}
+	]
+}

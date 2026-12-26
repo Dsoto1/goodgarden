@@ -7,6 +7,8 @@ extends FarRegion
 
 const Fronts := preload("res://scripts/world/doorfronts.gd")
 const Sewn := preload("res://scripts/world/sewn_thing.gd")
+const Kept := preload("res://scripts/world/kept_pattern.gd")
+const KeptArt := preload("res://scripts/world/kept_art.gd")
 
 
 func build() -> void:
@@ -32,7 +34,9 @@ func build() -> void:
 	Props.place(self, "dock_tile_small", Vector3(shore + 13.5, 0.4 - 1.57, 3.8), 0.0)
 	# Captain Mara's ship at anchor beside the end of the dock, a smaller one
 	# further out, and rowboats tied up.
-	Props.place(self, "ship_large", Vector3(shore + 11.0, sea_y - 0.9, 9.5), PI / 2.0 + 0.1)
+	var ship := Props.place(self, "ship_large", Vector3(shore + 11.0, sea_y - 0.9, 9.5), PI / 2.0 + 0.1)
+	# The signal flags the child runs up, from the yard down to the rail.
+	Kept.place(self, "sea_signal_flags", ship.transform, KeptArt.signal_hoist.bind(Vector3(2.05, 8.98, -6.55), Vector3(2.05, 4.35, -7.0)))
 	Props.place(self, "ship_medium", Vector3(shore + 32.0, sea_y - 0.9, -10.0), 2.2, 0.9)
 	Props.place(self, "rowboat_kit", Vector3(shore + 4.5, sea_y - 0.35, -3.0), 0.4)
 	Props.place(self, "rowboat_small", Vector3(shore + 7.5, sea_y - 0.35, -2.6), -0.2)

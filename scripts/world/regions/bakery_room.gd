@@ -39,7 +39,8 @@ func build() -> void:
 	Props.place(self, "wall_shelf_long", Vector3(4.75, 1.4, 0.4), -PI / 2.0)
 	Props.place(self, "crate", Vector3(3.8, 0, 1.6), 0.3)
 	RestSpots.furniture(self, "stool", Vector3(2.6, 0, 1.0), 0.0)
-	passerby(World.look_for("tobias"), Vector3(.33, 0, -1.23), 1201, 0.8)
+	var baker := passerby(World.look_for("tobias"), Vector3(.33, 0, -1.23), 1201, 0.8)
+	preload("res://scripts/world/wonders/flour_board.gd").place(self, Vector3(3.72, 0, -0.45), baker)
 	add_activity_focus(Vector3(0, 0.8, 0))
 
 

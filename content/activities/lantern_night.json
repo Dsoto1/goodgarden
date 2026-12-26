@@ -39,6 +39,18 @@
 	],
 	"steps": [
 		{
+			"id": "when",
+			"primitive": "set_clock",
+			"levels": ["oldest"],
+			"speaker": "greta",
+			"mode": "later",
+			"start": "5:45",
+			"minutes": 50,
+			"step": 5,
+			"about": "We set off at",
+			"prompt": "We set off at quarter to six and walk for 50 minutes. When will we be at the great square?"
+		},
+		{
 			"id": "walk",
 			"primitive": "follow_directions",
 			"speaker": "greta",

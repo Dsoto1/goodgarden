@@ -17,12 +17,23 @@ var _edge := 0
 var _rail: VScrollBar
 
 
-func _init() -> void:
+## `plain`, for the grown-ups' pages: the same swipes with a slim bar, and
+## without the painted ends.
+func _init(plain := false) -> void:
 	horizontal_scroll_mode = SCROLL_MODE_DISABLED
 	follow_focus = true
 	scroll_deadzone = SWIPE
 	_rail = get_v_scroll_bar()
 	_rail.changed.connect(_set_step)
+	if plain:
+		for state in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+			var slim := StyleBoxFlat.new()
+			slim.bg_color = Color("e6ebe9") if state.begins_with("scroll") else Color("98a6a0")
+			slim.set_corner_radius_all(4)
+			slim.content_margin_left = 4
+			slim.content_margin_right = 4
+			_rail.add_theme_stylebox_override(state, slim)
+		return
 	_rail.draw.connect(_draw_ends)
 	resized.connect(_size_ends)
 	for state in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
