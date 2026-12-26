@@ -14,6 +14,21 @@ Try tapping the picture above the yarn at the Wool Cottage. Touch all six patche
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
 
+## The one-place Parent Academy (2026-12-26, against `486fa09`)
+
+**All of this is simulated**, in the same way as the next section: Chromium without a graphics card, day 97, 900 things in the plan. Longest frame.
+
+| | Live `486fa09` | Now |
+|---|---|---|
+| From the gate to the Academy, the first time | two pages: **This week** 57 to 89 ms, then the Academy 94 to 129 ms | one page: 134 to 151 ms |
+| again | 77 to 108 ms | 86 to 92 ms |
+| While the button is held for three seconds | reading ahead came later, on **This week** | 70 to 84 ms at most, 12 frames over 33 ms |
+| Library; a word typed into it | 47 to 94 ms | 50 to 133 ms; 64 to 79 ms |
+| Schedule, units, completed work, settings | 21 to 91 ms | 22 to 87 ms |
+| All of math; one skill | 63 to 100 ms; 47 to 104 ms | 81 to 152 ms; 58 to 107 ms |
+
+The Overview now holds what two pages held, so its one first frame is longer and there is one page less to wait for. Everything the child uses measured as before. `tools/guardian_probe` waits the three seconds of the hold, as a grown-up does.
+
 ## First pages and the learning pages (2026-12-26, against `5aedfe7`)
 
 **All of this is simulated.** Chromium on a computer without a graphics card, with the drawing itself left out, so it counts the game's own work. Nobody has measured an iPad, an Android tablet or Safari yet. The garden is on day 97 with 900 things in the plan. Longest frame; four runs of this version and two of the live one, unless it says otherwise.
@@ -46,7 +61,7 @@ Try tapping the picture above the yarn at the Wool Cottage. Touch all six patche
 **What was done**
 
 - `HeadStart` gets the looking glass ready while the title is up: its two pictures, the new child's figure, and one small picture of the child out of sight, for the shader programs of the glass's own light. Without a garden on the device this comes first, otherwise last. The first Pause shows the same small picture, so it gains as well.
-- `academy_ahead.gd` reads the Academy in pieces while **This week** stands open. Its longest piece takes 70 to 82 ms, while a parent is reading. A tap in the middle only waits for what is left.
+- `academy_ahead.gd` reads the Academy in pieces while **This week** stands open (since then: while the gate is in sight). Its longest piece takes 70 to 82 ms, while a parent is reading. A tap in the middle only waits for what is left.
 - The map's index is made once and only when a page asks for it. A child's evidence is worked out for the child being looked at, once, instead of for the whole family at each opening. Catalog, index and scripts take about 5 MB, and all but the scripts go when the grown-ups' page closes.
 - The orchard and the looking glass lay themselves out over several frames: what is in sight first.
 

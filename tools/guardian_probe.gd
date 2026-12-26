@@ -383,10 +383,13 @@ func _learning() -> void:
 		main.hud.refresh()
 	_say("once", {"what": "the corner of the screen with 900 things planned", "first_ms": first, "ms": snappedf(_since(t) / 20.0, .001)})
 	Settings.set_value("parents_intro_seen", true)
+	await _wait(30) # keeping those 900 things isn't part of the page
+	_begin()
 	var parent := ParentPanel.new()
 	main.add_overlay(parent)
 	parent.show_gate()
-	await _wait(30) # keeping those 900 things isn't part of the page
+	await _wait(150) # a grown-up holds the button for three seconds
+	_end("hold the grown-ups' button", true, {})
 	for lap in 2:
 		if lap > 0:
 			parent = ParentPanel.new()
