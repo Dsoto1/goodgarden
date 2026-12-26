@@ -11,7 +11,7 @@ extends Node
 ##   ... -- --shots=/abs/dir [--only=friday_cross,sunday_meeting] [--at=0.5]
 ##   ... --fixed-fps 12 ... -- --film=/abs/dir [--only=...]     a frame of the short
 ##                                   recording for each tick, at the story's own speed
-##   ... -- --measure [--quality=low]     what each scene draws, and how many nodes there are
+##   ... -- --measure [--only=...] [--quality=low]     what each scene draws, and how many nodes there are
 ##
 ## A scratch garden in a save of its own; nobody's real garden is read or written.
 ## Keys: P hides the panel, Space pauses, N goes on, M shows the staging marks.
@@ -288,13 +288,18 @@ func _measure() -> void:
 	RenderingServer.render_loop_enabled = false
 	story.guided = true
 	print("scene | draws | faces | nodes | static memory MB | set up ms")
+	var only := _arg("only").split(",", false)
 	for s: Dictionary in Scenes.ORDER:
+		if not only.is_empty() and not only.has(s.id):
+			continue
 		story.going_on = false
 		var began := Time.get_ticks_usec()
 		story.begin(s.id, true)
 		var took := (Time.get_ticks_usec() - began) / 1000.0
+		Engine.time_scale = 4.0 # only what stands there matters
 		while story.time < float(s.seconds) * 0.66:
 			await get_tree().process_frame
+		Engine.time_scale = 1.0
 		RenderingServer.render_loop_enabled = true
 		for i in 2:
 			await RenderingServer.frame_post_draw

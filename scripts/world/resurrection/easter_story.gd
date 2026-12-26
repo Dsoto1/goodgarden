@@ -567,6 +567,7 @@ func _lead_to(use: Interactable) -> void:
 # --- Good Friday --------------------------------------------------------------------
 
 func _friday_village() -> void:
+	gate.make_ready() # while the child looks at the village
 	_begin_light("friday_noon")
 	_thing("yard_friday", func() -> Node3D:
 		var it := Node3D.new()
@@ -621,9 +622,9 @@ func _friday_burial() -> void:
 	joseph.feel("concern")
 	joseph.hands("folded", true)
 	_put_child(Vector3(-4.6, 0, -0.9), -28)
-	_look(Vector3(0.35, 1.0, -7.2), 8.6, 9.0, 20.0)
+	_look(Vector3(-0.2, 1.0, -6.4), 9.0, 9.0, 10.0)
 	var stone := garden.stone
-	_at(1.0, func() -> void: _look(Vector3(0.9, 1.1, -7.6), 7.4, 8.0, 12.0, 14.0))
+	_at(1.0, func() -> void: _look(Vector3(0.3, 1.0, -7.2), 9.9, 8.5, 2.0, 12.0))
 	_at(3.0, func() -> void: joseph.walk([Vector3(0.7, 0, -7.55), Vector3(2.5, 0, -7.2), Vector3(4.1, 0, -7.75)], 0.75))
 	_at(5.0, func() -> void: mary.look_at_place(Vector3(2.0, 1.3, -8.0)))
 	_at(10.0, func() -> void:
@@ -643,7 +644,7 @@ func _friday_burial() -> void:
 	_at(29.0, func() -> void:
 		joseph.bow(0.5)
 		mary.bow(0.4))
-	_at(28.0, func() -> void: _look(Vector3(-0.3, 1.0, -6.4), 7.6, 9.0, 18.0, 14.0))
+	_at(28.0, func() -> void: _look(Vector3(-0.3, 1.0, -6.4), 8.4, 9.0, 16.0, 14.0))
 	_at(33.5, func() -> void:
 		joseph.bow(0.0)
 		joseph.walk([Vector3(2.0, 0, -5.4), Vector3(2.4, 0, -1.4), Vector3(5.0, 0, 2.6), Vector3(9.0, 0, 4.6), Vector3(14.0, 0, 4.8)], 0.95))
@@ -664,7 +665,7 @@ func _friday_sealed() -> void:
 		woman.feel("concern")
 	_put_child(Vector3(-4.6, 0, -0.9), -28)
 	if not _flow:
-		_look(Vector3(-0.3, 1.0, -6.4), 7.6, 9.0, 18.0)
+		_look(Vector3(-0.3, 1.0, -6.4), 8.4, 9.0, 16.0)
 	_at(1.0, func() -> void: _look(Vector3(-0.4, 1.9, -6.6), 11.5, 10.0, 8.0, 17.0))
 	_at(4.0, func() -> void: other.look_at_place(mary.position + Vector3.UP * 0.9))
 	_at(11.0, func() -> void:
@@ -790,10 +791,10 @@ func _sunday_stone() -> void:
 			woman.hands("heart")
 			woman.feel("wonder")
 			woman.look_at_place(Vector3(1.2, 2.2, -8.0)))
-	_at(6.0, func() -> void: _look(Vector3(1.0, 1.55, -8.2), 8.8, 8.0, -4.0, 9.0))
+	_at(6.0, func() -> void: _look(Vector3(0.7, 1.6, -8.2), 10.0, 8.0, -2.0, 9.0))
 	_at(13.0, func() -> void: stone.roll_away(12.0))
 	_at(25.5, func() -> void:
-		_look(Vector3(1.5, 1.75, -8.6), 7.0, 6.0, -8.0, 9.0)
+		_look(Vector3(0.7, 1.85, -8.2), 9.6, 6.0, -2.0, 9.0)
 		_figure("angel", true))
 
 
@@ -814,7 +815,7 @@ func _sunday_news() -> void:
 	_shine(angel, 1.0)
 	_figure("angel", true)
 	if not _flow:
-		_look(Vector3(1.5, 1.75, -8.6), 7.0, 6.0, -8.0)
+		_look(Vector3(0.7, 1.85, -8.2), 9.6, 6.0, -2.0)
 	_at(0.5, func() -> void:
 		_look(Vector3(0.9, 1.3, -6.0), 8.4, 9.0, 26.0, 7.0)
 		mary.hands("folded")
@@ -827,7 +828,7 @@ func _sunday_news() -> void:
 			woman.look_at_place(up)
 			woman.hands("heart")
 			woman.feel("concern"))
-	_at(11.0, func() -> void: _look(Vector3(0.9, 1.45, -6.4), 5.8, 7.0, 34.0, 8.0))
+	_at(11.0, func() -> void: _look(Vector3(0.1, 1.45, -6.4), 7.2, 7.0, 28.0, 8.0))
 	_at(15.5, func() -> void:
 		mary.feel("wonder")
 		other.feel("wonder"))

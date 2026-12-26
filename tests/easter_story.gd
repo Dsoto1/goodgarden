@@ -42,12 +42,16 @@ static func in_game(suite: Node) -> void:
 	story.build(gate, main)
 	var bar := Bar.new()
 	bar.build(story, main)
+	story.begin("friday_village", true)
+	var made: bool = await _until(suite, Garden.is_prepared, 600)
+	suite.check(made and story.time < 12.0 and story.garden == null, "the garden is shaped while the village is on the screen (%.1f s)" % story.time)
 	await _every_scene(suite, main, story, bar)
 	await _going_on(suite, main, story)
 	await _pausing(suite, main, story, bar)
 	await _skipping(suite, story)
 	await _witness(suite, main, story)
 	await _meeting(suite, main, story)
+	await _pictures(suite, main, story)
 	await _less_motion(suite, main, story)
 	await _leaving(suite, main, story)
 	Settings.set_value("scenery_quality", tier)
@@ -264,17 +268,36 @@ static func _meeting(suite: Node, main: Main, story: Story) -> void:
 	suite.check(glowing.is_empty() and not story.things.has("angel") or not story.things.angel.visible, "no light stands for him: %s" % [glowing])
 	story.show_marks = false
 	suite.check(garden.find_children("StagingMark*", "Label3D", true, false).all(func(m: Label3D) -> bool: return not m.visible), "the written marks can be put away")
-	story._move_camera()
-	main.world.rig.snap()
-	var cam := main.world.rig.camera
-	var on_tablet := func(at: Vector3) -> bool: # 4:3, the narrowest we play on
-		var p := cam.to_local(at + Vector3.UP * 0.6)
-		return absf(p.x) < -p.z * tan(deg_to_rad(cam.fov * 0.5)) * 4.0 / 3.0
-	suite.check(on_tablet.call(mary.global_position) and on_tablet.call(other.global_position) and on_tablet.call(main.world.player.global_position), "the picture holds the women, and the child who watches")
+	suite.check(_in_picture(main, story, [mary, other, main.world.player]).is_empty(), "the picture holds the women, and the child who watches")
 	story.begin("saturday_morning", true)
 	suite.check(not figure.visible, "and is nowhere to be seen before that")
 	story.figures.clear()
 	figure.queue_free()
+
+
+## Whom a 4:3 tablet, the narrowest we play on, would cut off at the side.
+static func _in_picture(main: Main, story: Story, who: Array) -> Array:
+	story._move_camera()
+	main.world.rig.snap()
+	var cam := main.world.rig.camera
+	return who.filter(func(one: Node3D) -> bool:
+		var p := cam.to_local(one.global_position + Vector3.UP * 0.6)
+		return absf(p.x) + 0.25 > -p.z * tan(deg_to_rad(cam.fov * 0.5)) * 4.0 / 3.0).map(func(one: Node3D) -> String: return one.name)
+
+
+## Whoever a scene is about is in its picture, all the way through what matters.
+static func _pictures(suite: Node, main: Main, story: Story) -> void:
+	Engine.time_scale = 12.0
+	for row: Array in [["friday_burial", [1.0, 8.0, 16.0, 24.0, 32.0], ["mary_magdalene", "other_mary", "joseph"]], ["friday_sealed", [1.0, 10.0, 18.0], ["mary_magdalene", "other_mary"]],
+			["sunday_stone", [4.0, 14.0, 24.0, 34.0], ["child"]], ["sunday_news", [8.0, 16.0, 24.0], ["mary_magdalene", "other_mary", "child"]], ["sunday_meeting", [6.0, 16.0, 26.0, 50.0, 66.0], ["mary_magdalene", "other_mary"]]]:
+		story.begin(row[0], true)
+		var cut := []
+		for t: float in row[1]:
+			await _until(suite, func() -> bool: return story.time >= t)
+			for one: String in _in_picture(main, story, row[2].map(func(id: String) -> Node3D: return main.world.player if id == "child" else story.people[id])):
+				cut.append([t, one])
+		suite.check(cut.is_empty(), "%s keeps its people in the picture: %s" % [row[0], cut])
+	Engine.time_scale = 1.0
 
 
 static func _less_motion(suite: Node, main: Main, story: Story) -> void:

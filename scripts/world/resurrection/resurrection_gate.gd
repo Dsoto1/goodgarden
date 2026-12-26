@@ -74,11 +74,12 @@ func _opening() -> void:
 	# Coming near is enough to start shaping the garden, a little in each frame.
 	# From the edge of this it is five seconds' walk to the opening.
 	var near := Zone.create(world, OPENING + Vector3(8.0, 1, 0), Vector3(20, 4, 18))
-	near.player_entered.connect(_make_ready)
+	near.player_entered.connect(make_ready)
 	way_in.tap_box(OPENING + Vector3(-0.2, 1.0, 0), Vector3(1.6, 2.0, 1.7))
 
 
-func _make_ready() -> void:
+## Shapes the garden ahead of time, a few milliseconds in each frame.
+func make_ready() -> void:
 	set_process(_to_shape())
 
 
