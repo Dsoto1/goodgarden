@@ -297,7 +297,7 @@ func _measure() -> void:
 		story.begin(s.id, true)
 		var took := (Time.get_ticks_usec() - began) / 1000.0
 		Engine.time_scale = 4.0 # only what stands there matters
-		while story.time < float(s.seconds) * 0.66:
+		while story.time < float(s.seconds) * 0.66 and not story.over: # the way up ends on arriving
 			await get_tree().process_frame
 		Engine.time_scale = 1.0
 		RenderingServer.render_loop_enabled = true

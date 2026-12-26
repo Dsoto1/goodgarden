@@ -4,6 +4,9 @@ A walkable limestone garden with olive trees, white lilies and a rock-cut tomb,
 for the [Easter celebration](../ROADMAP.md#easter-morning) to come. Branch
 `claude/resurrection-garden`, from main `3b522e8`.
 
+**The Easter story in it can be played** as a preview, from Good Friday on:
+[the prototype](EASTER_PROTOTYPE.md) and [the storyboard](EASTER_STORYBOARD.md).
+
 **It is off.** The game never makes it, on any day, until the lead adds the
 hook below. This branch changes no shared game file. The one shared line it
 touches is the check count in `tests/test_runner.gd`.
