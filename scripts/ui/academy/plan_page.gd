@@ -36,7 +36,7 @@ func build() -> void:
 				item_row(self, item)
 			if plan.waiting().is_empty():
 				words(self, "The open list is empty.")
-			_add_buttons("")
+			_ways("")
 
 
 func _turner(said: String, days: int) -> void:
@@ -94,23 +94,27 @@ func _one_day() -> void:
 		words(box, "Nothing planned. The valley is open as always." if papers.rest.is_learning(date) else "A day kept free. The valley is open as always.", "SmallLabel")
 	for item in there:
 		item_row(box, item)
-	_add_buttons(date, box)
+	_ways(date, box)
 
 
-func _add_buttons(date: String, into: Control = self) -> void:
-	var do := flow(into)
-	tap(do, "Add a lesson", "book", func() -> void:
+## Lessons are chosen in the library, one or several, and the way back leads
+## here again.
+func _ways(date: String, into: Control = self) -> void:
+	foot("Add a lesson", "book", func() -> void:
+		var day := tr("for %s") % day_words(date) if not date.is_empty() else tr("on the open list")
 		desk.wish = {
-			"words": tr("Choose a lesson for %s.") % day_words(date) if not date.is_empty() else tr("Choose a lesson for the open list."),
+			"words": tr("Choose what you like %s. You can add more than one.") % day,
 			"button": tr("Add for %s") % day_words(date) if not date.is_empty() else tr("Add to the open list"),
+			"more": true, "back": "Back to the plan",
+			"holds": func(id: String) -> bool: return plan.on(date).any(func(i: Dictionary) -> bool: return i.lesson == id),
 			"then": func(entry: Dictionary) -> void:
 				plan.add(entry, date)
-				desk.keep(plan, "Added.")
-				desk.go("plan", {"view": args.view}),
+				desk.keep(plan, tr("“%s” is in the plan %s.") % [Registry.lesson(entry.lesson).title, day]),
 		}
-		desk.go("lessons", {"find": {}, "deep": true}), true).name = "AddLesson"
+		desk.go("lessons", {"find": {}, "deep": true}), "AddLesson")
+	var do := flow(into)
 	tap(do, "Something of our own", "home", func() -> void: desk.go("own", {"then": func(entry: Dictionary) -> void:
 		plan.add(entry, date)
 		desk.keep(plan, "Added.")})).name = "AddOwn"
 	if not date.is_empty():
-		tap(do, "More for this week…", "settings", func() -> void: desk.go("week")).name = "WeekTools"
+		tap(do, "Move or copy…", "restart", func() -> void: desk.go("week")).name = "WeekTools"

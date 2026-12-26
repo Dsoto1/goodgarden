@@ -14,8 +14,7 @@ func build() -> void:
 	words(self, "The day’s own letter comes first. Below it stands one line from the plan: to open, to leave, or to come back to. Nothing is ever counted or missed.", "SmallLabel")
 	var note := card(self, Color("e9f2df"))
 	own_words(note, Letter.words(item), "LetterLabel").name = "LetterWords"
-	var do := flow()
-	tap(do, tr("See the letter as %s would") % child.name, child.icon, _see.bind(item), true).name = "See"
+	foot(tr("See it as %s would") % child.name, child.icon, _see.bind(item), "See")
 	words(self, _when(item) if alone else tr("It comes with the next letter %s opens. Another garden day on the same real day may bring the next thing.") % child.name, "SmallLabel").name = "When"
 
 

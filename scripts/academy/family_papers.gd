@@ -11,8 +11,11 @@ const Plan := preload("res://scripts/academy/child_plan.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
 const Rest := preload("res://scripts/academy/rest_days.gd")
 
+const Lessons := preload("res://scripts/learning/lessons.gd")
+
 const MAX_UNITS := 100
 const MAX_LESSONS := 60
+const SHELF := 24 # a family's own word for units that belong together
 ## Lessons on each learning day; "own" leaves them all without a date.
 const PACES := {"one": 1, "two": 2, "three": 3, "own": 0}
 
@@ -38,7 +41,7 @@ const EXAMPLE := {
 }
 
 var status := "new"
-var units: Array = [] # {id, title, about, goal, pace, lessons: [item without a day]}
+var units: Array = [] # {id, title, shelf, about, goal, pace, lessons: [item without a day]}
 var templates: Array = [] # {id, title, days: [[item without a day], …7]}
 var favourites: Array = [] # lesson ids
 var rest := Rest.new()
@@ -91,7 +94,7 @@ func _read(data: Dictionary) -> void:
 
 static func _unit(raw: Dictionary) -> Dictionary:
 	return {
-		"id": Store.text(raw.get("id"), 20), "title": Store.text(raw.get("title"), Plan.TITLE),
+		"id": Store.text(raw.get("id"), 20), "title": Store.text(raw.get("title"), Plan.TITLE), "shelf": Store.text(raw.get("shelf"), SHELF),
 		"about": Store.text(raw.get("about"), Plan.NOTE), "goal": Store.text(raw.get("goal"), Plan.WORDS),
 		"pace": Store.one_of(raw.get("pace"), PACES.keys()), "lessons": _lessons(raw.get("lessons")),
 	}
@@ -136,13 +139,13 @@ func add_unit(raw: Dictionary) -> String:
 	return unit.id
 
 
-## Title, about, goal and pace. An empty title keeps the old one.
+## Title, shelf, about, goal and pace. An empty title keeps the old one.
 func edit_unit(id: String, changes: Dictionary) -> void:
 	var unit := find_unit(id)
 	if unit.is_empty():
 		return
 	var wish := _unit(unit.merged(changes, true))
-	for field: String in ["title", "about", "goal", "pace"]:
+	for field: String in ["title", "shelf", "about", "goal", "pace"]:
 		if field != "title" or not wish.title.is_empty():
 			unit[field] = wish[field]
 
@@ -160,6 +163,55 @@ func add_to_unit(id: String, entry: Dictionary) -> bool:
 	return true
 
 
+## Other words, minutes or another level for one thing in a unit.
+func change_in_unit(id: String, at: int, entry: Dictionary) -> bool:
+	var lessons: Array = find_unit(id).get("lessons", [])
+	var made := _lessons([entry])
+	if made.is_empty() or at < 0 or at >= lessons.size():
+		return false
+	lessons[at] = made[0]
+	return true
+
+
+## The words the family sorts its units by.
+func shelves() -> Array[String]:
+	var out: Array[String] = []
+	for unit: Dictionary in units:
+		if not unit.shelf.is_empty() and not unit.shelf in out:
+			out.append(unit.shelf)
+	out.sort()
+	return out
+
+
+## Units to begin from, for a parent to change: [{title, about, of, icon}],
+## and the unit itself with begin(). The ones with a teaching order come
+## first, then what the valley has about bread, bees, the sea.
+static func ideas() -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"title": EXAMPLE.title, "about": EXAMPLE.about, "of": "example"}]
+	var map := Registry.map() as Curriculum
+	if map:
+		for id: String in map.units:
+			out.append({"title": map.tr(str(map.units[id].get("name", ""))), "about": map.tr(str(map.units[id].get("about", ""))), "of": "unit", "id": id})
+		for id: String in map.topics:
+			out.append({"title": map.label_of_topic(id), "about": "", "of": "topic", "id": id})
+	return out
+
+
+## The unit behind an idea. A topic is gathered for one child: what can be
+## begun in their garden now comes first.
+static func begin(idea: Dictionary, garden := {}, placement := {}) -> Dictionary:
+	var map := Registry.map() as Curriculum
+	match idea.of:
+		"unit":
+			var unit: Dictionary = map.units[idea.id]
+			var made := Lessons.for_papers(map, unit)
+			made.about = idea.about
+			return made
+		"topic":
+			return Lessons.for_papers(map, Lessons.gather(map, {"topic": idea.id, "limit": 8}, Lessons.garden(garden, placement)))
+	return EXAMPLE
+
+
 func shift_in_unit(id: String, at: int, by: int) -> bool:
 	var lessons: Array = find_unit(id).get("lessons", [])
 	if at < 0 or at >= lessons.size() or at + by < 0 or at + by >= lessons.size():
@@ -175,9 +227,10 @@ func take_from_unit(id: String, at: int) -> void:
 
 
 ## Copies a unit into a child's plan from `start` on, at the unit's pace, on
-## the days the family learns. The unit's title becomes the shared theme.
-## Returns how many things were planned.
-func give_unit(id: String, plan: Plan, start: String) -> int:
+## the days the family learns. The unit's title becomes the shared theme. With
+## `only_new`, what this child already has from it is left out, so a unit that
+## has grown can be given again. Returns how many things were planned.
+func give_unit(id: String, plan: Plan, start: String, only_new := false) -> int:
 	var unit := find_unit(id)
 	if unit.is_empty() or not Dates.valid(start):
 		return 0
@@ -185,7 +238,10 @@ func give_unit(id: String, plan: Plan, start: String) -> int:
 	var date := rest.next(start) if each > 0 else ""
 	var today := 0
 	var made := 0
+	var there := plan.items.values().filter(func(i: Dictionary) -> bool: return only_new and i.unit == id).map(func(i: Dictionary) -> String: return i.lesson + "|" + i.title)
 	for lesson: Dictionary in unit.lessons:
+		if lesson.lesson + "|" + lesson.title in there:
+			continue
 		if each > 0 and today == each:
 			date = rest.next(Dates.add(date, 1))
 			today = 0

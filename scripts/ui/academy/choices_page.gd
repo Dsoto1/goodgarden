@@ -18,6 +18,19 @@ func build() -> void:
 			plan.mode = m[0]
 			desk.keep(plan, "Plans and records stay as they are.")
 			desk.redraw(), CHOSEN if plan.mode == m[0] else CARD)
+	var levels := card()
+	head(levels, "A level for each subject")
+	words(levels, tr("%s’s garden is at “%s”. A subject can be easier or harder: then its lessons and the village’s own jobs come that way. You can change it at any time, and nothing already done is lost.") % [child.name, Registry.level_short(child.level)], "SmallLabel")
+	for s: Array in Registry.SUBJECTS:
+		if s[0] == "bible":
+			continue # a story has no level
+		var line := HBoxContainer.new()
+		levels.add_child(line)
+		var name_of := words(line, s[1])
+		name_of.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_of.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var now: String = plan.placement.get(s[0], "")
+		tap(line, "Like the garden" if now.is_empty() else Registry.level_short(now), s[2], ask_level.bind(s[0])).name = "Level_" + s[0]
 	var likes := card()
 	head(likes, "What matters most to you now")
 	words(likes, "This only steers the ideas on the first page.", "SmallLabel")
@@ -30,22 +43,6 @@ func build() -> void:
 				plan.priorities.append(s)
 			desk.keep()
 			desk.redraw())
-	var levels := card()
-	head(levels, "A level for each subject")
-	words(levels, tr("%s plays at “%s”. Lessons you plan can be easier or harder in one subject. The garden itself keeps its own setting.") % [child.name, Registry.level_name(child.level)], "SmallLabel")
-	for s: Array in Registry.SUBJECTS:
-		if s[0] == "bible":
-			continue # a story has no level
-		var line := HBoxContainer.new()
-		levels.add_child(line)
-		var name_of := words(line, s[1])
-		name_of.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_of.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var now: String = plan.placement.get(s[0], "")
-		tap(line, "Like the garden" if now.is_empty() else Registry.level_name(now), s[2], func() -> void:
-			ask(s[1], [["", "Like the garden"]] + Registry.LEVELS, now, func(level: String) -> void:
-				plan.place(s[0], level)
-				desk.keep())).name = "Level_" + s[0]
 	var days := card()
 	head(days, "Days your family learns on")
 	words(days, "For all your children. Other days stay free, and you can still plan something on them.", "SmallLabel")

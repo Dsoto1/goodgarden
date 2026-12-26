@@ -80,21 +80,23 @@ func _ideas() -> void:
 	head(box, tr("Ideas for %s") % child.name)
 	words(box, "From the story ahead and work not tried yet, in the subjects you chose." if not plan.priorities.is_empty() else "From the story ahead and work not tried yet. Choose subjects under Choices.", "SmallLabel")
 	for lesson in some:
-		lesson_row(box, lesson)
+		lesson_to_add(box, lesson)
 
 
 func _been() -> void:
 	var box := card()
-	head(box, tr("Where %s has been") % child.name)
-	words(box, "Lessons explored so far. Exploring something once isn’t the same as knowing it.", "SmallLabel")
+	head(box, tr("Where %s has been, and what is ahead") % child.name)
+	words(box, "Tap a subject to see its skills. Exploring something once isn’t the same as knowing it.", "SmallLabel")
 	var g := grid(2, box)
 	for s: Array in Registry.SUBJECTS:
+		var all := Registry.find({"subject": s[0]}).size()
 		var n := Registry.find({"subject": s[0], "seen": "explored"}, child.progress).size()
-		var b := tap(g, "%s\n%s" % [tr(s[1]), tr("%d explored") % n if n > 0 else tr("still ahead")], s[2], func() -> void: desk.go("lessons", {"find": {"subject": s[0]}}))
+		var b := tap(g, "%s\n%s" % [tr(s[1]), tr("%d explored, %d ahead") % [n, all - n] if n > 0 else tr("%d still ahead") % all], s[2], func() -> void: desk.go("curriculum", {"shelf": s[0]}))
+		b.name = "Subject_" + s[0]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var again := Registry.find({"seen": "again"}, child.progress)
 	if not again.is_empty():
 		words(box, "Perhaps worth another visit: set aside, or finished after asking to be shown.", "SmallLabel")
 		for lesson in again.slice(0, 2):
-			lesson_row(box, lesson)
+			lesson_to_add(box, lesson)

@@ -18,12 +18,14 @@ func build() -> void:
 	head(now, said[item.state])
 	var state := flow(now)
 	if item.state == "planned":
-		tap(state, "It’s done", "yes", _state.bind("done"), true).name = "Done"
+		if child.open and not lesson.is_empty():
+			tap(state, tr("Do it with %s now") % child.name, child.icon, func() -> void: desk.practise(item.lesson, item.level if not item.level.is_empty() else plan.level_for(lesson, child.level), true), true).name = "Practise"
+		tap(state, "It’s done", "yes", _state.bind("done"), not child.open or lesson.is_empty()).name = "Done"
 		tap(state, "Not this time", "leaf", _state.bind("skipped")).name = "Skip"
 	else:
 		tap(state, "Put it back in the plan", "restart", _state.bind("planned")).name = "Undo"
 	if not lesson.is_empty():
-		tap(state, "Look at the lesson", "book", func() -> void: desk.go("lesson", {"id": item.lesson, "level": item.level}))
+		tap(state, "Look at the lesson", "book", func() -> void: desk.go("lesson", {"id": item.lesson, "level": item.level})).name = "Lesson"
 
 	if item.state == "planned":
 		var when := card()
@@ -48,6 +50,8 @@ func build() -> void:
 
 	var ours := card()
 	head(ours, "Only for you")
+	if item.has("skills"):
+		words(ours, tr("For: %s") % ", ".join(Registry.skill_words(item.skills)), "SmallLabel")
 	if item.lesson.is_empty():
 		field(ours, "Name", item.title, Plan.TITLE, _write.bind("title"))
 	field(ours, "Your notes", item.note, Plan.NOTE, _write.bind("note"))
@@ -70,7 +74,7 @@ func build() -> void:
 	tap(do, "Swap for another lesson", "restart", _swap).name = "Swap"
 	if not item.date.is_empty() and item.state == "planned":
 		tap(do, "Repeat…", "calendar", func() -> void: desk.go("repeat", {"id": item.id})).name = "Repeat"
-	tap(do, "Copy to a day…", "journal", func() -> void: ask_day("Copy it to which day?", func(to: String) -> void:
+	tap(do, "Copy it to a day…", "journal", func() -> void: ask_day("Copy it to which day?", func(to: String) -> void:
 		plan.add(item.merged({"series": ""}, true), to)
 		desk.keep(plan, tr("Copied to %s.") % day_words(to)), item.date)).name = "Copy"
 	if desk.children.size() > 1:
@@ -95,6 +99,7 @@ func _move(to: String) -> void:
 func _write(said: String, what: String) -> void:
 	plan.edit(args.id, {what: said})
 	_typed = true
+	desk.typed()
 
 
 func _write_now(what: String, value: Variant) -> void:
@@ -110,7 +115,7 @@ func leaving() -> void:
 
 
 func _swap() -> void:
-	desk.wish = {"words": tr("Choose what to do instead of “%s”.") % plan.items[args.id].title, "button": tr("Do this instead"), "then": func(entry: Dictionary) -> void:
+	desk.wish = {"words": tr("Choose what to do instead of “%s”.") % plan.items[args.id].title, "button": tr("Do this instead"), "add": "This one", "then": func(entry: Dictionary) -> void:
 		plan.replace(args.id, entry)
 		desk.keep(plan, "Swapped.")
 		desk.go("plan")}
@@ -122,9 +127,9 @@ func _remove() -> void:
 	var later := plan.items.values().filter(func(i: Dictionary) -> bool: return not item.series.is_empty() and i.series == item.series and i.date > item.date and i.state == "planned").size()
 	var gone := func(all: bool) -> void:
 		plan.remove(args.id, all)
-		desk.keep(plan, "Taken out.")
+		desk.keep(plan, tr("“%s” is out of the plan.") % item.title)
 		desk.back()
 	if later == 0:
-		_confirm(tr("Take “%s” out of the plan?") % item.title, gone.bind(false))
+		gone.call(false)
 		return
 	ask("Take out which?", [["one", tr("Only this one")], ["all", tr("This and the %d after it") % later]], null, func(which: String) -> void: gone.call(which == "all"))

@@ -29,6 +29,7 @@ extends RefCounted
 ##   together                    true when most younger children want a reader
 ##   story                       {} or {reference, book, chapter, title}
 ##   themes                      kindness, patience, …
+##   topics                      what it is about: Bread, The sea
 ##   quiet                       a Bible story or prayer: never practised for skill
 
 const Paths := preload("res://scripts/family_controls/learning_paths.gd")
@@ -45,12 +46,9 @@ const STRANDS := {
 	"counting": "math", "measuring": "math", "shapes": "math", "money": "math",
 	"reading": "reading", "nature": "nature", "maps": "maps", "making": "making", "stories": "bible",
 }
-## Where the curriculum's subjects stand on the shelf. Six buttons are easier to
-## choose from than eleven; the finer ones are a filter.
-const SHELF := {
-	"math": "math", "reading": "reading", "spelling": "reading", "writing": "reading", "scripture": "bible",
-	"nature": "nature", "science": "nature", "geography": "maps", "practical": "making", "music": "making", "art": "making",
-}
+## Where the curriculum's subjects stand on the shelf; the finer ones are a
+## filter.
+const SHELF := Curriculum.SHELVES
 ## What each kind of board asks of the hands: words, its strand ("" when that
 ## depends on what is being sorted) and about how many minutes it takes.
 const BOARDS := {
@@ -89,7 +87,7 @@ static var LEVELS: Array = LearningRecord.LEVELS.map(func(l: String) -> Array: r
 const SUPPLIED := {
 	"title": TYPE_STRING, "about": TYPE_STRING, "subjects": TYPE_ARRAY, "strands": TYPE_ARRAY,
 	"skills": TYPE_ARRAY, "needs": TYPE_ARRAY, "after": TYPE_ARRAY, "ages": TYPE_ARRAY, "levels": TYPE_ARRAY,
-	"kinds": TYPE_ARRAY, "minutes": TYPE_INT, "seasons": TYPE_ARRAY, "together": TYPE_BOOL, "themes": TYPE_ARRAY,
+	"kinds": TYPE_ARRAY, "minutes": TYPE_INT, "seasons": TYPE_ARRAY, "together": TYPE_BOOL, "themes": TYPE_ARRAY, "topics": TYPE_ARRAY,
 }
 const MAP := "res://scripts/learning/curriculum.gd"
 const JUDGE := "res://scripts/learning/learner.gd"
@@ -137,10 +135,10 @@ static func all() -> Dictionary:
 		_read_game()
 		_read_source()
 		for lesson: Dictionary in _lessons.values():
-			var words := [lesson.title, lesson.place_name, " ".join(lesson.skills), " ".join(lesson.kinds), " ".join(lesson.themes), " ".join(lesson.subjects.map(subject_name)), " ".join(lesson.areas.map(area_name))]
-			if not lesson.story.is_empty():
-				words.append(lesson.story.reference)
-			lesson["search"] = " ".join(words).to_lower()
+			var about: String = lesson.title + " " + lesson.story.get("reference", "")
+			var teaches := " ".join(lesson.skills + lesson.topics + lesson.themes + lesson.kinds + lesson.areas.map(area_name) + lesson.subjects.map(subject_name))
+			# What a word is found in, the closest first.
+			lesson["search"] = [_plain(about), _plain(teaches), _plain(lesson.place_name + " " + lesson.about)]
 	return _lessons
 
 
@@ -172,6 +170,11 @@ static func level_name(id: String) -> String:
 		if l[0] == id:
 			return l[1]
 	return id.capitalize()
+
+
+## "Growing", without the ages beside it.
+static func level_short(id: String) -> String:
+	return level_name(id).get_slice(" (", 0)
 
 
 # --- Reading the game -----------------------------------------------------------
@@ -220,7 +223,7 @@ static func _read_game() -> void:
 			"kinds": kinds, "place": def.location, "place_name": str(names.get(def.location, def.location.capitalize())),
 			"minutes": minutes, "seasons": seasons, "days": days,
 			"together": not (reading.begins_with("pre-reader") or reading.begins_with("none") or reading.begins_with("narration") or reading.contains("all text can be read aloud") or reading.is_empty()),
-			"story": _story(def), "themes": Array(def.formation_themes), "quiet": def.ends_quietly(),
+			"story": _story(def), "themes": Array(def.formation_themes), "topics": [], "quiet": def.ends_quietly(),
 		}
 
 
@@ -327,29 +330,89 @@ static func _read_source() -> void:
 
 # --- Looking for lessons ------------------------------------------------------------
 
-## Lessons that fit every filter given, in the order of the story year.
+## Lessons that fit every filter given, in the order of the story year. With
+## `text`, those that fit the words most closely come first.
 ## Filters: text, subject, area, strand, skill, level, age, kind, place, minutes (at
-## most), season, together (bool), book, chapter, theme, favourites (ids),
+## most), season, together (bool), book, chapter, theme, topic, favourites (ids),
 ## seen ("new", "explored", "again", "soon"). `progress` (see
 ## academy_family.gd) and `day`, the child's garden day, are for "seen".
 static func find(f: Dictionary, progress := {}, day := 1) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var words := str(f.get("text", "")).to_lower().split(" ", false)
+	var asked := _asked(str(f.get("text", "")))
+	var near := {} # lesson -> how closely the typed words fit
 	for lesson: Dictionary in all().values():
-		if _fits(lesson, f, words) and _seen(lesson, str(f.get("seen", "")), progress, day):
-			out.append(lesson)
+		if not _fits(lesson, f) or not _seen(lesson, str(f.get("seen", "")), progress, day):
+			continue
+		if not asked.is_empty():
+			near[lesson.id] = _nearness(lesson.search, asked)
+			if near[lesson.id] == 0:
+				continue
+		out.append(lesson)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if near.get(a.id, 0) != near.get(b.id, 0):
+			return near[a.id] > near[b.id]
 		var first: int = a.days[0] if not a.days.is_empty() else 999
 		var other: int = b.days[0] if not b.days.is_empty() else 999
 		return first < other if first != other else a.title < b.title)
 	return out
 
 
-static func _fits(lesson: Dictionary, f: Dictionary, words: PackedStringArray) -> bool:
-	for word in words:
-		if not lesson.search.contains(word):
-			return false
-	for pair: Array in [["subject", "subjects"], ["area", "areas"], ["strand", "strands"], ["skill", "skills"], ["level", "levels"], ["kind", "kinds"], ["theme", "themes"]]:
+## Words a school uses for what the lessons call something else.
+const ALSO := {
+	"addition": "add", "subtraction": "subtract", "subtract": "take away", "division": "share", "divide": "share", "multiplication": "groups of",
+	"clock": "time", "clocks": "time", "phonics": "sounds", "alphabet": "letters", "abc": "letters", "vocabulary": "words",
+	"grammar": "words", "comprehension": "read", "geometry": "shape", "biology": "living", "weather": "seasons", "color": "colour", "colors": "colour",
+	"cooking": "bake", "sharing": "generosity", "insects": "bee", "bugs": "bee", "history": "people", "graphs": "tally", "chart": "tally",
+}
+
+
+static func _plain(words: String) -> String:
+	for sign: String in ["“", "”", "(", ")", ",", ".", ":", ";", "?", "!", "-", "’s", "\n"]:
+		words = words.replace(sign, " ")
+	return " " + words.to_lower() + " "
+
+
+## The typed words, each as the beginnings that count as the same: "sharing"
+## also finds "share" and "shares", but not "sharp".
+static func _asked(text: String) -> Array:
+	var out := []
+	for word in _plain(text).split(" ", false):
+		var forms := [" " + word]
+		var stem := word
+		for end: String in ["ing", "ies", "ed", "es", "s", "e", "y"]:
+			if word.ends_with(end) and word.length() - end.length() >= 3:
+				stem = word.trim_suffix(end)
+				break
+		for end: String in ["e", "ing", "y ", "ies", "es ", "ed ", " ", "s "]:
+			forms.append(" " + stem + end)
+		if ALSO.has(word):
+			forms.append(" " + ALSO[word])
+		out.append(forms)
+	return out
+
+
+## 0 when a word is missing altogether.
+static func _nearness(search: Array, asked: Array) -> int:
+	var sum := 0
+	for forms: Array in asked:
+		var best := 0
+		for n in search.size():
+			if forms.any(func(form: String) -> bool: return search[n].contains(form)):
+				best = [9, 4, 1][n]
+				break
+		if best == 0:
+			return 0
+		sum += best
+	return sum
+
+
+## Whether some words answer to what was typed (for a long list of choices).
+static func hears(words: String, text: String) -> bool:
+	return _nearness([_plain(words)], _asked(text)) > 0
+
+
+static func _fits(lesson: Dictionary, f: Dictionary) -> bool:
+	for pair: Array in [["subject", "subjects"], ["area", "areas"], ["strand", "strands"], ["skill", "skills"], ["level", "levels"], ["kind", "kinds"], ["theme", "themes"], ["topic", "topics"]]:
 		if f.has(pair[0]) and not f[pair[0]] in lesson[pair[1]]:
 			return false
 	if f.has("place") and lesson.place != f.place:
@@ -387,7 +450,7 @@ static func _seen(lesson: Dictionary, wish: String, progress: Dictionary, day: i
 ## Every value a filter can take, with how many lessons have it, most first:
 ## [[value, words, count]]. `within` narrows it (the skills of one subject).
 static func values_of(filter: String, within := {}) -> Array:
-	var field: String = {"skill": "skills", "area": "areas", "kind": "kinds", "theme": "themes", "strand": "strands", "season": "seasons"}.get(filter, "")
+	var field: String = {"skill": "skills", "area": "areas", "kind": "kinds", "theme": "themes", "topic": "topics", "strand": "strands", "season": "seasons"}.get(filter, "")
 	var counts := {}
 	for lesson in find(within):
 		var held: Array = []

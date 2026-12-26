@@ -3,7 +3,8 @@ extends RefCounted
 ## gardens show they have done. It only reads. The open garden is read from
 ## the running game, the others from their saved files, without loading them.
 ##
-## A child here: {key, slot, name, open, day, level, facts, progress, journal}
+## A child here: {key, slot, name, open, day, level, garden, facts, progress,
+## journal}. `garden` has the shape of a save, and nobody changes it.
 ## `progress` is evidence, never a verdict: lesson id -> {
 ##   times      how often it was finished, in the village or as practice
 ##   last_day   the garden day it was last finished on
@@ -58,7 +59,7 @@ static func _child(slot: int, open: bool, data: Dictionary) -> Dictionary:
 		"icon": Family.MARKS[clampi(slot, 1, Family.MARKS.size()) - 1],
 		"day": int(data.get("days", {}).get("current_day", 1)),
 		"level": level if level is String else "younger",
-		"facts": facts, "journal": data.get("journal", []),
+		"garden": data, "facts": facts, "journal": data.get("journal", []),
 		"progress": progress(facts, data.get("observations", [])),
 	}
 

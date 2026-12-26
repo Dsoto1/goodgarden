@@ -21,6 +21,10 @@ var args := {}
 ## Shown at the top when the page was opened from another.
 var title := ""
 var icon := "book"
+## Buttons for the foot of the page (see `foot`). With `alone` they are also
+## the way back.
+var feet: Array[Button] = []
+var alone := false
 
 var child: Dictionary:
 	get: return desk.child
@@ -105,13 +109,30 @@ static func columns(normal: int) -> int:
 	return maxi(1, normal - 1) if UiStyle.text_scale() > 1.25 else normal
 
 
-## A button. What it does waits until the tap is over, because it may well
-## throw this page away.
+## What a button does waits until the tap is over, because it may well throw
+## this page away. What was typed is kept first, so taking the tap back never
+## takes the words along.
+func _does(b: Button, then: Callable) -> void:
+	b.pressed.connect(func() -> void:
+		leaving()
+		then.call(), CONNECT_DEFERRED)
+
+
 func tap(into: Control, said: String, kind: String, then: Callable, primary := false) -> Button:
 	var b := UiStyle.story_button(tr(said), primary, kind)
 	b.add_theme_font_size_override("font_size", points(22))
-	b.pressed.connect(then, CONNECT_DEFERRED)
+	_does(b, then)
 	into.add_child(b)
+	return b
+
+
+## What the page is for, as a button at its foot. It is always in sight,
+## however long the page is.
+func foot(said: String, kind: String, then: Callable, name_of: String, primary := true) -> Button:
+	var b := UiStyle.story_button(tr(said), primary, kind)
+	b.name = name_of
+	_does(b, then)
+	feet.append(b)
 	return b
 
 
@@ -120,15 +141,36 @@ func chip(into: Control, said: String, on: bool, then: Callable, kind := "") -> 
 	var b := tap(into, said, kind, then)
 	b.toggle_mode = true
 	b.button_pressed = on
-	var chosen := UiStyle.card(CHOSEN, 14)
-	chosen.border_color = UiStyle.LEAF_DARK
-	chosen.set_border_width_all(4)
-	chosen.set_content_margin_all(10)
-	chosen.content_margin_left = 24
-	chosen.content_margin_right = 24
-	chosen.shadow_size = 0
+	var chosen := _chosen()
 	b.add_theme_stylebox_override("pressed", chosen)
 	b.add_theme_stylebox_override("hover_pressed", chosen)
+	return b
+
+
+static func _chosen() -> StyleBox:
+	var box := UiStyle.card(CHOSEN, 14)
+	box.border_color = UiStyle.LEAF_DARK
+	box.set_border_width_all(4)
+	box.set_content_margin_all(10)
+	box.content_margin_left = 24
+	box.content_margin_right = 24
+	box.shadow_size = 0
+	return box
+
+
+## A choice that opens a page of its own: it says what is chosen now, green
+## when that is anything.
+func picker(into: Control, said: String, on: bool, kind: String, then: Callable, name_of: String) -> Button:
+	var b := tap(into, said, kind, then)
+	b.name = name_of
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.x = 120
+	b.tooltip_text = tr(said)
+	if on:
+		for state in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(state, _chosen())
 	return b
 
 
@@ -168,7 +210,7 @@ func row(into: Control, name_words: String, under: String, kind: String, then: C
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.set_meta(&"spoken", tr(name_words))
 	b.set_meta(&"row", name_words)
-	b.pressed.connect(then, CONNECT_DEFERRED)
+	_does(b, then)
 	_cover(b, part)
 	return line
 
@@ -235,7 +277,47 @@ func lesson_line(lesson: Dictionary) -> String:
 
 
 func lesson_row(into: Control, lesson: Dictionary) -> HBoxContainer:
-	return row(into, lesson.title, lesson_line(lesson), lesson_icon(lesson), func() -> void: desk.go("lesson", {"id": lesson.id}))
+	var stands := where_it_stands(lesson.id)
+	return row(into, lesson.title, lesson_line(lesson) + ("\n" + stands if not stands.is_empty() else ""), lesson_icon(lesson), func() -> void: desk.go("lesson", {"id": lesson.id}))
+
+
+## The same with a button that puts it where the parent wants it: on the day or
+## into the unit they went looking for, or else in today's plan.
+func lesson_to_add(into: Control, lesson: Dictionary, level := "") -> void:
+	var line := lesson_row(into, lesson)
+	var add := tap(line, desk.wish.get("add", "Add"), "", func() -> void: add_lesson(lesson.id, level))
+	add.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add.name = "Add_" + lesson.id
+	add.set_meta(&"spoken", tr("Add %s") % lesson.title)
+	add.set_meta(&"lesson", lesson.id)
+
+
+func add_lesson(id: String, level := "") -> void:
+	var wish: Dictionary = desk.wish
+	if wish.is_empty():
+		plan.add({"lesson": id, "level": level}, Dates.today())
+		desk.keep(plan, tr("“%s” is planned for today.") % Registry.lesson(id).title)
+	else:
+		if not wish.get("more", false):
+			desk.wish = {}
+		wish.then.call({"lesson": id, "level": level})
+	if wish.is_empty() or wish.get("more", false):
+		desk.redraw()
+
+
+## "In the plan for Tuesday", "Finished twice", both, or nothing.
+func where_it_stands(id: String) -> String:
+	var parts := PackedStringArray()
+	if desk.wish.has("holds"):
+		if desk.wish.holds.call(id):
+			parts.append(tr("chosen"))
+	elif plan.ahead().has(id):
+		var date: String = plan.ahead()[id]
+		parts.append(tr("in the plan for %s") % day_words(date) if not date.is_empty() else tr("on the open list"))
+	var times := int(child.progress.get(id, {}).get("times", 0))
+	if times > 0:
+		parts.append(tr("chosen %s") % Family.often(times) if Registry.lesson(id).quiet else tr("finished %s") % Family.often(times))
+	return "✓ " + ", ".join(parts) if not parts.is_empty() else ""
 
 
 ## A planned thing with its place in the day and its tick. Tapping the words
@@ -300,6 +382,25 @@ func ideas(limit := 3) -> Array[Dictionary]:
 	return out
 
 
+## The child's garden, as scripts/learning/lessons.gd asks for it.
+func garden() -> Dictionary:
+	return {"day": child.day, "facts": child.facts, "placement": {"": child.level}.merged(plan.placement, true)}
+
+
+## A picture for how far a skill has grown. The words beside it say the same.
+static func skill_icon(learner: RefCounted, skill: String) -> String:
+	if learner.shown_alone(skill):
+		return "flower"
+	return "seedling" if learner.worked_on(skill) else "leaf" if learner.has(skill, "encountered") else "acorn"
+
+
+## A level of its own for one subject, or the garden's.
+func ask_level(subject: String) -> void:
+	ask(tr("%s: which level?") % Registry.subject_name(subject), [["", tr("Like the garden: %s") % Registry.level_short(child.level)]] + Registry.LEVELS, plan.placement.get(subject, ""), func(level: String) -> void:
+		plan.place(subject, level)
+		desk.keep(plan, "It counts from now on, here and in the village."), "Only this subject changes. The next work begins at the new level; nothing already done is lost.")
+
+
 ## "today", "tomorrow" or the day's own name.
 func day_words(date: String) -> String:
 	match Dates.between(Dates.today(), date):
@@ -322,10 +423,10 @@ func ask(question: String, options: Array, current: Variant, then: Callable, abo
 
 
 ## A question before something is thrown away.
-func _confirm(question: String, then: Callable) -> void:
+func _confirm(question: String, then: Callable, no := "No, keep it") -> void:
 	var sure := ConfirmCard.new()
 	desk.add_child(sure)
-	sure.ask(question, tr("Yes"), tr("No, keep it"), then)
+	sure.ask(question, tr("Yes"), tr(no), then)
 
 
 func ask_day(question: String, then: Callable, from := "") -> void:

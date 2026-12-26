@@ -25,7 +25,7 @@ func build() -> void:
 			args.weeks = w
 			desk.redraw())
 	words(self, "Each one can be moved or changed by itself. Days kept free are passed over.", "SmallLabel")
-	tap(flow(), "Put them in the plan", "yes", func() -> void:
+	foot("Put them in the plan", "yes", func() -> void:
 		var n := plan.repeat(args.id, days, weeks, papers.rest)
-		desk.back()
-		desk.keep(plan, tr("%d more in the plan.") % n), true).disabled = days.is_empty()
+		desk.keep(plan, tr("%d more in the plan.") % n)
+		desk.back(), "Repeat").disabled = days.is_empty()

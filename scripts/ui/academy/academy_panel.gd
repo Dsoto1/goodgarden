@@ -10,6 +10,9 @@ extends ModalPanel
 ## panel) and `args`, the choices it was opened with, which are kept so Back
 ## finds it as it was left. A page that waits behind another one is emptied but
 ## stays alive, because the question it asked is answered to it.
+##
+## The foot of the paper stays in sight on every page: what was just done, with
+## a way to take it back, then Back and what the page is for.
 
 const Dates := preload("res://scripts/academy/academy_dates.gd")
 const Family := preload("res://scripts/academy/academy_family.gd")
@@ -29,12 +32,15 @@ var plan: Plan
 var papers: Papers
 ## The day the planner is looking at.
 var day := ""
-## What a parent went to the library for: {words, then}. `then` gets the entry.
+## What a parent went to the library for: {words, button, then, more, holds}.
+## `then` gets the entry. With `more` the library stays open for another, and
+## `holds` tells which lessons are there already.
 var wish := {}
 var page: Control
 var _at := {} # {id, args, scroll, page}
 var _trail: Array[Dictionary] = []
 var _said: Label
+var _undo: Button
 var _title: Label
 var _mark: Icon.Glyph
 var _turns := 0
@@ -115,6 +121,8 @@ func use_child(one: Dictionary) -> void:
 	_leave_page()
 	child = one
 	plan = Plan.open(child.key)
+	_learner = null
+	_was = {}
 	_forget_trail()
 	if _at.id != "home" and not NAV.any(func(n: Array) -> bool: return n[0] == _at.id):
 		_at = {"id": "home", "args": {}, "scroll": 0}
@@ -223,26 +231,53 @@ func _top() -> void:
 
 
 func _bottom() -> void:
+	var deep := not _trail.is_empty()
+	var own: Array = page.get("feet")
 	var buttons := []
-	if not _trail.is_empty():
+	if deep and not page.get("alone"):
 		var b := UiStyle.story_button(tr("Back"), false, "back")
 		b.pressed.connect(back, CONNECT_DEFERRED)
 		buttons.append(b)
-	var done := UiStyle.story_button(tr("Done"), true, "yes")
-	done.pressed.connect(close)
-	buttons.append(done)
-	var row := add_buttons(buttons, 0)
+	# On a page that sets something up, a green Done would seem to keep it.
+	if not deep or own.is_empty():
+		var done := UiStyle.story_button(tr("Close") if deep else tr("Done"), own.is_empty() and not deep, "door" if deep else "yes")
+		done.name = "Close"
+		done.pressed.connect(close)
+		buttons.append(done)
+	buttons.append_array(own)
 	_said = UiStyle.label("", "SmallLabel")
 	_said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_said.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(_said)
-	row.move_child(_said, 0)
+	_undo = UiStyle.story_button(tr("Undo"), false, "restart")
+	_undo.name = "TakeBack"
+	_undo.pressed.connect(take_back, CONNECT_DEFERRED)
+	var words := HBoxContainer.new()
+	words.add_theme_constant_override("separation", 12)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(_said)
+	words.add_child(_undo)
+	var apart := UiStyle.text_scale() > 1.15 or own.size() > 1 # they need a line of their own
+	if apart:
+		_between_vines(words)
+	var row := add_buttons(buttons, 0)
 	content.remove_child(row)
 	_between_vines(row)
+	if not apart:
+		row.add_child(words)
+		row.move_child(words, 0)
 	_button_rows = [row.get_parent()]
-	if not _message.is_empty():
-		_said.text = _message
-		_message = ""
+	if _message.is_empty():
+		_was = {}
+	_tell(_message)
+	_message = ""
+
+
+func _tell(said: String) -> void:
+	_said.text = said
+	_undo.visible = not _was.is_empty() and not said.is_empty()
+	var line := _said.get_parent().get_parent() as Control
+	if line is MarginContainer:
+		line.visible = not said.is_empty()
 
 
 ## The paper has a painted vine in each corner; the lines beside them keep clear.
@@ -263,26 +298,89 @@ func _button(text: String, icon_kind: String) -> Button:
 # --- Keeping --------------------------------------------------------------------------
 
 var _message := ""
+## What the last tap changed, as it was before: child -> their papers, and
+## "" -> the family's. Everything kept in one tap is taken back together.
+var _was := {}
+var _tapped := -1
 
 
 ## A line at the foot of the page. It stays through the next page turn.
 func say(words: String) -> void:
+	_was = {}
+	_say(words)
+
+
+func _say(words: String) -> void:
 	_message = words
 	if is_instance_valid(_said):
-		_said.text = words
+		_tell(words)
 
 
-## Saves a child's plan (this one's, unless another is given).
+## Saves a child's plan (this one's, unless another is given). With words, the
+## change can be undone until something else is done.
 func keep(which: Plan = plan, words := "") -> bool:
-	var ok := which.save()
-	say(tr(words) if ok else tr("This couldn’t be saved on this device."))
-	return ok
+	_hold(which.key, Link.papers.bind(which.key), words)
+	return _kept(which.save(), words)
 
 
 func keep_papers(words := "") -> bool:
-	var ok := papers.save()
-	say(tr(words) if ok else tr("This couldn’t be saved on this device."))
+	_hold("", Link.family, words)
+	return _kept(papers.save(), words)
+
+
+func _kept(ok: bool, words: String) -> bool:
+	_learner = null
+	if not ok:
+		_was = {}
+	if not ok or not words.is_empty():
+		_say(tr(words) if ok else tr("This couldn’t be saved on this device."))
 	return ok
+
+
+func _hold(key: String, before: Callable, words: String) -> void:
+	if _tapped != Engine.get_process_frames() or words.is_empty():
+		_was = {}
+	_tapped = Engine.get_process_frames()
+	if not words.is_empty() and not _was.has(key):
+		_was[key] = before.call()
+
+
+## Something was typed since: the last change can no longer be taken back
+## without losing it.
+func typed() -> void:
+	if not _was.is_empty():
+		_was = {}
+		_tell(_said.text)
+
+
+func take_back() -> void:
+	var was := _was
+	_was = {}
+	for key: String in was:
+		if key.is_empty():
+			Link.keep_family(was[key])
+			papers = Papers.open()
+		else:
+			Link.keep(key, was[key])
+	plan = Plan.open(child.key)
+	_learner = null
+	say(tr("It is as it was before."))
+	redraw()
+
+
+var _learner: RefCounted
+
+
+## What this child's garden and the parent's own ticks can say about each
+## skill (scripts/learning/learner.gd), or null. It is worked out when a page
+## first asks, and again once anything has changed.
+func learner() -> RefCounted:
+	if _learner == null and not child.is_empty():
+		_learner = Registry.judge()
+		if _learner:
+			_learner.read(child.garden, Link.record(child.facts))
+			_learner.add_home(plan.items.values())
+	return _learner
 
 
 func plan_of(one: Dictionary) -> Plan:
@@ -310,12 +408,23 @@ func _remember_lesson(id: String, helped: bool, level: String) -> void:
 		say(tr("This couldn’t be saved on this device."))
 		return
 	say(tr("Remembered for %s.") % child.name)
+	_was = {}
 	# The garden may have ticked it in the plan, and knows more about the child.
 	plan = Plan.open(child.key)
+	_learner = null
 	children = Family.children()
 	for one in children:
 		if one.key == child.key:
 			child = one
+
+
+## Escape turns one page back, like the button.
+func _unhandled_input(event: InputEvent) -> void:
+	if not _trail.is_empty() and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		back()
+		get_viewport().set_input_as_handled()
+	else:
+		super(event)
 
 
 func close() -> void:

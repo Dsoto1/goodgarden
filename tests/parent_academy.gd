@@ -48,6 +48,7 @@ static func run(suite: Node) -> void:
 	_report(suite)
 	await _practice(suite)
 	await _pages(suite)
+	await preload("res://tests/parent_academy_steps.gd").run(suite)
 	Registry.use(null)
 	Children.move_out()
 	await _together(suite)
@@ -385,11 +386,12 @@ static func _pages(suite: Node) -> void:
 	suite.eq(desk.child.name, "Ben", "another child is one tap away")
 	desk.go("lessons")
 	await _tap(suite, desk, "Subject_math")
-	await _tap(suite, desk, "Level_older")
+	await _tap(suite, desk, "Level")
+	await _choose(suite, desk, Registry.level_name("older"))
 	suite.eq(desk.page.args.find, {"subject": "math", "level": "older"}, "filtered by subject and level")
 	(desk.page.find_child("Search", true, false) as LineEdit).text_changed.emit("mill")
-	await _tap(suite, desk, "Look")
-	suite.eq(_rows(desk)[0], "Flour from the Mill", "and by a word")
+	await suite.frames(20)
+	suite.eq(_rows(desk)[0], "Flour from the Mill", "and by a word, while it is being typed")
 	await _row(suite, desk, "Flour from the Mill")
 	await _tap(suite, desk, "Today")
 	suite.eq(desk.plan.on(Children.TODAY).size(), 1, "planned for today")
@@ -410,7 +412,8 @@ static func _pages(suite: Node) -> void:
 	await suite.frames(2)
 	suite.eq(_titles(desk.plan.on("2026-09-17")), ["Bake bread"], "moved to Thursday")
 	desk.go("units")
-	await _tap(suite, desk, "Example")
+	await _tap(suite, desk, "Ideas")
+	await _row(suite, desk, Papers.EXAMPLE.title)
 	await _tap(suite, desk, "Give")
 	await _tap(suite, desk, "For_1")
 	await _tap(suite, desk, "Give")
@@ -456,11 +459,12 @@ static func _pages(suite: Node) -> void:
 	for text: float in [1.0, 1.6]:
 		Settings.set_value("text_scale", text)
 		desk.theme = UiStyle.build_theme(UiStyle.text_scale())
-		for turn: Array in [["home", {}], ["lessons", {}], ["filters", {"find": {"book": "Mark"}}], ["lesson", {"id": "mill_flour"}], ["lesson", {"id": "good_samaritan"}], ["assign", {"entry": {"lesson": "mill_flour"}}], ["plan", {"view": "day"}], ["plan", {"view": "week"}], ["plan", {"view": "month"}], ["plan", {"view": "open"}], ["item", {"id": item}], ["letter", {"id": item}], ["repeat", {"id": item}], ["week", {}], ["own", {"then": Callable()}], ["units", {}], ["unit", {"id": desk.papers.units[0].id}], ["records", {}], ["note", {}], ["choices", {}], ["children", {}]]:
+		for turn: Array in [["home", {}], ["lessons", {}], ["filters", {"find": {"book": "Mark"}}], ["lesson", {"id": "mill_flour"}], ["lesson", {"id": "good_samaritan"}], ["assign", {"entry": {"lesson": "mill_flour"}}], ["plan", {"view": "day"}], ["plan", {"view": "week"}], ["plan", {"view": "month"}], ["plan", {"view": "open"}], ["item", {"id": item}], ["letter", {"id": item}], ["repeat", {"id": item}], ["week", {}], ["own", {"then": Callable()}], ["units", {}], ["unit", {"id": desk.papers.units[0].id}], ["records", {}], ["note", {}], ["choices", {}], ["children", {}], ["ideas", {}], ["curriculum", {"shelf": "math"}], ["curriculum", {"shelf": "making"}], ["curriculum", {"shelf": "bible"}], ["strand", {"subject": "math", "strand": "number"}], ["skill", {"skill": "math.groups.fair_shares"}], ["ask", {"title": "Which one?", "about": "", "options": range(40).map(func(n: int) -> Array: return [n, "Number %d" % n]), "current": 0, "then": Callable()}], ["day", {"title": "Which day?", "month": "2026-09-01", "then": Callable()}]]:
 			desk.go(turn[0], turn[1])
 			await suite.frames(3)
 			var name_of: String = "%s %s at %.1f" % [turn[0], turn[1].get("view", ""), text]
 			suite.check(desk.page.get_child_count() > 0, "%s has something on it" % name_of)
+			suite.check(not desk._title.text.is_empty(), "%s says what it is" % name_of)
 			suite.check(desk.content.get_combined_minimum_size().x <= desk.WIDTH, "%s fits its paper (%d)" % [name_of, desk.content.get_combined_minimum_size().x])
 			var buttons: Array = desk.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree())
 			suite.check(buttons.all(func(b: Button) -> bool: return b.size.y >= 55.0 and b.size.x >= 55.0), "%s has big buttons" % name_of)
@@ -600,6 +604,16 @@ static func _tap(suite: Node, desk: Control, name_of: String) -> void:
 	if b:
 		b.pressed.emit()
 	await suite.frames(2)
+
+
+## One answer on a page that asks something.
+static func _choose(suite: Node, desk: Control, words: String) -> void:
+	for b: Button in desk.page.find_children("*", "Button", true, false):
+		if b.text == words:
+			b.pressed.emit()
+			await suite.frames(2)
+			return
+	suite.check(false, "there is an answer “%s”" % words)
 
 
 static func _rows(desk: Control) -> Array:

@@ -9,7 +9,8 @@ extends RefCounted
 ##
 ## An item: {id, lesson ("" for an own one), title, words, note, materials,
 ## minutes, date, order, state, how, together, theme, unit, series, level,
-## done_on, by}
+## done_on, by} and, on an own one, the "skills" it was planned for: once a
+## parent says it is done, it stands beside what the garden saw.
 ##
 ## The plan lives in the child's own garden. The game reads some of its words
 ## for the morning letter and ticks what a child finishes, so the fields named
@@ -92,7 +93,8 @@ static func clean(raw: Dictionary) -> Dictionary:
 	var lesson := Store.text(raw.get("lesson"), 80)
 	var known := Registry.lesson(lesson)
 	var title := Store.text(raw.get("title"), TITLE)
-	return {
+	var skills := Store.strings(raw.get("skills"), 8) if lesson.is_empty() else []
+	var out := {
 		"lesson": lesson if not (known.is_empty() and title.is_empty()) else "",
 		"title": known.title if not known.is_empty() else title,
 		"words": Store.text(raw.get("words"), WORDS), "note": Store.text(raw.get("note"), NOTE), "materials": Store.text(raw.get("materials"), NOTE),
@@ -105,6 +107,9 @@ static func clean(raw: Dictionary) -> Dictionary:
 		"level": Store.text(raw.get("level"), 20), "done_on": raw.done_on if Dates.valid(raw.get("done_on")) else "",
 		"by": raw.by if raw.get("by") in ["child", "parent"] else "",
 	}
+	if not skills.is_empty(): # few things have any, and a plan is saved often
+		out["skills"] = skills
+	return out
 
 
 static func worth(item: Dictionary) -> bool:
@@ -139,6 +144,17 @@ func left_over(today: String) -> Array[Dictionary]:
 
 func minutes_on(date: String) -> int:
 	return on(date).reduce(func(sum: int, i: Dictionary) -> int: return sum + (i.minutes if i.state != "skipped" else 0), 0)
+
+
+## Every lesson that is still ahead, with its first day ("" on the open list).
+func ahead() -> Dictionary:
+	var out := {}
+	for item: Dictionary in items.values():
+		if item.state == "planned" and not item.lesson.is_empty():
+			var known: String = out.get(item.lesson, "")
+			if known.is_empty() or (not item.date.is_empty() and item.date < known):
+				out[item.lesson] = item.date
+	return out
 
 
 ## The level a parent chose for a subject this lesson belongs to, or "".
@@ -236,8 +252,10 @@ func replace(id: String, entry: Dictionary) -> void:
 	var fresh := clean(entry)
 	if items.has(id) and worth(fresh):
 		var item: Dictionary = items[id]
-		for field: String in ["lesson", "title", "words", "note", "materials", "minutes", "together", "level"]:
-			item[field] = fresh[field]
+		item.erase("skills")
+		for field: String in ["lesson", "title", "words", "note", "materials", "minutes", "together", "level", "skills"]:
+			if fresh.has(field):
+				item[field] = fresh[field]
 		item.merge({"state": "planned", "done_on": "", "by": ""}, true)
 		if item.level.is_empty():
 			item.level = placed(Registry.lesson(item.lesson))
@@ -272,20 +290,45 @@ func repeat(id: String, weekdays: Array, weeks: int, rest: Rest) -> int:
 	return made
 
 
-## Adds a copy of everything on one day to another. Returns how many.
-func copy_day(from: String, to: String) -> int:
+## Adds a copy of everything on one day to another. Returns how many. `whose`
+## is the plan of a brother or sister, who gets it at a level of their own.
+func copy_day(from: String, to: String, whose: RefCounted = null) -> int:
 	var made := 0
 	for item in on(from):
 		var copy := item.duplicate()
 		copy.series = ""
-		made += 1 if not add(copy, to).is_empty() else 0
+		if whose:
+			copy.level = ""
+		made += 1 if not (whose if whose else self).add(copy, to).is_empty() else 0
 	return made
 
 
-func copy_week(from: String, to: String) -> int:
+## What is still ahead on one day, to another, in the same order.
+func move_day(from: String, to: String) -> int:
+	var still := on(from).filter(func(i: Dictionary) -> bool: return i.state == "planned")
+	for item in still:
+		move(item.id, to)
+	return still.size() if from != to else 0
+
+
+## A sick day, a surprise visit: everything still ahead from `from` on moves to
+## the next learning day, one after the other. What repeats on weekdays (a
+## piano lesson, library day) stays on its own. Returns how many moved.
+func push_back(from: String, rest: Rest) -> int:
+	var later := items.values().filter(func(i: Dictionary) -> bool: return i.state == "planned" and not i.date.is_empty() and i.date >= from and i.series.is_empty())
+	later.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.date < b.date if a.date != b.date else a.order < b.order)
+	var to := later.map(func(i: Dictionary) -> String: return rest.next(Dates.add(i.date, 1)))
+	for item: Dictionary in later:
+		item.date = "" # every day makes room before anything new arrives
+	for n in later.size():
+		move(later[n].id, to[n])
+	return later.size()
+
+
+func copy_week(from: String, to: String, whose: RefCounted = null) -> int:
 	var made := 0
 	for n in 7:
-		made += copy_day(Dates.add(from, n), Dates.add(to, n))
+		made += copy_day(Dates.add(from, n), Dates.add(to, n), whose)
 	return made
 
 
@@ -313,6 +356,23 @@ func note_down(kind: String, title: String, note := "", date := "") -> bool:
 		return false
 	records.append({"id": "r%d" % _next, "date": date if Dates.valid(date) else Dates.today(), "kind": kind, "title": title, "note": Store.text(note, NOTE)})
 	_next += 1
+	return true
+
+
+func record_of(id: String) -> Dictionary:
+	for r: Dictionary in records:
+		if r.id == id:
+			return r
+	return {}
+
+
+## Other words for something written down. Without a title it stays as it was.
+func change_record(id: String, kind: String, title: String, note: String, date: String) -> bool:
+	var one := record_of(id)
+	title = Store.text(title, 120)
+	if one.is_empty() or title.is_empty() or not kind in RECORDS:
+		return false
+	one.merge({"kind": kind, "title": title, "note": Store.text(note, NOTE), "date": date if Dates.valid(date) else one.date}, true)
 	return true
 
 
