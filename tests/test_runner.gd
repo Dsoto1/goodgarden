@@ -2576,6 +2576,7 @@ func test_vertical_slice_end_to_end() -> void:
 	# The grown-ups' gate: a short press does nothing; holding it opens the page.
 	var open_garden := {"slot": 1, "open": true, "data": SaveService.snapshot()}
 	AcademyFamily.roster = func() -> Array: return [open_garden]
+	Settings.set_value("parents_intro_seen", false) # whatever ran before, this is a first visit
 	main.open_parents()
 	await frames(2)
 	var parents: ParentPanel = main.find_children("*", "ParentPanel", true, false)[0]
