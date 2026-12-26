@@ -36,6 +36,8 @@ A skill:
 	"label": "Sharing with some left over",
 	"can": "Shares as far as it goes and knows that what is left can't go round again.",
 	"look_for": "…",                       optional: what a parent might notice
+	"child_name": "…",                     optional: a name for a child, where the label is a grown-up's word
+	"child": "…",                          optional: what a child does, said to the child
 	"after": ["math.groups.fair_shares"],  usually first; advice, never a lock
 	"proposed": "…",                       only when nothing in the garden touches it: what is missing
 	"own_reading": true,                   optional: the child must read the words alone

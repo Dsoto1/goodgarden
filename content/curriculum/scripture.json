@@ -6,10 +6,10 @@
 		{"id": "exodus", "label": "Exodus", "testament": "old", "order": 2, "chapters": 40},
 		{"id": "1_samuel", "label": "1 Samuel", "testament": "old", "order": 9, "chapters": 31},
 		{"id": "psalms", "label": "Psalm", "testament": "old", "order": 19, "chapters": 150},
-		{"id": "matthew", "label": "Matthew", "testament": "new", "order": 40, "chapters": 28},
-		{"id": "mark", "label": "Mark", "testament": "new", "order": 41, "chapters": 16},
-		{"id": "luke", "label": "Luke", "testament": "new", "order": 42, "chapters": 24},
-		{"id": "john", "label": "John", "testament": "new", "order": 43, "chapters": 21},
+		{"id": "matthew", "label": "Matthew", "child_name": "The Gospel of Matthew", "child": "A book of the Bible about Jesus.", "testament": "new", "order": 40, "chapters": 28},
+		{"id": "mark", "label": "Mark", "child_name": "The Gospel of Mark", "child": "A book of the Bible about Jesus.", "testament": "new", "order": 41, "chapters": 16},
+		{"id": "luke", "label": "Luke", "child_name": "The Gospel of Luke", "child": "A book of the Bible about Jesus.", "testament": "new", "order": 42, "chapters": 24},
+		{"id": "john", "label": "John", "child_name": "The Gospel of John", "child": "A book of the Bible about Jesus.", "testament": "new", "order": 43, "chapters": 21},
 		{"id": "acts", "label": "Acts", "testament": "new", "order": 44, "chapters": 28}
 	],
 	"passages": [

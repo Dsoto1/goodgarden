@@ -528,6 +528,11 @@ func test_curriculum() -> void:
 	await preload("res://tests/curriculum.gd").run(self)
 
 
+## The child's page of it: a prototype that nothing in the game opens.
+func test_orchard() -> void:
+	await load("res://tests/orchard.gd").run(self)
+
+
 ## Pictures travel with their own garden.
 func test_scrapbook() -> void:
 	await preload("res://tests/scrapbook.gd").run(self)

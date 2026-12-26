@@ -2,7 +2,7 @@
 	"id": "geography",
 	"subject": "geography",
 	"skills": [
-		{"id": "geography.maps.arrows", "strand": "maps", "level": "younger", "label": "Following arrows on a map", "can": "Counts squares and moves the way an arrow points.", "after": ["math.number.one_by_one"]},
+		{"id": "geography.maps.arrows", "strand": "maps", "level": "younger", "label": "Following arrows on a map", "can": "Counts squares and moves the way an arrow points.", "child": "Follow the arrows on a map, square by square.", "after": ["math.number.one_by_one"]},
 		{"id": "geography.maps.compass", "strand": "maps", "level": "older", "label": "North, south, east and west", "can": "Follows compass words on a map with no arrows.", "after": ["geography.maps.arrows"], "look_for": "Points to north on a walk."},
 		{"id": "geography.maps.landmarks", "strand": "maps", "level": "younger", "label": "Finding places by their pictures", "can": "Uses pictures on a map to say where something is.", "kind": "experience"},
 		{"id": "geography.maps.draw", "strand": "maps", "level": "older", "label": "Drawing a map", "can": "Draws a map of a room or garden from above.", "after": ["geography.maps.landmarks"], "proposed": "The home invitation asks for this. No board does."},
