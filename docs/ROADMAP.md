@@ -4,7 +4,7 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
-**State on 26 December (UTC).** [Live](https://toshiroplay.com/play/the-good-garden/current.json) is `486fa09` (9,221 checks, 0 failures), published on 26 December with everything marked "In `main`" below. Later commits on `main` are notes. "In `main`" and "live" are tracked separately, and the lead updates this table with each merge. Since 26 December three sessions go on: the lead, environmental discoveries, and Easter. Only the lead merges and publishes.
+**State on 26 December (UTC).** [Live](https://toshiroplay.com/play/the-good-garden/current.json) is `1e11f9c` (9,316 checks, 0 failures), published on 26 December with everything marked "In `main`" below. Later commits on `main` are notes. "In `main`" and "live" are tracked separately, and the lead updates this table with each merge. Since 26 December three sessions go on: the lead, environmental discoveries, and Easter. Only the lead merges and publishes.
 
 | Owner | Branch or role | First result to review | Verified status |
 |---|---|---|---|
