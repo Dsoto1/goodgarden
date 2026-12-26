@@ -30,6 +30,25 @@ var _view: Control
 var _zoom: Control
 
 
+## The glass cuts a round hole out of a picture, which nothing else in the
+## game does, and a browser has to make the programs for it. A small one is
+## tried out while the title is up (Rehearsal).
+static func sample() -> Control:
+	var hole := Control.new()
+	hole.size = Vector2(32, 32)
+	hole.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	hole.draw.connect(func() -> void: hole.draw_circle(hole.size / 2.0, 14.0, Color.WHITE))
+	var seen := Control.new()
+	seen.size = hole.size
+	seen.draw.connect(func() -> void:
+		seen.draw_rect(Rect2(Vector2.ZERO, seen.size), Color("e8f0d8"))
+		seen.draw_texture_rect(preload("res://scripts/ui/storybook.gd").art("paper"), Rect2(Vector2(4, 4), Vector2(20, 20)), false)
+		seen.draw_circle(seen.size / 2.0, 5.0, Color("bf2016"))
+		seen.draw_line(Vector2(6, 6), Vector2(26, 26), Color("95231a"), 1.5))
+	hole.add_child(seen)
+	return hole
+
+
 func _build() -> void:
 	questions = config.get("questions", [{"ask": "How many spots does the ladybird have?", "about": "spots", "choices": [3, 4, 5, 6]}])
 	_view = Control.new()

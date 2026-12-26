@@ -12,6 +12,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _mirror(suite, main)
 	await _rooms(suite, main.world)
 	await _planted(suite, main.world)
+	await _paintings(suite, main)
 
 
 static func _meshes(person: CharacterModel) -> Array:
@@ -137,3 +138,36 @@ static func _planted(suite: Node, world: World) -> void:
 	garden.sync_with_world()
 	suite.check((WorldState.has_fact("orchard.planted")) == not now.call()[1].is_empty(), "and all of it is this garden's again")
 	await suite.frames()
+
+
+## The journal and the boards find their paintings read before they need them.
+static func _paintings(suite: Node, main: Main) -> void:
+	const Story := preload("res://scripts/ui/storybook.gd")
+	const Ahead := preload("res://scripts/activity/paintings_ahead.gd")
+	Story.read_ahead()
+	JournalPanel.read_ahead()
+	var kept := Story._kept.size()
+	main.open_journal()
+	await suite.frames(3)
+	suite.check(Story._kept.size() == kept, "opening the journal has nothing left to read")
+	for page: Node in main._overlay_root.get_children():
+		if page is JournalPanel:
+			(page as JournalPanel).close()
+	for sheet: String in Ahead.SHEETS:
+		Story._kept.erase(sheet)
+	var board := ActivityWorkspace.new()
+	suite.add_child(board)
+	Ahead.start(board)
+	var reader: Node = board.get_child(-1)
+	suite.check(not Story.is_read(Ahead.SHEETS[0]), "a board opens before its paintings are read")
+	await suite.get_tree().create_timer(Ahead.SETTLED + 0.6).timeout
+	suite.check(Ahead.SHEETS.all(Story.is_read) and not is_instance_valid(reader), "and while its opening words are up they all are")
+	Story._kept.erase(Ahead.SHEETS[0])
+	Ahead.start(board)
+	reader = board.get_child(-1)
+	board.step_index = 0
+	await suite.get_tree().create_timer(Ahead.SETTLED + 0.1).timeout
+	suite.check(not Story.is_read(Ahead.SHEETS[0]) and not is_instance_valid(reader), "but none once there are pieces to pick up")
+	Ahead.start(board)
+	board.free()
+	Story.art(Ahead.SHEETS[0])

@@ -71,8 +71,30 @@ Again: `python3 tools/check_web_pace.py <export> -- --only=walk,dusk,wonders` on
 **Next, in this order:**
 1. Play the same route on a real iPad: garden, square, Grain Store, Christmas Mode, sunset. The 700 to 970 draws outdoors are the likeliest limit there, and only a tablet can say.
 2. The wait from the button to the garden: 7 s after the title has had its time, up to 12 s for a child who taps at once.
-3. First openings: the journal (143 ms) and the pieces of a board (up to 132 ms), mostly unpacking pictures. Loading all of them ahead would take about 65 MB.
-4. The first frame of Christmas Mode (188 to 226 ms): put the decorations up over several frames.
+
+### First openings and the Christmas switch (against `1e77e13`)
+
+**Simulated**, as above. Longest frame in the browser, three runs of each version.
+
+| The first time | Before | After |
+|---|---|---|
+| Christmas Mode switched on | 148 to 210 ms | 48 to 62 ms |
+| Christmas Mode switched off | 43 to 56 ms | 49 to 60 ms, no better |
+| Journal | 98 to 152 ms | 43 to 83 ms (32 to 54 ms from then on, in both) |
+| First board of the day | 44 to 73 ms | 25 to 44 ms |
+| A Bible story opens | 77 to 109 ms | 41 to 56 ms |
+| Pieces: a Bible story | 37 to 48 ms | 35 to 38 ms |
+| Pieces: picture cards in order | 76 to 105 ms | 23 to 46 ms |
+| Pieces: following directions | 57 to 83 ms | 13 to 31 ms |
+| Pieces: the magnifying glass | 50 to 70 ms | 14 to 20 ms |
+| Pieces: words, sorting, counting | 38 to 51 ms | 11 to 17 ms |
+
+- `Storybook.EVERYDAY` has four more sheets (9 MB), read while the title or the loading picture is up, and `JournalPanel.read_ahead()` reads the pictures the journal opens on.
+- `paintings_ahead.gd` unpacks the sheets of the boards (15 MB) one at a time during the opening words of the first board. Its longest frame there is 36 to 39 ms, while nothing moves. It stops as soon as there are pieces to pick up. All of these sheets stayed in memory after their first use before too, so a day with many boards ends with as much as it did. **A new sheet for boards goes into its `SHEETS`.**
+- `ChristmasTown` hangs everything up as a row of jobs, about 5 ms of work in each frame, the nearest place first, and then changes everybody's clothes the same way. A garden that is being opened still has it all at once. A test that switches Christmas on waits for `world.christmas.is_done()`.
+- The magnifying glass is tried out at the title (`Rehearsal`), so its five programs are built there.
+
+A child who taps past the opening words within about a second still waits for the sheets that are left, as before. Open: Pause (58 to 87 ms) and the mirror (109 to 169 ms), which weren't part of this.
 
 ## Smooth edges (2026-12-25, against `3f61410`)
 

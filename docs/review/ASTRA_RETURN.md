@@ -7,7 +7,7 @@ Written on 25 December 2026 (UTC) by the lead. Everything below is code-made and
 | | Revision |
 |---|---|
 | Live on ToshiroPlay | `4515844`, 8,805 checks, 0 failures, published on 25 December. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. Before it: `8b9a01f`, and `417b654` earlier. |
-| Game code on `main` | The same. Later commits on `main` are notes. |
+| Game code on `main` | The live version, and since 26 December: [benches in two corners of their own, off the square](benches/square.jpg), and [first openings and the Christmas switch without a stop](../TABLETS.md#first-openings-and-the-christmas-switch-against-1e77e13). 8,824 checks, 0 failures, not live yet. |
 | Waiting for | A first try on a real tablet. |
 
 ## The seven assignments
