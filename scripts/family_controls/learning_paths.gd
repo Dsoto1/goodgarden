@@ -67,10 +67,6 @@ static func kind(id: String) -> Array:
 	return []
 
 
-static func level() -> String:
-	return LearningRecord.level_for()
-
-
 ## What the work asks at this level. First what its boards ask, then the notes
 ## in its file: "(older)" ideas only for older children, and "comparing amounts
 ## (older: fractions)" read the right way for each. The notes on
@@ -120,15 +116,20 @@ static func matches(def: ActivityDefinition, interests: PackedStringArray, at_le
 
 
 ## Real work the child can do soon, best first: {id, title, when, where,
-## practises, interests, day}. `today` is the garden's current day.
-static func suggestions(interests: PackedStringArray, at_level: String, limit := 3, today := -1) -> Array[Dictionary]:
+## practises, interests, day}. `today` is the garden's current day. `level` ""
+## is the one each piece of work has for this child.
+static func suggestions(interests: PackedStringArray, level: String, limit := 3, today := -1) -> Array[Dictionary]:
 	if today < 0:
 		today = Days.current_day
 	var pool := _pool(today)
 	var picked: Array[Dictionary] = []
+	var map: Curriculum = Curriculum.open() if level.is_empty() and not LearningPlan.placement().is_empty() else null # held, so it is read once
 	for entry: Dictionary in pool:
 		var def := Content.get_activity(entry.id)
-		if def == null or def.ends_quietly() or not fits_level(def, at_level):
+		if def == null or def.ends_quietly():
+			continue
+		var at_level := level if not level.is_empty() else LearningRecord.level_of(entry.id)
+		if not fits_level(def, at_level):
 			continue
 		var hit := matches(def, interests, at_level)
 		entry.interests = hit

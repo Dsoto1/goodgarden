@@ -47,7 +47,7 @@ static func _group(parent: Control, title: String, about: String) -> VBoxContain
 # --- Learning ------------------------------------------------------------------
 
 static func _learning(root: VBoxContainer) -> void:
-	var level := Paths.level()
+	var level := LearningRecord.level_for()
 	var level_name := TranslationServer.translate(str(LearningRecord.LEVEL_NAMES[level][0]))
 	var col := _group(root, TranslationServer.translate("What %s enjoys") % _child(),
 		TranslationServer.translate("Choose a few interests to see real work coming up in this garden at the work level “%s”. Letters and days stay the same; this only shows where to look.") % level_name)
@@ -88,8 +88,7 @@ static func _fill(list: VBoxContainer) -> void:
 		list.add_child(UiStyle.label(TranslationServer.translate("Choose one or more to see ideas."), "SmallLabel"))
 		_refit(list)
 		return
-	var level := Paths.level()
-	var ideas := Paths.suggestions(interests, level)
+	var ideas := Paths.suggestions(interests, "")
 	if ideas.is_empty():
 		list.add_child(UiStyle.label(TranslationServer.translate("No more work is planned in the next two weeks of this garden."), "SmallLabel"))
 	var told_filler := false

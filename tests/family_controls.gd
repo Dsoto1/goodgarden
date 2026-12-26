@@ -319,12 +319,12 @@ static func _switching_children(suite: Node, original: String) -> void:
 	SaveService.new_game()
 	Days.start_day(1)
 	suite.check(Paths.chosen().is_empty() and not Limit.is_on() and Limit.played_seconds() == 0.0, "a sibling starts with no interests or limit")
-	suite.check(Paths.level() == "younger", "and at their own work level")
+	suite.check(LearningRecord.level_for() == "younger", "and at their own work level")
 	Paths.set_chosen(PackedStringArray(["shapes"]))
 	Limit.set_limit(45)
 	suite.check(SaveService.save_game(), "Robin's garden saves")
 	SaveService.path = original + ".controls_fern"
 	suite.check(SaveService.load_game(), "Fern's garden reloads")
-	suite.check(Paths.chosen() == PackedStringArray(["reading", "maps"]) and Limit.limit_minutes() == 30 and Limit.played_seconds() == 300.0 and Paths.level() == "older", "Fern's choices and today's time come back")
+	suite.check(Paths.chosen() == PackedStringArray(["reading", "maps"]) and Limit.limit_minutes() == 30 and Limit.played_seconds() == 300.0 and LearningRecord.level_for() == "older", "Fern's choices and today's time come back")
 	SaveService.path = original + ".controls_robin"
 	suite.check(SaveService.load_game() and Paths.chosen() == PackedStringArray(["shapes"]) and Limit.limit_minutes() == 45, "Robin's stay separate")

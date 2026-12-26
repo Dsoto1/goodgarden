@@ -78,7 +78,7 @@ Set for each child under **Choices**. Switching changes one word in that child's
 | **Guided Garden** | Also ideas from the subjects they chose | Village life, and at most one invitation |
 | **Homeschool** | Also ideas, with units and days put together freely | Village life, and at most one invitation |
 
-A parent can set a level for one subject, and choose another for one lesson. A planned lesson carries that level with it. Without one it follows the garden's own level, which the Academy never changes.
+A parent can set a level for one subject, and choose another for one lesson. The subject's level counts everywhere from then on: for what is planned, for practice and for the village's own jobs. Everything else follows the garden's own level, which the Academy never changes. Settings in the Parent Garden name the subjects that stand apart.
 
 ## Contract: curriculum
 

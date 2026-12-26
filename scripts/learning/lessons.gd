@@ -5,9 +5,9 @@ extends RefCounted
 ##
 ## `where` describes the garden in question:
 ##   {"day": 12, "facts": {...}, "placement": {"math": "older", "": "younger"}}
-## Placement is by subject; "" is for the rest. Without it, the garden's one
-## work level is used for everything, as today. A level for each subject would
-## come from LearningRecord.level_for (docs/design/LEARNING_CONTRACT.md).
+## Placement is by subject or by the parents' shelf; "" is for the rest. Left
+## out, it is what the parents chose in the Academy, and where they chose
+## nothing the garden's one work level counts.
 
 const YEAR := Curriculum.YEAR
 
@@ -15,19 +15,31 @@ const YEAR := Curriculum.YEAR
 ## The garden open now, or one read from a slot, as `where` needs it.
 static func garden(data := {}, placement := {}) -> Dictionary:
 	if data.is_empty():
-		return {"day": Days.current_day, "facts": WorldState.to_save(), "placement": placement}
+		return {"day": Days.current_day, "facts": WorldState.to_save(), "placement": placement if not placement.is_empty() else LearningPlan.placement()}
 	var facts: Dictionary = data.get("world", {}) if data.get("world") is Dictionary else {}
-	return {"day": int(data.get("days", {}).get("current_day", 1)), "facts": facts, "placement": placement}
+	return {"day": int(data.get("days", {}).get("current_day", 1)), "facts": facts, "placement": placement if not placement.is_empty() or facts.is_empty() else LearningPlan.placement(facts)}
 
 
 ## The level wanted in a subject, and the one the game can play today:
 ## {"wanted": "oldest", "played": "older"}.
 static func level_in(map: Curriculum, subject: String, where: Dictionary) -> Dictionary:
 	var placement: Dictionary = where.get("placement", {})
-	var wanted := str(placement.get(subject, placement.get("", _garden_level(where))))
+	var wanted := str(placement.get(subject, placement.get(Curriculum.SHELVES.get(subject, ""), placement.get("", _garden_level(where)))))
 	if map.level_order(wanted) < 0:
 		wanted = str(map.levels[0]["id"])
 	return {"wanted": wanted, "played": map.played_level(wanted)}
+
+
+## The same for one lesson, which may belong to several subjects: the first of
+## them that has a level of its own decides. A story has none.
+static func level_of(map: Curriculum, lesson: String, where: Dictionary) -> Dictionary:
+	var placement: Dictionary = where.get("placement", {})
+	var def := Content.get_activity(lesson)
+	if def and not def.ends_quietly() and not placement.is_empty():
+		for subject in map.all_subjects_of(lesson):
+			if placement.has(subject) or placement.has(Curriculum.SHELVES.get(subject, "")):
+				return level_in(map, subject, where)
+	return level_in(map, "", where)
 
 
 static func _garden_level(where: Dictionary) -> String:
@@ -291,7 +303,7 @@ static func look_at_unit(map: Curriculum, unit: Dictionary, where: Dictionary) -
 		if not exists(map, use):
 			continue
 		var there := now(map, use, where)
-		var level := str(level_in(map, _first_subject(map, use), where)["played"])
+		var level := str(level_of(map, use, where)["played"])
 		var row := {"lesson": use, "label": map.label(use), "why": map.tr(str(unit.get("why", {}).get(use, ""))), "is": there["is"], "now": there["now"], "at": there["at"], "practise": there["practise"], "level": level, "skills": [], "instead": []}
 		for link: Dictionary in map.links_of(use, level, int(where.get("day", 0))):
 			if link["as"] == "met":
@@ -317,11 +329,6 @@ static func look_at_unit(map: Curriculum, unit: Dictionary, where: Dictionary) -
 						row["instead"].append(other["material"])
 		out["lessons"].append(row)
 	return out
-
-
-static func _first_subject(map: Curriculum, material: String) -> String:
-	var found := map.subjects_of(material)
-	return found[0] if not found.is_empty() else ""
 
 
 ## Begin a unit from a topic, a theme, some subjects or some skills:
@@ -366,7 +373,7 @@ static func gather(map: Curriculum, wish: Dictionary, where: Dictionary) -> Dict
 		var there := now(map, material, where)
 		if wish.get("now", false) and not (there["now"]):
 			continue
-		var touched := map.subjects_of(material, level_in(map, _first_subject(map, material), where)["played"], true)
+		var touched := map.subjects_of(material, level_of(map, material, where)["played"], true)
 		if not subjects.is_empty() and not touched.any(func(s: String) -> bool: return s in subjects):
 			continue
 		(ready if there["now"] else later).append(material)

@@ -17,6 +17,12 @@ const Rooms := preload("res://scripts/ui/visit_pages.gd")
 ## Weakest first.
 const EVIDENCE := ["met", "practised", "guided", "checked"]
 const YEAR := 252
+## Where the subjects stand on the parents' shelves. Six are easier to choose
+## from than eleven, and a level for one subject is chosen by shelf.
+const SHELVES := {
+	"math": "math", "reading": "reading", "spelling": "reading", "writing": "reading", "scripture": "bible",
+	"nature": "nature", "science": "nature", "geography": "maps", "practical": "making", "music": "making", "art": "making",
+}
 
 static var _shared: WeakRef
 
@@ -42,7 +48,15 @@ var load_errors := PackedStringArray()
 
 var _links_by_activity := {}
 var _touches := {} # "activity|level|variation" -> Array of links
-var _by_skill := {} # skill -> [{material, as, levels}]
+## skill -> [{material, as, levels}]. Made at the first question that needs it:
+## it takes thirty times as long as reading the files, and to know one
+## lesson's subject nobody needs it.
+var _by_skill := {}:
+	get:
+		if not _indexed:
+			_index()
+		return _by_skill
+var _indexed := false
 var _openings := {} # material -> Array
 var _passage_of := {} # material -> passage id
 var _depth := {}
@@ -100,7 +114,6 @@ func _load() -> void:
 		topics[str(topic["id"])] = topic
 	for unit: Dictionary in u.get("units", []):
 		units[str(unit["id"])] = unit
-	_index()
 
 
 ## Rooms are drawn from the game's own list; the file only says what each kind
@@ -137,6 +150,7 @@ func _read_path(path: String) -> Dictionary:
 
 ## Skill -> work, once, so every question after this is a look-up.
 func _index() -> void:
+	_indexed = true
 	for id: String in Content.activities:
 		var def: ActivityDefinition = Content.activities[id]
 		for level in game_levels():
@@ -448,6 +462,26 @@ func subjects_of(material: String, at_level := "younger", with_met := false) -> 
 	return out
 
 
+## The subjects of an activity at any level, in the order they come up.
+func all_subjects_of(activity: String) -> Array[String]:
+	var out: Array[String] = []
+	for level_id in game_levels():
+		for subject in subjects_of(activity, level_id):
+			if subject not in out:
+				out.append(subject)
+	return out
+
+
+## The same on the parents' shelves, where they choose a level for a subject.
+func shelves_of(activity: String) -> Array[String]:
+	var out: Array[String] = []
+	for subject in all_subjects_of(activity):
+		var shelf := str(SHELVES.get(subject, subject))
+		if shelf not in out:
+			out.append(shelf)
+	return out
+
+
 ## Activities that bring at least `least` subjects together, widest first.
 func joined_work(least := 2, at_level := "younger", with_met := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -618,6 +652,19 @@ func passages_in(book: String, chapter := 0) -> Array[String]:
 	return out
 
 
+## What a lesson is about, in a word: "Bread", "The sea".
+func label_of_topic(id: String) -> String:
+	return tr(str(topics.get(id, {}).get("label", id)))
+
+
+func topics_of(material: String) -> Array[String]:
+	var out: Array[String] = []
+	for id: String in topics:
+		if material in topics[id].get("materials", []):
+			out.append(id)
+	return out
+
+
 func passages_about(theme: String) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in passages:
@@ -637,20 +684,16 @@ func lessons() -> Array[Dictionary]:
 	for id: String in Content.activities:
 		var def: ActivityDefinition = Content.activities[id]
 		var ids: Array[String] = []
-		var found: Array[String] = []
 		for level_id in game_levels():
 			for link: Dictionary in touches(id, level_id):
 				if link["as"] != "met" and link["skill"] not in ids:
 					ids.append(link["skill"])
-			for subject in subjects_of(id, level_id):
-				if subject not in found:
-					found.append(subject)
 		var needs: Array[String] = []
 		for skill_id in ids:
 			for first: String in before(skill_id):
 				if first not in ids and first not in needs:
 					needs.append(first)
-		var entry := {"id": id, "skills": ids.map(label), "skill_ids": ids, "needs": needs.map(label), "need_ids": needs, "subject_ids": found, "themes": Array(def.formation_themes)}
+		var entry := {"id": id, "skills": ids.map(label), "skill_ids": ids, "needs": needs.map(label), "need_ids": needs, "subject_ids": all_subjects_of(id), "themes": Array(def.formation_themes), "topics": topics_of(id).map(label_of_topic)}
 		var passage := passage_of(id)
 		if not passage.is_empty():
 			entry["passage"] = passage

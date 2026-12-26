@@ -47,11 +47,19 @@ static func read(facts: Dictionary) -> Dictionary:
 	return out
 
 
-## The level the parents chose. One for everything today; ask by subject, so
-## that a level for each can come later without changing who asks.
-static func level_for(_subject := "") -> String:
-	var chosen := str(Settings.get_value("work_level"))
+## The level the parents chose for this garden, or for one subject when they
+## chose another there. A subject of the orchard ("spelling") or a shelf of the
+## parents ("reading").
+static func level_for(subject := "") -> String:
+	var chosen := str(LearningPlan.placement().get(Curriculum.SHELVES.get(subject, subject), Settings.get_value("work_level")) if not subject.is_empty() else Settings.get_value("work_level"))
 	return chosen if chosen in LEVELS else LEVELS[0]
+
+
+## The level one lesson is laid out at, in the village and on every page. The
+## map is only looked at when a subject has a level of its own.
+static func level_of(lesson: String) -> String:
+	var placement := LearningPlan.placement()
+	return level_for() if placement.is_empty() else str(load("res://scripts/learning/lessons.gd").level_of(Curriculum.open(), lesson, {"placement": placement})["played"])
 
 
 ## Finished once more. `before`: how often the garden says it was finished

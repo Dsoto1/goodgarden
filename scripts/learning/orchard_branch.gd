@@ -195,7 +195,7 @@ func lessons(skill: String) -> Array[Dictionary]:
 		for row in _boards(skill, level if level != own else ""):
 			if not listed.has(row["material"]):
 				listed[row["material"]] = true
-				new.append({"id": row["material"], "level": level if level != own else "", "done": false})
+				new.append({"id": row["material"], "level": level if level != level_of(row["material"]) else "", "done": false})
 	return old + new if look(skill) == FRUIT else new + old
 
 
@@ -305,4 +305,4 @@ func joins() -> Array[Dictionary]:
 
 ## The level a lesson would be laid out at for this child.
 func level_of(material: String) -> String:
-	return str(Lessons.level_in(map, Lessons._first_subject(map, material), where)["played"])
+	return str(Lessons.level_of(map, material, where)["played"])

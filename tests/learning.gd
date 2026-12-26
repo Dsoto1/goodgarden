@@ -2,6 +2,9 @@ extends RefCounted
 ## The learning contract (docs/design/LEARNING_CONTRACT.md): the child's
 ## record, the parent's plan, practice, and the line in the morning letter.
 
+const Registry := preload("res://scripts/academy/curriculum_registry.gd")
+const Plan := preload("res://scripts/academy/child_plan.gd")
+const Lessons := preload("res://scripts/learning/lessons.gd")
 const LESSON := "home_set_table"
 
 
@@ -11,6 +14,7 @@ static func run(suite: Node) -> void:
 	_letter(suite)
 	_finished(suite)
 	_damaged(suite)
+	_subjects(suite)
 	_siblings(suite)
 	_layers(suite)
 	LearningPlan.date_override = ""
@@ -35,7 +39,7 @@ static func _record(suite: Node) -> void:
 			LearningRecord.note(id, true, "oldest")
 	size = JSON.stringify(WorldState.get_fact(LearningRecord.FACT)).length()
 	suite.check(size < 14000, "every lesson of the game takes little room (%d characters)" % size)
-	suite.check(LearningRecord.level_for("math") in LearningRecord.LEVELS, "one level for every subject today")
+	suite.check(LearningRecord.level_for("math") == LearningRecord.level_for() and LearningRecord.level_of("share_seeds") == LearningRecord.level_for(), "without another choice one level counts for every subject")
 
 
 static func _older_garden(suite: Node) -> void:
@@ -122,6 +126,42 @@ static func _damaged(suite: Node) -> void:
 	WorldState.set_fact(LearningRecord.FACT, {LESSON: [3.0, 9.0, 8.0, 1.0, 2.0, 2.0], "home_eggs": [1, -2, 0, 0, 0, 0], 5: []})
 	var row := LearningRecord.of(LESSON)
 	suite.check(row.times == 3 and row.alone == 3 and row.level == "oldest" and LearningRecord.of("home_eggs").times == 0, "numbers that can't be are put right or left out")
+
+
+## A level for one subject, chosen in the Academy, counts wherever a lesson is
+## opened. A garden without one is as it always was.
+static func _subjects(suite: Node) -> void:
+	var level: Variant = Settings.get_value("work_level")
+	var was_open: bool = Settings.garden_active
+	SaveService.new_game()
+	Settings.garden_active = true
+	Settings.set_value("work_level", "younger")
+	var map := Curriculum.open()
+	var other := Content.activities.keys().filter(func(id: String) -> bool: return map.shelves_of(id) != Registry.lesson(id).subjects and not Registry.lesson(id).quiet)
+	suite.eq(other, [], "the village and the Academy see every lesson under the same subjects")
+	WorldState.set_fact(LearningPlan.FACT, JSON.stringify({"mode": "village", "items": [], "placement": {"math": "older", "reading": "nonsense", "maps": 3}}))
+	suite.eq(LearningPlan.placement(), {"math": "older"}, "only levels this game has are read")
+	suite.check(LearningRecord.level_for("math") == "older" and LearningRecord.level_for("reading") == "younger" and LearningRecord.level_for("spelling") == "younger" and LearningRecord.level_for() == "younger", "math has its own, the rest follows the garden")
+	var plan := Plan.new()
+	plan.placement = {"math": "older"}
+	var apart := Content.activities.keys().filter(func(id: String) -> bool: return LearningRecord.level_of(id) != plan.level_for(Registry.lesson(id), "younger") or Lessons.level_of(map, id, Lessons.garden())["played"] != LearningRecord.level_of(id))
+	suite.eq(apart, [], "one answer for every lesson: in the village, in the plan and in the orchard")
+	suite.check(LearningRecord.level_of("share_seeds") == "older" and LearningRecord.level_of("mustard_seed") == "younger", "sharing seeds is math; a story has no level of its own")
+	ActivityRunner.practise("share_seeds")
+	suite.eq(ActivityRunner._level, "older", "a lesson opened as practice")
+	ActivityRunner.set_aside()
+	suite.check(ActivityRunner.start("share_seeds") and ActivityRunner._level == "older" and str(ActivityRunner.current.steps) == str(Content.get_activity("share_seeds").on_day(Days.current_day).at_level("older").steps), "and the same job in the village")
+	ActivityRunner.set_aside()
+	ActivityRunner.practise("share_seeds", "oldest")
+	suite.eq(ActivityRunner._level, "oldest", "a level chosen for one lesson still goes first")
+	ActivityRunner.set_aside()
+	var kept: Dictionary = JSON.parse_string(SaveService.save_text())
+	suite.eq(Lessons.garden(kept)["placement"], {"math": "older"}, "a sibling's page reads it from their own garden")
+	SaveService.new_game()
+	suite.check(LearningPlan.placement().is_empty() and LearningRecord.level_of("share_seeds") == "younger", "a new garden has none")
+	Settings.garden_active = was_open
+	Settings.set_value("work_level", level)
+	Registry.forget()
 
 
 ## Two gardens on one device, through their files.

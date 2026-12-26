@@ -457,6 +457,12 @@ func _settings_tab() -> void:
 		asks.text = tr(LearningRecord.LEVEL_NAMES[LearningRecord.LEVELS[i]][1]))
 	level_row.add_child(level)
 	play.add_child(asks)
+	var apart := LearningPlan.placement()
+	if not apart.is_empty():
+		var shelf: GDScript = load("res://scripts/academy/curriculum_registry.gd")
+		var own := UiStyle.label(tr("On their own level, chosen in the Parent Academy: %s.") % ", ".join(apart.keys().map(func(s: String) -> String: return "%s, %s" % [tr(shelf.subject_name(s)), tr(LearningRecord.LEVEL_NAMES[apart[s]][0])])), "SmallLabel")
+		own.name = "SubjectLevels"
+		play.add_child(own)
 	play.add_child(UiStyle.label(tr("Only you choose the level; the game never changes it by itself. Work already done stays done. Bible stories are the same for everyone."), "SmallLabel"))
 	_check(play, tr("A little bird shows the way to the next job"), "guide_bird")
 	_check(play, tr("Offer real-world invitations"), "real_world_invitations")

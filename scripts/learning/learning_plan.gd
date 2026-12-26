@@ -72,6 +72,18 @@ static func keep_family(shared: Dictionary) -> void:
 	Settings.set_value(FAMILY, shared.duplicate(true))
 
 
+## The levels a parent chose for one subject at a time, by their shelf
+## (Curriculum.SHELVES): {"math": "older"}. Empty when the garden's one level
+## counts for everything. `facts` are those of another garden.
+static func placement(facts := {}) -> Dictionary:
+	var kept: Variant = (_plan() if facts.is_empty() else _unpack(facts.get(FACT))).get("placement")
+	var out := {}
+	for shelf: Variant in kept if kept is Dictionary else {}:
+		if kept[shelf] in LearningRecord.LEVELS:
+			out[shelf] = kept[shelf]
+	return out
+
+
 # --- For the garden ------------------------------------------------------------
 
 ## A garden has just been opened: a plan made while it was closed moves in.

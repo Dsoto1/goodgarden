@@ -313,7 +313,8 @@ static func where_and_who(def: ActivityDefinition) -> String:
 func show_lesson(id: String, level: String, from: String) -> void:
 	_begin(show_lesson.bind(id, level, from), true)
 	var def := Content.get_activity(id)
-	var plays: String = level if not level.is_empty() else page.orchard.level_of(id)
+	var own: String = page.orchard.level_of(id)
+	var plays := level if not level.is_empty() else own
 	var done: bool = page.orchard.learner.lesson(id)["times"] > 0
 	_head(tr(def.title), picture_of(def), where_and_who(def))
 	var peek := Peek.of(id, plays, minf(400.0, size.x - 130.0))
@@ -328,7 +329,7 @@ func show_lesson(id: String, level: String, from: String) -> void:
 		_say("“%s”" % words)
 	if done:
 		_say(tr("You have done this before. It is fun to do again."), true)
-	elif not level.is_empty():
+	elif LearningRecord.LEVELS.find(plays) > LearningRecord.LEVELS.find(own):
 		_say(tr("This one is a bit bigger. Ask somebody to do it with you."), true)
 	_tap(tr("Do it again") if done else tr("Let’s do it"), "yes", func() -> void: page.play(id, level, from), true).name = "Play"
 	_read("%s. %s" % [tr(def.title), words])
