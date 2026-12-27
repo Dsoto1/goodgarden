@@ -6,6 +6,8 @@ extends Region
 ## Where stepping stones cross the river, between the mill and the bridge.
 const Treehouse := preload("res://scripts/world/soul/amos_treehouse.gd")
 const FORD_X := -12.5
+const GARDEN_POST := Vector3(6.99, 0, 1.14)
+const CHAPEL_POST := Vector3(-1.24, 0, -22.58)
 
 const BOUNDS := Rect2(-36, -46, 70, 59) # x, z, width, depth of the walkable area
 ## How far beyond the south edge its groves stand (behind the play camera).
@@ -21,7 +23,8 @@ var _orchard: Node3D # the young apple trees, once planted
 var _saplings: Node3D # the bundle of saplings waiting to be planted
 
 ## The orchard row and the pond, in the meadow west of home.
-const ORCHARD := [Vector3(-18.5, 0, 2.0), Vector3(-15.5, 0, 2.0), Vector3(-12.5, 0, 2.0)]
+## Curve behind the piano and its sign, ending beside the harvest basket.
+const ORCHARD := [Vector3(-17.72, 0, -0.82), Vector3(-15.03, 0, -0.66), Vector3(-12.52, 0, 0.06)]
 const POND := Vector3(-25.0, 0, 7.0)
 
 
@@ -136,7 +139,7 @@ func build() -> void:
 	add_clearing(SaturdayFun.PICNIC, Vector2(5.0, 4.0))
 	add_clearing(SaturdayFun.KITES, Vector2(6.0, 4.0))
 	# A path from the village square out to the sheepfold gate.
-	path([Vector3(14.6, 0, -24.6), Vector3(17.6, 0, -23.4), Vector3(20.8, 0, -22.9), Vector3(23.4, 0, -22.5)], 1.3)
+	path([Vector3(14.6, 0, -24.6), Vector3(16.1, 0, -25.02), Vector3(17.6, 0, -25.04), Vector3(19.85, 0, -24.72), Vector3(21.35, 0, -23.39), Vector3(23.4, 0, -22.5)], 1.3)
 	CraftedProps.hay_bale(self, Vector3(32.9, 0, -19.6), -0.2)
 	CraftedProps.haystack(self, Vector3(33.4, 0, -25.6))
 	# Life along the road and river.
@@ -147,9 +150,10 @@ func build() -> void:
 	CraftedProps.rowboat(self, Vector3(16.9, Terrain.RIVER_LEVEL - 0.05, shore.call(16.9) - 1.9), 1.45)
 	CraftedProps.creel_and_rope(self, Vector3(15.0, 0.21, shore.call(15.2) - 1.8), 0.4)
 	CraftedProps.net_rack(self, Vector3(17.8, 0, shore.call(17.8) + 1.7), -0.15)
-	CraftedProps.signpost(self, Vector3(7.47, 0, 4.32), [["Village", 0.0], ["Home", PI / 2.0], ["Garden", -PI / 2.0]], -0.26)
+	# North of the crossings. A post on the near verge masks a child turning.
+	CraftedProps.signpost(self, GARDEN_POST, [["Village", 0.0], ["Home", PI / 2.0], ["Garden", -PI / 2.0]], 0.12).scale = Vector3.ONE * .88
 	# West of the bridge's end, out of the view of the square from the bridge.
-	CraftedProps.signpost(self, Vector3(1.75, 0, -19.35), [["Village", -0.5], ["Chapel", PI / 2.0], ["Home", PI]], 0.21)
+	CraftedProps.signpost(self, CHAPEL_POST, [["Village", -0.5], ["Chapel", PI / 2.0], ["Home", PI]], 0.21).scale = Vector3.ONE * .89
 	for i in 3:
 		var sheep := Wanderer.new().setup(AnimalModel.make("sheep"), 80 + i)
 		sheep.position = Vector3(26 + i * 1.3, 0, -23.5 + i)
@@ -227,7 +231,11 @@ func _orchard_and_pond() -> void:
 	plant.guide_jobs.append("orchard_plant")
 	add_anchor("orchard_miriam", Vector3(-10.2, 0, 6.2), -PI / 2.0)
 	add_activity_focus(ORCHARD[1] + Vector3(0, 0.6, 0))
-	add_clearing(ORCHARD[1], Vector2(9.0, 3.0))
+	# A bush can be wider than a key. Reserve the frame before placing the
+	# larger meadow plants, even before a child has planted the orchard.
+	add_clearing(FloorPiano.PLACE, Vector2(FloorPiano.KEY_W * FloorPiano.WHITE.size(), FloorPiano.KEY_L) + Vector2(1.5, 1.5))
+	for tree: Vector3 in ORCHARD:
+		add_clearing(tree, Vector2(2.2, 2.2))
 	CraftedProps.pond(self, POND, Vector2(3.8, 2.8), 12)
 	add_clearing(POND, Vector2(9.4, 7.0))
 	var look := Interactable.create(self, POND + Vector3(4.4, 0, 0.8), "Look in the pond", func() -> void:

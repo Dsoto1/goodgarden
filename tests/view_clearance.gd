@@ -83,6 +83,7 @@ static func run(suite: Node, world: World) -> void:
 	suite.check(around.is_empty(), "nor from three metres off on any side of it %s" % [around])
 	_stepping_aside(suite, trees)
 	_paths(suite, world, near)
+	_crossings(suite)
 	_sky_bench(suite, world)
 	_behind_houses(suite, world)
 	_feeding(suite, world)
@@ -90,6 +91,20 @@ static func run(suite: Node, world: World) -> void:
 	# The rule the regions use to move trees agrees with the camera.
 	suite.check(Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO) and not Region.hides_view(Vector3(0, 0, -3), Vector3.ZERO), "a tree south of a spot hides it, one north of it does not")
 	suite.check(Region.hides_view(Vector3(6, 0, 0), Vector3.ZERO, PI / 2.0) and not Region.hides_view(Vector3(0, 0, 6), Vector3.ZERO, PI / 2.0), "a turned camera turns the rule with it")
+
+
+## Signs, the story manger and the planted orchard are built by hand.
+## They are absent from the list of imported trees above.
+static func _crossings(suite: Node) -> void:
+	var piano := Vector2(FloorPiano.KEY_W * FloorPiano.WHITE.size(), FloorPiano.KEY_L)
+	var centre := Vector2(FloorPiano.PLACE.x, FloorPiano.PLACE.z)
+	var keep_free := Rect2(centre - piano * .5, piano).grow(.85)
+	var clear := func(p: Vector3) -> bool: return not keep_free.has_point(Vector2(p.x, p.z))
+	suite.check(ValleyRegion.ORCHARD.all(clear), "even the grown apple trees leave every walking key clear")
+	var manger: Vector3 = preload("res://scripts/world/discoveries/waterside.gd").SPOTS.nativity.pos
+	suite.check(clear.call(manger), "the manger stays beside the piano and out of the keys")
+	suite.check(not Region.hides_view(ValleyRegion.GARDEN_POST, Vector3(7.47, 0, 3)), "a child walking through Miriam's gate stays in view")
+	suite.check(not Region.hides_view(ValleyRegion.CHAPEL_POST, Vector3(.6, 0, -21.4)), "the chapel sign leaves the fork in view")
 
 
 ## A tree between the lens and the child leaves the picture; one beside or

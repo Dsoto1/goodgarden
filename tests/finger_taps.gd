@@ -5,6 +5,8 @@ extends RefCounted
 
 static func run(suite: Node, world: World) -> void:
 	await _choosing(suite)
+	await _sheep_path(suite, world)
+	await _sign(suite, world)
 	await _crate(suite, world)
 	await _walls(suite, world)
 	await _answer(suite, world)
@@ -50,6 +52,36 @@ static func _choosing(suite: Node) -> void:
 	await suite.get_tree().physics_frame
 	suite.eq(choose.call(Vector3(3.0, 1.1, 0)), null, "nobody is called from behind a wall")
 	stage.free()
+
+
+## Keep both ends of the path visible as the child passes the cottage.
+static func _sheep_path(suite: Node, world: World) -> void:
+	var squeezed := []
+	for at: Vector3 in [Vector3(15.8, 0, -25.1), Vector3(17.6, 0, -25.04), Vector3(19.8, 0, -24.72)]:
+		world.player.teleport(at, 0)
+		await suite.frames(5)
+		world.rig.arrive()
+		if world.rig._clear < .9:
+			squeezed.append(at)
+	suite.check(squeezed.is_empty(), "the camera can see over Wool Cottage on the sheepfold path %s" % [squeezed])
+
+
+## From beside the wilderness road the two ends of its sign are well outside
+## the pole. Show this one sign without opening the road in the day-one save.
+static func _sign(suite: Node, world: World) -> void:
+	var post := world.get_node("Roadside/Signpost_wilderness") as Node3D
+	var read := post.find_children("*", "Interactable", false, false)[0] as Interactable
+	var shown := post.visible
+	post.show()
+	var from: Vector3 = Roadside.spot(Roadside.WILD, 4.0, -1.2).pos
+	world.player.teleport(from + Vector3.UP * 0.05, 0)
+	await suite.frames(4)
+	world.rig.arrive()
+	var tap := func(at: Vector3) -> Interactable:
+		return world.player._thing_at(world.rig.camera.unproject_position(post.to_global(at)))
+	suite.check(tap.call(Vector3(-1.05, 1.64, 0.27)) == read and tap.call(Vector3(0.95, 1.64, 0.27)) == read, "the arrow and the far end of the painted road sign both read it")
+	suite.check(tap.call(Vector3.UP * 0.8) == read and tap.call(Vector3(-1.05, 0, 0.27)) == null, "the post still answers and the ground under the arrow is for walking")
+	post.visible = shown
 
 
 ## The crate for the coop's roof stands clear of the hens, who are petted all

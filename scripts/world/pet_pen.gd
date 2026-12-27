@@ -26,6 +26,10 @@ const HOUSES := {
 }
 const TURNS := {"piglet": 0.35, "bunny": 0.1, "puppy": -0.1, "lamb": -0.35}
 const AWAY := 22.0
+## Hetty and Dot live west of the ramp, Pearl east. They walk straight
+## to their greeting spots, so a shared spot sent Dot through the coop
+## where a tap on the door could pet a hen nobody could see.
+const HEN_HELLO := [Vector3(-2.04, 0, -1.26), Vector3(-3.03, 0, -1.41), Vector3(3.1, 0, -1.85)]
 ## Beyond these the pets, their names and houses are a few pixels: they
 ## aren't drawn (the houses are one cheap mesh, so they carry further).
 const FAR := 20.0
@@ -313,10 +317,10 @@ func welcome_home() -> void:
 			AnimalMoments.wiggle(w.model)
 		else:
 			w.visit(to_global(rail + Vector3(randf_range(-0.4, 0.4), 0, 0)), 7.0, 0.25)
-	for hen_name in HomeSurprises.HENS:
-		var hen := _home.get_node_or_null(str(hen_name)) as Wanderer
-		if hen and not still:
-			hen.visit(_home.to_global(Vector3(-6.0, 0, 6.9)), 6.0, 0.6)
+	for i in HomeSurprises.HENS.size():
+		var hen := _home.get_node_or_null(str(HomeSurprises.HENS[i])) as Wanderer
+		if hen and not still and not hen.is_visiting():
+			hen.visit(_home.to_global(HomeSurprises.COOP + HEN_HELLO[i]), 6.0, 0.35)
 	var cat := _home.get_node_or_null("Cat") as Wanderer
 	if cat and cat.visible and not still and (follower == null or follower.kind != "cat"):
 		cat.visit(_home.to_global(Vector3(0.9, 0, 3.9)), 8.0, 0.3)

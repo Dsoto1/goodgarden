@@ -4,7 +4,7 @@ extends "res://scripts/world/story_discovery.gd"
 
 const SPOTS := {
 	"creation": {
-		"pos": Vector3(5.68, 0, 7.18), "prompt": "Turn the sun and moon", "action": "Spin the sky", "icon": "sun",
+		"pos": Vector3(4.85, 0, 8.62), "prompt": "Turn the sun and moon", "action": "Spin the sky", "icon": "sun",
 		"focus": Vector3(0, 0.95, 0), "camera": Vector3(2.25, 7, 5), "radius": 0.86,
 		"hint": "Step outside the cottage. Can you find the sun and moon hanging together?"
 	},
