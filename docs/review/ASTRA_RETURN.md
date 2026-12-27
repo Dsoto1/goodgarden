@@ -1,16 +1,16 @@
 # Welcome back, Astra
 
-Updated on 26 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
+Updated on 27 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `a062f12` (9,529 checks, 0 failures), since 27 December (UTC). The Orchard with your case of six keepsakes and the first celebration are in it, **in the trial garden only**. Before it: `9e16b7c`, `1e11f9c`, `486fa09`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `796aeea` (9,808 checks, 0 failures), since 27 December (UTC). New for every family: [a village with a soul](LIVING_VILLAGE.md). The Orchard with your case of six keepsakes and the first celebration are in it, **in the trial garden only**. Before it: `a062f12`, `9e16b7c`, `1e11f9c`, `486fa09`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
-Three sessions go on: the lead (this page), environmental discoveries, and Easter. Only the lead merges and publishes.
+Three sessions worked on this: the lead (this page), environmental discoveries (finished, live), and Easter (goes on, preview only). Only the lead merges and publishes.
 
 ## New in this round
 
@@ -81,16 +81,16 @@ The first page of a new child, the learning pages and the orchard open without t
 8. **The Academy's look** is decided: the owner asked on 26 December for plain, professional pages without storybook dress, and they are built so. No art is needed there. Open are the two pages a child sees. [Why, and what is left](../design/PARENT_ACADEMY.md#for-astra).
 9. **The learning tree in the yard** is one of the game's own trees with apples and bows on it. It could be a special one.
 10. **Easter.** The Easter session has a whole playable storyboard now, nineteen scenes from Good Friday to the morning, in a preview tool on its own branch. No words are quoted and the place of the risen Jesus is kept free for you. [How to play it](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_PROTOTYPE.md); [the scenes and ten questions for you and the Scripture reviewer](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_STORYBOARD.md). **Your four paintings are reviewed:** they fit the garden and the story's clock. [What needs your word](EASTER_REVIEW.md): whether Jesus is seen in the painting only, held until the women rise, and the angel after his.
-11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs are simple shapes.
+11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs have been [made again](LIVING_VILLAGE.md#made-again).
 12. **A real child in the treehouse?** Pip, Tom or Rosie would first have to be free from hide-and-seek, the playmates and Saturday.
 
-Small art wishes: a sack of flour for the celebration card (grinding shows an oak leaf now); the two flour carts look like carts of snowballs in summer (`CraftedProps.hand_cart`), and the clap picture on the music page.
+Small art wishes: a sack of flour for the celebration card (grinding shows an oak leaf now); and the clap picture on the music page.
 
 For the owner: nothing open but the first try on a real tablet.
 
 ## What was tested
 
-- **The whole game:** 9,529 checks, 0 failures (213 more than `1e11f9c`), here and on GitHub. The content check and the learning map's own check find nothing wrong.
+- **The whole game:** 9,808 checks, 0 failures (492 more than `1e11f9c`), here and on GitHub. The content check and the learning map's own check find nothing wrong.
 - **Families that play already:** the version before (`5aedfe7`) made two gardens with plans, a unit, records, a letter already read, and a plan waiting for a closed garden. The new version opened them, closed at once after a lesson, came back, went on to the next morning, copied both and brought them in again. The older version could still read what the new one had kept. Nothing was lost and neither child's garden touched the other (49 checks).
 - **The preview kept apart:** the whole way from a planned unit to the ribbon in the scrapbook is played in the trial garden, and a child's own garden beside it is checked for any trace of it. There is none.
 - **Real taps** through a parent's whole way and a child's, at two letter sizes, simulated at 1024×768.
@@ -110,7 +110,7 @@ All but Easter are in `main` and live.
 | 2 | `claude/valley-wonders` `7252e13` | [Ladybug, apple blossom, fountain fish, skipping stones, floured table, misted window](VALLEY_WONDERS.md) |
 | 3 | `claude/tablet-guardian` `0a0e871` | [A whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654), and first openings without a stop |
 | 4 | `claude/village-soul` `d99fd53` | [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md) |
-| 5 | `claude/resurrection-garden` `55d3acb` | **Stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md) |
+| 5 | `claude/resurrection-garden` `55d3acb`, with your paintings on `codex/easter-paintings` `5e0868a` | **Stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md) |
 | 6 | `claude/learning-orchard` `db2a449` | [155 skills mapped](../design/LEARNING_ORCHARD.md), 114 of them in the garden |
 | 7 | `claude/parent-academy` `0ecae17` | [Library, week, units, records](../design/PARENT_ACADEMY.md), behind the parents' gate |
 
@@ -132,7 +132,7 @@ To look around yourself: For grown-ups → Settings → This device → Preview 
 1. **Play it on the family's iPad**, by the list above, before more is added.
 2. **Fix what the iPad shows**, and measure again there.
 3. **Your look at the orchard in the trial garden**, on the tablet: the paintings, all the trees, the first present. Then the yes for a child's own garden.
-4. **Easter:** answer the ten questions of the storyboard with the Scripture reviewer. The hook in `world.gd` comes last.
+4. **Easter:** say how [the views after your paintings](EASTER_REVIEW.md) should end, and answer the ten questions of the storyboard with the Scripture reviewer. The hook in `world.gd` comes last.
 5. **One painted celebration**, for the bread unit, to see how a ceremony of yours should feel. The rest can follow it.
 
 **Leave room for curiosity.** Nothing new here prompts, counts or scolds. A child who walks past all of it misses nothing.
