@@ -4,7 +4,7 @@ Astra's four paintings (`codex/easter-paintings`, `5e0868a`) on the Easter proto
 (`claude/resurrection-garden`, `55d3acb`). Everything stays in the preview tool on those
 branches. **Nothing of Easter is in `main` or in the live game.**
 
-## Since then: mended, and a second ending to compare
+## Since then: mended, and the ending is chosen
 
 `claude/resurrection-garden` now holds the paintings and the answers to this page (`07df6ee`; its
 session reports 9,460 checks, 0 failures). The lead ran its 143 Easter checks and Astra's painting
@@ -14,11 +14,11 @@ check again, all clean, and looked at the changed scenes.
 
 - **Done:** the clothes and ages follow the paintings, veils, boots and sleeves are mended, Mary
   Magdalene stands right in the news, the dawn is blue, Friday's lamp is by the door.
-- **To choose, for Astra and the owner:** the ending as Astra set it, or the one above. Both play:
-  `godot --path . res://tools/easter_preview.tscn -- --painted --play=sunday_meeting`, and the same
-  with `--stay`. **The lead recommends the second**: Jesus is never gone from an open path, and the
-  angel does not turn back into a light.
-- Small: in the second ending Mary Magdalene hides the other Mary for a moment after the angel.
+- **Decided by the owner on 27 December: the second ending**, for the meeting and for the news.
+  Jesus is never gone from an open path, and the angel does not turn back into a light. The Easter
+  session makes it the default; the first timing stays in the preview to compare. Until then it plays with
+  `godot --path . res://tools/easter_preview.tscn -- --painted --stay --play=sunday_meeting`.
+- Small: in the second ending Mary Magdalene hides the other Mary for a moment after the angel. Being mended.
 
 What follows is the review as it was written, before these changes.
 

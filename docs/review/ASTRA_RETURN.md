@@ -80,7 +80,7 @@ The first page of a new child, the learning pages and the orchard open without t
 7. **The three signs** ★ ✓ ♯ are plain shapes from `tools/make_marks_font.py`. Redraw them if you like.
 8. **The Academy's look** is decided: the owner asked on 26 December for plain, professional pages without storybook dress, and they are built so. No art is needed there. Open are the two pages a child sees. [Why, and what is left](../design/PARENT_ACADEMY.md#for-astra).
 9. **The learning tree in the yard** is one of the game's own trees with apples and bows on it. It could be a special one.
-10. **Easter.** The Easter session has a whole playable storyboard now, nineteen scenes from Good Friday to the morning, in a preview tool on its own branch. No words are quoted and the place of the risen Jesus is kept free for you. [How to play it](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_PROTOTYPE.md); [the scenes and ten questions for you and the Scripture reviewer](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_STORYBOARD.md). **Your four paintings are reviewed:** they fit the garden and the story's clock. [What needs your word](EASTER_REVIEW.md): whether Jesus is seen in the painting only, held until the women rise, and the angel after his.
+10. **Easter.** The Easter session has a whole playable storyboard now, nineteen scenes from Good Friday to the morning, in a preview tool on its own branch. No words are quoted and the place of the risen Jesus is kept free for you. [How to play it](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_PROTOTYPE.md); [the scenes and ten questions for you and the Scripture reviewer](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_STORYBOARD.md). **Your four paintings are reviewed:** they fit the garden and the story's clock. The owner chose on 27 December how they end: [your painting of the meeting stays until the women rise, then only their faces; after the angel only the women and the open door](EASTER_REVIEW.md).
 11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs have been [made again](LIVING_VILLAGE.md#made-again).
 12. **A real child in the treehouse?** Pip, Tom or Rosie would first have to be free from hide-and-seek, the playmates and Saturday.
 
@@ -132,7 +132,7 @@ To look around yourself: For grown-ups → Settings → This device → Preview 
 1. **Play it on the family's iPad**, by the list above, before more is added.
 2. **Fix what the iPad shows**, and measure again there.
 3. **Your look at the orchard in the trial garden**, on the tablet: the paintings, all the trees, the first present. Then the yes for a child's own garden.
-4. **Easter:** say how [the views after your paintings](EASTER_REVIEW.md) should end, and answer the ten questions of the storyboard with the Scripture reviewer. The hook in `world.gd` comes last.
+4. **Easter:** look at [the chosen ending](EASTER_REVIEW.md), and answer the storyboard's twelve questions with the Scripture reviewer. The hook in `world.gd` comes last.
 5. **One painted celebration**, for the bread unit, to see how a ceremony of yours should feel. The rest can follow it.
 
 **Leave room for curiosity.** Nothing new here prompts, counts or scolds. A child who walks past all of it misses nothing.
