@@ -262,6 +262,13 @@ static func _welcome(suite: Node, main: Main, pen: PetPen) -> void:
 	suite.check(pen.pets.values().any(func(w: Wanderer) -> bool: return w.is_visiting()), "coming home, the pets trot to the fence")
 	var hen := home.get_node_or_null(str(HomeSurprises.HENS[0])) as Wanderer
 	suite.check(hen != null and hen.is_visiting(), "and the hens come too")
+	var clear := true
+	for name in HomeSurprises.HENS:
+		var bird := home.get_node(str(name)) as Wanderer
+		var side := signf(bird._usual_home.x - HomeSurprises.COOP.x)
+		if not bird.is_visiting() or side * (bird.home.x - HomeSurprises.COOP.x) - bird.radius < 1.0:
+			clear = false
+	suite.check(clear, "each hen greets the child on her side of the coop, out of the door")
 	world.player.teleport(home.to_global(Vector3(-2, 0, 7)), 0.0)
 	await suite.wait(0.7)
 	suite.check(not pen._away, "once per return")

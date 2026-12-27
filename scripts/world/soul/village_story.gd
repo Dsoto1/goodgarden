@@ -19,6 +19,8 @@ var world: World
 ## Whose it is: the id their daily round goes by, and the name gifts know.
 var who := ""
 var friend := ""
+## A chapter in somebody's week rather than a story for the whole year.
+var small := false
 ## What stands in each place, by the place's id. Made while the place is built.
 var sites := {}
 var _look := "?"
@@ -164,6 +166,14 @@ func put_down() -> void:
 	for held: Node3D in _tools.values():
 		if is_instance_valid(held):
 			held.hide()
+
+
+## A stop made on one lap in `often`, in the place's own coordinates.
+static func stop_at(x: float, z: float, seconds: float, yaw: float, work: String, often: int, turn: int) -> Round.Stop:
+	var stop := Round.Stop.new(x, z, seconds, yaw, work)
+	stop.often = often
+	stop.turn = turn
+	return stop
 
 
 ## The same choice all day, different from one day to the next.

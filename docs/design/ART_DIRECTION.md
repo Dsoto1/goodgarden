@@ -3,6 +3,16 @@
 ## Target Feeling
 A warm, handcrafted storybook world the child can walk inside: inviting, pastoral, readable, calm, colorful without overstimulation.
 
+## Landscape with purpose
+
+**Every plant should have a reason to grow where it does.** Start with the place and the people who tend it. Irises follow the damp bank. Ferns gather in the shade of an old tree. Roses run along a cottage fence and stop short of the latch. A child who plants three apple trees should recognise each one when the blossoms give way to fruit.
+
+Leave open ground for play and a clear view of the next turn. Choose the shape and position of trees, bushes and flower beds by hand. Let grass vary in patches within those choices. A quiet stretch of lawn can make a single patch of daisies worth a closer look.
+
+Walk both ways with the child's camera in portrait and landscape. Check the view at full growth, with the buttons showing. Can a child see their feet, follow the path and tap the gate, fruit or piano keys on the first try? Move or thin anything in the way. Reuse small groups of plants and check the cost on Light scenery.
+
+See the [village planting examples](../review/VILLAGE_PLANTING.md#before-and-after).
+
 ## Rendering Direction
 - stylized low-poly 3D geometry
 - elevated three-quarter camera

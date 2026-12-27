@@ -189,6 +189,13 @@ func plan(from: Vector3, to: Vector3, reach: float) -> bool:
 			# Turn where the dirt path forks, clear of the cottage flowers.
 			if absf(outside.x) > 4.4:
 				stops.append(home.to_global(Vector3(signf(outside.x) * 4.4, 0, 5.4)))
+			# The shortest route from the porch to Miriam can skim the
+			# south gatepost. Lead through the opening in either direction.
+			var garden := world.regions.get("garden") as GardenRegion
+			if garden:
+				var local := garden.to_local(home.to_global(outside))
+				if absf(local.x) < 6.0 and local.z > GardenRegion.NORTH and local.z < GardenRegion.SOUTH:
+					stops.append(garden.to_global(Vector3(-6, 0, 0)))
 			if not leaving:
 				stops.reverse()
 	stops.append(to)

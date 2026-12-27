@@ -29,7 +29,7 @@ const SECTIONS := [
 	["home", "Overview", "grid", []],
 	["plan", "Schedule", "calendar", []],
 	["lessons", "Lessons", "book", [["lessons", "Library"], ["units", "Units"]]],
-	["curriculum", "Progress", "bars", [["curriculum", "Skills"], ["work", "Completed work"], ["records", "Reading and notes"]]],
+	["progress", "Progress", "bars", [["progress", "Summary"], ["curriculum", "Skills"], ["work", "Completed work"], ["records", "Reading and notes"]]],
 	["letters", "Family", "people", [["letters", "Letters"], ["family", "Siblings and family tree"]]],
 	["choices", "Settings", "sliders", [["choices", "Learning"], ["play", "Play and time"], ["sound", "Sound"], ["device", "This device"], ["about", "About"]]],
 ]

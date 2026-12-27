@@ -56,6 +56,8 @@ static func label(e: Dictionary) -> String:
 		return TranslationServer.translate(Pages.ROOMS[room][2])
 	if e.get("ref") == "first_picture":
 		return "My first picture"
+	if e.get("kind") == Milestones.KIND:
+		return Milestones.title_of(e)
 	var ref := str(e.get("ref", ""))
 	var def := Content.get_activity(ref)
 	if def:
@@ -79,6 +81,8 @@ static func token(e: Dictionary) -> String:
 	var room := Pages.number(e)
 	if room in Pages.ROOMS:
 		return Pages.ICON[Pages.ROOMS[room][0]]
+	if e.get("kind") == Milestones.KIND:
+		return "" if Milestones.is_quiet(e) else "star" # a bookmark is no prize
 	var ref := str(e.get("ref", ""))
 	if ref.begins_with("grew_") or ref.begins_with("seeds_"):
 		var kind := ref.get_slice("_", 1)
@@ -147,6 +151,8 @@ static func picture(e: Dictionary) -> Texture2D:
 	if e.get("ref") == "first_picture":
 		var n := int(e.get("details", {}).get("cover",1))
 		return Pages.painting(n if n in [5,6,7,10] else 7)
+	if e.get("kind") == Milestones.KIND:
+		return Milestones.picture_of(e)
 	var i := scene(e)
 	if i < 0:
 		var ref := str(e.get("ref", ""))
@@ -251,6 +257,8 @@ class Print:
 			var scale := side * .324 / maxf(friend.get_width(), friend.get_height())
 			var dims := friend.get_size() * scale
 			draw_texture_rect(friend, Rect2(-dims / 2, dims), false)
+		if seal.is_empty():
+			return
 		var radius := side * .139
 		var dye := Color("21645a")
 		for sign_x: float in [-1.,1.]:

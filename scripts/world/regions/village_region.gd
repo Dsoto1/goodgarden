@@ -67,6 +67,10 @@ var shoppers: Array[Wanderer] = []
 var dough: MeshInstance3D
 var fresh_bread: Node3D
 var overlook: Interactable
+## The flour cart by the workshop. Its load and one of its wheels belong to a
+## story (CartWheel).
+const CART := Vector3(4.0, 0, -10.6)
+const CART_TURN := -0.2
 const LOOKOUT := Vector3(-3.0, 0, -15.8)
 const Kept := preload("res://scripts/world/kept_pattern.gd")
 const KeptArt := preload("res://scripts/world/kept_art.gd")
@@ -81,6 +85,9 @@ func build() -> void:
 	_square(square)
 	Fountain.new().build(self, Vector3.ZERO)
 	add_child(preload("res://scripts/world/wonders/fountain_fish.gd").new())
+	add_child(preload("res://scripts/world/wonders/fountain_boats.gd").new())
+	preload("res://scripts/world/wonders/answering_bells.gd").place(self)
+	preload("res://scripts/world/wonders/well_bucket.gd").place(self)
 	SoundSpot.looping(self, "fountain", Vector3(0, 1.0, 0), 13.0, -6.0)
 	SoundSpot.calling(self, "hens", Vector3(14.3, 0.4, 9.8), 18.0, Vector2(9, 20), -8.0)
 	Props.place(self, "well", Vector3(6.4, 0, 6.0), -0.6, 0.85)
@@ -145,6 +152,9 @@ func build() -> void:
 	# Two cottages: one by the lane to the sheepfold, one by the river path.
 	var east_cottage := CraftedProps.cottage(self, Vector3(11.6, 0, 6.8), -PI / 2.0 - 0.12, 2, Vector2(3.4, 4.0), "roof_red")
 	add_clearing(east_cottage.position, Vector2(5.2, 5.2))
+	# See over the wool cottage on the way to the sheep. Keep north up.
+	add_camera_zone(Vector3(11.8, 1, 2.6), Vector3(8.3, 3, 3.6),
+		{"pitch": 40.0, "height": 1.9, "distance": 9.1, "beyond": Vector3(0, 0, -1.02)})
 	# North of the river path to the Chapel (which runs at about z 7 here), so
 	# the path stays open.
 	var west_cottage := CraftedProps.cottage(self, Vector3(-14.0, 0, 4.2), PI / 2.0 + 0.08, 5, Vector2(3.2, 3.2), "roof_thatch")
@@ -198,7 +208,8 @@ func build() -> void:
 	# Nest the sign beside the parapet, clear of the view through the gap. It
 	# goes up when the road opens (Roads).
 	_bellhaven_sign = group_node("BellhavenSign")
-	CraftedProps.signpost(_bellhaven_sign, Vector3(3.36, 0, -16.02), [["Bellhaven", 0.0]], -0.24)
+	# Beyond the low wall, clear of the bench and the Christmas spruce.
+	CraftedProps.signpost(_bellhaven_sign, Vector3(2.6, 0, -17.98), [["Bellhaven", 0.0]], -0.2)
 	StaticBatch.merge(_bellhaven_sign, INF) # some thirty pieces, drawn as one
 	add_camera_zone(Vector3(0, 1, -14.5), Vector3(11, 3, 4.5), {"pitch": 5.8, "distance": 7.38, "height": 1.40, "fov": 54.0})
 	add_anchor("village_overlook", Vector3(0, 0, -14.5), 0.0)
@@ -232,7 +243,7 @@ func build() -> void:
 
 	add_anchor("village_plaza", Vector3(0, 0, 7.0), 0.0)
 	add_discovery_zone(Vector3(0, 1, -3), Vector3(36, 3, 28))
-	VillageStories.site(self) # Mr. Tobias's harvest loaf corner
+	VillageStories.site(self) # Mr. Tobias's harvest loaf corner, the cart, Mrs. Ruth's quilt
 
 
 ## Cobbles laid in the square's outline, edged with a kerb of larger stones.
@@ -275,7 +286,7 @@ func _square(outline: Array[Vector2], stone := 0.5) -> void:
 ## line and hens behind the east cottage, a cat by the fountain, barrels and
 ## pots by the doors, a hand cart, and low stone walls along the road in.
 func _village_life() -> void:
-	CraftedProps.clothesline(self, Vector3(14.6, 0, 5.35), Vector3(14.6, 0, 8.6))
+	CraftedProps.clothesline(self, Vector3(14.6, 0, 5.35), Vector3(14.6, 0, 8.6), "village")
 	for i in 3:
 		var hen := Wanderer.new().setup(AnimalModel.make("chicken"), 70 + i)
 		hen.gait = "hop"
@@ -306,14 +317,14 @@ func _village_life() -> void:
 			dog.start_following(get_tree().get_first_node_in_group("player") as Node3D, 240.0)
 			get_tree().create_timer(3.2).timeout.connect(func() -> void:
 				get_tree().call_group("main", "show_caption", tr("The little dog wants to come along with you!"), 3.5))
-	for b: Array in [[Vector3(-10.6, 0, 1.8), "barrel"], [Vector3(11.4, 0, 1.6), "barrel"], [Vector3(9.9, 0, 5.4), "crate"], [Vector3(-16.0, 0, 2.2), "barrel"]]:
+	for b: Array in [[Vector3(-10.6, 0, 1.8), "barrel"], [Vector3(10.02, 0, 0.6), "barrel"], [Vector3(9.9, 0, 5.4), "crate"], [Vector3(-16.0, 0, 2.2), "barrel"]]:
 		Props.place(self, b[1], b[0], b[0].x)
 	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-9.85, 0, -1.25), "flower_white"], [Vector3(10.45, 0, -2.2), "flower_yellow"]]:
 		CraftedProps.flower_pot(self, f[0], f[1])
 	# In Christmas Mode the cart makes room here for the big tree.
 	flour_cart = group_node("FlourCart")
 	flour_cart.set_meta(preload("res://scripts/world/contact_shade.gd").STANDS_FOR, true)
-	StaticBatch.merge(CraftedProps.hand_cart(flour_cart, Vector3(4.0, 0, -10.6), -0.2), INF)
+	StaticBatch.merge(CraftedProps.hand_cart(flour_cart, CART, CART_TURN, false, false), INF)
 	# Low dry-stone walls either side of the road up from the bridge.
 	CraftedProps.stone_wall(self, Vector3(-2.6, 0, 8.0), Vector3(-2.9, 0, 10.6), 1)
 	CraftedProps.stone_wall(self, Vector3(2.0, 0, 8.2), Vector3(2.4, 0, 10.8), 2)
@@ -644,7 +655,7 @@ func _workshop_yard(at: Vector3) -> void:
 ## place settings, the food, and finally everyone together.
 func _harvest_square() -> void:
 	_cart = group_node("BellhavenCart")
-	var cart := CraftedProps.hand_cart(_cart, Vector3(3.5, 0, -13.7), 0.2)
+	var cart := CraftedProps.hand_cart(_cart, Vector3(3.5, 0, -13.7), 0.2, false)
 	for k in 5:
 		MeshKit.box(cart, Vector3(0.3, 0.22, 0.3), Vector3(-0.3 + (k % 3) * 0.3, 0.7, -0.3 + (k / 3) * 0.5), "cloth_tan" if k % 2 == 0 else "wood_light")
 	_tables = group_node("SupperTables")

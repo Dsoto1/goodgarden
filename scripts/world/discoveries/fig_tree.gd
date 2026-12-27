@@ -2,6 +2,7 @@ extends "res://scripts/world/story_discovery.gd"
 ## One fig at a time. Moving the basket is optional. The fruit waits in
 ## the grass for as long as a child needs, and a full basket can be shared.
 
+const FruitTrees := preload("res://scripts/world/fruit_trees.gd")
 const Visitor := preload("res://scripts/world/discoveries/garden_bluebird.gd")
 const SPOTS := {
 	"zacchaeus": {
@@ -45,12 +46,9 @@ func _group(at: Vector3, parent: Node3D = self) -> Node3D:
 
 func _build() -> void:
 	var roots := _group(Vector3.ZERO)
-	MeshKit.cylinder(roots, 0.079, 0.137, 1.24, Vector3(0, 0.62, 0), "trunk")
+	FruitTrees.plant(self, FruitTrees.new().fig_base(), Vector3.ZERO, "Roots")
 	_crown = _group(Vector3.UP * 0.78)
-	for side in [-1, 1]:
-		MeshKit.cylinder(_crown, 0.047, 0.071, 0.68, Vector3(side * 0.219, 0.245, 0), "wood").rotation.z = -side * 0.84
-	for i in 6:
-		MeshKit.sphere(_crown, 0.34, Vector3(0.54 * cos(i * 1.19), 0.61 + 0.28 * sin(i * 1.19), 0), "leaf" if i % 2 else "leaf_light", Vector3(1.1, 0.84, 1.1))
+	FruitTrees.plant(_crown, FruitTrees.new().fig_fan(STEMS), Vector3.ZERO, "Fan")
 	# Keep the feet behind the basket along the full length of its travel.
 	var ladder := _group(Vector3(-0.45, 0, 0.30), roots)
 	ladder.rotation.x = -0.21
@@ -59,7 +57,6 @@ func _build() -> void:
 	for i in 5:
 		MeshKit.box(ladder, Vector3(0.39, 0.044, 0.052), Vector3.UP * (0.16 + i * 0.22), "wood")
 	StaticBatch.bake_accessories(roots, true)
-	StaticBatch.bake_accessories(_crown, true)
 
 	# The same actual fruits move from their stems into the basket.
 	for i in STEMS.size():

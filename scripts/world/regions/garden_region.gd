@@ -36,6 +36,8 @@ func build() -> void:
 	Props.fence(self, "fence_wood", Vector3(6, 0, NORTH), Vector3(6, 0, SOUTH))
 	Props.fence(self, "fence_wood", Vector3(-6, 0, NORTH), Vector3(-6, 0, -1.45))
 	Props.fence(self, "fence_wood", Vector3(-6, 0, 1.45), Vector3(-6, 0, SOUTH))
+	# Autumn's leaves blow up against it from the valley side.
+	preload("res://scripts/world/wonders/leaf_drifts.gd").along(self, Vector3(-6.08, 0, 2.3), Vector3(-6.08, 0, 6.2), Vector3.LEFT, 170)
 	for z: float in [-1.45, 1.45]:
 		MeshKit.box(self, Vector3(0.2, 2.3, 0.2), Vector3(-6, 1.15, z), "wood")
 	MeshKit.box(self, Vector3(0.3, 0.2, 3.22), Vector3(-6, 2.3, 0), "wood")

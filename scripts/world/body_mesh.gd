@@ -220,8 +220,11 @@ static func _sew(look: Dictionary, w: float) -> ArrayMesh:
 			[0.031, -0.06, 0.082, 0.134, edge], [0.025, -0.06, 0.082, 0.134, sole],
 			[0.002, -0.06, 0.079, 0.13, sole]
 		]:
-			foot_rings.append({"c": Vector3(hip.x, row[0], row[1]), "rx": row[2] * w,
-				"rz": row[3], "bones": [[thigh + 2, 1.0]], "color": row[4]})
+			# Plump shoe toes on the little ones. Keep the sole and ankle
+			# level and the heels narrow enough to clear the other shoe.
+			var toe := 1.0 + 0.13 * smoothstep(0.0, 0.065, -row[1]) if child else 1.0
+			foot_rings.append({"c": Vector3(hip.x, row[0], row[1]), "rx": row[2] * w * toe,
+				"rz": row[3] * toe, "bones": [[thigh + 2, 1.0]], "color": row[4]})
 		_tube(st, foot_rings, true, true)
 		if player:
 			# Crosswise laces, carried by the shoe rather than the shin.
@@ -280,6 +283,11 @@ static func _sew(look: Dictionary, w: float) -> ArrayMesh:
 				r *= 1.12
 			elif s >= sleeve_end - 0.048:
 				r *= 0.98
+			if child:
+				# Gather the tops of the sleeves. A round shoulder, a little
+				# space inside the cuff and a soft wrist above each mitten.
+				var fullness := 1.0 - smoothstep(0.01, 0.105, absf(s - 0.055))
+				r *= 1.11 if s > sleeve_end else 1.0 + fullness * (0.08 if pinafore else 0.23)
 			if pinafore and s < sleeve_end - 0.042:
 				r *= 1.0 + 0.31 * smoothstep(-0.03, 0.054, s)
 			if outfit == "scribe":
@@ -296,7 +304,9 @@ static func _sew(look: Dictionary, w: float) -> ArrayMesh:
 			var curl := smoothstep(0.45, 1.0, t)
 			var p := wrist + Vector3(side * (0.004 - 0.018 * curl), 0.01 - 0.14 * t, -0.013 * t)
 			var r := 0.038 + sin(PI * clampf(t * 1.1, 0.0, 1.0)) * 0.016
-			if t > 0.85:
+			if child:
+				r *= 1.18 - 0.95 * smoothstep(0.7, 1.03, t)
+			elif t > 0.85:
 				r *= 1.0 - (t - 0.85) / 0.15 * 0.8
 			hand_rings.append({"c": p, "rx": r * 0.67 * w, "rz": r * 1.05, "bones": _blend([[arm + 1, -1.0], [arm + 2, 0.02]], t * 0.14, 0.02), "color": skin})
 		_tube(st, hand_rings, true, true)
@@ -305,7 +315,7 @@ static func _sew(look: Dictionary, w: float) -> ArrayMesh:
 		for i in 6:
 			var t := i / 5.0
 			var p := wrist + Vector3(-side * 0.012 * t, -0.024 - 0.063 * t, -0.029 - 0.039 * sin(t * 1.98))
-			var r := lerpf(0.017, 0.012, t)
+			var r := lerpf(0.021, 0.015, t) if child else lerpf(0.017, 0.012, t)
 			thumb_rings.append({"c": p, "rx": r, "rz": r, "bones": [[arm + 2, 1.0]], "color": skin})
 		_tube(st, thumb_rings, true, true)
 

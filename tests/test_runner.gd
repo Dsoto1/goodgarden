@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 9465 # excludes the check of this count itself
+const MIN_CHECKS := 10068 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -32,7 +32,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_lettering, test_free_time, test_gentle_evening, test_small_finds,
 		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_year_of_work, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_words_heard, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_parent_academy, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_seats, test_curriculum, test_orchard, test_resurrection_garden, test_easter_story, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_parent_academy, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_seats, test_curriculum, test_orchard, test_milestones, test_resurrection_garden, test_easter_story, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -529,7 +529,12 @@ func test_curriculum() -> void:
 	await preload("res://tests/curriculum.gd").run(self)
 
 
-## The child's page of it: a prototype that nothing in the game opens.
+## A finished unit: one memory, a ribbon and a keepsake, never twice.
+func test_milestones() -> void:
+	await preload("res://tests/milestones.gd").run(self)
+
+
+## The child's page of it, which only the trial garden opens.
 func test_orchard() -> void:
 	await load("res://tests/orchard.gd").run(self)
 
@@ -2642,6 +2647,9 @@ func test_vertical_slice_end_to_end() -> void:
 	main.hud.show_caption("A longer line, still on one row!")
 	eq(main.hud._caption.size.y, one_line, "a caption is only as tall as its own words, whatever was there before")
 	main.hud._caption.hide()
+	# The stone thrown further up hops one to seven times, then its count takes the place of any words.
+	while skipping_spots.any(func(spot: StoneSkipping) -> bool: return spot._busy):
+		await frames(1)
 	main.hud.show_caption("Bubble Friend: The beans are nearly ready.")
 	await frames(2)
 	check(main.hud._bubbles.texts().size() == 1 and main.hud.caption_text().contains("nearly ready"), "a friend's words show in a bubble over their head")
@@ -2820,6 +2828,9 @@ func test_vertical_slice_end_to_end() -> void:
 		preload("res://tests/meadow_friends_review.gd").run(self, main)
 		await preload("res://tests/village_life_review.gd").run(self, main)
 		await preload("res://tests/village_soul.gd").run(self, main)
+		await preload("res://tests/animal_lives.gd").run(self, main)
+		await preload("res://tests/neighbour_lives.gd").run(self, main)
+		await preload("res://tests/little_touches.gd").run(self, main)
 		await preload("res://tests/child_profile.gd").run(self, main)
 		await preload("res://tests/shared_work.gd").run(self, main)
 		await preload("res://tests/pets.gd").run(self, main)

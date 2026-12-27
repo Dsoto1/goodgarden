@@ -92,9 +92,11 @@ static func hat(head: Node3D, look: Dictionary) -> void:
 			var fold := MeshKit.cylinder(head, 0.227, 0.225, 0.016, Vector3(0, 0.264, -0.004), "cloth_cream", 24)
 			fold.scale.z = 0.97
 			fold.rotation.z = 0.16
-			MeshKit.sphere(head, 0.052, Vector3(0, 0.072, 0.229), fabric)
+			# Long waves are full at the back. Tie the knot over them.
+			var behind := 0.268 if look.get("hair_style", "") == "long" else 0.229
+			MeshKit.sphere(head, 0.052, Vector3(0, 0.072, behind), fabric)
 			for s: int in [-1, 1]:
-				MeshKit.sphere(head, 0.091, Vector3(s * 0.042, 0.012, 0.227), fabric, Vector3(0.43, 1, 0.28)).rotation.z = s * 0.48
+				MeshKit.sphere(head, 0.091, Vector3(s * 0.042, 0.012, behind - 0.002), fabric, Vector3(0.43, 1, 0.28)).rotation.z = s * 0.48
 			if person in ["mara", "deckhand"]:
 				fold.material_override = Palette.mat("felt_blue")
 				_anchor(head)

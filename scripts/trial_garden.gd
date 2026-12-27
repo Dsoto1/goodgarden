@@ -72,6 +72,38 @@ static func grow(day: int, after_work: bool, kept := {}) -> void:
 			WorldState.set_fact("stars." + str(section[2]), day)
 
 
+## For a look at the Learning Orchard and its keepsakes (orchard_gate.gd): a day
+## when "Bread to Share" is the work, with units a grown-up might have planned.
+## Four were finished on the days before, of lessons this garden has done. Two
+## have one lesson left, and the book of sharing in the orchard leads to both. No
+## plan or unit of the family is used, and nothing is given that wasn't finished.
+const ORCHARD_DAY := 45
+const ORCHARD_UNITS := {
+	"In the Workshop": ["workshop_birdhouse", "workshop_window", "workshop_order"],
+	"Small Things Outdoors": ["grove_leaves", "pond_creatures", "garden_look_closely"],
+	"Words All Around": ["home_animal_signs", "village_pantry", "market_labels"],
+	"For the Birds": ["grove_bird_feeders", "workshop_birdhouse"],
+	"Counting and Sharing": ["garden_measure", "grove_stone_path", "share_rolls"],
+	"A Story to Share": ["five_thousand"],
+}
+
+
+static func plan_units() -> void:
+	var items := []
+	for title: String in ORCHARD_UNITS:
+		for lesson: String in ORCHARD_UNITS[title]:
+			var done := WorldState.has_fact(ActivityRunner.completion_fact(lesson))
+			items.append({"id": "i%d" % (items.size() + 1), "lesson": lesson, "date": LearningPlan.today(), "order": items.size(), "state": "done" if done else "planned", "unit": "preview_" + title.to_lower().replace(" ", "_"), "theme": TranslationServer.translate(title)})
+	WorldState.set_fact(LearningPlan.FACT, JSON.stringify({"items": items}))
+	# The garden opens only after this. Until then nothing is kept in it.
+	var was: bool = Settings.garden_active
+	Settings.garden_active = true
+	Milestones.settle()
+	for past in Milestones.all():
+		Milestones.open(past) # the child has had these presents
+	Settings.garden_active = was
+
+
 static func _live_through(day: int) -> void:
 	Days.current_day = day
 	for place: Dictionary in Content.get_world("regions").get("regions", []):

@@ -100,7 +100,7 @@ static func _planted(suite: Node, world: World) -> void:
 	var garden: Region = world.regions.garden
 	var valley: Region = world.regions.valley
 	var facts := {}
-	for key: String in ["garden.bed_spring", "garden.watered", "garden.measured", "garden.looked_closely_day", "orchard.planted", "grove.acorns", "grove.stone_path"]:
+	for key: String in ["harvest.apples", "garden.bed_spring", "garden.watered", "garden.measured", "garden.looked_closely_day", "orchard.planted", "grove.acorns", "grove.stone_path"]:
 		facts[key] = WorldState.get_fact(key)
 	var today := Days.current_day
 	Days.current_day = 40
@@ -114,6 +114,13 @@ static func _planted(suite: Node, world: World) -> void:
 	var now := func() -> Array: return beds.map(func(b: Node) -> Array: return b.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion()))
 	var first: Array = now.call()
 	suite.eq(first.map(func(b: Array) -> bool: return b.size() > 5), [true, true, true, true], "beans, apple trees, oaks and stones are out")
+	# A tree and its seasonal layers now draw once apiece. Check the
+	# blossom clusters in the mesh, rather than counting loose spheres.
+	var bloom: Array = valley._blossoms.duplicate()
+	var paired := func(m: MeshInstance3D) -> bool:
+		# Two five-petalled flowers, three triangles per petal.
+		return m.mesh.get_surface_count() == 1 and m.mesh.surface_get_array_len(0) == 24 * 2 * 5 * 3 * 3
+	suite.check(bloom.size() == valley.ORCHARD.size() and bloom.all(paired), "each spring crown bears 24 pairs of blossoms in one draw")
 	WorldState.set_fact("home.probe_day", 40)
 	suite.check(now.call() == first, "something else that happened leaves every plant where it is")
 	WorldState.clear_fact("home.probe_day")
@@ -125,9 +132,25 @@ static func _planted(suite: Node, world: World) -> void:
 	suite.check(garden._bean_flowers.size() == 3 and garden._visits.perches.size() >= 3, "grown up, each has a flower a bee can find")
 	Days.current_day = 43
 	valley.sync_with_world()
-	suite.eq(now.call()[1].size(), first[1].size() - 24 * valley.ORCHARD.size(), "the blossom is over by summer")
+	var trees: Array = now.call()[1]
+	suite.check(trees.size() == valley.ORCHARD.size() and trees.all(func(m: MeshInstance3D) -> bool: return m in first[1] and m not in bloom) and valley._blossoms.is_empty(), "only the trees remain when blossom is over in summer")
+	var distinct := {}
+	var backed := true
+	for tree: MeshInstance3D in trees:
+		distinct[tree.mesh.get_aabb()] = true
+		var look := tree.get_active_material(0) as ShaderMaterial
+		if not look or look.shader != Style.shader("foliage") or look.get_shader_parameter("crown_reach") < 1.0 or tree.position not in valley.ORCHARD:
+			backed = false
+	suite.check(backed and distinct.size() == 3, "three distinct apple silhouettes step out of the camera at their own roots")
 	WorldState.set_fact("grove.stone_path", ["stone_small"])
 	suite.check(now.call()[3] != first[3] and now.call()[2] == first[2], "another pattern is another path")
+	Days.current_day = 72
+	WorldState.clear_fact("harvest.apples")
+	valley.sync_with_world()
+	var apples: Node3D = valley._apples
+	suite.check(apples.visible and apples.get_child_count() == 3 and apples.get_children().all(func(m: MeshInstance3D) -> bool: return m.position in valley.ORCHARD and m.mesh.get_surface_count() == 1), "each tree bears its own batch of fruit at harvest")
+	WorldState.set_fact("harvest.apples", true)
+	suite.check(not apples.visible and now.call()[1] == trees, "picking takes the apples without rebuilding any tree")
 	for key: String in facts:
 		if facts[key] == null:
 			WorldState.clear_fact(key)

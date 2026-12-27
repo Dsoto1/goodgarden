@@ -16,6 +16,7 @@ const EDGE := Color("aebab5") # around whatever can be tapped or written in
 const INK := Color("1f2a27")
 const QUIET := Color("55625e")
 const GREEN := Color("1b5e50")
+const SOFT := Color("9cc9bb") # begun, beside GREEN
 const TINT := Color("e2f0eb")
 const SIDE := Color("17423a")
 const NOTICE := Color("fff4d6")
@@ -253,9 +254,11 @@ class Sign:
 class Bar:
 	extends Control
 	var part := 0.0
+	var strong := 1.0 # of the whole: this much of it in the full colour
 
-	func _init(of_one: float) -> void:
+	func _init(of_one: float, full := 1.0) -> void:
 		part = clampf(of_one, 0.0, 1.0)
+		strong = minf(clampf(full, 0.0, 1.0), part)
 		custom_minimum_size = Vector2(90, 8)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -263,7 +266,9 @@ class Bar:
 	func _draw() -> void:
 		draw_style_box(Flat.box(LINE, Color.TRANSPARENT, 4, 0, 0), Rect2(Vector2.ZERO, size))
 		if part > 0.0:
-			draw_style_box(Flat.box(GREEN, Color.TRANSPARENT, 4, 0, 0), Rect2(0, 0, maxf(size.x * part, size.y), size.y))
+			draw_style_box(Flat.box(GREEN if strong >= part else SOFT, Color.TRANSPARENT, 4, 0, 0), Rect2(0, 0, maxf(size.x * part, size.y * (1.75 if strong > 0.0 else 1.0)), size.y))
+			if strong > 0.0 and strong < part:
+				draw_style_box(Flat.box(GREEN, Color.TRANSPARENT, 4, 0, 0), Rect2(0, 0, maxf(size.x * strong, size.y), size.y))
 
 
 ## A box to tick, with a finger's room around it.

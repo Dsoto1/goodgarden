@@ -32,6 +32,7 @@ var air := preload("res://scripts/world/valley_air.gd").new()
 var window_light := preload("res://scripts/world/window_light.gd").new()
 var friendships := preload("res://scripts/world/friendships.gd").new()
 var christmas := ChristmasTown.new()
+var lives := AnimalLives.new() # what the animals do while a child is near
 var stories := VillageStories.new() # the neighbours' own habits and stories
 
 
@@ -144,6 +145,7 @@ func _ready() -> void:
 		_cover_reach()
 	add_child(sounds)
 	add_child(preload("res://scripts/world/village_evening.gd").new())
+	add_child(lives)
 	christmas.name = "ChristmasTown"
 	add_child(christmas)
 	christmas.build(self)
@@ -407,7 +409,8 @@ func _grow_ground_cover() -> void:
 	var keys := {"rect": Rect2(Vector2(FloorPiano.PLACE.x, FloorPiano.PLACE.z) - piano_size*.5, piano_size).grow(.44)}
 	reserved.append(keys)
 	cover.build(area, clearings, density, 2024, reserved)
-	clearings.append(keys)
+	clearings.append_array(reserved)
+	cover.borders(clearings)
 	cover.fringe_paths(clearings, density, 2025)
 	for far: Region in regions.values():
 		if far is FarRegion and not far is RoomRegion:

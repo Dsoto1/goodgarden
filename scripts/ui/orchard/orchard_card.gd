@@ -208,8 +208,7 @@ func show_skill(id: String, at := 0, deeper := false) -> void:
 	var skill := map.skill(id)
 	var look: String = orchard.look(id)
 	var says := tr(str(skill.get("child", "")))
-	var what := str(skill.get("art", Spot.PICTURES.get(id, "leaf")))
-	_head(page.orchard.name_of(id), Spot.picture(what) if what.is_valid_identifier() else Spot.picture("letters"))
+	_head(page.orchard.name_of(id), Spot.picture(Spot.sign_of(id)), orchard.subject_name(orchard.subject_of(id)))
 	if not says.is_empty():
 		_say(says)
 	var work: Array = orchard.lessons(id)
@@ -220,7 +219,7 @@ func show_skill(id: String, at := 0, deeper := false) -> void:
 		"blossom":
 			line = tr("This is in blossom: something new to try!")
 		_:
-			line = tr("This grows further along the branch.")
+			line = tr("This is still in bud. It will open when you come this way.")
 	_say(line, true)
 	if look == "ahead":
 		var way: String = orchard.way_to(id)
@@ -229,6 +228,8 @@ func show_skill(id: String, at := 0, deeper := false) -> void:
 			_tap(orchard.name_of(way), "seedling", func() -> void: page.visit(way), true, _flow()).name = "Way"
 		if not work.is_empty():
 			_say(tr("Or have a look now, if you like:"), true)
+	if work.is_empty():
+		_met_places(id)
 	for lesson: Dictionary in work.slice(at, at + EACH):
 		_lesson_row(lesson, id)
 	if work.size() > EACH:
@@ -245,34 +246,43 @@ func show_skill(id: String, at := 0, deeper := false) -> void:
 	_read(" ".join([page.orchard.name_of(id) + ".", says, line]))
 
 
-## What leans on it, on this branch or in another part of the orchard.
-func _joined(id: String) -> void:
-	var map: Curriculum = page.orchard.map
-	var others := {}
-	for next in map.leads_to(id):
-		if map.status(next) == "existing":
-			others[next] = "leaf"
-	for topic: Dictionary in page.orchard.joins():
-		if id in topic["skills"]:
-			others["topic:" + topic["id"]] = "butterfly"
-	if others.is_empty():
+## Some things are met on the way: a song, the sea, the night sky.
+func _met_places(id: String) -> void:
+	var places: Array = page.orchard.met_at(id)
+	if places.is_empty():
+		_say(tr("You will meet this along the way."), true)
 		return
-	_say(tr("It helps with:"), true)
-	var line := _flow()
-	for other: String in others.keys().slice(0, 4):
-		if other.begins_with("topic:"):
-			var topic := other.trim_prefix("topic:")
-			_tap(tr(str(map.topics[topic]["label"])), others[other], func() -> void: page.visit(topic), false, line)
-		elif page.spots.has(other):
-			_tap(page.orchard.name_of(other), others[other], func() -> void: page.visit(other), false, line)
-		else:
-			# Another tree. Its place isn't planted here yet, its card is ready.
-			_tap(page.orchard.name_of(other), "tree", func() -> void: show_skill(other, 0, true), false, line)
+	_say(tr("You can find this in the garden:"), true)
+	for one: Dictionary in places.slice(0, EACH):
+		_say("%s  ·  %s" % [one["label"], one["place"]] if not one["place"].is_empty() else one["label"])
+
+
+## What grows from it, here or on another subject's trees, and what it is
+## part of.
+func _joined(id: String) -> void:
+	var orchard: RefCounted = page.orchard
+	var mine: String = orchard.subject_of(id)
+	var next: Array = orchard.leads_to(id)
+	if not next.is_empty():
+		_say(tr("What grows from here:"), true)
+		var line := _flow()
+		for other: String in next.slice(0, 4):
+			_tap(orchard.name_of(other), "leaf" if orchard.subject_of(other) == mine else "butterfly", func() -> void: page.visit(other), false, line).name = "Next_" + other.replace(".", "_")
+	var topics: Array = orchard.topics_with(id)
+	if not topics.is_empty():
+		_say(tr("It is part of:"), true)
+		var line := _flow()
+		for topic: String in topics.slice(0, 2):
+			_tap(orchard.map.label_of_topic(topic), "butterfly", func() -> void: show_topic(topic, true), false, line).name = "Topic_" + topic
+
+
+func fruit_of(skill: String) -> String:
+	return page.Grove.fruit_of(page.orchard.subject_of(skill))
 
 
 func _lesson_row(lesson: Dictionary, from: String) -> void:
 	var def := Content.get_activity(lesson["id"])
-	_row(tr(def.title), place_of(def), picture_of(def), func() -> void: show_lesson(lesson["id"], lesson["level"], from), page.fruit_of(from) if lesson["done"] else "").name = "Lesson_" + str(lesson["id"])
+	_row(tr(def.title), place_of(def), picture_of(def), func() -> void: show_lesson(lesson["id"], lesson["level"], from), fruit_of(from) if lesson["done"] else "").name = "Lesson_" + str(lesson["id"])
 
 
 static func who(def: ActivityDefinition) -> String:
@@ -335,8 +345,19 @@ func show_lesson(id: String, level: String, from: String) -> void:
 	_read("%s. %s" % [tr(def.title), words])
 
 
-## Back from the work: the same card, with whatever grew.
+## Back from the work: the same card, with whatever grew. Somebody may have
+## something for the child as well, to open now or another time.
 func after_work(id: String, grown: String) -> void:
+	_show_grown(id, grown)
+	var waiting := Milestones.waiting()
+	if waiting.is_empty():
+		return
+	var paper := _row(tr("Somebody has something for you"), Milestones.title_of(waiting), Spot.picture("present"), func() -> void: page.celebrate(waiting))
+	paper.name = "Present"
+	body.move_child(paper.get_parent(), 1)
+
+
+func _show_grown(id: String, grown: String) -> void:
 	if not grown.is_empty():
 		_trail.clear()
 		_now = Callable()
@@ -383,68 +404,46 @@ func show_story(activity: String) -> void:
 		var line := _flow()
 		for other in near.slice(0, 3):
 			_tap(map.label(other), "bible", func() -> void:
-				if page.spots.has(other):
-					page.visit(other)
-				else:
-					show_story(other), false, line)
-	for topic: Dictionary in page.orchard.joins():
-		if topic["stories"].any(func(s: Dictionary) -> bool: return s["activity"] == activity):
-			_say(tr("In the garden:"), true)
-			_tap(topic["label"], "butterfly", func() -> void: page.visit(topic["id"]), false, _flow())
+				page.visit(other), false, line)
+	var topics: Array = page.orchard.topics_of(activity)
+	if not topics.is_empty():
+		_say(tr("In the garden:"), true)
+		var line := _flow()
+		for topic: String in topics.slice(0, 2):
+			_tap(map.label_of_topic(topic), "butterfly", func() -> void: show_topic(topic, true), false, line).name = "Topic_" + topic
 	_tap(tr("Open the story"), "bible", func() -> void: page.play(activity, "", activity), true).name = "Play"
 	_read("%s. %s" % [tr(def.title), words])
 
 
-func show_shelf() -> void:
-	_begin(show_shelf)
+func show_shelf(book: String) -> void:
+	_begin(show_shelf.bind(book))
 	var orchard: RefCounted = page.orchard
-	_head(orchard.book_name(), Spot.picture("bible"), orchard.book_says())
+	_head(orchard.book_name(book), Spot.picture("bible"), orchard.book_says(book))
 	_say(tr("These stories from it are in the chapel. Open any of them, in any order, as often as you like."))
-	for story: Dictionary in orchard.stories():
+	for story: Dictionary in orchard.stories(book):
 		var def := Content.get_activity(story["activity"])
 		_row(tr(def.title), orchard.map.cite(story["passage"]), Paint.illustration(def.id), func() -> void: page.visit(def.id)).name = "Story_" + def.id
-	_read(orchard.book_name())
+	_read(orchard.book_name(book))
 
 
 # --- What joins things --------------------------------------------------------------------------
 
-func show_topic(id: String) -> void:
-	_begin(show_topic.bind(id))
+## One thing such as bread, in stories and in every kind of work.
+func show_topic(id: String, deeper := false) -> void:
+	_begin(show_topic.bind(id), deeper)
 	var orchard: RefCounted = page.orchard
-	for topic: Dictionary in orchard.joins():
-		if topic["id"] != id:
-			continue
-		_head(topic["label"], Spot.picture({"seeds": "card_sprout", "sea": "boat"}.get(id, "leaf")), tr("One thing, seen in many ways"))
-		for story: Dictionary in topic["stories"]:
-			var told := Content.get_activity(story["activity"])
-			_row(tr(told.title), tr("A story from the Bible"), Paint.illustration(told.id), func() -> void: page.visit(told.id))
-		# One lesson for each kind of learning, so that the joining shows.
-		var shown := {}
-		for lesson: String in topic["lessons"]:
-			for subject: String in orchard.map.subjects_of(lesson, orchard.level_of(lesson)):
-				if shown.has(subject) or shown.size() >= 4:
-					continue
-				shown[subject] = true
-				var def := Content.get_activity(lesson)
-				_row(tr(def.title), orchard.map.label(subject), picture_of(def), func() -> void: show_lesson(lesson, "", ""), "apple" if orchard.learner.lesson(lesson)["times"] > 0 else "")
-				break
-		_read(topic["label"])
-
-
-# --- What was done ---------------------------------------------------------------------------------
-
-func show_basket(at := 0) -> void:
-	_begin(show_basket.bind(at))
-	var orchard: RefCounted = page.orchard
-	var mine: Array = orchard.basket()
-	_head(tr("My basket"), Spot.picture("picnic"), tr("Everything here grew because you did it."))
-	for one: Dictionary in mine.slice(at, at + 4):
-		var def := Content.get_activity(one["id"])
-		_row(tr(def.title), place_of(def), picture_of(def), func() -> void: show_lesson(def.id, "", one["skill"]), page.fruit_of(one["skill"]))
-	if mine.size() > 4:
-		var turn := _flow()
-		if at > 0:
-			_tap(tr("Before"), "back", func() -> void: _turn(show_basket.bind(maxi(at - 4, 0))), false, turn)
-		if at + 4 < mine.size():
-			_tap(tr("More to see"), "next", func() -> void: _turn(show_basket.bind(at + 4)), false, turn)
-	_read(tr("My basket"))
+	var topic: Dictionary = orchard.topic(id)
+	_head(topic["label"], Spot.picture("butterfly"), tr("One thing, seen in many ways"))
+	for story: String in topic["stories"].slice(0, 2):
+		_row(tr(Content.get_activity(story).title), tr("A story from the Bible"), Paint.illustration(story), func() -> void: page.visit(story))
+	# One lesson for each kind of learning, so that the joining shows.
+	var shown := {}
+	for lesson: String in topic["lessons"]:
+		for subject: String in orchard.map.subjects_of(lesson, orchard.level_of(lesson)):
+			if shown.has(subject) or shown.size() >= 4:
+				continue
+			shown[subject] = true
+			var def := Content.get_activity(lesson)
+			_row(tr(def.title), orchard.subject_name(subject), picture_of(def), func() -> void: show_lesson(lesson, "", ""), page.Grove.fruit_of(subject) if orchard.learner.lesson(lesson)["times"] > 0 else "")
+			break
+	_read(topic["label"])

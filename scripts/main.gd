@@ -376,7 +376,15 @@ func open_trial() -> void:
 	page.show_chapters()
 
 
-func start_trial(day: int, after_work := false) -> void:
+## The same with the Learning Orchard open, from the grown-ups' pages.
+func open_orchard_preview() -> void:
+	start_trial(TrialGarden.ORCHARD_DAY, false, true)
+	while _opening_garden:
+		await get_tree().process_frame
+	open_orchard()
+
+
+func start_trial(day: int, after_work := false, orchard := false) -> void:
 	var kept := TrialGarden.kept_facts()
 	if is_instance_valid(world):
 		quit_to_title()
@@ -386,10 +394,12 @@ func start_trial(day: int, after_work := false) -> void:
 		SaveService.path = TrialGarden.path()
 		SaveService.new_game()
 		TrialGarden.grow(day, after_work, kept)
+		if orchard:
+			TrialGarden.plan_units()
 		if SaveService.save_game():
 			continue_game()
 		else:
-			_warn_save_failed(start_trial.bind(day, after_work)))
+			_warn_save_failed(start_trial.bind(day, after_work, orchard)))
 
 
 func continue_game() -> bool:
@@ -412,6 +422,7 @@ func _enter_world() -> void:
 	_teardown_world()
 	Settings.garden_active = true
 	LearningPlan.settle()
+	Milestones.settle()
 	_apply_theme()
 	world = World.new()
 	world.name = "World"
@@ -779,6 +790,30 @@ func open_journal() -> void:
 	var p := JournalPanel.new()
 	_overlay_root.add_child(p)
 	p.show_journal(false, {}, true)
+
+
+## The Learning Orchard, from the tree in the yard, the backpack, a keepsake or
+## the grown-ups' page. `at` is a subject, a skill, a story or a lesson to go
+## to. Still in preview: nowhere but in the trial garden (orchard_gate.gd).
+func open_orchard(at := "") -> void:
+	if world == null or not preload("res://scripts/learning/orchard_gate.gd").open():
+		return
+	Interaction.clear_focus()
+	world.player.stop()
+	var p := (load("res://scripts/ui/orchard/orchard_page.gd") as GDScript).new() as ModalPanel
+	_overlay_root.add_child(p)
+	p.show_orchard(at)
+
+
+## The celebration that waits for the child, opened from the corner.
+func open_milestone() -> void:
+	var entry := Milestones.waiting()
+	if world == null or entry.is_empty():
+		return
+	var p := (load("res://scripts/ui/milestone_card.gd") as GDScript).new() as ModalPanel
+	_overlay_root.add_child(p)
+	p.show_for(entry)
+	SaveService.autosave()
 
 
 func open_calendar() -> void:

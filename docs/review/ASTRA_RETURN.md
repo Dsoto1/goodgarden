@@ -1,31 +1,54 @@
 # Welcome back, Astra
 
-Updated on 26 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
+Updated on 27 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `1e11f9c` (9,316 checks, 0 failures), since 26 December, with all of this round and the plain Parent Academy. Before it: `486fa09`, `5aedfe7`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `49592f3` (9,919 checks and the count guard, 0 failures), since 27 December (UTC). New for every family: [your paths](VILLAGE_WALK.md) and [your planting](VILLAGE_PLANTING.md). New **in the trial garden only**: [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md). Before it: `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
-Three sessions go on: the lead (this page), environmental discoveries, and Easter. Only the lead merges and publishes.
+Three sessions worked on this: the lead (this page), environmental discoveries (finished, live), and Easter (goes on, preview only). Only the lead merges and publishes.
+
+**The owner's direction from here on:** a children's storybook world for ages five to eight. Charm, warmth, expressive faces and playful proportions before realism.
 
 ## New in this round
 
-### 1. The child's Learning Orchard, to play with
+### 0. Your paths, your planting and all the orchard trees are live
 
-One branch of mathematics and the five stories of Mark from the chapel, as an orchard a child can wander about in. It opens the real work, keeps nothing of its own, and reads the same record and map as the parents' pages. **Nothing in the game opens it yet.** [What a child finds, how it is made, where your pictures and words go in](../design/ORCHARD_PROTOTYPE.md).
+`codex/orchard-canopies` (`791e32d`) and `codex/storybook-landscaping` (`7d0baab`) went in as you made them, with nothing changed. The lead walked the combined garden again in both shapes: the cottage fork, the piano, the figs, the sheepfold, twelve doors, the spruce in winter and the bluebird tree. What was looked at and measured is at the end of each of the three documents. The crash you saw once did not come back in five more whole runs of the suite.
 
-![The whole orchard, a season later: places with fruit, places in blossom, paler ones further along, and Mark's stories in frames](orchard-prototype/3-see-it-all-a-season-later.jpg)
+### 0b. Your storybook cast is live
+
+`codex/storybook-cast` (`b5c3327`) went in as you made it. [What the lead looked at, and the one thing changed](STORYBOOK_CAST.md#the-leads-review): the knot of the headscarf sits a little further back over long hair, which had grown over it. The 29 cat messages you left for a separate look were a real mistake of the village round, and are mended.
+
+### 1. The Learning Orchard, with your paintings as its front
+
+**To try it on a tablet:** For grown-ups → Settings → This device → *Learning Orchard (preview)*. It opens in the trial garden only. In a child's own garden there is no button, no tree and no shelf, and a test holds that. [What a child finds, how it is made, where more art goes in](../design/ORCHARD_PROTOTYPE.md).
 
 | | |
 |---|---|
-| ![A lesson shows its own board, small and still](orchard-prototype/5-a-lesson-with-its-own-board.jpg) | ![Seeds are in the work and in the stories](orchard-prototype/8-seeds-join-work-and-stories.jpg) |
-| ![Further along: what it grows from, and what can be tried all the same](orchard-prototype/6-further-along.jpg) | ![My basket](orchard-prototype/9-my-basket.jpg) |
+| ![Your painted meadow comes first](orchard-prototype/1-the-painted-meadow.jpg) | ![The bough of numbers at 4:3](orchard-prototype/2-the-bough-of-numbers-4x3.jpg) |
+| ![All the trees: ten subjects and the Bible](orchard-prototype/3-all-the-trees-4x3.jpg) | ![Among the number trees](orchard-prototype/4-among-the-number-trees-4x3.jpg) |
 
-To try it: `godot --path . res://tools/orchard_preview.tscn -- --who=begun` (or `new`, `grown`). A short film is with the owner.
+- `codex/orchard-painted` (`0113978`) is integrated: meadow, bough and book of sharing open the real lessons and come back to the same picture. The case shows what was really earned ([upright too](orchard-prototype/13-the-case-upright.jpg)). All 40-odd number skills turn page by page on the bough.
+- **All the trees** leads from there to everything the game has work for: one tree a subject, places on branches, stories in an arbour. Pan, pinch or just tap. Buds show work that nobody has built yet, without a word about it.
+- Fruit, blossom and ribbons come from the same record the parents' pages read. How well something is known, or that help was asked, is told to parents only.
+
+### 1b. The first celebration
+
+A grown-up's unit, finished for the first time, brings a present that waits in the corner until the child opens it. [How it works and what it never does](../design/MILESTONES.md).
+
+| | |
+|---|---|
+| ![A present waits](orchard-prototype/6-a-present-waits.jpg) | ![Mrs. Greta says thank you](orchard-prototype/7-the-celebration.jpg) |
+| ![Your case, with six earned pieces](orchard-prototype/11-the-case.jpg) | ![The bookmark remembers reading together](orchard-prototype/12-the-bookmark.jpg) |
+| ![Five of them over the bed](orchard-prototype/8-over-the-bed.jpg) | ![My keepsakes in the scrapbook](orchard-prototype/10-my-keepsakes.jpg) |
+
+- **All six of your pieces are earned by real units**, and your case shows them: medal (practical work), oak leaf (nature), book (reading), songbird (birds), apple (numbers), bookmark (Bible stories). [Which unit brings which](../design/MILESTONES.md#astras-six-pieces). In the preview four are there already, of lessons that garden has done. "Share bread" and "Read together" in your book of sharing bring the apple and the bookmark. Units about bread, bees or the sea keep a loaf, a jar of honey, a boat. `"art"` and `"scene"` in `milestones.json` take a painting for any of them, or for the whole card.
+- **One place to look back.** "My basket" is gone, and the scrapbook, one tap from the case, has five parts: all pages, things I made, what I learned, my keepsakes, special memories.
 
 ### 2. The Parent Academy, one plain workspace
 
@@ -34,6 +57,10 @@ To try it: `godot --path . res://tools/orchard_preview.tscn -- --who=begun` (or 
 | | |
 |---|---|
 | ![Overview](../screenshots/academy_overview.jpg) | ![Schedule](../screenshots/academy_week.jpg) |
+
+**New: Progress opens on a summary.** What the child explored, does alone, what is left, what comes next with its day and place, and the units they finished. [Every question a parent asks, and where the answer stands](../design/PARENT_ACADEMY.md#what-a-parent-can-see-at-a-glance).
+
+![Progress, Summary](../screenshots/academy_progress.jpg)
 
 Before that, a parent's whole way was walked with real taps in the real game, and what got in the way was changed. [The table before and after, and every page](../design/PARENT_ACADEMY.md).
 
@@ -50,31 +77,32 @@ Before that, a parent's whole way was walked with real taps in the real game, an
 
 ### 3. First openings
 
-The first page of a new child, the learning pages and the orchard open without the long stop. [Numbers, all simulated](../TABLETS.md#first-pages-and-the-learning-pages-2026-12-26-against-5aedfe7). On the way it turned out that the star, the tick and the sharp showed as **small boxes in the browser**: the game's lettering doesn't have them. A tiny font of our own does now ([before and after](astra-return/marks.jpg)).
+The first page of a new child, the learning pages and the orchard open without the long stop. Going round the orchard, the Academy and the whole valley again and again leaves nothing behind in memory. [The orchard, touch, sunset and piano, all simulated](../TABLETS.md#the-learning-orchard-and-the-parents-summary-2026-12-26-9e16b7c), and [the pages before that](../TABLETS.md#first-pages-and-the-learning-pages-2026-12-26-against-5aedfe7). On the way it turned out that the star, the tick and the sharp showed as **small boxes in the browser**: the game's lettering doesn't have them. A tiny font of our own does now ([before and after](astra-return/marks.jpg)).
 
 ## Decisions that need you
 
-1. **Does a child see the orchard, and from where?** A place in the world (the Grove's oak, a gate in the garden wall) or a page in the backpack? The lead suggests a first try on the family's tablet from the trial garden, behind the grown-ups' gate, before it gets a place in the world.
-2. **How much of it at once?** One branch reads well on a tablet. The whole map is 155 skills in ten subjects, so it would need a meadow of trees with a way from one to the next.
-3. **The pale places further along:** enough to look forward to, or should they be more of a surprise?
-4. **"My basket"** holds everything done. Is it wanted beside the scrapbook, which also remembers?
-5. **Pictures and words for the orchard:** `"art"`, `"child_name"` and `"child"` on each skill are ready to fill. All 13 places have a first sentence. The moment a fruit ripens is one small swell today.
+1. **Is the orchard ready for a child's own garden?** The [learning tree](ORCHARD_TREES.md) stands behind the sign bench and *My orchard* is under the backpack's pockets, both in the trial garden only. One line opens them for everybody (`orchard_gate.gd`).
+2. **The painted front and the wide orchard.** Your meadow has three trees. Should the other seven subjects get painted trees too, or is "All the trees" the right second step? Its trees and wreaths are drawn in code (`orchard_paint.gd`).
+3. **The tree called Reading** opens the book of sharing, as you painted it. A reading bough would tell a child more clearly what is behind it. `painted_orchard.gd` can lay any subject on a bough.
+4. **The bookmark remembers reading, as you wrote, and is no award.** The owner's rule is that faith is never scored. So it comes with "We read together" and the family's words, without a ribbon, confetti or "You did it". Prayers leave nothing. Does that feel right?
+5. **The celebration's card** is plain paper with game art. A painted frame or a small scene goes in with `"scene"`. The present in the corner is an icon.
 6. **Two small moments that would gain from a drawing:** the page that hands the tablet back, and the note from home (perhaps pinned to the cottage door).
 7. **The three signs** ★ ✓ ♯ are plain shapes from `tools/make_marks_font.py`. Redraw them if you like.
 8. **The Academy's look** is decided: the owner asked on 26 December for plain, professional pages without storybook dress, and they are built so. No art is needed there. Open are the two pages a child sees. [Why, and what is left](../design/PARENT_ACADEMY.md#for-astra).
-9. **Keepsakes.** What a finished unit gives. `ActivityRunner.unit_finished` is sent once for each unit, and nothing listens yet. Suggested: nothing for a single skill, because "did it alone" is one good day.
-10. **Easter.** How the morning is told, who is seen and heard, and the light. The garden has states and a stone the story can hold and move. The folded linen (John 20) and the names of its marks wait for the Scripture review. The Easter session goes on with it.
-11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs are simple shapes.
+9. **The learning tree in the yard** is one of the game's own trees with apples and bows on it. It could be a special one.
+10. **Easter.** The Easter session has a whole playable storyboard now, nineteen scenes from Good Friday to the morning, in a preview tool on its own branch. No words are quoted and the place of the risen Jesus is kept free for you. [How to play it](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_PROTOTYPE.md); [the scenes and ten questions for you and the Scripture reviewer](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_STORYBOARD.md). **Your four paintings are reviewed:** they fit the garden and the story's clock. The owner chose on 27 December how they end: [your painting of the meeting stays until the women rise, then only their faces; after the angel only the women and the open door](EASTER_REVIEW.md).
+11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs have been [made again](LIVING_VILLAGE.md#made-again).
 12. **A real child in the treehouse?** Pip, Tom or Rosie would first have to be free from hide-and-seek, the playmates and Saturday.
 
-Small art wishes: the two flour carts look like carts of snowballs in summer (`CraftedProps.hand_cart`), and the clap picture on the music page.
+Small art wishes: a sack of flour for the celebration card (grinding shows an oak leaf now); and the clap picture on the music page.
 
 For the owner: nothing open but the first try on a real tablet.
 
 ## What was tested
 
-- **The whole game:** 9,316 checks, 0 failures (492 more than `5aedfe7`). The content check and the learning map's own check find nothing wrong.
+- **The whole game:** 9,820 checks, 0 failures (504 more than `1e11f9c`), here and on GitHub. The content check and the learning map's own check find nothing wrong.
 - **Families that play already:** the version before (`5aedfe7`) made two gardens with plans, a unit, records, a letter already read, and a plan waiting for a closed garden. The new version opened them, closed at once after a lesson, came back, went on to the next morning, copied both and brought them in again. The older version could still read what the new one had kept. Nothing was lost and neither child's garden touched the other (49 checks).
+- **The preview kept apart:** the whole way from a planned unit to the ribbon in the scrapbook is played in the trial garden, and a child's own garden beside it is checked for any trace of it. There is none.
 - **Real taps** through a parent's whole way and a child's, at two letter sizes, simulated at 1024×768.
 - **In a browser** (Chromium): a new and a saved garden without an error; four taps in the Academy, each followed by the page being left in the same moment, all four kept; the title's music, both pianos and the return from another page heard in the recorded output.
 
@@ -92,7 +120,7 @@ All but Easter are in `main` and live.
 | 2 | `claude/valley-wonders` `7252e13` | [Ladybug, apple blossom, fountain fish, skipping stones, floured table, misted window](VALLEY_WONDERS.md) |
 | 3 | `claude/tablet-guardian` `0a0e871` | [A whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654), and first openings without a stop |
 | 4 | `claude/village-soul` `d99fd53` | [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md) |
-| 5 | `claude/resurrection-garden` `1c45d47` | **Stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md) |
+| 5 | `claude/resurrection-garden` `55d3acb`, with your paintings on `codex/easter-paintings` `5e0868a` | **Stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md) |
 | 6 | `claude/learning-orchard` `db2a449` | [155 skills mapped](../design/LEARNING_ORCHARD.md), 114 of them in the garden |
 | 7 | `claude/parent-academy` `0ecae17` | [Library, week, units, records](../design/PARENT_ACADEMY.md), behind the parents' gate |
 
@@ -113,8 +141,8 @@ To look around yourself: For grown-ups → Settings → This device → Preview 
 
 1. **Play it on the family's iPad**, by the list above, before more is added.
 2. **Fix what the iPad shows**, and measure again there.
-3. **Your first look at the orchard:** the tree, one place in each state, and where a child would come upon it. Then a second branch.
-4. **Easter:** storyboard and Scripture review first. Then the hook in `world.gd`.
-5. **A first ribbon** for one finished unit, at `unit_finished`.
+3. **Your look at the orchard in the trial garden**, on the tablet: the paintings, all the trees, the first present. Then the yes for a child's own garden.
+4. **Easter:** look at [the chosen ending](EASTER_REVIEW.md), and answer the storyboard's twelve questions with the Scripture reviewer. The hook in `world.gd` comes last.
+5. **One painted celebration**, for the bread unit, to see how a ceremony of yours should feel. The rest can follow it.
 
 **Leave room for curiosity.** Nothing new here prompts, counts or scolds. A child who walks past all of it misses nothing.

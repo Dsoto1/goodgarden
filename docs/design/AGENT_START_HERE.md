@@ -27,6 +27,7 @@ Do NOT build the full curriculum. Build the vertical slice: Home, Garden, a Vill
 - Faith is not currency. Prayer and Scripture are not scored.
 - Concrete experience before abstract explanation.
 - The world should visibly remember the child's work.
+- [Every plant should have a reason to grow where it does.](ART_DIRECTION.md#landscape-with-purpose) Leave room to play and keep paths and touch targets visible from the child's camera.
 - Leave room for [curiosity in everyday places](GAMEPLAY.md#curiosity-in-everyday-places). Keep optional play quiet, interruptible and independent of the day's invitation.
 - Keep code modular, typed where useful, documented, testable, and human-readable.
 

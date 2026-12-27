@@ -46,6 +46,7 @@ static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", lev
 		w.pause_for(5.0)
 		WorldState.set_fact("animals.%s.petted_day" % kind_of(w), Days.current_day)
 		remember(kind_of(w))
+		AnimalLives.befriend(w)
 		if not Settings.get_value("reduced_motion"):
 			if w.model is FarmAnimal and (w.model as FarmAnimal).kind in ["lamb", "dog", "pig"]:
 				(w.model as FarmAnimal).hop()

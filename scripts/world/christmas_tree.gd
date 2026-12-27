@@ -24,6 +24,10 @@ const STAND := Vector3(-1.65, 0, 2.15)
 ## In front of the tree the camera stands back, so all of it is in the picture.
 const VIEW := {"distance": 10.0, "pitch": 11.5, "height": 2.65}
 
+## On the narrow strip behind the spruce, look over its top. The main
+## road retains its low view to Bellhaven, and the tree still faces south.
+const BEHIND := {"pitch": 39.0, "height": 2.0, "distance": 8.5, "beyond": Vector3(0, 0, -1.65)}
+
 var use: Interactable
 var lights: FairyLights
 var _hung: Node3D
@@ -69,14 +73,19 @@ func build() -> void:
 	_crate = Node3D.new()
 	_crate.name = "Waiting"
 	add_child(_crate)
-	var near := Zone.create(self, Vector3(-0.5, 1, 2.2), Vector3(4.2, 3, 2.3))
-	near.player_entered.connect(func() -> void: get_tree().call_group("camera_rig", "push_zone", VIEW))
-	near.player_exited.connect(func() -> void: get_tree().call_group("camera_rig", "pop_zone", VIEW))
-	tree_exiting.connect(func() -> void: get_tree().call_group("camera_rig", "pop_zone", VIEW))
+	_frame(Vector3(-0.5, 1, 2.2), Vector3(4.2, 3, 2.3), VIEW)
+	_frame(Vector3(0, 1, -3.7), Vector3(3.7, 3, 6), BEHIND)
 	use = Interactable.create(self, STAND, "", tapped, 0.9, 2.4)
 	use.reach = 2.6
 	use.round_thing(Vector3(0, 1.7, 0.9), Vector2(2.7, 3.0))
 	sync()
+
+
+func _frame(at: Vector3, size: Vector3, framing: Dictionary) -> void:
+	var near := Zone.create(self, at, size)
+	near.player_entered.connect(func() -> void: get_tree().call_group("camera_rig", "push_zone", framing))
+	near.player_exited.connect(func() -> void: get_tree().call_group("camera_rig", "pop_zone", framing))
+	tree_exiting.connect(func() -> void: get_tree().call_group("camera_rig", "pop_zone", framing))
 
 
 ## What hangs on the tree, by name, oldest first.

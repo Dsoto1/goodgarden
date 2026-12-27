@@ -210,17 +210,20 @@ static func _bird(look: Dictionary) -> Node3D:
 	var breast: String = {"bluebird": "hair_red", "robin": "cloth_red", "canary": "flower_yellow", "dove": "flour"}.get(coat, feathers)
 	MeshKit.sphere(root, 0.07, Vector3(0, 0.08, 0), feathers, Vector3(0.9, 0.9, 1.3), 6, 3)
 	MeshKit.sphere(root, 0.05, Vector3(0, 0.075, -0.05), breast, Vector3(0.95, 0.9, 0.8), 6, 3)
-	MeshKit.sphere(root, 0.051, Vector3(0, 0.14, -0.06), feathers, Vector3.ONE, 10, 5)
+	# The pieces that move are marked with their joint (lives/joints.gd).
+	MeshKit.sphere(root, 0.051, Vector3(0, 0.14, -0.06), feathers, Vector3.ONE, 10, 5).set_meta(&"joint", &"head")
 	for side: float in [-1.0, 1.0]:
 		var eye := Vector3(side * 0.033, 0.15, -0.094)
-		MeshKit.sphere(root, 0.011, eye, "hair_black", Vector3.ONE, 8, 4)
-		MeshKit.sphere(root, 0.004, eye + Vector3(0, 0.004, -0.009), "eye_white", Vector3.ONE, 5, 3)
+		MeshKit.sphere(root, 0.011, eye, "hair_black", Vector3.ONE, 8, 4).set_meta(&"joint", &"head")
+		MeshKit.sphere(root, 0.004, eye + Vector3(0, 0.004, -0.009), "eye_white", Vector3.ONE, 5, 3).set_meta(&"joint", &"head")
 		var wing := MeshKit.sphere(root, 0.044, Vector3(side * 0.046, 0.083, 0.01), "bird_wing" if coat == "bluebird" else feathers, Vector3(0.57, 0.86, 1.6), 8, 4)
 		wing.rotation.x = -0.12
+		wing.set_meta(&"joint", &"wing_l" if side < 0.0 else &"wing_r")
 		var tail := MeshKit.sphere(root, 0.025, Vector3(side * 0.012, 0.091, 0.096), feathers, Vector3(0.73, 0.45, 2.12), 8, 4)
 		tail.rotation = Vector3(-0.31, side * 0.2, 0)
 	var b := MeshKit.cone(root, 0.015, 0.04, Vector3(0, 0.14, -0.11), "gold", 4)
 	b.rotation.x = -PI / 2
+	b.set_meta(&"joint", &"head")
 	match str(look.get("marks", "none")):
 		"bars":
 			for side: float in [-1.0, 1.0]:

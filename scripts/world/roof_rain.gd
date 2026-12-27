@@ -18,6 +18,14 @@ const VILLAGE := {
 }
 
 
+## And where the last drops hang the morning after rain, seconds apart: the
+## eaves, the front of the market awnings and the washing lines.
+const AWNING := [Vector3(-0.72, 2.0, 0.74), Vector3(0.15, 1.97, 0.76), Vector3(0.81, 2.0, 0.74)]
+
+var _slow := false
+var _quick := PackedColorArray()
+
+
 func build(world: Node) -> void:
 	name = "RoofRain"
 	visible = false
@@ -34,6 +42,9 @@ func build(world: Node) -> void:
 				if building:
 					for point: Vector3 in VILLAGE[house]:
 						ends.append(region.transform * building.transform * point)
+			for stall: Node3D in region.stalls:
+				for point: Vector3 in AWNING:
+					ends.append(region.transform * stall.transform * point)
 	if ends.is_empty():
 		return
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -56,11 +67,19 @@ func build(world: Node) -> void:
 		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, hit))
 		var phase := fposmod(end.x * 0.711 + end.z * 0.319, 1.0)
 		var speed := fposmod(end.z * 0.83 - end.x * 0.31, 1.0)
-		multimesh.set_instance_custom_data(i, Color((end.y - hit.y) / 5.0, phase, speed, part / 7.0))
+		_quick.append(Color((end.y - hit.y) / 5.0, phase, speed, part / 7.0))
+		multimesh.set_instance_custom_data(i, _quick[i])
 
 
-func refresh(active: bool) -> void:
-	visible = active and multimesh != null
+## `after`: it has stopped raining, and only drips.
+func refresh(active: bool, after := false) -> void:
+	visible = (active or after) and multimesh != null
+	if visible and after != _slow:
+		_slow = after
+		for i in _quick.size():
+			var how := _quick[i]
+			how.b += 4.0 + 5.0 * how.g if after else 0.0
+			multimesh.set_instance_custom_data(i, how)
 	if visible:
 		var parts := int({"low": 4, "medium": 6, "high": 7}[Quality.tier()])
 		multimesh.visible_instance_count = (multimesh.instance_count / 7) * parts
