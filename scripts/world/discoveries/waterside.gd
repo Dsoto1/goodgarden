@@ -25,7 +25,7 @@ const SPOTS := {
 		"hint": "Walk round the pond beyond the orchard. Look for a white dove with a green leaf."
 	},
 	"nativity": {
-		"pos": Vector3(-19.70, 0, 2.95), "prompt": "Visit the manger", "icon": "sheep",
+		"pos": Vector3(-12.32, 0, 2.38), "prompt": "Visit the manger", "icon": "sheep",
 		"action": "Play a lullaby",
 		"focus": Vector3(0, 0.53, 0), "camera": Vector3(2.04, 18, -8), "radius": 0.76,
 		"hint": "On the way from home to the pond, look for a little manger at the end of the orchard."

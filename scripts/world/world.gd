@@ -409,7 +409,8 @@ func _grow_ground_cover() -> void:
 	var keys := {"rect": Rect2(Vector2(FloorPiano.PLACE.x, FloorPiano.PLACE.z) - piano_size*.5, piano_size).grow(.44)}
 	reserved.append(keys)
 	cover.build(area, clearings, density, 2024, reserved)
-	clearings.append(keys)
+	clearings.append_array(reserved)
+	cover.borders(clearings)
 	cover.fringe_paths(clearings, density, 2025)
 	for far: Region in regions.values():
 		if far is FarRegion and not far is RoomRegion:

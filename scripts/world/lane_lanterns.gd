@@ -8,7 +8,7 @@ const HEAD := 1.72
 const ARM := 0.27
 ## [foot of the post, which way the lantern hangs]
 const POSTS := [
-	[Vector3(3.25, 0, 6.75), PI],
+	[Vector3(2.28, 0, 6.68), PI],
 	[Vector3(6.95, 0, -1.5), PI / 2.0],
 	[Vector3(4.45, 0, -8.75), -PI / 2.0],
 	[Vector3(-4.4, 0, -18.4), PI],

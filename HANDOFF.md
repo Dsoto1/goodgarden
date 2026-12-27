@@ -13,6 +13,10 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **Current round, since 26 December — three sessions.** The lead (this file: Learning Orchard prototype, Parent Academy, speed, every merge and release), one session for environmental discoveries, one for Easter. Those two push their own branches only and name shared edits to the lead. Read the [master list](docs/ROADMAP.md#active-queue-for-claude) first. The December notes below describe earlier releases. Save image generation for Astra.
 
+**Village paths for the lead to review** — [Before and after, repeatable taps and rendering counts](docs/review/VILLAGE_WALK.md). `codex/village-sightlines` starts at `aa0fe7e`, separately from `codex/orchard-canopies`. Check both together at the cottage, Miriam's gate and the piano. Keep the guide's gate waypoint and the hens' separate welcome spots. The suite reported 9,829 checks with zero failures. Add eight checks to the combined test floor. Only simulated tablets so far.
+
+**The orchard behind the piano** — [Before and after, seasonal views, fig taps and rendering counts](docs/review/VILLAGE_PLANTING.md). Take `codex/storybook-landscaping` from `8ffde13` for the new apple and fig trees, 56 valley plantings and shared grass. It already includes the path fixes above. Count their eight new checks once, then seven more here. The full rerun passed all 9,836 checks. Preserve the trial bluebird tree separately, repeat the path and fig walks in the combined build and try them on a real tablet. Keep the borders off the paths when changing the roads.
+
 **Return to the lead** with branch and tested SHA, base SHA, what works, how to try it, test count and device evidence, shared files or data changes, and any blocker. Distinguish fixtures from real integrations. The lead records integration and live revisions separately in the master list.
 
 **Astra, start here:** [Welcome back](docs/review/ASTRA_RETURN.md) has the revisions, all seven assignments, pictures, open decisions and the next five steps on one page.

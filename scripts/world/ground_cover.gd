@@ -5,19 +5,19 @@ extends Node3D
 ## only draws nearby ones, and nothing grows in any region's clearings (paths,
 ## floors, beds, plaza). Meadows cluster by noise, the way real ones do.
 
+const Plantings := preload("res://scripts/world/plantings.gd")
 const CHUNK := 10.0
 
 ## prop id, instances per 100 m², noise threshold (higher = patchier), scale range.
 const LAYERS := [
-	["grass_tuft", 140.0, 0.12, Vector2(0.65, 1.1)],
-	["grass_wispy", 8.0, 0.4, Vector2(0.7, 1.1)],
+	["grass_tuft", 116.0, 0.21, Vector2(0.66, 1.24)],
+	["grass_wispy", 16.0, 0.46, Vector2(0.7, 1.1)],
 	["clover", 6.0, 0.45, Vector2(0.7, 1.1)],
 	["flower_a", 6.0, 0.55, Vector2(0.8, 1.2)],
-	["flower_b", 2.0, 0.6, Vector2(0.8, 1.2)],
-	["flowers_a", 0.4, 0.6, Vector2(0.7, 1.0)],
+	["flower_b", 4.0, 0.59, Vector2(0.8, 1.2)],
 ]
 
-# The valley and distant regions share the same two painted drifts.
+# The valley and distant regions share the same painted grass and flowers.
 static var _drifts := {}
 var instance_count := 0
 
@@ -50,11 +50,16 @@ func build(area: Rect2, clearings: Array[Dictionary], density: float, seed_value
 				for i in per_chunk:
 					var p := Vector2(x + rng.randf() * CHUNK, z + rng.randf() * CHUNK)
 					# Meadows: accept more where the noise is high, fewer elsewhere.
-					if (noise.get_noise_2dv(p) + 1.0) * 0.5 < float(layer[2]) * rng.randf_range(0.6, 1.4):
+					var patch := noise.get_noise_2dv(p)
+					if (patch + 1.0) * 0.5 < float(layer[2]) * rng.randf_range(0.6, 1.4):
 						continue
 					if _cleared(p, local) or Terrain.in_river(p.x, p.y, 0.9):
 						continue
 					var s := rng.randf_range(layer[3].x, layer[3].y)
+					# Patches of short turf alternate with taller meadow. Use
+					# the same broad windrows to group flowers and taller grass.
+					if id == "grass_tuft":
+						s *= clampf(.86 + .56 * patch, .5, 1.25)
 					var place := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, Terrain.height(p.x, p.y), p.y))
 					# Leave the lawn short under movable toys after consuming
 					# the random draws, so the rest of the meadow stays put.
@@ -65,6 +70,20 @@ func build(area: Rect2, clearings: Array[Dictionary], density: float, seed_value
 					_add_chunk(parts["mesh"], transforms)
 				z += CHUNK
 			x += CHUNK
+
+
+## One small set of shared meshes, in the same cells as the grass.
+## The sites are chosen after all the buildings and paths are known.
+func borders(clearings: Array[Dictionary]) -> void:
+	var reserved := clearings + Roads.clearings()
+	for kind: String in Plantings.BORDERS:
+		_add_chunked(border_mesh(kind), Plantings.sites(kind, reserved))
+
+
+static func border_mesh(kind: String) -> ArrayMesh:
+	if not _drifts.has(kind):
+		_drifts[kind] = Plantings.new().border(kind)
+	return _drifts[kind]
 
 
 ## Softens hard path edges with a fringe of tufts and the odd pebble.
@@ -93,17 +112,23 @@ func fringe_paths(clearings: Array[Dictionary], density: float, seed_value: int)
 		var local := _clearings_in(clearings, strip)
 		var nearby_roads := _clearings_in(roads, strip)
 		var step := 0.4 / density
-		var t := 0.0
+		var t := rng.randf() * step
 		while t < length:
 			for s: float in [-1.0, 1.0]:
-				var p := a + dir * (t + rng.randf_range(-0.15, 0.15)) + side * s * (half + rng.randf_range(-0.12, 0.25))
+				# One verge at a time, with breaks for the worn ground at forks.
+				if rng.randf() < .39:
+					continue
+				var p := a + dir * t + side * s * (half + rng.randf_range(.04, .27))
 				if _cleared(p, nearby_roads) or _cleared_except(p, local, c) or Terrain.in_river(p.x, p.y, 0.9):
 					continue
 				var basis := Basis(Vector3.UP, rng.randf() * TAU)
 				if rng.randf() < 0.05:
 					pebbles.append(Transform3D(basis.scaled(Vector3.ONE * rng.randf_range(0.35, 0.6)), Vector3(p.x, Terrain.height(p.x, p.y), p.y)) * (pebble["local"] as Transform3D))
 				else:
-					tufts.append(Transform3D(basis.scaled(Vector3.ONE * rng.randf_range(0.6, 1.0)), Vector3(p.x, Terrain.height(p.x, p.y), p.y)) * (tuft["local"] as Transform3D))
+					# Vary the length along a bank and the height across it.
+					var size := rng.randf_range(.72, 1.03)
+					var stroke := Vector3(size, size * .82, size)
+					tufts.append(Transform3D(basis.scaled(stroke), Vector3(p.x, Terrain.height(p.x, p.y), p.y)))
 			t += step
 	_add_chunked(tuft["mesh"], tufts)
 	_add_chunked(pebble["mesh"], pebbles)
@@ -146,6 +171,10 @@ func _add_chunk(mesh: Mesh, transforms: Array[Transform3D]) -> void:
 ## The prop's mesh with storybook materials baked onto its surfaces, so one
 ## MultiMesh can draw every surface (stems and petals) with the right look.
 func _mesh_for(id: String) -> Dictionary:
+	if id in ["grass_tuft", "grass_wispy"]:
+		if not _drifts.has(id):
+			_drifts[id] = Plantings.new().grass(id == "grass_wispy")
+		return {"mesh": _drifts[id], "local": Transform3D.IDENTITY}
 	if id in ["flower_a","flower_b"]:
 		return {"mesh": flower_drift(id), "local": Transform3D.IDENTITY}
 	if not Props.has(id):

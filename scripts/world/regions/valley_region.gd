@@ -4,8 +4,11 @@ extends Region
 ## the places, a meadow with sheep, and the trees that frame the playable area.
 
 ## Where stepping stones cross the river, between the mill and the bridge.
+const FruitTrees := preload("res://scripts/world/fruit_trees.gd")
 const Treehouse := preload("res://scripts/world/soul/amos_treehouse.gd")
 const FORD_X := -12.5
+const GARDEN_POST := Vector3(6.99, 0, 1.14)
+const CHAPEL_POST := Vector3(-1.24, 0, -22.58)
 
 const BOUNDS := Rect2(-36, -46, 70, 59) # x, z, width, depth of the walkable area
 ## How far beyond the south edge its groves stand (behind the play camera).
@@ -18,10 +21,12 @@ var land_material: ShaderMaterial
 var _fed: Node3D # hay in the troughs and lambs eating, on a day they are fed
 var _flour: Node3D # flour sacks by the mill, once flour has been made
 var _orchard: Node3D # the young apple trees, once planted
+var _blossoms: Array[MeshInstance3D] = []
 var _saplings: Node3D # the bundle of saplings waiting to be planted
 
 ## The orchard row and the pond, in the meadow west of home.
-const ORCHARD := [Vector3(-18.5, 0, 2.0), Vector3(-15.5, 0, 2.0), Vector3(-12.5, 0, 2.0)]
+## Curve behind the piano and its sign, ending beside the harvest basket.
+const ORCHARD := [Vector3(-17.72, 0, -0.82), Vector3(-15.03, 0, -0.66), Vector3(-12.52, 0, 0.06)]
 const POND := Vector3(-25.0, 0, 7.0)
 
 
@@ -136,7 +141,7 @@ func build() -> void:
 	add_clearing(SaturdayFun.PICNIC, Vector2(5.0, 4.0))
 	add_clearing(SaturdayFun.KITES, Vector2(6.0, 4.0))
 	# A path from the village square out to the sheepfold gate.
-	path([Vector3(14.6, 0, -24.6), Vector3(17.6, 0, -23.4), Vector3(20.8, 0, -22.9), Vector3(23.4, 0, -22.5)], 1.3)
+	path([Vector3(14.6, 0, -24.6), Vector3(16.1, 0, -25.02), Vector3(17.6, 0, -25.04), Vector3(19.85, 0, -24.72), Vector3(21.35, 0, -23.39), Vector3(23.4, 0, -22.5)], 1.3)
 	CraftedProps.hay_bale(self, Vector3(32.9, 0, -19.6), -0.2)
 	CraftedProps.haystack(self, Vector3(33.4, 0, -25.6))
 	# Life along the road and river.
@@ -147,9 +152,10 @@ func build() -> void:
 	CraftedProps.rowboat(self, Vector3(16.9, Terrain.RIVER_LEVEL - 0.05, shore.call(16.9) - 1.9), 1.45)
 	CraftedProps.creel_and_rope(self, Vector3(15.0, 0.21, shore.call(15.2) - 1.8), 0.4)
 	CraftedProps.net_rack(self, Vector3(17.8, 0, shore.call(17.8) + 1.7), -0.15)
-	CraftedProps.signpost(self, Vector3(7.47, 0, 4.32), [["Village", 0.0], ["Home", PI / 2.0], ["Garden", -PI / 2.0]], -0.26)
+	# North of the crossings. A post on the near verge masks a child turning.
+	CraftedProps.signpost(self, GARDEN_POST, [["Village", 0.0], ["Home", PI / 2.0], ["Garden", -PI / 2.0]], 0.12).scale = Vector3.ONE * .88
 	# West of the bridge's end, out of the view of the square from the bridge.
-	CraftedProps.signpost(self, Vector3(1.75, 0, -19.35), [["Village", -0.5], ["Chapel", PI / 2.0], ["Home", PI]], 0.21)
+	CraftedProps.signpost(self, CHAPEL_POST, [["Village", -0.5], ["Chapel", PI / 2.0], ["Home", PI]], 0.21).scale = Vector3.ONE * .89
 	for i in 3:
 		var sheep := Wanderer.new().setup(AnimalModel.make("sheep"), 80 + i)
 		sheep.position = Vector3(26 + i * 1.3, 0, -23.5 + i)
@@ -167,7 +173,6 @@ func build() -> void:
 	preload("res://scripts/world/wonders/blossom_shower.gd").place(self)
 	VillageStories.site(self) # the old oak Mr. Amos has his eye on
 	preload("res://scripts/world/nature_seats.gd").build(self)
-	_patches() # after every trail has been laid
 	_boundary()
 	_sounds()
 
@@ -215,10 +220,7 @@ func _lamb_troughs() -> void:
 func _orchard_and_pond() -> void:
 	_orchard = group_node("Orchard")
 	_saplings = group_node("Saplings")
-	for k in 3:
-		var stick := MeshKit.cylinder(_saplings, 0.025, 0.04, 1.3, Vector3(-10.9 + k * 0.12, 0.6, 3.8), "trunk", 5)
-		stick.rotation.z = -0.35 + k * 0.08
-		MeshKit.sphere(_saplings, 0.18, Vector3(-11.1 + k * 0.12, 1.2, 3.8), "leaf_light", Vector3(1, 0.8, 1), 6, 3)
+	FruitTrees.plant(_saplings, FruitTrees.new().nursery(), Vector3(-10.8, 0, 3.8), "Whips")
 	MeshKit.box(_saplings, Vector3(0.5, 0.25, 0.4), Vector3(-10.8, 0.12, 3.8), "cloth_tan")
 	var plant := Interactable.create(self, Vector3(-10.6, 0, 4.6), "Plant the apple trees", func() -> void:
 		get_tree().call_group("main", "start_activity_here", "orchard_plant", position + ORCHARD[1] + Vector3(0, 0.6, 0)), 0.7, 1.4)
@@ -227,7 +229,11 @@ func _orchard_and_pond() -> void:
 	plant.guide_jobs.append("orchard_plant")
 	add_anchor("orchard_miriam", Vector3(-10.2, 0, 6.2), -PI / 2.0)
 	add_activity_focus(ORCHARD[1] + Vector3(0, 0.6, 0))
-	add_clearing(ORCHARD[1], Vector2(9.0, 3.0))
+	# A bush can be wider than a key. Reserve the frame before placing the
+	# larger meadow plants, even before a child has planted the orchard.
+	add_clearing(FloorPiano.PLACE, Vector2(FloorPiano.KEY_W * FloorPiano.WHITE.size(), FloorPiano.KEY_L) + Vector2(1.5, 1.5))
+	for tree: Vector3 in ORCHARD:
+		add_clearing(tree, Vector2(2.2, 2.2))
 	CraftedProps.pond(self, POND, Vector2(3.8, 2.8), 12)
 	add_clearing(POND, Vector2(9.4, 7.0))
 	var look := Interactable.create(self, POND + Vector3(4.4, 0, 0.8), "Look in the pond", func() -> void:
@@ -245,27 +251,23 @@ func _sync_orchard() -> void:
 	var planted: Variant = WorldState.get_fact("orchard.planted")
 	_saplings.visible = planted == null
 	var age := Days.current_day - int(planted) if planted != null else 0
-	var blossom := age >= 2 and Days.current_day < 43 # in spring, gone by summer
-	if not due(_orchard, [planted != null, age < 2, blossom]) or planted == null:
-		return
-	for i in ORCHARD.size():
-		var at: Vector3 = ORCHARD[i]
-		var h := 1.4 if age < 2 else 1.8
-		MeshKit.cylinder(_orchard, 0.05, 0.08, h, at + Vector3(0, h / 2.0, 0), "trunk", 6)
-		MeshKit.box(_orchard, Vector3(0.05, 1.3, 0.05), at + Vector3(0.18, 0.65, 0), "wood_light")
-		var crown := 0.5 if age < 2 else 0.7
-		var top := at + Vector3(0, h + 0.2, 0)
-		MeshKit.sphere(_orchard, crown, top, "leaf", Vector3(1, 0.85, 1), 8, 5)
-		# A second, smaller lump so the crown isn't a perfect ball.
-		MeshKit.sphere(_orchard, crown * 0.6, top + Vector3(crown * 0.45, crown * 0.3, -crown * 0.25), "leaf", Vector3.ONE, 7, 4)
-		MeshKit.sphere(_orchard, 0.4, at + Vector3(0, 0.03, 0), "soil_dark", Vector3(1, 0.06, 1), 8, 2)
-		if blossom:
-			# Dotted over the outside of the crown.
-			for k in 24:
-				var a := TAU * k / 24.0 * 5.0 + i
-				var up := lerpf(-0.2, 0.85, fmod(k * 0.618, 1.0))
-				var dir := Vector3(cos(a) * sqrt(1.0 - up * up), up, sin(a) * sqrt(1.0 - up * up))
-				MeshKit.sphere(_orchard, 0.075, top + dir * Vector3(crown, crown * 0.85, crown) * 0.98, "flower_pink", Vector3.ONE, 6, 3)
+	# A late planting must be big enough for the harvest fruit to fit.
+	var young := age < 2 and Days.current_day < 70
+	var blossom := age >= 2 and Days.current_day < 43
+	if due(_orchard, [planted != null, young]):
+		_blossoms.clear()
+		if planted != null:
+			for i in ORCHARD.size():
+				FruitTrees.plant(_orchard, FruitTrees.new().apple_tree(i, young), ORCHARD[i], "Apple%d" % i)
+	# Summer takes the flowers alone. No new branches or root geometry.
+	if blossom and _blossoms.is_empty():
+		for i in ORCHARD.size():
+			var flowers := FruitTrees.new().crop(i, true)
+			_blossoms.append(FruitTrees.plant(_orchard, flowers, ORCHARD[i], "Bloom%d" % i))
+	elif not blossom and not _blossoms.is_empty():
+		for flowers in _blossoms:
+			flowers.queue_free()
+		_blossoms.clear()
 
 
 func sync_with_world() -> void:
@@ -343,25 +345,6 @@ func _farm_animals() -> void:
 	PenSign.make(self, "cow", Vector3(32.75, 0, -33.25), 0.0, Vector3(31.8, 0, -34.7))
 	PenSign.make(self, "horse", Vector3(-25.3, 0, -8.25), 0.2, Vector3(-28.1, 0, -6.5))
 	PenSign.make(self, "pig", Vector3(-26.95, 0, -1.2), 0.2, Vector3(-28.6, 0, 0.4))
-
-
-func _patches() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 99
-	# Undergrowth: bushes, ferns, grass and wildflowers, kept off paths and buildings.
-	var cover := ["bush", "bush_flowers", "fern", "grass_tuft", "grass_wispy", "grass_wispy", "flowers_a", "flowers_b", "clover", "plant"]
-	# Keep whole bushes clear of curved trails, including the approaches
-	# to roads beyond the valley. Don't widen the clearings for grass.
-	var keep_clear := clearings.duplicate(true)
-	keep_clear.append_array(Roads.clearings())
-	for c in keep_clear:
-		if c.has("width"):
-			c["width"] += 1.6
-	for i in 90:
-		var p := Vector3(rng.randf_range(-28, 32), 0, rng.randf_range(-44, 12))
-		if _near_built(p) or GroundCover._cleared(Vector2(p.x, p.z), keep_clear):
-			continue
-		Props.place(self, cover[rng.randi() % cover.size()], p, rng.randf() * TAU, rng.randf_range(0.8, 1.2))
 
 
 func _trees() -> void:
@@ -622,15 +605,6 @@ func _boundary() -> void:
 	# Hills and mountains beyond the edges come from Terrain (see World).
 
 
-## Roughly the road network, so undergrowth never sits on a path.
-static func _near_built(p: Vector3) -> bool:
-	var areas := [Rect2(-6, -4, 12, 17), Rect2(7, -5, 14, 16), Rect2(-13, -48, 40, 34), Rect2(-30, -35, 17, 16), Rect2(-35, -22, 6, 4.5), Rect2(3.5, -20, 4, 28)]
-	for r: Rect2 in areas:
-		if r.has_point(Vector2(p.x, p.z)):
-			return true
-	return absf(p.z + 14) < 3.0
-
-
 ## The Grove behind the chapel. Big trees ring a clearing; the path comes
 ## round the chapel's east side. Each piece of fourth-week work starts here.
 func _grove() -> void:
@@ -799,14 +773,7 @@ func _community_marks() -> void:
 	lamb.position = GROVE + Vector3(-4.0, 0, -1.4)
 	lamb.rotation.y = 0.8
 	_lost_lamb.add_child(lamb)
-	# Apples on the outside of each crown (crown 0.7 at 1.8 + 0.2 up).
 	_apples = group_node("OrchardApples")
-	for at: Vector3 in ORCHARD:
-		for k in 10:
-			var a := k * 2.1
-			var up := lerpf(-0.5, 0.6, fmod(k * 0.618, 1.0))
-			var dir := Vector3(cos(a) * sqrt(1.0 - up * up), up, sin(a) * sqrt(1.0 - up * up))
-			MeshKit.sphere(_apples, 0.09, at + Vector3(0, 2.0, 0) + dir * Vector3(0.72, 0.62, 0.72), "cloth_red", Vector3.ONE, 6, 3)
 
 
 func _sync_community() -> void:
@@ -820,3 +787,6 @@ func _sync_community() -> void:
 	_storm_planks.visible = Days.current_day >= 57 and not WorldState.has_fact("community.fence")
 	_lost_lamb.visible = WorldState.has_fact("community.fence") and not WorldState.has_fact("community.lamb_found")
 	_apples.visible = Days.current_day >= 70 and WorldState.has_fact("orchard.planted") and not WorldState.has_fact("harvest.apples")
+	if _apples.visible and _apples.get_child_count() == 0:
+		for i in ORCHARD.size():
+			FruitTrees.plant(_apples, FruitTrees.new().crop(i, false), ORCHARD[i], "Fruit%d" % i)

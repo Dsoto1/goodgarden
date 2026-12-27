@@ -152,6 +152,9 @@ func build() -> void:
 	# Two cottages: one by the lane to the sheepfold, one by the river path.
 	var east_cottage := CraftedProps.cottage(self, Vector3(11.6, 0, 6.8), -PI / 2.0 - 0.12, 2, Vector2(3.4, 4.0), "roof_red")
 	add_clearing(east_cottage.position, Vector2(5.2, 5.2))
+	# See over the wool cottage on the way to the sheep. Keep north up.
+	add_camera_zone(Vector3(11.8, 1, 2.6), Vector3(8.3, 3, 3.6),
+		{"pitch": 40.0, "height": 1.9, "distance": 9.1, "beyond": Vector3(0, 0, -1.02)})
 	# North of the river path to the Chapel (which runs at about z 7 here), so
 	# the path stays open.
 	var west_cottage := CraftedProps.cottage(self, Vector3(-14.0, 0, 4.2), PI / 2.0 + 0.08, 5, Vector2(3.2, 3.2), "roof_thatch")
@@ -205,7 +208,8 @@ func build() -> void:
 	# Nest the sign beside the parapet, clear of the view through the gap. It
 	# goes up when the road opens (Roads).
 	_bellhaven_sign = group_node("BellhavenSign")
-	CraftedProps.signpost(_bellhaven_sign, Vector3(3.36, 0, -16.02), [["Bellhaven", 0.0]], -0.24)
+	# Beyond the low wall, clear of the bench and the Christmas spruce.
+	CraftedProps.signpost(_bellhaven_sign, Vector3(2.6, 0, -17.98), [["Bellhaven", 0.0]], -0.2)
 	StaticBatch.merge(_bellhaven_sign, INF) # some thirty pieces, drawn as one
 	add_camera_zone(Vector3(0, 1, -14.5), Vector3(11, 3, 4.5), {"pitch": 5.8, "distance": 7.38, "height": 1.40, "fov": 54.0})
 	add_anchor("village_overlook", Vector3(0, 0, -14.5), 0.0)
@@ -313,7 +317,7 @@ func _village_life() -> void:
 			dog.start_following(get_tree().get_first_node_in_group("player") as Node3D, 240.0)
 			get_tree().create_timer(3.2).timeout.connect(func() -> void:
 				get_tree().call_group("main", "show_caption", tr("The little dog wants to come along with you!"), 3.5))
-	for b: Array in [[Vector3(-10.6, 0, 1.8), "barrel"], [Vector3(11.4, 0, 1.6), "barrel"], [Vector3(9.9, 0, 5.4), "crate"], [Vector3(-16.0, 0, 2.2), "barrel"]]:
+	for b: Array in [[Vector3(-10.6, 0, 1.8), "barrel"], [Vector3(10.02, 0, 0.6), "barrel"], [Vector3(9.9, 0, 5.4), "crate"], [Vector3(-16.0, 0, 2.2), "barrel"]]:
 		Props.place(self, b[1], b[0], b[0].x)
 	for f: Array in [[Vector3(9.8, 0, 7.9), "flower_pink"], [Vector3(-12.1, 0, 2.5), "flower_yellow"], [Vector3(-9.85, 0, -1.25), "flower_white"], [Vector3(10.45, 0, -2.2), "flower_yellow"]]:
 		CraftedProps.flower_pot(self, f[0], f[1])

@@ -152,10 +152,16 @@ func _signpost(i: int) -> void:
 
 
 func _sign(id: String, s: Dictionary, side: float, words: String, spoken: String) -> Node3D:
-	var root: Node3D = preload("res://scripts/world/wayfinding.gd").make(self, s.pos, [[words, s.yaw]], -side * 0.21, false)
+	var faces: Array[AABB] = []
+	var root: Node3D = preload("res://scripts/world/wayfinding.gd").make(self, s.pos, [[words, s.yaw]], -side * 0.21, false, faces)
 	root.name = id
 	StaticBatch.merge(root, INF) # some thirty pieces, drawn as one
 	var it := Interactable.create(root, Vector3.ZERO, tr("Read the sign"), Callable(), 0.6, 2.0)
+	# A finger on the arrow counts. The grass beneath it stays free to walk on.
+	it.leaves_room = true
+	it.round_thing(Vector3.UP * 0.9, Vector2(0.32, 1.8), false)
+	for face in faces:
+		it.tap_box(face.get_center(), face.size)
 	it.reach = 2.2
 	it.action = func() -> void:
 		AudioService.narrate(tr(spoken), true)
