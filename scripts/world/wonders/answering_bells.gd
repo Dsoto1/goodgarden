@@ -86,6 +86,7 @@ func _get_ready() -> void:
 	for midi: int in NOTES:
 		for voice: String in ["bells", "piano"]:
 			await Toy.prepare_note(get_tree(), midi, voice)
+			await get_tree().process_frame # one a frame, also when they only have to be read
 
 
 func stir() -> void:

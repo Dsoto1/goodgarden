@@ -241,7 +241,8 @@ static func _night(suite: Node, world: World) -> void:
 	await suite.frames(1)
 	suite.check(town.steps._lit.is_empty(), "by day no lantern burns on a doorstep")
 	suite.eq(town.steps._at.size(), town.PLAN.size(), "every neighbour has one")
-	world.player.teleport(village.to_global(Vector3(12.0, 0, 9.4)), 0)
+	# In sight, but not beside her way: for a child as near as that she stops.
+	world.player.teleport(village.to_global(Vector3(17.5, 0, 10.5)), 0)
 	var work: Dictionary = town._work(3)
 	work.then = {"at": village.to_global(town.BY_THE_LINE), "yaw": 0.0, "pieces": town.washing.hanging()}
 	var pieces: int = town.washing.hanging()

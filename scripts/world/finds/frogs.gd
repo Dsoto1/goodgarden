@@ -30,7 +30,7 @@ func _build() -> void:
 	position = POND
 	for at: Vector3 in PADS:
 		var pad := joint(self, at)
-		_leaf(pad)
+		Sculpt.place(pad, "lily_pad", _leaf)
 		pad.rotation.y = _pads.size() * 1.9 + 0.4
 		_pads.append(pad)
 		WaterRipples.place(self, at - Vector3(0, 0.018, 0))
@@ -41,11 +41,9 @@ func _build() -> void:
 
 func _frog(i: int) -> void:
 	var frog := joint(self, PADS[i])
-	_skin(frog, i)
+	Sculpt.place(frog, "frog_%d" % i, _skin.bind(i))
 	var throat := joint(frog, Vector3(0, 0.122, 0.112))
-	var pouch := Sculpt.new()
-	pouch.ball(Vector3.ZERO, Vector3(0.060, 0.046, 0.046), BELLY, 12)
-	pouch.finish(throat)
+	Sculpt.place(throat, "frog_throat", _throat)
 	_throats.append(throat)
 	frog.scale = Vector3.ONE * SIZES[i]
 	frog.rotation.y = [1.1, 0.6, 1.5][i]
@@ -56,9 +54,20 @@ func _frog(i: int) -> void:
 	_uses.append(hello)
 
 
+## Everything that is drawn ahead (tools/bake_sculpts.gd).
+static func pieces() -> Dictionary:
+	return {"frog_0": _skin.bind(0), "frog_1": _skin.bind(1), "frog_2": _skin.bind(2), "frog_throat": _throat, "lily_pad": _leaf}
+
+
+static func _throat() -> Sculpt:
+	var art := Sculpt.new()
+	art.ball(Vector3.ZERO, Vector3(0.060, 0.046, 0.046), BELLY, 12)
+	return art
+
+
 ## A water-lily leaf: round, with the cut that runs to its stalk, ribs, and a
 ## margin that turns up.
-static func _leaf(parent: Node3D) -> void:
+static func _leaf() -> Sculpt:
 	const SPOKES := 26
 	const TOP := Color("5aa544")
 	const RIB := Color("9ccf6a")
@@ -84,10 +93,10 @@ static func _leaf(parent: Node3D) -> void:
 		art.tri([inner[0], outer[1], inner[1]], [tilt_a, tilt_b, tilt_b], [rib_a, RIM, rib_b])
 		art.tri([outer[0], under[0], under[1]], [a[0], a[0], b[0]], [RIM, RIM, RIM])
 		art.tri([outer[0], under[1], outer[1]], [a[0], b[0], b[0]], [RIM, RIM, RIM])
-	art.finish(parent, "Leaf")
+	return art
 
 
-static func _skin(parent: Node3D, i: int) -> void:
+static func _skin(i: int) -> Sculpt:
 	var back: Color = COATS[i][0]
 	var spot: Color = COATS[i][1]
 	var stripe: Color = COATS[i][2]
@@ -124,7 +133,7 @@ static func _skin(parent: Node3D, i: int) -> void:
 			var toe := Vector3((0.084 + 0.021 * (k - 1)) * s, 0.010, 0.150 - 0.008 * absf(k - 1.0))
 			art.limb([Vector3(0.084 * s, 0.020, 0.116), toe], [0.010, 0.006], back, 5, Vector3.UP, 2)
 			art.ball(toe, Vector3(0.0095, 0.007, 0.0095), stripe, 5)
-	art.finish(parent)
+	return art
 
 
 func come_out(at_once := false) -> void:

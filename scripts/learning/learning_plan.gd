@@ -124,6 +124,7 @@ static func with_waiting(slot: int, data: Dictionary) -> Dictionary:
 ## something else. `name_of` gets a unit's id and the theme of the things in
 ## it, and gives its id here, or "" when it isn't here.
 static func with_units(data: Dictionary, name_of: Callable) -> Dictionary:
+	data = Milestones.with_units(data, name_of)
 	var world: Variant = data.get("world")
 	var plan := _unpack(world.get(FACT)) if world is Dictionary else {}
 	if plan.is_empty():
@@ -303,6 +304,44 @@ static func finished(lesson: String) -> String:
 	best.merge({"state": "done", "by": "child", "done_on": date}, true)
 	WorldState.set_fact(FACT, _pack(plan))
 	return _complete(plan, _word(best, "unit"))
+
+
+## The units this child has finished, by id: {unit: date}.
+static func units_done(facts := {}) -> Dictionary:
+	var known: Variant = facts.get(UNITS) if not facts.is_empty() else WorldState.get_fact(UNITS)
+	return known if known is Dictionary else {}
+
+
+## Units that ended away from the garden: the last thing in one may be bread at
+## home, which a grown-up ticks. Asked when a garden opens and when the
+## Academy closes, so that a tick taken back in between ends nothing. Returns
+## the ids that are complete now for the first time.
+static func complete_units() -> Array[String]:
+	var plan := _plan()
+	var done := {} # unit -> something in it was done
+	for one: Dictionary in _items(plan):
+		var unit := _word(one, "unit")
+		if not unit.is_empty():
+			done[unit] = done.get(unit, false) or _word(one, "state") == "done"
+	var out: Array[String] = []
+	for unit: String in done:
+		if done[unit] and not _complete(plan, unit).is_empty():
+			out.append(unit)
+	return out
+
+
+## What a plan holds of a unit: {title, lessons}. The lessons done, in the
+## order they are planned; things of the family's own are not among them.
+static func unit(id: String, facts := {}) -> Dictionary:
+	var out := {"title": "", "lessons": []}
+	for one: Dictionary in _items(_unpack(facts.get(FACT)) if not facts.is_empty() else _plan()):
+		if _word(one, "unit") != id:
+			continue
+		if out["title"].is_empty():
+			out["title"] = _word(one, "theme")
+		if _word(one, "state") == "done" and not _word(one, "lesson").is_empty() and _word(one, "lesson") not in out["lessons"]:
+			out["lessons"].append(_word(one, "lesson"))
+	return out
 
 
 ## Nothing of it left ahead: once for each unit.

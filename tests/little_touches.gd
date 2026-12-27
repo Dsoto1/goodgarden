@@ -247,6 +247,39 @@ static func _sculpted(suite: Node, world: World) -> void:
 		it.free()
 
 
+	# What is drawn ahead is what the scripts draw today.
+	const Sculpt := preload("res://scripts/world/finds/sculpt.gd")
+	var library: MeshLibrary = load(Sculpt.BAKED)
+	for kind: String in ["owl", "hedgehog", "frogs"]:
+		var pieces: Dictionary = load("res://scripts/world/finds/%s.gd" % kind).pieces()
+		var stale := []
+		for key: String in pieces:
+			var item := library.find_item_by_name(key)
+			if item < 0 or _print(library.get_item_mesh(item)) != _print(pieces[key].call().mesh()):
+				stale.append(key)
+		suite.check(stale.is_empty(), "the %s in assets/sculpts.res is up to date %s (run tools/bake_sculpts.tscn)" % [kind, stale])
+	var washing: Dictionary = load("res://scripts/world/wonders/washing.gd").drawn()
+	for key: String in washing:
+		var item := library.find_item_by_name(key)
+		suite.check(item >= 0 and _print(library.get_item_mesh(item)) == _print(washing[key].call()), "%s is up to date there too" % key)
+	suite.check(Sculpt._made.keys().any(func(key: String) -> bool: return key.begins_with("washing")) \
+		and Sculpt._made.keys().all(func(key: String) -> bool: return library.find_item_by_name(key) >= 0), "and nothing had to be drawn while somebody played")
+
+
+## Tells one mesh from another, whatever was rounded when it was saved.
+static func _print(mesh: ArrayMesh) -> String:
+	var arrays := mesh.surface_get_arrays(0)
+	var sum := Vector3.ZERO
+	var far := 0.0
+	var dye := Vector3.ZERO
+	for p: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+		sum += p
+		far += p.length()
+	for c: Color in arrays[Mesh.ARRAY_COLOR]:
+		dye += Vector3(roundf(c.r * 255.0), roundf(c.g * 255.0), roundf(c.b * 255.0))
+	return "%d %d %s %s %s" % [arrays[Mesh.ARRAY_VERTEX].size(), arrays[Mesh.ARRAY_INDEX].size(), sum.snappedf(0.01), snappedf(far, 0.01), (dye / 255.0).snappedf(1.0)]
+
+
 static func _sacks(suite: Node, world: World) -> void:
 	var there := Node3D.new()
 	world.add_child(there)

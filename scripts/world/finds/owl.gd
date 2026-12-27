@@ -31,25 +31,34 @@ func _build() -> void:
 	_bird = joint(self, Vector3(1.0, POST.y, 0))
 	_bird.scale = Vector3.ONE * LARGE
 	_bird.rotation.y = -0.75 # towards the lane and the child on it
-	_body(joint(_bird))
+	Sculpt.place(joint(_bird), "owl_body", _body)
 	for s: float in [-1.0, 1.0]:
 		var wing := joint(_bird, Vector3(0.115 * s, 0.25, -0.01))
-		_wing(wing, s)
+		Sculpt.place(wing, "owl_wing_%d" % s, _wing.bind(s))
 		_wings.append(wing)
 	_head = joint(_bird, Vector3(0, 0.345, 0.005))
-	_face(_head)
+	Sculpt.place(_head, "owl_face", _face)
 	for s: float in [-1.0, 1.0]:
 		var lid := joint(_head, Vector3(0.053 * s, 0.052, 0.112))
-		var art := Sculpt.new()
-		art.ball(Vector3(0, -0.044, 0.006), Vector3(0.047, 0.047, 0.026), FAWN, 12)
-		art.limb([Vector3(-0.036, -0.066, 0.024), Vector3(0, -0.076, 0.030), Vector3(0.036, -0.066, 0.024)], [0.003, 0.004, 0.003], DARK, 5, Vector3.BACK)
-		art.finish(lid)
+		Sculpt.place(lid, "owl_lid", _lid)
 		_lids.append(lid)
 	offer(self, "Say hello to the owl", "moon", Vector2(0.75, 0.9), Vector3(1.0, POST.y + 0.33, 0), 1.9)
 
 
+## Everything that is drawn ahead (tools/bake_sculpts.gd).
+static func pieces() -> Dictionary:
+	return {"owl_body": _body, "owl_wing_-1": _wing.bind(-1.0), "owl_wing_1": _wing.bind(1.0), "owl_face": _face, "owl_lid": _lid}
+
+
+static func _lid() -> Sculpt:
+	var art := Sculpt.new()
+	art.ball(Vector3(0, -0.044, 0.006), Vector3(0.047, 0.047, 0.026), FAWN, 12)
+	art.limb([Vector3(-0.036, -0.066, 0.024), Vector3(0, -0.076, 0.030), Vector3(0.036, -0.066, 0.024)], [0.003, 0.004, 0.003], DARK, 5, Vector3.BACK)
+	return art
+
+
 ## Pear-shaped, cream in front with a bar on every feather, brown behind.
-static func _body(parent: Node3D) -> void:
+static func _body() -> Sculpt:
 	var art := Sculpt.new()
 	var shape := Sculpt.Shape.new([[Vector3(0, 0.004, 0), 0.02, 0.02], [Vector3(0, 0.025, 0), 0.082, 0.075], [Vector3(0, 0.09, 0.004), 0.122, 0.112], [Vector3(0, 0.16, 0.004), 0.136, 0.126], [Vector3(0, 0.23, 0), 0.128, 0.118], [Vector3(0, 0.30, 0), 0.104, 0.098], [Vector3(0, 0.35, 0), 0.06, 0.06]], Vector3.BACK)
 	art.skin(shape, func(v: float, a: float) -> Color: return CREAM.darkened(0.08 * v) if absf(a) < 1.05 else BROWN, 12, 18)
@@ -69,11 +78,11 @@ static func _body(parent: Node3D) -> void:
 			var toe := Vector3(0.052 * s + (k - 1) * 0.026, 0.012, 0.09 - 0.006 * absf(k - 1.0))
 			art.limb([Vector3(0.052 * s + (k - 1) * 0.012, 0.018, 0.06), toe, toe + Vector3(0, -0.006, 0.016)], [0.010, 0.0115, 0.007], Color("e0a93c"), 6)
 			art.spine(toe + Vector3(0, 0, 0.018), Vector3(0, -0.6, 1), 0.017, 0.005, DARK, DARK)
-	art.finish(parent)
+	return art
 
 
 ## Small feathers at the shoulder and long ones down to the tail.
-static func _wing(parent: Node3D, s: float) -> void:
+static func _wing(s: float) -> Sculpt:
 	var art := Sculpt.new()
 	art.ball(Vector3(0.010 * s, -0.09, 0), Vector3(0.032, 0.125, 0.092), DARK, 12)
 	var out := Vector3(s, 0, 0)
@@ -85,10 +94,10 @@ static func _wing(parent: Node3D, s: float) -> void:
 			var z := (k - (4 - row) / 2.0) * 0.036
 			var from := (out + Vector3(0, 0.1 + 0.25 * row, z * 6.0)).normalized()
 			art.feather(Vector3((0.041 - 0.006 * absf(z * 20.0)) * s, -0.085 + 0.038 * row, z), from, Vector3(0, -1, -0.18), 0.066, 0.046, WARM if (k + row) % 2 else BROWN, CREAM, 0.05)
-	art.finish(parent)
+	return art
 
 
-static func _face(parent: Node3D) -> void:
+static func _face() -> Sculpt:
 	var art := Sculpt.new()
 	var shape := Sculpt.Shape.new([[Vector3(0, -0.098, 0), 0.03, 0.03], [Vector3(0, -0.075, 0.002), 0.10, 0.09], [Vector3(0, -0.02, 0.002), 0.142, 0.122], [Vector3(0, 0.04, 0), 0.136, 0.117], [Vector3(0, 0.09, -0.004), 0.095, 0.085], [Vector3(0, 0.112, -0.006), 0.02, 0.02]], Vector3.BACK)
 	art.skin(shape, func(v: float, a: float) -> Color: return FAWN if absf(a) < 0.5 and v > 0.5 else BROWN, 12, 18)
@@ -115,7 +124,7 @@ static func _face(parent: Node3D) -> void:
 			art.feather(Vector3((0.062 + 0.014 * k) * s, 0.078 - 0.010 * k, 0.018 - 0.012 * k), Vector3(-0.12 * s, 0.25, -1).normalized(), Vector3((0.45 + 0.14 * k) * s, 1, -0.18), 0.094 - 0.016 * k, 0.036, DARK, BROWN, 0.0)
 		art.feather(Vector3(0.012 * s, 0.028, 0.118), Vector3(0, 0.3, 1).normalized(), Vector3(0.75 * s, 1, 0), 0.07, 0.028, CREAM, FAWN, 0.0) # brows
 	art.limb([Vector3(0, -0.004, 0.118), Vector3(0, -0.022, 0.146), Vector3(0, -0.044, 0.150), Vector3(0, -0.058, 0.141)], [0.012, 0.0155, 0.010, 0.001], Color("e0a93c"), 8, Vector3.RIGHT)
-	art.finish(parent)
+	return art
 
 
 func _settle() -> void:

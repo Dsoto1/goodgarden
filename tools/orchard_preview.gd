@@ -18,8 +18,9 @@ func _ready() -> void:
 	var who := "begun"
 	var level := "younger"
 	Settings.persist = false
-	SaveService.path = "user://orchard_preview/save.json"
+	SaveService.path = SaveService.garden_path(SaveService.TRIAL) # its gate is open there
 	SaveService.new_game()
+	Settings.garden_active = true
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.substr(6)
@@ -58,27 +59,35 @@ func _open() -> void:
 
 
 func _pictures(who: String) -> void:
-	await shot("1_first_look")
+	await page.planted
+	for screen: String in ["meadow", "branch", "sharing"]:
+		page.front._open(screen)
+		await shot("0_painted_" + screen)
+	page.show_wide()
+	await shot("1_all_the_trees")
+	page.enter("math", "math.groups.fair_shares")
+	await shot("2_math")
 	page.show_whole(true)
-	await shot("2_all")
-	page.show_whole(false, page.spots["math.groups.fair_shares"].middle())
+	await shot("3_math_whole")
 	page.visit("math.groups.fair_shares")
-	await shot("3_sharing")
+	await shot("4_sharing")
 	var first := page.card.body.find_children("Lesson_*", "Button", true, false)
 	if not first.is_empty():
 		(first[0] as Button).pressed.emit()
-		await shot("4_lesson")
+		await shot("5_lesson")
 	page.visit("math.fractions.compare")
-	await shot("5_further")
+	await shot("6_further")
+	page.enter("nature")
+	await shot("7_nature")
 	page.visit("sower")
-	await shot("6_story")
-	page.visit("seeds")
-	await shot("7_seeds")
-	page.visit("mark")
-	await shot("8_book")
-	if who != "new":
-		page._open_card().show_basket()
-		await shot("9_basket")
+	await shot("8_story")
+	page._away_with_card()
+	page.show_whole(true)
+	await shot("9_bible")
+	if who == "begun":
+		return
+	page.step_out()
+	await shot("10_meadow_again")
 
 
 func shot(name_of: String) -> void:

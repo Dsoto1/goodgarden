@@ -28,22 +28,31 @@ func _build() -> void:
 	grown = 1.55
 	position = PLACES[0]
 	_body = joint(self, Vector3(0, 0.15, 0))
-	_coat(_body)
+	Sculpt.place(_body, "hedgehog_coat", _coat)
 	_face = joint(self, Vector3(0, 0.125, 0.14))
-	_snout(_face)
+	Sculpt.place(_face, "hedgehog_face", _snout)
 	for i in 4:
 		var foot := joint(self, Vector3(0.085 * (1 if i % 2 else -1), 0.025, 0.1 if i < 2 else -0.13))
-		var art := Sculpt.new()
-		art.ball(Vector3(0, 0.004, 0.004), Vector3(0.03, 0.026, 0.04), PAW, 8)
-		for k in 3:
-			art.ball(Vector3((k - 1) * 0.017, -0.006, 0.042 - 0.006 * absf(k - 1.0)), Vector3(0.0105, 0.012, 0.017), PAW.lightened(0.12), 6)
-		art.finish(foot)
+		Sculpt.place(foot, "hedgehog_foot", _paw)
 		_feet.append(foot)
 	offer(self, "Say hello to the hedgehog", "wonder", Vector2(0.62, 0.5), Vector3(0, 0.2, 0))
 
 
+## Everything that is drawn ahead (tools/bake_sculpts.gd).
+static func pieces() -> Dictionary:
+	return {"hedgehog_coat": _coat, "hedgehog_face": _snout, "hedgehog_foot": _paw}
+
+
+static func _paw() -> Sculpt:
+	var art := Sculpt.new()
+	art.ball(Vector3(0, 0.004, 0.004), Vector3(0.03, 0.026, 0.04), PAW, 8)
+	for k in 3:
+		art.ball(Vector3((k - 1) * 0.017, -0.006, 0.042 - 0.006 * absf(k - 1.0)), Vector3(0.0105, 0.012, 0.017), PAW.lightened(0.12), 6)
+	return art
+
+
 ## Soft fur below, and on top a thick coat of spines that all lie back.
-static func _coat(parent: Node3D) -> void:
+static func _coat() -> Sculpt:
 	var art := Sculpt.new()
 	var shape := Sculpt.Shape.new([[Vector3(0, -0.035, -0.255), 0.012, 0.012], [Vector3(0, -0.022, -0.23), 0.075, 0.066], [Vector3(0, -0.006, -0.16), 0.138, 0.112], [Vector3(0, 0, -0.06), 0.168, 0.136], [Vector3(0, 0, 0.04), 0.158, 0.130], [Vector3(0, 0, 0.12), 0.118, 0.106], [Vector3(0, -0.004, 0.165), 0.06, 0.066]])
 	art.skin(shape, func(_v: float, a: float) -> Color: return Color("54382a").lerp(FUR, smoothstep(1.45, 1.75, absf(a))).lerp(PALE, smoothstep(2.1, 2.8, absf(a)) * 0.6), 14, 20)
@@ -58,10 +67,10 @@ static func _coat(parent: Node3D) -> void:
 		var shade := 0.5 + 0.5 * sin(k * 12.9898)
 		var way := out + Vector3(0.10 * sin(k * 3.7), 0.05, -0.78 + 0.5 * smoothstep(0.8, 1.0, v))
 		art.spine(shape.at(v, a) - out * 0.006, way, 0.062 + 0.018 * shade, 0.0085, Color("4a3125").lerp(Color("7a5236"), shade), Color("f0d9ab").lerp(Color("d9a96a"), 1.0 - shade))
-	art.finish(parent)
+	return art
 
 
-static func _snout(parent: Node3D) -> void:
+static func _snout() -> Sculpt:
 	var art := Sculpt.new()
 	var shape := Sculpt.Shape.new([[Vector3(0, 0, -0.05), 0.06, 0.055], [Vector3(0, 0.003, -0.03), 0.10, 0.088], [Vector3(0, 0.002, 0.02), 0.103, 0.088], [Vector3(0, -0.006, 0.065), 0.076, 0.067], [Vector3(0, -0.016, 0.105), 0.046, 0.041], [Vector3(0, -0.013, 0.145), 0.028, 0.026], [Vector3(0, -0.008, 0.172), 0.014, 0.013]])
 	art.skin(shape, func(v: float, a: float) -> Color:
@@ -78,7 +87,7 @@ static func _snout(parent: Node3D) -> void:
 		art.limb([Vector3(0.0, -0.036, 0.150), Vector3(0.017 * s, -0.045, 0.126), Vector3(0.036 * s, -0.040, 0.100)], [0.0025, 0.003, 0.0015], MASK.darkened(0.3), 5)
 		for k in 2: # whiskers
 			art.spine(Vector3(0.022 * s, -0.012 - 0.008 * k, 0.142), Vector3(s, 0.12 - 0.25 * k, 0.25), 0.055, 0.0016, MASK, PALE)
-	art.finish(parent)
+	return art
 
 
 func _settle() -> void:

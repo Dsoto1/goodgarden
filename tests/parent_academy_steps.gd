@@ -290,14 +290,52 @@ static func _pages(suite: Node) -> void:
 	Settings.set_value("parents_intro_seen", intro)
 
 
+## The summary: explored, on their own, still there, coming up, and the units.
+static func _summary(suite: Node, desk: Control, map: Curriculum) -> void:
+	var page: Control = desk.page
+	suite.eq(_with(desk, &"shelf").map(func(c: Control) -> String: return c.get_meta(&"shelf")), Registry.SUBJECTS.map(func(s: Array) -> String: return s[0]), "every subject has a line")
+	var so: Dictionary = page.so_far("math")
+	suite.check(so.all == map.skills.keys().filter(func(id: String) -> bool: return map.status(id) == "existing" and Curriculum.SHELVES.get(map.skill(id).subject) == "math").size() and so.alone > 0 and so.met >= so.alone and so.met < so.all, "explored and done alone are told apart %s" % [so])
+	suite.check(page.new_lessons().math == Registry.find({"subject": "math", "seen": "new"}, desk.child.progress, desk.child.day).size(), "the new lessons left are the ones the library finds")
+	var alone := _with(desk, &"skill").map(func(c: Control) -> String: return c.get_meta(&"skill"))
+	suite.check(not alone.is_empty() and alone.all(func(id: String) -> bool: return desk.learner().shown_alone(id)), "what the child does on their own is listed")
+	var next: Array = page.coming(9)
+	suite.check(next.size() == 9 and next.all(func(one: Dictionary) -> bool: return one.day >= desk.child.day and not one.lesson.place_name.is_empty()) and range(1, 9).all(func(n: int) -> bool: return next[n - 1].day <= next[n].day), "what comes by itself, with its day and place, the nearest first")
+	suite.eq(_with(desk, &"lesson").size(), page.FEW, "a few of them are on the page")
+	for shelf: String in ["math", "bible"]:
+		desk.go("progress")
+		await suite.frames(1)
+		_with(desk, &"shelf").filter(func(c: Control) -> bool: return c.get_meta(&"shelf") == shelf)[0].find_children("*", "Button", true, false)[0].pressed.emit()
+		await suite.frames(1)
+		suite.check(desk._at.id == "curriculum" and desk._at.args.shelf == shelf, "a tap on %s opens its skills" % shelf)
+	# Units, also from a garden that isn't open and one whose plan is gone.
+	var facts: Dictionary = desk.child.facts
+	desk.child.facts = facts.merged({LearningPlan.UNITS: {"gone": "2026-09-10", "u9": "2026-09-12"}, LearningPlan.FACT: LearningPlan._pack({"items": [{"id": "x1", "lesson": "mill_flour", "date": "2026-09-12", "state": "done", "unit": "u9", "theme": "Bread"}]})}, true)
+	desk.go("progress")
+	await suite.frames(1)
+	var units: Array = desk.page.finished_units()
+	suite.check(units.size() == 2 and units[0].title == "Bread" and units[0].under.contains("1 lesson") and not units[1].title.is_empty() and _with(desk, &"unit").size() == 2, "finished units stay, the newest first, even when a plan is gone")
+	desk.child.facts = facts
+	desk.go("alone")
+	await suite.frames(1)
+	suite.check(_with(desk, &"skill").size() >= alone.size(), "all of what is done alone is on a page of its own")
+	desk.go("lesson", {"id": next[0].lesson.id})
+	await suite.frames(1)
+	suite.check(desk.page._when(next[0].lesson).contains(str(next[0].day)) and desk.page._when(Registry.all().values().filter(func(l: Dictionary) -> bool: return l.days.is_empty())[0]).length() > 3, "a lesson says when the garden brings it")
+	desk.go("progress")
+
+
 ## The whole curriculum: nothing hidden, and every claim with its days.
 static func _curriculum(suite: Node, desk: Control) -> void:
 	var map := Registry.map() as Curriculum
 	Link.stand_in.done["Anna"] = {"share_seeds": {"times": 2, "alone": 2, "level": "younger", "first": 3, "last": 12, "days": 2, "known": true}}
 	desk.use_child(desk.children[0])
 	desk.go("home")
-	await _tap(suite, desk, "Nav_curriculum")
-	suite.eq(desk._at.id, "curriculum", "Progress opens on what there is to learn")
+	await _tap(suite, desk, "Nav_progress")
+	suite.eq(desk._at.id, "progress", "Progress opens on a summary")
+	await _summary(suite, desk, map)
+	desk.go("curriculum")
+	await suite.frames(1)
 	var strands := _with(desk, &"strand").map(func(c: Control) -> String: return c.get_meta(&"strand"))
 	suite.eq(strands.size(), map.subjects.math.strands.size(), "every strand of math is on the page")
 	var seen := {}

@@ -143,7 +143,7 @@ func spine(at: Vector3, way: Vector3, long: float, thick: float, colour: Color, 
 		tri([p[3], p[2], p[4]], [a, b, n], [mid, mid, tip])
 
 
-func finish(parent: Node3D, title := "Skin") -> MeshInstance3D:
+func mesh() -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _p
@@ -152,9 +152,44 @@ func finish(parent: Node3D, title := "Skin") -> MeshInstance3D:
 	var tool := SurfaceTool.new()
 	tool.create_from_arrays(arrays)
 	tool.index()
-	var mesh := MeshInstance3D.new()
-	mesh.name = title
-	mesh.mesh = tool.commit()
-	mesh.material_override = Trimmings.paint()
-	parent.add_child(mesh)
-	return mesh
+	return tool.commit()
+
+
+func finish(parent: Node3D, title := "Skin") -> MeshInstance3D:
+	return _show(parent, mesh(), title)
+
+
+static func _show(parent: Node3D, what: Mesh, title: String) -> MeshInstance3D:
+	var shown := MeshInstance3D.new()
+	shown.name = title
+	shown.mesh = what
+	shown.material_override = Trimmings.paint()
+	parent.add_child(shown)
+	return shown
+
+
+# --- Made once, for good --------------------------------------------------------
+# Drawing a whole owl takes far longer than a frame, and it always comes out the
+# same. So the animals, and the washing on the lines, are drawn ahead
+# (tools/bake_sculpts.tscn) and only looked up. After a change to one of them
+# bake again; tests/little_touches.gd notices.
+
+const BAKED := "res://assets/sculpts.res"
+
+static var _made := {}
+static var _library: MeshLibrary
+
+
+## The mesh called `key`; `make` draws it, should it not have been baked.
+static func kept(key: String, make: Callable) -> Mesh:
+	if not _made.has(key):
+		if _library == null and ResourceLoader.exists(BAKED):
+			_library = load(BAKED)
+		var item := _library.find_item_by_name(key) if _library else -1
+		_made[key] = _library.get_item_mesh(item) if item >= 0 else make.call()
+	return _made[key]
+
+
+## Shows the piece called `key`; `make` returns its Sculpt.
+static func place(parent: Node3D, key: String, make: Callable) -> MeshInstance3D:
+	return _show(parent, kept(key, func() -> Mesh: return (make.call() as RefCounted).mesh()), "Skin")

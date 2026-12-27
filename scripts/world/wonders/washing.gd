@@ -10,6 +10,8 @@ const HIGH := 1.765 # the line
 const DEEP := 0.18 # half the way between the two lines
 const JOINTS := 3 # to each piece, down its length
 const NEAR := 11.0
+const Sculpt := preload("res://scripts/world/finds/sculpt.gd")
+const LENGTHS := {"home": 4.2, "village": 3.25} # of the two lines there are
 
 ## What hangs there: how wide, how long, what it is and its colour.
 const PIECES := {
@@ -44,7 +46,7 @@ var _child_was := Vector3.INF
 static func hang(root: Node3D, length: float, whose: String) -> Node3D:
 	var washing := new()
 	washing._length = length
-	washing._sew(PIECES[whose])
+	washing._sew(whose)
 	root.add_child(washing)
 	return washing
 
@@ -218,34 +220,57 @@ func _show() -> void:
 
 # --- The mesh ---------------------------------------------------------------------
 
-func _sew(what: Array) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+## As many of the pieces as there is room for, side by side.
+static func _lay(whose: String, length: float) -> Array[Piece]:
+	var laid: Array[Piece] = []
 	var x := 0.42
-	for each: Array in what:
-		if x + float(each[0]) > _length - 0.25:
+	for each: Array in PIECES[whose]:
+		if x + float(each[0]) > length - 0.25:
 			break
 		var one := Piece.new()
 		one.wide = each[0]
 		one.long = each[1]
 		one.x = x + one.wide / 2.0
-		one.z = -DEEP if pieces.size() % 2 == 0 else DEEP
+		one.z = -DEEP if laid.size() % 2 == 0 else DEEP
 		x += one.wide + 0.16
-		var first := pieces.size() * JOINTS
+		laid.append(one)
+	return laid
+
+
+static func _draw(whose: String, laid: Array[Piece]) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in laid.size():
+		_piece(st, laid[i], i * JOINTS, PIECES[whose][i][2], Color(str(PIECES[whose][i][3])))
+	st.generate_normals()
+	st.index()
+	return st.commit()
+
+
+## What is drawn ahead (tools/bake_sculpts.gd): both lines, full.
+static func drawn() -> Dictionary:
+	var all := {}
+	for whose: String in PIECES:
+		var laid := _lay(whose, LENGTHS[whose])
+		all["washing_%s_%d" % [whose, laid.size()]] = _draw.bind(whose, laid)
+	return all
+
+
+func _sew(whose: String) -> void:
+	pieces = _lay(whose, _length)
+	for i in pieces.size():
+		var one := pieces[i]
+		var first := i * JOINTS
 		for k in JOINTS:
-			_bones.add_bone("%d_%d" % [pieces.size(), k])
+			_bones.add_bone("%d_%d" % [i, k])
 			if k > 0:
 				_bones.set_bone_parent(first + k, first + k - 1)
 			_bones.set_bone_rest(first + k, Transform3D(Basis.IDENTITY, Vector3(one.x, HIGH, one.z) if k == 0 else Vector3(0, -one.long / JOINTS, 0)))
-		_piece(st, one, first, each[2], Color(str(each[3])))
-		pieces.append(one)
-	st.generate_normals()
-	st.index()
 	_bones.name = "Line"
 	_bones.reset_bone_poses()
 	add_child(_bones)
 	_cloth.name = "Cloth"
-	_cloth.mesh = st.commit()
+	_cloth.mesh = Sculpt.kept("washing_%s_%d" % [whose, pieces.size()], _draw.bind(whose, pieces))
 	_cloth.material_override = Trimmings.paint()
 	_cloth.skin = _bones.create_skin_from_rest_transforms()
 	_cloth.visibility_range_end = 42.0
