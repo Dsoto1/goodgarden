@@ -119,9 +119,9 @@ story could be one sitting or three days. Nothing is remembered.
 **The child causes nothing.** The stone, the morning and the lilies follow the story's
 clock. A test goes through everything that answers to a finger in the garden.
 
-The garden was [planted anew](RESURRECTION_GARDEN.md#what-grows-here-and-why) after the recordings
-above were made: they still show the old scatter of grass and flowers. The pictures show the new
-one. In the village the child now stands clear of the narcissi that came with main.
+The garden was [planted anew](RESURRECTION_GARDEN.md#what-grows-here-and-why), and both
+recordings and the pictures were made again with the new planting.
+In the village the child now stands clear of the narcissi that came with main.
 
 Changed in the garden itself: nine more lights, `stone.roll_shut(seconds)` for the burial,
 lilies as buds, and the closed end of the tomb's vault. The garden's own preview works as before.
