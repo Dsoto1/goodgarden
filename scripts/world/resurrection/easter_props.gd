@@ -326,6 +326,35 @@ static func angel_light(parent: Node3D) -> Node3D:
 	return it
 
 
+## One star over the hill before the sun is up, as in the painting of the dawn.
+static func morning_star(parent: Node3D) -> Node3D:
+	var it := _holder(parent, "MorningStar", Vector3(13.0, 27.0, -70.0))
+	for turn in 2:
+		var soft := GradientTexture2D.new()
+		soft.width = 32
+		soft.height = 32
+		soft.fill = GradientTexture2D.FILL_RADIAL
+		soft.fill_from = Vector2(0.5, 0.5)
+		soft.fill_to = Vector2(1.0, 0.5)
+		soft.gradient = Gradient.new()
+		soft.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.albedo_texture = soft
+		m.albedo_color = Color("fff6e0")
+		m.disable_fog = true
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.28, 2.6) if turn == 0 else Vector2(2.0, 0.28)
+		quad.material = m
+		var mi := MeshInstance3D.new()
+		mi.mesh = quad
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		it.add_child(mi)
+	return it
+
+
 ## A name over a kept place, for whoever stages the story. The game shows none.
 static func label(parent: Node3D, at: Vector3, words: String) -> Label3D:
 	var it := Label3D.new()

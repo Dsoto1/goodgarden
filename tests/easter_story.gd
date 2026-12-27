@@ -52,6 +52,8 @@ static func in_game(suite: Node) -> void:
 	await _witness(suite, main, story)
 	await _meeting(suite, main, story)
 	await _pictures(suite, main, story)
+	_robes(suite, story)
+	await _staying(suite, main, story)
 	await _less_motion(suite, main, story)
 	await _leaving(suite, main, story)
 	Settings.set_value("scenery_quality", tier)
@@ -298,6 +300,71 @@ static func _pictures(suite: Node, main: Main, story: Story) -> void:
 				cut.append([t, one])
 		suite.check(cut.is_empty(), "%s keeps its people in the picture: %s" % [row[0], cut])
 	Engine.time_scale = 1.0
+
+
+## Under a long robe no boot comes through, at any point of a step.
+static func _robes(suite: Node, story: Story) -> void:
+	var out := []
+	for id: String in story.people:
+		var who: People = story.people[id]
+		who.place(who.position, 0.0)
+		who.show()
+		who._speed = 1.75
+		var hem: Array = People.STANDING[-1]
+		for i in 16:
+			who.model._phase = TAU * i / 16.0
+			who._way = PackedVector3Array([who.position])
+			who._pose(0.0)
+			who._way.clear()
+			for foot: int in [BodyMesh.Bone.L_FOOT, BodyMesh.Bone.R_FOOT]:
+				for z: float in [-0.15, 0.07]: # toe and heel of the shoe
+					var p := who.model._skeleton.get_bone_global_pose(foot) * Vector3(0, 0, z)
+					if Vector2(p.x / hem[1], (p.z - float(hem[3])) / hem[2]).length() > 0.93:
+						out.append([id, i, p])
+		who.place(who.position, 0.0)
+	suite.check(out.is_empty(), "no shoe steps out of a robe: %s" % [out.slice(0, 3)])
+	var fits := People.WHO.values().all(func(one: Dictionary) -> bool: return one.look.shirt == "cloth_green")
+	var green := 0
+	for id: String in story.people:
+		var tints: PackedColorArray = ((story.people[id].model._skeleton.get_node("Body") as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		for c in tints:
+			green += 1 if c.g > c.r * 1.05 and c.g > c.b * 1.05 else 0
+	suite.check(fits and green == 0, "sleeves are of the robe's own cloth (%d green)" % green)
+
+
+## The other way to leave the news and the meeting, for the director to compare.
+static func _staying(suite: Node, main: Main, story: Story) -> void:
+	var seen := func(point: Vector3) -> bool:
+		story._move_camera()
+		main.world.rig.snap()
+		var cam := main.world.rig.camera
+		var p := cam.to_local(story.garden.to_global(point))
+		var high := -p.z * tan(deg_to_rad(cam.fov * 0.5))
+		return p.z < 0.0 and absf(p.y) < high and absf(p.x) < high * 16.0 / 9.0
+	var angel_seen := func() -> bool: return story.things.angel.visible and (story.things.angel.get_child(0) as Node3D).visible
+	var kept := []
+	Engine.time_scale = 12.0
+	for stay: bool in [false, true]:
+		story.stay_with_women = stay
+		story.begin("sunday_news", true)
+		await _until(suite, func() -> bool: return story.time > 9.0)
+		var before: bool = angel_seen.call()
+		await _until(suite, func() -> bool: return story.time > 27.0)
+		kept.append([before, angel_seen.call(), seen.call(Vector3(0, 1.0, -9.0))])
+		story.begin("sunday_meeting", true)
+		await _until(suite, func() -> bool: return story.time > 69.0)
+		kept.append(seen.call(Story.JESUS))
+		var both := [story.people.mary_magdalene, story.people.other_mary]
+		kept.append(_in_picture(main, story, both).is_empty() and both.all(func(who: People) -> bool: return who._down == 0.0 and seen.call(who.position + Vector3.UP * 1.35)))
+	Engine.time_scale = 1.0
+	suite.check(kept[0] == [true, true, true] and kept[1] and kept[2], "as first staged, the light stays on the stone and the meeting ends wide: %s" % [kept.slice(0, 3)])
+	suite.check(kept[3] == [true, false, true], "staying with the women, the angel is not seen turning back into a light: %s" % [kept[3]])
+	suite.check(not kept[4] and kept[5], "and the meeting ends on their faces, never on an empty path: %s" % [kept.slice(4)])
+	await _until(suite, func() -> bool: return story.over)
+	story.begin("sunday_gold")
+	suite.check(not story._flow, "the eyes close before the garden is seen again")
+	await _until(suite, func() -> bool: return story.scene.id == "sunday_gold")
+	story.stay_with_women = false
 
 
 static func _less_motion(suite: Node, main: Main, story: Story) -> void:

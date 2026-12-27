@@ -6,11 +6,12 @@ extends Node
 ##   godot --path . res://tools/easter_preview.tscn -- --play        the whole story at once
 ##   ... -- --play=sunday_stone      from one scene on     --guided    the child walks by itself
 ##   ... -- --painted --play       optional illustrated close-ups, P for the panel
+##   ... -- --painted --stay --play=sunday_meeting    the other ending, close on the women
 ##   ... -- --still                  Less motion           --quality=low
 ##
 ## Pictures and a recording for the review page:
 ##   ... -- --shots=/abs/dir [--only=friday_cross,sunday_meeting] [--at=0.5]
-##   ... --fixed-fps 12 ... -- --film=/abs/dir [--only=...]     a frame of the short
+##   ... --fixed-fps 12 ... -- --film=/abs/dir [--painted] [--only=...]     a frame of the short
 ##                                   recording for each tick, at the story's own speed
 ##   ... -- --measure [--only=...] [--quality=low]     what each scene draws, and how many nodes there are
 ##
@@ -67,6 +68,7 @@ func _ready() -> void:
 	gate.build(main.world)
 	story = Story.new()
 	story.build(gate, main)
+	story.stay_with_women = _has("stay")
 	bar = Bar.new()
 	bar.build(story, main)
 	if _has("painted"):
@@ -175,7 +177,15 @@ func _panel() -> void:
 			story.begin(s.id))
 	_tick(box, "Less motion", Settings.get_value("reduced_motion"), func(on: bool) -> void: Settings.set_value("reduced_motion", on))
 	_marks = _tick(box, "Staging marks", story.show_marks, func(on: bool) -> void: story.show_marks = on)
+	_tick(box, "Stay with the women (news, meeting)", story.stay_with_women, _stay)
 	_row(box, [["High", _tier.bind("high")], ["Balanced", _tier.bind("medium")], ["Light", _tier.bind("low")]])
+
+
+## The other ending: the scene starts again, so the two can be compared.
+func _stay(on: bool) -> void:
+	story.stay_with_women = on
+	if story.running:
+		story.begin(story.scene.id)
 
 
 ## Another picture quality grows the garden anew, so the scene starts again.
@@ -262,11 +272,13 @@ func _pictures() -> void:
 
 ## Which seconds of each scene go into the short recording.
 const EXCERPTS := {
-	"friday_village": [13, 19], "friday_cross": [17, 24], "friday_grove": [3, 10], "friday_burial": [13, 26], "friday_sealed": [6, 11],
-	"saturday_morning": [3, 10], "saturday_lily": [7, 11], "saturday_evening": [4, 9], "sunday_predawn": [8, 15], "sunday_approach": [6, 12],
-	"sunday_stone": [6, 27], "sunday_news": [8, 21], "sunday_first_light": [6, 18], "sunday_empty_tomb": [3, 10], "sunday_meeting": [2, 56],
+	"friday_village": [13, 19], "friday_cross": [17, 24], "friday_grove": [3, 10], "friday_burial": [13, 31], "friday_sealed": [6, 11],
+	"saturday_morning": [3, 10], "saturday_lily": [7, 11], "saturday_evening": [4, 9], "sunday_predawn": [8, 24], "sunday_approach": [6, 12],
+	"sunday_stone": [6, 27], "sunday_news": [6, 27], "sunday_first_light": [6, 18], "sunday_empty_tomb": [3, 10], "sunday_meeting": [2, 66],
 	"sunday_gold": [2, 10], "sunday_lilies": [2, 15], "sunday_village": [4, 14], "afterwards": [27, 40],
 }
+
+const STAY_EXCERPTS := {"sunday_news": [9, 28], "sunday_meeting": [42, 70]} # with --stay
 
 
 func _film() -> void:
@@ -279,14 +291,15 @@ func _film() -> void:
 		var s: Dictionary = Scenes.ORDER[i]
 		if not only.is_empty() and not only.has(s.id):
 			continue
+		var part: Array = STAY_EXCERPTS.get(s.id, EXCERPTS[s.id]) if story.stay_with_women else EXCERPTS[s.id]
 		story.going_on = false
 		story.guided = true
 		story.begin(s.id, true)
-		while story.time < float(EXCERPTS[s.id][0]):
+		while story.time < float(part[0]):
 			await get_tree().process_frame
 		RenderingServer.render_loop_enabled = true
 		var frame := 0
-		while story.time < float(EXCERPTS[s.id][1]) and not story.over:
+		while story.time < float(part[1]) and not story.over:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg(dir.path_join("%02d_%04d.jpg" % [i + 1, frame]), 0.93)
 			frame += 1

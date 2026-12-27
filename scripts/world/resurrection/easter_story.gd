@@ -52,6 +52,11 @@ var going_on := false # the next scene follows by itself
 var guided := false
 var over := false # the scene has come to its end and rests there
 var still := false # Less motion
+## Another way to leave the two moments that have a painting, for the director to
+## compare. After the news the picture stays low, by the women and the open door,
+## so the angel is not seen turning back into a light. The meeting ends close on
+## the two faces, never on the empty path. False is how it was first staged.
+var stay_with_women := false
 var show_marks := false: # written labels over the places kept free
 	set(on):
 		show_marks = on
@@ -121,6 +126,8 @@ func begin(id: String, at_once := false) -> void:
 	_turn += 1
 	var mine := _turn
 	_flow = follows and next.get("flows", false)
+	if stay_with_women and id == "sunday_gold":
+		_flow = false # the eyes close on their faces
 	if not _flow and not at_once and running:
 		over = true # nothing more happens behind closed eyes
 		await _close_eyes()
@@ -610,7 +617,7 @@ func _friday_burial() -> void:
 	_begin_light("friday_evening", true)
 	lilies.show_all(0.0)
 	garden.tomb.linen.hide()
-	_lamp("lamp_tomb", Vector3(-0.72, 0.02, -11.4), 3.4, 1.1)
+	_lamp("lamp_door", Vector3(-1.45, 0, -7.1), 3.0, 0.9)
 	var joseph := _somebody("joseph", Vector3(0.05, 0, -8.55), 180)
 	var mary := _somebody("mary_magdalene", Vector3(-2.35, 0, -4.1), -18)
 	var other := _somebody("other_mary", Vector3(-1.35, 0, -3.65), -8)
@@ -721,6 +728,7 @@ func _sunday_predawn() -> void:
 	_begin_light("before_dawn")
 	lilies.show_all(0.0)
 	garden.tomb.linen.hide()
+	_thing("morning_star", func() -> Node3D: return Things.morning_star(garden))
 	_put_child(Vector3(19.2, 0, 4.7), 90)
 	_look(Vector3(0.6, 2.6, -7.4), 12.5, 7.0, 4.0)
 	_at(1.0, func() -> void: _look(Vector3(0.9, 1.9, -8.0), 8.6, 7.0, -2.0, 21.0))
@@ -808,6 +816,7 @@ func _sunday_news() -> void:
 	for woman: People in [mary, other]:
 		_carry(woman)
 		woman.look_at_place(null)
+	# They stand as in the painting: Mary Magdalene on the right.
 	_put_child(WITNESS, -28)
 	var angel := _angel()
 	angel.position = Garden.MARKS.angel_on_stone[0] + Vector3(0, 0.72, 0.12)
@@ -820,8 +829,8 @@ func _sunday_news() -> void:
 		_look(Vector3(0.9, 1.3, -6.0), 8.4, 9.0, 26.0, 7.0)
 		mary.hands("folded")
 		other.hands("folded")
-		mary.walk([Vector3(3.2, 0, 1.0), Vector3(1.0, 0, -2.6), Vector3(-0.35, 0, -5.1)], 1.35)
-		other.walk([Vector3(3.9, 0, 1.2), Vector3(1.7, 0, -2.4), Vector3(0.8, 0, -4.9)], 1.3))
+		mary.walk([Vector3(3.6, 0, 0.7), Vector3(1.9, 0, -2.5), Vector3(0.8, 0, -4.9)], 1.35)
+		other.walk([Vector3(3.6, 0, 1.6), Vector3(0.9, 0, -2.3), Vector3(-0.35, 0, -5.1)], 1.35))
 	_at(10.5, func() -> void:
 		var up := Vector3(2.3, 2.9, -8.8)
 		for woman: People in [mary, other]:
@@ -836,8 +845,13 @@ func _sunday_news() -> void:
 		var door := Vector3(0, 1.0, -11.0)
 		mary.look_at_place(door)
 		other.look_at_place(door)
-		mary.walk([Vector3(-0.75, 0, -6.9)], 0.7)
-		other.walk([Vector3(0.95, 0, -6.6)], 0.7))
+		mary.walk([Vector3(0.1, 0, -5.9) if stay_with_women else Vector3(0.95, 0, -6.6)], 0.7)
+		other.walk([Vector3(-0.75, 0, -6.9)], 0.7))
+	if stay_with_women:
+		_at(18.0, func() -> void:
+			_only_glow(angel)
+			_look(Vector3(-0.6, 0.95, -7.6), 4.6, 4.0, 42.0)
+			_look(Vector3(-0.45, 0.95, -7.9), 4.1, 4.0, 38.0, 9.0))
 	_at(22.0, func() -> void:
 		mary.face(Vector3(0, 0, -11.0))
 		other.face(Vector3(0, 0, -11.0))
@@ -849,8 +863,8 @@ func _sunday_first_light() -> void:
 	lilies.show_all(0.0)
 	garden.tomb.linen.show()
 	birds.all_awake()
-	var mary := _somebody("mary_magdalene", Vector3(-0.75, 0, -6.9), 0)
-	var other := _somebody("other_mary", Vector3(0.95, 0, -6.6), 0)
+	var mary := _somebody("mary_magdalene", Vector3(0.1, 0, -5.9) if stay_with_women else Vector3(0.95, 0, -6.6), 0)
+	var other := _somebody("other_mary", Vector3(-0.75, 0, -6.9), 0)
 	for woman: People in [mary, other]:
 		woman.bow(0.0)
 		woman.hands("heart")
@@ -858,15 +872,20 @@ func _sunday_first_light() -> void:
 	_put_child(WITNESS, -28)
 	var angel := _angel()
 	angel.position = Garden.MARKS.angel_on_stone[0] + Vector3(0, 0.72, 0.12)
+	if stay_with_women:
+		_only_glow(angel)
 	_during = func(_t: float) -> void:
 		angel.visible = time < 8.0 and not figures.has("angel")
 		_shine(angel, 1.0 - _share(1.0, 7.0))
 	if not _flow:
-		_look(Vector3(0.4, 1.2, -7.6), 6.0, 7.0, 14.0)
+		if stay_with_women:
+			_look(Vector3(-0.45, 0.95, -7.9), 4.1, 4.0, 38.0)
+		else:
+			_look(Vector3(0.4, 1.2, -7.6), 6.0, 7.0, 14.0)
 	_at(0.4, func() -> void:
 		# Aside, so the morning can come in.
-		mary.walk([Vector3(-1.75, 0, -6.95)], 0.6)
-		other.walk([Vector3(1.75, 0, -6.6)], 0.6)
+		mary.walk([Vector3(-1.45, 0, -5.7) if stay_with_women else Vector3(1.75, 0, -6.6)], 0.6)
+		other.walk([Vector3(-1.75, 0, -6.95)], 0.6)
 		_look(Vector3(0.05, 0.95, -10.6), 4.1, 8.0, 3.0, 9.0))
 	_at(2.5, func() -> void: _lighten("first_light", 13.0))
 	_at(3.0, func() -> void:
@@ -881,8 +900,8 @@ func _sunday_empty_tomb() -> void:
 	lilies.show_all(0.0)
 	garden.tomb.linen.show()
 	birds.all_awake()
-	var mary := _somebody("mary_magdalene", Vector3(-1.95, 0, -6.7), -30)
-	var other := _somebody("other_mary", Vector3(2.0, 0, -6.4), 30)
+	var mary := _somebody("mary_magdalene", Vector3(2.0, 0, -6.4), 30)
+	var other := _somebody("other_mary", Vector3(-1.95, 0, -6.7), -30)
 	for woman: People in [mary, other]:
 		woman.hands("heart", true)
 		woman.feel("wonder")
@@ -942,7 +961,8 @@ func _sunday_meeting() -> void:
 		other.look_at_place(null)
 		mary.bow(0.55)
 		other.bow(0.45))
-	_at(33.0, func() -> void: _look(Vector3(3.3, 1.1, 0.2), 7.0, 7.0, 24.0, 14.0))
+	if not stay_with_women:
+		_at(33.0, func() -> void: _look(Vector3(3.3, 1.1, 0.2), 7.0, 7.0, 24.0, 14.0))
 	# And look up at him again.
 	_at(46.0, func() -> void:
 		mary.bow(0.0)
@@ -952,6 +972,14 @@ func _sunday_meeting() -> void:
 		mary.look_at_place(face)
 		other.look_at_place(face)
 		_look(Vector3(3.85, 0.85, 1.35), 3.0, 4.0, 44.0, 10.0))
+	if stay_with_women:
+		# On their feet by the time the painting goes, and only their faces.
+		_at(57.0, func() -> void:
+			mary.stand()
+			other.stand()
+			_look(Vector3(3.95, 1.38, 1.5), 2.5, 2.0, 34.0)
+			_look(Vector3(3.95, 1.4, 1.5), 2.1, 1.0, 36.0, 12.0))
+		return
 	_at(60.0, func() -> void:
 		mary.stand()
 		other.stand()
@@ -1140,7 +1168,15 @@ func _angel() -> Node3D:
 		Things.label(made, Vector3(0, 1.15, 0), "The angel: a light until the final art")
 		return made)
 	it.visible = false
+	for i in 2:
+		(it.get_child(i) as Node3D).show()
 	return it
+
+
+## Its light on the rock stays; the light itself is no longer seen.
+func _only_glow(angel: Node3D) -> void:
+	for i in 2:
+		(angel.get_child(i) as Node3D).hide()
 
 
 func _shine(angel: Node3D, much: float) -> void:

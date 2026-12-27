@@ -33,9 +33,9 @@ const STATES := {
 	},
 	"before_dawn": {
 		"title": "Before Dawn", "open": false,
-		"sky": Color("454d97"), "horizon": Color("c0a6d2"), "below": Color("565e88"), "cloud": Color("9c8cc6"), "clouds": 0.55, "disc": 0.0,
-		"sun": Color("bcc2ff"), "sun_power": 0.37, "sun_high": -30.0, "sun_way": 48.0,
-		"fill": Color("8f9bee"), "fill_power": 0.29, "haze": Color("7d82bd"), "haze_thick": 0.0056, "colour": 1.05, "contrast": 1.05,
+		"sky": Color("33479f"), "horizon": Color("97a0dc"), "below": Color("4a5a8c"), "cloud": Color("7484c6"), "clouds": 0.45, "disc": 0.0,
+		"sun": Color("aabfff"), "sun_power": 0.35, "sun_high": -30.0, "sun_way": 48.0,
+		"fill": Color("7c95ee"), "fill_power": 0.29, "haze": Color("6a7dc0"), "haze_thick": 0.0056, "colour": 1.05, "contrast": 1.05,
 		"breeze": 0.35, "lamp": 0.9,
 	},
 	"resurrection_morning": {

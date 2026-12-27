@@ -62,7 +62,9 @@ func _select(id: String) -> void:
 	_clear()
 	if not PLATES.has(id) or story.scene.kind != Scenes.WATCH:
 		return
-	cue = PLATES[id]
+	cue = PLATES[id].duplicate()
+	if id == "sunday_meeting" and story.stay_with_women:
+		cue[2] = 60.0 # until they have risen
 	picture.texture = load("res://tools/easter_painted/%s.webp" % cue[0])
 	_fit()
 	set_process(true)

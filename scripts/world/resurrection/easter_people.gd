@@ -11,17 +11,19 @@ const Rock := preload("res://scripts/world/resurrection/stone_work.gd")
 const B := BodyMesh.Bone
 const Hands := preload("res://scripts/world/work_poses.gd")
 
-## The two Marys wear the colours they have in the chapel's own telling
-## (content/activities/empty_tomb.json).
+## Their clothes follow Astra's paintings (tools/easter_painted): Mary Magdalene
+## in plum, the other Mary, who is older, in indigo with an ivory veil, Joseph
+## in rust with a brown cloak. The colours are ours, not the Bible's.
 const WHO := {
-	"mary_magdalene": {"look": {"skin": "skin_4", "hair": "hair_dark", "hair_style": "long", "eyes": "iris_brown", "shirt": "cloth_purple", "pants": "cloth_purple", "shoes": "leather", "sleeves": "long", "height": 0.97},
-		"robe": Color("b9a0cc"), "mantle": Color("cdbbd9"), "sash": Color("efe2c0")},
-	"other_mary": {"look": {"skin": "skin_1", "hair": "hair_brown", "hair_style": "long", "eyes": "iris_hazel", "shirt": "cloth_blue", "pants": "cloth_blue", "shoes": "leather", "sleeves": "long", "height": 0.93},
-		"robe": Color("a3bbdb"), "mantle": Color("f1e7d2"), "sash": Color("d9b98c")},
-	"joseph": {"look": {"skin": "skin_2", "hair": "hair_grey", "beard": "hair_grey", "hair_style": "short", "eyes": "iris_brown", "shirt": "cloth_tan", "pants": "cloth_tan", "shoes": "leather", "sleeves": "long", "height": 1.02},
-		"robe": Color("d9bf98"), "mantle": Color("b89c7c"), "sash": Color("93694a")},
+	"mary_magdalene": {"look": {"skin": "skin_4", "hair": "hair_dark", "hair_style": "long", "eyes": "iris_brown", "shirt": "cloth_green", "pants": "cloth_green", "shoes": "cloth_green", "sleeves": "long", "height": 0.97},
+		"robe": Color("a9708f"), "mantle": Color("b98aa2"), "sash": Color("8f5c78")},
+	"other_mary": {"look": {"skin": "skin_1", "hair": "hair_grey", "hair_style": "long", "eyes": "iris_hazel", "shirt": "cloth_green", "pants": "cloth_green", "shoes": "cloth_green", "sleeves": "long", "height": 0.93},
+		"robe": Color("868db2"), "mantle": Color("f3e8d0"), "sash": Color("737a9e")},
+	"joseph": {"look": {"skin": "skin_2", "hair": "hair_grey", "beard": "hair_grey", "hair_style": "short", "eyes": "iris_brown", "shirt": "cloth_green", "pants": "cloth_green", "shoes": "cloth_green", "sleeves": "long", "height": 1.02},
+		"robe": Color("c4785a"), "mantle": Color("a5805f"), "sash": Color("8a5f45")},
 }
 const PACE := 0.95 # metres a second: nobody hurries to a tomb
+const STEP := 0.3 # how much of an ordinary stride a long robe allows
 const SETTLING := 1.7 # seconds to kneel, sit or rise
 
 const Land := preload("res://scripts/world/resurrection/garden_land.gd")
@@ -37,7 +39,7 @@ const HANDS := {
 }
 ## The robe: height, half its width and depth, and how far back its middle is,
 ## from the sash to the hem.
-const STANDING := [[1.0, 0.176, 0.133, 0.0], [0.9, 0.186, 0.146, 0.0], [0.76, 0.218, 0.186, 0.0], [0.55, 0.243, 0.215, 0.005], [0.32, 0.268, 0.243, 0.01], [0.13, 0.288, 0.268, 0.015], [0.015, 0.300, 0.285, 0.02]]
+const STANDING := [[1.0, 0.186, 0.146, 0.0], [0.9, 0.194, 0.156, 0.0], [0.76, 0.218, 0.186, 0.0], [0.55, 0.243, 0.215, 0.005], [0.32, 0.268, 0.243, 0.01], [0.13, 0.288, 0.268, 0.015], [0.015, 0.300, 0.285, 0.02]]
 const KNEELING := [[0.62, 0.176, 0.133, 0.0], [0.53, 0.190, 0.158, 0.01], [0.42, 0.222, 0.215, 0.045], [0.30, 0.250, 0.285, 0.10], [0.17, 0.278, 0.345, 0.15], [0.07, 0.298, 0.385, 0.18], [0.012, 0.312, 0.405, 0.195]]
 const SITTING := [[0.47, 0.176, 0.133, 0.0], [0.39, 0.200, 0.175, -0.015], [0.31, 0.240, 0.265, -0.065], [0.22, 0.272, 0.325, -0.085], [0.12, 0.296, 0.360, -0.085], [0.05, 0.310, 0.378, -0.08], [0.012, 0.320, 0.388, -0.075]]
 const HIP := [0.8, 0.42, 0.27] # standing, kneeling, sitting
@@ -72,6 +74,7 @@ func _init(id: String) -> void:
 	var made: Dictionary = WHO[id]
 	model = CharacterModel.new().build(made.look)
 	add_child(model)
+	_dress_in(made.robe)
 	_colours = [made.robe, made.sash]
 	_robe = MeshInstance3D.new()
 	_robe.name = "Robe"
@@ -81,6 +84,7 @@ func _init(id: String) -> void:
 	if not made.look.has("beard"):
 		Rock.show(model._head, _veil(made.mantle), "Veil")
 		model._crown.hide() # the hair would come through it
+		Rock.show(model._head, _parting(Palette.color(made.look.hair)), "Hair", false)
 	model.set_expression("gentle")
 
 
@@ -204,6 +208,30 @@ func step(delta: float) -> void:
 
 # --- How they are made -------------------------------------------------------------
 
+## Sleeves and all in the one cloth of the robe, instead of a shirt and
+## trousers. They were sewn in green, which is how cloth is told from skin.
+func _dress_in(cloth: Color) -> void:
+	var body: MeshInstance3D = model._skeleton.get_node("Body")
+	var sewn := body.mesh as ArrayMesh
+	var parts := sewn.surface_get_arrays(0)
+	var tints: PackedColorArray = parts[Mesh.ARRAY_COLOR]
+	var at: PackedVector3Array = parts[Mesh.ARRAY_VERTEX]
+	var green := Palette.color("cloth_green").get_luminance()
+	cloth = cloth.srgb_to_linear() # the robe's own woven stuff comes out darker by that much
+	for i in tints.size():
+		var belt := absf(at[i].x) < 0.2 and at[i].y < 1.1 # the trunk, down to the shoes
+		if belt or tints[i].g > tints[i].r:
+			var shade := 1.0 if belt else minf(tints[i].get_luminance() / green, 1.15)
+			tints[i] = Color(cloth.r * shade, cloth.g * shade, cloth.b * shade, tints[i].a)
+	parts[Mesh.ARRAY_COLOR] = tints
+	var mine := ArrayMesh.new() # the sewn one is shared
+	mine.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts, [], {}, sewn.surface_get_format(0))
+	body.mesh = mine
+	# Small steps and small feet: under a long robe neither ought to show.
+	for foot: int in [B.L_FOOT, B.R_FOOT]:
+		model._skeleton.set_bone_pose_scale(foot, Vector3(0.7, 0.8, 0.5))
+
+
 func _lower(shape: Array, at_once: bool) -> void:
 	_way.clear()
 	_speed = 0.0
@@ -243,6 +271,9 @@ func _pose(delta: float) -> void:
 	var hip: float = lerpf(HIP[0], HIP[1] if _low == KNEELING else HIP[2], t)
 	model._seat = hip * model._height if t > 0.0 else 0.0
 	model.animate(delta, _speed, still)
+	if t <= 0.0:
+		for bone: int in [B.L_THIGH, B.L_SHIN, B.L_FOOT, B.R_THIGH, B.R_SHIN, B.R_FOOT]:
+			model._skeleton.set_bone_pose_rotation(bone, Quaternion.IDENTITY.slerp(model._skeleton.get_bone_pose_rotation(bone), STEP))
 	if t > 0.0:
 		# On their knees the shins lie behind; seated, they are folded under.
 		var fold := Vector2(0.0, -1.5) if _low == KNEELING else Vector2(1.25, -2.75)
@@ -300,7 +331,7 @@ static func _mantle(cloth: Color) -> ArrayMesh:
 	var work := Rock.new(true)
 	const SIDES := 22
 	var rows: Array[PackedVector3Array] = []
-	for step: Array in [[-0.19, 0.272, 0.200, 0.02], [-0.10, 0.276, 0.196, 0.018], [0.02, 0.278, 0.184, 0.014], [0.11, 0.268, 0.166, 0.01], [0.175, 0.228, 0.140, 0.008], [0.215, 0.158, 0.116, 0.008], [0.255, 0.098, 0.098, 0.012]]:
+	for step: Array in [[-0.19, 0.300, 0.206, 0.02], [-0.10, 0.306, 0.204, 0.018], [0.02, 0.310, 0.196, 0.014], [0.11, 0.304, 0.182, 0.01], [0.175, 0.270, 0.160, 0.008], [0.218, 0.190, 0.128, 0.008], [0.255, 0.098, 0.098, 0.012]]:
 		var row := PackedVector3Array()
 		for i in SIDES + 1:
 			var a := TAU * (i % SIDES) / SIDES
@@ -322,7 +353,7 @@ static func _veil(cloth: Color) -> ArrayMesh:
 	const SIDES := 24
 	var rows: Array[PackedVector3Array] = []
 	# how far back, half width, up from the middle, down from it
-	for step: Array in [[-0.085, 0.140, 0.165, 0.200], [-0.105, 0.166, 0.190, 0.215], [-0.070, 0.190, 0.206, 0.235], [0.0, 0.203, 0.214, 0.262], [0.075, 0.200, 0.204, 0.285], [0.140, 0.172, 0.168, 0.300], [0.180, 0.118, 0.110, 0.305], [0.197, 0.010, 0.010, 0.300]]:
+	for step: Array in [[-0.085, 0.140, 0.165, 0.200], [-0.105, 0.166, 0.190, 0.215], [-0.070, 0.190, 0.206, 0.235], [0.0, 0.203, 0.214, 0.262], [0.075, 0.200, 0.204, 0.285], [0.140, 0.172, 0.168, 0.300], [0.180, 0.118, 0.110, 0.305], [0.197, 0.0, 0.010, 0.300]]:
 		var row := PackedVector3Array()
 		for i in SIDES + 1:
 			var a := TAU * (i % SIDES) / SIDES
@@ -336,4 +367,24 @@ static func _veil(cloth: Color) -> ArrayMesh:
 	work.skin(rows, func(_p: Vector3, j: int, i: int) -> Color:
 		var a := TAU * (i % SIDES) / SIDES
 		return cloth.darkened(0.12 if j == 0 else 0.04 + 0.05 * absf(cos(3.0 * a)) * maxf(0.0, -sin(a))))
+	return work.mesh()
+
+
+## The hair that shows at the forehead under the edge of the veil, parted in
+## the middle. It tells the younger Mary from the older.
+static func _parting(hair: Color) -> ArrayMesh:
+	var work := Rock.new(true)
+	const STEPS := 20
+	var rows: Array[PackedVector3Array] = []
+	for step: Array in [[-0.128, 0.0], [-0.116, 0.5], [-0.080, 1.0]]:
+		var row := PackedVector3Array()
+		for i in STEPS + 1:
+			var a := lerpf(-0.05, PI + 0.05, i / float(STEPS))
+			var part := pow(absf(cos(a)), 1.5) # deeper at the temples than at the parting
+			var wide := lerpf(0.137 - 0.016 * part, 0.160, step[1])
+			var high := lerpf(0.146 - 0.012 * part, 0.176, step[1])
+			row.append(Vector3(cos(a) * wide, 0.125 + sin(a) * high, float(step[0]) + 0.02 * part))
+		rows.append(row)
+	work.skin(rows, func(_p: Vector3, j: int, i: int) -> Color:
+		return hair.darkened(0.14 * (i % 2) + (0.1 if j == 0 else 0.0)))
 	return work.mesh()
