@@ -1,8 +1,18 @@
 # A bluebird in the Learning Orchard
 
-On `codex/orchard-canopies`, based on `aa0fe7e` (the game at `0f195a8` plus the lead’s release notes). **Trial garden only.** The lead owns integration and publication. The owner and lead can try this from **Parent Academy → This device → Learning Orchard (preview)**. To see the tree in the world, close the painted page in that trial garden and walk toward the letterbox.
+On `codex/orchard-canopies`, based on `aa0fe7e` (the game at `0f195a8` plus the lead’s release notes). **Trial garden only.** The lead owns integration and publication. The owner and lead can try this from **Parent Academy → This device → Learning Orchard (preview)**. To see the tree in the world, close the painted page in that trial garden and turn left outside the cottage. Look for the little blue house behind the sign-making bench, on the way to the pond.
 
 ![A child beside the bluebird's house under the orchard tree](orchard-trees/front.jpg)
+
+## The path to the village
+
+The old tree stood on the grass in front of the walking camera. At the fork the leaves covered the child, the turn and part of the sign. Moving the tree to the far side of the pond path clears that view without changing the camera, the cutaway or the size of the tree.
+
+| From the same spot before | Now |
+| --- | --- |
+| ![The crown hides the child at the fork](orchard-trees/lane-before.jpg) | ![The child and the road to the village in full view](orchard-trees/lane.jpg) |
+
+[Check the turn in portrait](orchard-trees/portrait.jpg), [look from the vegetable beds](orchard-trees/beds.jpg) or [see the two trees after the Zacchaeus story](orchard-trees/neighbours.jpg). The apple tree is on the right, with a bluebird in its doorway. The fig tree has a ladder.
 
 ## Where the bird lives
 
@@ -56,7 +66,9 @@ Godot 4.3 on Linux, OpenGL Compatibility with Mesa software rendering, dummy aud
 | 768 × 1024 | Begun, first level, 1.6× text | Tap the painted trees |
 | 960 × 600 | New, middle level, 1.6× text | Tap the names |
 | 1024 × 768 | Grown, oldest level | Tap the names |
-| 1152 × 768 | Low scenery, fresh and decorated yards | Tap the bird on day one and the leafy crown on the established tree |
+| 1024 × 768 | Low scenery, first day | Tap the bird from the pond path |
+| 1152 × 768 | Low scenery, decorated tree | Tap the crown from the cottage side of the path |
+| 1280 × 720 and 768 × 1024 | Low scenery, both trees | Walk to the village turn and back, then tap the bird with the fig tree beside it |
 
 Each of the first four tours opened a practice activity for all ten school subjects, set it aside, checked the return, opened the Bible arbour and reached the full map. A separate walk through the 26 branch pages found **114 choices**. All 104 illustrated choices and ten number or symbol choices resolved. There were 103 practice actions and 11 directions to a skill card in that trial record. The suite also checks that two pictures on one branch page never use the same clue.
 
@@ -66,7 +78,7 @@ Each of the first four tours opened a practice activity for all ten school subje
 - A temporary headless probe measured just the page-building function. Across eight returns to the three new clearings, the median dropped from 43.2 ms when decoding the painting each time to 4.3 ms with the current page held. First visits still paid a decode cost. These timings exclude frame presentation and device input.
 - Opening a story or skill directly used to create a map outside the page's lifetime. The page now owns it even when hidden. Four direct-entry cases check that the map is freed on close. A focused verbose run no longer reported the map or texture sheets as retained at exit.
 - The tree reuses the existing foliage and baked accessory materials. Running the rehearsal bake on the combined build found the same material variants as the sheet on main. The tracked sheet stays intact.
-- The trial gate and the regular garden checks remain in place. The 81 additional checks bring the suite floor to 9,901 before the count check. The focused Orchard and milestone run passed 304 checks including the count check.
+- The trial gate and the regular garden checks remain in place. The 84 additional checks bring the suite floor to 9,904 before the count check. Three guard the views along the lane and the pond path and the space for a child to approach the tree. The full run passed 9,905 checks with zero failures. Godot still logged headless mesh, tree and shutdown diagnostics. The four rendered yard runs completed with no engine errors.
 
 ## Repeat the study
 
@@ -79,9 +91,11 @@ XDG_DATA_HOME="$(mktemp -d)" godot --path . --fixed-fps 30 --audio-driver Dummy 
   res://tools/orchard_preview.tscn -- --trees --labels --level=oldest --who=grown --out=/tmp/orchard-labels
 XDG_DATA_HOME="$(mktemp -d)" godot --path . --fixed-fps 30 --audio-driver Dummy --resolution 1152x768 \
   res://tools/orchard_yard.tscn -- --tier=low --out=/tmp/orchard-yard
-XDG_DATA_HOME="$(mktemp -d)" godot --path . --fixed-fps 30 --audio-driver Dummy --resolution 1152x768 \
+XDG_DATA_HOME="$(mktemp -d)" godot --path . --fixed-fps 30 --audio-driver Dummy --resolution 1024x768 \
   res://tools/orchard_yard.tscn -- --tier=low --new --bird --out=/tmp/orchard-bird
+XDG_DATA_HOME="$(mktemp -d)" godot --path . --fixed-fps 30 --audio-driver Dummy --resolution 1280x720 \
+  res://tools/orchard_yard.tscn -- --tier=low --walk --bird --out=/tmp/orchard-walk
 XDG_DATA_HOME="$(mktemp -d)" godot --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
 ```
 
-To try enlarged text, add `--text=1.6` after the scene's `--`. On an iPad, check the first turn into each clearing, rotate the device while on a branch, and try returning from a practice activity. Watch whether a child can find the next tree and make their way home without a spoken instruction.
+For the portrait walk, repeat the last yard command at 768x1024 with a new data directory. To try enlarged text, add `--text=1.6` after the scene's `--`. On an iPad, check the first turn into each clearing, rotate the device while on a branch, and try returning from a practice activity. Watch whether a child can find the next tree and make their way home without a spoken instruction.

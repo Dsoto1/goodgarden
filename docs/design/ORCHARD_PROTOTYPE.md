@@ -10,8 +10,8 @@ After the creative review that one function is the only thing to change.
 - **On a tablet:** Parent Academy → This device → *Learning Orchard (preview)*, or the same button on the trial
   garden's own page. It opens a trial garden on a day in autumn, with four of Astra's six keepsakes
   in the case. Choose *Reading → Sharing* or *Numbers → Sharing*. **Share bread** and **Read together** bring the [other two](MILESTONES.md#astras-six-pieces).
-- **In the trial garden** there is also a learning tree in the yard, by the signpost, and *My orchard* under the
-  backpack's pockets.
+- **In the trial garden** turn left outside the cottage. Tap the bluebird behind the sign bench on the way to the pond.
+  *My orchard* is also under the backpack’s pockets.
 - **On a desk:** `godot --path . res://tools/orchard_preview.tscn -- --who=begun` (`new`, `begun`, `grown`; `--level=older`,
   `--level=oldest`, `--text=1.6`, `--out=/folder` for pictures).
 
@@ -33,7 +33,7 @@ the child's choice of tree while the Orchard is open. It offers a blossom in tha
 **Keepsakes** opens the case of what was earned, and a present waits in the corner when somebody has brought one.
 **All the trees**, or the name of a skill on the bough, leads on to the wide orchard.
 
-**In the yard.** By the letterbox, the little bluebird lives under an open book. It hops when a child comes
+**In the yard.** Between the rain tub and the fig tree, the little bluebird lives under an open book. It hops when a child comes
 close, unless reduced motion is on. The tree grows up to twelve apples for distinct activities and five bows
 for learning units. Stories and prayer have no score. The same gate covers the yard, backpack and all painted pages.
 

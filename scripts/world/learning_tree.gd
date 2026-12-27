@@ -6,9 +6,10 @@ extends Node3D
 ## ordinary garden has nothing of it.
 
 const Gate := preload("res://scripts/learning/orchard_gate.gd")
-## South of the path, beside the letterbox: in sight from the door, and with
-## nothing behind it that a child would want to reach.
-const AT := Vector3(5.9, 0, 7.9)
+## Behind the sign bench, between the rain tub and the story's fig tree.
+## The walking camera looks north, so keep the crown north of the path too.
+const AT := Vector3(-7.0, 0, 2.16)
+const VISIT := AT + Vector3(-0.68, 0, 0.94)
 ## What the orchard is made of, each after those it needs itself.
 const PIECES := ["learning/learner", "learning/orchard", "ui/orchard/orchard_paint", "ui/orchard/orchard_spot", "ui/orchard/orchard_ground",
 	"ui/orchard/painted_orchard", "ui/orchard/orchard_card", "ui/orchard/orchard_page"]
@@ -42,10 +43,9 @@ func _build(yard: Node3D) -> void:
 	add_child(tree)
 	_bird = Sapling.bluebird(self)
 	MeshKit.solid(self, Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0))
-	var visit := Interactable.create(yard, AT + Vector3(-0.9, 0, -0.5), "Visit my orchard", func() -> void:
+	var visit := Interactable.create(yard, VISIT, "Visit my orchard", func() -> void:
 		get_tree().call_group("main", "open_orchard"), 0.22, 1.6)
-	# Walk up the same clear aisle. Tap the bird, trunk or leaves without
-	# borrowing the empty ground beside the letterbox.
+	# Walk round the left end of the bench. Leave its own tap area free.
 	visit.icon = "tree"
 	visit.leaves_room = true
 	visit.round_thing(AT + Vector3(0, 2.15, 0), Vector2(2.1, 1.6), false)

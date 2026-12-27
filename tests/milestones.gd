@@ -209,6 +209,10 @@ static func _shown(suite: Node) -> void:
 	var yard := Node3D.new()
 	suite.add_child(yard)
 	var tree: Node3D = YardTree.offer(yard)
+	var route := [Vector3(0, 0, 4.9), Vector3(4.7, 0, 5.15), Vector3(5.7, 0, 3.2), Vector3(5.7, 0, 0)]
+	suite.check(route.all(func(at: Vector3) -> bool: return not Region.hides_view(tree.position, at)), "the bluebird tree leaves the walk from the door to the village in view")
+	var west := [Vector3(-5.8, 0, 6.1), Vector3(-8.4, 0, 7.1), Vector3(-10, 0, -1.4)]
+	suite.check(west.all(func(at: Vector3) -> bool: return not Region.hides_view(tree.position, at)), "the tree also leaves the pond path, hens and pet gate in view")
 	suite.check(tree != null and tree.shown().y == YardTree.RIBBONS and yard.find_children("*", "Interactable", true, false).size() == 1, "the tree in the yard has ribbons, and leads to the orchard")
 	var members := tree.find_children("*", "MeshInstance3D", true, false)
 	suite.check(members.size() <= 3 and members.all(func(m: MeshInstance3D) -> bool: return m.mesh.get_surface_count() == 1), "even a full learning tree uses at most three mesh surfaces")
@@ -277,6 +281,7 @@ static func in_game(suite: Node, main: Main) -> void:
 	var trees := home.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == YardTree)
 	suite.check(main.hud._present.visible and shelf.size() == 1 and shelf[0].shown() == 1, "the apple stands over the bed")
 	suite.check(trees.size() == 1 and trees[0].shown().y == 5 and trees[0].shown().x > 0, "and the learning tree has its apples and five ribbons")
+	suite.check(main.world.open_spot(YardTree.VISIT).is_equal_approx(YardTree.VISIT), "there is space to walk up to the bluebird beside the sign bench")
 	main.open_milestone()
 	await suite.frames(3)
 	party = main.find_child("Celebration", true, false)

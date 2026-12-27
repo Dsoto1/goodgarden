@@ -3,7 +3,7 @@ extends Node
 ## Run with a fresh data directory. Never replace an existing trial garden.
 ##   XDG_DATA_HOME="$(mktemp -d)" xvfb-run -a godot --path . --fixed-fps 30 \
 ##     --audio-driver Dummy --resolution 1152x768 res://tools/orchard_yard.tscn \
-##     -- --out=/abs/dir --tier=low [--new] [--bird]
+##     -- --out=/abs/dir --tier=low [--new] [--bird] [--walk]
 
 const Trial := preload("res://scripts/trial_garden.gd")
 const Page := preload("res://scripts/ui/orchard/orchard_page.gd")
@@ -54,6 +54,18 @@ func _ready() -> void:
 	_measure(tree)
 	var here := tree.global_position
 	main.hud.hide()
+	# Same walking camera and cutaway as a child leaving the cottage.
+	await _stand(Vector3(4.7, 0, 5.15), Vector3(5.7, 0, 0))
+	await _shot("fork")
+	await _stand(Vector3(5.7, 0, 3.2), Vector3(5.7, 0, 0))
+	await _shot("lane")
+	await _stand(Vector3(-.67, 0, 12.1), here)
+	await _shot("beds")
+	if "--walk" in OS.get_cmdline_user_args():
+		WorldState.set_fact("chapel.zacchaeus.visits", 1)
+		await _walk_lane()
+		await _stand(Vector3(-5.8, 0, 6.1), here)
+		await _shot("neighbours")
 	# Framing the crown itself would cut a hole through the apples.
 	var cutaway := CameraRig.see_through_on
 	CameraRig.set_see_through(false)
@@ -67,10 +79,12 @@ func _ready() -> void:
 		await _shot("front" if angle == 0.0 else "back")
 	CameraRig.set_see_through(cutaway)
 	main.hud.show()
-	await _stand(here + Vector3(-1.55, 0, 1.15), here)
+	var bird_tap := "--bird" in OS.get_cmdline_user_args()
+	# Start on the pond path, out of reach. A tap must bring us to the tree.
+	await _stand(Vector3(-8.4, 0, 6.2) if bird_tap else Vector3(-4.4, 0, 5.4), here)
 	await _shot("approach")
 	var target := here + Vector3.UP * 2.36
-	if "--bird" in OS.get_cmdline_user_args():
+	if bird_tap:
 		var bird := tree.get_node("Bluebird") as Node3D
 		target = bird.global_position + Vector3.UP * .16
 	var tap := world.rig.camera.unproject_position(target)
@@ -79,7 +93,7 @@ func _ready() -> void:
 	for panel in main.find_children("*", "ModalPanel", true, false):
 		if panel is Page and panel.at_front() and panel.is_visible_in_tree():
 			await _shot("opened")
-			print("ORCHARD YARD tap reached the painted meadow")
+			print("ORCHARD YARD tap reached the painted meadow from ", world.player.global_position)
 			get_tree().quit(1 if failed else 0)
 			return
 	await _shot("missed")
@@ -94,8 +108,26 @@ func _stand(at: Vector3, facing: Vector3) -> void:
 	await _wait(24)
 
 
+func _walk_lane() -> void:
+	await _stand(Vector3(3.9, 0, 5.05), Vector3(5.7, 0, 0))
+	# Come back in two steps so each patch of path is on the screen.
+	for z: float in [3.2, 0.15, 2.35, 4.7]:
+		var goal := Vector3(5.65, 0, z)
+		await _tap(world.rig.camera.unproject_position(goal))
+		await _wait(60)
+		if world.player.global_position.distance_to(goal) > .5:
+			push_error("Could not walk to %s from the last tap" % goal)
+			failed = true
+			return
+	await _shot("return")
+
+
 func _tap(at: Vector2) -> void:
 	# Send an actual finger press through Godot's touch-to-mouse translation.
+	if not get_viewport().get_visible_rect().has_point(at):
+		push_error("Tap outside the walking view at %s" % at)
+		failed = true
+		return
 	var pos := get_viewport().get_final_transform() * at
 	print("ORCHARD YARD tap ", at, " in window ", pos)
 	for down: bool in [true, false]:
