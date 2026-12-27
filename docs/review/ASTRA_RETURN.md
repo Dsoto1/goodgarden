@@ -6,7 +6,7 @@ Updated on 26 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `1e11f9c` (9,316 checks, 0 failures), since 26 December, with all of this round and the plain Parent Academy. Before it: `486fa09`, `5aedfe7`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `9e16b7c` (9,497 checks, 0 failures), since 27 December (UTC). The Orchard and the first celebration are in it, **in the trial garden only**. Before it: `1e11f9c`, `486fa09`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -66,7 +66,7 @@ Before that, a parent's whole way was walked with real taps in the real game, an
 
 ### 3. First openings
 
-The first page of a new child, the learning pages and the orchard open without the long stop. [Numbers, all simulated](../TABLETS.md#first-pages-and-the-learning-pages-2026-12-26-against-5aedfe7). On the way it turned out that the star, the tick and the sharp showed as **small boxes in the browser**: the game's lettering doesn't have them. A tiny font of our own does now ([before and after](astra-return/marks.jpg)).
+The first page of a new child, the learning pages and the orchard open without the long stop. Going round the orchard, the Academy and the whole valley again and again leaves nothing behind in memory. [The orchard, touch, sunset and piano, all simulated](../TABLETS.md#the-learning-orchard-and-the-parents-summary-2026-12-26-9e16b7c), and [the pages before that](../TABLETS.md#first-pages-and-the-learning-pages-2026-12-26-against-5aedfe7). On the way it turned out that the star, the tick and the sharp showed as **small boxes in the browser**: the game's lettering doesn't have them. A tiny font of our own does now ([before and after](astra-return/marks.jpg)).
 
 ## Decisions that need you
 
@@ -83,14 +83,15 @@ The first page of a new child, the learning pages and the orchard open without t
 11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs are simple shapes.
 12. **A real child in the treehouse?** Pip, Tom or Rosie would first have to be free from hide-and-seek, the playmates and Saturday.
 
-Small art wishes: the two flour carts look like carts of snowballs in summer (`CraftedProps.hand_cart`), and the clap picture on the music page.
+Small art wishes: a sack of flour for the celebration card (grinding shows an oak leaf now); the two flour carts look like carts of snowballs in summer (`CraftedProps.hand_cart`), and the clap picture on the music page.
 
 For the owner: nothing open but the first try on a real tablet.
 
 ## What was tested
 
-- **The whole game:** 9,316 checks, 0 failures (492 more than `5aedfe7`). The content check and the learning map's own check find nothing wrong.
+- **The whole game:** 9,497 checks, 0 failures (181 more than `1e11f9c`), here and on GitHub. The content check and the learning map's own check find nothing wrong.
 - **Families that play already:** the version before (`5aedfe7`) made two gardens with plans, a unit, records, a letter already read, and a plan waiting for a closed garden. The new version opened them, closed at once after a lesson, came back, went on to the next morning, copied both and brought them in again. The older version could still read what the new one had kept. Nothing was lost and neither child's garden touched the other (49 checks).
+- **The preview kept apart:** the whole way from a planned unit to the ribbon in the scrapbook is played in the trial garden, and a child's own garden beside it is checked for any trace of it. There is none.
 - **Real taps** through a parent's whole way and a child's, at two letter sizes, simulated at 1024×768.
 - **In a browser** (Chromium): a new and a saved garden without an error; four taps in the Academy, each followed by the page being left in the same moment, all four kept; the title's music, both pianos and the return from another page heard in the recorded output.
 

@@ -14,6 +14,35 @@ Try tapping the picture above the yarn at the Wool Cottage. Touch all six patche
 
 [Tablet views of the activity tables](review/ACTIVITY_ART.md) show the new drop targets. Try the paper tag as well as the bin. The eight new textures load on demand and share a cap of 3.5 million imported pixels in the regression test. Check the first opening of a board separately from a return visit.
 
+## The Learning Orchard and the parents' summary (2026-12-26, `9e16b7c`)
+
+**All of this is simulated**, as below: Chromium without a graphics card, day 97, 900 things in the plan, one run. Longest frame, from the tap until the page is still. **Nobody has measured an iPad or Safari.**
+
+| | The first time | Again |
+|---|---|---|
+| Open the orchard, with Astra's painting (preview only) | 133 ms (the first prototype: 155 to 238) | 116 ms (65 to 101, with one tree instead of the painting) |
+| The bough of numbers; the next five; the book of sharing | 100, 28, 18 ms | 67, 16, 11 ms |
+| All the trees | 83 ms | 30 ms |
+| Into a subject's trees; out again (eleven subjects) | 10 to 30 ms; 25 to 47 ms | 10 to 52 ms; 28 to 56 ms |
+| Moving about; zooming; standing still among the trees | 18, 10, 16 ms | |
+| Parents' **Progress** summary | 111 ms | 133 ms |
+| All of math; Bible stories; one skill | 128, 70, 133 ms | 79, 56, 64 ms |
+| Library; a word typed into it; week; units | 96, 63, 51, 59 ms | 44, 62, 33, 28 ms |
+| The Academy itself | 150 ms | 123 ms |
+
+**What a child does all day** (no change to its code in this round):
+
+- **Loading:** from the button to a saved garden 13.8 s on this slow machine. The download is 1.6 MB larger, about 4 in 100, for the four paintings.
+- **Touch:** taken in after 3 to 4 ms (8 at most). The child sets off 3 to 4 steps of the world later, 60 of which make a second.
+- **Walking:** three long walks, 21 to 32 ms, no frame over 33.
+- **The square at sunset:** 21 to 27 ms, from the first stall to nightfall, no frame over 33.
+- **Piano:** the first key 91 ms, sliding over the keys 31, the meadow's keys 22.
+- **Backpack, journal, scrapbook, calendar, map, pets, library, pause, settings:** 10 to 61 ms. The looking glass 97 to 156.
+
+**Memory after going round again and again** (`--only=memory`, without a browser): the orchard with five of its trees, seven pages of the Academy, every part of the valley, the backpack's pages and a new morning leave nothing behind. Eight rooms keep 0.04 MB a visit, three boards 0.01.
+
+What changed for speed: the painted pages keep their pictures and fit their words with one measurement instead of up to forty. The next painting is read while a child looks at the first. The learning tree reads the orchard's scripts one at a time while the child stands still.
+
 ## The one-place Parent Academy (2026-12-26, against `486fa09`)
 
 **All of this is simulated**, in the same way as the next section: Chromium without a graphics card, day 97, 900 things in the plan. Longest frame.
