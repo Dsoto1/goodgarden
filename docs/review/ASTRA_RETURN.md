@@ -79,7 +79,7 @@ The first page of a new child, the learning pages and the orchard open without t
 7. **The three signs** ★ ✓ ♯ are plain shapes from `tools/make_marks_font.py`. Redraw them if you like.
 8. **The Academy's look** is decided: the owner asked on 26 December for plain, professional pages without storybook dress, and they are built so. No art is needed there. Open are the two pages a child sees. [Why, and what is left](../design/PARENT_ACADEMY.md#for-astra).
 9. **The learning tree in the yard** is one of the game's own trees with apples and bows on it. It could be a special one.
-10. **Easter.** The Easter session has a whole playable storyboard now, nineteen scenes from Good Friday to the morning, in a preview tool on its own branch. No words are quoted and the place of the risen Jesus is kept free for you. [The scenes and ten questions for you and the Scripture reviewer](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_STORYBOARD.md).
+10. **Easter.** The Easter session has a whole playable storyboard now, nineteen scenes from Good Friday to the morning, in a preview tool on its own branch. No words are quoted and the place of the risen Jesus is kept free for you. [How to play it](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_PROTOTYPE.md); [the scenes and ten questions for you and the Scripture reviewer](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_STORYBOARD.md).
 11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs are simple shapes.
 12. **A real child in the treehouse?** Pip, Tom or Rosie would first have to be free from hide-and-seek, the playmates and Saturday.
 
@@ -109,7 +109,7 @@ All but Easter are in `main` and live.
 | 2 | `claude/valley-wonders` `7252e13` | [Ladybug, apple blossom, fountain fish, skipping stones, floured table, misted window](VALLEY_WONDERS.md) |
 | 3 | `claude/tablet-guardian` `0a0e871` | [A whole day's play, measured](../TABLETS.md#a-whole-days-play-measured-2026-12-25-against-417b654), and first openings without a stop |
 | 4 | `claude/village-soul` `d99fd53` | [Wildflowers, a harvest loaf, a treehouse](VILLAGE_SOUL.md) |
-| 5 | `claude/resurrection-garden` `d97e738` | **Stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md) |
+| 5 | `claude/resurrection-garden` `55d3acb` | **Stays on its branch, off.** [Its pictures and notes](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/RESURRECTION_GARDEN.md) |
 | 6 | `claude/learning-orchard` `db2a449` | [155 skills mapped](../design/LEARNING_ORCHARD.md), 114 of them in the garden |
 | 7 | `claude/parent-academy` `0ecae17` | [Library, week, units, records](../design/PARENT_ACADEMY.md), behind the parents' gate |
 
