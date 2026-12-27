@@ -4,6 +4,7 @@ extends RefCounted
 ## faces the street. The region batches all the fixed pieces together.
 
 const Paint := preload("res://scripts/world/window_paint.gd")
+const Joinery := preload("res://scripts/world/shop_joinery.gd")
 const Windows := preload("res://scripts/world/kindness_windows.gd")
 const Cloth := preload("res://scripts/world/market_cloth.gd")
 const Vine := preload("res://scripts/world/flowering_vine.gd")
@@ -156,12 +157,9 @@ static func stall(root: Node3D, colour: String) -> void:
 ## each shop recognisable from the square before the name is readable.
 static func _trade_sign(front: Node3D, bakery: bool) -> void:
 	var sign := Vector3(0, 3.04, 0.22)
-	var paint := "hair_red" if bakery else "felt_blue"
 	var board := MeshKit.box(front, Vector3(3.09, 0.69, 0.15), sign, TIMBER)
 	board.name = "SignBoard"
-	MeshKit.box(front, Vector3(2.96, 0.55, 0.06), sign + Vector3.BACK * 0.1, paint)
-	for side: float in SIDES:
-		_disc(front, sign + Vector3(side * 1.32, 0, 0.14), 0.055, 0.03, "gold", 8)
+	Joinery.new().fit(front, sign, bakery)
 	var label := Label3D.new()
 	label.text = TranslationServer.translate("Bakery" if bakery else "Workshop")
 	label.font = UiStyle.font()
@@ -171,21 +169,6 @@ static func _trade_sign(front: Node3D, bakery: bool) -> void:
 	label.outline_size = 0
 	label.position = sign + Vector3(0, 0.02, 0.145)
 	front.add_child(label)
-	var emblem := Vector3(0, 4.24 if bakery else 5.04, 0.15)
-	_disc(front, emblem, 0.62, 0.16, TIMBER)
-	_disc(front, emblem + Vector3.BACK * 0.085, 0.54, 0.04, "gold")
-	_disc(front, emblem + Vector3.BACK * 0.116, 0.49, 0.04, paint)
-	if bakery:
-		MeshKit.sphere(front, 0.38, emblem + Vector3.BACK * 0.16, "bread", Vector3(1.13, 0.66, 0.35), 12, 6)
-		for x in [-0.17, 0.0, 0.17]:
-			var mid := emblem + Vector3(x, 0.045, 0.292)
-			_brace(front, mid - Vector3(0.045, 0.092, 0), mid + Vector3(0.045, 0.092, 0), 0.048, "dough")
-	else:
-		# Crossed mallet and chisel.
-		_brace(front, emblem + Vector3(-0.25, -0.28, 0.18), emblem + Vector3(0.23, 0.24, 0.18), 0.1, "wood_light")
-		_brace(front, emblem + Vector3(0.08, 0.38, 0.18), emblem + Vector3(0.36, 0.1, 0.18), 0.2, "cloth_cream")
-		_brace(front, emblem + Vector3(-0.24, 0.28, 0.24), emblem + Vector3(0.21, -0.25, 0.24), 0.08, "white")
-		_brace(front, emblem + Vector3(0.10, -0.12, 0.24), emblem + Vector3(0.27, -0.32, 0.24), 0.13, "wood_light")
 
 
 static func _shop(front: Node3D, bakery: bool) -> void:

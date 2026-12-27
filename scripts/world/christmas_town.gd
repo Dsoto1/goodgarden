@@ -248,10 +248,13 @@ func _square(t: Trimmings, l: FairyLights, village: Region) -> void:
 	for stall: Node3D in village.stalls:
 		var at := Props.relative_transform(stall, village)
 		l.icicles(at * PackedVector3Array([Vector3(-1.1, 1.93, 0.8), Vector3(1.1, 1.93, 0.8)]), 0.3, FairyLights.MERRY)
-		t.garland(at * Trimmings.swag(Vector3(-0.92, 0.72, 0.44), Vector3(0.0, 0.72, 0.44), 0.18), 0.07)
-		t.garland(at * Trimmings.swag(Vector3(0.0, 0.72, 0.44), Vector3(0.92, 0.72, 0.44), 0.18), 0.07)
-		for x: float in [-0.92, 0.0, 0.92]:
-			t.bow(at * Vector3(x, 0.74, 0.5), 0.3, at.basis)
+		# Keep the green garland below the children's reading cards on the
+		# bread stall. The bow at the middle used to hide "jam" and "egg".
+		var rail := .38 if stall == village.stalls[0] else .72
+		for side: float in [-1., 1.]:
+			t.garland(at * Trimmings.swag(Vector3(0, rail, .44), Vector3(.92 * side, rail, .44), .18), .07)
+		for x: float in [-.92, 0., .92]:
+			t.bow(at * Vector3(x, rail + .02, .5), .3, at.basis)
 	for post: Vector3 in village.lantern_posts:
 		_wind_round(t, l, post, 0.2, 1.95)
 		t.bow(post + Vector3(0, 1.98, 0.13), 0.5)
