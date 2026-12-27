@@ -6,7 +6,7 @@ Updated on 27 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `49592f3` (9,919 checks and the count guard, 0 failures), since 27 December (UTC). New for every family: [your paths](VILLAGE_WALK.md) and [your planting](VILLAGE_PLANTING.md). New **in the trial garden only**: [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md). Before it: `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `918d35c` (9,928 checks and the count guard, 0 failures), since 27 December (UTC). New for every family: [your market square](MARKET_SQUARE.md). Before it: `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -16,7 +16,11 @@ Three sessions worked on this: the lead (this page), environmental discoveries (
 
 ## New in this round
 
-### 0. Your paths, your planting and all the orchard trees are live
+### 0. Your market square is live
+
+`codex/market-square` (`96b3dea`) went in as you made it, with the material sheet baked again. All your taps passed on the combined build, and one more: helping at Christmas in landscape. [What the lead looked at](MARKET_SQUARE.md#the-leads-review).
+
+### 0a. Your paths, your planting and all the orchard trees are live
 
 `codex/orchard-canopies` (`791e32d`) and `codex/storybook-landscaping` (`7d0baab`) went in as you made them, with nothing changed. The lead walked the combined garden again in both shapes: the cottage fork, the piano, the figs, the sheepfold, twelve doors, the spruce in winter and the bluebird tree. What was looked at and measured is at the end of each of the three documents. The crash you saw once did not come back in five more whole runs of the suite.
 
