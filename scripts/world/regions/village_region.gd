@@ -12,13 +12,13 @@ const StallCover := preload("res://scripts/world/stall_cover.gd")
 ## Wide enough for the chalk parade to go right round the fountain.
 const SQUARE_RADIUS := 8.4
 ## Stalls in two tidy rows facing each other across the fountain:
-## [position, awning, goods on the counter]. They stand back far enough
+## [position, awning] for bread, greens, fruit and pantry. Leave room
 ## for a lane between their counters and the festival parade's loop.
 const STALLS := [
-	[Vector3(-5.6, 0, -2.3), "awning_blue", ["bread"]],
-	[Vector3(-5.6, 0, 2.3), "awning_red", ["food_cabbage", "food_pumpkin", "food_carrot", "food_onion"]],
-	[Vector3(5.6, 0, -2.3), "awning_green", ["food_apple_red", "food_pear", "food_apple_green", "food_plum", "food_grapes"]],
-	[Vector3(5.6, 0, 2.3), "awning_red", ["food_cheese_wheel", "food_honey", "food_jam", "food_honey"]],
+	[Vector3(-5.6, 0, -2.3), "awning_blue"],
+	[Vector3(-5.6, 0, 2.3), "awning_red"],
+	[Vector3(5.6, 0, -2.3), "awning_green"],
+	[Vector3(5.6, 0, 2.3), "awning_red"],
 ]
 
 var _pantry_labels: Node3D # labels on Mrs. Ruth's pantry shelf, once made
@@ -59,6 +59,7 @@ var goods: Array[Array] = []
 var birds: Array[Wanderer] = []
 var lantern_posts: Array[Vector3] = []
 var flour_cart: Node3D
+var _shared_apples: MeshInstance3D
 var _stall_labels: Node3D # the labels the child made for Tobias's stall
 var _baking: Node3D # the fire and fresh loaves, on baking day
 ## Villagers by id: [wanderer, home position, home radius, current anchor id].
@@ -95,7 +96,7 @@ func build() -> void:
 		var at: Vector3 = STALLS[i][0]
 		var side := signf(at.x)
 		# West stalls face east, east stalls face west: both toward the fountain.
-		_stall(at, -side * PI / 2.0, STALLS[i][1], STALLS[i][2])
+		_stall(at, -side * PI / 2.0, STALLS[i][1], i)
 		# Spare stock stacked neatly behind each stall, on the cobbles.
 		Props.place(self, ["barrel", "crate", "barrel", "crate"][i], at + Vector3(side * 1.05, 0, -0.45), 0.0)
 		Props.place(self, "sack", at + Vector3(side * 1.05, 0, 0.45), side * 0.3)
@@ -215,6 +216,7 @@ func build() -> void:
 	_villager("amos", World.look_for("amos"), Vector3(10.0, 0, -8.6), 0.8)
 	_harvest_square()
 	_workshop_yard(Vector3(10.8, 0, -9.9))
+	preload("res://scripts/world/trade_traces.gd").build(self)
 	_pantry_shelf(Vector3(8.7, 0, 4.3))
 	# Neighbours going about their day (ambient, no conversation yet).
 	var folk: Array = Content.get_world("characters").get("villagers", [])
@@ -398,50 +400,47 @@ func _room_door(b: Node3D, prompt: String, room_id: String, anchor: String) -> v
 
 
 ## Market stall: counter, produce, and a striped awning.
-func _stall(at: Vector3, rot: float, awning: String, wares: Array) -> void:
+func _stall(at: Vector3, rot: float, awning: String, index: int) -> void:
 	var root := Node3D.new()
 	root.position = at
 	root.rotation.y = rot
 	add_child(root)
 	VillageArt.stall(root, awning)
 	stalls.append(root)
-	if wares == ["bread"]:
-		var bread := CraftedProps.bread_stall_goods(root, Vector3(0, 0.8, 0.05)) # Tobias's bread
-		goods.append(StallCover.measure(bread, root))
-		_stall_labels = Node3D.new()
-		_stall_labels.name = "StallLabels"
-		root.add_child(_stall_labels)
-		# From Thursday of the first week the child can label what's on it.
-		var label := Interactable.create(root, Vector3(0, 0, 1.2), "Label the market stall", func() -> void:
-			_open_stall(0)
-			get_tree().call_group("main", "start_activity_here", "market_labels", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
-		label.round_thing(Vector3(0, 0.9, 0.3), Vector2(1.0, 0.5)) # the goods on the counter
-		label.conditions = [{"day_at_least": 4}, {"fact": "village.stall_labels", "exists": false}]
-		label.guide_jobs.append("market_labels")
-		# From the second week the child can shop here, counting out coins.
-		var shop := Interactable.create(root, Vector3(0.7, 0, 1.2), "Buy food for supper", func() -> void:
-			_open_stall(0)
-			get_tree().call_group("main", "start_activity_here", "market_buy", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
-		shop.round_thing(Vector3(0.5, 0.9, 0.3), Vector2(0.8, 0.5))
-		shop.conditions = [{"day_at_least": 8}, {"not": {"fact": "home.bought_day", "is_today": true}}]
-		shop.guide_jobs.append("market_buy")
-		# In the market week Mr. Tobias has work here: weighing, counting, minding.
-		var help := Interactable.create(root, Vector3(-0.7, 0, 1.2), "Help at the bread stall", func() -> void:
-			_open_stall(0)
-			_start_job(BREAD_STALL_JOBS, root.global_position + Vector3(0, 1.0, 0), tr("Mr. Tobias has everything in hand today.")), 0.7, 1.6)
-		help.round_thing(Vector3(-0.5, 0.9, 0.3), Vector2(0.8, 0.5))
-		help.conditions = [{"day_at_least": 37}]
-		for job: Array in BREAD_STALL_JOBS:
-			help.guide_jobs.append(job[1])
-		return
-	# The produce, spread along the counter (crates a little smaller).
-	var laid := Node3D.new()
-	root.add_child(laid)
-	for i in wares.size():
-		var x := -0.6 + i * 1.2 / maxf(wares.size() - 1, 1)
-		var food := str(wares[i]).begins_with("food_")
-		Props.place(laid, wares[i], Vector3(x, 0.8, 0.05 + (0.08 if i % 2 else -0.06)), i * 0.7, 1.0 if food else 0.75)
+	var laid := preload("res://scripts/world/market_goods.gd").new().lay(root, index)
 	goods.append(StallCover.measure(laid, root))
+	if index == 2:
+		_shared_apples = laid.get_node("ApplesForNeighbours")
+	if index != 0:
+		return
+	_stall_labels = Node3D.new()
+	_stall_labels.name = "StallLabels"
+	root.add_child(_stall_labels)
+	# From Thursday of the first week the child can label what's on it.
+	var label := Interactable.create(root, Vector3(0, 0, 1.2), "Label the market stall", func() -> void:
+		_open_stall(0)
+		get_tree().call_group("main", "start_activity_here", "market_labels", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
+	label.round_thing(Vector3(0, 0.9, 0.3), Vector2(1.0, 0.5)) # the goods on the counter
+	label.conditions = [{"day_at_least": 4}, {"fact": "village.stall_labels", "exists": false}]
+	label.guide_jobs.append("market_labels")
+	# From the second week the child can shop here, counting out coins.
+	var shop := Interactable.create(root, Vector3(0.7, 0, 1.2), "Buy food for supper", func() -> void:
+		_open_stall(0)
+		get_tree().call_group("main", "start_activity_here", "market_buy", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
+	# From the bridge the two halves are almost one behind the other.
+	# Stagger the targets across the counter, from the edge of the nut
+	# bowl to the back of the bread basket, including the picture above it.
+	shop.round_thing(Vector3(.55, 1., .27), Vector2(.68, .4))
+	shop.conditions = [{"day_at_least": 8}, {"not": {"fact": "home.bought_day", "is_today": true}}]
+	shop.guide_jobs.append("market_buy")
+	# In the market week Mr. Tobias has work here: weighing, counting, minding.
+	var help := Interactable.create(root, Vector3(-0.7, 0, 1.2), "Help at the bread stall", func() -> void:
+		_open_stall(0)
+		_start_job(BREAD_STALL_JOBS, root.global_position + Vector3(0, 1.0, 0), tr("Mr. Tobias has everything in hand today.")), 0.7, 1.6)
+	help.round_thing(Vector3(-.6, .91, -.16), Vector2(.68, .4))
+	help.conditions = [{"day_at_least": 37}]
+	for job: Array in BREAD_STALL_JOBS:
+		help.guide_jobs.append(job[1])
 
 
 ## Late in the day a cloth lies over it, but nothing is ever closed.
@@ -462,17 +461,17 @@ func _sync_stall_labels() -> void:
 		if want and have == null:
 			var tag := Node3D.new()
 			tag.name = "Label_" + word
-			tag.position = Vector3(spots[word], 0.66, 0.37)
+			tag.position = Vector3(spots[word], 0.64, 0.394)
 			_stall_labels.add_child(tag)
-			MeshKit.box(tag, Vector3(0.32, 0.13, 0.01), Vector3.ZERO, "cloth_cream")
+			MeshKit.box(tag, Vector3(0.33, 0.17, 0.014), Vector3.ZERO, "cloth_cream")
 			var text := Label3D.new()
 			text.text = word
 			text.font = UiStyle.font()
 			text.font_size = 64
-			text.pixel_size = 0.0026
+			text.pixel_size = 0.00235
 			text.modulate = Color("3b3430")
 			text.outline_size = 0
-			text.position = Vector3(0, 0, 0.008)
+			text.position = Vector3(0, 0.013, 0.011)
 			tag.add_child(text)
 		elif not want and have:
 			have.free()
@@ -536,6 +535,10 @@ func sync_with_world() -> void:
 	if _bellhaven_sign:
 		_bellhaven_sign.visible = Roads.place_open("city")
 	_sync_stall_labels()
+	if _shared_apples:
+		# A few mornings after sharing, the neighbours can still take an apple.
+		var picked := int(WorldState.get_fact("harvest.apples", -10))
+		_shared_apples.visible = picked > 0 and Days.current_day > picked and Days.current_day <= picked + 3
 	if _pantry_labels:
 		_pantry_labels.visible = WorldState.has_fact("village.pantry_labels")
 	if _tables:

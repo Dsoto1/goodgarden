@@ -12,6 +12,7 @@ static func run(suite: Node, main: Main) -> void:
 	var still: bool = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", false)
 	_clock(suite)
+	_market(suite, world)
 	_light(suite, world)
 	_home(suite, world)
 	await _village(suite, world)
@@ -22,6 +23,46 @@ static func run(suite: Node, main: Main) -> void:
 	_notices(suite, main)
 	Settings.set_value("reduced_motion", still)
 	_morning(world, 2)
+
+
+## Measure the art after the fixed scenery has been combined. The cloth
+## needs a separate height for each arrangement, even on an empty day.
+static func _market(suite: Node, world: World) -> void:
+	var square: Region = world.regions.village
+	var fruit: MeshInstance3D = square._shared_apples
+	var old: Variant = WorldState.get_fact("harvest.apples")
+	var day := Days.current_day
+	var fits := true
+	for groups: Array in square.goods:
+		if groups.size() < 3:
+			fits = false
+		for item: Array in groups:
+			var box: Rect2 = item[0]
+			if not Rect2(-.9, -.35, 1.8, .7).encloses(box) or item[1] > 1.44:
+				fits = false
+	suite.check(fits and square.goods.size() == 4, "four stalls leave the hems of the night cloth clear")
+	suite.check(fruit.mesh != null and fruit.mesh.get_surface_count() == 1, "the neighbours' apples can appear after static batching")
+	Days.current_day = 71
+	WorldState.set_fact("harvest.apples", 71)
+	square.sync_with_world()
+	suite.check(not fruit.visible, "the picking day itself still has the regular fruit display")
+	for d in [72, 74, 75]:
+		Days.current_day = d
+		square.sync_with_world()
+		suite.eq(fruit.visible, d <= 74, "the neighbours' share lasts three mornings (day %d)" % d)
+	WorldState.clear_fact("harvest.apples")
+	Days.current_day = 72
+	square.sync_with_world()
+	suite.check(not fruit.visible, "without picking, the stall has no gift")
+	Days.current_day = day
+	if old != null:
+		WorldState.set_fact("harvest.apples", old)
+	square.sync_with_world()
+	var traces := square.get_node("TradeTraces") as MeshInstance3D
+	_morning(world, 7)
+	suite.check(not traces.visible, "rain washes the two doorsteps clean")
+	_morning(world, 2)
+	suite.check(traces.visible and not traces.is_processing(), "dry doorsteps share one still surface")
 
 
 static func _clock(suite: Node) -> void:
