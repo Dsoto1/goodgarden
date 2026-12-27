@@ -99,3 +99,15 @@ XDG_DATA_HOME="$(mktemp -d)" godot --headless --fixed-fps 60 --path . res://test
 ```
 
 For the portrait walk, repeat the last yard command at 768x1024 with a new data directory. To try enlarged text, add `--text=1.6` after the scene's `--`. On an iPad, check the first turn into each clearing, rotate the device while on a branch, and try returning from a practice activity. Watch whether a child can find the next tree and make their way home without a spoken instruction.
+
+## The lead's review
+
+27 December. Merged with [the planting](VILLAGE_PLANTING.md) and walked again as one garden, on Godot 4.3 for Linux with software rendering. **Simulated, no tablet.**
+
+![The fig tree, the apple trees and the bluebird tree together, landscape and portrait](orchard-trees/lead-together.jpg)
+
+- **The tree in its new place:** seen from the door, the beds, the fork, the lane and the pond path, in both shapes. It hides neither the child nor the way to the village, and it stands beside the fig tree without covering it. A tap on the bird and a tap on the crown both opened the meadow.
+- **The paintings:** all four clearings, ten boughs, the arbour and the map looked at in 1280 × 720, 1024 × 768 with the oldest level, and 768 × 1024 with text at 1.6. Nothing cut off, nothing stretched, no scrolling. No two pictures on a bough look alike.
+- **The gate:** still the trial garden only. In a child's own garden there is no tree, no button and no shelf; the test that holds this passed.
+- **Cost:** the five paintings add 2.35 MB to the download, which was 76 MB before. They are read only when the orchard is opened.
+- **Nothing was changed.**

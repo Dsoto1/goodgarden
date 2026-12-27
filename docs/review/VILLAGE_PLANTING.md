@@ -83,3 +83,31 @@ Godot 4.3 completed **9,836 checks with zero failures**, including the count gua
 An earlier headless run crashed after the calendar tests with a thread access error while other tests were running. A fresh full run of the same files passed, including 225 valley discovery checks. The cause of the crash is unconfirmed. Headless logs still contain the dummy mesh, scene tree, axis, save refusal and shutdown diagnostics seen on the path branch. The rendered walks reported no script or engine errors.
 
 `codex/storybook-landscaping` includes `codex/village-sightlines` at `8ffde13`. Integrate that history once. The Learning Orchard's bluebird tree is separate. Preserve both sets of tests at integration, check the garden fork with the trial tree enabled, then repeat the route and fig game on a physical tablet. These desktop views cannot establish device frame time, memory or battery use.
+
+## The lead's review
+
+27 December, on the combined build with the bluebird tree. **Simulated, no tablet.**
+
+![The three apple trees behind the piano in spring and at harvest](village-planting/lead-seasons.jpg)
+
+- The planting walk passed in 1024 × 768 (Light), 768 × 1024 (Light, less motion) and 1152 × 768 (Balanced). All five figs land in the basket. The three trees were looked at young, in blossom, in summer, at harvest and in snow.
+- **Drawing work, against the game that was live before (`0f195a8`),** same places, same settings as your table. Between the two stand your path fixes and your planting:
+
+| View | Draws before | Draws now | Primitives |
+| --- | ---: | ---: | ---: |
+| Piano approach | 558 | 481 | +3.2% |
+| On the keys | 534 | 457 | +3.5% |
+| Cottage | 730 | 675 | +1.8% |
+| Pond | 560 | 474 | +2.2% |
+| Pets' pen | 518 | 459 | +3.0% |
+| Mill | 450 | 440 | +2.3% |
+| Sheepfold | 379 | 371 | −0.8% |
+| Miriam's gate | 625 | 627 | −0.2% |
+| Chapel | 394 | 395 | +1.2% |
+| Village square | 400 | 389 | −0.2% |
+
+- **Building it:** all five borders and both grasses take about 20 ms the first time on this machine, an apple tree about 3 ms. The days the trees change cost between 5 and 11 ms, once.
+- **The rehearsal sheet:** baked again on the combined build. It holds the same materials as yours, so yours stayed.
+- **Loading in a browser** (Chromium with software rendering, a saved garden, each build in turn): from the tap to the garden 52 s before and 52 s now, on average over four openings each. The title took 9.1–11.4 s before and 9.3–11.7 s now; on average the new build is about a second slower there, and the download itself is not the reason. A real tablet still has to be timed.
+- **The crash you saw once:** three whole runs in one process, one split over three, and GitHub's own run all ended well (9,919 checks and the count guard). The game and its tests start no thread of their own, so it points to the engine or the machine. Keep the log if it comes back.
+- **Nothing was changed.**

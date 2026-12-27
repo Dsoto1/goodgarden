@@ -6,7 +6,7 @@ Updated on 27 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `0f195a8` (9,820 checks, 0 failures), since 27 December (UTC). New for every family: [your storybook cast](STORYBOOK_CAST.md). The Orchard with your case of six keepsakes and the first celebration are in it, **in the trial garden only**. Before it: `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`, `9e16b7c`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `49592f3` (9,919 checks and the count guard, 0 failures), since 27 December (UTC). New for every family: [your paths](VILLAGE_WALK.md) and [your planting](VILLAGE_PLANTING.md). New **in the trial garden only**: [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md). Before it: `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -16,7 +16,11 @@ Three sessions worked on this: the lead (this page), environmental discoveries (
 
 ## New in this round
 
-### 0. Your storybook cast is live
+### 0. Your paths, your planting and all the orchard trees are live
+
+`codex/orchard-canopies` (`791e32d`) and `codex/storybook-landscaping` (`7d0baab`) went in as you made them, with nothing changed. The lead walked the combined garden again in both shapes: the cottage fork, the piano, the figs, the sheepfold, twelve doors, the spruce in winter and the bluebird tree. What was looked at and measured is at the end of each of the three documents. The crash you saw once did not come back in five more whole runs of the suite.
+
+### 0b. Your storybook cast is live
 
 `codex/storybook-cast` (`b5c3327`) went in as you made it. [What the lead looked at, and the one thing changed](STORYBOOK_CAST.md#the-leads-review): the knot of the headscarf sits a little further back over long hair, which had grown over it. The 29 cat messages you left for a separate look were a real mistake of the village round, and are mended.
 
@@ -77,7 +81,7 @@ The first page of a new child, the learning pages and the orchard open without t
 
 ## Decisions that need you
 
-1. **Is the orchard ready for a child's own garden?** On the [preview branch](ORCHARD_TREES.md) the learning tree stands behind the sign bench and *My orchard* is under the backpack's pockets, both in the trial garden only. One line opens them for everybody (`orchard_gate.gd`).
+1. **Is the orchard ready for a child's own garden?** The [learning tree](ORCHARD_TREES.md) stands behind the sign bench and *My orchard* is under the backpack's pockets, both in the trial garden only. One line opens them for everybody (`orchard_gate.gd`).
 2. **The painted front and the wide orchard.** Your meadow has three trees. Should the other seven subjects get painted trees too, or is "All the trees" the right second step? Its trees and wreaths are drawn in code (`orchard_paint.gd`).
 3. **The tree called Reading** opens the book of sharing, as you painted it. A reading bough would tell a child more clearly what is behind it. `painted_orchard.gd` can lay any subject on a bough.
 4. **The bookmark remembers reading, as you wrote, and is no award.** The owner's rule is that faith is never scored. So it comes with "We read together" and the family's words, without a ribbon, confetti or "You did it". Prayers leave nothing. Does that feel right?

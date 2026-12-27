@@ -84,3 +84,14 @@ The wider view at the bend costs 65 extra draws and shows the next stretch of pa
 - Both window shapes ran with low scenery, portrait with Less motion. On a physical tablet, try the sheep path both ways with the backpack closed, then after opening and closing it. Take a second look behind the spruce and at the grain bin as the hens come home.
 - The 538 sampled positions produced 274 in-frame centre checks. Seven selected Dot during the original homecoming in this run. After separating the greeting spots the same survey returned zero mismatches. A separate simulated press on the door during the greeting opened the Hen House in landscape and portrait.
 - The full game also contains distant regions, seasonal activities and moving townspeople outside these samples. The bluebird tree in the Learning Orchard is a separate change. The combined release will need its own run.
+
+## The lead's review
+
+27 December, on the combined build with the bluebird tree. **Simulated, no tablet.**
+
+![The cottage fork, the lane, the chapel turn and the sheepfold in portrait](village-walk/lead-portrait.jpg)
+
+- All six walks passed again: lanes, doors and winter, in 1024 × 768 and in 768 × 1024 with less motion. Eight piano keys in order, the manger, the sheep path both ways, both ends of the road sign, twelve doors.
+- The survey gave the same result as yours: 538 stops, 274 targets, no mismatch.
+- In portrait the chapel sign is large in the picture when a child stands at Honey House's door. The child and the door stay clear of it, so it stays where it is.
+- **Nothing was changed.**
