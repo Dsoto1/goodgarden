@@ -250,7 +250,11 @@ static func _meeting(suite: Node, main: Main, story: Story) -> void:
 	var garden := story.garden
 	var figure := Node3D.new()
 	story.take_part("risen_jesus", figure)
+	var with_jars := func() -> bool: return story.people.values().any(func(who: People) -> bool: return who.has_node("Jar") and (who.get_node("Jar") as Node3D).visible)
+	story.begin("sunday_news", true)
+	var carried: bool = with_jars.call()
 	story.begin("sunday_meeting", true)
+	suite.check(carried and not with_jars.call(), "they bring the spices to the tomb, and meet him with empty hands")
 	Engine.time_scale = 12.0
 	await _until(suite, func() -> bool: return story.time > 38.0)
 	Engine.time_scale = 1.0

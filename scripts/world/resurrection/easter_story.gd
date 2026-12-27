@@ -498,6 +498,8 @@ func _somebody(id: String, at: Vector3, deg: float) -> People:
 	if not (_flow and it.visible and Vector2(it.position.x - at.x, it.position.z - at.z).length() < 0.8):
 		it.place(at, deg_to_rad(deg))
 		it.feel("gentle")
+		if it.has_node("Jar"): # only the scenes that ask for it (_carry)
+			(it.get_node("Jar") as Node3D).hide()
 	it.show()
 	return it
 
@@ -866,6 +868,7 @@ func _sunday_first_light() -> void:
 	var mary := _somebody("mary_magdalene", Vector3(0.1, 0, -5.9) if stay_with_women else Vector3(0.95, 0, -6.6), 0)
 	var other := _somebody("other_mary", Vector3(-0.75, 0, -6.9), 0)
 	for woman: People in [mary, other]:
+		_carry(woman)
 		woman.bow(0.0)
 		woman.hands("heart")
 		woman.feel("wonder")
@@ -1153,8 +1156,10 @@ func _water() -> void:
 			pour.queue_free())
 
 
+## A jar of spices in her hands, for this scene.
 func _carry(woman: People) -> void:
 	if woman.has_node("Jar"):
+		(woman.get_node("Jar") as Node3D).show()
 		return
 	var work := preload("res://scripts/world/resurrection/stone_work.gd").new(true)
 	Things.jar(work, Vector3.ZERO, 0.82, Things.CLAY if woman.who == "mary_magdalene" else Color("d8c2a0"))
