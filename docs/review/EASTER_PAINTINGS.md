@@ -8,7 +8,7 @@ godot --path . res://tools/easter_preview.tscn -- --painted --play=sunday_meetin
 godot --path . res://tools/easter_preview.tscn -- --painted --check-paintings
 ```
 
-Pause to linger. Go on skips to the following scene. P toggles the developer panel. Omit `--painted` to compare the original staging. Add `--stay` for [another way to leave the news and the meeting](EASTER_PROTOTYPE.md#two-endings-to-compare).
+Pause to linger. Go on skips to the following scene. P toggles the developer panel. Omit `--painted` to compare the original staging. Add `--first-ending` for the first timing, with the meeting at 29–46 seconds; the owner chose [the longer one](EASTER_PROTOTYPE.md#the-chosen-ending) on 27 December 2026.
 
 ## Good Friday · Matthew 27:57–61
 
@@ -32,7 +32,7 @@ At 10.5–19 seconds the angel gestures towards the opening. Let the child see t
 
 ![The women kneeling before the risen Jesus](easter-paintings/sunday_meeting.jpg)
 
-At 29–46 seconds, the women kneel and look up. Jesus meets their eyes in daylight. His feet are on the path. The garden beyond is still visible. This painting does not fill the 3D casting slots before or after the close-up.
+At 29–60 seconds, until they rise, the women kneel and look up. Jesus meets their eyes in daylight. His feet are on the path. The garden beyond is still visible. This painting does not fill the 3D casting slots before or after the close-up.
 
 ## Editorial choices for discussion
 

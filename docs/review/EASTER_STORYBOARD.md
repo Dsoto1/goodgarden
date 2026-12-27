@@ -39,10 +39,10 @@ Each scene is one of three kinds:
 | 9 | Before the sun | Place | Matthew 28:1 (toward dawn); John 20:1 (still dark) | Deep blue over the garden, and one star. First one bird, then more. | watches |
 | 10 | Up through the olive trees | Bible | Matthew 28:1 | The two Marys walk ahead with a lamp and their jars. The child may follow. | walks |
 | 11 | The stone | Bible | Matthew 28:2-3 | The leaves tremble. A white light comes down to the stone, the stone rolls back, the light rests on top of it. **The angel does this. No tap can.** | watches |
-| 12 | The news | Bible | Matthew 28:5-7 | The women come to the open door, afraid at first. The light is quiet above them. They look in. | watches |
+| 12 | The news | Bible | Matthew 28:5-7 | The women come to the open door, afraid at first. The light is quiet above them. They look in, side by side at the open door. | watches |
 | 13 | The first sunlight | Place, at 28:6 | Matthew 28:6; the linen, Luke 24:12 and John 20:5-7 | The sun slides through the doorway and along the wall until it lies on the ledge. Folded linen, and nobody there. | watches |
 | 14 | The empty tomb | Free | Matthew 28:6 | The child may go in, look round, and stay as long as they like. | walks |
-| 15 | **They meet Jesus** | Bible | Matthew 28:8-10 | The women hurry away, afraid and full of joy. On the path they stop. We see their faces: they know him. They kneel at his feet. The longest scene, with nothing else moving. | watches from near by |
+| 15 | **They meet Jesus** | Bible | Matthew 28:8-10 | The women hurry away, afraid and full of joy. On the path they stop. We see their faces: they know him. They kneel at his feet, and rise full of joy. The picture stays with the two of them to the end. The longest scene, with nothing else moving. | watches from near by |
 | 16 | The sun is up | Place | none | Gold spreads from the hilltop to the whole garden. | watches |
 | 17 | The lilies open | Place | none | From the tomb outwards, clump after clump. | watches |
 | 18 | Home to the village | Place | "go and tell", 28:7 and 28:10, is only echoed | The same cross, now with white cloth and lilies. Bells. A long table with bread for everybody. | watches |
@@ -60,6 +60,9 @@ Each scene is one of three kinds:
   [painting](EASTER_PAINTINGS.md) shows him, and only when the preview is asked for
   the paintings. The preview can show a written
   label there. A figure can be handed to the scene later without changing it.
+- **The news and the meeting end with the women**, not on the light or the open
+  path. The owner chose this on 27 December 2026
+  ([both ways](EASTER_PROTOTYPE.md#the-chosen-ending)). The questions below stay open.
 - The angel is a soft white light on the stone, without a face or an outline, so
   nothing half-made can frighten a child. Astra's painting shows a young man in white.
 - No soldiers, no earthquake shake of the camera, no thunder, no darkness beyond dusk.
