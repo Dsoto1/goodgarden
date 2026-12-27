@@ -6,7 +6,7 @@ Updated on 26 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `9e16b7c` (9,497 checks, 0 failures), since 27 December (UTC). The Orchard and the first celebration are in it, **in the trial garden only**. Before it: `1e11f9c`, `486fa09`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `a062f12` (9,529 checks, 0 failures), since 27 December (UTC). The Orchard with your case of six keepsakes and the first celebration are in it, **in the trial garden only**. Before it: `9e16b7c`, `1e11f9c`, `486fa09`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -90,7 +90,7 @@ For the owner: nothing open but the first try on a real tablet.
 
 ## What was tested
 
-- **The whole game:** 9,497 checks, 0 failures (181 more than `1e11f9c`), here and on GitHub. The content check and the learning map's own check find nothing wrong.
+- **The whole game:** 9,529 checks, 0 failures (213 more than `1e11f9c`), here and on GitHub. The content check and the learning map's own check find nothing wrong.
 - **Families that play already:** the version before (`5aedfe7`) made two gardens with plans, a unit, records, a letter already read, and a plan waiting for a closed garden. The new version opened them, closed at once after a lesson, came back, went on to the next morning, copied both and brought them in again. The older version could still read what the new one had kept. Nothing was lost and neither child's garden touched the other (49 checks).
 - **The preview kept apart:** the whole way from a planned unit to the ribbon in the scrapbook is played in the trial garden, and a child's own garden beside it is checked for any trace of it. There is none.
 - **Real taps** through a parent's whole way and a child's, at two letter sizes, simulated at 1024×768.
