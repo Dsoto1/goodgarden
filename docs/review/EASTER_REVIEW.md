@@ -4,6 +4,24 @@ Astra's four paintings (`codex/easter-paintings`, `5e0868a`) on the Easter proto
 (`claude/resurrection-garden`, `55d3acb`). Everything stays in the preview tool on those
 branches. **Nothing of Easter is in `main` or in the live game.**
 
+## Since then: mended, and a second ending to compare
+
+`claude/resurrection-garden` now holds the paintings and the answers to this page (`07df6ee`; its
+session reports 9,460 checks, 0 failures). The lead ran its 143 Easter checks and Astra's painting
+check again, all clean, and looked at the changed scenes.
+
+![The second ending: after the painting only the women's faces; after the angel only the women and the open door](easter-review/the-other-ending.jpg)
+
+- **Done:** the clothes and ages follow the paintings, veils, boots and sleeves are mended, Mary
+  Magdalene stands right in the news, the dawn is blue, Friday's lamp is by the door.
+- **To choose, for Astra and the owner:** the ending as Astra set it, or the one above. Both play:
+  `godot --path . res://tools/easter_preview.tscn -- --painted --play=sunday_meeting`, and the same
+  with `--stay`. **The lead recommends the second**: Jesus is never gone from an open path, and the
+  angel does not turn back into a light.
+- Small: in the second ending Mary Magdalene hides the other Mary for a moment after the angel.
+
+What follows is the review as it was written, before these changes.
+
 ## What works
 
 - **The four paintings belong together.** The same two faces, plum and ivory wraps, one tomb,
