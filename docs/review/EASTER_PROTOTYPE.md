@@ -119,6 +119,10 @@ story could be one sitting or three days. Nothing is remembered.
 **The child causes nothing.** The stone, the morning and the lilies follow the story's
 clock. A test goes through everything that answers to a finger in the garden.
 
+The garden was [planted anew](RESURRECTION_GARDEN.md#what-grows-here-and-why) after the recordings
+above were made: they still show the old scatter of grass and flowers. The pictures show the new
+one. In the village the child now stands clear of the narcissi that came with main.
+
 Changed in the garden itself: nine more lights, `stone.roll_shut(seconds)` for the burial,
 lilies as buds, and the closed end of the tomb's vault. The garden's own preview works as before.
 
@@ -148,10 +152,10 @@ the next; pause and skip in the middle of the stone's way, both shut and open; t
 what a finger can reach; the empty tomb and the seat; where the women kneel, and the picture on
 a 4:3 tablet; the chosen ending, with neither Mary hiding the other, lying down or upright, and
 the first staging; the child in the picture as the women stop; shoes and sleeves under the robes; Less motion; the Light picture; and that stopping, the map, or going to the title
-leaves the valley, the save and the garden as they were. The garden's own 83 checks still pass.
+leaves the valley, the save and the garden as they were. The garden's own 88 checks pass too.
 
-The whole suite passes on this code: 9,466 checks, no failures, and the content validator is
-clean. `MIN_CHECKS` went from 9,316 (main `0a986f8`) to 9,465: add 149 to the others' (83 for
+The whole suite passes on this code: 10,074 checks, no failures, and the content validator is
+clean. `MIN_CHECKS` went from 9,919 (main `f1b324b`) to 10,073: add 154 to the others' (88 for
 the garden, 66 for the story). Astra's own check of the paintings passes with both endings, and
 in portrait with Less motion on Light.
 

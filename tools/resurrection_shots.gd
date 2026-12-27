@@ -3,6 +3,8 @@ extends Node
 ## game, and measures what it costs. Not part of the game.
 ##   xvfb-run godot --path . --rendering-driver opengl3 res://tools/resurrection_shots.tscn -- --out=/abs/dir
 ## --only=03,04    some of the pictures     --stone    frames of the rolling stone
+## --walk          the paths both ways through the child's own camera, buttons showing, and
+##                 whether a finger finds everything; the planting plan from above as well
 ## --measure       draws, memory and frame times instead of pictures
 ## --quality=low   another picture quality
 
@@ -14,6 +16,7 @@ var only: PackedStringArray = []
 var main: Main
 var world: World
 var gate: Gate
+var _tried := 0
 
 
 func _arg(name: String) -> String:
@@ -48,6 +51,8 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--measure" in args:
 		await _measure()
+	elif "--walk" in args:
+		await _walk()
 	elif "--stone" in args:
 		await _rolling()
 	else:
@@ -136,6 +141,77 @@ func _pictures() -> void:
 	await _wait(50)
 	await _shot("09_from_the_seat")
 	gate.leave()
+
+
+## Every path, there and back, at the child's own height and with the buttons on.
+const STOPS := [
+	[19.0, 4.8, 13.0, 4.8], [12.5, 4.8, 7.0, 4.1], [7.0, 4.1, 3.2, 1.3], [3.2, 1.3, 0.6, -4.0], [0.4, -4.4, 0.0, -8.0], # up to the tomb
+	[0.2, -5.6, 1.2, -1.8], [1.2, -1.8, 4.4, 2.4], [4.4, 2.4, 10.0, 4.8], [10.6, 4.9, 17.0, 4.7], # and back
+	[3.2, 2.7, -3.4, 4.6], [-3.4, 4.6, -6.2, 4.4], [-7.4, 3.6, -9.0, 1.0], [-9.0, 0.8, -5.6, -3.1], [-5.2, -3.4, -1.0, -5.8], # the quiet way round
+	[-1.4, -5.6, -6.0, -3.0], [-8.2, -1.4, -8.8, 2.4], [-6.6, 4.4, 0.0, 3.6],
+]
+
+
+func _walk() -> void:
+	gate = Gate.new()
+	gate.build(world)
+	gate.enter()
+	gate.garden.show_state("open_garden")
+	gate.garden.rest_stone(true)
+	if only.is_empty() or only.has("plan"):
+		await _plan()
+	for i in STOPS.size():
+		var a := Vector3(STOPS[i][0], 0, STOPS[i][1])
+		var b := Vector3(STOPS[i][2], 0, STOPS[i][3])
+		_stand(a, rad_to_deg(atan2(a.x - b.x, a.z - b.z)))
+		await _shot("w%02d" % i)
+		await _finger(i)
+
+
+## Does a tap in the middle of each thing near the child find that thing?
+func _finger(stop: int) -> void:
+	var cam := world.rig.camera
+	var screen := get_viewport().get_visible_rect().grow(-25)
+	for item: Interactable in gate.garden.find_children("*", "Interactable", true, false):
+		var seen := item.patches(cam)
+		if not item.is_available() or seen.is_empty() or cam.is_position_behind(item.middle()):
+			continue
+		var away := item.global_position.distance_to(world.player.global_position)
+		var pos := seen[0].get_center()
+		if away < 0.75 or away > 4.8 or not screen.has_point(pos):
+			continue
+		_tried += 1
+		var hit := world.player._thing_at(pos)
+		if hit != item:
+			print("finger: stop %d, %s, found %s" % [stop, item.prompt, hit.prompt if hit else "the ground"])
+	if stop == STOPS.size() - 1:
+		print("finger: %d targets tried" % _tried)
+
+
+## Straight down, without the crowns: what grows where.
+func _plan() -> void:
+	var over := Camera3D.new()
+	over.projection = Camera3D.PROJECTION_ORTHOGONAL
+	over.size = 25.0
+	over.far = 60.0
+	world.add_child(over)
+	over.global_position = Gate.PLACE + Vector3(4.0, 40, 1.5)
+	over.rotation.x = -PI / 2
+	over.make_current()
+	var crowns := gate.garden.find_children("Olive*", "", true, false)
+	for crown: Node3D in crowns:
+		crown.hide()
+	main.hud.hide()
+	get_viewport().disable_3d = false
+	await _wait(4)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("plan.png"))
+	get_viewport().disable_3d = true
+	main.hud.show()
+	for crown: Node3D in crowns:
+		crown.show()
+	over.queue_free()
+	world.rig.camera.make_current()
 
 
 ## The whole movement as it is played. Start Godot with --fixed-fps 10, so that

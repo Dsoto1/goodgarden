@@ -16,11 +16,58 @@ const MAUVE := Color("c5aede")
 const PURPLE := Color("a88fd0")
 const YELLOW := Color("f7dc76")
 
-## Lilies stand together, a few to a clump: x, z, how many, how wide.
+# --- The planting plan ---------------------------------------------------------
+# Every plant has a reason to grow where it does (docs/design/ART_DIRECTION.md,
+# "Landscape with purpose"). Each row is one group, chosen by hand: x, z, how
+# many, how wide. The sun comes over the eastern rock, so that foot is in shade.
+# Nothing tall stands close before a path, where it would hide it from the child.
+
+## White lilies like deep soil and a little shelter.
 const LILIES := [
-	[-2.7, -7.25, 6, 0.42], [-4.1, -6.5, 5, 0.5], [4.9, -7.0, 5, 0.42], [6.2, -6.2, 4, 0.45],
-	[-1.2, 0.2, 4, 0.4], [3.9, -1.7, 4, 0.42], [8.3, 1.9, 5, 0.5], [-7.7, 4.9, 4, 0.4],
-	[-4.6, 5.8, 5, 0.45], [-10.4, 0.8, 5, 0.5], [7.6, 6.1, 4, 0.45], [13.2, 3.5, 3, 0.3],
+	[-2.7, -7.25, 6, 0.42], [-4.1, -6.5, 5, 0.5], # left of the tomb, where the rock keeps the dew
+	[4.9, -7.0, 5, 0.42], [6.2, -6.2, 4, 0.45], # and right of the round stone
+	[-1.2, 0.2, 4, 0.4], # the one the child waters
+	[3.9, -1.7, 4, 0.42], # at the edge of the olive's shade
+	[8.3, 1.9, 5, 0.5], [13.2, 3.5, 3, 0.3], # at the foot of the rock, along the way in
+	[9.5, 7.9, 4, 0.4], # where the lane's bank comes down
+	[-4.35, 2.75, 5, 0.42], # at the end of the bench, for whoever sits there
+	[-10.4, 0.8, 5, 0.5], [-10.2, 6.2, 4, 0.4], # by the western stone, and under the western olive
+]
+## Yellow flowers want sun: the edge of the terrace, and rock that is warm by noon.
+const YELLOWS := [
+	[2.0, 9.0, 11, 0.75], [3.4, 9.3, 7, 0.55], [6.6, 9.2, 9, 0.7], # along the sunny rim, about the stones
+	[-7.6, 8.9, 9, 0.7], [-8.9, 9.0, 6, 0.5],
+	[-11.7, -1.6, 9, 0.6], [-10.6, -3.4, 6, 0.45], # the foot of the western rock
+	[-5.6, -7.0, 7, 0.45], # and beyond the lilies, by the tomb
+	[8.9, 2.9, 6, 0.4], # where the rock opens to the garden
+]
+## Purple bells keep to the shade: under the olives and along the eastern rock.
+const PURPLES := [
+	[-9.4, -2.9, 8, 0.55], [-7.5, -4.9, 7, 0.5], [6.6, -4.5, 8, 0.55], [8.3, -3.0, 6, 0.45], [-11.9, 5.0, 8, 0.6],
+	[9.3, -1.4, 7, 0.4], [8.6, -5.4, 7, 0.45],
+	[11.6, 6.6, 5, 0.3], [16.3, 6.0, 5, 0.3], # the shady side of the lane
+]
+## Thyme creeps over warm stone, and smells sweet where people sit and pass.
+const THYMES := [
+	[-3.5, -7.9, 5, 0.42], [-5.4, -7.75, 5, 0.45], [-9.6, -5.5, 5, 0.4], [-12.3, -1.2, 5, 0.4], [-12.4, 1.1, 5, 0.45], # the warm foot of the rock
+	[5.7, -7.3, 5, 0.42], [9.9, 0.7, 4, 0.35],
+	[14.6, 3.35, 5, 0.34], [17.6, 3.6, 6, 0.36], [18.9, 6.2, 4, 0.3], # beside the steps and the way in
+	[-5.1, 3.1, 4, 0.28], # by the bench
+	[2.7, 9.6, 5, 0.45], [-9.3, 9.4, 5, 0.45], [9.7, 9.3, 5, 0.42], # about the stones on the rim
+]
+## Open lawn: x, z, how far. The middle ones to run on and to see the tomb across,
+## the southern one so that nothing stands between the child and the path.
+const LAWNS := [[-4.2, 0.4, 2.7], [4.6, -3.9, 1.7], [0.6, 6.6, 2.6], [-5.0, 7.4, 1.9], [6.0, 7.0, 1.5], [-1.9, -3.4, 1.7]]
+## Longer grass that nobody's feet reach, between the flowers: x, z, how far.
+const DRIFTS := [[-11.6, 2.6, 2.0], [-12.0, 7.6, 2.0], [7.6, 0.2, 1.3], [-6.6, -5.9, 1.3], [2.6, -3.3, 0.7], [-0.9, 1.2, 0.8]]
+
+## Old olives give the shade: one by the quiet path, one across from the tomb, one
+## to the west, one leaning over the way in, one on the rim, two on the hill.
+## Which tree, x, z, size, turn (radians), and how deep its foot stands.
+const OLIVES := [
+	[0, -8.3, -3.6, 1.25, 0.0, 0.03], [1, 7.4, -3.6, 1.05, 1.0, 0.03], [2, -11.2, 4.2, 1.0, 2.0, 0.03],
+	[1, 14.9, 1.2, 1.1, 1.45, 0.12], [0, -3.6, 12.2, 1.0, 1.0, 0.03],
+	[1, -5.6, -13.0, 1.1, 0.0, 0.1], [2, 8.5, -11.5, 1.0, 3.0, 0.1],
 ]
 
 ## Where nothing may stand: the seat, and the place beside the open stone.
@@ -117,7 +164,7 @@ static func flowers(kind: int) -> ArrayMesh:
 	return work.mesh()
 
 
-## A low cushion of thyme, sprinkled with tiny flowers.
+## A low, uneven mat of thyme, sprinkled with tiny flowers. A few grow into one another.
 static func thyme() -> ArrayMesh:
 	var work := Rock.new(true)
 	var rows: Array[PackedVector3Array] = []
@@ -125,14 +172,14 @@ static func thyme() -> ArrayMesh:
 		var row := PackedVector3Array()
 		for i in 10:
 			var a := -TAU * (i % 9) / 9.0
-			var r: float = [0.25, 0.235, 0.15, 0.0][j] * (0.86 + 0.3 * Rock.chance(i % 9, j, 9))
-			row.append(Vector3(cos(a) * r, [-0.02, 0.045, 0.085, 0.10][j], sin(a) * r))
+			var r: float = [0.25, 0.235, 0.15, 0.0][j] * (0.72 + 0.52 * Rock.chance(i % 9, 9))
+			row.append(Vector3(cos(a) * r, [-0.02, 0.03, 0.055, 0.065][j], sin(a) * r))
 		rows.append(row)
 	work.skin(rows, func(_p: Vector3, j: int, i: int) -> Color: return THYME.darkened(0.16 - 0.07 * j).lerp(BLADE, 0.4 * Rock.chance(i % 9, j, 2)))
 	for i in 60:
 		var a := i * 2.4
 		var r := 0.245 * sqrt((i + 0.5) / 60.0)
-		var at := Vector3(cos(a) * r, 0.096 - 0.95 * r * r, sin(a) * r)
+		var at := Vector3(cos(a) * r, 0.062 - 0.6 * r * r, sin(a) * r)
 		if i % 4 == 0:
 			_petals(work, at + Vector3.UP * 0.02, 0.022, 4, MAUVE.lightened(0.12), PURPLE)
 		else:
@@ -188,6 +235,24 @@ static func _open(x: float, z: float, room := 0.25) -> bool:
 	return Land.room_at(x, z) > room + 0.15 and Land.trodden(x, z) < 0.22
 
 
+## How long the grass grows (0..1): by the rock, round trunks and stones and on
+## the rim, where nobody walks. On the lawns not at all.
+static func wild(x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	var long := maxf(1.0 - smoothstep(0.5, 1.8, Land.room_at(x, z)), smoothstep(8.2, 9.8, z))
+	for t: Array in OLIVES:
+		long = maxf(long, 0.9 - 0.9 * smoothstep(0.9, 2.1, p.distance_to(Vector2(t[1], t[2]))))
+	for b: Array in BOULDERS:
+		long = maxf(long, 1.0 - smoothstep(b[2], b[2] + 0.8, p.distance_to(Vector2(b[0], b[1]))))
+	for d: Array in DRIFTS:
+		long = maxf(long, 0.8 - 0.8 * smoothstep(d[2] * 0.5, d[2], p.distance_to(Vector2(d[0], d[1]))))
+	long = maxf(long, 0.1)
+	for l: Array in LAWNS:
+		long *= smoothstep(l[2] * 0.75, l[2] * 1.15, p.distance_to(Vector2(l[0], l[1])))
+	# Short again beside a path, so its edge is plain to see.
+	return long * (1.0 - 0.8 * smoothstep(0.02, 0.2, Land.trodden(x, z)))
+
+
 static var _sown := {} # density -> where everything grows
 
 
@@ -199,7 +264,7 @@ static func sow(density: float) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2028
 	var kinds := {"tuft": [], "yellow": [], "purple": [], "thyme": [], "leaf": [], "lily": []}
-	# Meadows gather where the noise is high, as real ones do.
+	# Grass grows long where nobody walks, in patches, and stays short on the lawns.
 	for i in roundi(6400 * density):
 		if i % 100 == 0 and Rock.tired():
 			await Rock.breath.drawn
@@ -208,28 +273,29 @@ static func sow(density: float) -> Dictionary:
 		var turn := rng.randf() * TAU
 		var pick := rng.randf()
 		var size := rng.randf_range(0.75, 1.3)
-		var patch := 0.5 + 0.5 * Rock.grain(x * 0.22, 7.0, z * 0.22)
-		if patch < 0.24 or not _open(x, z):
+		if not _open(x, z):
 			continue
-		if pick < 0.80 or patch < 0.45:
-			kinds.tuft.append(_spot(x, z, size * (0.7 + 0.6 * patch), turn, 0.0, 0.01))
-		elif pick < 0.88:
-			kinds["yellow" if Rock.grain(x * 0.3, 2.0, z * 0.3) > 0.0 else "purple"].append(_spot(x, z, size, turn))
-		elif pick < 0.92:
-			kinds.thyme.append(_spot(x, z, size * 1.15, turn, 0.0, 0.01))
-	# Thyme likes the warm foot of the rock.
-	for side: PackedVector3Array in [Land.hill_line(), Land.bank_line()]:
-		for i in range(6, side.size() - 6):
-			if side[i].x > -2.6 and side[i].x < 4.9 and side[i].z < -7.0:
-				continue
-			var p := side[i] + Land._out(side, i) * rng.randf_range(0.42, 0.75)
-			if rng.randf() < 0.34 and Land.trodden(p.x, p.z) < 0.35:
-				kinds.thyme.append(_spot(p.x, p.z, rng.randf_range(1.0, 1.9), rng.randf() * TAU, 0.0, 0.02))
-	for clump: Array in LILIES:
-		for i in int(clump[2]):
-			var a: float = i * 2.4 + clump[0]
-			var r: float = clump[3] * sqrt((i + 0.4) / float(clump[2]))
-			kinds.lily.append(_spot(clump[0] + cos(a) * r, clump[1] + sin(a) * r, rng.randf_range(0.8, 1.16), rng.randf() * TAU, rng.randf_range(-0.08, 0.08), 0.02))
+		var long := wild(x, z)
+		if pick < long * (0.85 + 0.6 * Rock.grain(x * 0.5, 7.0, z * 0.5)):
+			kinds.tuft.append(_spot(x, z, size * (0.6 + 0.6 * long), turn, 0.0, 0.01))
+	for row: Array in [["yellow", YELLOWS], ["purple", PURPLES], ["thyme", THYMES], ["lily", LILIES]]:
+		for g: Array in row[1]:
+			# A light tablet has fewer in each group, never fewer groups.
+			var many: int = g[2] if row[0] == "lily" else maxi(3, roundi(g[2] * density))
+			for i in many:
+				var a: float = i * 2.4 + g[0]
+				var r: float = g[3] * sqrt((i + 0.4) / float(many))
+				var x: float = g[0] + cos(a) * r
+				var z: float = g[1] + sin(a) * r
+				var size := rng.randf_range(0.8, 1.16)
+				var turn := rng.randf() * TAU
+				match row[0]:
+					"lily":
+						kinds.lily.append(_spot(x, z, size, turn, rng.randf_range(-0.08, 0.08), 0.02))
+					"thyme":
+						kinds.thyme.append(_spot(x, z, size * 1.05, turn, 0.0, 0.01))
+					_:
+						kinds[row[0]].append(_spot(x, z, size * 1.1, turn))
 	for i in 130:
 		var x := rng.randf_range(-11.0, 12.0)
 		var z := rng.randf_range(-7.0, 9.0)

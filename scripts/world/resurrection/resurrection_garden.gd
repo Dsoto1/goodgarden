@@ -32,12 +32,7 @@ const Wonders := preload("res://scripts/world/resurrection/quiet_wonders.gd")
 ## away while the child is there, which is just what this garden needs.
 const ID := "visit_resurrection_garden"
 
-## Which tree, x, z, size, turn (radians), and how deep its foot stands.
-const OLIVES := [
-	[0, -8.3, -3.6, 1.25, 0.0, 0.03], [1, 7.4, -3.6, 1.05, 1.0, 0.03], [2, -11.2, 4.2, 1.0, 2.0, 0.03],
-	[1, 14.9, 1.2, 1.1, 1.45, 0.12], [0, -3.6, 12.2, 1.0, 1.0, 0.03],
-	[1, -5.6, -13.0, 1.1, 0.0, 0.1], [2, 8.5, -11.5, 1.0, 3.0, 0.1],
-]
+const OLIVES := Plants.OLIVES
 const CYPRESSES := [[11.0, -13.0, 1.1], [12.8, -11.8, 0.9], [-12.0, -10.0, 1.15]]
 
 const BENCH := Vector3(-6.2, 0, 3.7)

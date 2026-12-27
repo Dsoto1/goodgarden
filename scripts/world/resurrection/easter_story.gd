@@ -39,6 +39,7 @@ const OTHER_BY_DOOR := Vector3(-0.65, 0, -6.35)
 const LILY := Vector3(-1.2, 0, 0.2) # the clump by the path (Plants.LILIES)
 const YARD_CROSS := Vector3(4.0, 0, 8.3) # from the middle of the chapel
 const YARD_TABLE := Vector3(-2.7, 0, 9.0)
+const YARD_CHILD := Vector3(-0.85, 0, 1.6) # from the cross, clear of the narcissi
 
 var world: World
 var main: Main
@@ -593,7 +594,7 @@ func _friday_village() -> void:
 		Things.yard_cross(it, YARD_CROSS, -0.35, false)
 		Things.lamp(it, YARD_CROSS + Vector3(-0.55, 0, 0.5), 2.2, 0.8)
 		return it)
-	world.player.teleport(_yard().to_global(YARD_CROSS + Vector3(-1.5, 0, 2.3)), deg_to_rad(-32))
+	world.player.teleport(_yard().to_global(YARD_CROSS + YARD_CHILD), deg_to_rad(-32))
 	_look(YARD_CROSS + Vector3(-2.4, 2.5, 0.0), 8.2, 6.0, -8.0)
 	_at(1.0, func() -> void: _look(YARD_CROSS + Vector3(-0.6, 1.4, 0.6), 5.6, 9.0, -9.0, 20.0))
 	_at(6.0, func() -> void: _lighten("quiet_friday", 17.0))
@@ -1070,7 +1071,7 @@ func _sunday_village() -> void:
 			who.animate(0.0, 0.0, true)
 			who.set_expression("joy")
 		return it)
-	world.player.teleport(_yard().to_global(YARD_CROSS + Vector3(-1.5, 0, 2.3)), deg_to_rad(-32))
+	world.player.teleport(_yard().to_global(YARD_CROSS + YARD_CHILD), deg_to_rad(-32))
 	_look(YARD_CROSS + Vector3(-0.5, 1.3, 0.5), 5.2, 9.0, -8.0)
 	_at(1.5, func() -> void: SoundSpot.once(_yard(), "bells", Vector3(0, 7.0, -2.0), 140.0, -3.0))
 	_at(5.0, func() -> void: _look(Vector3(0.7, 1.65, 8.4), 8.2, 9.0, -5.0, 14.0))

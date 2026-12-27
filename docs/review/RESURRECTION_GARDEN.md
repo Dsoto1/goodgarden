@@ -37,6 +37,44 @@ made bluer since picture 7, to agree with the painted dawn.
 
 The stone at its true speed, ten pictures a second.
 
+## What grows here, and why
+
+The plants follow [Landscape with purpose](../design/ART_DIRECTION.md#landscape-with-purpose).
+Before, grass and flowers were scattered evenly by chance and three groups of lilies hid a
+path. Now every group is placed by hand in one short list (`garden_plants.gd`):
+
+| Plant | Where | Why there |
+|---|---|---|
+| **Olives** | The quiet path, across from the tomb, the west, over the way in, the rim, the hill | Old trees somebody planted for shade. They stand where they stood; none hides a path, the tomb or the child. |
+| **White lilies** | Both sides of the tomb, at the olives' shade, by the bench, along the rock | Deep soil and shelter. One stands alone on the lawn: the one the child waters. |
+| **Yellow flowers** | The sunny rim and the foot of the western rock | They want sun |
+| **Purple bells** | Under the olives, along the eastern rock, the lane | They keep to the shade |
+| **Thyme** | Warm stones, the steps, the bench | It creeps over warm stone, and smells sweet where people pass and sit |
+| **Long grass** | Rim, corners, foot of the rock | Where nobody's feet reach |
+| **Open lawn** | Between the paths and south of them | Room to run, and the tomb in sight |
+
+| Before | Now |
+|---|---|
+| ![](resurrection-garden/planting/bend-before.jpg) | ![](resurrection-garden/planting/bend-after.jpg) |
+| ![](resurrection-garden/planting/bench-before.jpg) | ![](resurrection-garden/planting/bench-after.jpg) |
+| ![](resurrection-garden/planting/west-before.jpg) | ![](resurrection-garden/planting/west-after.jpg) |
+| ![](resurrection-garden/planting/plan-before.jpg) | ![](resurrection-garden/planting/plan-after.jpg) |
+
+Upright, on Light: every group is still there, only smaller.
+
+![](resurrection-garden/planting/portrait-light.jpg)
+
+Checked by walking all the paths both ways with the child's own camera and the buttons
+showing, at 17 stops, on High at 4:3 and on Light upright. Everything near enough to use was
+then tapped once where it is seen: 15 of 15 taps found it. To do it again:
+
+```bash
+godot --path . --resolution 768x1024 res://tools/resurrection_shots.tscn -- --walk --quality=low --out=/tmp/walk
+```
+
+The new planting is about 25,000 triangles lighter on Light (the lane 235k → 210k, the middle
+219k → 194k), with as many draws. The table under *What it costs* is from before it.
+
 ## Try it
 
 ```bash
@@ -130,7 +168,7 @@ Leaving in the middle brings it back to where it last rested.
 5. After switching it on, bake the material rehearsal once more
    (`tools/bake_rehearsal.tscn`). The garden uses no new shader, but a few
    materials of its own.
-6. `MIN_CHECKS` went from 6462 to 6545 for this branch: add 83 to the others'.
+6. `MIN_CHECKS`: this branch adds 154 to the others' (88 for the garden, 66 for the Easter story).
 
 ## What it costs
 
@@ -179,8 +217,9 @@ stone and the return were measured at Light only.
 
 ## Checks
 
-`tests/resurrection_garden.gd`, 83 checks in a garden of their own: the rolling
-sums; the shaping in small pieces, against the same made in one go; the walk up; the way in and out; walks to five places; a whole visit with single taps
+`tests/resurrection_garden.gd`, 88 checks in a garden of their own: the planting (groups off
+the paths and out of the rock, no lilies before a path, open lawns, every group on Light, the
+butterfly's perches); the rolling sums; the shaping in small pieces, against the same made in one go; the walk up; the way in and out; walks to five places; a whole visit with single taps
 on the screen, from the lane into the chamber and out (this found a tap ahead
 that meant "go back", and a tap on the stone that led inside); the
 walls pushed from six sides; the camera's view of the child; the closed stone;

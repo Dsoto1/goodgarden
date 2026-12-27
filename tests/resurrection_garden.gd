@@ -62,6 +62,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _seat(suite, main, gate)
 	await _way_out(suite, main, gate)
 	await _light_tablet(suite, main, gate)
+	await _planting(suite)
 	Settings.set_value("reduced_motion", still)
 	Settings.set_value("scenery_quality", tier)
 	var garden := gate.garden
@@ -140,6 +141,41 @@ static func _shapes_now() -> Dictionary:
 		out[part[0]] = hash(Garden.cut(part[0], part[1]).surface_get_arrays(0))
 	out["plants"] = hash(Plants.sow.call(Garden._density()))
 	return out
+
+
+## Every plant has a reason to grow where it does (docs/design/ART_DIRECTION.md).
+static func _planting(suite: Node) -> void:
+	var astray := []
+	var hiding := []
+	for kind: Array in [["yellow", Plants.YELLOWS], ["purple", Plants.PURPLES], ["thyme", Plants.THYMES], ["lily", Plants.LILIES]]:
+		for g: Array in kind[1]:
+			if Land.room_at(g[0], g[1]) < 0.2 or Land.trodden(g[0], g[1]) > 0.3:
+				astray.append([kind[0], g[0], g[1]])
+	# The child's camera looks north: nothing tall stands close before a path.
+	for g: Array in Plants.LILIES:
+		for step in 7:
+			if Land.trodden(g[0], g[1] - 0.2 * step) > 0.5 and Land.room_at(g[0], g[1] - 0.2 * step) > 0.3:
+				hiding.append([g[0], g[1]])
+				break
+	suite.check(astray.is_empty(), "every group of flowers has ground of its own, off the paths and out of the rock: %s" % [astray])
+	suite.check(hiding.is_empty(), "no lilies stand where they would hide a path: %s" % [hiding])
+	var rich: Dictionary = await Plants.sow.call(1.0)
+	var light: Dictionary = await Plants.sow.call(0.45)
+	var on_lawn := 0
+	for id: String in ["tuft", "yellow", "purple", "thyme", "lily"]:
+		for t: Transform3D in rich[id]:
+			for l: Array in Plants.LAWNS:
+				on_lawn += 1 if Vector2(t.origin.x - l[0], t.origin.z - l[1]).length() < l[2] * 0.7 else 0
+	suite.check(on_lawn == 0, "the lawns are open (%d plants on them)" % on_lawn)
+	var bare := []
+	for kind: Array in [["yellow", Plants.YELLOWS], ["purple", Plants.PURPLES], ["thyme", Plants.THYMES], ["lily", Plants.LILIES]]:
+		for g: Array in kind[1]:
+			var here: int = light[kind[0]].filter(func(t: Transform3D) -> bool: return Vector2(t.origin.x - g[0], t.origin.z - g[1]).length() <= g[3] + 0.05).size()
+			if here < 3:
+				bare.append([kind[0], g[0], g[1], here])
+	suite.check(bare.is_empty() and light.tuft.size() < rich.tuft.size() * 0.6, "a light tablet has every group too, only smaller: %s" % [bare])
+	var perches: Array = preload("res://scripts/world/resurrection/quiet_wonders.gd").PERCHES
+	suite.check(perches.all(func(p: Vector3) -> bool: return Plants.LILIES.any(func(g: Array) -> bool: return Vector2(p.x - g[0], p.z - g[1]).length() < g[3] + 0.1)), "the butterfly rests on lilies")
 
 
 ## The shapes made on the walk up, a little at a time.

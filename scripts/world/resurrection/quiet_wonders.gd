@@ -10,7 +10,7 @@ const Olive := preload("res://scripts/world/resurrection/olive_tree.gd")
 const Wings := preload("res://scripts/world/bloom_wings.gd")
 
 ## Lilies the butterfly knows (garden_plants.gd grows them there).
-const PERCHES: Array[Vector3] = [Vector3(-1.05, 0.68, 0.32), Vector3(3.85, 0.68, -1.55), Vector3(-4.5, 0.68, 5.65), Vector3(-2.6, 0.68, -7.05)]
+const PERCHES: Array[Vector3] = [Vector3(-1.05, 0.68, 0.32), Vector3(3.85, 0.68, -1.55), Vector3(-4.25, 0.68, 2.6), Vector3(-2.6, 0.68, -7.05)]
 const SHY := 1.35 # as near as a child may come before it goes to the next one
 const FLIGHT := 3.2
 
