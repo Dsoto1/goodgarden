@@ -172,7 +172,7 @@ Six draw calls and one to three per cent more triangles in each view. (Against t
 
 ## What is open
 
-1. **No children at the treehouse.** Only what they have left. Borrowing a real friend to sit on the porch needs an agreement with hide-and-seek, the playmates and Saturday about who has them when; I did not want to guess at it.
+1. **No children at the treehouse.** Since `claude/living-village-round2` the girl in the red cap from the market climbs up on some fine days ([a village with a soul](LIVING_VILLAGE.md)); the friends still don't. Only what they have left. Borrowing a real friend to sit on the porch needs an agreement with hide-and-seek, the playmates and Saturday about who has them when; I did not want to guess at it.
 2. **Not seen on a tablet.** Every picture here is from software graphics. The first thing to look at on an iPad: the treehouse from the square at dusk, and the ladder under a small finger.
 3. **The oak's leaf box.** A tap on open lawn that the big crown overlaps on screen walks to the foot of the oak, as with every tree, but this crown is two and a half times the size. The ladder and porch are not affected (things to use are found first).
 4. **Solids added after the walking ground was made:** the two porch posts, the ladder and the timber stack. A child steered into one is turned by the ordinary stuck handling; the walking map itself does not know them. The trunk, the border, the wheat box, rack and bird table are in the map.

@@ -26,7 +26,10 @@ const PLAN := {
 	"amos": [230.0, -1, "village_workshop_door"],
 	"miriam": [250.0, -1, 7],
 }
-const LOADS := {0: "bread"} # what is left of the day; the others carry a sack
+const LOADS := {0: "bread", 3: "basket"} # what is left of the day; the others carry a sack
+## Mrs. Ruth takes the washing in on her way. Where she stands, in the village.
+const WASHING := "ruth"
+const BY_THE_LINE := Vector3(14.0, 0, 6.95)
 const CHILDREN := 300.0
 const FAMILY := 170.0 # the child's own family comes home
 const KITTEN := 190.0 # and the cat to its basket
@@ -42,6 +45,8 @@ const LOOK := 0.5
 
 var covers := {} # stall -> Cover, those made so far
 var covered := {} # stall -> true, those laid
+var washing: Node3D # on the line behind her house
+var steps := preload("res://scripts/world/doorstep_lights.gd").new()
 var _people := {} # as in PLAN
 var _birds: Array = [] # [bird, its place on the ground]
 var _look := 0.0
@@ -61,6 +66,12 @@ func _ready() -> void:
 		_people[str(i)] = market.shoppers[i].routine
 	for bird: Wanderer in market.birds:
 		_birds.append([bird, bird.position])
+	washing = market.find_child("Washing", true, false)
+	world.add_child.call_deferred(steps)
+	var doors := {}
+	for id: String in PLAN:
+		doors[id] = _door(PLAN[id][2])
+	steps.build(doors)
 	Days.day_started.connect(_morning.unbind(1))
 	_morning()
 
@@ -70,6 +81,7 @@ func _morning() -> void:
 	for i: int in covers:
 		(covers[i] as Cover).fold(true)
 	covered.clear()
+	steps.all_out()
 	for each: Array in _birds:
 		_land(each[0], each[1])
 	if square:
@@ -105,9 +117,13 @@ func _arrange(at_once: bool) -> void:
 		if person == null or person.gone:
 			if at_once and person and PLAN[id][1] >= 0:
 				cover(PLAN[id][1], true)
+			if person and now >= PLAN[id][0]:
+				steps.burn(id)
+				if id == WASHING and washing:
+					washing.bring_in()
 			continue
 		if now >= PLAN[id][0]:
-			_send_home(person, PLAN[id], now - float(PLAN[id][0]), at_once)
+			_send_home(person, PLAN[id], now - float(PLAN[id][0]), at_once, id)
 	for k in _birds.size():
 		var bird: Wanderer = _birds[k][0]
 		if bird.is_processing() and now >= ROOST[k % ROOST.size()]:
@@ -117,6 +133,9 @@ func _arrange(at_once: bool) -> void:
 			square.go_home(true)
 	if now >= FAMILY and not world.household.evening and (at_once or _nobody_sees_the_family()):
 		world.household.gather(true)
+		var line: Node = (world.regions.home as Region).find_child("Washing", true, false)
+		if line:
+			line.bring_in()
 	if now >= KITTEN:
 		get_tree().call_group("pet_follower", "bedtime")
 
@@ -129,17 +148,25 @@ func _nobody_sees_the_family() -> bool:
 	return world.household.guests.values().all(func(who: Node3D) -> bool: return who.global_position.distance_to(child) > 20.0)
 
 
-func _send_home(person: Round, plan: Array, waited: float, at_once: bool) -> void:
+func _send_home(person: Round, plan: Array, waited: float, at_once: bool, id := "") -> void:
 	var stall: int = plan[1]
 	if at_once and waited > 40.0 or _unseen(person.actor) and (person.can_go_home() or person.homeward):
 		if stall >= 0:
 			cover(stall, true)
+		if id == WASHING and washing:
+			washing.bring_in()
 		person.be_home()
+		steps.burn(id)
 	elif person.homeward == null and not at_once and not Settings.get_value("reduced_motion"):
 		# With Less motion nobody walks about: they are gone the next time
 		# the child looks.
-		if person.go_home(_door(plan[2]), _work(stall)) and stall >= 0:
+		var work := _work(stall)
+		if id == WASHING and washing and washing.hanging() > 0:
+			work.then = {"at": market.to_global(BY_THE_LINE), "yaw": market.global_rotation.y - PI / 2.0, "pieces": washing.hanging()}
+		if person.go_home(_door(plan[2]), work) and stall >= 0:
 			person.homeward.packed.connect(cover.bind(stall))
+			if work.has("then"):
+				person.homeward.taken_down.connect(washing.take_one)
 
 
 ## Out of the child's sight: far off, indoors, or for a while already behind

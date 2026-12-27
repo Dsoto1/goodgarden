@@ -76,6 +76,18 @@ static func play_note(tree: SceneTree, midi: int, voice := "piano", bus := "Effe
 	_play(tree, _note(midi, voice), 0.0 if voice == "piano" else -6.0, bus)
 
 
+## A note from somewhere in the garden: a piano behind a window.
+static func note_at(where: Node3D, midi: int, voice: String, at := Vector3.ZERO, unit_size := 6.0) -> void:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = _note(midi, voice)
+	p.bus = "Effects"
+	p.unit_size = unit_size
+	p.position = at
+	where.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
 ## A family can turn down footsteps, chimes and background music and
 ## still play both keyboards. Keep the animal buttons on the same voices.
 static func play_key(tree: SceneTree, midi: int, voice := "piano") -> void:

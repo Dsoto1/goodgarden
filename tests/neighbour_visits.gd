@@ -153,7 +153,7 @@ static func _catch(suite: Node, game: Playmates) -> void:
 	var child := game.world.player
 	child.teleport(game.to_global(Vector3(-2.2, 0, 9.2)), 0)
 	var apex := 0.0
-	for i in 130:
+	for i in 260: # (one throw in between is for the child, who stands there: neighbour_lives.gd)
 		game._physics_process(STEP)
 		if game.ball.airborne:
 			apex = maxf(apex, game.ball.position.y)

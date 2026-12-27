@@ -12,18 +12,27 @@ static func lamp(parent: Node3D, at: Vector3, radius := 0.55, ground_y := 0.035)
 		_glow(parent, Vector3(at.x, ground_y, at.z), radius * 2.65, true)
 
 
-static func _glow(parent: Node3D, at: Vector3, radius: float, ground: bool) -> void:
+## The light a lamp throws on the ground, for a flat square mesh.
+static func pool() -> ShaderMaterial:
+	return _light(true)
+
+
+static func _light(ground: bool) -> ShaderMaterial:
 	if not _lights.has(ground):
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/lantern.gdshader")
 		mat.set_shader_parameter("ground", ground)
 		_lights[ground] = mat
+	return _lights[ground]
+
+
+static func _glow(parent: Node3D, at: Vector3, radius: float, ground: bool) -> void:
 	var light := MeshInstance3D.new()
 	light.name = "LightPool" if ground else "LanternGlow"
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * radius * 2.0
 	light.mesh = quad
-	light.material_override = _lights[ground]
+	light.material_override = _light(ground)
 	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	light.visibility_range_end = 32.0 if ground else 54.0
 	light.extra_cull_margin = radius

@@ -144,7 +144,7 @@ static func chopping_block(parent: Node3D, pos: Vector3, rot_y := 0.0) -> Node3D
 
 
 ## A washing line between two posts with clothes pegged out to dry.
-static func clothesline(parent: Node3D, a: Vector3, b: Vector3) -> Node3D:
+static func clothesline(parent: Node3D, a: Vector3, b: Vector3, whose: String) -> Node3D:
 	var span := b - a
 	var r := _root(parent, "Clothesline", a, atan2(-span.z, span.x))
 	var length := Vector2(span.x, span.z).length()
@@ -153,16 +153,8 @@ static func clothesline(parent: Node3D, a: Vector3, b: Vector3) -> Node3D:
 		MeshKit.box(r, Vector3(0.09, 0.07, 0.5), Vector3(x, 1.8, 0), "wood_dark")
 	for z: float in [-0.18, 0.18]:
 		MeshKit.box(r, Vector3(length, 0.015, 0.015), Vector3(length / 2.0, 1.78, z), "white")
-	var clothes := [["cloth_blue", Vector3(0.6, 0.7, 0.02)], ["white", Vector3(0.5, 0.45, 0.02)], ["cloth_red", Vector3(0.4, 0.55, 0.02)],
-		["cloth_cream", Vector3(0.7, 0.5, 0.02)], ["cloth_green", Vector3(0.45, 0.6, 0.02)]]
-	var x := 0.5
-	for i in clothes.size():
-		var size: Vector3 = clothes[i][1]
-		if x + size.x > length - 0.3:
-			break
-		var cloth := MeshKit.box(r, size, Vector3(x + size.x / 2.0, 1.78 - size.y / 2.0, -0.18 if i % 2 == 0 else 0.18), clothes[i][0])
-		cloth.rotation.x = 0.06
-		x += size.x + 0.25
+	# (Loaded when it is wanted: it knows the player, who knows these props.)
+	load("res://scripts/world/wonders/washing.gd").hang(r, length, whose)
 	for x2: float in [0.0, length]:
 		MeshKit.solid(r, Vector3(0.25, 1.9, 0.25), Vector3(x2, 0.95, 0))
 	return r
@@ -348,23 +340,77 @@ static func water_trough(parent: Node3D, pos: Vector3, rot_y := 0.0) -> Node3D:
 	return r
 
 
-## A two-wheeled hand cart loaded with sacks of flour.
-static func hand_cart(parent: Node3D, pos: Vector3, rot_y := 0.0) -> Node3D:
+## A two-wheeled hand cart, with sacks of flour on it unless it is empty. The
+## one on the square has its west wheel and its load from Mr. Amos's story
+## (CartWheel).
+static func hand_cart(parent: Node3D, pos: Vector3, rot_y := 0.0, loaded := true, west_wheel := true) -> Node3D:
 	var r := _root(parent, "HandCart", pos, rot_y)
 	MeshKit.box(r, Vector3(1.0, 0.06, 1.4), Vector3(0, 0.55, 0), "wood")
+	var axle := MeshKit.cylinder(r, 0.035, 0.035, 1.3, Vector3(0, CART_AXLE, 0.15), "wood_dark", 6)
+	axle.rotation.z = PI / 2.0
 	for side: float in [-1.0, 1.0]:
 		MeshKit.box(r, Vector3(0.05, 0.28, 1.4), Vector3(side * 0.5, 0.72, 0), "wood")
-		var wheel := MeshKit.cylinder(r, 0.42, 0.42, 0.07, Vector3(side * 0.6, 0.42, 0.15), "wood_dark", 12)
-		wheel.rotation.z = PI / 2.0
-		var hub := MeshKit.cylinder(r, 0.08, 0.08, 0.1, Vector3(side * 0.62, 0.42, 0.15), "dark", 8)
-		hub.rotation.z = PI / 2.0
+		MeshKit.box(r, Vector3(0.09, 0.14, 0.12), Vector3(side * 0.4, 0.48, 0.15), "wood_dark")
+		if side > 0.0 or west_wheel:
+			_cart_wheel(r, Vector3(side * 0.6, CART_AXLE, 0.15))
 		var shaft := MeshKit.box(r, Vector3(0.06, 0.06, 1.2), Vector3(side * 0.35, 0.5, -1.15), "wood_dark")
 		shaft.rotation.x = -0.25
+	MeshKit.box(r, Vector3(0.95, 0.24, 0.05), Vector3(0, 0.7, -0.68), "wood")
 	MeshKit.box(r, Vector3(0.76, 0.05, 0.05), Vector3(0, 0.36, -1.7), "wood_dark")
-	for p: Vector3 in [Vector3(-0.2, 0.82, 0.3), Vector3(0.22, 0.82, 0.25), Vector3(0.0, 0.82, -0.3), Vector3(0.05, 1.12, 0.05)]:
-		MeshKit.sphere(r, 0.26, p, "flour", Vector3(1.0, 0.85, 1.25), 10, 6)
+	if loaded:
+		for sack: Array in CART_LOAD:
+			flour_sack(r, sack[0], sack[1], sack[2])
 	MeshKit.solid(r, Vector3(1.4, 1.1, 2.0), Vector3(0, 0.55, -0.2))
 	return r
+
+
+const CART_AXLE := 0.42
+## Where each sack on a cart is, how it is turned, and how big.
+const CART_LOAD := [
+	[Vector3(-0.23, 0.76, -0.36), Vector3(0.1, 0.4, 0.05), 1.0],
+	[Vector3(0.22, 0.76, -0.33), Vector3(0.12, -0.7, -0.06), 1.04],
+	[Vector3(0.08, 0.755, 0.08), Vector3(0, 0.08, 1.5), 1.0],
+	[Vector3(-0.06, 0.745, 0.45), Vector3(0, -0.1, -1.52), 0.96],
+]
+
+
+## A sack of flour, tied at the neck: a flat foot, a full belly, gathers, two
+## ears of cloth above the string and the mill's own mark.
+static func flour_sack(parent: Node3D, pos: Vector3, turn := Vector3.ZERO, size := 1.0) -> Node3D:
+	var r := _root(parent, "FlourSack", pos, 0.0)
+	r.rotation = turn
+	r.scale = Vector3.ONE * size
+	MeshKit.cylinder(r, 0.205, 0.175, 0.13, Vector3(0, -0.115, 0), "cloth_tan", 10).scale.z = 0.8
+	MeshKit.sphere(r, 0.21, Vector3(0, 0.0, 0), "cloth_tan", Vector3(1.0, 1.0, 0.82), 12, 7)
+	MeshKit.cylinder(r, 0.05, 0.155, 0.13, Vector3(0, 0.195, 0), "cloth_tan", 9).scale.z = 0.82
+	MeshKit.cylinder(r, 0.062, 0.062, 0.03, Vector3(0, 0.262, 0), "wood_dark", 8)
+	for i in 6:
+		var a := i * TAU / 6.0
+		var fold := MeshKit.box(r, Vector3(0.05, 0.1, 0.018), Vector3(sin(a) * 0.052, 0.315, cos(a) * 0.052), "cloth_tan" if i % 2 else "cloth_cream")
+		fold.rotation = Vector3(0.42, a, 0)
+	# Sacking, not white: in the snow a white one was a snowball. An ear of
+	# wheat in blue, back and front.
+	for front: float in [-1.0, 1.0]:
+		MeshKit.box(r, Vector3(0.012, 0.15, 0.008), Vector3(0, -0.02, front * 0.171), "cloth_blue")
+		for i in 3:
+			for s: float in [-1.0, 1.0]:
+				var grain := MeshKit.box(r, Vector3(0.018, 0.045, 0.008), Vector3(s * 0.024, 0.0 + i * 0.03, front * (0.17 - i * 0.004)), "cloth_blue")
+				grain.rotation.z = -s * 0.6
+	return r
+
+
+## A wheel on the cart's side: a rim of six curved fellies, spokes and a hub.
+static func _cart_wheel(r: Node3D, at: Vector3) -> void:
+	for i in 12:
+		var a := (i + 0.5) * TAU / 12.0
+		var rim := MeshKit.box(r, Vector3(0.06, 0.062, 0.212), at + Vector3(0, cos(a), sin(a)) * 0.385, "wood_dark")
+		rim.rotation.x = a
+	for i in 3:
+		var a := i * PI / 3.0
+		var spoke := MeshKit.box(r, Vector3(0.035, 0.74, 0.042), at, "wood")
+		spoke.rotation.x = a
+	var hub := MeshKit.cylinder(r, 0.075, 0.09, 0.13, at + Vector3(signf(at.x) * 0.02, 0, 0), "dark", 8)
+	hub.rotation.z = -signf(at.x) * PI / 2.0
 
 
 ## A stone birdbath on a pedestal, with a little water and a visiting bird.

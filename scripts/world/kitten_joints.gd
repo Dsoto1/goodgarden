@@ -53,6 +53,12 @@ const POSES := {
 	"doze": {"chest": Vector3(0, -0.106, 0.004), "hips": Vector3(0, -0.088, -0.026), "head": Vector3(-0.012, -0.122, 0.012), "nod": -0.16, "tilt": 0.12, "eyes": 0.0, "ears": 0.12, "coil": 1.0, "long": -0.06, "bend": 0.62, "paws": TUCKED},
 	"bow": {"chest": Vector3(0, -0.105, 0.012), "hips": Vector3(0, 0.055, 0.03), "head": Vector3(0, -0.03, 0.0), "nod": 0.22, "eyes": 0.0, "ears": 0.45, "tail": Vector3(-0.4, 0.15, 0.04), "long": 0.14,
 		"paws": [Vector3(0, 0, -0.25), Vector3(0, 0, -0.23), Vector3.ZERO, Vector3.ZERO]},
+	"sit": {"chest": Vector3(0, 0.03, 0.03), "hips": Vector3(0, -0.075, -0.03), "head": Vector3(0, 0.035, 0.03), "ears": -0.12, "dark": 0.2, "tail": Vector3(0.1, 0.0, 0.05), "coil": 0.9, "long": -0.05,
+		"paws": [Vector3(0.012, 0, 0.035), Vector3(-0.012, 0, 0.035), Vector3(-0.012, 0, -0.045), Vector3(0.012, 0, -0.045)]},
+	"lick": {"chest": Vector3(0, 0.022, 0.026), "hips": Vector3(0, -0.075, -0.03), "head": Vector3(-0.012, -0.004, 0.012), "turn": 0.12, "nod": -0.42, "tilt": 0.1, "eyes": 0.0, "ears": 0.05, "tail": Vector3(0.1, 0.0, 0.03), "coil": 0.9, "long": -0.05,
+		"paws": [Vector3(0.045, 0.185, -0.155), Vector3(-0.022, 0, 0.035), Vector3(-0.012, 0, -0.045), Vector3(0.012, 0, -0.045)]},
+	"wipe": {"chest": Vector3(0, 0.022, 0.026), "hips": Vector3(0, -0.075, -0.03), "head": Vector3(0.0, 0.0, 0.012), "turn": -0.12, "nod": -0.3, "tilt": 0.42, "eyes": 0.0, "ears": 0.35, "tail": Vector3(0.1, 0.0, 0.03), "coil": 0.9, "long": -0.05,
+		"paws": [Vector3(-0.025, 0.31, -0.085), Vector3(-0.022, 0, 0.035), Vector3(-0.012, 0, -0.045), Vector3(0.012, 0, -0.045)]},
 	"rock": {"chest": Vector3(0, 0.026, -0.1), "hips": Vector3(0, -0.02, -0.075), "head": Vector3(0, 0.035, -0.03), "nod": 0.14, "eyes": 0.0, "tail": Vector3(0.35, 0.55, 0.02), "long": 0.16,
 		"paws": [Vector3(0, 0, -0.03), Vector3(0, 0, -0.03), Vector3(0, 0, 0.05), Vector3(0, 0, 0.13)]},
 }

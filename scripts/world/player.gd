@@ -109,6 +109,11 @@ func _end_rest() -> void:
 		_sit(0.0)
 
 
+## What the arms do besides walking: a ball coming (PlaygroundBall). Asked
+## after every step, and gone by itself when whoever set it lets go.
+var in_hand := Callable()
+
+
 func wave_back() -> void:
 	if _greeting < 0.0 and _giving <= 0.0:
 		_greeting = 0.0
@@ -493,6 +498,8 @@ func _physics_process(delta: float) -> void:
 			_greeting = -1.0
 		elif _greeting > 0.44:
 			preload("res://scripts/world/work_poses.gd").wave(model, _greeting - 0.44)
+	if in_hand.is_valid():
+		in_hand.call()
 	if GameState.is_exploring() and not on_parade:
 		Interaction.update_focus(global_position, facing())
 	elif Interaction.focused:

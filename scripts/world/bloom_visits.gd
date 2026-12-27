@@ -5,13 +5,17 @@ extends Node3D
 enum Destination { FLOWER, BOUQUET, SKY }
 const FLIGHT := 2.2
 const REST := 4.1
+const SLEEPY := 0.3 # how golden the evening is when it stays on its own flower
 
+## The one it always comes back to: the flower the child planted first.
+var loved := 0
 var perches: Array[Vector3] = []
 var butterfly := preload("res://scripts/world/bloom_wings.gd").make()
 var landed := false
 var _world: World
 var _check := Timer.new()
 var _index := 0
+var _round := 0
 var _start := Vector3.ZERO
 var _time := 0.0
 var _side := 1.0
@@ -48,7 +52,8 @@ func visit(points: Array[Vector3], replant := false) -> void:
 	if perches == points and not replant:
 		return
 	perches = points
-	_index = 0
+	loved = clampi(loved, 0, maxi(0, points.size() - 1))
+	_index = loved
 	# Follow the bunch through the harvest even after its plot is empty.
 	if is_instance_valid(_bunch):
 		return
@@ -66,6 +71,7 @@ func _refresh() -> void:
 	_still = Settings.get_value("reduced_motion")
 	_bunch = null
 	_destination = Destination.FLOWER
+	_index = loved # that is where it is in the morning
 	if perches.is_empty() or Days.raining() or Days.snow() > 0 or Days.season() == "Winter":
 		return
 	_check.start()
@@ -125,8 +131,23 @@ func _next() -> void:
 	_bunch = null
 	_destination = Destination.SKY if perches.is_empty() else Destination.FLOWER
 	if _destination == Destination.FLOWER:
-		_index = (_index + 1) % perches.size()
+		_index = _after(_index)
 	_begin(butterfly.position)
+
+
+## Back to its own flower after every other one it has looked into.
+func _after(i: int) -> int:
+	if perches.size() < 3:
+		return (i + 1) % perches.size()
+	if i != loved:
+		return loved
+	_round += 1
+	return (loved + 1 + _round % (perches.size() - 1)) % perches.size()
+
+
+## Wings folded, in the last of the sun.
+func is_asleep() -> bool:
+	return landed and _destination == Destination.FLOWER and _index == loved and _world != null and _world.evening > SLEEPY
 
 
 func _process(delta: float) -> void:
@@ -139,7 +160,7 @@ func _process(delta: float) -> void:
 		var motion := _world.player.velocity
 		if not is_instance_valid(_bunch) or Vector2(motion.x, motion.z).length_squared() > 0.25:
 			_next()
-	if _time > FLIGHT + REST:
+	if _time > FLIGHT + REST and not is_asleep():
 		_next()
 	var target: Vector3
 	if _destination == Destination.SKY:
@@ -170,5 +191,7 @@ func _pose(target: Vector3) -> void:
 			butterfly.scale = Vector3.ONE * (1.0 - 0.999 * smoothstep(0.3, 1.0, t))
 	elif _destination == Destination.BOUQUET:
 		butterfly.position = target
+	elif is_asleep():
+		flap = 1.38 + 0.03 * sin(1.1 * _time)
 	_left.rotation.z = -flap
 	_right.rotation.z = flap

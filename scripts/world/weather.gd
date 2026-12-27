@@ -55,7 +55,7 @@ func _refresh_rain() -> void:
 	var falling: bool = _outside and Days.raining() and not Settings.get_value("reduced_motion")
 	_rain.emitting = falling
 	_rain.visible = falling
-	_eaves.refresh(falling)
+	_eaves.refresh(falling, _outside and Days.after_rain() and not Days.raining() and not Settings.get_value("reduced_motion"))
 
 
 func paint_sky(sky: ShaderMaterial) -> void:
