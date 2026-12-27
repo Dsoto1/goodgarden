@@ -4,7 +4,10 @@ extends RefCounted
 
 const SUN := Color("ffdb9f")
 
-var _sides := 8
+# Reuse the round sections for every lock and wisp in a crowd.
+static var _full_section := _section(8)
+static var _small_section := _section(5)
+
 var _steps := 9
 var _head: Node3D
 var _key: String
@@ -23,8 +26,8 @@ func style(head: Node3D, look: Dictionary) -> void:
 	_head = head
 	_key = look.get("hair", "hair_brown")
 	_base = Palette.color(_key)
-	_light = _base.lerp(Color("ffd698"), 0.15)
-	_shade = _base.darkened(0.16)
+	_light = _base.lerp(Color("ffd698"), 0.13)
+	_shade = _base.darkened(0.22)
 	_cloth = look.get("hat_color", "cloth_red")
 	var kind: String = look.get("hair_style", "tousled")
 	var hat: String = look.get("hat", "")
@@ -74,18 +77,28 @@ func _short(tousled: bool) -> void:
 	_lock(Vector3(-73,259,-77), Vector3(-124,297,-115), Vector3(-165,209,-90), Vector3(-150,154,-87), 37, 35, _light)
 	_lock(Vector3(-97,246,-98), Vector3(-29,251,-177), Vector3(82,276,-139), Vector3(128,199,-100), 31, 28, _light)
 	if tousled:
-		_lock(Vector3(-86,244,-106), Vector3(-98,284,-165), Vector3(23,274,-186), Vector3(46,190,-145), 37, 37, _base)
-		_lock(Vector3(-93,255,-117), Vector3(-80,219,-163), Vector3(-30,230,-185), Vector3(-42,193,-150), 25, 22, _light)
+		# A big comma over the forehead and a short one swept the other way.
+		_lock(Vector3(-91,247,-98), Vector3(-54,308,-173), Vector3(98,252,-179), Vector3(20,202,-151), 46, 40, _base)
+		_lock(Vector3(-54,259,-112), Vector3(-119,258,-139), Vector3(-88,207,-164), Vector3(-50,215,-145), 32, 26, _light)
 		for s: int in [-1, 1]:
-			_lock(Vector3(105*s,250,23), Vector3(170*s,240,51), Vector3(156*s,141,69), Vector3(231*s,111,38), 38, 38, _base)
+			_lock(Vector3(105*s,250,23), Vector3(205*s,232,51), Vector3(192*s,146,69), Vector3(151*s,124+9*s,55), 40, 39, _base)
 			_lock(Vector3(29*s,191,162), Vector3(60*s,133,196), Vector3(126*s,73,157), Vector3(133*s,38,87), 43, 35, _light)
 		if not _covered:
 			_lock(Vector3(-82,251,-82), Vector3(-35,360,-63), Vector3(77,330,111), Vector3(117,195,122), 74, 45, _base)
-			_lock(Vector3(-109,252,-83), Vector3(-51,364,-91), Vector3(68,362,-44), Vector3(131,292,-7), 42, 39, _base)
-			_lock(Vector3(-21,312,9), Vector3(-21,386,9), Vector3(-80,394,-55), Vector3(-126,346,-51), 23, 24, _light)
-			_lock(Vector3(-31,297,6), Vector3(-21,362,16), Vector3(40,388,-41), Vector3(81,370,-34), 21, 18, _base)
+			_lock(Vector3(-109,252,-83), Vector3(-51,364,-91), Vector3(90,365,-44), Vector3(111,250,-7), 42, 39, _base)
+			_lock(Vector3(36,298,19), Vector3(-33,353,9), Vector3(-84,382,-55), Vector3(-110,279,-39), 40, 34, _light)
+			_lock(Vector3(-54,283,6), Vector3(33,340,15), Vector3(71,364,-44), Vector3(104,283,-34), 36, 28, _base)
+	_nape()
+
+
+func _nape() -> void:
+	# Seen from behind as the child walks. Carry one broad sweep across
+	# the crown and let the ends turn back at different heights.
 	for i in range(-2, 3):
-		_lock(Vector3(i*46,276,83), Vector3(i*63,259,209-i*i*12), Vector3(i*61,119,219-i*i*16), Vector3(i*48,50,132-i*i*8), 48, 29, _base if i%2 else _shade)
+		var edge := i * i
+		_lock(Vector3(i*32-18,277,67), Vector3(i*59+29,256,209-edge*12),
+			Vector3(i*59+23,110,224-edge*13), Vector3(i*48-19,38+edge*6+i%2*10,142-edge*10),
+			52, 34, _base if i != -1 else _light)
 
 
 func _fringe(kind: String) -> void:
@@ -94,7 +107,11 @@ func _fringe(kind: String) -> void:
 		part = -44
 	for s: int in [-1, 1]:
 		_lock(Vector3(part,277,-67), Vector3(87*s,324,-154), Vector3(163*s,244,-93), Vector3(176*s,128,-29), 51, 45, _base)
-		_lock(Vector3(part,274,-105), Vector3(part+46*s,231,-173), Vector3(120*s,216,-135), Vector3(155*s,183,-62), 29, 29, _light)
+		if _wrapped:
+			# Tuck the front curl behind the sloping rim of the scarf.
+			_lock(Vector3(part,274,-102), Vector3(part+46*s,231,-166), Vector3(120*s,216,-130), Vector3(155*s,183,-62), 29, 27, _light)
+		else:
+			_lock(Vector3(part,280,-105), Vector3(part+32*s,228,-180), Vector3(130*s,229,-138), Vector3(155*s,201,-65), 33, 30, _light)
 		_lock(Vector3(131*s,208,-73), Vector3(181*s,170,-78), Vector3(134*s,100,-98), Vector3(160*s,72,-46), 21, 19, _base)
 		if not _covered:
 			_lock(Vector3(part,281,-78), Vector3(85*s,353,-35), Vector3(179*s,278,59), Vector3(164*s,159,77), 53, 45, _base)
@@ -103,8 +120,10 @@ func _fringe(kind: String) -> void:
 			_lock(Vector3(3*s,304,-23), Vector3(12*s,361,177), Vector3(48*s,130,256), Vector3(148*s,111,79), 69, 41, _base)
 			_lock(Vector3(11*s,26,105), Vector3(19*s,68,210), Vector3(99*s,112,195), Vector3(159*s,133,82), 45, 44, _base)
 	if kind == "bob":
-		for i in range(-2, 3):
-			_lock(Vector3(21+i*26,282,-76), Vector3(i*49,249,-157+i*i*8), Vector3(i*51,243,-174+i*i*12), Vector3(i*49-14,199+i*i*2,-150+i*i*9), 34, 27, _base if i%2 else _light)
+		# Three overlapping scallops. Lift them clear of brows and spectacles.
+		_lock(Vector3(12,273,-102), Vector3(-75,292,-114), Vector3(-143,240,-133), Vector3(-114,198,-119), 46, 37, _base)
+		_lock(Vector3(38,274,-101), Vector3(5,259,-171), Vector3(-55,249,-173), Vector3(-78,200,-131), 44, 36, _light)
+		_lock(Vector3(34,280,-82), Vector3(66,259,-172), Vector3(28,223,-172), Vector3(1,205,-157), 42, 36, _base)
 	elif kind == "pigtails":
 		_lock(Vector3(-56,266,-98), Vector3(-28,218,-203), Vector3(42,262,-163), Vector3(75,192,-143), 25, 24, _base)
 	elif kind == "puffs":
@@ -114,11 +133,14 @@ func _fringe(kind: String) -> void:
 func _loose(long: bool, pack: bool) -> void:
 	# The centre travels behind the neck. The outer waves fall over each shoulder.
 	for i in range(-3, 4):
-		var y := -208 + i*i*7 + i%2*16 if long else -17 + i*i*2
+		var y := -208 + i*i*7 + i%2*12 if long else -18 + i*i*2
 		if long and pack:
 			y = -29 - i*i*5
-		var wave := 51 if long else 6
-		_lock(Vector3(i*35,302,52), Vector3(i*52-wave*0.6,221,281-i*i*14), Vector3(i*62+wave,y+53,192-i*i*7), Vector3(i*56-wave*0.62,y,142-i*i*8), 68, 54, _base if i%2 else _light)
+		var wave := 72 if long else 18
+		var bend := 1 if i <= 0 else -1
+		_lock(Vector3(i*34,302,52), Vector3(i*52-wave*0.56*bend,221,281-i*i*13),
+			Vector3(i*62+wave*bend,y+60,224-i*i*9), Vector3(i*55-wave*0.42*bend,y,132-i*i*9),
+			65, 54, _light if i in [-2,1] else _base)
 	for s: int in [-1, 1]:
 		_lock(Vector3(99*s,263,21), Vector3(205*s,206,88), Vector3(200*s,18,59), Vector3(139*s,-147 if long else 2,-2), 57, 66, _base)
 		if long:
@@ -155,7 +177,7 @@ func _tails(kind: String, s: int) -> void:
 	elif kind == "pigtails":
 		_tie(root + Vector3(22*s,0,-62), s)
 		for i in range(-1, 2):
-			_lock(root, root+Vector3((114+28*i)*s,63,53*i), root+Vector3((54+22*i)*s,-220,70*i), root+Vector3((181+14*i)*s,-151+33*i,33*i), 39, 46, _light if i < 0 else _base)
+			_lock(root, root+Vector3((127+27*i)*s,82,51*i), root+Vector3((55+18*i)*s,-236,63*i), root+Vector3((174+14*i)*s,-133+29*i,33*i), 45, 44, _light if i < 0 else _base)
 	else:
 		var centre := root + Vector3(85*s, 7 if low else 36, 20)
 		_round(centre, Vector3(105,108,111), _base)
@@ -163,8 +185,8 @@ func _tails(kind: String, s: int) -> void:
 			var a := i*2.4
 			var y := 1.0 - (i+0.5)/6.0
 			var r := sqrt(1-y*y)
-			var ball := centre + Vector3(cos(a)*r,y,sin(a)*r)*88
-			_round(ball, Vector3(51,53,50), [_base,_light,_shade][i%3])
+			var ball := centre + Vector3(cos(a)*r,y,sin(a)*r)*83
+			_round(ball, Vector3(54,62,56), [_base,_light,_base,_shade][i%4]).rotation.z = a
 
 
 func _tie(at: Vector3, s: int) -> void:
@@ -198,7 +220,7 @@ func _curls(hat: String) -> void:
 			var at := Vector3(cos(a)*radius,y,sin(a)*radius+15)
 			var size := 43.0 if _covered else 53+7.0*sin(i*1.9)
 			var tint: Color = [_base,_shade,_base,_light][i%4]
-			_round(at, Vector3.ONE*size, tint)
+			_round(at, Vector3(1.08,1.09,1.02)*size, tint)
 			# A sweep of light curls over each tuft, turning with the head.
 			var out := Vector3(cos(a),0,sin(a))*size
 			var side := Vector3(-sin(a),0,cos(a))*size
@@ -209,13 +231,7 @@ func _curls(hat: String) -> void:
 
 # Short accents only need five rings along the arc.
 func _wisp(a: Vector3, b: Vector3, c: Vector3, d: Vector3, width: float, tint: Color) -> void:
-	var sides := _sides
-	var steps := _steps
-	_sides = 5
-	_steps = 5
-	_lock(a,b,c,d,width,width*.85,tint)
-	_sides = sides
-	_steps = steps
+	_lock(a,b,c,d,width,width*.85,tint,true)
 
 
 func _round(at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
@@ -224,35 +240,45 @@ func _round(at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
 	return piece
 
 
+static func _section(sides: int) -> PackedVector2Array:
+	var result := PackedVector2Array()
+	for j in sides:
+		result.append(Vector2.from_angle(TAU*j/sides))
+	return result
+
+
 ## A cubic sweep. Keep the section perpendicular to the curve through bends.
-func _lock(a: Vector3, b: Vector3, c: Vector3, d: Vector3, width: float, depth: float, tint: Color) -> void:
+func _lock(a: Vector3, b: Vector3, c: Vector3, d: Vector3, width: float, depth: float, tint: Color, wisp := false) -> void:
+	var ring := _small_section if wisp else _full_section
+	var sides := ring.size()
+	var steps := 5 if wisp else _steps
 	var first := _vertex_count
-	_vertex_count += (_steps + 1) * _sides
+	_vertex_count += (steps + 1) * sides
 	var normal := Vector3.FORWARD
-	for i in _steps+1:
-		var t := float(i)/_steps
+	for i in steps+1:
+		var t := float(i)/steps
 		var point := a.bezier_interpolate(b, c, d, t)
 		var tangent := a.bezier_derivative(b, c, d, t).normalized()
 		var across := tangent.cross(normal).normalized()
 		normal = across.cross(tangent)
-		var taper := pow(sin(PI*(0.001+0.998*t)), 0.66)*(1.22-0.34*t)
-		for j in _sides:
-			var angle := TAU*j/_sides
-			var p := point + (across*cos(angle)*width + normal*sin(angle)*depth)*taper
+		var taper := sqrt(sin(PI*(0.001+0.998*t)))*(1.22-0.38*t)
+		for j in sides:
+			var arc := ring[j]
+			var p := point + (across*arc.x*width + normal*arc.y*depth)*taper
 			if _covered and p.y > 248:
 				p.y = 248 + (p.y-248)*0.32
 			if _cap and p.y > 194:
 				p.z *= 1.0 - 0.16*smoothstep(194,236,p.y)
 			if _wrapped and p.y > 121 and p.z > 0:
 				p.x *= 1.0 - 0.14*smoothstep(121,187,p.y)
-			var gleam := maxf(0, 1.0 - absf(t-0.40+cos(angle)*0.047)*6.5)
-			var shine := gleam * (0.09 + 0.26*absf(sin(angle)))
-			# A warmer ridge along each lock and a deeper root, baked once.
-			shine += 0.105 if j % 3 == 1 else 0.0
-			_locks.set_color(tint.darkened(0.29*absf(cos(angle)) + 0.10*t*t).lerp(SUN, shine))
+			# One brush of sunlight across the whole curl, with deep seams
+			# where it rolls underneath the next. No fine glitter at a distance.
+			var gleam := maxf(0, 1.0 - absf(t-0.42+arc.x*0.072)*4.8)
+			var shine := (0.04 + gleam * 0.28) * absf(arc.y)
+			_locks.set_color(tint.darkened(0.30*arc.x*arc.x + 0.12*t*t).lerp(SUN, shine))
 			_locks.add_vertex(p*0.001)
 			if i > 0:
-				var v := first + i*_sides + j
-				var next := first + i*_sides + (j+1)%_sides
-				for index: int in [v-_sides, next-_sides, v, next-_sides, next, v]:
+				var v := first + i*sides + j
+				var next := first + i*sides + (j+1)%sides
+				for index: int in [v-sides, next-sides, v, next-sides, next, v]:
 					_locks.add_index(index)

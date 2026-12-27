@@ -2,6 +2,8 @@ extends Control
 ## A private miniature stage. The preview never moves the village camera,
 ## replaces the player's skeleton or writes to the garden.
 
+const Poses := preload("res://scripts/world/work_poses.gd")
+const WAVE_SECONDS := 1.35
 const Profile := preload("res://scripts/child_profile.gd")
 var model: CharacterModel
 ## A scrapbook portrait gets one small frame. The mirror remains interactive.
@@ -68,7 +70,7 @@ func _light(angles: Vector3, tone: Color, energy: float) -> void:
 func show_child(choices: Dictionary, wave := false) -> void:
 	_pending = choices.duplicate()
 	if wave and not _still:
-		_wave = 1.35
+		_wave = WAVE_SECONDS
 	if not model:
 		_build()
 
@@ -76,7 +78,7 @@ func show_child(choices: Dictionary, wave := false) -> void:
 func show_relative(look: Dictionary) -> void:
 	_pending = look
 	_relative = true
-	_wave = 0 if _still else 1.35
+	_wave = 0 if _still else WAVE_SECONDS
 	if not model:
 		_build()
 
@@ -130,9 +132,13 @@ func _process(delta: float) -> void:
 	model.rotation.y = _angle
 	if _wave > 0.0:
 		_wave = maxf(0.0, _wave - delta)
-		model.gesture(smoothstep(0.0, 0.35, _wave) * smoothstep(1.35, 0.97, _wave))
-		model.set_expression("joy" if _wave > 0.42 else "smile")
+		# Meet the child's gaze before the eyes crinkle with laughter.
+		var mood := "delighted" if _wave > 1.02 else "joy"
+		model.set_expression(mood if _wave > 0.48 else "smile")
 	model.animate(delta, 0.0, _still)
+	if _wave > 0.0 and not _still:
+		# Use the same little wave they see outside, fitted to the mirror.
+		Poses.wave(model, (1.0 - _wave / WAVE_SECONDS) * 1.63)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -145,7 +151,7 @@ func _gui_input(event: InputEvent) -> void:
 			if _moved < 6.0:
 				face_front()
 				if not _still:
-					_wave = 1.35
+					_wave = WAVE_SECONDS
 				AudioService.play("pet")
 		accept_event()
 	elif event is InputEventMouseMotion and _drag and event.button_mask & MOUSE_BUTTON_MASK_LEFT:

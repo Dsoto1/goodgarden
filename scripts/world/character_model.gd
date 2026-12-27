@@ -114,6 +114,11 @@ func build(look: Dictionary) -> CharacterModel:
 	_head = Node3D.new()
 	_head.position.y = -0.02
 	_head.scale = Vector3.ONE * float(look.get("head_scale", 1.22 if child else 1.05))
+	# A rounder, broader silhouette for the little ones. Hair and specs
+	# ride the same transform. Keep eye and perch heights in world space.
+	if child:
+		_head.scale.x *= 1.055
+		_head.scale.z *= 1.025
 	_attach("head").add_child(_head)
 	_crown = Node3D.new()
 	_head.add_child(_crown)
@@ -274,7 +279,7 @@ func _glasses(person: String) -> void:
 	frame.outer_radius = 0.061
 	frame.rings = 36
 	frame.ring_segments = 8
-	var height := 0.131 if brass else 0.134
+	var height := 0.129 if _is_child() else (0.131 if brass else 0.134)
 	MeshKit.capsule(_crown, 0.0048, 0.031, Vector3(0, height + 0.004, -0.181), "gold", Vector3(0, 0, PI / 2.0))
 	for s: float in [-1.0, 1.0]:
 		var ring := MeshInstance3D.new()
@@ -312,18 +317,18 @@ func _face(look: Dictionary, skin: String, child: bool, portrait: Dictionary) ->
 		"freckles": look.get("freckles", false), "glasses": glasses,
 		"bearded": beard, "face_range": Quality.value("face_range"),
 		"silhouette": portrait.get("face", Vector3(1.055, 0.92, -4) if child else Vector3(1, 1, 0)),
-		"eye_shape": portrait.get("eyes", Vector4(60, 35, 30, 2) if child else Vector4(64, 30, 32, 0)),
-		"brow_shape": portrait.get("brows", Vector4(64 if glasses else 53, 8, 5.5, 1)),
+		"eye_shape": portrait.get("eyes", Vector4(62, 36, 33, 2) if child else Vector4(64, 30, 32, 0)),
+		"brow_shape": portrait.get("brows", Vector4(61 if glasses else 53, 7, 5.5, 1)),
 		"smile_shape": portrait.get("smile", Vector4(33 if beard else 40, 12, 0, 0)),
 		"smile_lines": portrait.get("lines", 0.0),
-		"cheek_wash": portrait.get("blush", 0.70 if child else 0.54),
+		"cheek_wash": portrait.get("blush", 0.76 if child else 0.54),
 		"beauty_mark": look.get("person") == "ruth",
 	})
 	skull.material_override = _face_ink
 
 
 func eye_height() -> float:
-	var eyes := _skeleton.get_bone_global_rest(B.HEAD).origin.y + _head.position.y + 0.133 * _head.scale.y
+	var eyes := _skeleton.get_bone_global_rest(B.HEAD).origin.y + _head.position.y + (0.126 if _is_child() else 0.131) * _head.scale.y
 	if _seat > 0.0:
 		return _seat + (eyes - _skeleton.get_bone_rest(B.HIPS).origin.y) * _height
 	return eyes * _height
@@ -550,14 +555,23 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		_glance_left = maxf(0.0, _glance_left - delta)
 		return
 	var s := sin(_phase)
-	# Legs swing from the hip; the knee bends back on the forward swing.
+	var forward := cos(_phase)
+	# Swing one foot up as the other passes underneath the body. The
+	# planted shoe stays almost flat, then rolls onto the toe behind.
+	# Short, springy steps for children on the same walking clock.
 	if _settle == 0.0:
 		for i in 2:
 			var dir := 1.0 if i == 0 else -1.0
 			var thigh := B.L_THIGH if i == 0 else B.R_THIGH
-			_pose(thigh, Vector3(s * 0.55 * walk * dir * stride, 0, 0))
-			_pose(thigh + 1, Vector3(-maxf(0.0, -s * dir) * 0.9 * walk - 0.04, 0, 0))
-			_pose(thigh + 2, Vector3(maxf(0.0, s * dir) * 0.3 * walk, 0, 0))
+			var step := s * dir
+			var lift := maxf(0.0, forward * dir) * walk
+			var hip := step * 0.48 * walk * stride + lift * (0.40 if _height < 0.92 else 0.32)
+			var knee := -0.04 - 0.105 * step * step * walk - 0.94 * lift
+			var roll := 0.14 if step > 0.0 else -0.35 * stride * stride
+			var toe := roll * step * step * walk * walk - 0.22 * lift * walk
+			_pose(thigh, Vector3(hip, 0, 0))
+			_pose(thigh + 1, Vector3(knee, 0, 0))
+			_pose(thigh + 2, Vector3(toe - hip - knee, 0, 0))
 	# Arms swing opposite the legs with soft elbows; the right arm may gesture or carry.
 	for i in 2:
 		var dir := -1.0 if i == 0 else 1.0
@@ -587,11 +601,11 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 			_pose(B.R_HAND, Vector3.ZERO)
 	var motion := 0.0 if reduced_motion else 1.0
 	var breath := sin(_time * 1.8 * tempo) * motion
-	var bob := absf(s) * 0.025 * walk * motion + breath * 0.005
+	var bob := (0.006 - s * s * 0.044) * walk * walk * motion + breath * 0.005
 	if manner and _seat <= 0.0:
 		bob += manner.lift
 	var bend := manner.lean if manner else 0.0
-	_pose(B.SPINE, Vector3(-0.055 * walk + bend, s * 0.095 * walk, -0.032 * cos(_phase) * walk) * motion)
+	_pose(B.SPINE, Vector3(-0.055 * walk + bend, s * 0.095 * walk, -0.032 * forward * walk) * motion)
 	_pose(B.CHEST, Vector3(breath * 0.013, _conversation_turn * 0.45, 0))
 	var hip_y := _skeleton.get_bone_rest(B.HIPS).origin.y + bob if _seat <= 0.0 else _seat / _height
 	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, hip_y, 0))

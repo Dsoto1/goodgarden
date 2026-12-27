@@ -46,6 +46,7 @@ static func run(suite: Node) -> void:
 	suite.check(villagers.size() == 5 and seen.size() == 5, "all five passers-by have distinct identities")
 
 	_child(suite, "player", Player.current_look())
+	_storybook_child(suite)
 	for friend: Array in HideAndSeek.FRIENDS:
 		_child(suite, str(friend[0]).to_lower(), friend[1])
 	for trip: Array in Roadside.TRAVELLERS:
@@ -113,3 +114,52 @@ static func _child(suite: Node, id: String, look: Dictionary) -> void:
 	suite.check(absf(top - 1.17) < 0.11, "%s has child proportions (%.2f m)" % [id, top])
 	suite.check(absf(actor.eye_height() - 1.04) < 0.10 and actor.eye_height() < top, "%s looks across at other children (%.2f m)" % [id, actor.eye_height()])
 	actor.free()
+
+
+static func _storybook_child(suite: Node) -> void:
+	var profile := preload("res://scripts/child_profile.gd").defaults()
+	profile.hair_style = "bob"
+	profile.glasses = true
+	profile.freckles = true
+	var look := preload("res://scripts/child_profile.gd").look(profile)
+	var model := CharacterModel.new().build(look)
+	suite.add_child(model)
+	var ink := model._face_ink
+	suite.check(ink.get_shader_parameter("glasses") and ink.get_shader_parameter("freckles"), "the mirror child keeps both freckles and glasses")
+	var hair := model._crown.get_node("Batched") as MeshInstance3D
+	suite.check(hair.mesh.get_surface_count() == 1, "spectacles and hair share one draw")
+	var bones := model._skeleton
+	# Sample front and back sole edges as the feet take turns. The lower
+	# shoe should stay close to the ground through the whole step.
+	for speed: float in [1.0, 2.6]:
+		var error := 0.0
+		var clearance := [0.0, 0.0]
+		for frame in 16:
+			model._phase = TAU * frame / 16.0
+			model.animate(0.0, speed)
+			var low := INF
+			for i in 2:
+				var foot := bones.get_bone_global_pose(B.L_FOOT if i == 0 else B.R_FOOT)
+				var heel := foot * Vector3(0, -0.078, 0.07)
+				var toe := foot * Vector3(0, -0.078, -0.20)
+				var height := minf(heel.y, toe.y)
+				low = minf(low, height)
+				clearance[i] = maxf(clearance[i], height)
+			error = maxf(error, absf(low))
+		suite.check(error < 0.02, "one shoe stays near the path at %s m/s" % speed)
+		suite.check(clearance.min() > 0.008, "both shoes take a turn lifting at %s m/s" % speed)
+	model.free()
+
+	var still: bool = Settings.get_value("reduced_motion")
+	for quiet: bool in [false, true]:
+		Settings.set_value("reduced_motion", quiet)
+		var mirror := preload("res://scripts/ui/gardener_portrait.gd").new()
+		suite.add_child(mirror)
+		mirror.show_child(profile, true)
+		mirror._process(0.36)
+		var arm := mirror.model._skeleton.get_bone_pose_rotation(B.R_ARM)
+		mirror._process(1.1)
+		var resting := mirror.model._skeleton.get_bone_pose_rotation(B.R_ARM)
+		suite.check(arm.is_equal_approx(resting) == quiet, "the mirror wave settles and respects Less motion (%s)" % quiet)
+		mirror.free()
+	Settings.set_value("reduced_motion", still)

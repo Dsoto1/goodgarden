@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Character review for the lead** — [Pictures, mirror wave and render counts](docs/review/STORYBOOK_CAST.md) on `codex/storybook-cast`. The owner wants playful, readable faces for children aged five to eight. The shared character models keep their rig, cache and movement controls. Compare the mirror and Miriam's greeting on a tablet. This branch adds eight checks and refreshes the mirror choices and material rehearsal. The Easter preview remains separate.
+
 **Current round, since 26 December — three sessions.** The lead (this file: Learning Orchard prototype, Parent Academy, speed, every merge and release), one session for environmental discoveries, one for Easter. Those two push their own branches only and name shared edits to the lead. Read the [master list](docs/ROADMAP.md#active-queue-for-claude) first. The December notes below describe earlier releases. Save image generation for Astra.
 
 **Return to the lead** with branch and tested SHA, base SHA, what works, how to try it, test count and device evidence, shared files or data changes, and any blocker. Distinguish fixtures from real integrations. The lead records integration and live revisions separately in the master list.

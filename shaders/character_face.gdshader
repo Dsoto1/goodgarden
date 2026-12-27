@@ -31,14 +31,17 @@ void vertex() {
 	// on the same head, and keep the painted features in their own space.
 	local = VERTEX * 1000.0;
 	float cheek = 1.0 - smoothstep(0.,113.,abs(local.y+45.));
-	float jaw = smoothstep(25.,168.,-local.y);
+	float jaw = smoothstep(45.,158.,-local.y);
+	// Round the chin like a little pear, especially on the children. Keep
+	// the nose and the space behind the ears fixed for hats and glasses.
 	float scale_x = mix(mix(1.,silhouette.x,cheek),silhouette.y,jaw);
+	scale_x += jaw * (child ? 0.205 : 0.11);
 	// Let the cheeks project a little in three-quarter view, while
 	// keeping the bridge at the nose and the temples under the hair.
 	float apple = cheek * smoothstep(25.,80.,abs(local.x)) * smoothstep(0.,95.,-local.z);
 	VERTEX.z -= 0.009 * apple;
 	VERTEX.x *= scale_x;
-	VERTEX.y -= 0.001 * silhouette.z * smoothstep(70.,170.,-local.y);
+	VERTEX.y -= 0.001 * (silhouette.z - (child ? 9. : 5.)) * smoothstep(70.,170.,-local.y);
 	NORMAL.x /= scale_x;
 	NORMAL = normalize(NORMAL);
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -58,11 +61,11 @@ vec3 portrait(vec2 pos, vec3 skin, float aa) {
 	float contrast = mix(0.59,1.0,smoothstep(0.09,0.53,skin.r));
 	vec3 umber = vec3(0.155, 0.081, 0.099) * contrast;
 	// Warm half-transparent wash at the ears, cheeks and hairline.
-	float blush = 1.0 - smoothstep(0.05, 1.03, length((p - vec2(90.0, -44.0)) / vec2(62.0, 48.0)));
-	vec3 paint = mix(skin, skin * vec3(1.18,0.65,0.60), blush * 0.68 * cheek_wash);
+	float blush = 1.0 - smoothstep(0.05, 1.03, length((p - vec2(96., -44.)) / vec2(51., 35.)));
+	vec3 paint = mix(skin, skin * vec3(1.14,0.54,0.58), blush * 0.68 * cheek_wash);
 	// Warm reflected light on the cheek and a soft shadow at the hairline.
 	vec2 wash = (p-vec2(61.,-28.)) / vec2(114.,130.);
-	paint *= vec3(1.02,0.975,0.89) + vec3(.078,.056,.035) * max(0.,1.-dot(wash,wash));
+	paint *= vec3(0.99,0.94,0.91) + vec3(.057,.043,.035) * max(0.,1.-dot(wash,wash));
 	paint *= 1.0 - 0.22 * smoothstep(51.0, 135.0, p.y);
 	paint *= 1.0 - 0.16 * smoothstep(93.,163.,-p.y);
 	if (freckles) {
@@ -84,9 +87,10 @@ vec3 portrait(vec2 pos, vec3 skin, float aa) {
 
 	// Arched brows, with the inner ends raised for concern.
 	float bx = (p.x - eye_shape.x - 1.) / 27.;
-	float lift = 12. + brow_shape.x + mood.z + sign(pos.x)*brow_shape.w;
+	// Keep the inside tips below the fringe when the eyebrows go up.
+	float lift = (child ? 5. : 10.) + brow_shape.x + mood.z * 0.49 + sign(pos.x)*brow_shape.w;
 	float by = p.y - (lift - brow_shape.y*bx*bx - (3. + mood.w*29.)*bx);
-	float arch = length(vec2(max(abs(bx)-1.0,0.0)*27.0, by)) - (brow_shape.z - bx * 1.7);
+	float arch = length(vec2(max(abs(bx)-1.0,0.0)*27.0, by)) - (brow_shape.z - bx * 1.8);
 	paint = mix(paint, brow, ink(arch, aa + 0.9));
 
 	// Upper lashes, creamy sclera, dark limbal ring, warm reflected light.
@@ -94,8 +98,9 @@ vec3 portrait(vec2 pos, vec3 skin, float aa) {
 	float smiling = smoothstep(0.25,0.43,happy);
 	float blink = eyes.z * (1. - smiling);
 	float shut = max(eyes.z, smiling);
-	vec2 e = p - vec2(eye_shape.x, 12. + 6. * happy);
-	vec2 size = eye_shape.yz * vec2(1.,1.-0.57*happy-0.66*blink);
+	float surprise = smoothstep(0.30,0.45,eyes.y);
+	vec2 e = p - vec2(eye_shape.x, (child ? 6. : 10.) + 5. * happy);
+	vec2 size = eye_shape.yz * vec2(1.04,1.08+0.12*surprise-0.57*happy-0.66*blink);
 	float slant = eye_shape.w * e.x / size.x;
 	// A softer lower lid. Keep the pupil tucked beneath the upper lashes.
 	float socket = oval(e + vec2(0.,0.29 * min(e.y,0.) - slant), size);
@@ -108,19 +113,21 @@ vec3 portrait(vec2 pos, vec3 skin, float aa) {
 		float wrinkles = ink(min(top,lower),aa+1.6)*smile_lines;
 		paint *= 1.0 - wrinkles * (0.27 + 0.28 * happy);
 	}
-	float lid = mix(6.5 - 0.015*e.x*e.x, -4. + 0.006*e.x*e.x, blink);
+	float lid = mix(7.0 - 0.012*e.x*e.x, -4. + 0.006*e.x*e.x, blink);
 	float lash = length(vec2(max(abs(e.x)-size.x+3.,0.), e.y-lid))-4.6;
 	vec3 white = mix(vec3(1.0,0.965,0.89),vec3(.67,.59,.61),smoothstep(-0.12,1.,e.y/size.y));
-	float r = child ? 24.0 : 20.5;
-	vec2 g = vec2(pos.x - sign(pos.x)*(eye_shape.x-3.) - eyes.w, e.y - 4.2);
+	// Broad pools of colour stay legible on small screens. A single,
+	// shared light in both eyes, with a tiny echo on the lower edge.
+	float r = eye_shape.z * 0.43 + (child ? 14.1 : 12.0);
+	vec2 g = vec2(pos.x - sign(pos.x)*(eye_shape.x-4.) - eyes.w, e.y - 3.1);
 	float ring = length(g * vec2(1.03,0.96));
 	float sun = smoothstep(-0.36,1.,-g.y/r);
-	vec3 jewel = mix(iris * 0.55, iris * 1.04 + vec3(.23,.145,.036), sun);
-	vec3 pupil = mix(vec3(.102,.046,.029), vec3(.20,.095,.06), sun);
+	vec3 jewel = mix(iris * 0.70, iris * 1.10 + vec3(.27,.17,.052), sun);
+	vec3 pupil = mix(vec3(.116,.065,.093), vec3(.21,.124,.12), sun);
 	vec3 eye = mix(white, umber * 0.79, ink(ring-r-1.8,aa));
 	eye = mix(eye,jewel,ink(ring-r+2.1,aa));
-	eye = mix(eye,pupil,ink(ring-r*.73,aa));
-	float light = min(length(g-vec2(7.,8.))-6.1, length(g+vec2(8.,8.))-2.1);
+	eye = mix(eye,pupil,ink(ring-r*.66,aa));
+	float light = min(length(g-vec2(7.,8.))-7.4, length(g+vec2(9.,9.))-3.4);
 	eye = mix(eye,vec3(1.,.99,.95),ink(light,aa));
 	float outline = socket - 0.7 - 5.0 * smoothstep(-5.,18.,e.y);
 	if (lash_sweep) {
@@ -135,25 +142,26 @@ vec3 portrait(vec2 pos, vec3 skin, float aa) {
 	paint = mix(open_eye, mix(paint, umber, ink(lash, aa)), smoothstep(0.48,0.88,shut));
 
 	// One continuous smile. Keep the corners round, including while talking.
-	float width = smile_shape.x * 1.06 * (1.0 - 0.56 * eyes.y);
+	float width = smile_shape.x * (1.07 + 0.11 * happy) * (1.0 - 1.09 * eyes.y);
 	float u = min(p.x / width, 1.);
-	float curve = mood.x * (u * u - .32) * smile_shape.y;
+	float curve = mood.x * (u * u - .32) * smile_shape.y * 1.12;
 	curve += sign(pos.x) * u * smile_shape.z * smoothstep(0.,1.,mood.x);
-	float grin = smoothstep(1.,1.6,mood.x) * min(12.5,mood.y*36.);
-	float gap = max(mood.y * 22., grin) * sqrt(max(0.,1.0-u*u));
+	float grin = smoothstep(1.,1.55,mood.x) * min(16.,mood.y*49.);
+	float gap = max(mood.y * (23.+4.*surprise), grin) * sqrt(max(0.,1.0-u*u));
 	float y = p.y + (bearded ? 66.0 : 70.0) - curve;
 	if (smile_shape.w > 0.) {
 		vec2 cheek = vec2(p.x-width-14.,y-1.);
 		float dimple = oval(vec2(cheek.x+.27*cheek.y,cheek.y),vec2(3.4,6.));
 		paint *= 1.0 - ink(dimple,aa+3.8)*0.32*smile_shape.w*smoothstep(0.,1.,mood.x);
 	}
+	// Keep the little O of surprise round at the sides, too.
 	float mouth = length(vec2(max(0.,p.x-width),max(0.,abs(y+0.31*gap)-gap)));
 	vec3 inside = mix(vec3(.30,.093,.118), vec3(.48,.14,.12), smoothstep(.15,.87,-y/max(gap,1.)));
 	float tongue = oval(vec2(p.x, y + gap*1.26), vec2(width*.73, max(0.1,gap*.6)));
 	inside = mix(inside, vec3(.99,.49,.47),ink(tongue,aa)*smoothstep(2.,7.,gap));
 	inside = mix(inside, vec3(1.,.94,.81), smoothstep(2.,6.,gap)*smoothstep(0.2,0.6,mood.x)*ink(-0.16*gap-y,aa));
 	paint = mix(paint,skin * vec3(1.1,.65,.68),ink(mouth-6.,aa+4.));
-	paint = mix(paint,vec3(.26,.075,.045)*contrast,ink(mouth-3.5, aa) * (1. - 0.78 * smoothstep(2.,7.,gap) * smoothstep(-.4,1.,-y/max(gap,1.))));
+	paint = mix(paint,vec3(.26,.075,.045)*contrast,ink(mouth-4.2, aa) * (1. - 0.78 * smoothstep(2.,7.,gap) * smoothstep(-.4,1.,-y/max(gap,1.))));
 	return mix(paint,inside,ink(mouth-0.3,aa));
 }
 
@@ -167,7 +175,7 @@ void fragment() {
 		paint = portrait(local.xy, paint, aa);
 		// A translucent wash in head space follows the expression.
 		float paper = texture(pigment, local.xy * .0022).g;
-		paint *= 0.95 + 0.10 * paper;
+		paint *= 0.974 + 0.052 * paper;
 	}
 	ALBEDO = paint * outdoor_light(world_pos,TIME) * vec3(.97,.96,.93);
 }

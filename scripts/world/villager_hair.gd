@@ -3,7 +3,6 @@ extends "res://scripts/world/child_hair.gd"
 ## use fewer sections per lock, since whole streets appear in one frame.
 
 func _init() -> void:
-	_sides = 8
 	_steps = 7
 
 
@@ -68,20 +67,20 @@ func _silver_curls() -> void:
 		_lock(Vector3(-16*s,279,-99), Vector3(48*s,362,-157), Vector3(165*s,240,-94),Vector3(164*s,151,-41),51,47,pearl)
 		# Sweep back from a side part. Wrap a curved streak over each lock.
 		for i in 4:
-			var x := s * (15 + i * 40)
-			var y := 257 - i * i * 7
+			var x := s * (15 + i * 40) - 12
+			var y := 257 - i * i * 7 + (9 if i == 1 else 0)
 			var z := -129 + i*i * 5
 			var c := Vector3(x, y, z)
 			var h := 12 if s < 0 else -6
-			_round(c+Vector3(0, h, 0), Vector3(39,34,34), pearl)
-			_lock(c+Vector3(-25*s, h + 9, -9), c+Vector3(-36*s,h+27,-44),
-				c+Vector3(25*s,h+43,-38), c+Vector3(35*s,h-25,-17),12,16,ivory)
-			_lock(c+Vector3(-24*s,h-26,-23), c+Vector3(-42*s,h+16,-29),
-				c+Vector3(13*s,h+23,-48), c+Vector3(14*s,h-6,-28),11,13,ivory)
+			_round(c+Vector3(0,h,0), Vector3(41,35,34), pearl)
+			_lock(c+Vector3(-27*s,h-11,-5), c+Vector3(-48*s,h+50,-47),
+				c+Vector3(43*s,h+40,-39), c+Vector3(33*s,h-27,-17),23,20,ivory)
+			_wisp(c+Vector3(-19*s,h-18,-13), c+Vector3(-29*s,h+17,-40),
+				c+Vector3(26*s,h+9,-50), c+Vector3(6*s,h-16,-30),14,pearl)
 		# A stray lock framing each cheek. The far end curls back to the ear.
 		_lock(Vector3(114*s,238,-93),Vector3(218*s,203,-62),Vector3(111*s,175,-149),Vector3(149*s,134,-110),23,19,ivory)
-		_lock(Vector3(145*s,165,-105),Vector3(161*s,132,-125),Vector3(106*s,101,-114),Vector3(159*s,75,-94),14,15,pearl)
-		_lock(Vector3(155*s,92,-90),Vector3(206*s,59,-77),Vector3(128*s,72,-151),Vector3(167*s,26,-105),11,11,ivory)
+		_lock(Vector3(148*s,172,-105),Vector3(176*s,130,-125),Vector3(116*s,104,-121),Vector3(161*s,75,-94),20,19,pearl)
+		_lock(Vector3(151*s,96,-96),Vector3(205*s,59,-84),Vector3(127*s,57,-137),Vector3(168*s,32,-103),16,15,ivory)
 		_round(Vector3(178*s,70,-15),Vector3(13,15,14),Color("e5aa4d"))
 	# A rolled edge and two narrow stripes, all part of the same crown.
 	var shades := ["0b3e39","196461","26867f","23736f","145557","287568","0e4648","113f40"]
@@ -119,7 +118,7 @@ func _plait(s: int) -> void:
 	for i in 8:
 		var sign_x := s if i%2 else -s
 		var knot := Vector3(s*(193-7*i), 38-i*29, 17-i*23)
-		var loop := _round(knot + Vector3.RIGHT*sign_x*13, Vector3(44-i,53-i,45-i), _light if i%2 else _base)
+		var loop := _round(knot + Vector3.RIGHT*sign_x*15, Vector3(41-i,59-i,42-i), _light if i%2 else _base)
 		loop.rotation = Vector3(0.63, 0, -0.86*sign_x)
 		if i == 1 or i == 5:
 			_round(knot + Vector3(20*sign_x,-4,-33), Vector3(12,10,9), Palette.color("gold"))
@@ -131,13 +130,17 @@ func _plait(s: int) -> void:
 func _coils(high: bool) -> void:
 	for ring in (3 if high else 1):
 		var count := 16-5*ring
+		# The low curls sit inside the baker's white hat band.
+		var radius := 157-ring*46 if high else 152
 		for i in count:
 			var a := i*TAU/count + ring*0.53
-			var radius := 157-ring*46
-			var y := 177 + 52*ring + (68-22*ring)*maxf(0,-sin(a)) + 6*sin(i*2.3)
+			var y := 177 + 52*ring + (72-22*ring)*maxf(0,-sin(a)) + 10*sin(i*2.3)
 			var at := Vector3(cos(a)*radius,y,sin(a)*radius+25)
-			var tone := _base.lerp(_light, 0.52 if i%3 == 0 else 0.06)
-			_round(at, Vector3(45,46,44), tone)
+			var tone := _base.lerp(_light, 0.78 if i%3 == 0 else 0.06)
+			if high:
+				_round(at, Vector3(49,55,47), tone).rotation.z = a
+			else:
+				_round(at, Vector3(45,46,44), tone)
 
 
 func _silver() -> void:
@@ -150,22 +153,17 @@ func _silver() -> void:
 	_nape()
 
 
-func _nape() -> void:
-	for i in range(-2,3):
-		_lock(Vector3(i*31,277,70), Vector3(i*61,268,203-i*i*14), Vector3(i*54,107,221-i*i*9), Vector3(i*42,42,153-i*i*12), 49, 35, _base if i%2 else _shade)
-
-
 func _waves(person: String) -> void:
 	var silver := person == "silas"
 	var sun := _base.lerp(Palette.color("hair_grey"), 0.44) if person == "amos" else _light
 	_lock(Vector3(-101,231,-49), Vector3(-38,335,-123), Vector3(112,319,-122), Vector3(156,175,-91), 54, 53, _base)
-	_lock(Vector3(-93,247,-96), Vector3(-3,230,-187), Vector3(76,287,-165), Vector3(100,206,-122), 36, 35, _light)
+	_lock(Vector3(-93,247,-96), Vector3(-3,218,-187), Vector3(112,311,-165), Vector3(125,192,-90), 42, 37, _light)
 	_lock(Vector3(-68,273,-73), Vector3(-134,277,-121), Vector3(-178,218,-57), Vector3(-141,138,-76), 46, 35, _base)
 	if not _covered:
 		_lock(Vector3(-80,264,-83), Vector3(-13,344,-93), Vector3(98,317,-17), Vector3(158,251,38), 55, 49, _base)
 		_lock(Vector3(-75,256,-92), Vector3(-22,323,-148), Vector3(86,359,-113), Vector3(112,295,-73), 33, 36, _light)
 		if not silver:
-			_lock(Vector3(-89,243,-91), Vector3(-45,265,-184), Vector3(-17,230,-160), Vector3(-49,189,-133), 32, 30, _base)
+			_lock(Vector3(-89,243,-91), Vector3(-15,296,-181), Vector3(-17,204,-180), Vector3(-65,201,-132), 37, 32, _base)
 	for s: int in [-1,1]:
 		_lock(Vector3(114*s,216,-66), Vector3(158*s,196,-76), Vector3(183*s,179,9), Vector3(187*s,122,35), 29, 38, sun)
 		_lock(Vector3(38*s,208,148), Vector3(63*s,159,195), Vector3(125*s,61,169), Vector3(164*s,42,73), 52, 47, _light)
@@ -187,14 +185,14 @@ func _beard(person: String, hair: Color) -> void:
 		"silas": length = 122
 		"elias": length = 171
 		"cantor": length = 114
-	_round(Vector3(0, -26, -68), Vector3(109, 54, 74), deep)
+	_round(Vector3(0, -26, -68), Vector3(116, 54, 74), deep)
 	for s: int in [-1, 1]:
-		_lock(Vector3(151*s,133,-53), Vector3(161*s,47,-68), Vector3(121*s,7,-134), Vector3(55*s,-52,-94), 36, 34, deep)
-		_lock(Vector3(141*s,85,-79), Vector3(141*s,38,-99), Vector3(102*s,-27,-152), Vector3(32*s,-length*0.76,-124), 36, 31, hair)
+		_lock(Vector3(151*s,133,-53), Vector3(168*s,47,-68), Vector3(126*s,7,-134), Vector3(55*s,-52,-94), 39, 36, deep)
+		_lock(Vector3(146*s,85,-79), Vector3(147*s,38,-99), Vector3(108*s,-27,-152), Vector3(32*s,-length*0.76,-124), 38, 33, hair)
 		_lock(Vector3(92*s,41,-121), Vector3(82*s,13,-146), Vector3(57*s,-length*0.5,-149), Vector3(7*s,-length,-117), 37, 28, tip)
 		if person != "finn":
-			var end := Vector3(113*s,86,-129) if curl else Vector3(97*s,46,-127)
-			_lock(Vector3(5*s,77,-158), Vector3(38*s,94,-173), Vector3(64*s,53,-165), end, 17 if curl else 12, 14, hair)
+			var end := Vector3(110*s,95,-132) if curl else Vector3(97*s,46,-127)
+			_lock(Vector3(3*s,77,-158), Vector3(38*s,96,-173), Vector3(72*s,59,-166), end, 15 if curl else 12, 14, hair)
 		if person in ["silas", "elias"]:
 			_lock(Vector3(126*s,41,-90), Vector3(140*s,-45,-116), Vector3(54*s,-98,-116), Vector3(51*s,-length,-100), 42, 44, hair)
 			_lock(Vector3(36*s,1,-105), Vector3(38*s,-35,-185), Vector3(49*s,-87,-137), Vector3(8*s,-length,-124), 38, 39, tip)
