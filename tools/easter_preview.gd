@@ -5,6 +5,7 @@ extends Node
 ##   godot --path . res://tools/easter_preview.tscn
 ##   godot --path . res://tools/easter_preview.tscn -- --play        the whole story at once
 ##   ... -- --play=sunday_stone      from one scene on     --guided    the child walks by itself
+##   ... -- --painted --play       optional illustrated close-ups, P for the panel
 ##   ... -- --still                  Less motion           --quality=low
 ##
 ## Pictures and a recording for the review page:
@@ -44,6 +45,8 @@ static func _has(flag: String) -> bool:
 
 func _ready() -> void:
 	Settings.persist = false
+	if _has("check-paintings"):
+		get_viewport().disable_3d = true
 	Settings.set_value("bedtime_prayer", false)
 	Settings.set_value("reduced_motion", _has("still"))
 	Settings.set_value("christmas_mode", false)
@@ -66,12 +69,20 @@ func _ready() -> void:
 	story.build(gate, main)
 	bar = Bar.new()
 	bar.build(story, main)
+	if _has("painted"):
+		var plates := preload("res://tools/easter_paintings.gd").new()
+		main.add_overlay(plates)
+		plates.get_parent().move_child(plates, bar.get_index())
+		plates.build(story, bar)
+		if _has("check-paintings"):
+			await preload("res://tools/easter_paintings_check.gd").new().run(plates, _arg("save-plates"))
+			return
 	if _has("measure"):
 		await _measure()
 		get_tree().quit()
 		return
 	var filming := not (_arg("film") + _arg("shots")).is_empty()
-	story.show_marks = not filming or _has("marks")
+	story.show_marks = (not filming and not _has("painted")) or _has("marks")
 	story.guided = _has("guided")
 	main.world.player.teleport(Vector3(-22.0, 0, -18.5), 0.0)
 	main.world.settle()
@@ -84,6 +95,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	_panel()
+	panel.visible = not _has("painted") or (not _has("play") and _arg("play").is_empty())
 	if _has("play") or not _arg("play").is_empty():
 		story.play_from(_arg("play") if not _arg("play").is_empty() else str(Scenes.ORDER[0].id))
 
