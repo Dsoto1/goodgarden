@@ -148,16 +148,13 @@ func _travel(goal: Vector3, child: Vector3, delta: float, still: bool, hurry: bo
 func _thicket() -> void:
 	var bush := Node3D.new()
 	add_child(bush)
-	for i in 7:
-		var offset := Vector3(cos(i * 2.4) * 0.32, 0.18, sin(i * 2.4) * 0.20)
-		if i == 0:
-			offset = Vector3(0.06, 0.36, 0.02)
-		MeshKit.sphere(bush, 0.29, BUSH + offset, "leaf" if i % 2 == 0 else "pine", Vector3(1, 0.96, 0.95))
-		for j in 4:
-			var tip := BUSH + offset + Vector3(0.16 * cos(j * 1.6), 0.226, 0.16 * sin(j * 1.6))
-			MeshKit.sphere(bush, 1, tip, "leaf_light", Vector3(0.054, 0.09, 0.045)).rotation.z = cos(j * 1.6) * -0.92
-			if j == 1:
-				MeshKit.sphere(bush, 0.043, tip + Vector3(0.06, 0.012, 0.039), "flower_pink")
+	# Keep the rabbit's hiding place a small rose thicket all year.
+	var shelter := MeshInstance3D.new()
+	shelter.mesh = GroundCover.border_mesh(GroundCover.Plantings.ROSE)
+	shelter.position = BUSH
+	shelter.scale = Vector3(.86, .92, .87)
+	shelter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shelter)
 	for i in 8:
 		var sprig := CLOVER + Vector3(cos(i * 2.4) * (0.45 + i * 0.039), 0.068, sin(i * 2.4) * (0.51 - i * 0.028))
 		for j in 3:

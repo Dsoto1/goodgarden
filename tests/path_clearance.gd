@@ -79,6 +79,7 @@ static func run(suite: Node, world: World) -> void:
 	for p: Vector2 in Wildflowers.CLUMPS:
 		suite.check(not GroundCover._cleared(p, paths), "pickable flowers %s stay off the path" % p)
 
+	_garden_borders(suite, world)
 	var probe := ScatterProbe.new()
 	probe.routes = Roads.clearings()
 	var trail: Array[Dictionary] = [{"a": Vector2(-32, 5), "b": Vector2(-24, 5), "width": 1.6}]
@@ -87,3 +88,28 @@ static func run(suite: Node, world: World) -> void:
 	probe.fringe_paths(trail, 1.0, 2025)
 	suite.check(probe.total > 0 and probe.blocked == 0, "grass and pebbles leave trails and roads clear")
 	probe.free()
+
+
+static func _garden_borders(suite: Node, world: World) -> void:
+	var strips := Roads.clearings()
+	for region: Region in world.regions.values():
+		strips.append_array(region.clearings)
+	strips.append_array(preload("res://scripts/world/story_discoveries.gd").clearings())
+	var beds := 0
+	var expected := 0
+	var batched := true
+	var clipped := []
+	for kind: String in GroundCover.Plantings.BORDERS:
+		expected += GroundCover.Plantings.BORDERS[kind].size()
+		var mesh := GroundCover.border_mesh(kind)
+		if mesh.get_surface_count() != 1 or mesh != GroundCover.border_mesh(kind):
+			batched = false
+		for t: Transform3D in GroundCover.Plantings.sites(kind, strips):
+			beds += 1
+			var p := Vector2(t.origin.x, t.origin.z)
+			for c: Dictionary in strips:
+				if c.has("a") and Geometry2D.get_closest_point_to_segment(p, c.a, c.b).distance_to(p) < c.width * .5 + .79 * t.basis.x.length():
+					clipped.append(p)
+	suite.check(beds == expected and beds > 0, "every chosen border has space (%d of %d)" % [beds, expected])
+	suite.check(clipped.is_empty(), "planting edges stay off roads and paths %s" % [clipped])
+	suite.check(batched, "every border of a kind shares one single-surface mesh")
