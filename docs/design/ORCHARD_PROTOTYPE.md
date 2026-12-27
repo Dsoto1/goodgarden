@@ -9,20 +9,33 @@ After the creative review that one function is the only thing to change.
 
 - **On a tablet:** Parent Academy → This device → *Learning Orchard (preview)*, or the same button on the trial
   garden's own page. It opens a trial garden on a day in autumn, with four of Astra's six keepsakes
-  in the case. Tap the tree called *Reading*: "Share bread" and "Read together" bring the [other two](MILESTONES.md#astras-six-pieces).
-- **In the trial garden** there is also a learning tree in the yard, by the signpost, and *My orchard* under the
-  backpack's pockets.
+  in the case. Choose *Reading → Sharing* or *Numbers → Sharing*. **Share bread** and **Read together** bring the [other two](MILESTONES.md#astras-six-pieces).
+- **In the trial garden** turn left outside the cottage. Tap the bluebird behind the sign bench on the way to the pond.
+  *My orchard* is also under the backpack’s pockets.
 - **On a desk:** `godot --path . res://tools/orchard_preview.tscn -- --who=begun` (`new`, `begun`, `grown`; `--level=older`,
   `--level=oldest`, `--text=1.6`, `--out=/folder` for pictures).
 
-Pictures: [docs/review/orchard-prototype](../review/orchard-prototype).
+See the [painted clearings and garden tree](../review/ORCHARD_TREES.md) and the [original prototype](../review/orchard-prototype).
 
 ## What a child finds
 
-**The painted meadow, first.** [Astra's paintings](../review/PAINTED_ORCHARD.md): an apple tree for numbers, a tree in blossom with
-the book of sharing, an olive tree for the Bible. The bough of numbers shows five pictures at a time, a bluebird on the
-chosen one, and one large "Try it". Nothing has to be pinched or pulled. *Keepsakes* opens the case of what was earned, and
-a present waits in the corner when somebody has brought one. **All the trees**, or the name on the bough, leads on to the wide orchard.
+**Four painted clearings.** Tap a tree, the object beneath it or its name. **More trees** turns the page.
+The first clearing has Numbers, Reading and Bible stories. The next three hold Spelling, Writing and Maps and places,
+then Music, Art and Helping hands, then How things work and Nature. **Back** goes one clearing back. On the
+first page it leaves the orchard.
+
+**On the bough.** Ten subjects have picture choices, up to five at once. The bluebird perches over the chosen
+picture. **Try it** opens the existing activity. **Where is it?** opens the card for something found out in the
+village or at home. **Sharing** pairs bread with John 6 on both the Reading and Numbers branches. The olive tree
+opens the Bible arbour directly. **Keep growing** starts with the subject of the most recent work and follows
+the child's choice of tree while the Orchard is open. It offers a blossom in that subject when one is ready.
+
+**Keepsakes** opens the case of what was earned, and a present waits in the corner when somebody has brought one.
+**All the trees**, or the name of a skill on the bough, leads on to the wide orchard.
+
+**In the yard.** Between the rain tub and the fig tree, the little bluebird lives under an open book. It hops when a child comes
+close, unless reduced motion is on. The tree grows up to twelve apples for distinct activities and five bows
+for learning units. Stories and prayer have no score. The same gate covers the yard, backpack and all painted pages.
 
 **All the trees.** One tree for each subject and an arbour for the Bible, all on one screen. Fruit and
 blossom show from afar, without a number. Paths in the grass join subjects that really lean on one another. A
@@ -69,9 +82,9 @@ One curriculum, one record. The page keeps nothing.
 
 Nothing below needs a change in the learning code.
 
-- **Another painted bough or book:** `painted_orchard.gd` lays any subject's places on its bough (`SUBJECT`), five at a time.
+- **Another painted bough or book** belongs in `painted_orchard.gd`. Keep `TREES`, `REACH`, `SIGNS` and the portraits in `orchard_portraits.gd` in step.
 - **A picture for each skill:** `"art"` on the skill in `content/curriculum/skills/*.json`. Until then `PICTURES` in
   `orchard_spot.gd` borrows from the game's paintings.
 - **The words:** `"child_name"` and `"child"` on a skill, a subject or a Bible book. Every place has a sentence now.
-- **Trees, wreaths, arbour, bows:** all in `orchard_paint.gd`.
+- **Trees and ribbons** use `orchard_meadow.gd` and `orchard_paint.gd`. The yard model lives in `scripts/world/orchard_sapling.gd`.
 - **Ribbons, keepsakes and who brings them:** [MILESTONES.md](MILESTONES.md).

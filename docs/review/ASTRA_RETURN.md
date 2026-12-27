@@ -77,7 +77,7 @@ The first page of a new child, the learning pages and the orchard open without t
 
 ## Decisions that need you
 
-1. **Is the orchard ready for a child's own garden?** The learning tree stands by the signpost and *My orchard* is under the backpack's pockets, both in the trial garden only. One line opens them for everybody (`orchard_gate.gd`).
+1. **Is the orchard ready for a child's own garden?** On the [preview branch](ORCHARD_TREES.md) the learning tree stands behind the sign bench and *My orchard* is under the backpack's pockets, both in the trial garden only. One line opens them for everybody (`orchard_gate.gd`).
 2. **The painted front and the wide orchard.** Your meadow has three trees. Should the other seven subjects get painted trees too, or is "All the trees" the right second step? Its trees and wreaths are drawn in code (`orchard_paint.gd`).
 3. **The tree called Reading** opens the book of sharing, as you painted it. A reading bough would tell a child more clearly what is behind it. `painted_orchard.gd` can lay any subject on a bough.
 4. **The bookmark remembers reading, as you wrote, and is no award.** The owner's rule is that faith is never scored. So it comes with "We read together" and the family's words, without a ribbon, confetti or "You did it". Prayers leave nothing. Does that feel right?

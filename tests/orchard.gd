@@ -278,6 +278,7 @@ static func _front(suite: Node) -> void:
 	suite.check(page.ground.id == Orchard.SCRIPTURE and page._view.visible, "the olive tree leads to the arbour")
 	page._step_back()
 	await suite.frames(2)
+	await _clearings(suite, page)
 	suite.eq(JSON.stringify(WorldState.to_save()), facts, "looking at the paintings writes nothing")
 	await _press(suite, front, "Keepsakes")
 	suite.check(front.screen == "case" and not front._mat.has_node("Pin0") and not front._mat.has_node("Display"), "without a finished unit the case is empty")
@@ -321,6 +322,57 @@ static func _front(suite: Node) -> void:
 	made[0].queue_free()
 
 
+## Traverse every painted tree, including return trips from another clearing.
+static func _clearings(suite: Node, page: Page) -> void:
+	var front := page.front
+	var seen := {}
+	var unclear := []
+	for i in front.TREES.size():
+		var art: Texture2D = front._paintings[front.CLEARINGS[i]]
+		suite.check(front.CLEARINGS.filter(func(key: String) -> bool: return front._paintings.has(key)) == [front.CLEARINGS[i]], "only this clearing is retained after turning the page")
+		var signs := front._mat.get_children().filter(func(b: Node) -> bool: return b is Button and not b.flat)
+		suite.check(signs.all(func(b: Button) -> bool: return signs.all(func(c: Button) -> bool: return c == b or not c.get_global_rect().intersects(b.get_global_rect()))), "signs stand apart on clearing %d" % i)
+		for subject: String in front.TREES[i]:
+			seen[subject] = true
+			if subject == Orchard.SCRIPTURE:
+				continue # the olive tree was checked separately
+			var name := "Numbers" if subject == "math" else subject.capitalize()
+			await _press(suite, front, "Tree" + name)
+			suite.check(front.screen == "branch" and front._subject == subject and front._skills.size() == page.orchard.skills(subject).size() and front._mat.has_node("Try"), "%s has all its skills and a lesson to try" % subject)
+			var symbols := {}
+			for k in front._skills.size():
+				if k % 5 == 0:
+					symbols.clear()
+				var skill := front._skills[k]
+				var icon := front.Spot.sign_of(skill)
+				if symbols.has(icon) or (icon.is_valid_identifier() and not front.Spot.picture(icon)):
+					unclear.append(skill)
+				symbols[icon] = true
+			if subject == "art":
+				await _press(suite, front, "Skill%d" % front._skills.find("art.colour.choose"))
+				suite.check(front._mat.has_node("Find") and not front._mat.has_node("Try"), "choosing colours shows where it lives")
+				await _press(suite, front, "Find")
+				await suite.frames(3)
+				suite.check(not page.at_front() and is_instance_valid(page.card) and page.ground.id == "art", "where is it opens the garden places for Art")
+				page._step_back()
+				await suite.frames(3)
+			if subject == "reading":
+				await _press(suite, front, "Sharing")
+				suite.check(front._mat.has_node("Rolls") and front._mat.has_node("Read"), "both halves of the book can still be opened from Reading")
+				await _press(suite, front, "Back")
+			await _press(suite, front, "Back")
+			suite.check(front.screen == "meadow" and front._clearing == i and front._mat.has_node(name), "return to the same painted %s tree" % subject)
+		suite.check(front._paintings[front.CLEARINGS[i]] == art, "Back reuses the current painting")
+		await _press(suite, front, "NextTrees")
+		suite.eq(front._clearing, (i + 1) % front.TREES.size(), "one big button turns the page")
+	suite.eq(unclear, [], "each picture on a bough can be seen and told apart")
+	suite.check(seen.size() == 11 and page.orchard.subjects().all(func(id: String) -> bool: return seen.has(id)), "the four paintings cover the entire orchard")
+	await _press(suite, front, "Continue")
+	suite.check(front._subject == "nature" and front._clearing == 3 and front.screen == "branch", "keep growing remembers the chosen tree across clearings")
+	await _press(suite, front, "Back")
+	await _press(suite, front, "NextTrees")
+
+
 static func _press(suite: Node, front: Control, called: String) -> void:
 	var b: Button = front._mat.get_node_or_null(called)
 	suite.check(b != null, "there is a button %s" % called)
@@ -342,6 +394,10 @@ static func _meadow(suite: Node) -> void:
 	var page: Page = made[1]
 	await _wide(suite, page)
 	await _learned(suite, page)
+	var portraits := {}
+	for tree: AtlasTexture in page.meadow._trees.values():
+		portraits[tree.region] = true
+	suite.eq(portraits.size(), 11, "every subject has its own picture")
 	suite.check(page.ground == page.meadow and page.meadow.spots.size() == 11, "all the trees stand there, and each can be tapped")
 	var room := Rect2(Vector2.ZERO, page.size).grow(1)
 	suite.check(page.meadow.places.keys().all(func(id: String) -> bool: return room.encloses(Rect2(page.meadow.position + page.meadow.reach(id).position * page.meadow.scale, page.meadow.reach(id).size * page.meadow.scale))), "all of it is on one screen")
@@ -372,11 +428,15 @@ static func _meadow(suite: Node) -> void:
 	page.close()
 	await suite.frames(2)
 	made[0].queue_free()
+	var maps: Array[WeakRef] = []
 	for to: String in ["share_rolls", "math", FAR, "sower"]:
 		made = await _open(suite, Vector2(1280, 720), 1.0, to)
 		suite.check(made[1].ground != made[1].meadow, "it can open straight at %s" % to)
+		maps.append(weakref(made[1].meadow))
 		made[1].close()
 		made[0].queue_free()
+	await suite.frames(3)
+	suite.check(maps.all(func(ref: WeakRef) -> bool: return ref.get_ref() == null), "closing a direct lesson or story releases its unseen map")
 
 
 static func _wander(suite: Node) -> void:
