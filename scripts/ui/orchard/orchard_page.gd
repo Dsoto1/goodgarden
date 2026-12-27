@@ -151,7 +151,11 @@ func _plant() -> void:
 	_view.mouse_filter = MOUSE_FILTER_IGNORE
 	Storybook.place(self, _view, 0, 0, 1, 1)
 	move_child(_view, _paper.get_index() + 1)
+	# Going straight to a Bible story or a skill can bypass the map entirely.
+	# The page must still own the map and release its artwork on close.
 	meadow = Meadow.new()
+	meadow.hide()
+	_attach(meadow)
 	meadow.lay(orchard, "")
 	meadow.now = orchard.subject_of(orchard.current())
 	meadow.ribbons = Milestones.on_subjects(orchard.map)
@@ -168,6 +172,12 @@ func _subject_of(at: String) -> String:
 
 # --- From one ground to another ---------------------------------------------------------
 
+func _attach(plot: Ground) -> void:
+	_view.add_child(plot)
+	plot.chosen.connect(_choose)
+	plot.reached.connect(func(spot: Control) -> void: look_at_place(spot.id))
+
+
 func _stand_on(new: Ground, at := Vector2.INF) -> void:
 	if ground and ground != meadow:
 		ground.queue_free()
@@ -175,9 +185,7 @@ func _stand_on(new: Ground, at := Vector2.INF) -> void:
 		ground.hide()
 	ground = new
 	if ground.get_parent() == null:
-		_view.add_child(ground)
-		ground.chosen.connect(func(id: String) -> void: _choose(id))
-		ground.reached.connect(func(spot: Control) -> void: look_at_place(spot.id))
+		_attach(ground)
 	ground.show()
 	_paper.texture = ground.backdrop
 	_was = Rect2()
@@ -194,7 +202,6 @@ func enter(subject: String, at := "", visiting := false) -> void:
 		return
 	if ground == null or ground.id != subject:
 		_to_learn.erase(subject)
-		var new: Ground = Arbour.new() if subject == Orchard.SCRIPTURE else Grove.new()
 		if not visiting:
 			_away_with_card()
 		if ground == meadow and not _calm and meadow.places.has(subject):
@@ -206,6 +213,7 @@ func enter(subject: String, at := "", visiting := false) -> void:
 			_going = false
 			if not is_inside_tree():
 				return
+		var new: Ground = Arbour.new() if subject == Orchard.SCRIPTURE else Grove.new()
 		new.lay(orchard, subject)
 		if new is Grove:
 			new.ribbons = Milestones.on_skills(orchard)

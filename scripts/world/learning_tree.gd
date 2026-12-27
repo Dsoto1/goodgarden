@@ -14,11 +14,12 @@ const PIECES := ["learning/learner", "learning/orchard", "ui/orchard/orchard_pai
 	"ui/orchard/painted_orchard", "ui/orchard/orchard_card", "ui/orchard/orchard_page"]
 const APPLES := 12
 const RIBBONS := 5
-const TALL := 2.9
+const Sapling := preload("res://scripts/world/orchard_sapling.gd")
 
+var _bird: Node3D
+var _hello: Tween
 var _hung: Node3D
 var _kept: Array[GDScript] = []
-var _wide := 1.8 # its crown
 var _shown := Vector2i(-1, -1)
 
 
@@ -35,24 +36,45 @@ static func offer(yard: Node3D) -> Node3D:
 
 func _build(yard: Node3D) -> void:
 	StaticBatch.mark_live(self)
-	var tree := Props.place(self, "tree_a", Vector3.ZERO, 0.6)
-	# Whatever model stands for it, a young tree somewhat taller than a grown-up.
-	var box := Props.bounds(tree)
-	tree.scale = Vector3.ONE * TALL / box.size.y
-	_wide = minf(box.size.x, box.size.z) * TALL / box.size.y
-	# A ring of stones and flowers round its foot.
-	for n in 9:
-		var turn := TAU * n / 9.0
-		MeshKit.sphere(self, 0.12, Vector3(cos(turn) * 0.62, 0.03, sin(turn) * 0.62), "stone", Vector3(1.2, 0.7, 1), 7, 4)
-	MeshKit.flowers(self, Vector3.ZERO, 0.42, 7, 11)
+	var tree := MeshInstance3D.new()
+	tree.name = "Sapling"
+	tree.mesh = Sapling.new().grow()
+	add_child(tree)
+	_bird = Sapling.bluebird(self)
 	MeshKit.solid(self, Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0))
 	var visit := Interactable.create(yard, AT + Vector3(-0.9, 0, -0.5), "Visit my orchard", func() -> void:
-		get_tree().call_group("main", "open_orchard"), 0.7, 1.6)
-	visit.round_thing(AT + Vector3(0, 1.4, 0), Vector2(1.7, 2.5))
+		get_tree().call_group("main", "open_orchard"), 0.22, 1.6)
+	# Walk up the same clear aisle. Tap the bird, trunk or leaves without
+	# borrowing the empty ground beside the letterbox.
+	visit.icon = "tree"
+	visit.leaves_room = true
+	visit.round_thing(AT + Vector3(0, 2.15, 0), Vector2(2.1, 1.6), false)
+	visit.tap_box(AT + Vector3(-.06, .75, .21), Vector3(.84, 1.5, 1.2))
+	visit.tap_box(AT + Vector3(0, 1.9, -.05), Vector3(2.16, 1.2, 1.99))
+	visit.tap_box(AT + Vector3(0, 2.72, 0), Vector3(1.25, .46, 1.15))
+	Interaction.focus_changed.connect(_greet.bind(visit))
 	Journal.entry_added.connect(func(_e: Dictionary) -> void: refresh())
 	ActivityRunner.practice_finished.connect(func(_def: ActivityDefinition, _done: bool) -> void: refresh())
 	refresh()
 	_read_ahead()
+
+
+## One curious hop at the edge of the path. No polling or pause before play.
+func _greet(target: Interactable, tree: Interactable) -> void:
+	if target != tree or not is_visible_in_tree() or Settings.get_value("reduced_motion"):
+		return
+	if _hello and _hello.is_valid():
+		return
+	_hello = create_tween()
+	_hello.tween_method(_hop, 0.0, 1.0, 0.88)
+
+
+func _hop(t: float) -> void:
+	var perch := Sapling.NOOK.translated_local(Sapling.PERCH)
+	var u := minf(1.0, t * 2.2)
+	var lift := 4.0 * u * (1.0 - u)
+	var tilt := sin(PI * t) if t < 1.0 else 0.0
+	_bird.transform = perch.translated_local(Vector3(0, .135 * lift, .08 * tilt)).rotated_local(Vector3.UP, -.62 * tilt).rotated_local(Vector3.BACK, .19 * tilt)
 
 
 ## Read a piece at a time while the child stands still, so that the first tap
@@ -86,23 +108,7 @@ func refresh() -> void:
 	_hung = Node3D.new()
 	_hung.name = "Hung"
 	add_child(_hung)
-	for n in now.x:
-		# Round the crown, lower and higher by turns, where they are seen.
-		var turn := n * 2.4 + 0.5
-		MeshKit.sphere(_hung, 0.085, _on_crown(turn, 0.42 + 0.14 * (n % 3)), "cloth_red", Vector3.ONE, 8, 5)
-	for n in now.y:
-		var turn := n * 1.26 + 1.2
-		var at := _on_crown(turn, 0.36)
-		var dye := Style.flat(Milestones.ribbon(kept[n]))
-		for side: float in [-1.0, 1.0]:
-			MeshKit.sphere(_hung, 0.085, at + Vector3(side * 0.085, 0, 0), "white", Vector3(1, 0.75, 0.45), 7, 4).material_override = dye
-			MeshKit.box(_hung, Vector3(0.05, 0.24, 0.02), at + Vector3(side * 0.045, -0.15, 0), "white").material_override = dye
-
-
-## A place on the outside of the crown, `up` of the way up the tree.
-func _on_crown(turn: float, up: float) -> Vector3:
-	var out := _wide * 0.5 * sin(clampf((up - 0.2) / 0.8, 0.0, 1.0) * PI) * 0.94
-	return Vector3(cos(turn) * out, TALL * up, sin(turn) * out)
+	Sapling.dress(_hung, now, kept)
 
 
 ## [apples, ribbons] on it, for the tests.
