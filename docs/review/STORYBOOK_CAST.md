@@ -62,3 +62,23 @@ godot --resolution 900x400 --fixed-fps 20 res://tools/character_storybook.tscn -
 - Based on `798e96e`. Tested the game code from `7352a3a` plus this pass. The intervening upstream change only records the chosen Easter ending in three documents.
 - Godot 4.3 headless suite exited successfully with 9,817 checks including the count check, zero failures and no script errors. The prior [GitHub test run](https://github.com/Dsoto1/goodgarden/actions/runs/52035405089/job/160891517198) and this run both logged 29 missing cat skeleton paths during the end-to-end test, plus dummy renderer diagnostics. Leave the cat for a separate investigation. No such errors appeared in the graphical cast run.
 - The shared files are `character_model.gd`, `body_mesh.gd`, the hair builders, `character_face.gdshader`, the mirror portrait, button sheet and material rehearsal. The cache, culling and accessory batching stay in place. Merge the eight added checks into the current minimum if other tests have landed. Only the lead publishes.
+
+## The lead's review
+
+27 December. Merged as made, together with two small repairs, as `0f195a8`: 9,820 checks, 0 failures, here and on GitHub. A new and a saved garden open in Chromium without an error. Everything here ran on Linux with simulated screens. No real iPad or Safari has shown it yet.
+
+| Looked at | Found |
+| --- | --- |
+| Mirror and wave | Eyes open first, then the laugh, and the arm comes down again. With Less motion the child stands still (tested). |
+| Character creator | All 63 pairs of hairstyle and headwear, with and without glasses, from the front, at an angle and from behind. One thing changed, below. |
+| Walking | In Miriam's garden, from the side: one shoe near the ground, no sliding seen in the pictures. |
+| Village conversations | Miriam, Tobias, Ruth and Amos, in summer and in Christmas clothes. The child looks up, they look down, and hats and caps fit. |
+| Easter | The branch as of `4e4e4a1` with these models: its 149 checks pass, and the burial, the news and the meeting were looked at. Kerchiefs and folded hands sit right. |
+
+| | |
+| --- | --- |
+| ![Braids and a straw hat, and curls, waving in the mirror](storybook-cast/lead-mirror.jpg) | ![Nine hairstyles with seven kinds of headwear](storybook-cast/lead-hats.jpg) |
+
+- **Changed:** the fuller long waves had grown over the knot of the headscarf, and only three red specks were left of it. The knot is tied a little further back for long hair.
+- **The 29 cat messages** came from the village round, not from this pass. The game with the light took the cat while it still lived its own morning, so it wore two sets of joints, and could go stiff in the game. Its own life now ends first. The messages are gone, and four checks hold it.
+- **For the family's eyes:** whether a five-year-old finds their own face in the mirror, and whether the wave is noticed.

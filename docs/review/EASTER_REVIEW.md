@@ -15,10 +15,12 @@ check again, all clean, and looked at the changed scenes.
 - **Done:** the clothes and ages follow the paintings, veils, boots and sleeves are mended, Mary
   Magdalene stands right in the news, the dawn is blue, Friday's lamp is by the door.
 - **Decided by the owner on 27 December: the second ending**, for the meeting and for the news.
-  Jesus is never gone from an open path, and the angel does not turn back into a light. The Easter
-  session makes it the default; the first timing stays in the preview to compare. Until then it plays with
-  `godot --path . res://tools/easter_preview.tscn -- --painted --stay --play=sunday_meeting`.
-- Small: in the second ending Mary Magdalene hides the other Mary for a moment after the angel. Being mended.
+  Jesus is never gone from an open path, and the angel does not turn back into a light. It is
+  the default now; the first timing stays in the preview to compare. **Done** in
+  `4e4e4a1` (9,466 checks there, 0 failures; the lead ran its 149 Easter checks with the storybook
+  cast as well). Play it with `godot --path . res://tools/easter_preview.tscn -- --painted --play=sunday_meeting`;
+  `--first-ending` plays the first timing.
+- Mended with it: both women stand side by side in the news, and at 4:3 the child is seen as the meeting begins.
 
 What follows is the review as it was written, before these changes.
 

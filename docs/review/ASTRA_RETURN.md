@@ -6,13 +6,19 @@ Updated on 27 December 2026 (UTC) by the lead. Everything below is code-made and
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `796aeea` (9,808 checks, 0 failures), since 27 December (UTC). New for every family: [a village with a soul](LIVING_VILLAGE.md). The Orchard with your case of six keepsakes and the first celebration are in it, **in the trial garden only**. Before it: `a062f12`, `9e16b7c`, `1e11f9c`, `486fa09`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `0f195a8` (9,820 checks, 0 failures), since 27 December (UTC). New for every family: [your storybook cast](STORYBOOK_CAST.md). The Orchard with your case of six keepsakes and the first celebration are in it, **in the trial garden only**. Before it: `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`, `9e16b7c`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
 Three sessions worked on this: the lead (this page), environmental discoveries (finished, live), and Easter (goes on, preview only). Only the lead merges and publishes.
 
+**The owner's direction from here on:** a children's storybook world for ages five to eight. Charm, warmth, expressive faces and playful proportions before realism.
+
 ## New in this round
+
+### 0. Your storybook cast is live
+
+`codex/storybook-cast` (`b5c3327`) went in as you made it. [What the lead looked at, and the one thing changed](STORYBOOK_CAST.md#the-leads-review): the knot of the headscarf sits a little further back over long hair, which had grown over it. The 29 cat messages you left for a separate look were a real mistake of the village round, and are mended.
 
 ### 1. The Learning Orchard, with your paintings as its front
 
@@ -90,7 +96,7 @@ For the owner: nothing open but the first try on a real tablet.
 
 ## What was tested
 
-- **The whole game:** 9,808 checks, 0 failures (492 more than `1e11f9c`), here and on GitHub. The content check and the learning map's own check find nothing wrong.
+- **The whole game:** 9,820 checks, 0 failures (504 more than `1e11f9c`), here and on GitHub. The content check and the learning map's own check find nothing wrong.
 - **Families that play already:** the version before (`5aedfe7`) made two gardens with plans, a unit, records, a letter already read, and a plan waiting for a closed garden. The new version opened them, closed at once after a lesson, came back, went on to the next morning, copied both and brought them in again. The older version could still read what the new one had kept. Nothing was lost and neither child's garden touched the other (49 checks).
 - **The preview kept apart:** the whole way from a planned unit to the ribbon in the scrapbook is played in the trial garden, and a child's own garden beside it is checked for any trace of it. There is none.
 - **Real taps** through a parent's whole way and a child's, at two letter sizes, simulated at 1024×768.
