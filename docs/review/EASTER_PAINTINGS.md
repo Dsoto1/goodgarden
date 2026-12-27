@@ -8,7 +8,7 @@ godot --path . res://tools/easter_preview.tscn -- --painted --play=sunday_meetin
 godot --path . res://tools/easter_preview.tscn -- --painted --check-paintings
 ```
 
-Pause to linger. Go on skips to the following scene. P toggles the developer panel. Omit `--painted` to compare the original staging.
+Pause to linger. Go on skips to the following scene. P toggles the developer panel. Omit `--painted` to compare the original staging. Add `--stay` for [another way to leave the news and the meeting](EASTER_PROTOTYPE.md#two-endings-to-compare).
 
 ## Good Friday · Matthew 27:57–61
 

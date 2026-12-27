@@ -21,7 +21,7 @@ Each scene is one of three kinds:
 | 1 | A quiet village | Place | none | The chapel yard under a pale sky. A plain wooden cross with a dark cloth, one small lamp. The afternoon slowly dims. | watches |
 | 2 | The cross, far away | Bible | Matthew 27:45-54; the women looking on from a distance, 27:55-56 | From the garden: one small, empty cross on a far hill. The light sinks to a hush, never to black, and softens. No figure, no wound, no crowd, no sound of the event. | watches |
 | 3 | The olive grove at evening | Free | none | A blanket under the oldest olive tree, a lamp, low amber light. | may sit with their own family |
-| 4 | The burial | Bible | Matthew 27:57-61; Mark 15:46; Luke 23:53; John 19:38-42 | A lamp glows in the tomb. Joseph of Arimathea comes out and rolls the great stone shut. Mary Magdalene and the other Mary sit opposite. **The body is not shown.** | watches from the path |
+| 4 | The burial | Bible | Matthew 27:57-61; Mark 15:46; Luke 23:53; John 19:38-42 | A lamp glows beside the door. Joseph of Arimathea comes out and rolls the great stone shut. Mary Magdalene and the other Mary sit opposite. **The body is not shown.** | watches from the path |
 | 5 | The garden closes | Place | none | Joseph has gone. The two women sit on a while; the lamp stays by the stone as the blue dusk comes. | watches |
 
 ## Saturday
@@ -36,7 +36,7 @@ Each scene is one of three kinds:
 
 | | Scene | Kind | Passage | What is seen | The child |
 |---|---|---|---|---|---|
-| 9 | Before the sun | Place | Matthew 28:1 (toward dawn); John 20:1 (still dark) | Deep blue over the garden. First one bird, then more. | watches |
+| 9 | Before the sun | Place | Matthew 28:1 (toward dawn); John 20:1 (still dark) | Deep blue over the garden, and one star. First one bird, then more. | watches |
 | 10 | Up through the olive trees | Bible | Matthew 28:1 | The two Marys walk ahead with a lamp and their jars. The child may follow. | walks |
 | 11 | The stone | Bible | Matthew 28:2-3 | The leaves tremble. A white light comes down to the stone, the stone rolls back, the light rests on top of it. **The angel does this. No tap can.** | watches |
 | 12 | The news | Bible | Matthew 28:5-7 | The women come to the open door, afraid at first. The light is quiet above them. They look in. | watches |
@@ -56,10 +56,12 @@ Each scene is one of three kinds:
   not describe the Resurrection itself, so neither do we. Nothing comes out of the tomb.
 - **Jesus is never a light, a glow or an outline here.** He rose in the body, and
   they held his feet. Until his art is made, his place on the path is kept free
-  and the picture stays with the women's faces. The preview can show a written
+  and the picture stays with the women's faces. Astra's
+  [painting](EASTER_PAINTINGS.md) shows him, and only when the preview is asked for
+  the paintings. The preview can show a written
   label there. A figure can be handed to the scene later without changing it.
-- The angel, until final art, is a soft white light on the stone. It has no face
-  and no outline, so nothing half-made can frighten a child.
+- The angel is a soft white light on the stone, without a face or an outline, so
+  nothing half-made can frighten a child. Astra's painting shows a young man in white.
 - No soldiers, no earthquake shake of the camera, no thunder, no darkness beyond dusk.
 
 ## Questions for the reviewer
@@ -76,8 +78,14 @@ Each scene is one of three kinds:
 5. **Who else was at the burial?** John names Nicodemus. Only Joseph is shown.
 6. **Folded linen** is from Luke and John, not Matthew. It can be hidden with one line.
 7. **The chapel's cross** with dark, then white cloth is a church custom, not Scripture. Wanted?
-8. **Mary's colours** follow our chapel telling (purple and blue). They are ours, not the Bible's.
+8. **The women's colours and ages** follow Astra's paintings (plum; indigo and ivory, the
+   other Mary older). They are ours, not the Bible's.
 9. **How is Jesus shown**, from what distance, and is he heard? What words, if
    any, stand on the page in scenes 11, 12 and 15, and from which translation?
    (The chapel telling quotes the CSB.)
 10. **One sitting, three days, or a weekend?** The prototype can start at any scene, so all stay open.
+11. **The marks of the nails.** The risen Jesus's hands and feet are painted without them
+    (Luke 24:39-40, John 20:27). Matthew does not mention them here. Leave them out for
+    small children, or show them gently?
+12. **The angel** is painted as a young man in white, without wings (Matthew 28:3, Mark
+    16:5). Right for this telling?

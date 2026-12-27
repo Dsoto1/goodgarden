@@ -6,7 +6,8 @@ each scene holds, what is Bible and what is ours, and what the reviewers have to
 
 **It is off, and nothing in the game can start it.** Only the preview tool makes it, and
 `tools/` is left out of every build. `world.gd`, ordinary play and saves are not touched.
-There are no quotations, no narration, no new music and no generated pictures in it.
+There are no quotations, no narration and no new music in it. Astra's four
+[painted moments](EASTER_PAINTINGS.md) can be switched on in the preview, and are off otherwise.
 
 ## Try it
 
@@ -20,10 +21,12 @@ The preview has a save of its own. The panel on the left has:
 - **Walkthrough, hands off**: the same, and the child is led through the free scenes too.
 - **Pause / resume, Skip, Stop.** Skip goes to the next scene. Stop gives the garden back as it was.
 - **Every scene by itself**, in any order.
+- **Stay with the women**: another way to leave the news and the meeting (below).
 - **Less motion**, **staging marks** (written labels over places kept free) and the picture quality.
 
 Keys: P hides the panel, Space pauses, N goes on, M shows the marks. To start at once, add
-for example `-- --play=sunday_stone`, `--guided`, `--still` or `--quality=low`.
+for example `-- --play=sunday_stone`, `--guided`, `--painted`, `--stay`,
+`--still` or `--quality=low`.
 
 The bar at the top is what a child would see: the day, the time, the reference, Pause and
 Go on. In the free scenes the next scene waits until they press Go on, or, on the way up,
@@ -50,7 +53,7 @@ All rendered by the game itself.
 | ![](easter-prototype/18-home.jpg) 18. Home to the village | ![](easter-prototype/19-afterwards.jpg) 19. Afterwards |
 
 **[A short recording](easter-prototype/walkthrough.mp4)**: excerpts from every scene, at their
-true speed, without sound. The meeting is nearly whole.
+true speed, without sound, with the four paintings on. The meeting is nearly whole.
 
 ## The meeting with the risen Jesus
 
@@ -58,7 +61,8 @@ The longest scene, 70 seconds. The women hurry down the path, slow, and stop. Th
 stays with their faces: startled, then sure. They kneel, stay there a long while, and rise.
 Nothing else moves, and the child stands a few steps away, seeing it.
 
-**Jesus is not shown, by a figure, a light or an outline.** His place on the path is kept free.
+**In 3D Jesus is not shown, by a figure, a light or an outline.** Only Astra's painting shows
+him. His place on the path is kept free.
 A finished figure can be handed in, and appears there in that scene only:
 
 ```gdscript
@@ -68,6 +72,28 @@ story.take_part("angel", figure)
 
 The women kneel about a metre before him, turned to him. His model, his gestures and the
 camera's picture of him still have to be directed.
+
+## Two endings to compare
+
+The lead's review of the paintings found two moments that break after them. The preview
+can show both ways; **the first is the default**, as Astra set it.
+
+```bash
+godot --path . res://tools/easter_preview.tscn -- --painted --play=sunday_meeting
+```
+
+```bash
+godot --path . res://tools/easter_preview.tscn -- --painted --stay --play=sunday_meeting
+```
+
+| | As first staged | `--stay`, stay with the women |
+|---|---|---|
+| **The meeting** | The painting goes at 46 seconds. The wide picture shows them kneeling before an empty path, as if he had vanished. | The painting stays until they rise, at 60 seconds. The scene ends close on their two faces, never on the empty path, and the eyes close before the sunrise. |
+| | ![](easter-prototype/20a-meeting-as-staged.jpg) | ![](easter-prototype/20b-meeting-stay.jpg) |
+| **The news** | After the painting the angel is a light again. | The picture is low, beside the women and the open door. The light is not seen again; only its glow lies on the rock. |
+| | ![](easter-prototype/21a-news-as-staged.jpg) | ![](easter-prototype/21b-news-stay.jpg) |
+
+[The second way as a recording](easter-prototype/other-endings.mp4). It works without the paintings too.
 
 ## For the story's director
 
@@ -110,23 +136,25 @@ in a garden scene makes it all at once, behind closed eyes (0.4 to 0.8 seconds h
 
 ## Checks
 
-`tests/easter_story.gd`, 53 checks: each scene by itself, the last one first; one leading to
+`tests/easter_story.gd`, 60 checks: each scene by itself, the last one first; one leading to
 the next; pause and skip in the middle of the stone's way, both shut and open; the pause page;
 what a finger can reach; the empty tomb and the seat; where the women kneel, and the picture on
-a 4:3 tablet; Less motion; the Light picture; and that stopping, the map, or going to the title
+a 4:3 tablet; both endings; shoes and sleeves under the robes; Less motion; the Light picture; and that stopping, the map, or going to the title
 leaves the valley, the save and the garden as they were. The garden's own 83 checks still pass.
 
-The whole suite passes on this code: 9,453 checks, no failures, and the content validator is
-clean. `MIN_CHECKS` went from 9,316 (main `0a986f8`) to 9,452: add 136 to the others' (83 for
-the garden, 53 for the story).
+The whole suite passes on this code: 9,460 checks, no failures, and the content validator is
+clean. `MIN_CHECKS` went from 9,316 (main `0a986f8`) to 9,459: add 143 to the others' (83 for
+the garden, 60 for the story). Astra's own check of the paintings passes with both endings, and
+in portrait with Less motion on Light.
 
 ## Placeholders, and still open
 
 - **No real tablet has seen it.** Touch was simulated and pictures came from a software renderer.
-- **Jesus and the angel are not made.** The angel is a soft white light without a face.
-- The three Bible people wear robes over the game's ordinary bodies. Their faces and clothes are not final art.
+- **Jesus and the angel are not made in 3D.** The angel is a soft white light without a face.
+- The three Bible people wear robes over the game's ordinary bodies, in the colours of the
+  paintings. Their faces and clothes are not final art.
 - **There is no sound for the stone**, the trembling or the angel. The birds and bells are the game's.
-- The ten questions at the end of the storyboard: above all when the stone moves, the guards
+- The twelve questions at the end of the storyboard: above all when the stone moves, the guards
   and the seal, and what words are shown.
 - The names of days and times are in English only.
 - When the lead puts it in the game: where the story starts from, and what is remembered of it.

@@ -20,7 +20,8 @@ be hidden with one line.
 
 ## Pictures
 
-All rendered by the game itself (`tools/resurrection_shots.tscn`).
+All rendered by the game itself (`tools/resurrection_shots.tscn`). *Before dawn* has been
+made bluer since picture 7, to agree with the painted dawn.
 
 | | |
 |---|---|
