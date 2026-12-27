@@ -37,6 +37,7 @@ static func run(suite: Node, main: Main) -> void:
 	_hens(suite, world)
 	_lambs(suite, world)
 	_cats(suite, world)
+	_handed_over(suite, world)
 	_evening(suite, world)
 	_after_rain(suite, world)
 	_less_motion(suite, world)
@@ -217,6 +218,25 @@ static func _cats(suite: Node, world: World) -> void:
 	life._send_off()
 	_stand(world, Vector3(300, 0, 300))
 	suite.check(tabby.position.distance_to(tabby.home) <= tabby.radius + 1.0, "she is back where she lives when nobody looks")
+
+
+## The light in the cottage asks for the cat while it lives its own morning
+## beside the child. One pair of hands holds its joints at a time.
+static func _handed_over(suite: Node, world: World) -> void:
+	const Rug := preload("res://tests/cottage_sunspot.gd")
+	Rug._cat_in_yard(world)
+	var cat := Rug._home_cat(world)
+	_stand(world, cat.global_position + Vector3(0, 0, 2.5))
+	suite.check(cat.routine is Cat, "the family's cat has a life of its own beside the child")
+	var kitten := Rug._spot(world).kitten
+	kitten._fit(cat)
+	var body := cat.model.get_child(0) as MeshInstance3D
+	var worn := cat.model.find_children("*", "Skeleton3D", false, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+	suite.check(cat.routine == null and worn == [kitten.joints.bones], "the game with the light takes over its joints")
+	world.lives.look_round()
+	suite.check(body.get_node_or_null(body.skeleton) == kitten.joints.bones and body.skin != null, "and keeps them while it plays")
+	kitten.drop()
+	suite.check(Rug._is_itself(cat), "afterwards it is the plain cat again")
 
 
 static func _evening(suite: Node, world: World) -> void:

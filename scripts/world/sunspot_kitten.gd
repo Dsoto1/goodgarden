@@ -113,6 +113,10 @@ func _fit(who: Wanderer) -> void:
 	# A finger finds the cat as it stands (an animal is measured only once).
 	for pat: Interactable in who.find_children("*", "Interactable", false, false):
 		pat._body_box(who.model)
+	# Beside the child it may be living a life of its own (AnimalLives), on
+	# joints of its own. Those go first: only one can hold a cat's joints.
+	if who.routine and who.routine.has_method("finish"):
+		who.routine.finish()
 	joints = Joints.new(who.model, Pets.look("cat"))
 	joints.still = Settings.get_value("reduced_motion")
 	_was = who.global_position
