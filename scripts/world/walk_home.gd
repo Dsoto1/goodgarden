@@ -7,12 +7,15 @@ extends RefCounted
 const Poses := preload("res://scripts/world/work_poses.gd")
 const PACK := 4.6 # seconds at the stall
 const COVERED := 1.5 # of them until the cloth is laid
+const UNPEG := 1.15 # seconds to a piece of washing
 const GOODBYE := 1.7
 const SEEN := 9.0 # from how far it is worth waving
 
 enum Part {TO_STALL, PACKING, TO_DOOR, GOODBYE_THEN, IN, HOME}
 
 signal packed
+## One more piece of the washing is in the basket.
+signal taken_down
 
 var part := Part.TO_DOOR
 var _round: Node # neighbour_day.gd
@@ -54,8 +57,9 @@ func step(delta: float, to_child: Vector3) -> void:
 		Part.PACKING:
 			_clock += delta
 			_round._face(_stall.yaw, delta)
-			if _clock >= PACK:
-				_next(Part.TO_DOOR)
+			if _clock >= _long():
+				_stall = _stall.get("then", {})
+				_next(Part.TO_DOOR if _stall.is_empty() else Part.TO_STALL)
 		Part.GOODBYE_THEN:
 			if _clock == 0.0:
 				_round.model.greet()
@@ -70,6 +74,8 @@ func step(delta: float, to_child: Vector3) -> void:
 	if _round._rain and _round.talk:
 		_round._set_tool("umbrella")
 		_round._umbrella()
+	elif part == Part.PACKING and _stall.has("pieces"):
+		_unpeg(delta)
 	elif part == Part.PACKING:
 		_pack(delta)
 	elif not _load.is_empty() and part != Part.GOODBYE_THEN:
@@ -98,6 +104,36 @@ func _pack(delta: float) -> void:
 		_round._set_tool(_load)
 		Poses.lean(_round.model, 0.42 * (1.0 - lift))
 		_carry(1.0 - lift)
+
+
+func _long() -> float:
+	return UNPEG * int(_stall.pieces) + 1.9 if _stall.has("pieces") else PACK
+
+
+## Piece after piece off the line and into the basket at her feet.
+func _unpeg(delta: float) -> void:
+	var pieces: int = _stall.pieces
+	var working := UNPEG * pieces
+	var lift := smoothstep(working + 0.3, working + 1.6, _clock)
+	var turn := fposmod(_clock, UNPEG) / UNPEG
+	if _clock < working:
+		if int((_clock + UNPEG * 0.45) / UNPEG) > int((_clock - delta + UNPEG * 0.45) / UNPEG):
+			taken_down.emit()
+		var up := sin(PI * smoothstep(0.02, 0.8, turn)) if turn < 0.42 else 1.0 - smoothstep(0.55, 0.95, turn)
+		var along := 0.16 * sin(floorf(_clock / UNPEG) * 1.9)
+		Poses.lean(_round.model, 0.34 * (1.0 - up))
+		for side: int in [-1, 1]:
+			Poses.reach(_round.model, side > 0, Vector3(side * 0.13 + along * up, lerpf(0.78, 1.62, up), lerpf(-0.40, -0.34, up)), smoothstep(0.0, 0.4, _clock))
+	_load = "washing"
+	_round._set_tool("washing" if _clock > UNPEG else "basket")
+	if lift <= 0.0:
+		if _round._prop:
+			_round._prop.position = Vector3(0, 0.15, -0.46)
+	else:
+		Poses.lean(_round.model, 0.5 * sin(PI * lift))
+		_carry(0.0)
+		if _round._prop:
+			_round._prop.position = Vector3(0, 0.15, -0.46).lerp(_round._prop.position, lift)
 
 
 func _carry(low: float) -> void:

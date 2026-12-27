@@ -21,6 +21,8 @@ static func make(person: Node3D, kind: String) -> Node3D:
 			_bucket(art)
 		"umbrella":
 			_umbrella(art)
+		"basket", "washing":
+			_wash_basket(art, kind == "washing")
 	StaticBatch.bake_accessories(art)
 	return art
 
@@ -87,6 +89,19 @@ static func _bucket(root: Node3D) -> void:
 	for i in 12:
 		var a := PI * (i + 0.5) / 12
 		MeshKit.cylinder(root, 0.012, 0.012, 0.046, Vector3(0.154 * cos(a), 0.151 * sin(a) - 0.157, 0), "wood_dark", 6).rotation.z = a
+
+
+static func _wash_basket(root: Node3D, full: bool) -> void:
+	MeshKit.cylinder(root, 0.215, 0.165, 0.19, Vector3.DOWN * 0.04, "bread", 14)
+	for y: float in [-0.11, -0.03, 0.05]:
+		var r := 0.197 + 0.25 * (y + 0.03)
+		MeshKit.cylinder(root, r + 0.012, r + 0.012, 0.026, Vector3.UP * y, "wood_light", 14)
+	MeshKit.cylinder(root, 0.19, 0.19, 0.012, Vector3.UP * 0.052, "wood_dark", 14)
+	if full:
+		for k in 5:
+			var a := k * 2.4
+			var paint: String = ["cloth_cream", "cloth_blue", "cloth_red", "flower_yellow", "cloth_green"][k]
+			MeshKit.sphere(root, 0.1, Vector3(cos(a) * 0.085, 0.075 + 0.018 * k, sin(a) * 0.085), paint, Vector3(1.15, 0.62, 1.0), 10, 6)
 
 
 ## Scalloped panels with contrasting binding, a curved wooden handle and

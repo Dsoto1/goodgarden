@@ -43,6 +43,7 @@ static func run(suite: Node, main: Main) -> void:
 		"miriam": world.npcs.miriam.routine as Round,
 		"tobias": village._villagers.tobias[0].routine as Round,
 		"amos": village._villagers.amos[0].routine as Round,
+		"ruth": village._villagers.ruth[0].routine as Round,
 	}
 	_framework(suite, world, rounds)
 	_calendar(suite, stories)
@@ -67,12 +68,16 @@ static func run(suite: Node, main: Main) -> void:
 ## One small framework for all of them, and nothing that runs by itself.
 static func _framework(suite: Node, world: World, rounds: Dictionary) -> void:
 	var stories := world.stories
-	suite.eq(stories.all.size(), 3, "three neighbours have a story of their own so far")
+	suite.eq(stories.all.size(), 6, "six stories go on in the village, each somebody's own")
 	suite.check(not stories.is_processing() and not stories.is_physics_processing(), "the stories wait for the morning and take no time between")
 	var habits := {}
 	for story in stories.all:
-		suite.check(rounds.has(story.who) and stories.of(story.who) == story and not story.friend.is_empty(), "%s's story belongs to a neighbour with a round" % story.who)
-		suite.check(story.habits().size() >= 3, "%s has at least three habits" % story.who)
+		var chief := stories.of(story.who)
+		if story.small:
+			suite.check(chief != null and not story.habits().is_empty(), "%s's small chapter belongs to somebody who is there already" % story.who)
+		else:
+			suite.check(rounds.has(story.who) and chief == story and not story.friend.is_empty(), "%s's story belongs to a neighbour with a round" % story.who)
+			suite.check(story.habits().size() >= 3, "%s has at least three habits" % story.who)
 		for habit in story.habits():
 			suite.check(not habits.has(habit), "the habit '%s' is one neighbour's alone" % habit)
 			habits[habit] = true
@@ -85,6 +90,8 @@ static func _framework(suite: Node, world: World, rounds: Dictionary) -> void:
 ## Each story is told by the day alone, so it can be found at any point.
 static func _calendar(suite: Node, stories: VillageStories) -> void:
 	for story in stories.all:
+		if story.small:
+			continue # (see neighbour_lives.gd)
 		var last := -1
 		var steps := 0
 		var forward := true
@@ -95,7 +102,7 @@ static func _calendar(suite: Node, stories: VillageStories) -> void:
 				steps += 1
 			last = now
 		suite.check(forward and steps >= 6, "%s's story moves forward through the first year in %d steps" % [story.who, steps])
-		if story.who != "amos":
+		if story.who in ["miriam", "tobias"]:
 			suite.eq(story.stage(60), story.stage(200), "%s's summer comes round again in the second year" % story.who)
 			suite.check(story.stage(100) != story.stage(60) and story.stage(140) != story.stage(100), "%s's winter and second spring look different again" % story.who)
 	var amos := stories.of("amos")
@@ -108,7 +115,7 @@ static func _seasons(suite: Node, world: World, rounds: Dictionary) -> void:
 	var stories := world.stories
 	var looks := {}
 	var most := 0
-	var jobs := {"miriam": ["water", "admire"], "tobias": ["knead", "oven", "bread", "serve", "supply", "flour", "empty"], "amos": ["plane", "admire"]}
+	var jobs := {"miriam": ["water", "admire"], "tobias": ["knead", "oven", "bread", "serve", "supply", "flour", "empty"], "amos": ["plane", "admire"], "ruth": ["bucket", "admire"]}
 	var space := world.get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	var body := CapsuleShape3D.new()
@@ -131,7 +138,7 @@ static func _seasons(suite: Node, world: World, rounds: Dictionary) -> void:
 					triangles += mesh.mesh.surface_get_array_len(0) / 3
 			most = maxi(most, triangles)
 			var bare: bool = story.who == "amos" and d < 3 # only the oak, and him looking at it
-			suite.check(one and meshes.size() <= 4 and ((bare and meshes.is_empty()) or (not meshes.is_empty() and meshes[0].visibility_range_end > 0.0)), "day %d: %s's story is drawn in a few shapes of the shared paint, put away at a distance" % [d, story.who])
+			suite.check(one and meshes.size() <= 4 and ((bare or story.small) and meshes.is_empty() or (not meshes.is_empty() and meshes[0].visibility_range_end > 0.0)), "day %d: %s's story is drawn in a few shapes of the shared paint, put away at a distance" % [d, story.who])
 			looks["%s %s" % [story.who, story.look(d)]] = true
 			var same := drawn.duplicate()
 			story.refresh()
@@ -176,7 +183,7 @@ static func _seasons(suite: Node, world: World, rounds: Dictionary) -> void:
 						clear = false
 						where = "%s -> %s at %s" % [round.route[i - 1].work, round.route[i].work, p]
 			suite.check(clear, "day %d: %s's walk is clear (%s)" % [d, who, where])
-	suite.check(looks.size() >= 30, "the three stories show %d different chapters through the year" % looks.size())
+	suite.check(looks.size() >= 30, "the stories show %d different chapters through the year" % looks.size())
 	suite.check(most > 0 and most < 30000, "the fullest chapter is %d triangles" % most)
 
 
@@ -208,11 +215,11 @@ static func _habits(suite: Node, world: World, rounds: Dictionary) -> void:
 				round.step(STEP)
 				if round.working in story.habits():
 					seen[round.working] = true
-				job = job or round.working in ["water", "knead", "plane"]
+				job = job or round.working in ["water", "knead", "plane", "bucket"]
 				far = maxf(far, round.actor.global_position.distance_to(round.route[0].at))
 				if round.lap >= 6:
 					break
-			suite.check(seen.has_all(wanted.keys()) and wanted.size() >= 3, "day %d: %s acts out %s (saw %s)" % [d, who, ", ".join(wanted.keys()), ", ".join(seen.keys())])
+			suite.check(seen.has_all(wanted.keys()) and wanted.size() >= (2 if who == "ruth" else 3), "day %d: %s acts out %s (saw %s)" % [d, who, ", ".join(wanted.keys()), ", ".join(seen.keys())])
 			suite.check(job and round.lap >= 6 and far < 26.0, "day %d: %s goes round six times and never far from work" % [d, who])
 			round._set_tool("")
 			var down := true

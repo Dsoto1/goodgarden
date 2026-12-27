@@ -127,7 +127,7 @@ func build() -> void:
 	preload("res://scripts/world/wonders/ladybug_boat.gd").place(self)
 	preload("res://scripts/world/wonders/window_pictures.gd").place(self)
 	# The washing hangs in the back garden, never between the camera and the door.
-	CraftedProps.clothesline(self, Vector3(-1.6, 0, -5.6), Vector3(2.6, 0, -5.9))
+	CraftedProps.clothesline(self, Vector3(-1.6, 0, -5.6), Vector3(2.6, 0, -5.9), "home")
 	# The yard cat is the child's own from the start (see Pets): it wears the
 	# coat and collar chosen on its card, and hides while it walks along.
 	_cat_look = Pets.look("cat")

@@ -93,6 +93,11 @@ func attach(garden: World, person: Node3D, id: String, index := -1) -> void:
 	_morning(Days.current_day)
 
 
+## What their stories know them by.
+func id() -> String:
+	return who if shopper < 0 else "shopper_%d" % shopper
+
+
 func _morning(day: int) -> void:
 	visiting = false
 	homeward = null
@@ -174,7 +179,7 @@ func _morning(day: int) -> void:
 			Stop.new(8.22, 4.86, 5.0, -0.42, "admire"),
 			Stop.new(7.52, 4.72, 1.0, 2.2, "bucket"),
 		]
-	if not _rain and shopper < 0 and not route.is_empty():
+	if not _rain and not route.is_empty():
 		# Their own habits and stories, after the work everyone knows them by.
 		world.stories.weave(self, day)
 		if Settings.get_value("reduced_motion"):
@@ -207,7 +212,7 @@ func _set_tool(kind: String) -> void:
 		_dough.scale = Vector3(1.12, 0.5, 0.6)
 		_dough.position.z = 0.0
 	working = kind
-	if kind not in ["water", "bucket", "flour", "bread", "plane", "umbrella", "butterfly"]:
+	if kind not in ["water", "bucket", "flour", "bread", "plane", "umbrella", "butterfly", "basket", "washing"]:
 		return
 	if not _tools.has(kind):
 		if kind == "butterfly":
@@ -233,7 +238,12 @@ func go_home(door: Dictionary, stall := {}) -> bool:
 
 ## Not in the middle of a talk, a visit, a lunch or a parade.
 func can_go_home() -> bool:
-	return not visiting and not busy() and _wave_time < 0.0 and actor.is_processing()
+	return not visiting and not busy() and _wave_time < 0.0 and actor.is_processing() and (not aloft() or Settings.get_value("reduced_motion"))
+
+
+## Up a ladder: first they come down.
+func aloft() -> bool:
+	return actor.position.y > 0.4
 
 
 ## Indoors for the night. They are up again with the next day.
@@ -270,6 +280,10 @@ func visit() -> void:
 	_wave_time = -1.0
 	_set_tool("")
 	model.look_at_point(null)
+
+
+func _climbing() -> bool:
+	return _arrived and route[station].work.begins_with("climb")
 
 
 ## If Less motion is enabled during a trip, settle at a regular work
@@ -333,7 +347,7 @@ func step(delta: float) -> bool:
 		reacting = false
 	if d > 7.0 * 7.0:
 		_greeted = false
-	var wave_range := 4.6 if talk else 3.0
+	var wave_range := 4.6 if talk else (7.0 if aloft() else 3.0)
 	if d < wave_range * wave_range and not _greeted and not watching and not reacting and not still and not _rain:
 		_greeted = true
 		_wave_time = 0.0
@@ -343,7 +357,7 @@ func step(delta: float) -> bool:
 	if still or reacting or watching:
 		_wave_time = -1.0
 	var listening: bool = not watching and (reacting or _wave_time >= 0 or (talk and (child._pending_use == talk or d < 1.82 * 1.82)))
-	if listening:
+	if listening and not (aloft() and _climbing()):
 		_set_tool("umbrella" if _rain else "")
 		_face(atan2(-to.x, -to.z), delta, still)
 		model.look_at_point(child.global_position + Vector3.UP * child.model.eye_height())

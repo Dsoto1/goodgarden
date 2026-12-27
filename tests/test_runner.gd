@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 9380 # excludes the check of this count itself
+const MIN_CHECKS := 9585 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -2812,6 +2812,8 @@ func test_vertical_slice_end_to_end() -> void:
 		await preload("res://tests/village_life_review.gd").run(self, main)
 		await preload("res://tests/village_soul.gd").run(self, main)
 		await preload("res://tests/animal_lives.gd").run(self, main)
+		await preload("res://tests/neighbour_lives.gd").run(self, main)
+		await preload("res://tests/little_touches.gd").run(self, main)
 		await preload("res://tests/child_profile.gd").run(self, main)
 		await preload("res://tests/shared_work.gd").run(self, main)
 		await preload("res://tests/pets.gd").run(self, main)

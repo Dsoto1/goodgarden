@@ -67,6 +67,10 @@ var shoppers: Array[Wanderer] = []
 var dough: MeshInstance3D
 var fresh_bread: Node3D
 var overlook: Interactable
+## The flour cart by the workshop. Its load and one of its wheels belong to a
+## story (CartWheel).
+const CART := Vector3(4.0, 0, -10.6)
+const CART_TURN := -0.2
 const LOOKOUT := Vector3(-3.0, 0, -15.8)
 const Kept := preload("res://scripts/world/kept_pattern.gd")
 const KeptArt := preload("res://scripts/world/kept_art.gd")
@@ -81,6 +85,9 @@ func build() -> void:
 	_square(square)
 	Fountain.new().build(self, Vector3.ZERO)
 	add_child(preload("res://scripts/world/wonders/fountain_fish.gd").new())
+	add_child(preload("res://scripts/world/wonders/fountain_boats.gd").new())
+	preload("res://scripts/world/wonders/answering_bells.gd").place(self)
+	preload("res://scripts/world/wonders/well_bucket.gd").place(self)
 	SoundSpot.looping(self, "fountain", Vector3(0, 1.0, 0), 13.0, -6.0)
 	SoundSpot.calling(self, "hens", Vector3(14.3, 0.4, 9.8), 18.0, Vector2(9, 20), -8.0)
 	Props.place(self, "well", Vector3(6.4, 0, 6.0), -0.6, 0.85)
@@ -232,7 +239,7 @@ func build() -> void:
 
 	add_anchor("village_plaza", Vector3(0, 0, 7.0), 0.0)
 	add_discovery_zone(Vector3(0, 1, -3), Vector3(36, 3, 28))
-	VillageStories.site(self) # Mr. Tobias's harvest loaf corner
+	VillageStories.site(self) # Mr. Tobias's harvest loaf corner, the cart, Mrs. Ruth's quilt
 
 
 ## Cobbles laid in the square's outline, edged with a kerb of larger stones.
@@ -275,7 +282,7 @@ func _square(outline: Array[Vector2], stone := 0.5) -> void:
 ## line and hens behind the east cottage, a cat by the fountain, barrels and
 ## pots by the doors, a hand cart, and low stone walls along the road in.
 func _village_life() -> void:
-	CraftedProps.clothesline(self, Vector3(14.6, 0, 5.35), Vector3(14.6, 0, 8.6))
+	CraftedProps.clothesline(self, Vector3(14.6, 0, 5.35), Vector3(14.6, 0, 8.6), "village")
 	for i in 3:
 		var hen := Wanderer.new().setup(AnimalModel.make("chicken"), 70 + i)
 		hen.gait = "hop"
@@ -313,7 +320,7 @@ func _village_life() -> void:
 	# In Christmas Mode the cart makes room here for the big tree.
 	flour_cart = group_node("FlourCart")
 	flour_cart.set_meta(preload("res://scripts/world/contact_shade.gd").STANDS_FOR, true)
-	StaticBatch.merge(CraftedProps.hand_cart(flour_cart, Vector3(4.0, 0, -10.6), -0.2), INF)
+	StaticBatch.merge(CraftedProps.hand_cart(flour_cart, CART, CART_TURN, false, false), INF)
 	# Low dry-stone walls either side of the road up from the bridge.
 	CraftedProps.stone_wall(self, Vector3(-2.6, 0, 8.0), Vector3(-2.9, 0, 10.6), 1)
 	CraftedProps.stone_wall(self, Vector3(2.0, 0, 8.2), Vector3(2.4, 0, 10.8), 2)
@@ -644,7 +651,7 @@ func _workshop_yard(at: Vector3) -> void:
 ## place settings, the food, and finally everyone together.
 func _harvest_square() -> void:
 	_cart = group_node("BellhavenCart")
-	var cart := CraftedProps.hand_cart(_cart, Vector3(3.5, 0, -13.7), 0.2)
+	var cart := CraftedProps.hand_cart(_cart, Vector3(3.5, 0, -13.7), 0.2, false)
 	for k in 5:
 		MeshKit.box(cart, Vector3(0.3, 0.22, 0.3), Vector3(-0.3 + (k % 3) * 0.3, 0.7, -0.3 + (k / 3) * 0.5), "cloth_tan" if k % 2 == 0 else "wood_light")
 	_tables = group_node("SupperTables")

@@ -36,6 +36,7 @@ var _mask := 0
 var _homeward := false
 var ball := preload("res://scripts/world/playground_ball.gd").new()
 var _catch_rest := 0.0
+var _stood := 0.0 # how long the child has been watching
 var _friends: Array[Wanderer] = []
 var _bystanders: Array[Wanderer] = []
 var _bodies: Array[StaticBody3D] = []
@@ -254,6 +255,7 @@ func _physics_process(delta: float) -> void:
 		if _catch_rest == 0.0 and not ball.visible and _can_play_catch(p):
 			ball.begin(_friends)
 		if ball.visible:
+			ball.guest = _watching(delta, p)
 			if ball.step(delta):
 				_put_away()
 		elif not _shown and p.z > 4.0 and distance < 10.0 * 10.0 and not world.player._pending_use:
@@ -305,6 +307,16 @@ func _can_play_catch(p: Vector3) -> bool:
 		if not ball.visible and (not w.is_processing() or w.position.distance_to(ball.MARKS[i]) > 2.1):
 			return false
 	return true
+
+
+## The child, once they have stood still and near for a moment.
+func _watching(delta: float, p: Vector3) -> Player:
+	var child := world.player
+	if child.velocity.length_squared() > 0.05 or is_instance_valid(child._pending_use) or p.distance_to(ball.MARKS[0].lerp(ball.MARKS[1], 0.5)) > 5.6:
+		_stood = 0.0
+		return null
+	_stood += delta
+	return child if _stood > 1.2 else null
 
 
 func _put_away() -> void:

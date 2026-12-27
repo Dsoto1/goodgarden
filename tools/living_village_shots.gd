@@ -233,3 +233,245 @@ func lying() -> void:
 	for i in 12:
 		await get_tree().process_frame
 	await shot("lying")
+
+
+# --- Neighbours ------------------------------------------------------------------
+
+## Puts a neighbour at a stop of their round, `t` seconds into it.
+func _busy(round: Node, work: String, t: float, nth := 0) -> Node3D:
+	for i in round.route.size():
+		if round.route[i].work == work:
+			if nth > 0:
+				nth -= 1
+				continue
+			round.station = i
+			round._arrived = true
+			round.actor.global_position = round.route[i].at
+			round.actor.rotation.y = round.route[i].yaw
+			round.elapsed = 0.0
+			round._wave_time = -1.0
+			round._greeted = true
+			break
+	await seconds(t)
+	return round.actor
+
+
+func _village(at: Vector3) -> Vector3:
+	return place("village", at)
+
+
+func quilt() -> void:
+	var round: Node = world.regions.village._villagers.ruth[0].routine
+	await stand(_village(Vector3(5.2, 0, 11.6)), _village(Vector3(7.7, 0, 8.3)))
+	await _busy(round, "stitch", 3.4)
+	await shot("quilt_wide")
+	await close_up(_village(Vector3(7.75, 0.85, 8.4)), 2.5, 10.0, -45.0)
+	await shot("quilt_stitch")
+	await _busy(round, "choose", 2.0)
+	await close_up(_village(Vector3(7.75, 0.85, 8.4)), 2.5, 10.0, -45.0)
+	await shot("quilt_choose")
+
+
+func basket() -> void:
+	var round: Node = world.regions.village._villagers.ruth[0].routine
+	await stand(_village(Vector3(8.2, 0, 3.2)), _village(Vector3(11.0, 0, -0.9)))
+	await _busy(round, "doorstep", 1.3)
+	await shot("basket_wide")
+	await close_up(_village(Vector3(10.8, 0.6, -0.8)), 2.6, 12.0, -40.0)
+	await shot("basket_carry")
+	await seconds(1.6)
+	await shot("basket_down")
+
+
+func cart() -> void:
+	await stand(_village(Vector3(2.0, 0, -5.6)), _village(Vector3(4.2, 0, -10.2)))
+	var round: Node = world.regions.village._villagers.amos[0].routine
+	await _busy(round, "mallet", 1.6)
+	await shot("cart_wide")
+	await close_up(_village(Vector3(4.3, 0.6, -9.9)), 3.2, 16.0, -30.0)
+	await shot("cart")
+	await _busy(round, "sight", 2.0)
+	await shot("cart_sight")
+
+
+func lookout() -> void:
+	var round: Node = world.regions.village.shoppers[4].routine
+	await stand(_village(Vector3(16.4, 0, 1.6)), _village(Vector3(17.4, 0, -6)))
+	await _busy(round, "climb_up", 1.9)
+	await shot("lookout_climb")
+	await _busy(round, "spyglass", 3.0)
+	await shot("lookout_wide")
+	await close_up(round.actor.global_position + Vector3(0, 0.75, 0), 2.6, 4.0, 14.0)
+	await shot("lookout_spyglass")
+	await _busy(round, "elbows", 3.0)
+	await shot("lookout_elbows")
+
+
+func catch() -> void:
+	var games: Node = world.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get_script() == preload("res://scripts/world/playmates.gd"))[0]
+	await stand(_village(Vector3(-0.6, 0, 7.6)), _village(Vector3(-2.2, 0, 4.0)))
+	games._shown = true
+	games._invited = true
+	var got := {}
+	for i in 900:
+		await wait(1)
+		var ball: Node3D = games.ball
+		var now := ""
+		if ball.asking and ball._clock > 0.8: now = "ask"
+		elif ball.airborne and ball._next == ball.GUEST and ball._clock - ball._wait > 0.35: now = "coming"
+		elif ball._holder == ball.GUEST and ball.visible and not ball.airborne and ball._clock > 0.4: now = "mine"
+		elif ball._holder == ball.GUEST and ball.airborne and ball._clock - ball._wait > 0.3: now = "back"
+		if not now.is_empty() and not got.has(now):
+			got[now] = true
+			if now == "ask": await close_up(_village(Vector3(-1.7, 0.7, 5.6)), 5.2, 16.0, 25.0)
+			await shot("catch_" + now)
+		if got.size() == 4: break
+	print("CATCH ", got.keys(), " ", games.ball.passes)
+
+
+func washing() -> void:
+	var line: Node3D = world.regions.village.find_child("Washing", true, false)
+	await stand(_village(Vector3(12.9, 0, 8.6)), _village(Vector3(14.6, 0, 7.0)))
+	await seconds(1.0)
+	await shot("washing_wide")
+	await close_up(_village(Vector3(14.6, 1.2, 7.0)), 3.4, 8.0, -58.0)
+	await shot("washing_wind")
+	line._push(1, -6.4)
+	for k in 3:
+		await wait(6)
+		await shot("washing_touch_%d" % k)
+
+
+func washing_home() -> void:
+	await stand(place("home", Vector3(0.4, 0, -7.6)), place("home", Vector3(0.6, 0, -5.7)))
+	await seconds(1.0)
+	await shot("washing_home")
+
+
+func take_in() -> void:
+	var round: Node = world.regions.village._villagers.ruth[0].routine
+	var town := world.get_node("VillageEvening")
+	await stand(_village(Vector3(12.6, 0, 8.9)), _village(Vector3(14.6, 0, 7.0)))
+	_set_dusk(121.0)
+	for i in 300:
+		await wait(1)
+		if round.homeward: break
+	round.actor.global_position = _village(Vector3(12.9, 0, 4.6))
+	round.homeward._stall = round.homeward._stall.then
+	round.homeward._next(0)
+	for i in 600:
+		await wait(1)
+		if round.homeward.part == 1: break
+	await seconds(1.5)
+	await close_up(_village(Vector3(14.2, 1.0, 7.0)), 3.6, 8.0, -20.0)
+	await shot("take_in_0")
+	await seconds(2.2)
+	await shot("take_in_1")
+	await seconds(3.8)
+	await shot("take_in_2")
+	print("TAKEN ", town.washing.hanging(), " ", round.homeward.part if round.homeward else -1)
+
+
+func doorsteps() -> void:
+	_set_dusk(330.0)
+	await seconds(1.0)
+	var town := world.get_node("VillageEvening")
+	town._arrange(true)
+	print("LIT ", town.steps._lit.keys())
+	await stand(_village(Vector3(2.0, 0, 1.0)), _village(Vector3(8, 0, -4)))
+	await shot("doorsteps_wide")
+	for who: String in town.steps._at:
+		var at: Vector3 = town.steps._at[who]
+		var door: Dictionary = town._door(town.PLAN[who][2])
+		var out: Vector3 = (door.out - door["in"]).normalized()
+		await stand(at + out * 2.4, at)
+		await close_up(at + Vector3.UP * 0.6, 3.0, 14.0, rad_to_deg(atan2(out.x, out.z)))
+		await shot("doorstep_" + who)
+
+
+func animals_look() -> void:
+	var free: Node = world.get_node("FreeTime")
+	for find: Node3D in free.finds:
+		find.come_out(true)
+		find.set_process(true)
+		await stand(find.global_position + Vector3(0.8, 0, 3.4), find.global_position)
+		await seconds(0.5)
+		var eye := find.global_position + Vector3.UP * 0.25
+		if find.name == "owl": eye = find._bird.global_position + Vector3.UP * 0.4
+		if find.name == "frogs": eye = find._frogs[0].global_position + Vector3.UP * 0.12
+		for k in 3:
+			await close_up(eye, 1.7, 12.0, [0.0, 60.0, -70.0][k])
+			await shot("%s_%d" % [find.name, k])
+		find.touched() if find.name != "frogs" else find.sing(0)
+		await seconds(1.0)
+		await shot("%s_touched" % find.name)
+
+
+func bells() -> void:
+	var stand_: Node3D = world.regions.village.get_node("AnsweringBells")
+	await stand(stand_.to_global(Vector3(-1.05, 0, 0.75)), stand_.to_global(Vector3(0, 0, -0.1)))
+	await shot("bells_wide")
+	await close_up(stand_.to_global(Vector3(-0.15, 0.75, 0)), 3.0, 10.0, 12.0)
+	stand_.ring(0)
+	stand_.ring(2)
+	await seconds(0.2)
+	await shot("bells_ring")
+
+
+func well() -> void:
+	var it: Node3D = world.regions.village.get_node("WellBucket")
+	await stand(it.to_global(Vector3(-0.9, 0, 1.5)), it.global_position)
+	await shot("well_wide")
+	await close_up(it.to_global(Vector3(0, 0.75, 0)), 1.9, 32.0, 10.0)
+	await shot("well_0rest")
+	it.touch()
+	await seconds(0.9)
+	await shot("well_1down")
+	await seconds(1.0)
+	await shot("well_2under")
+	await seconds(4.2)
+	await shot("well_3up")
+	it.touch()
+	await seconds(0.75)
+	await shot("well_4pour")
+
+
+func boats() -> void:
+	var it: Node3D = world.regions.village.get_node("FountainBoats")
+	await stand(it.to_global(Vector3(0.4, -0.5, 2.5)), it.global_position)
+	await seconds(1.0)
+	await shot("boats_wide")
+	await close_up(it.global_position + Vector3.UP * 0.2, 3.2, 38.0, 0.0)
+	it._wave(Vector2(0.3, 1.2), 1.0)
+	await seconds(0.7)
+	await shot("boats_wave")
+
+
+func drifts() -> void:
+	var it: Node3D = world.regions.garden.get_node("LeafDrift")
+	await stand(it.to_global(it.middle + Vector3(-1.1, 0, 0.2)), it.to_global(it.middle))
+	await shot("drift_wide")
+	await close_up(it.to_global(it.middle + Vector3.UP * 0.2), 2.8, 30.0, -50.0)
+	it._kick(it.middle, 0.7, 1.0)
+	await seconds(0.45)
+	await shot("drift_kick")
+
+
+func drips() -> void:
+	var v: Node3D = world.regions.village
+	var stall: Node3D = v.stalls[1]
+	await stand(stall.to_global(Vector3(1.9, 0, 1.6)), stall.to_global(Vector3(0, 0, 0.7)))
+	await close_up(stall.to_global(Vector3(0, 1.1, 0.8)), 4.2, 12.0, rad_to_deg(stall.global_rotation.y))
+	for j in 4:
+		RenderingServer.render_loop_enabled = true
+		for k in 22: await get_tree().process_frame
+		await shot("drips_near_%d" % j)
+
+
+func carts() -> void:
+	await stand(Vector3(9.4, 0, -5.6), Vector3(8, 0, -7.2))
+	await close_up(Vector3(8.0, 0.6, -7.2), 3.4, 18.0, 20.0)
+	await shot("cart_valley")
+	await stand(_village(Vector3(8.2, 0, -7.6)), _village(Vector3(9.5, 0, -9.4)))
+	await close_up(_village(Vector3(9.5, 0.6, -9.4)), 3.4, 18.0, 0.0)
+	await shot("cart_village")
