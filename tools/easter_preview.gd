@@ -6,7 +6,7 @@ extends Node
 ##   godot --path . res://tools/easter_preview.tscn -- --play        the whole story at once
 ##   ... -- --play=sunday_stone      from one scene on     --guided    the child walks by itself
 ##   ... -- --painted --play       optional illustrated close-ups, P for the panel
-##   ... -- --painted --stay --play=sunday_meeting    the other ending, close on the women
+##   ... -- --painted --first-ending --play=sunday_meeting    the ending as first staged, to compare
 ##   ... -- --still                  Less motion           --quality=low
 ##
 ## Pictures and a recording for the review page:
@@ -68,7 +68,7 @@ func _ready() -> void:
 	gate.build(main.world)
 	story = Story.new()
 	story.build(gate, main)
-	story.stay_with_women = _has("stay")
+	story.stay_with_women = not _has("first-ending")
 	bar = Bar.new()
 	bar.build(story, main)
 	if _has("painted"):
@@ -177,13 +177,13 @@ func _panel() -> void:
 			story.begin(s.id))
 	_tick(box, "Less motion", Settings.get_value("reduced_motion"), func(on: bool) -> void: Settings.set_value("reduced_motion", on))
 	_marks = _tick(box, "Staging marks", story.show_marks, func(on: bool) -> void: story.show_marks = on)
-	_tick(box, "Stay with the women (news, meeting)", story.stay_with_women, _stay)
+	_tick(box, "First ending (news, meeting)", not story.stay_with_women, _first_ending)
 	_row(box, [["High", _tier.bind("high")], ["Balanced", _tier.bind("medium")], ["Light", _tier.bind("low")]])
 
 
-## The other ending: the scene starts again, so the two can be compared.
-func _stay(on: bool) -> void:
-	story.stay_with_women = on
+## The ending as first staged: the scene starts again, so the two can be compared.
+func _first_ending(on: bool) -> void:
+	story.stay_with_women = not on
 	if story.running:
 		story.begin(story.scene.id)
 
@@ -274,11 +274,9 @@ func _pictures() -> void:
 const EXCERPTS := {
 	"friday_village": [13, 19], "friday_cross": [17, 24], "friday_grove": [3, 10], "friday_burial": [13, 31], "friday_sealed": [6, 11],
 	"saturday_morning": [3, 10], "saturday_lily": [7, 11], "saturday_evening": [4, 9], "sunday_predawn": [8, 24], "sunday_approach": [6, 12],
-	"sunday_stone": [6, 27], "sunday_news": [6, 27], "sunday_first_light": [6, 18], "sunday_empty_tomb": [3, 10], "sunday_meeting": [2, 66],
+	"sunday_stone": [6, 27], "sunday_news": [6, 28], "sunday_first_light": [6, 18], "sunday_empty_tomb": [3, 10], "sunday_meeting": [2, 70],
 	"sunday_gold": [2, 10], "sunday_lilies": [2, 15], "sunday_village": [4, 14], "afterwards": [27, 40],
 }
-
-const STAY_EXCERPTS := {"sunday_news": [9, 28], "sunday_meeting": [42, 70]} # with --stay
 
 
 func _film() -> void:
@@ -291,7 +289,7 @@ func _film() -> void:
 		var s: Dictionary = Scenes.ORDER[i]
 		if not only.is_empty() and not only.has(s.id):
 			continue
-		var part: Array = STAY_EXCERPTS.get(s.id, EXCERPTS[s.id]) if story.stay_with_women else EXCERPTS[s.id]
+		var part: Array = EXCERPTS[s.id]
 		story.going_on = false
 		story.guided = true
 		story.begin(s.id, true)

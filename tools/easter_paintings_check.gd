@@ -51,7 +51,7 @@ func run(plates: Plates, folder: String) -> void:
 				await tree.process_frame
 			_check(story.scene.id == "sunday_approach", "continue to free walk")
 		else:
-			story.time = float(plates.cue[2]) # with --stay the meeting ends later
+			story.time = float(plates.cue[2]) # with --first-ending the meeting ends sooner
 			await tree.process_frame
 			await tree.process_frame
 		_check(not plates.visible and plates.picture.texture == null, id + " release")

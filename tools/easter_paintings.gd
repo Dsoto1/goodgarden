@@ -7,7 +7,7 @@ const PLATES := {
 	"friday_burial": ["evening", 23.5, 30.0],
 	"sunday_predawn": ["dawn", 14.0, 23.0],
 	"sunday_news": ["news", 10.5, 19.0],
-	"sunday_meeting": ["meeting", 29.0, 46.0],
+	"sunday_meeting": ["meeting", 29.0, 60.0], # until they have risen,
 }
 
 var picture := TextureRect.new()
@@ -63,8 +63,8 @@ func _select(id: String) -> void:
 	if not PLATES.has(id) or story.scene.kind != Scenes.WATCH:
 		return
 	cue = PLATES[id].duplicate()
-	if id == "sunday_meeting" and story.stay_with_women:
-		cue[2] = 60.0 # until they have risen
+	if id == "sunday_meeting" and not story.stay_with_women:
+		cue[2] = 46.0 # as first timed (--first-ending)
 	picture.texture = load("res://tools/easter_painted/%s.webp" % cue[0])
 	_fit()
 	set_process(true)

@@ -34,6 +34,8 @@ const JESUS := Vector3(4.6, 0, 2.4) # his place on the path (Garden.MARKS.risen_
 const BLANKET := Vector3(-6.9, 0, -0.75)
 const BLANKET_TURN := -0.5
 const WITNESS := Vector3(-2.3, 0, -3.2) # where the child sees the stone and the women
+const MARY_BY_DOOR := Vector3(-0.15, 0, -7.1) # after the news, both beside the open door
+const OTHER_BY_DOOR := Vector3(-0.65, 0, -6.35)
 const LILY := Vector3(-1.2, 0, 0.2) # the clump by the path (Plants.LILIES)
 const YARD_CROSS := Vector3(4.0, 0, 8.3) # from the middle of the chapel
 const YARD_TABLE := Vector3(-2.7, 0, 9.0)
@@ -52,11 +54,12 @@ var going_on := false # the next scene follows by itself
 var guided := false
 var over := false # the scene has come to its end and rests there
 var still := false # Less motion
-## Another way to leave the two moments that have a painting, for the director to
-## compare. After the news the picture stays low, by the women and the open door,
-## so the angel is not seen turning back into a light. The meeting ends close on
-## the two faces, never on the empty path. False is how it was first staged.
-var stay_with_women := false
+## How the two moments that have a painting are left; the owner chose this way on
+## 27 December 2026. After the news the picture stays low, by the women and the
+## open door, so the angel is not seen turning back into a light. The meeting stays
+## close on the two of them, never on the empty path. False is how it was first
+## staged, kept in the preview to compare.
+var stay_with_women := true
 var show_marks := false: # written labels over the places kept free
 	set(on):
 		show_marks = on
@@ -550,7 +553,12 @@ func _move_camera() -> void:
 		return
 	var p := _picture()
 	var room: Node3D = _yard() if scene.place == "village" else garden
-	world.rig.focus_on(room.to_global(p.point), p.distance, p.pitch, p.yaw)
+	# The pictures are made for a tablet lying down. Held upright it is narrower, so
+	# the near ones step back a little and nobody is cut off at the side. Not in the
+	# village, where an awning stands behind the picture.
+	var screen := get_viewport().get_visible_rect().size
+	var narrow := 0.0 if room != garden else clampf(screen.y / maxf(screen.x, 1.0), 1.0, 1.4) - 1.0
+	world.rig.focus_on(room.to_global(p.point), p.distance + minf(p.distance, 5.0) * narrow, p.pitch, p.yaw)
 
 
 func _yard() -> Region:
@@ -847,11 +855,14 @@ func _sunday_news() -> void:
 		var door := Vector3(0, 1.0, -11.0)
 		mary.look_at_place(door)
 		other.look_at_place(door)
-		mary.walk([Vector3(0.1, 0, -5.9) if stay_with_women else Vector3(0.95, 0, -6.6)], 0.7)
-		other.walk([Vector3(-0.75, 0, -6.9)], 0.7))
+		mary.walk([MARY_BY_DOOR if stay_with_women else Vector3(0.95, 0, -6.6)], 0.7)
+		other.walk([OTHER_BY_DOOR if stay_with_women else Vector3(-0.75, 0, -6.9)], 0.7))
 	if stay_with_women:
 		_at(18.0, func() -> void:
 			_only_glow(angel)
+			# Side by side from the first moment, so neither hides the other.
+			mary.place(MARY_BY_DOOR + Vector3(0.3, 0, 0.75), 0.0)
+			other.place(OTHER_BY_DOOR + Vector3(0.3, 0, 0.75), 0.0)
 			_look(Vector3(-0.6, 0.95, -7.6), 4.6, 4.0, 42.0)
 			_look(Vector3(-0.45, 0.95, -7.9), 4.1, 4.0, 38.0, 9.0))
 	_at(22.0, func() -> void:
@@ -865,8 +876,8 @@ func _sunday_first_light() -> void:
 	lilies.show_all(0.0)
 	garden.tomb.linen.show()
 	birds.all_awake()
-	var mary := _somebody("mary_magdalene", Vector3(0.1, 0, -5.9) if stay_with_women else Vector3(0.95, 0, -6.6), 0)
-	var other := _somebody("other_mary", Vector3(-0.75, 0, -6.9), 0)
+	var mary := _somebody("mary_magdalene", MARY_BY_DOOR if stay_with_women else Vector3(0.95, 0, -6.6), 0)
+	var other := _somebody("other_mary", OTHER_BY_DOOR if stay_with_women else Vector3(-0.75, 0, -6.9), 0)
 	for woman: People in [mary, other]:
 		_carry(woman)
 		woman.bow(0.0)
@@ -887,8 +898,8 @@ func _sunday_first_light() -> void:
 			_look(Vector3(0.4, 1.2, -7.6), 6.0, 7.0, 14.0)
 	_at(0.4, func() -> void:
 		# Aside, so the morning can come in.
-		mary.walk([Vector3(-1.45, 0, -5.7) if stay_with_women else Vector3(1.75, 0, -6.6)], 0.6)
-		other.walk([Vector3(-1.75, 0, -6.95)], 0.6)
+		mary.walk([Vector3(-1.75, 0, -6.95) if stay_with_women else Vector3(1.75, 0, -6.6)], 0.6)
+		other.walk([Vector3(-1.5, 0, -5.7) if stay_with_women else Vector3(-1.75, 0, -6.95)], 0.6)
 		_look(Vector3(0.05, 0.95, -10.6), 4.1, 8.0, 3.0, 9.0))
 	_at(2.5, func() -> void: _lighten("first_light", 13.0))
 	_at(3.0, func() -> void:
@@ -932,7 +943,7 @@ func _sunday_meeting() -> void:
 	_look(Vector3(1.4, 1.2, -3.0), 7.4, 9.0, 30.0)
 	_at(0.8, func() -> void:
 		_lighten("resurrection_morning", 26.0)
-		_look(Vector3(2.7, 1.15, -0.2), 5.0, 6.0, 42.0, 7.0)
+		_look(Vector3(1.6, 1.15, 0.6), 5.9, 6.0, 46.0, 5.5) # the child who watches stands left of them
 		mary.walk([Vector3(1.0, 0, -2.6), Vector3(2.75, 0, 0.55)], 1.75)
 		other.walk([Vector3(1.9, 0, -2.6), Vector3(3.6, 0, -0.15)], 1.7))
 	# They stop. They look up.
@@ -951,7 +962,10 @@ func _sunday_meeting() -> void:
 	_at(23.0, func() -> void:
 		mary.walk([Vector3(3.62, 0, 1.85)], 0.7)
 		other.walk([Vector3(4.35, 0, 1.25)], 0.7)
-		_look(Vector3(3.75, 0.85, 1.4), 3.9, 8.0, 40.0, 9.0))
+		if stay_with_women:
+			_look(Vector3(3.95, 0.85, 1.5), 2.8, 6.0, 40.0, 8.0)
+		else:
+			_look(Vector3(3.75, 0.85, 1.4), 3.9, 8.0, 40.0, 9.0))
 	_at(27.0, func() -> void:
 		mary.face(JESUS)
 		other.face(JESUS)
@@ -964,7 +978,9 @@ func _sunday_meeting() -> void:
 		other.look_at_place(null)
 		mary.bow(0.55)
 		other.bow(0.45))
-	if not stay_with_women:
+	if stay_with_women:
+		_at(31.0, func() -> void: _look(Vector3(3.98, 0.8, 1.55), 2.05, 5.0, 40.0, 12.0))
+	else:
 		_at(33.0, func() -> void: _look(Vector3(3.3, 1.1, 0.2), 7.0, 7.0, 24.0, 14.0))
 	# And look up at him again.
 	_at(46.0, func() -> void:
@@ -974,7 +990,10 @@ func _sunday_meeting() -> void:
 		other.hands("heart")
 		mary.look_at_place(face)
 		other.look_at_place(face)
-		_look(Vector3(3.85, 0.85, 1.35), 3.0, 4.0, 44.0, 10.0))
+		if stay_with_women:
+			_look(Vector3(3.98, 0.95, 1.55), 1.95, 2.0, 38.0, 9.0)
+		else:
+			_look(Vector3(3.85, 0.85, 1.35), 3.0, 4.0, 44.0, 10.0))
 	if stay_with_women:
 		# On their feet by the time the painting goes, and only their faces.
 		_at(57.0, func() -> void:

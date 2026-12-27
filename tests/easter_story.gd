@@ -256,6 +256,8 @@ static func _meeting(suite: Node, main: Main, story: Story) -> void:
 	story.begin("sunday_meeting", true)
 	suite.check(carried and not with_jars.call(), "they bring the spices to the tomb, and meet him with empty hands")
 	Engine.time_scale = 12.0
+	await _until(suite, func() -> bool: return story.time > 6.0)
+	var witness := _in_picture(main, story, [story.people.mary_magdalene, story.people.other_mary, main.world.player])
 	await _until(suite, func() -> bool: return story.time > 38.0)
 	Engine.time_scale = 1.0
 	var mary: People = story.people.mary_magdalene
@@ -274,7 +276,8 @@ static func _meeting(suite: Node, main: Main, story: Story) -> void:
 	suite.check(glowing.is_empty() and not story.things.has("angel") or not story.things.angel.visible, "no light stands for him: %s" % [glowing])
 	story.show_marks = false
 	suite.check(garden.find_children("StagingMark*", "Label3D", true, false).all(func(m: Label3D) -> bool: return not m.visible), "the written marks can be put away")
-	suite.check(_in_picture(main, story, [mary, other, main.world.player]).is_empty(), "the picture holds the women, and the child who watches")
+	suite.check(witness.is_empty(), "the child who watches is in the picture as they stop: %s" % [witness])
+	suite.check(_in_picture(main, story, [mary, other]).is_empty(), "and it holds both women as they kneel")
 	story.begin("saturday_morning", true)
 	suite.check(not figure.visible, "and is nowhere to be seen before that")
 	story.figures.clear()
@@ -295,7 +298,7 @@ static func _in_picture(main: Main, story: Story, who: Array) -> Array:
 static func _pictures(suite: Node, main: Main, story: Story) -> void:
 	Engine.time_scale = 12.0
 	for row: Array in [["friday_burial", [1.0, 8.0, 16.0, 24.0, 32.0], ["mary_magdalene", "other_mary", "joseph"]], ["friday_sealed", [1.0, 10.0, 18.0], ["mary_magdalene", "other_mary"]],
-			["sunday_stone", [4.0, 14.0, 24.0, 34.0], ["child"]], ["sunday_news", [8.0, 16.0, 24.0], ["mary_magdalene", "other_mary", "child"]], ["sunday_meeting", [6.0, 16.0, 26.0, 50.0, 66.0], ["mary_magdalene", "other_mary"]]]:
+			["sunday_stone", [4.0, 14.0, 24.0, 34.0], ["child"]], ["sunday_news", [8.0, 16.0], ["mary_magdalene", "other_mary", "child"]], ["sunday_news", [20.0, 24.0], ["mary_magdalene", "other_mary"]], ["sunday_meeting", [6.0, 16.0, 26.0, 50.0, 66.0], ["mary_magdalene", "other_mary"]]]:
 		story.begin(row[0], true)
 		var cut := []
 		for t: float in row[1]:
@@ -336,39 +339,72 @@ static func _robes(suite: Node, story: Story) -> void:
 	suite.check(fits and green == 0, "sleeves are of the robe's own cloth (%d green)" % green)
 
 
-## The other way to leave the news and the meeting, for the director to compare.
+## How the news and the meeting are left: with the women. The first staging is kept to compare.
 static func _staying(suite: Node, main: Main, story: Story) -> void:
-	var seen := func(point: Vector3) -> bool:
-		story._move_camera()
-		main.world.rig.snap()
-		var cam := main.world.rig.camera
+	var cam := main.world.rig.camera
+	# Where a place in the garden is in the picture: 1 is the edge. Nothing if it is behind.
+	var spot := func(point: Vector3, shape: float) -> Vector2:
 		var p := cam.to_local(story.garden.to_global(point))
 		var high := -p.z * tan(deg_to_rad(cam.fov * 0.5))
-		return p.z < 0.0 and absf(p.y) < high and absf(p.x) < high * 16.0 / 9.0
+		return Vector2(p.x / (high * shape), p.y / high) if p.z < 0.0 else Vector2(INF, INF)
+	var seen := func(point: Vector3, shape := 16.0 / 9.0) -> bool:
+		story._move_camera()
+		main.world.rig.snap()
+		var at: Vector2 = spot.call(point, shape)
+		return absf(at.x) < 1.0 and absf(at.y) < 1.0
 	var angel_seen := func() -> bool: return story.things.angel.visible and (story.things.angel.get_child(0) as Node3D).visible
+	suite.check(story.stay_with_women, "the story stays with the women, as the owner chose")
 	var kept := []
+	var hidden := []
+	var open_path := []
+	var wide := []
 	Engine.time_scale = 12.0
 	for stay: bool in [false, true]:
 		story.stay_with_women = stay
 		story.begin("sunday_news", true)
 		await _until(suite, func() -> bool: return story.time > 9.0)
 		var before: bool = angel_seen.call()
-		await _until(suite, func() -> bool: return story.time > 27.0)
+		var both := [story.people.mary_magdalene, story.people.other_mary]
+		for t: float in [18.6, 19.5, 20.5, 21.5, 23.0, 27.0]:
+			await _until(suite, func() -> bool: return story.time > t)
+			if not stay:
+				continue
+			# From left to right: the other Mary, Mary Magdalene, the open door.
+			for shape: float in [16.0 / 9.0, 4.0 / 3.0, 3.0 / 4.0]:
+				var all_in: bool = both.all(func(who: People) -> bool: return seen.call(who.position + Vector3.UP * 1.3, shape))
+				var x := [spot.call(both[1].position, shape).x * shape, spot.call(both[0].position, shape).x * shape, spot.call(Vector3(0, 0.8, -9.0), shape).x * shape]
+				if not all_in or not seen.call(Vector3(0, 0.8, -9.0), shape) or x[1] - x[0] < 0.15 or x[2] - x[1] < 0.15:
+					hidden.append([t, shape, x])
 		kept.append([before, angel_seen.call(), seen.call(Vector3(0, 1.0, -9.0))])
 		story.begin("sunday_meeting", true)
-		await _until(suite, func() -> bool: return story.time > 69.0)
+		for t: float in [31.0, 36.0, 44.0, 52.0, 59.0, 69.0]:
+			await _until(suite, func() -> bool: return story.time > t)
+			if stay and (seen.call(Story.JESUS) or not both.all(func(who: People) -> bool: return seen.call(who.position + Vector3.UP * 0.8, 4.0 / 3.0))):
+				open_path.append(t)
+			if not stay and t > 40.0 and t < 50.0:
+				wide = _in_picture(main, story, both + [main.world.player])
 		kept.append(seen.call(Story.JESUS))
-		var both := [story.people.mary_magdalene, story.people.other_mary]
 		kept.append(_in_picture(main, story, both).is_empty() and both.all(func(who: People) -> bool: return who._down == 0.0 and seen.call(who.position + Vector3.UP * 1.35)))
 	Engine.time_scale = 1.0
-	suite.check(kept[0] == [true, true, true] and kept[1] and kept[2], "as first staged, the light stays on the stone and the meeting ends wide: %s" % [kept.slice(0, 3)])
+	suite.check(kept[0] == [true, true, true] and kept[1] and kept[2] and wide.is_empty(), "as first staged, the light stays on the stone and the meeting ends wide, with the child: %s" % [kept.slice(0, 3) + wide])
 	suite.check(kept[3] == [true, false, true], "staying with the women, the angel is not seen turning back into a light: %s" % [kept[3]])
-	suite.check(not kept[4] and kept[5], "and the meeting ends on their faces, never on an empty path: %s" % [kept.slice(4)])
+	suite.check(hidden.is_empty(), "and neither Mary hides the other or the open door, lying down or upright: %s" % [hidden])
+	suite.check(open_path.is_empty(), "without the painting too, the meeting stays close on them and not on the path: %s" % [open_path])
+	suite.check(not kept[4] and kept[5], "and it ends on their faces: %s" % [kept.slice(4)])
 	await _until(suite, func() -> bool: return story.over)
 	story.begin("sunday_gold")
 	suite.check(not story._flow, "the eyes close before the garden is seen again")
 	await _until(suite, func() -> bool: return story.scene.id == "sunday_gold")
-	story.stay_with_women = false
+	var root := suite.get_tree().root
+	var size := root.size
+	var back := []
+	for shape: Vector2i in [Vector2i(1024, 768), Vector2i(768, 1024)]:
+		root.size = shape
+		story.begin("sunday_news", true)
+		story._look(Vector3(0, 1, -7), 4.0, 4.0, 40.0)
+		back.append(cam.global_position.distance_to(story.garden.to_global(Vector3(0, 1, -7))))
+	root.size = size
+	suite.check(back[1] > back[0] + 0.8, "an upright screen steps back from the near pictures: %s" % [back])
 
 
 static func _less_motion(suite: Node, main: Main, story: Story) -> void:
