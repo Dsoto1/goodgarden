@@ -40,6 +40,7 @@ func show_for(which: Dictionary, to_orchard := true) -> void:
 	row.add_theme_constant_override("separation", 26)
 	content.add_child(row)
 	_gift = Gift.new(Milestones.picture_of(entry), Milestones.ribbon(entry))
+	_gift.tied = not Milestones.is_quiet(entry)
 	row.add_child(_gift)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -74,8 +75,8 @@ func show_for(which: Dictionary, to_orchard := true) -> void:
 	_focus_button.call_deferred(done)
 	var first: bool = not entry["details"].get("opened", false)
 	Milestones.open(entry)
-	AudioService.narrate("%s. %s. %s" % [tr("You did it!").trim_suffix("!"), Milestones.title_of(entry), tr(design["words"])])
-	if first:
+	AudioService.narrate("%s. %s. %s" % [tr("We read together") if Milestones.is_quiet(entry) else tr("You did it!").trim_suffix("!"), Milestones.title_of(entry), tr(design["words"])])
+	if first and not Milestones.is_quiet(entry):
 		_cheer.call_deferred()
 
 
@@ -128,7 +129,7 @@ func _what_i_did(to: Control) -> void:
 	var lessons: Array = entry["details"].get("lessons", []).filter(func(id: Variant) -> bool: return id is String and Content.get_activity(id) != null)
 	if lessons.is_empty():
 		return
-	var words := UiStyle.label(tr("What you did:"), "SmallLabel")
+	var words := UiStyle.label(tr("What we read:") if Milestones.is_quiet(entry) else tr("What you did:"), "SmallLabel")
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	to.add_child(words)
 	var row := HBoxContainer.new()
@@ -138,7 +139,7 @@ func _what_i_did(to: Control) -> void:
 	for id: String in lessons.slice(0, MOST):
 		var def := Content.get_activity(id)
 		var col := VBoxContainer.new()
-		col.custom_minimum_size.x = 150
+		col.custom_minimum_size.x = 150 if lessons.size() > 3 else 230
 		row.add_child(col)
 		col.add_child(Card._image(_picture_of(def), 84))
 		var under := UiStyle.label(tr(def.title), "SmallLabel")
@@ -186,6 +187,7 @@ class Gift:
 	extends Control
 	var picture: Texture2D
 	var tint: Color
+	var tied := true # with a ribbon
 
 	func _init(what: Texture2D, ribbon: Color, edge := 250.0) -> void:
 		picture = what
@@ -203,4 +205,5 @@ class Gift:
 		draw_arc(at, r - 21.0, 0, TAU, 64, Color("d6b47a"), 2.0, true)
 		if picture:
 			Paint.Art.paint(self, picture, Rect2(at - Vector2.ONE * r * 0.62, Vector2.ONE * r * 1.24), Color.WHITE)
-		Paint.bow(self, at + Vector2(0, r * 0.83), r * 0.86, tint)
+		if tied:
+			Paint.bow(self, at + Vector2(0, r * 0.83), r * 0.86, tint)

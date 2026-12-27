@@ -25,6 +25,8 @@ const Gate := preload("res://scripts/learning/orchard_gate.gd")
 const Profile := preload("res://scripts/child_profile.gd")
 const KIND := "milestone"
 const REF := "unit:"
+const STORIES := "stories" # the design for units of nothing but Bible stories
+const SHELF := 5 # how many there is room for over the bed
 const FILE := "res://content/curriculum/milestones.json"
 
 static var _designs: Array = []
@@ -78,20 +80,36 @@ static func remember(unit: String) -> Dictionary:
 		return {}
 	var about := LearningPlan.unit(unit)
 	var lessons: Array = about["lessons"]
+	var award := str(design_for(lessons)["id"])
 	if not lessons.is_empty() and lessons.all(_is_quiet):
-		return {}
+		if not lessons.any(_is_story):
+			return {}
+		award = STORIES
 	var title := str(about["title"])
-	var details := {"title": title, "award": str(design_for(lessons)["id"]), "lessons": lessons}
+	var details := {"title": title, "award": award, "lessons": lessons}
 	var words := _tr("I finished “%s”.") % title if not title.is_empty() else _tr("I finished a whole piece of learning.")
+	if award == STORIES:
+		words = _tr("We read “%s” together.") % title if not title.is_empty() else _tr("We read together.")
 	Journal.add(KIND, words, REF + unit, details)
 	return Journal.find_entry(KIND, REF + unit)
 
 
-## Bible stories and prayers. They are never rewarded: a unit of nothing else
-## ends without a ribbon, and in a mixed one it is the other work that has it.
+## Bible stories and prayers. They are never rewarded: in a mixed unit it is the
+## other work that has the ribbon. A unit of nothing but stories leaves a quiet
+## bookmark, which remembers that somebody read together and praises nobody. One
+## of prayers leaves nothing at all.
 static func _is_quiet(lesson: String) -> bool:
 	var def := Content.get_activity(lesson)
 	return def != null and (def.ends_quietly() or not Curriculum.open().passage_of(lesson).is_empty())
+
+
+static func _is_story(lesson: String) -> bool:
+	return not Curriculum.open().passage_of(lesson).is_empty()
+
+
+## A memory without a ribbon, confetti or praise.
+static func is_quiet(entry: Dictionary) -> bool:
+	return design(str(entry["details"].get("award", ""))).get("quiet", false)
 
 
 ## What is finished and has no memory yet: a garden closed at the wrong
@@ -108,6 +126,13 @@ static func settle() -> void:
 ## Every milestone of the open garden, the oldest first.
 static func all() -> Array[Dictionary]:
 	return Journal.entries().filter(func(e: Dictionary) -> bool: return e["kind"] == KIND and e.get("details") is Dictionary)
+
+
+## The ones a child has opened, the oldest first: the keepsake page.
+static func kept() -> Array[Dictionary]:
+	if not Gate.open():
+		return []
+	return all().filter(func(e: Dictionary) -> bool: return e["details"].get("opened", false))
 
 
 ## The oldest one the child hasn't opened yet, or {}.
@@ -127,8 +152,13 @@ static func on_shelf(entry: Dictionary) -> bool:
 	return entry["details"].get("shelf", false)
 
 
-## Only the child puts a keepsake in the room, and can take it down again.
+## Only the child puts a keepsake in the room, and can take it down again. On a
+## full shelf the oldest makes room. It stays with the others in the orchard.
 static func put_on_shelf(entry: Dictionary, there: bool) -> void:
+	if there and not on_shelf(entry):
+		var up := all().filter(on_shelf)
+		while up.size() >= SHELF:
+			up.pop_front()["details"]["shelf"] = false
 	_change(entry, "shelf", there)
 
 
@@ -173,6 +203,8 @@ static func title_of(entry: Dictionary) -> String:
 
 ## "Fern, you know the whole way of bread now!"
 static func greeting(entry: Dictionary) -> String:
+	if is_quiet(entry):
+		return _tr("We read together")
 	var name := Profile.nickname()
 	return _tr("You did it!") if name.is_empty() else _tr("You did it, %s!") % name
 

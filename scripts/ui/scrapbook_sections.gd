@@ -1,6 +1,6 @@
 extends RefCounted
 ## The scrapbook sorted, so that there is one place to look back: things the
-## child made, what they learned, ribbons and memories. Nothing is kept for
+## child made, what they learned, keepsakes and memories. Nothing is kept for
 ## it. A section is only a way of looking at the journal, and at the learning
 ## record for lessons done from the orchard, which leave no line in a journal.
 
@@ -12,7 +12,7 @@ const SECTIONS := {
 	"": ["All my pages", "journal"],
 	"made": ["Things I made", "paint"],
 	"learned": ["What I learned", "tree"],
-	"ribbons": ["My ribbons", "star"],
+	"ribbons": ["My keepsakes", "star"],
 	"moments": ["Special memories", "heart"],
 }
 ## Work that leaves something made by hand.
@@ -21,7 +21,7 @@ const HANDWORK := ["art.", "practical.making", "practical.home.bake"]
 const EMPTY := {
 	"made": "What you draw, sew, bake and build comes here.",
 	"learned": "The work you do and the stories you hear come here.",
-	"ribbons": "When you finish a whole piece of learning, its ribbon comes here.",
+	"ribbons": "When you finish a whole piece of learning, its keepsake comes here.",
 	"moments": "Gifts, finds and days with friends come here.",
 }
 

@@ -8,6 +8,7 @@ const Shelf := preload("res://scripts/world/keepsake_shelf.gd")
 const YardTree := preload("res://scripts/world/learning_tree.gd")
 const Sections := preload("res://scripts/ui/scrapbook_sections.gd")
 const Trial := preload("res://scripts/trial_garden.gd")
+const Album := preload("res://scripts/ui/scrapbook.gd")
 const NEVER := ["best", "score", "points", "win", "won", "winner", "perfect", "streak", "level", "%", "faith", "holy", "good child", "better", "only", "must"]
 
 
@@ -70,6 +71,8 @@ static func _designs(suite: Node) -> void:
 	suite.eq(wrong, [], "every keepsake has a painting, a ribbon and somebody who brings it")
 	suite.eq(NEVER.filter(func(word: String) -> bool: return RegEx.create_from_string("(?i)\\b%s\\b" % word if word != "%" else word).search(said) != null), [], "nobody ranks, measures or compares a child")
 	suite.eq([Milestones.design_for(["mill_flour", "oven_bake", "share_rolls"])["id"], Milestones.design_for(["abbey_honey", "abbey_bee_house"])["id"], Milestones.design_for([])["id"]], ["bread", "bees", "home"], "the design follows what a unit is about, and there is always one")
+	var pins := Trial.ORCHARD_UNITS.keys().map(func(title: String) -> String: return str(Milestones.design_for(Trial.ORCHARD_UNITS[title])["keepsake"].get("art", "")))
+	suite.eq(pins, ["tools", "oak", "book", "bird", "apple", ""], "work of one kind brings Astra's piece for it, though nearly all of it has some math")
 
 
 static func _once(suite: Node) -> void:
@@ -99,10 +102,17 @@ static func _once(suite: Node) -> void:
 	suite.check(Milestones.all().size() == 1 and rang == ["u1", "u1"], "doing it again earns nothing more")
 	_plan("u2", "Two stories", ["sower", "calming_storm"])
 	await _do(suite, "calming_storm")
-	suite.check(LearningPlan.units_done().has("u2") and Milestones.all().size() == 1, "hearing Bible stories is never rewarded")
+	entry = Milestones.all().back()
+	suite.check(LearningPlan.units_done().has("u2") and Milestones.all().size() == 2 and Milestones.is_quiet(entry) and Milestones.keepsake(entry)["art"] == "bookmark", "stories read together leave a bookmark")
+	var map := Curriculum.open()
+	suite.check(Milestones.greeting(entry) == TranslationServer.translate("We read together") and not Milestones.on_subjects(map).has("scripture"), "which praises nobody and ties no ribbon")
+	var prayer: String = Content.activities.keys().filter(func(id: String) -> bool: return Content.get_activity(id).ends_quietly() and map.passage_of(id).is_empty()).front()
+	_plan("prayer", "Thanks", [prayer], 0)
+	Milestones.settle()
+	suite.check(LearningPlan.units_done().has("prayer") and Milestones.all().size() == 2, "a prayer (%s) is never rewarded" % prayer)
 	_plan("u3", "At home", ["home_pour_water"], 0)
 	Milestones.settle()
-	suite.check(Milestones.all().size() == 2, "a unit whose last thing was ticked at home is found when the garden opens")
+	suite.check(Milestones.all().size() == 3, "a unit whose last thing was ticked at home is found when the garden opens")
 	ActivityRunner.unit_finished.disconnect(hear)
 	room.queue_free()
 
@@ -121,6 +131,9 @@ static func _kept(suite: Node) -> void:
 	SaveService.load_game()
 	entry = Milestones.all()[0]
 	suite.check(Milestones.waiting().is_empty() and Milestones.on_shelf(entry), "opened and put in the room, it stays so after a reload")
+	SaveService.path = SaveService.garden_path(5)
+	suite.check(Milestones.kept().is_empty(), "in a child's own garden the case is not there")
+	SaveService.path = Trial.path()
 	WorldState.clear_fact(LearningPlan.FACT)
 	Milestones.settle()
 	suite.check(Milestones.all().size() == 1 and Milestones.title_of(entry) == "From Seed to Bread" and Milestones.design(entry["details"]["award"])["id"] == "bread", "and whole, whatever becomes of the plan")
@@ -189,6 +202,9 @@ static func _shown(suite: Node) -> void:
 	for e in Milestones.all():
 		Milestones.put_on_shelf(e, true)
 	suite.check(shelf.shown() == Shelf.ROOM and Milestones.all().size() == 8, "a full shelf shows the newest, and none is lost")
+	suite.eq(Milestones.all().filter(Milestones.on_shelf).size(), Shelf.ROOM, "and what had to make room is not said to stand there")
+	Milestones.put_on_shelf(Milestones.all()[0], true)
+	suite.check(shelf.shown() == Shelf.ROOM and Milestones.all()[0] in Milestones.on_display(Shelf.ROOM), "the oldest can go back up")
 	shelf.queue_free()
 	var yard := Node3D.new()
 	suite.add_child(yard)
@@ -211,6 +227,8 @@ static func in_game(suite: Node, main: Main) -> void:
 		if page and page.at_front():
 			break
 	await suite.frames(3)
+	var arts := func() -> Array: return Milestones.kept().map(func(e: Dictionary) -> String: return str(Milestones.keepsake(e).get("art", "")))
+	suite.eq(arts.call(), ["tools", "oak", "book", "bird"], "four pieces are there of units this garden has finished")
 	suite.check(page != null and page.at_front() and Days.current_day == Trial.ORCHARD_DAY, "the preview opens the painted orchard in the trial garden")
 	suite.check(main.hud._shortcut != null and not main.hud._present.visible, "with a way there from the backpack, and nobody waiting yet")
 	page.front._open("sharing")
@@ -221,21 +239,37 @@ static func in_game(suite: Node, main: Main) -> void:
 	ActivityRunner._on_workspace_finished({}, ActivityRunner.workspace)
 	await suite.frames(5)
 	suite.check(page.at_front() and page.front._mat.has_node("Present") and main.find_child("Celebration", true, false) == null, "a present waits in the corner, and nothing opens by itself")
+	page.front._mat.get_node("Read").pressed.emit()
+	await suite.frames(3)
+	suite.check(ActivityRunner.is_running() and ActivityRunner.current.id == "five_thousand", "and the story on the other page starts there too")
+	ActivityRunner._on_workspace_finished({}, ActivityRunner.workspace)
+	await suite.frames(5)
 	page.close()
 	await suite.frames(3)
 	suite.check(main.hud._present.visible, "it waits in the garden just the same")
 	main.open_milestone()
 	await suite.frames(3)
 	var party: ModalPanel = main.find_child("Celebration", true, false)
-	suite.check(party != null and Milestones.waiting().is_empty(), "the child opens it from there")
+	suite.check(party != null and Milestones.keepsake(party.entry)["art"] == "apple", "the child opens it from there")
 	(party.find_child("Shelf", true, false) as Button).pressed.emit()
 	party.close()
 	await suite.frames(3)
 	var home: Node3D = main.world.regions["home"]
 	var shelf := home.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == Shelf)
 	var trees := home.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == YardTree)
-	suite.check(not main.hud._present.visible and shelf.size() == 1 and shelf[0].shown() == 1, "the loaf stands over the bed")
-	suite.check(trees.size() == 1 and trees[0].shown().y == 1 and trees[0].shown().x > 0, "and the learning tree has its apples and a ribbon")
+	suite.check(main.hud._present.visible and shelf.size() == 1 and shelf[0].shown() == 1, "the apple stands over the bed")
+	suite.check(trees.size() == 1 and trees[0].shown().y == 5 and trees[0].shown().x > 0, "and the learning tree has its apples and five ribbons")
+	main.open_milestone()
+	await suite.frames(3)
+	party = main.find_child("Celebration", true, false)
+	suite.check(party != null and Milestones.is_quiet(party.entry) and not party._gift.tied, "the bookmark comes without a ribbon")
+	party.close()
+	await suite.frames(3)
+	suite.check(not main.hud._present.visible, "and nobody waits any more")
+	suite.eq(Milestones.kept().map(func(e: Dictionary) -> String: return Album.token(e)), ["star", "star", "star", "star", "star", ""], "in the scrapbook it has no prize's seal either")
+	suite.check(arts.call() == ["tools", "oak", "book", "bird", "apple", "bookmark"] and trees[0].shown().y == 5, "now all six of Astra's pieces are there, and earned")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveService.path))
+	suite.eq(saved["journal"].filter(func(e: Dictionary) -> bool: return e["kind"] == Milestones.KIND and e["details"].get("opened", false)).size(), 6, "in the saved garden as well")
 
 
 static func _open_page(main: Main) -> ModalPanel:

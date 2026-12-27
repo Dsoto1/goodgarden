@@ -98,6 +98,7 @@ func show_front() -> void:
 		front.wide.connect(show_wide)
 		front.practice.connect(func(id: String, level: String) -> void: play(id, level))
 		front.scrapbook.connect(_open_book.bind("ribbons"))
+		front.display_keepsake.connect(_display)
 		front.present.connect(func() -> void: celebrate(Milestones.waiting()))
 		front.laid.connect(func() -> void: planted.emit(), CONNECT_ONE_SHOT)
 		front.setup(orchard)
@@ -110,6 +111,16 @@ func show_front() -> void:
 	_bar.hide()
 	if _view:
 		_view.hide()
+
+
+## A keepsake goes to the shelf over the bed, or comes down.
+func _display(entry: Dictionary, there: bool) -> void:
+	Milestones.put_on_shelf(entry, there)
+	SaveService.autosave()
+	AudioService.play("place")
+	front.refresh()
+	var what := tr(Milestones.keepsake(entry)["name"])
+	AudioService.narrate((tr("%s stands on the shelf in your room.") if there else tr("%s, to keep.")) % what)
 
 
 func at_front() -> bool:

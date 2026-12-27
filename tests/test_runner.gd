@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 9497 # excludes the check of this count itself
+const MIN_CHECKS := 9529 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -2638,6 +2638,9 @@ func test_vertical_slice_end_to_end() -> void:
 	main.hud.show_caption("A longer line, still on one row!")
 	eq(main.hud._caption.size.y, one_line, "a caption is only as tall as its own words, whatever was there before")
 	main.hud._caption.hide()
+	# The stone thrown further up hops one to seven times, then its count takes the place of any words.
+	while skipping_spots.any(func(spot: StoneSkipping) -> bool: return spot._busy):
+		await frames(1)
 	main.hud.show_caption("Bubble Friend: The beans are nearly ready.")
 	await frames(2)
 	check(main.hud._bubbles.texts().size() == 1 and main.hud.caption_text().contains("nearly ready"), "a friend's words show in a bubble over their head")

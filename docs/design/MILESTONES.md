@@ -10,7 +10,9 @@ small celebration, a ribbon and a keepsake. In preview, behind the same gate as 
 3. Tapped, it opens the celebration: a neighbour (or the family), a few words about the work, what was done, a
    ribbon and a keepsake. "Done" leaves it at any moment.
 4. "Put it in my room" stands the keepsake on the shelf over the bed. It can be taken down again.
-5. The page in the scrapbook, *My ribbons*, opens the celebration again as often as a child likes. The trees where the
+5. *Keepsakes* in the painted orchard shows everything that was opened, six on a page. *Display at home* puts the chosen
+   one on the shelf, *Take it down* brings it back. The shelf holds five. On a full one the oldest makes room, and stays in the case.
+6. The page in the scrapbook, *My keepsakes*, opens the celebration again as often as a child likes. The trees where the
    work grew have a bow.
 
 ## What it never does
@@ -20,8 +22,26 @@ small celebration, a ribbon and a keepsake. In preview, behind the same gate as 
 - It is never lost. If the garden closed between the two, `Milestones.settle()` writes the missing page the next time it opens.
   A copy of a garden brings its pages with it, under the names the units have on that device. A deleted unit leaves its page whole.
 - It never ranks, counts days or hurries. No child sees another's.
-- **It never rewards faith.** Bible stories and prayers have no part in it: a unit of nothing else ends without a ribbon, and
-  in a mixed one it is the other work that has it.
+- **It never rewards faith.** In a mixed unit it is the other work that has the ribbon. A unit of nothing but Bible stories
+  leaves Astra's bookmark: "We read together", what was read, and words from the family. There is no "You did it", no confetti and no
+  ribbon, on the card, the shelf or the trees. A unit of prayers leaves nothing at all.
+
+## Astra's six pieces
+
+| Piece | Comes with a unit that is mostly |
+| --- | --- |
+| `tools` | practical work |
+| `oak` | nature |
+| `book` | reading |
+| `bird` | about birds, or music when there are lessons for it |
+| `apple` | numbers. Nearly every lesson has some math in it, so when two subjects are level it is the other one's |
+| `bookmark` | Bible stories, and nothing else |
+
+A unit about bread, bees, seeds, the sea, the farm, maps, the market, letters or winter has its own painted thing from the game.
+
+**In the trial garden** (`TrialGarden.ORCHARD_UNITS`) four units were finished on the days before, of lessons that garden has really
+done. *Counting and Sharing* and *A Story to Share* each have one lesson left. The two buttons in the book of sharing start them, and bring
+the apple and the bookmark.
 
 ## For Astra
 
@@ -34,14 +54,13 @@ small celebration, a ribbon and a keepsake. In preview, behind the same gate as 
 | `words` | what they say: about the work, never about being good or better than anyone |
 | `ribbon` | its colour |
 | `keepsake` | `name`, and `picture`, one of the game's own |
+| `quiet` | a memory without ribbon, confetti or praise |
 | `art` | a painting of the keepsake, used everywhere instead of `picture`. One of the six pins of `assets/orchard_painted/keepsakes.webp` (`apple`, `book`, `oak`, `bird`, `tools`, `bookmark`) or a path under `assets/` |
 | `scene` | a painting behind the whole celebration |
 
-Five of the pins are in use: the apple for number work, the book for reading, the oak leaf for nature, the bird for
-music, the medal for making. **The bookmark is not**, because nothing here rewards Bible reading. It is Astra's and the owner's to decide.
-
 The card is `scripts/ui/milestone_card.gd`, the shelf `scripts/world/keepsake_shelf.gd`, the bows
-`orchard_paint.gd`, the pins `painted_keepsakes.gd`.
+`orchard_paint.gd`, the pins `painted_keepsakes.gd`,
+the case `painted_orchard.gd`.
 
 ## Where it is kept
 

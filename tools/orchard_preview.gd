@@ -7,6 +7,7 @@ extends Control
 ##     res://tools/orchard_preview.tscn -- --who=begun --out=/abs/dir [--text=1.6]
 
 const Children := preload("res://tests/orchard_children.gd")
+const Trial := preload("res://scripts/trial_garden.gd")
 const Page := preload("res://scripts/ui/orchard/orchard_page.gd")
 
 var out_dir := ""
@@ -63,6 +64,17 @@ func _pictures(who: String) -> void:
 	for screen: String in ["meadow", "branch", "sharing"]:
 		page.front._open(screen)
 		await shot("0_painted_" + screen)
+	# The six pieces of the trial garden's units, as if all were finished.
+	for title: String in Trial.ORCHARD_UNITS:
+		var lessons: Array = Trial.ORCHARD_UNITS[title]
+		Journal.add(Milestones.KIND, title, Milestones.REF + title, {"title": title, "award": "stories" if lessons == ["five_thousand"] else Milestones.design_for(lessons)["id"], "lessons": lessons, "opened": true})
+	page.front._open("case")
+	await shot("0_painted_case")
+	for n in [4, 5]:
+		page.celebrate(Milestones.kept()[n])
+		await shot("0_present_%d" % n)
+		find_child("Celebration", true, false).close()
+		await get_tree().process_frame
 	page.show_wide()
 	await shot("1_all_the_trees")
 	page.enter("math", "math.groups.fair_shares")

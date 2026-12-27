@@ -9,7 +9,7 @@ extends Node3D
 const Paint := preload("res://scripts/ui/orchard/orchard_paint.gd")
 const AT := Vector3(-3.0, 2.2, -2.7)
 const WIDE := 1.44
-const ROOM := 5
+const ROOM := Milestones.SHELF
 const TALL := 0.3
 
 var _shown: Array = []
@@ -41,6 +41,8 @@ func refresh() -> void:
 		picture.name = "Keepsake_%d" % n
 		picture.position = Vector3(x, 0.03 + TALL / 2.0, 0.03)
 		add_child(picture)
+		if Milestones.is_quiet(here[n]):
+			continue # a bookmark has no ribbon
 		var dye := Style.flat(Milestones.ribbon(here[n]))
 		for side: float in [-1.0, 1.0]:
 			MeshKit.sphere(self, 0.034, Vector3(x + side * 0.034, 0.055, 0.075), "white", Vector3(1, 0.75, 0.5), 6, 4).material_override = dye

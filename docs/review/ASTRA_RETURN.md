@@ -23,7 +23,7 @@ Three sessions go on: the lead (this page), environmental discoveries, and Easte
 | ![Your painted meadow comes first](orchard-prototype/1-the-painted-meadow.jpg) | ![The bough of numbers at 4:3](orchard-prototype/2-the-bough-of-numbers-4x3.jpg) |
 | ![All the trees: ten subjects and the Bible](orchard-prototype/3-all-the-trees-4x3.jpg) | ![Among the number trees](orchard-prototype/4-among-the-number-trees-4x3.jpg) |
 
-- `codex/orchard-painted` (`0113978`) is integrated: meadow, bough and book of sharing open the real lessons and come back to the same picture. All 40-odd number skills turn page by page on the bough.
+- `codex/orchard-painted` (`0113978`) is integrated: meadow, bough and book of sharing open the real lessons and come back to the same picture. The case shows what was really earned ([upright too](orchard-prototype/13-the-case-upright.jpg)). All 40-odd number skills turn page by page on the bough.
 - **All the trees** leads from there to everything the game has work for: one tree a subject, places on branches, stories in an arbour. Pan, pinch or just tap. Buds show work that nobody has built yet, without a word about it.
 - Fruit, blossom and ribbons come from the same record the parents' pages read. How well something is known, or that help was asked, is told to parents only.
 
@@ -33,11 +33,12 @@ A grown-up's unit, finished for the first time, brings a present that waits in t
 
 | | |
 |---|---|
-| ![A present waits](orchard-prototype/6-a-present-waits.jpg) | ![Mr. Tobias says thank you](orchard-prototype/7-the-celebration.jpg) |
-| ![The loaf stands over the bed](orchard-prototype/8-the-loaf-over-the-bed.jpg) | ![My ribbons in the scrapbook](orchard-prototype/10-my-ribbons.jpg) |
+| ![A present waits](orchard-prototype/6-a-present-waits.jpg) | ![Mrs. Greta says thank you](orchard-prototype/7-the-celebration.jpg) |
+| ![Your case, with six earned pieces](orchard-prototype/11-the-case.jpg) | ![The bookmark remembers reading together](orchard-prototype/12-the-bookmark.jpg) |
+| ![Five of them over the bed](orchard-prototype/8-over-the-bed.jpg) | ![My keepsakes in the scrapbook](orchard-prototype/10-my-keepsakes.jpg) |
 
-- Five of your pins are in use: apple (numbers), book (reading), oak leaf (nature), bird (music), medal (making). The other units keep a loaf, a jar of honey, a boat. `"art"` and `"scene"` in `milestones.json` take a painting for any of them, or for the whole card.
-- **One place to look back.** "My basket" is gone, and *Keepsakes* opens the scrapbook, which now has five parts: all pages, things I made, what I learned, my ribbons, special memories.
+- **All six of your pieces are earned by real units**, and your case shows them: medal (practical work), oak leaf (nature), book (reading), songbird (birds), apple (numbers), bookmark (Bible stories). [Which unit brings which](../design/MILESTONES.md#astras-six-pieces). In the preview four are there already, of lessons that garden has done. "Share bread" and "Read together" in your book of sharing bring the apple and the bookmark. Units about bread, bees or the sea keep a loaf, a jar of honey, a boat. `"art"` and `"scene"` in `milestones.json` take a painting for any of them, or for the whole card.
+- **One place to look back.** "My basket" is gone, and the scrapbook, one tap from the case, has five parts: all pages, things I made, what I learned, my keepsakes, special memories.
 
 ### 2. The Parent Academy, one plain workspace
 
@@ -73,7 +74,7 @@ The first page of a new child, the learning pages and the orchard open without t
 1. **Is the orchard ready for a child's own garden?** The learning tree stands by the signpost and *My orchard* is under the backpack's pockets, both in the trial garden only. One line opens them for everybody (`orchard_gate.gd`).
 2. **The painted front and the wide orchard.** Your meadow has three trees. Should the other seven subjects get painted trees too, or is "All the trees" the right second step? Its trees and wreaths are drawn in code (`orchard_paint.gd`).
 3. **The tree called Reading** opens the book of sharing, as you painted it. A reading bough would tell a child more clearly what is behind it. `painted_orchard.gd` can lay any subject on a bough.
-4. **The bookmark for Bible reading is not given.** The owner's rule is that faith is never scored, so units of stories or prayers end without a ribbon or a pin. If you want it, please say how it stays a memory and not a reward.
+4. **The bookmark remembers reading, as you wrote, and is no award.** The owner's rule is that faith is never scored. So it comes with "We read together" and the family's words, without a ribbon, confetti or "You did it". Prayers leave nothing. Does that feel right?
 5. **The celebration's card** is plain paper with game art. A painted frame or a small scene goes in with `"scene"`. The present in the corner is an icon.
 6. **Two small moments that would gain from a drawing:** the page that hands the tablet back, and the note from home (perhaps pinned to the cottage door).
 7. **The three signs** ★ ✓ ♯ are plain shapes from `tools/make_marks_font.py`. Redraw them if you like.

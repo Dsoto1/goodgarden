@@ -76,7 +76,8 @@ func refresh() -> void:
 	for id: String in LearningRecord.read(WorldState.to_save()):
 		if Curriculum.is_activity(id):
 			done += 1
-	var now := Vector2i(mini(done, APPLES), mini(Milestones.all().size(), RIBBONS))
+	var kept := Milestones.all().filter(func(e: Dictionary) -> bool: return not Milestones.is_quiet(e))
+	var now := Vector2i(mini(done, APPLES), mini(kept.size(), RIBBONS))
 	if now == _shown:
 		return
 	_shown = now
@@ -89,7 +90,6 @@ func refresh() -> void:
 		# Round the crown, lower and higher by turns, where they are seen.
 		var turn := n * 2.4 + 0.5
 		MeshKit.sphere(_hung, 0.085, _on_crown(turn, 0.42 + 0.14 * (n % 3)), "cloth_red", Vector3.ONE, 8, 5)
-	var kept := Milestones.all()
 	for n in now.y:
 		var turn := n * 1.26 + 1.2
 		var at := _on_crown(turn, 0.36)

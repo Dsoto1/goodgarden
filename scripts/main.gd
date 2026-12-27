@@ -395,7 +395,7 @@ func start_trial(day: int, after_work := false, orchard := false) -> void:
 		SaveService.new_game()
 		TrialGarden.grow(day, after_work, kept)
 		if orchard:
-			TrialGarden.plan_bread()
+			TrialGarden.plan_units()
 		if SaveService.save_game():
 			continue_game()
 		else:

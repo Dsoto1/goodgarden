@@ -82,7 +82,7 @@ static func token(e: Dictionary) -> String:
 	if room in Pages.ROOMS:
 		return Pages.ICON[Pages.ROOMS[room][0]]
 	if e.get("kind") == Milestones.KIND:
-		return "star"
+		return "" if Milestones.is_quiet(e) else "star" # a bookmark is no prize
 	var ref := str(e.get("ref", ""))
 	if ref.begins_with("grew_") or ref.begins_with("seeds_"):
 		var kind := ref.get_slice("_", 1)
@@ -257,6 +257,8 @@ class Print:
 			var scale := side * .324 / maxf(friend.get_width(), friend.get_height())
 			var dims := friend.get_size() * scale
 			draw_texture_rect(friend, Rect2(-dims / 2, dims), false)
+		if seal.is_empty():
+			return
 		var radius := side * .139
 		var dye := Color("21645a")
 		for sign_x: float in [-1.,1.]:

@@ -1,6 +1,6 @@
 extends Control
 ## The painted front of the Learning Orchard, by Astra: a meadow with three
-## trees, the bough of numbers and the book of sharing. Everything else grows in
+## trees, the bough of numbers, the book of sharing and the case of keepsakes. Everything else grows in
 ## the wide orchard behind it, one tap away (orchard_page.gd, which owns the way
 ## to a lesson and all that is saved). This only shows it.
 signal leave
@@ -8,6 +8,8 @@ signal practice(activity: String, level: String)
 ## The wide orchard: at a skill or a subject, or "" for all the trees.
 signal wide(at: String)
 signal scrapbook
+## The child wants this keepsake in their room, or down again.
+signal display_keepsake(entry: Dictionary, there: bool)
 signal present
 ## A page stands there with all its buttons.
 signal laid
@@ -20,6 +22,7 @@ const SUBJECT := "math" # what the painted bough holds
 const PAIR := "five_thousand" # the story in the book of sharing
 const AT := [Vector2(132, 486), Vector2(330, 405), Vector2(531, 338), Vector2(733, 276), Vector2(935, 201)]
 const INK := Color("462211")
+const PINS := 6 # keepsakes on one page of the case
 
 var orchard: Orchard
 var screen := "meadow"
@@ -32,6 +35,8 @@ var _desk: Book.Board
 var _scheduled := false
 var _pair := true
 var _paintings := {}
+var _chosen := "" # the unit whose keepsake is picked
+var _page := 0
 
 
 func setup(model: Orchard) -> void:
@@ -74,6 +79,10 @@ func _open(to: String) -> void:
 	if to == "sharing":
 		_previous = screen
 	screen = to
+	if to == "case":
+		var kept := Milestones.kept()
+		_chosen = str(kept.back()["ref"]) if not kept.is_empty() else ""
+		_page = maxi(kept.size() - 1, 0) / PINS
 	_layout()
 
 
@@ -112,7 +121,7 @@ func _build() -> void:
 	_mat.size = frame
 	_mat.scale = Vector2.ONE * factor
 	_mat.position = (size - frame * factor) * 0.5
-	var tex := _painting(screen)
+	var tex := _painting("branch" if screen == "case" else screen)
 	if tall and screen in ["meadow", "branch"]:
 		_label(tr("Choose a tree") if screen == "meadow" else tr("Pick a picture"), Rect2(215, 240, 850, 108), 55)
 	if tall and screen == "sharing":
@@ -123,12 +132,17 @@ func _build() -> void:
 			_picture(half, Rect2(270, 100 + n * 760, 740, 740))
 	else:
 		_picture(tex, Rect2(0, (frame.y - 720) / 2, 1280, 720))
+	if screen == "case":
+		_panel(Rect2(Vector2.ZERO, frame), Color("133b36ef"))
 	match screen:
 		"meadow": _meadow(tall)
 		"branch": _branch(tall)
 		"sharing": _book(tall)
+		"case": _case(tall)
 	if not Milestones.waiting().is_empty():
 		_button("Present", tr("For you"), Rect2(1045, 10, 217, 83), present.emit, false, "present").set_meta(&"spoken", tr("Somebody has something for you"))
+	elif screen == "case":
+		_button("Scrapbook", tr("Scrapbook"), Rect2(1045, 10, 217, 83), scrapbook.emit)
 	_button("Back", tr("Back") if screen == "meadow" else tr("Numbers") if screen == "sharing" and _previous == "branch" else tr("Orchard"), Rect2(14, 10, 217, 83), back)
 	queue_redraw()
 	var again := _mat.get_node_or_null(at) as Control if not at.is_empty() else null
@@ -191,11 +205,17 @@ func _label(words: String, box: Rect2, points: int, paper := false) -> void:
 		_place(panel, box)
 	var label := Label.new()
 	label.text = words
-	label.add_theme_color_override("font_color", INK)
+	label.add_theme_color_override("font_color", INK if paper or screen != "case" else Color("fff0c9"))
 	label.add_theme_font_size_override("font_size", _fit_font(words, box, points))
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_place(label, box)
+
+
+func _panel(box: Rect2, color: Color) -> void:
+	var panel := ColorRect.new()
+	panel.color = color
+	_place(panel, box)
 
 
 func _button(id: String, words: String, box: Rect2, action: Callable, primary := false, icon := "") -> Button:
@@ -252,7 +272,7 @@ func _meadow(tall: bool) -> void:
 			sign = Rect2(20 + i * 420, 1200, 400, 114)
 		_button(item[0], item[1], sign, item[2])
 	var foot := 1430 if tall else 615
-	_button("Keepsakes", tr("Keepsakes"), Rect2(20, foot, 352, 92), scrapbook.emit)
+	_button("Keepsakes", tr("Keepsakes"), Rect2(20, foot, 352, 92), _open.bind("case"))
 	_button("Trees", tr("All the trees"), Rect2(464, foot, 352, 92), wide.emit.bind(""))
 	_button("Continue", tr("Keep growing"), Rect2(842, foot, 416, 92), _numbers.bind(true), true)
 
@@ -340,3 +360,53 @@ func _book(tall: bool) -> void:
 	_label(tr("John 6:1–14"), right, 42)
 	_button("Rolls", tr("Share bread"), Rect2(251, 566, 320, 84) if not tall else Rect2(448, 680, 409, 83), practice.emit.bind("share_rolls", ""), true)
 	_button("Read", tr("Read together"), Rect2(687, 566, 366, 84) if not tall else Rect2(349, 1442, 431, 83), practice.emit.bind("five_thousand", ""), true)
+
+
+## What the child has earned and opened, six on a page.
+func _case(tall: bool) -> void:
+	_label(tr("My keepsakes"), Rect2(299, 10, 682, 82), 43, true)
+	var kept := Milestones.kept()
+	if kept.is_empty():
+		_label(tr("Your first keepsake will go here."), Rect2(60, 330, 1160, 104), 43)
+		return
+	_page = clampi(_page, 0, (kept.size() - 1) / PINS)
+	var here := kept.slice(_page * PINS, (_page + 1) * PINS)
+	for i in here.size():
+		var e: Dictionary = here[i]
+		var col := i % (2 if tall else 3)
+		var row := floori(i / (2.0 if tall else 3.0))
+		var c := Vector2(386 + 500 * col, 315 + row * 387) if tall else Vector2(314 + 326 * col, 211 + row * 235)
+		var edge := 327 if tall else 203
+		var box := Rect2(c - Vector2.ONE * edge / 2, Vector2.ONE * edge)
+		var words := tr(Milestones.keepsake(e)["name"])
+		if e["ref"] == _chosen:
+			var there := Milestones.on_shelf(e)
+			_label(words, Rect2(84, 1390 if tall else 602, 580, 93), 36)
+			_highlight(c, edge * 0.55)
+			_button("Display", tr("Take it down") if there else tr("Display at home"), Rect2(703, 1390 if tall else 602, 508, 93), display_keepsake.emit.bind(e, not there), true)
+		_picture(Milestones.picture_of(e), box)
+		_hit("Pin%d" % i, "%s. %s" % [words, Milestones.title_of(e)], box, _choose.bind(str(e["ref"]), words, Milestones.title_of(e)))
+	if _page > 0:
+		_button("Earlier", tr("Earlier"), Rect2(14, 1284, 220, 84) if tall else Rect2(6, 286, 186, 84), _turn.bind(-1))
+	if (_page + 1) * PINS < kept.size():
+		_button("More", tr("More"), Rect2(1045, 1284, 220, 84) if tall else Rect2(1088, 286, 186, 84), _turn.bind(1))
+
+
+func _choose(ref: String, words: String, title: String) -> void:
+	_chosen = ref
+	_layout()
+	AudioService.narrate("%s. %s" % [words, title])
+
+
+func _turn(by: int) -> void:
+	_page += by
+	_chosen = str(Milestones.kept()[_page * PINS]["ref"])
+	_layout()
+
+
+func _highlight(center: Vector2, radius: float) -> void:
+	var halo := Control.new()
+	_place(halo, Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2))
+	halo.draw.connect(func() -> void:
+		halo.draw_circle(Vector2.ONE * radius, radius, Color("ffe8a32b"), true, -1, true)
+		halo.draw_arc(Vector2.ONE * radius, radius, 0, TAU, 80, Color("f8c16c"), 3, true))

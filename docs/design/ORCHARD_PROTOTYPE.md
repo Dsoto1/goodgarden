@@ -8,8 +8,8 @@ After the creative review that one function is the only thing to change.
 ## Trying it
 
 - **On a tablet:** Parent Academy → This device → *Learning Orchard (preview)*, or the same button on the trial
-  garden's own page. It opens a trial garden on a day in autumn, with one lesson left of a unit called *From Seed to Bread*.
-  Finish it from the orchard and the first [milestone](MILESTONES.md) is there.
+  garden's own page. It opens a trial garden on a day in autumn, with four of Astra's six keepsakes
+  in the case. Tap the tree called *Reading*: "Share bread" and "Read together" bring the [other two](MILESTONES.md#astras-six-pieces).
 - **In the trial garden** there is also a learning tree in the yard, by the signpost, and *My orchard* under the
   backpack's pockets.
 - **On a desk:** `godot --path . res://tools/orchard_preview.tscn -- --who=begun` (`new`, `begun`, `grown`; `--level=older`,
@@ -21,7 +21,7 @@ Pictures: [docs/review/orchard-prototype](../review/orchard-prototype).
 
 **The painted meadow, first.** [Astra's paintings](../review/PAINTED_ORCHARD.md): an apple tree for numbers, a tree in blossom with
 the book of sharing, an olive tree for the Bible. The bough of numbers shows five pictures at a time, a bluebird on the
-chosen one, and one large "Try it". Nothing has to be pinched or pulled. *Keepsakes* opens the scrapbook's ribbons, and
+chosen one, and one large "Try it". Nothing has to be pinched or pulled. *Keepsakes* opens the case of what was earned, and
 a present waits in the corner when somebody has brought one. **All the trees**, or the name on the bough, leads on to the wide orchard.
 
 **All the trees.** One tree for each subject and an arbour for the Bible, all on one screen. Fruit and

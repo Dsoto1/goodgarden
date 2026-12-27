@@ -1,8 +1,8 @@
 # A walk through the painted Orchard
 
 > **Integrated on 26 December** as the front of the one Learning Orchard, in the trial garden: [how it is now](../design/ORCHARD_PROTOTYPE.md).
-> Three things differ from the text below. *Keepsakes* opens the scrapbook's ribbons, so there is one place to look back, and
-> the pins stand there, in the celebration and on the shelf at home. *All the trees* leads to the wide orchard with every subject. The standalone tool is
+> *Keepsakes* opens the case as painted, with what the child has really earned, and *Display at home* puts a piece on the shelf over
+> the bed. All six can be earned ([how](../design/MILESTONES.md#astras-six-pieces)). Two things differ from the text below. *All the trees* leads to the wide orchard with every subject. The standalone tool is
 > gone: `tools/orchard_preview.tscn` shows these pages, and its checks are in `tests/orchard.gd`.
 
 Godot 4.3 preview for the Lane A lead. Based on main `0a986f8`. Compare the [approved studies](https://github.com/Dsoto1/goodgarden/tree/codex/orchard-art/docs/review/orchard-art). The game uses clean paintings with independent controls. The studies themselves stay on the reference branch.

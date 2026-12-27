@@ -33,6 +33,13 @@ static func _shelf(suite: Node, world: World) -> void:
 				shown[look] = true
 			else:
 				hidden[look] = world.get_path_to(thing)
+	# Hearts and sparkles have their own place on the shelf. One that has been
+	# used lies hidden until the next. Further down is whether they stand there.
+	for kind: String in ["heart", "sparkle"]:
+		var piece := HeartPuffs.sample(kind)
+		for look: String in _looks(piece):
+			ready[look] = true
+		piece.free()
 	var missing := []
 	for look: String in hidden:
 		if not shown.has(look) and not ready.has(look):
