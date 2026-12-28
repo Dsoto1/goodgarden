@@ -28,11 +28,26 @@ static func run(suite: Node, main: Main) -> void:
 			suite.check(GuideBird.find_spot({"fact": key}, main.world.player.global_position) != null, "a guide destination exists for " + key)
 	var first := SaturdayPlan.FRIENDS
 	var second := "play.fished_day"
+	var butterfly := panel._roam.get_global_rect()
+	suite.check(not panel._stops[0].visible and not panel._stops[1].visible and panel._roam.visible and panel._go.disabled, "free play needs no choices")
 	panel._cards[first].pressed.emit()
+	suite.check(panel._stops[0].visible and panel._stops[0].kind == panel._cards[first].kind and not panel._stops[1].visible, "a single choice ends at the butterfly")
+	panel._cards[SaturdayPlan.MUSIC].pressed.emit()
+	panel._stops[1].pressed.emit()
+	suite.check(panel._picks == [first] and not panel._stops[1].arrow.visible, "remove a planned stop with a tap on its little picture")
 	panel._cards[second].pressed.emit()
+	await suite.frames(2)
+	suite.check(not panel.content.has_node("FitScroll") and panel._roam.get_global_rect() == butterfly and panel._stops[0].get_global_rect().end.x < butterfly.position.x and butterfly.end.x < panel._stops[1].get_global_rect().position.x, "the two pictures flank a stationary Free time button on one page")
 	panel._cards[SaturdayPlan.MUSIC].pressed.emit()
 	suite.check(panel._picks == [first, second], "two pictures keep their order and leave room for free time")
-	panel._go.pressed.emit()
+	panel._roam.pressed.emit()
+	await suite.frames(3)
+	suite.check(GameState.is_exploring() and SaturdayPlan.picks() == [first, second] and SaturdayPlan.current().is_empty(), "the butterfly keeps both pictures without starting either")
+	main.hud._invite.pressed.emit()
+	await suite.frames(3)
+	panel = suite._find(main, SaturdayPanel) as SaturdayPanel
+	if panel:
+		panel._go.pressed.emit()
 	await suite.frames(3)
 	suite.check(GameState.is_exploring() and GuideBird.next_job().get("fact") == first, "the bird helps only with the first choice")
 	WorldState.set_fact(first, Days.current_day)
@@ -41,6 +56,7 @@ static func run(suite: Node, main: Main) -> void:
 	main.hud._invite.pressed.emit()
 	await suite.frames(3)
 	panel = suite._find(main, SaturdayPanel) as SaturdayPanel
+	suite.check(panel != null and panel._stops[0].finished and not panel._stops[1].finished and panel._go.kind == panel._stops[1].kind, "the finished stop keeps its check and the next picture is on Let's go")
 	if panel:
 		panel._go.pressed.emit()
 	await suite.frames(3)

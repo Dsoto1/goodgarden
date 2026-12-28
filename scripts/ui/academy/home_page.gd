@@ -10,9 +10,12 @@ func build() -> void:
 	title = "Overview"
 	if child.is_empty():
 		words(card("No gardens yet"), "Start a garden from the main menu. Then this page shows what your child is doing.")
+		_samples()
 		return
+	foot("View progress", func() -> void: desk.go("progress"), "ViewProgress", false)
 	foot("Add lesson", func() -> void: desk.go("lessons"), "AddLesson")
 	_notices()
+	_samples()
 	if desk.children.size() > 1:
 		_children()
 	var both := halves(1.45)
@@ -22,6 +25,16 @@ func build() -> void:
 	_week(both[1])
 	_recent(both[1])
 	_talk(both[1])
+
+
+func _samples() -> void:
+	var hint := tr("Each preview starts fresh with sample progress. Your children’s gardens stay the same.")
+	var box := list()
+	var line := setting(box, "Sample garden", "" if Look.roomy() else hint)
+	tap(line, "Try a day", _leave_for.bind("open_trial")).name = "AnyDay"
+	tap(line, "Preview Learning Orchard", _leave_for.bind("open_orchard_preview")).name = "Orchard"
+	if Look.roomy():
+		note(box, hint)
 
 
 func _notices() -> void:
@@ -99,7 +112,7 @@ func _suggested(into: Control) -> void:
 
 func _week(into: Control) -> void:
 	var week := Week.stats(child.journal, child.day)
-	var box := card(tr("Week %d in the garden") % week.week, into)
+	var box := card(tr("Garden day %d · Week %d") % [child.day, week.week], into)
 	box.name = "Week"
 	fact(box, "Days played", tr("%d of %d") % [week.days, week.of_days])
 	fact(box, "Activities", str(week.work))

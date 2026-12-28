@@ -20,8 +20,8 @@ func show_chapters() -> void:
 		painted_page(1010, "desk")
 		content.add_theme_constant_override("separation", 6)
 	_clear()
-	heading(tr("Try any day of the year"), "calendar")
-	content.add_child(UiStyle.label(tr("This opens a trial garden. Your child’s own garden stays as it is."), "SmallLabel"))
+	heading(tr("Try a day in a sample garden"), "calendar")
+	content.add_child(UiStyle.label(tr("Choose a chapter. Your child’s garden stays the same."), "SmallLabel"))
 	var now := Days.current_day if Settings.garden_active else 0
 	var grid := _grid(3)
 	for c: Dictionary in Trial.chapters():
@@ -34,7 +34,7 @@ func show_chapters() -> void:
 		grid.add_child(b)
 	var back := UiStyle.story_button(tr("Back"), false, "back")
 	back.pressed.connect(close)
-	var orchard := UiStyle.story_button(tr("Learning Orchard (preview)"), false, "tree")
+	var orchard := UiStyle.story_button(tr("Preview Learning Orchard"), false, "tree")
 	orchard.name = "Orchard"
 	orchard.pressed.connect(func() -> void:
 		close()

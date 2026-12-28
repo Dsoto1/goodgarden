@@ -1,24 +1,21 @@
 class_name MapPanel
 extends ModalPanel
-## The valley map, like the concept art's "World Map (Fast Travel)": the real
-## valley seen from high above, warmed into an old parchment map, with a
-## picture card for each place. A card for somewhere the child has been is a
-## button that travels there; places not yet found show a soft "?", and
-## Bellhaven is far away. Small badges name landmarks (hold to hear them), and
-## a marker shows where the child is now.
+## One overhead photograph. Cards take the child to familiar places.
+## The round, stitched badges are for looking first and walking by choice.
 
-const VIEW := Vector2(880, 500)
+const VIEW := Vector2(880, 480)
 static var VALLEY := Transform3D(Basis.IDENTITY, Vector3(0, 74, 40)).looking_at(Vector3(0, 0, -19)) # where the picture is taken from
 ## Where each place's card stands in the world (the region's own spot).
 const PLACE_ICONS := {"home": "home", "garden": "seedling", "village": "village", "chapel": "chapel", "bellhaven": "chapel"}
-## Landmarks: [name, icon, world position].
-const LANDMARKS := [
-	["The Mill", "mill", Vector3(-21, 0, -9.8)],
-	["The Sheepfold", "sheep", Vector3(27.5, 0, -22.5)],
-	["The Fishing Spot", "fish", Vector3(-32.5, 0, -19.5)],
-	["The Bridge", "bridge", Vector3(5.5, 0, -14.0)],
-]
+const LANDMARKS := {"mill": "The Mill", "sheep": "The Sheepfold", "fish": "The Fishing Spot", "bridge": "The Bridge"}
+const Ribbon := preload("res://scripts/world/guide_ribbon.gd")
 
+var _badges := {}
+var _selected := ""
+var _bird: GuideBird
+var _walk: Icon.IconButton
+var _path: Trail
+var _emblem: Icon.Glyph
 var _camera: Camera3D
 var _view: SubViewport
 var _picture: TextureRect
@@ -31,29 +28,41 @@ var _world: World
 
 
 func show_map() -> void:
-	open(VIEW.x + 60, Color("efe0bb"))
+	painted_page(VIEW.x + 24, "desk")
 	content.add_theme_constant_override("separation", 5)
 	# Seen from above, the whole valley shows: no see-through hole round the child.
 	CameraRig.set_see_through(false)
 	closed.connect(func() -> void: CameraRig.set_see_through(true))
-	# The map is a picture. The garden round its edges can be one too, rather
-	# than being drawn again all the while the child is choosing a place.
-	preload("res://scripts/ui/board_backdrop.gd").new().place_behind(self)
+	_bird = get_tree().get_first_node_in_group("guide_bird") as GuideBird
 	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
 	content.add_child(top)
+	_emblem = Icon.Glyph.new("map", 49)
+	_emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_emblem)
 	_title = UiStyle.label(tr("The Valley"), "HeadingLabel")
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title.add_theme_color_override("font_color", Color("174e40"))
+	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top.add_child(_title)
+	_walk = UiStyle.story_button(tr("Show the way"), true, "bird") as Icon.IconButton
+	_walk.name = "Guide"
+	_walk.visible = false
+	_walk.pressed.connect(_guide)
+	top.add_child(_walk)
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(space)
 	# Once a place beyond the valley has opened, the map can show the whole land.
 	if wider_world_open():
-		_toggle = UiStyle.button(tr("The wider world"), false, "map")
+		_toggle = UiStyle.story_button(tr("The wider world"), false, "map")
 		_toggle.pressed.connect(func() -> void: show_wide(not _wide))
 		top.add_child(_toggle)
-	var close_x := UiStyle.button("", false, "back")
+	var close_x := UiStyle.story_button("", false, "back")
 	close_x.set_meta(&"spoken", tr("Close the map"))
 	close_x.pressed.connect(close)
 	top.add_child(close_x)
-	AudioService.narrate(tr("The map. Tap a place to go there."))
+	AudioService.narrate(tr("Tap a sign to go there. Tap a circle to take a look."))
 
 	var frame := Control.new()
 	frame.custom_minimum_size = VIEW
@@ -96,16 +105,16 @@ func show_map() -> void:
 
 	var garden := UiStyle.story_button(tr("My garden"), false, "sunflower")
 	garden.name = "MyGarden"
-	garden.pressed.connect(func() -> void:
-		close()
-		get_tree().call_group("main", "travel_to", "my_garden"))
-	var done := UiStyle.button(tr("Close the map"), true, "yes")
+	garden.pressed.connect(_travel.bind("my_garden"))
+	var done := UiStyle.story_button(tr("Close the map"), false, "yes")
 	done.pressed.connect(close)
-	add_buttons([garden, done])
+	var bottom := add_buttons([garden, done])
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	# A scroll bar would cover the far side of this fixed-width map.
-	for control: Control in [_title, _toggle, close_x, garden, done]:
+	for control: Control in [_walk, _toggle, close_x, garden, done]:
 		if control:
-			control.add_theme_font_size_override("font_size", mini(28, control.get_theme_font_size("font_size")))
+			control.add_theme_font_size_override("font_size", mini(26, control.get_theme_font_size("font_size")))
+	_title.add_theme_font_size_override("font_size", 32)
 
 
 ## True once any place in the wider world has opened (or been visited).
@@ -119,6 +128,11 @@ static func wider_world_open() -> bool:
 ## Switches between the valley and the whole land, seen from much higher.
 func show_wide(wide: bool) -> void:
 	_wide = wide
+	_selected = ""
+	_badges.clear()
+	_walk.hide()
+	_emblem.kind = "map"
+	_emblem.queue_redraw()
 	_title.text = tr("The Wider World") if wide else tr("The Valley")
 	if _toggle:
 		_toggle.text = tr("The valley") if wide else tr("The wider world")
@@ -141,6 +155,7 @@ func show_wide(wide: bool) -> void:
 			_camera.environment.fog_density = 0.0006
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for c in _pins.get_children():
+		_pins.remove_child(c)
 		c.queue_free()
 	_taken.clear()
 	_place_pins(_world)
@@ -159,21 +174,17 @@ func _place_pins(world: World) -> void:
 	# Reserve room for the child, particularly between the two gardens.
 	if world and world.player:
 		_taken.append(Rect2(map_point(world.player.global_position) - Vector2(24, 24), Vector2(48, 48)))
-	for l: Array in LANDMARKS:
-		var badge := Button.new()
-		badge.flat = true
-		badge.focus_mode = Control.FOCUS_NONE
-		badge.custom_minimum_size = Vector2(68, 68)
-		badge.set_meta(&"spoken", tr(str(l[0])))
-		badge.tooltip_text = tr(str(l[0]))
-		badge.pressed.connect(func() -> void: AudioService.narrate(tr(str(l[0])), true))
-		var art := Badge.new(str(l[1]))
-		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		badge.add_child(art)
+	_path = Trail.new()
+	_path.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pins.add_child(_path)
+	for id: String in LANDMARKS:
+		var badge := Badge.new(id, tr(LANDMARKS[id]))
+		badge.pressed.connect(_look.bind(id))
 		_pins.add_child(badge)
-		badge.size = badge.custom_minimum_size
-		badge.position = _free_spot(map_point(l[2]) - badge.size / 2.0, badge.size)
+		var point := map_point(GuideBird.landmark_point(id))
+		badge.position = _free_spot(point - badge.size * .5, badge.size)
 		_taken.append(badge.get_rect())
+		_badges[id] = badge
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
 		if not entry.get("on_map", false):
 			continue
@@ -184,10 +195,9 @@ func _place_pins(world: World) -> void:
 		if not entry.get("reachable", true):
 			pin = _card(PLACE_ICONS.get(id, "hand"), tr("%s (far away)") % tr(str(entry["name"])), false)
 		elif Discovery.is_discovered(id):
-			var b := UiStyle.button(tr(str(entry["name"])), false, PLACE_ICONS.get(id, "hand"))
-			b.pressed.connect(func() -> void:
-				close()
-				get_tree().call_group("main", "travel_to", id))
+			var b := UiStyle.story_button(tr(str(entry["name"])), false, PLACE_ICONS.get(id, "hand"))
+			b.add_theme_font_size_override("font_size", mini(27, roundi(25 * UiStyle.text_scale())))
+			b.pressed.connect(_travel.bind(id))
 			pin = b
 		else:
 			pin = _card("", "?", false)
@@ -203,15 +213,66 @@ func _place_pins(world: World) -> void:
 		_pins.add_child(you)
 
 
+	if _bird and not _bird.active_landmark().is_empty():
+		_look(_bird.active_landmark(), false)
+
+
+func _travel(id: String) -> void:
+	if _bird and not _bird.active_landmark().is_empty():
+		_bird.hide_now()
+	close()
+	get_tree().call_group("main", "travel_to", id)
+
+
+func _look(id: String, play := true) -> void:
+	if _wide or not _badges.has(id):
+		return
+	_selected = id
+	_title.text = tr(LANDMARKS[id])
+	_emblem.kind = id
+	_emblem.queue_redraw()
+	for key: String in _badges:
+		_badges[key].choose(key == id, play)
+	var active := _bird != null and _bird.active_landmark() == id
+	_walk.visible = active or (_bird != null and _bird.can_guide_to_landmark(id))
+	_walk.kind = "back" if active else "bird"
+	_walk.text = tr("Stop guiding") if active else tr("Show the way")
+	_walk.queue_redraw()
+	if play:
+		AudioService.narrate(_title.text, true)
+	_path.clear()
+	if not _world or not _world.player:
+		return
+	var from := _world.player.global_position
+	# Rooms live on their own floors outside the valley picture.
+	if Terrain.outside(from.x, from.z) > 8.0:
+		return
+	var to := GuideBird.landmark_point(id)
+	var line := Ribbon.walking_route(_world, _world.walking_map(from), from, to, GuideBird.LANDMARK_REACH)
+	var points := PackedVector2Array()
+	for step in line:
+		points.append(map_point(step))
+	_path.trace(points, id == "sheep")
+
+
+func _guide() -> void:
+	if not _bird or not _walk.visible or is_queued_for_deletion():
+		return
+	var cancel := _bird.active_landmark() == _selected
+	close()
+	if cancel:
+		_bird.hide_now()
+	elif not _bird.guide_to_landmark(_selected):
+		get_tree().call_group("main", "show_caption", tr("Let’s try from outside."))
+
+
 ## The wider world: a card for the valley and for each place beyond it that
 ## has opened (or been visited): a button that travels there. A place whose
 ## road is about to open (it is on the calendar) waits there faintly; the
 ## rest of the land simply looks like hills until its own time comes.
 func _place_world_pins(world: World) -> void:
 	var home := _tag("home", tr("The Valley"))
-	home.pressed.connect(func() -> void:
-		close()
-		get_tree().call_group("main", "travel_to", "home"))
+	home.pressed.connect(_travel.bind("home"))
 	_add_pin(home, map_point(Vector3(0, 0, -14)))
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
 		if not entry.get("world_map", false):
@@ -222,9 +283,7 @@ func _place_world_pins(world: World) -> void:
 		var pin: Control
 		if World.is_open(entry) or Discovery.is_discovered(id):
 			var b := _tag(icon, tr(str(entry["name"])))
-			b.pressed.connect(func() -> void:
-				close()
-				get_tree().call_group("main", "travel_to", id))
+			b.pressed.connect(_travel.bind(id))
 			pin = b
 		elif not Almanac.opens_soon(entry):
 			continue
@@ -369,21 +428,106 @@ static func sample() -> ColorRect:
 	return speck
 
 
-## A small round badge with a picture, for a landmark.
+## A short one-shot response, with the same clear resting picture in
+## reduced motion. A selected badge stays gold after the movement finishes.
 class Badge:
-	extends Control
-	var kind := ""
+	extends Button
+	var kind: String
+	var selected := false
+	var phase := 1.0
 
-	func _init(icon_kind: String) -> void:
-		kind = icon_kind
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _init(id: String, label: String) -> void:
+		kind = id
+		name = "Look_" + id
+		tooltip_text = label
+		set_meta(&"spoken", label)
+		custom_minimum_size = Vector2(82, 82)
+		size = custom_minimum_size
+		for state in ["normal", "pressed", "hover", "focus"]:
+			add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		set_process(false)
+
+	func choose(on: bool, play: bool) -> void:
+		selected = on
+		phase = 0.0 if on and play and not Settings.get_value("reduced_motion") else 1.0
+		set_process(phase < 1.0)
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		phase = minf(1.0, phase + delta / .8)
+		queue_redraw()
+		if phase >= 1.0:
+			set_process(false)
 
 	func _draw() -> void:
-		var c := size / 2.0
-		draw_circle(c + Vector2(2, 3), 27, Color(0, 0, 0, 0.2))
-		draw_circle(c, 27, Color("8fb27a"))
-		draw_arc(c, 27, 0, TAU, 24, Color("5a3d28"), 2.0)
-		Icon.draw(self, kind, Rect2(c - Vector2(20, 20), Vector2(40, 40)))
+		var c := size * .5
+		var bob := sin(phase * PI)
+		var rim := 36.0 if selected else 32.0
+		if selected or has_focus():
+			draw_circle(c, rim + 6, Color("ffdc6b"), true, -1, true)
+		draw_circle(c + Vector2(1, 3), rim + 2, Color("4327198c"), true, -1, true)
+		draw_circle(c, rim + 1, Color("744120"), true, -1, true)
+		draw_circle(c, rim, Color("b65523") if selected else Color("11564e"), true, -1, true)
+		Icon.dashes(self, c, rim - 3.5, 24, .64, [Color("ffdd98")], 1.5)
+		draw_circle(c, rim - 7, Color("ffe7a6") if selected else Color("fff6d8"), true, -1, true)
+		var tilt := 0.0
+		if kind == "fish":
+			if bob > .05:
+				draw_arc(c + Vector2(0, 8), 12 + 12 * bob, .18, PI - .18, 18, Color("43a9b3"), 3, true)
+				for side: int in [-1, 1]:
+					draw_circle(c + Vector2(21 * side, -bob * 13), 3.5 * bob, Color("419abe"))
+			tilt = sin(phase * TAU) * .54
+			c.y -= bob * 33
+		elif kind == "bridge":
+			c.y -= bob * 5
+			if bob > .05:
+				for i in 2:
+					draw_line(c + Vector2(-14, 16 + i * 5), c + Vector2(14, 16 + i * 5), Color("46aabe"), 2.5)
+		else:
+			tilt = sin(phase * TAU) * .18
+			c.y -= bob * 8
+		var edge := (55.0 if selected else 48.0) + bob * 4
+		draw_set_transform(c, tilt)
+		Icon.draw(self, kind, Rect2(-Vector2.ONE * edge * .5, Vector2.ONE * edge))
+
+
+## Dots or cloven hoofprints, laid once behind the tappable cards.
+class Trail:
+	extends Control
+	var prints: Array[Transform2D] = []
+	var sheep := false
+
+	func clear() -> void:
+		prints.clear()
+		queue_redraw()
+
+	func trace(points: PackedVector2Array, hooves: bool) -> void:
+		sheep = hooves
+		var gap := 23.0
+		for i in range(1, points.size()):
+			var a := points[i - 1]
+			var step := points[i] - a
+			var length := step.length()
+			while gap < length:
+				var side := 3.0 if prints.size() % 2 == 0 else -3.0
+				var pos := a + step.normalized() * gap + step.orthogonal().normalized() * side
+				prints.append(Transform2D(step.angle() + PI * .5, pos))
+				gap += 18 if sheep else 14
+			gap -= length
+		queue_redraw()
+
+	func _draw() -> void:
+		for stamp in prints:
+			draw_set_transform_matrix(stamp)
+			if sheep:
+				draw_circle(Vector2.ZERO, 7, Color("ffd77b"))
+				for side: int in [-1, 1]:
+					var x := 2.6 * side
+					draw_line(Vector2(x, 2.5), Vector2(x * .63, -2.8), Color("66381f"), 3.7, true)
+					draw_circle(Vector2(x, 2.5), 1.9, Color("66381f"))
+			else:
+				draw_circle(Vector2.ZERO, 4.8, Color("7e3b1d"), true, -1, true)
+				draw_circle(Vector2.ZERO, 3.4, Color("ffe176"), true, -1, true)
 
 
 class Stake:
@@ -404,6 +548,7 @@ class YouAreHere:
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(not Settings.get_value("reduced_motion"))
 
 	func _process(delta: float) -> void:
 		_t += delta
