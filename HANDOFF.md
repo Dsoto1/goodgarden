@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**For lead review, 28 December** — [Picture groups, play in the square and Christmas greenery](docs/review/FOCUSED_PLAY.md). Astra's `codex/one-at-a-time` from `f5cd93d`, tested game code `14b7766`. Try a wide turn past the fountain, tap the marching dog, finish at the sun and look in Backpack → Scrapbook → Friends & pets. Check the fence and green shed door at Miriam's in Christmas mode. The play state is temporary and the book reads existing entries. Keep the trial's own sections. The suite passed 9,955 checks plus the guard (+27). All six simulated touch runs passed. The lead handles integration and publication. Physical tablet and browser checks remain open.
+
 **The owner's direction, 27 December, for everything from here on:** this is a children's storybook world for ages five to eight. Charm, warmth, expressive faces and playful proportions come before realism. It holds for people, animals, places and Easter. The grown-ups' pages stay plain and professional.
 
 **The storybook cast is live, 27 December** — [Astra's pictures, mirror wave, render counts, and the lead's review](docs/review/STORYBOOK_CAST.md). Children and neighbours share softer shapes, bigger eyes and a grounded step. The rig, cache and movement controls are the old ones. After changing hair or hats, look at every hairstyle with every hat, from behind too. **One pair of hands on an animal's joints:** a game that takes an animal over ends its own life first (`routine.finish()`, as `sunspot_kitten.gd` does); `AnimalLives` gives it back afterwards.
