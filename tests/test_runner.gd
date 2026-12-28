@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10165 # excludes the check of this count itself
+const MIN_CHECKS := 10185 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -2333,6 +2333,7 @@ func test_vertical_slice_end_to_end() -> void:
 		map.close()
 		await frames(2)
 		check(CameraRig.see_through_on, "and the see-through returns after the map")
+	await preload("res://tests/indoor_map.gd").run(self, main)
 	# Every place beyond the valley stands on its level site: the land drawn
 	# under its walkable area is where the child actually walks (no floating
 	# or buried ground).

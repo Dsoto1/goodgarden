@@ -10,12 +10,15 @@ extends FarRegion
 var floor_color := "wood_light"
 var wall_color := "plaster"
 var trim_color := "wood_dark"
+## The anchor outside its door, where the child comes back out.
+var doorstep := ""
 
 
 ## Builds the room `size` (x by z) round the origin, arrival just inside the
 ## open front, and the way back out.
 func room(size: Vector2, exit_anchor: String, exit_prompt: String) -> void:
 	var half := size / 2.0
+	doorstep = exit_anchor
 	area = Rect2(-half.x + 0.4, -half.y + 0.4, size.x - 0.8, size.y - 0.8)
 	lay_ground(Vector3(0, 0, half.y - 1.2), 0.0)
 	# Floor, and dark ground all round so the room never floats in the sky.

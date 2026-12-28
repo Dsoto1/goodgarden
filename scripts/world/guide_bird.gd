@@ -394,7 +394,7 @@ static func find_spot(job_data: Dictionary, from: Vector3) -> Interactable:
 	# from here before trying to walk to anything on the other side.
 	var tree := best.get_tree()
 	var destination := best.get_parent() as RoomRegion
-	var exit := _room_exit(tree, from)
+	var exit := room_exit(tree, from)
 	if exit:
 		return best if exit.get_parent() == destination else exit
 	if destination:
@@ -402,7 +402,7 @@ static func find_spot(job_data: Dictionary, from: Vector3) -> Interactable:
 	return best
 
 
-static func _room_exit(tree: SceneTree, from: Vector3) -> Interactable:
+static func room_exit(tree: SceneTree, from: Vector3) -> Interactable:
 	for exit: Interactable in tree.get_nodes_in_group("room_exits"):
 		var room := exit.get_parent() as RoomRegion
 		var local := room.to_local(from)
@@ -447,7 +447,7 @@ func guide_to_landmark(id: String) -> bool:
 	if not GameState.is_exploring() or not can_guide_to_landmark(id):
 		return false
 	var p := _player()
-	var exit := _room_exit(get_tree(), p.global_position)
+	var exit := room_exit(get_tree(), p.global_position)
 	var continuing := id == _landmark
 	hide_now()
 	if not continuing:
