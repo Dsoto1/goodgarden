@@ -61,6 +61,7 @@ static func run(suite: Node, main: Main) -> void:
 	_lights(suite, gate)
 	await _seat(suite, main, gate)
 	await _way_out(suite, main, gate)
+	await _bird(suite, main, gate)
 	await _light_tablet(suite, main, gate)
 	await _planting(suite)
 	Settings.set_value("reduced_motion", still)
@@ -141,6 +142,42 @@ static func _shapes_now() -> Dictionary:
 		out[part[0]] = hash(Garden.cut(part[0], part[1]).surface_get_arrays(0))
 	out["plants"] = hash(Plants.sow.call(Garden._density()))
 	return out
+
+
+## The child asked for a walk on the map, and goes into the garden on the way.
+static func _bird(suite: Node, main: Main, gate: Gate) -> void:
+	var bird := get_bird(main)
+	var player := main.world.player
+	player.teleport(Gate.STEP, PI * 0.5)
+	main.world.settle()
+	await suite.frames(2)
+	suite.check(bird.guide_to_landmark("mill") and bird.is_leading(), "the bird leads to the mill from the garden's opening")
+	gate.enter()
+	await suite.frames(20)
+	suite.check(gate.inside and not bird.visible and bird.active_landmark().is_empty() and bird._ribbon.strength == 0.0 and not bird._ribbon.is_visible_in_tree(), "going in ends the walk: no bird and no golden thread in the garden")
+	var map := MapPanel.new()
+	main.add_child(map)
+	map.show_map()
+	for id: String in MapPanel.LANDMARKS:
+		map._look(id, false)
+		suite.check(not map._walk.visible, "in here the map does not offer to lead to %s" % id)
+	map.close()
+	await suite.frames(3)
+	main.get_tree().call_group("guide_bird", "guide_from_letter")
+	main.get_tree().call_group("guide_bird", "show_home")
+	await suite.frames(3)
+	suite.check(gate.inside and not bird.visible, "and neither the letter nor the bedtime badge wakes the bird")
+	gate.leave()
+	await suite.frames(20)
+	suite.check(not bird.visible and bird.active_landmark().is_empty(), "outside again it does not take up the old walk by itself")
+	suite.check(bird.guide_to_landmark("bridge") and bird.is_leading() and bird.global_position.distance_to(player.global_position) < 6.0, "but comes at once when it is asked")
+	bird.hide_now()
+	gate.enter()
+	await suite.frames(2)
+	main.world.move_player_to_anchor("home_spawn") # the map, or bedtime
+	await suite.frames(4)
+	suite.check(not gate.inside and bird.is_in_group("guide_bird") and bird.guide_to_landmark("mill") and bird.is_leading(), "and so it does when the child left by the map")
+	bird.hide_now()
 
 
 ## Every plant has a reason to grow where it does (docs/design/ART_DIRECTION.md).
@@ -256,8 +293,8 @@ static func _way_in(suite: Node, main: Main, gate: Gate) -> void:
 	suite.check(get_bird(main).process_mode == Node.PROCESS_MODE_DISABLED and not get_bird(main).visible, "nobody calls the child away")
 
 
-static func get_bird(main: Main) -> Node3D:
-	return main.get_node("GuideBird") as Node3D
+static func get_bird(main: Main) -> GuideBird:
+	return main.get_node("GuideBird") as GuideBird
 
 
 ## Walks as a tap would send the child, and says how near they came.

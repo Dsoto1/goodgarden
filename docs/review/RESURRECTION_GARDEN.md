@@ -165,10 +165,12 @@ Leaving in the middle brings it back to where it last rested.
    sitting. The lasting record belongs to the save migration.
 4. The garden wears its own sky and sun, only on the camera. The valley's sky,
    weather, evening and day are not touched. The guide bird sleeps meanwhile.
+   Going in ends a walk the child asked for on the map, and in here the map offers none.
+   Outside, the bird does not take the old walk up again, but comes when it is asked.
 5. After switching it on, bake the material rehearsal once more
    (`tools/bake_rehearsal.tscn`). The garden uses no new shader, but a few
    materials of its own.
-6. `MIN_CHECKS`: this branch adds 154 to the others' (88 for the garden, 66 for the Easter story).
+6. `MIN_CHECKS`: this branch adds 165 to the others' (98 for the garden, 67 for the Easter story).
 
 ## What it costs
 
@@ -217,9 +219,9 @@ stone and the return were measured at Light only.
 
 ## Checks
 
-`tests/resurrection_garden.gd`, 88 checks in a garden of their own: the planting (groups off
+`tests/resurrection_garden.gd`, 98 checks in a garden of their own: the planting (groups off
 the paths and out of the rock, no lilies before a path, open lawns, every group on Light, the
-butterfly's perches); the rolling sums; the shaping in small pieces, against the same made in one go; the walk up; the way in and out; walks to five places; a whole visit with single taps
+butterfly's perches); the guide bird, called for a walk from the map and then taken in here; the rolling sums; the shaping in small pieces, against the same made in one go; the walk up; the way in and out; walks to five places; a whole visit with single taps
 on the screen, from the lane into the chamber and out (this found a tap ahead
 that meant "go back", and a tap on the stone that led inside); the
 walls pushed from six sides; the camera's view of the child; the closed stone;

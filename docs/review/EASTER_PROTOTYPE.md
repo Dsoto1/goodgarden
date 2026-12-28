@@ -147,16 +147,16 @@ in a garden scene makes it all at once, behind closed eyes (0.4 to 0.8 seconds h
 
 ## Checks
 
-`tests/easter_story.gd`, 66 checks: each scene by itself, the last one first; one leading to
+`tests/easter_story.gd`, 67 checks: each scene by itself, the last one first; one leading to
 the next; pause and skip in the middle of the stone's way, both shut and open; the pause page;
 what a finger can reach; the empty tomb and the seat; where the women kneel, and the picture on
 a 4:3 tablet; the chosen ending, with neither Mary hiding the other, lying down or upright, and
 the first staging; the child in the picture as the women stop; shoes and sleeves under the robes; Less motion; the Light picture; and that stopping, the map, or going to the title
-leaves the valley, the save and the garden as they were. The garden's own 88 checks pass too.
+leaves the valley, the save and the garden as they were. The garden's own 98 checks pass too.
 
-The whole suite passes on this code: 10,083 checks, no failures, and the content validator is
-clean. `MIN_CHECKS` went from 9,928 (main `918d35c`) to 10,082: add 154 to the others' (88 for
-the garden, 66 for the story). Astra's own check of the paintings passes with both endings, and
+The whole suite passes on this code: 10,166 checks, no failures, and the content validator is
+clean. `MIN_CHECKS` went from 10,000 (main `236b894`) to 10,165: add 165 to the others' (98 for
+the garden, 67 for the story). Astra's own check of the paintings passes with both endings, and
 in portrait with Less motion on Light.
 
 ## Placeholders, and still open

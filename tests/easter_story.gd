@@ -427,8 +427,13 @@ static func _less_motion(suite: Node, main: Main, story: Story) -> void:
 static func _leaving(suite: Node, main: Main, story: Story) -> void:
 	var world := main.world
 	var theirs := world.rig.camera.environment
-	story.begin("friday_village", true)
+	var bird := main.get_node("GuideBird") as GuideBird
+	world.move_player_to_anchor("home_spawn")
 	await suite.frames(2)
+	var led := bird.guide_to_landmark("mill") and bird.is_leading()
+	story.begin("friday_village", true)
+	await suite.frames(4)
+	suite.check(led and not bird.visible and bird.active_landmark().is_empty() and not bird.show_way(true), "a walk with the guide bird ends as the village scene begins")
 	suite.check(not world.sun.visible and world.rig.camera.environment == story.village_light.environment, "the village wears the story's own light")
 	story.stop()
 	await suite.frames(2)
