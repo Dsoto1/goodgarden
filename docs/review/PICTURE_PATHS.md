@@ -118,3 +118,16 @@ XDG_DATA_HOME="$(mktemp -d)" godot --path . --fixed-fps 30 --resolution 1024x768
 - **Opening the map,** simulated, 1024 × 768, Light scenery, against the game that was live before (`854d59f`): about 7 ms both times in the middle of twelve openings. The slowest opening of each run took 21 to 24 ms, before 10 to 13 ms. A tap on a place takes under 1 ms.
 - **The Web build** opened a new and a saved garden with sound and kept both after a reload. The download grows by 17 KB.
 - **Still open:** a real iPad and Safari, and the Numbers branches on the family's tablet. Everything here is simulated.
+
+## The map from inside a house
+
+![From the bakery before: the child in the corner of the map. From the bakery now: at its door. From the treehouse: at its foot, with the sheep beside](picture-paths/map-indoors.jpg)
+
+*In the bakery before and now, and in the treehouse now. Simulated, 1024 × 768, Light scenery.*
+
+28 December, by the lead, live as `f839019`. The Easter session noticed it.
+
+- Rooms stand on floors of their own, far off the land. The marker for the child was held at the map's edge there, and once the wider world was open the map began on that page. This was so before the map walks came.
+- Now the child is shown at the door of the house, on the page the house is on, and the dots to a landmark start at that door. It holds for every painted door, the seven larger rooms and the treehouse.
+- A landmark's badge makes room for the child sideways only. With the child by the treehouse, the sheep used to end up across the river.
+- `tests/indoor_map.gd` adds 20 checks.
