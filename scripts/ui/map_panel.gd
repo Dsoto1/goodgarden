@@ -203,7 +203,12 @@ func _place_pins(world: World) -> void:
 			pin = _card("", "?", false)
 		_pins.add_child(pin)
 		pin.reset_size()
-		pin.position = _free_spot(at - Vector2(pin.size.x / 2.0, pin.size.y + 6), pin.size)
+		var want := at - Vector2(pin.size.x / 2.0, pin.size.y + 6)
+		# Between the river and the cottage there is no room for a sign
+		# above the roof. Keep it on the grass east of the bridge path.
+		if id == "home":
+			want = at + Vector2(84, -pin.size.y * .9)
+		pin.position = _free_spot(want, pin.size)
 		_taken.append(Rect2(pin.position, pin.size))
 		if entry.get("reachable", true):
 			_pins.add_child(_stake(at))
@@ -211,7 +216,6 @@ func _place_pins(world: World) -> void:
 		var you := YouAreHere.new()
 		you.position = map_point(world.player.global_position)
 		_pins.add_child(you)
-
 
 	if _bird and not _bird.active_landmark().is_empty():
 		_look(_bird.active_landmark(), false)

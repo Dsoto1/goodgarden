@@ -434,7 +434,7 @@ func active_landmark() -> String:
 ## when the child chooses the bird.
 func can_guide_to_landmark(id: String) -> bool:
 	var p := _player() as Player
-	if not p or not Settings.get_value("guide_bird") or p.on_parade:
+	if not p or not Settings.get_value("guide_bird") or p.on_parade or _busy(p):
 		return false
 	var seek := get_tree().get_first_node_in_group("hide_and_seek") as HideAndSeek
 	if (seek and seek.playing) or get_tree().has_group("leading_parade"):
@@ -473,7 +473,7 @@ func guide_to_landmark(id: String) -> bool:
 ## Never show a straight line from the room's separate floor to the valley.
 func _wait_for_door() -> bool:
 	var p := _player() as Player
-	if not p or not Settings.get_value("guide_bird"):
+	if not p or not Settings.get_value("guide_bird") or Interaction.playing():
 		hide_now()
 		return true
 	if GameState.mode() == GameState.Mode.MENU:

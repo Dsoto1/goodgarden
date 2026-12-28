@@ -1,6 +1,6 @@
 extends "res://tools/village_walk.gd"
 ## Disposable save, low scenery and screen touches. Use a fresh XDG_DATA_HOME.
-## godot --fixed-fps 30 --resolution 1024x768 res://tools/picture_walk.tscn -- --out=/tmp/pages [--large] [--still]
+## godot --fixed-fps 30 --resolution 1024x768 res://tools/picture_walk.tscn -- --out=/tmp/pages [--large] [--still] [--orchard]
 var main: Main
 
 
@@ -98,20 +98,61 @@ func _parents() -> void:
 	await _shot("progress")
 	desk.go("home")
 	await _wait(8)
+	if "--orchard" in OS.get_cmdline_user_args():
+		await _press(desk.page.find_child("Orchard", true, false))
+		await _opened_sample()
+		var page := main._overlay_root.get_child(-1) as ModalPanel
+		_check(page and page.has_method("at_front") and page.at_front(), "Open the sample tree")
+		if page:
+			await _shot("orchard")
+			await _press(page.find_child("Trees", true, false))
+			await _wait(40)
+			await _shot("trees")
+			_check(not page.at_front(), "All the trees")
+			await _press(page.ground.spots.get("math"))
+			await _wait(50)
+			_check(page.ground.id == "math", "Find the connected number skills")
+			await _shot("numbers")
+			await _press(page.find_child("Whole", true, false))
+			await _wait(48)
+			await _shot("branches")
+		return
 	await _press(desk.page.find_child("AnyDay", true, false))
 	var sample := main._overlay_root.get_child(-1) as ModalPanel
 	_check(sample and sample.has_method("show_chapters") and SaveService.active_slot() == 1, "Choose a chapter without changing gardens")
 	await _shot("sample")
 	if not sample or not sample.has_method("show_chapters"):
 		return
-	for b: Button in sample.content.find_children("*", "Button", true, false):
-		if b.text.contains("days "):
-			await _press(b)
-			break
+	_fits(sample, "First nine chapters")
+	await _press(sample.find_child("Later", true, false))
+	_fits(sample, "Last nine chapters")
+	await _shot("later")
+	await _press(sample.find_child("Chapter239", true, false))
+	_check(sample._day == 239, "Reach the final chapter")
+	_fits(sample, "Final chapter")
+	await _press(sample._button_rows[0].get_child(0))
+	await _press(sample.find_child("Earlier", true, false))
+	await _press(sample.find_child("Chapter99", true, false))
+	_fits(sample, "Light in the Dark")
 	await _shot("morning")
 	_check(is_instance_valid(sample._open), "Choose morning or evening")
-	sample.close()
-	await _wait(4)
+	await _press(sample._open)
+	await _opened_sample()
+	_check(Days.current_day == 99 and Invitations.has_unread(), "Try day 99 with a fresh letter")
+
+
+func _fits(page: ModalPanel, title: String) -> void:
+	_check(not page.content.has_node("FitScroll") and page.content.size.x <= 932, "%s fits (%s)" % [title, page.content.size])
+
+
+func _opened_sample() -> void:
+	for i in 1800:
+		if not main._opening_garden:
+			break
+		await _wait(1)
+	await _wait(60)
+	var original := SaveService.garden_data(1)
+	_check(SaveService.active_slot() == SaveService.TRIAL and int(original.days.current_day) == 6 and int(original.world.get("home.hens_fed_day", -1)) == 6, "Sample leaves the child's Saturday and work in place")
 
 
 func _press(button: Control) -> void:
