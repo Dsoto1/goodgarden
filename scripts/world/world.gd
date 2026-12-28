@@ -527,6 +527,14 @@ func anchor(anchor_id: String) -> Marker3D:
 	return null
 
 
+## Where in the land `at` is. A room stands on a floor of its own, far off the
+## map: there it is the step outside its door.
+func outdoors(at: Vector3) -> Vector3:
+	var exit := GuideBird.room_exit(get_tree(), at)
+	var step := anchor((exit.get_parent() as RoomRegion).doorstep) if exit else null
+	return step.global_position if step else at
+
+
 func _place_player() -> void:
 	var saved: Dictionary = SaveService.loaded_player
 	if saved.has("position"):

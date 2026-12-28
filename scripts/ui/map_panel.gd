@@ -25,6 +25,7 @@ var _wide := false # showing the wider world rather than the valley
 var _title: Label
 var _toggle: Button
 var _world: World
+var _here := Vector3.ZERO # the child, or the door of the house the child is in
 
 
 func show_map() -> void:
@@ -84,6 +85,8 @@ func show_map() -> void:
 	var main := get_tree().get_first_node_in_group("main")
 	var world: World = main.world if main else null
 	_world = world
+	if world and world.player:
+		_here = world.outdoors(world.player.global_position)
 	if world and world.environment:
 		# Clearer air than at ground level, so the map isn't lost in haze.
 		var env: Environment = world.environment.duplicate()
@@ -100,7 +103,7 @@ func show_map() -> void:
 	_pins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(_pins)
 	_place_pins(world)
-	if world and world.player and _toggle and Terrain.outside(world.player.global_position.x, world.player.global_position.z) > 8.0:
+	if world and world.player and _toggle and Terrain.outside(_here.x, _here.z) > 8.0:
 		show_wide(true)
 
 	var garden := UiStyle.story_button(tr("My garden"), false, "sunflower")
@@ -173,7 +176,7 @@ func _place_pins(world: World) -> void:
 		return
 	# Reserve room for the child, particularly between the two gardens.
 	if world and world.player:
-		_taken.append(Rect2(map_point(world.player.global_position) - Vector2(24, 24), Vector2(48, 48)))
+		_taken.append(Rect2(map_point(_here) - Vector2(24, 24), Vector2(48, 48)))
 	_path = Trail.new()
 	_path.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pins.add_child(_path)
@@ -182,7 +185,7 @@ func _place_pins(world: World) -> void:
 		badge.pressed.connect(_look.bind(id))
 		_pins.add_child(badge)
 		var point := map_point(GuideBird.landmark_point(id))
-		badge.position = _free_spot(point - badge.size * .5, badge.size)
+		badge.position = _beside_child(point, badge.size.x * .5) - badge.size * .5
 		_taken.append(badge.get_rect())
 		_badges[id] = badge
 	for entry: Dictionary in Content.get_world("regions").get("regions", []):
@@ -214,7 +217,7 @@ func _place_pins(world: World) -> void:
 			_pins.add_child(_stake(at))
 	if world and world.player:
 		var you := YouAreHere.new()
-		you.position = map_point(world.player.global_position)
+		you.position = map_point(_here)
 		_pins.add_child(you)
 
 	if _bird and not _bird.active_landmark().is_empty():
@@ -247,8 +250,8 @@ func _look(id: String, play := true) -> void:
 	_path.clear()
 	if not _world or not _world.player:
 		return
-	var from := _world.player.global_position
-	# Rooms live on their own floors outside the valley picture.
+	var from := _here
+	# A place beyond the valley is outside this picture.
 	if Terrain.outside(from.x, from.z) > 8.0:
 		return
 	var to := GuideBird.landmark_point(id)
@@ -300,7 +303,7 @@ func _place_world_pins(world: World) -> void:
 		_add_pin(pin, at)
 	if world and world.player:
 		var you := YouAreHere.new()
-		you.position = map_point(world.player.global_position)
+		you.position = map_point(_here)
 		_pins.add_child(you)
 
 
@@ -331,6 +334,19 @@ func _add_pin(pin: Control, at: Vector2) -> void:
 	pin.position = _free_spot(at - Vector2(pin.size.x / 2.0, pin.size.y + 6), pin.size)
 	_taken.append(Rect2(pin.position, pin.size))
 	_pins.add_child(_stake(at))
+
+
+## A badge stays at its own place, or just far enough aside to show the child
+## as well. Only sideways: up or down it could end up across the river.
+func _beside_child(at: Vector2, radius: float) -> Vector2:
+	if not _world or not _world.player:
+		return at
+	var off := at - map_point(_here)
+	var room := radius + 28.0
+	if off.length() >= room:
+		return at
+	var aside := sqrt(room * room - off.y * off.y) - absf(off.x)
+	return at + Vector2(aside if off.x >= 0.0 else -aside, 0)
 
 
 ## Nudges a card off any card already placed (places close together, like
