@@ -53,6 +53,7 @@ func build(into: World) -> void:
 	name = "ResurrectionGate"
 	world = into
 	world.add_child(self)
+	add_to_group("own_floor")
 	set_process(false)
 	_opening()
 
@@ -188,6 +189,11 @@ func _wake_the_bird() -> void:
 		_bird.process_mode = Node.PROCESS_MODE_INHERIT
 		_bird.add_to_group("guide_bird")
 	_bird = null
+
+
+## On the map a child in the garden stands where they went in (World.outdoors).
+func outdoors(at: Vector3) -> Vector3:
+	return STEP if inside and absf(at.x - PLACE.x) < 100.0 else at
 
 
 static func _step_outside() -> Dictionary:

@@ -528,8 +528,11 @@ func anchor(anchor_id: String) -> Marker3D:
 
 
 ## Where in the land `at` is. A room stands on a floor of its own, far off the
-## map: there it is the step outside its door.
+## map: there it is the step outside its door. Any other place with a floor of its
+## own can join the group "own_floor" and answer for itself.
 func outdoors(at: Vector3) -> Vector3:
+	for place: Node in get_tree().get_nodes_in_group("own_floor"):
+		at = place.call("outdoors", at)
 	var exit := GuideBird.room_exit(get_tree(), at)
 	var step := anchor((exit.get_parent() as RoomRegion).doorstep) if exit else null
 	return step.global_position if step else at

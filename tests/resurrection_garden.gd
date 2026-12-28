@@ -158,6 +158,8 @@ static func _bird(suite: Node, main: Main, gate: Gate) -> void:
 	var map := MapPanel.new()
 	main.add_child(map)
 	map.show_map()
+	var you := map.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is MapPanel.YouAreHere)
+	suite.check(not map._wide and you.size() == 1 and you[0].position.is_equal_approx(map.map_point(Gate.STEP)), "the map opens on the valley and shows the child where they went in")
 	for id: String in MapPanel.LANDMARKS:
 		map._look(id, false)
 		suite.check(not map._walk.visible, "in here the map does not offer to lead to %s" % id)
@@ -168,6 +170,7 @@ static func _bird(suite: Node, main: Main, gate: Gate) -> void:
 	await suite.frames(3)
 	suite.check(gate.inside and not bird.visible, "and neither the letter nor the bedtime badge wakes the bird")
 	gate.leave()
+	suite.check(main.world.outdoors(player.global_position) == player.global_position, "and out here where they are")
 	await suite.frames(20)
 	suite.check(not bird.visible and bird.active_landmark().is_empty(), "outside again it does not take up the old walk by itself")
 	suite.check(bird.guide_to_landmark("bridge") and bird.is_leading() and bird.global_position.distance_to(player.global_position) < 6.0, "but comes at once when it is asked")

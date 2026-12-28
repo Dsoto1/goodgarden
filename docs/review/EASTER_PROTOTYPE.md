@@ -5,7 +5,8 @@ on branch `claude/resurrection-garden`. The [storyboard](EASTER_STORYBOARD.md) s
 each scene holds, what is Bible and what is ours, and what the reviewers have to decide.
 
 **It is off, and nothing in the game can start it.** Only the preview tool makes it, and
-`tools/` is left out of every build. `world.gd`, ordinary play and saves are not touched.
+`tools/` is left out of every build. Ordinary play and saves are not touched, and `world.gd` only
+lets [the map find the garden's entrance](RESURRECTION_GARDEN.md).
 There are no quotations, no narration and no new music in it. Astra's four
 [painted moments](EASTER_PAINTINGS.md) can be switched on in the preview, and are off otherwise.
 
@@ -152,10 +153,10 @@ the next; pause and skip in the middle of the stone's way, both shut and open; t
 what a finger can reach; the empty tomb and the seat; where the women kneel, and the picture on
 a 4:3 tablet; the chosen ending, with neither Mary hiding the other, lying down or upright, and
 the first staging; the child in the picture as the women stop; shoes and sleeves under the robes; Less motion; the Light picture; and that stopping, the map, or going to the title
-leaves the valley, the save and the garden as they were. The garden's own 98 checks pass too.
+leaves the valley, the save and the garden as they were. The garden's own 100 checks pass too.
 
-The whole suite passes on this code: 10,166 checks, no failures, and the content validator is
-clean. `MIN_CHECKS` went from 10,000 (main `236b894`) to 10,165: add 165 to the others' (98 for
+The whole suite passes on this code: 10,188 checks, no failures, and the content validator is
+clean. `MIN_CHECKS` went from 10,020 (main `2a67bb8`) to 10,187: add 167 to the others' (100 for
 the garden, 67 for the story). Astra's own check of the paintings passes with both endings, and
 in portrait with Less motion on Light.
 

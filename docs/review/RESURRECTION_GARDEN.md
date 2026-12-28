@@ -8,8 +8,9 @@ for the [Easter celebration](../ROADMAP.md#easter-morning) to come. Branch
 [the prototype](EASTER_PROTOTYPE.md) and [the storyboard](EASTER_STORYBOARD.md).
 
 **It is off.** The game never makes it, on any day, until the lead adds the
-hook below. This branch changes no shared game file. The one shared line it
-touches is the check count in `tests/test_runner.gd`.
+hook below. This branch touches two shared files: the list and count in
+`tests/test_runner.gd`, and two lines in `World.outdoors()` that let a place with a floor of
+its own say where its entrance is. Without the garden they do nothing.
 
 **It is a place, not a claim.** The shape of the hill, the round stone in its
 channel, the bench along the wall, the folded linen and the plants are an
@@ -167,10 +168,11 @@ Leaving in the middle brings it back to where it last rested.
    weather, evening and day are not touched. The guide bird sleeps meanwhile.
    Going in ends a walk the child asked for on the map, and in here the map offers none.
    Outside, the bird does not take the old walk up again, but comes when it is asked.
+   On the map the child stands where they went in, behind the chapel.
 5. After switching it on, bake the material rehearsal once more
    (`tools/bake_rehearsal.tscn`). The garden uses no new shader, but a few
    materials of its own.
-6. `MIN_CHECKS`: this branch adds 165 to the others' (98 for the garden, 67 for the Easter story).
+6. `MIN_CHECKS`: this branch adds 167 to the others' (100 for the garden, 67 for the Easter story).
 
 ## What it costs
 
@@ -219,7 +221,7 @@ stone and the return were measured at Light only.
 
 ## Checks
 
-`tests/resurrection_garden.gd`, 98 checks in a garden of their own: the planting (groups off
+`tests/resurrection_garden.gd`, 100 checks in a garden of their own: the planting (groups off
 the paths and out of the rock, no lilies before a path, open lawns, every group on Light, the
 butterfly's perches); the guide bird, called for a walk from the map and then taken in here; the rolling sums; the shaping in small pieces, against the same made in one go; the walk up; the way in and out; walks to five places; a whole visit with single taps
 on the screen, from the lane into the chamber and out (this found a tap ahead
