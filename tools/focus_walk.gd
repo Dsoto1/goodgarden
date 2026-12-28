@@ -36,6 +36,8 @@ func _ready() -> void:
 	await _festival()
 	await _short_parade()
 	await _seek()
+	if not failed:
+		await _look_back(main)
 	print("FOCUS WALK ", "failed" if failed else "passed")
 	get_tree().quit(1 if failed else 0)
 
@@ -160,6 +162,38 @@ func _seek() -> void:
 		await _press(hud._prompt_button)
 		_check(not square.hidden.has(friend), "Found friend %s" % friend)
 	_check(not Interaction.playing() and Journal.has_entry("work", "hide_seek_1"), "Keep the memory and release the controls")
+
+
+## Reach the actual game's memories from the backpack. The other book
+## walk checks page turns, large type and older entries with a sample journal.
+func _look_back(main: Main) -> void:
+	await _wait(90)
+	await _press(hud._pack)
+	await _wait(8)
+	await _press(hud._book_tile)
+	await _wait(10)
+	var book := main._overlay_root.get_child(-1) as JournalPanel
+	_check(book != null and book._shelf, "Backpack opens at the picture groups")
+	if not book:
+		return
+	await _press(book._tabs.get_node("Section_friends"))
+	await _wait(6)
+	var refs := book._pages().map(func(e: Dictionary) -> String: return e.ref)
+	refs.reverse()
+	var completed := "--finish" in OS.get_cmdline_user_args()
+	_check(refs.has("hide_seek_1") and refs.has("parade_1") and refs.has("parade_19") == completed, "Friends remembers just the games we finished")
+	await _shot("my-games")
+	var goal := "parade_19" if completed else "parade_1"
+	var offset := refs.find(goal)
+	if offset < 0 or offset >= JournalPanel.PER_PAGE:
+		_check(false, "Missing the parade on the first sheet")
+		return
+	await _press(book._page.get_child(0).get_child(offset))
+	await _wait(5)
+	_check(not book._shelf and book._pages()[book._index].ref == goal, "Open the parade we just led")
+	await _shot("my-parade")
+	await _press(book._found_button)
+	_check(book._shelf and book._section == "friends", "Back to our other games")
 
 
 func _press(button: Control) -> void:

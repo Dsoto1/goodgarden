@@ -78,6 +78,8 @@ func show_journal(album := false, entry := {}, pictures := false) -> void:
 	_next = Story.hit(tr("Later"))
 	_next.pressed.connect(_turn.bind(1))
 	Story.place(book, _next, 0.87, 0.81, 0.13, 0.18)
+	_prev.draw.connect(_shade_arrow.bind(_prev))
+	_next.draw.connect(_shade_arrow.bind(_next))
 	var done := Story.hit(tr("Close the journal"))
 	done.pressed.connect(close)
 	Story.place(book, done, 0.925, 0, 0.075, 0.14)
@@ -186,14 +188,27 @@ func _pages() -> Array:
 	return _items if not _section.is_empty() else Journal.entries()
 
 
+## The arrows are painted on the cover. Shade only their wooden faces,
+## leaving the whole big touch area available when a turn is possible.
+func _shade_arrow(button: Button) -> void:
+	if not button.disabled:
+		return
+	var size_px := button.size
+	var mask := StyleBoxFlat.new()
+	mask.bg_color = Color("452e22ac")
+	mask.set_corner_radius_all(roundi(size_px.y * .32))
+	var offset := .027 if button == _prev else .117
+	button.draw_style_box(mask, Rect2(size_px * Vector2(offset, .23), size_px * Vector2(.856, .61)))
+
+
 func _press_picture() -> void:
 	if _album:
 		_toggle_shelf()
 	else:
-		_toggle_album()
+		_toggle_album(true)
 
 
-func _toggle_album() -> void:
+func _toggle_album(picture := false) -> void:
 	_section = ""
 	if _album:
 		_day = _return_day
@@ -202,7 +217,8 @@ func _toggle_album() -> void:
 	else:
 		_return_day = _day
 		_album = true
-		if _index < 0:
+		_shelf = not picture
+		if _shelf or _index < 0:
 			_index = Journal.entries().size() - 1
 	_refresh()
 
@@ -225,8 +241,14 @@ func _turn(delta: int) -> void:
 			# Always step from the first picture on this sheet, even
 			# after returning from its last picture or a short final sheet.
 			_index = last - ((last - _index) / PER_PAGE) * PER_PAGE
-		_index = clampi(_index + (PER_PAGE if _shelf else 1) * delta, 0, maxi(0, last))
+		# Read the pictures in the order they appear, newest first.
+		_index = clampi(_index - (PER_PAGE if _shelf else 1) * delta, 0, maxi(0, last))
 		_refresh()
+		# At the end of the book, keep the gold ring on a usable arrow.
+		if _next.disabled and _next.has_focus():
+			_prev.grab_focus()
+		elif _prev.disabled and _prev.has_focus():
+			_next.grab_focus()
 		return
 	var days := Journal.days_with_entries()
 	if not days.has(Days.current_day):
@@ -329,6 +351,8 @@ func _render() -> void:
 		c.queue_free()
 	var all := Journal.entries()
 	_album = _album and (not all.is_empty() or not _section.is_empty())
+	_prev.tooltip_text = tr("Previous page") if _album else tr("Earlier")
+	_next.tooltip_text = tr("Next page") if _album else tr("Later")
 	_album_button.visible = not _found and not all.is_empty()
 	_album_button.text = tr("My daily journal") if _album else tr("My scrapbook")
 	_print_button.visible = _album_button.visible
@@ -407,7 +431,7 @@ func _open_entry(entry: Dictionary) -> void:
 	for i in entries.size():
 		if is_same(entries[i], entry):
 			_index = i
-			_toggle_album()
+			_toggle_album(true)
 			_found_button.grab_focus()
 			return
 
@@ -461,14 +485,15 @@ func _memory() -> void:
 	_index = clampi(_index, 0, items.size() - 1)
 	var e: Dictionary = items[_index]
 	_day = int(e.day)
-	_show_print(e)
+	if not _shelf:
+		_show_print(e)
 	_heading.text = tr("My scrapbook") if _shelf else tr("My scrapbook") + "\n" + _date()
 	_found_button.visible = not _shelf
 	_choose_title.visible = _shelf
 	_found_button.text = tr("Back to pictures")
 	var from_end := items.size() - 1 - _index
-	_prev.disabled = (from_end / PER_PAGE + 1) * PER_PAGE >= items.size() if _shelf else _index == 0
-	_next.disabled = from_end < (PER_PAGE if _shelf else 1)
+	_prev.disabled = from_end < (PER_PAGE if _shelf else 1)
+	_next.disabled = (from_end / PER_PAGE + 1) * PER_PAGE >= items.size() if _shelf else _index == 0
 	if _shelf:
 		_sheet_number.visible = items.size() > PER_PAGE
 		_sheet_number.text = tr("Page %d of %d") % [1 + from_end / PER_PAGE, ceili(float(items.size()) / PER_PAGE)]
@@ -547,7 +572,11 @@ func _shelf_page(items: Array) -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	_page.add_child(grid)
 	var first := ((items.size() - 1 - _index) / PER_PAGE) * PER_PAGE
-	for offset in range(first, mini(first + PER_PAGE, items.size())):
+	var sheet := range(first, mini(first + PER_PAGE, items.size()))
+	var titles: Array[String] = []
+	for offset: int in sheet:
+		titles.append(tr(Album.caption(items[items.size() - 1 - offset])))
+	for offset: int in sheet:
 		var i := items.size() - 1 - offset
 		var tile := Story.hit(Album.label(items[i]))
 		tile.custom_minimum_size = Vector2(116, 173)
@@ -559,14 +588,25 @@ func _shelf_page(items: Array) -> void:
 		printout.design = items[i].get("details",{}).get("design",[])
 		printout.seal = Album.token(items[i])
 		printout.tilt = .043 if i % 2 else -.043
-		Story.place(tile, printout, .03, 0, .94, .71)
-		var words := Story.caption(tile, tr(Album.caption(items[i])), 23)
+		var title := titles[offset - first]
+		var repeated := titles.count(title) > 1
+		var compact := repeated or UiStyle.font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x > 140
+		Story.place(tile, printout, .03, 0, .94, .615 if compact else .71)
+		var words := Story.caption(tile, title, 20 if compact else 23)
 		words.name = "Caption"
-		words.anchor_top = .68
-		words.anchor_bottom = 1.0
+		words.anchor_top = .60 if compact else .68
+		words.anchor_bottom = .81 if repeated else 1.0
 		words.anchor_right = 1.0
+		if repeated:
+			# Give the date its own line. Long titles cannot crowd it out.
+			var date := Story.caption(tile, tr("Day %d") % int(items[i].day), 19)
+			date.name = "Day"
+			date.add_theme_color_override("font_color", Color("774024"))
+			date.anchor_top = .805
+			date.anchor_bottom = 1.0
+			date.anchor_right = 1.0
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		words.max_lines_visible = 2
+		words.max_lines_visible = 1 if repeated else 2
 		words.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 		tile.pressed.connect(_select.bind(i), CONNECT_DEFERRED)
 	_hint(grid.get_child(0),"pick_picture")

@@ -50,6 +50,15 @@ static func excerpt(e: Dictionary) -> Dictionary:
 	return {}
 
 
+## Old parade entries have a day in their reference, including entries
+## recorded before the book had sections. Use the same festival calendar.
+static func _festival(ref: String) -> bool:
+	const Company := preload("res://scripts/world/parade_company.gd")
+	const Route := preload("res://scripts/world/parade_route.gd")
+	var day := ref.trim_prefix("parade_").to_int()
+	return day in Company.FEASTS or not Route.prize(day).is_empty()
+
+
 static func label(e: Dictionary) -> String:
 	var room := Pages.number(e)
 	if room in Pages.ROOMS:
@@ -65,7 +74,7 @@ static func label(e: Dictionary) -> String:
 	if ref.begins_with("gift_"):
 		return "Flowers for a friend"
 	if ref.begins_with("parade_"):
-		return "Our parade"
+		return "Festival parade" if _festival(ref) else "Our parade"
 	if ref.begins_with("grew_"):
 		return "In my garden"
 	if ref.begins_with("pet_"):
@@ -88,6 +97,8 @@ static func caption(e: Dictionary) -> String:
 	var ref := str(e.get("ref", ""))
 	if ref.begins_with("grew_"):
 		return ref.trim_prefix("grew_").capitalize()
+	if ref.begins_with("parade_") and _festival(ref):
+		return "Festival"
 	if ref.begins_with("fish_"):
 		return "Fishing"
 	if ref.begins_with("egg_"):
@@ -127,7 +138,7 @@ static func token(e: Dictionary) -> String:
 	if ref.begins_with("gift_"):
 		return "bouquet"
 	if ref.begins_with("parade_"):
-		return "flag"
+		return "star" if _festival(ref) else "flag"
 	if e.get("kind") == "invitation":
 		return "letter"
 	if e.get("kind") == "family":

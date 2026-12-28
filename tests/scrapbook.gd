@@ -57,6 +57,9 @@ static func run(suite: Node) -> void:
 	var refs := Sections.entries("friends").map(func(p: Dictionary) -> String: return p.ref)
 	suite.check(refs == ["pet_lamb", "parade_2", gift.ref], "an animal, a parade and a gift share the friends page in journal order")
 	suite.check(Sections.folder({"kind":"work", "ref":"hide_seek_2"}) == "friends" and Sections.entries("stories").size() == 2, "hide-and-seek stays with friends, letters with stories")
+	var local := {"ref":"parade_1"}
+	var festival := {"ref":"parade_19"}
+	suite.check(Album.caption(local) != Album.caption(festival) and Album.token(local) != Album.token(festival), "festival and everyday parades have different names and seals")
 	var cover := Album.picture(Journal.entries()[3]) as AtlasTexture
 	suite.check(cover != null and cover.atlas == Album.Story.art("parables") and cover.get_width() > 300, "the storm gets its own wide story illustration")
 	var hammer := Album.picture({"ref":"other", "details":{"stamp":"hammer"}})
@@ -72,13 +75,15 @@ static func run(suite: Node) -> void:
 	suite.check(book._index == 3 and book._album, "a postcard goes directly to that event")
 	book._album_button.pressed.emit()
 	suite.check(book._illustration.friend == Album.Story.art("miriam"), "a gift carries the right little portrait")
-	book._album_button.pressed.emit()
-	suite.check(book._album and book._index == 6, "open at the last event of the chosen day")
+	book._print_button.pressed.emit()
+	suite.check(book._album and not book._shelf and book._index == 6, "tap the day's picture to open it")
 	book._found_button.pressed.emit()
 	suite.check(book._shelf and book._page.get_child(0).get_child_count() == 6, "six newest pictures first")
-	book._prev.pressed.emit()
-	suite.eq(book._page.get_child(0).get_child_count(), 1, "a partial sheet exposes its only picture")
+	suite.check(book._prev.disabled and not book._next.disabled, "only the right arrow offers page two")
 	book._next.pressed.emit()
+	suite.eq(book._page.get_child(0).get_child_count(), 1, "a partial sheet exposes its only picture")
+	suite.check(not book._prev.disabled and book._next.disabled, "only the left arrow returns from the last sheet")
+	book._prev.pressed.emit()
 	var grid := book._page.get_child(0)
 	suite.eq(grid.get_child_count(), 6, "one sheet never creates more than six choices")
 	suite.check(book._choose_title.visible and not book._found_button.visible and book._sheet_number.visible, "choose a picture with a page count and no second open action")
@@ -89,6 +94,8 @@ static func run(suite: Node) -> void:
 	suite.check(not book._shelf and book._spoken_page().contains(verse.text), "a tapped picture opens the story and its reading")
 	book._album_button.pressed.emit()
 	suite.check(not book._album and book._day == 2, "back returns to the original day")
+	book._album_button.pressed.emit()
+	suite.check(book._shelf and book._tabs.visible and book._section.is_empty(), "My scrapbook always opens the picture groups")
 	book.close()
 	await suite.frames(2)
 	# A garden from before still carries the number of a hearted picture.
