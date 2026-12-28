@@ -1,10 +1,15 @@
 class_name BookPanel
 extends ModalPanel
 ## The chapel library: choose a book from the shelf and turn its pages.
-## Each page can be read aloud. Nothing is tracked or scored; reading is the
-## child's own.
+## Each unfinished book keeps just one page in the child's own garden.
+## No reading history, scores or extra journal entries.
 
 const ScriptureLeaf = preload("res://scripts/ui/scripture_leaf.gd")
+
+const Pages := preload("res://scripts/ui/visit_pages.gd")
+const Needlework := preload("res://scripts/ui/needlework.gd")
+const SEWN_MARK := 57
+const PLACE := "play.bookmark." # Per garden. Skips scenery updates and stays out of trial copies.
 
 var _books: Array = []
 var _book: Dictionary = {}
@@ -15,6 +20,26 @@ func show_shelf() -> void:
 	_books = Content.get_world("library").get("books", [])
 	painted_page(912, "desk")
 	_render_shelf()
+
+
+static func _place(book: Dictionary) -> int:
+	var p: Variant = WorldState.get_fact(PLACE + str(book.id), 0)
+	if (p is int or p is float) and p > 0 and p < book.pages.size() and p == int(p):
+		return int(p)
+	return 0
+
+
+## Borrow the thread colours each time. A child can sew a new design.
+static func _stitches() -> Array:
+	var entry := Journal.find_entry("found", Pages.REF + str(SEWN_MARK))
+	if entry.get("details") is Dictionary:
+		var design: Variant = entry.details.get("design")
+		if design is Array and design.size() == 6:
+			for dye: Variant in design:
+				if not ((dye is int or dye is float) and dye >= 0 and dye < Needlework.THREAD.size() and dye == int(dye)):
+					return []
+			return design.map(func(dye: Variant) -> int: return int(dye))
+	return []
 
 
 func _render_shelf() -> void:
@@ -28,7 +53,9 @@ func _render_shelf() -> void:
 		# The whole cover is one target, including the picture and title.
 		var title := tr(str(b.get("title", "")))
 		var pick := UiStyle.story_button("")
-		pick.set_meta(&"spoken", title)
+		pick.name = "Book_" + str(b.id)
+		var place := _place(b)
+		pick.set_meta(&"spoken", tr("%s, page %d") % [title, place + 1] if place else title)
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.pressed.connect(open_book.bind(b), CONNECT_DEFERRED)
 		shelf.add_child(pick)
@@ -39,6 +66,10 @@ func _render_shelf() -> void:
 		cover.offset_right = -cover.offset_left
 		cover.offset_top = 20
 		cover.offset_bottom = cover.offset_top + cover.custom_minimum_size.y
+		if place:
+			var mark := Bookmark.new(_stitches(), true)
+			cover.add_child(mark)
+			mark.position = Vector2(cover.custom_minimum_size.x - 51, 4)
 		var caption := UiStyle.label(title)
 		# Keep the longest cover title on two lines above the stitched edge.
 		caption.add_theme_font_size_override("font_size", mini(31, roundi(26 * UiStyle.text_scale())))
@@ -60,7 +91,7 @@ func _render_shelf() -> void:
 
 func open_book(book: Dictionary) -> void:
 	_book = book
-	_page = 0
+	_page = _place(book)
 	_render_page()
 
 
@@ -74,6 +105,11 @@ func page() -> int:
 
 func turn(by: int) -> void:
 	_page = clampi(_page + by, 0, page_count() - 1)
+	# The garden checkpoints a changed fact, even while a book is open.
+	if _page > 0:
+		WorldState.set_fact(PLACE + str(_book.id), _page)
+	else:
+		WorldState.clear_fact(PLACE + str(_book.id))
 	_render_page()
 
 
@@ -87,10 +123,18 @@ func _render_page() -> void:
 	header.add_child(Cover.new(_book, 0.4))
 	var title := UiStyle.label(tr(str(_book.get("title", ""))), "HeadingLabel")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", mini(36, roundi(32 * UiStyle.text_scale())))
 	header.add_child(title)
+	if _page > 0:
+		var restart := UiStyle.story_button(tr("Start over"), false, "restart")
+		restart.name = "StartOver"
+		restart.add_theme_font_size_override("font_size", mini(28, roundi(25 * UiStyle.text_scale())))
+		restart.pressed.connect(turn.bind(-_page), CONNECT_DEFERRED)
+		header.add_child(restart)
 	if not excerpt.is_empty():
 		var reference := str(excerpt["reference"])
 		var verse := UiStyle.story_button(reference, false, "bible")
+		verse.add_theme_font_size_override("font_size", mini(28, roundi(25 * UiStyle.text_scale())))
 		verse.set_meta(&"spoken", tr("Open the Bible at %s") % reference)
 		verse.pressed.connect(ScriptureLeaf.show_verse.bind(self, excerpt, verse))
 		header.add_child(verse)
@@ -107,7 +151,11 @@ func _render_page() -> void:
 	var words := ScriptureLeaf.passage()
 	words.custom_minimum_size.y = 154 * UiStyle.text_scale()
 	ScriptureLeaf.set_words(words, text, excerpt)
-	paper.add_child(words)
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 14)
+	paper.add_child(body)
+	body.add_child(words)
+	body.add_child(Bookmark.new(_stitches()))
 	var foot := "%d / %d" % [_page + 1, page_count()]
 	var source := str(_book.get("source", ""))
 	if not excerpt.is_empty():
@@ -119,18 +167,22 @@ func _render_page() -> void:
 	content.add_child(count)
 	AudioService.narrate(text)
 	var shelf := UiStyle.story_button(tr("Shelf"), false, "book")
+	shelf.name = "Shelf"
 	shelf.pressed.connect(func() -> void:
 		AudioService.stop_narration()
 		_render_shelf(), CONNECT_DEFERRED)
 	var read := UiStyle.read_button(tr("Read to me"))
 	read.pressed.connect(func() -> void: AudioService.narrate(text, true))
 	var back := UiStyle.story_button(tr("Back"), false, "back")
+	back.name = "Back"
 	back.disabled = _page == 0
 	back.pressed.connect(turn.bind(-1), CONNECT_DEFERRED)
 	var last := _page == page_count() - 1
 	var next := UiStyle.story_button(tr("The end") if last else tr("Turn the page"), true, "yes" if last else "next")
+	next.name = "Next"
 	next.pressed.connect(func() -> void:
 		if last:
+			WorldState.clear_fact(PLACE + str(_book.id))
 			_render_shelf()
 		else:
 			turn(1), CONNECT_DEFERRED)
@@ -166,3 +218,39 @@ class Cover:
 
 	func _draw() -> void:
 		draw_texture_rect(painting, Rect2(Vector2.ZERO, size), false)
+
+
+## A tab on the cover and its full-size twin tucked into the open page.
+## Both are still drawings and leave the whole cover available for taps.
+class Bookmark:
+	extends Control
+	var design: Array
+	var small: bool
+
+	func _init(colours: Array, tab := false) -> void:
+		name = "Bookmark"
+		design = colours
+		small = tab
+		custom_minimum_size = Vector2(42, 100) if tab else Vector2(64, 154)
+		size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var edge := Vector2(0, 0 if small else -22)
+		if not design.is_empty():
+			# The sewing board lies across the table. Here the tassel hangs down.
+			draw_set_transform(edge + size / 2.0, -PI / 2.0)
+			var area := Vector2(size.y, size.x)
+			Needlework.paint(self, SEWN_MARK, design, Rect2(-area / 2.0, area), not small)
+			return
+		var w := size.x * .64
+		var h := size.y * .79
+		draw_set_transform(edge + Vector2((size.x - w) * .5, 0))
+		var ribbon := PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w, h), Vector2(w * .5, h - w * .42), Vector2(0, h)])
+		draw_colored_polygon(Transform2D(0, Vector2(2, 2)) * ribbon, Color("62371a52"))
+		draw_colored_polygon(ribbon, Color("ae3e39"))
+		for x: float in [w * .12, w * .88]:
+			draw_dashed_line(Vector2(x, 0), Vector2(x, h - w * .27), Needlework.HEM, 1.3, 4.0)
+		var leaf := Transform2D(0, Vector2.ONE * w * .36, 0, Vector2(w * .5, h * .53))
+		for part: Array in Needlework.motif("leaf"):
+			draw_colored_polygon(leaf * (part[0] as PackedVector2Array), part[1])

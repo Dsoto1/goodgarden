@@ -384,5 +384,5 @@ static func building(region: Region, kind: String, at: Vector3, yaw: float) -> N
 		panes = [Vector2(1.19, 1.45), Vector2(-1.06, 3.96), Vector2(1.06, 3.96)]
 	var slope := rise / (d * 0.5) if corner else rise / (w * 0.5)
 	Christmas.house(root, {"half": w * 0.5 + 0.36, "low": eaves - 0.36 * slope, "ridge": eaves + rise, "edge": d * 0.5 + 0.36,
-			"front": d * 0.5, "door": Vector2(door_x, 1.73), "windows": panes, "straight": corner})
+			"front": d * 0.5, "door": Vector2(door_x, 1.73), "arched": true, "windows": panes, "straight": corner})
 	return root

@@ -29,6 +29,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _hung(suite, town)
 	suite.check(town.is_up() and _found(world).size() >= 12, "the switch in Parent Garden dresses the valley (%d pieces)" % _found(world).size())
 	suite.eq(_day(main), plain, "the day, its letter, the jobs and the child's garden stay as they were")
+	_garden_ties(suite, world.regions.garden)
 	_weather(suite)
 	await _wardrobe(suite, world, bare)
 	var keepsakes := await _keepsakes(suite)
@@ -115,6 +116,41 @@ static func _clothes(world: World) -> Array:
 ## Everybody but the child, who chooses their own.
 static func _neighbours(world: World) -> Array:
 	return world.get_tree().get_nodes_in_group(&"wardrobe").filter(func(p: CharacterModel) -> bool: return not p._look.get("own_clothes", false))
+
+
+## Inspect the actual batched lights, including the space above the beds
+## that used to have an entire floating fence of decorations.
+static func _garden_ties(suite: Node, garden: GardenRegion) -> void:
+	var lights := garden.get_node("FairyLights") as FairyLights
+	var fence := 0
+	var shed := 0
+	var coils := 0
+	var loose := 0
+	for bulb: Array in lights._bulbs:
+		var pos: Vector3 = bulb[0]
+		var relative := pos - GardenRegion.SHED
+		if absf(pos.z - GardenRegion.NORTH) < .16 and pos.y < .65:
+			fence += 1
+		elif absf(relative.x) < 1.06 and absf(relative.z - 1.31) < .05 and relative.y > 1.45:
+			shed += 1
+		elif absf(pos.x - GardenRegion.GATE_X) < .19:
+			if pos.y < 1.8:
+				if absf(absf(pos.z) - GardenRegion.GATE_POST) < .16:
+					coils += 1
+				else:
+					loose += 1
+		else:
+			loose += 1
+	suite.check(fence > 12 and shed > 6, "lights hang from the pickets and the turned shed roof")
+	suite.check(coils >= 10 and loose == 0, "both gate posts carry lights and none float over the beds")
+	var mesh := garden.get_node("Trimmings") as MeshInstance3D
+	var wood := GardenRegion.SHED + Vector3(-.4, 1.22, 1.04)
+	var touches := false
+	for v: Vector3 in mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(v.z - wood.z) < .035 and v.distance_to(wood) < .29:
+			touches = true
+			break
+	suite.check(touches, "the wreath rests against the green boards")
 
 
 ## Until all of it hangs, or is gone, and everybody has changed.

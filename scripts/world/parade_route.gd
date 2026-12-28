@@ -110,8 +110,8 @@ static func pictures(count: int, festival: bool) -> Array[Vector3]:
 
 ## Whether a point in the square is still part of the parade: on or near
 ## the loop, or inside it around the fountain.
-static func in_parade_area(p: Vector3, festival: bool) -> bool:
+static func in_parade_area(p: Vector3, festival: bool, extra := 0.0) -> bool:
 	var shape: Array = FESTIVAL_LOOP if festival else LOOP
 	var dz := p.z - float(shape[1])
 	var reach: float = float(shape[2]) + 2.1 if dz > 0.0 else float(shape[3]) + 0.9
-	return pow(p.x / (float(shape[0]) + 1.6), 2) + pow(dz / reach, 2) <= 1.0
+	return pow(p.x / (float(shape[0]) + 1.6 + extra), 2) + pow(dz / (reach + extra), 2) <= 1.0

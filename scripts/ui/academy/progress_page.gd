@@ -15,11 +15,46 @@ func build() -> void:
 	_map = Registry.map() as Curriculum
 	_learner = desk.learner()
 	foot("Add lesson", func() -> void: desk.go("lessons"), "AddLesson")
+	_journey()
 	_subjects()
 	var both := halves(1.2)
 	_coming(both[0])
 	_alone(both[1])
 	_units(both[1])
+
+
+## Calendar position, different activities finished and places actually visited.
+## Always read the selected garden, including when another child is playing.
+func _journey() -> void:
+	var total := int(Content.days.keys().max())
+	var heading := tr("Garden day %d of %d") % [child.day, total] if child.day <= total else tr("Garden day %d") % child.day
+	var chapter := str(Content.get_day(child.day).get("arc", ""))
+	if not chapter.is_empty():
+		heading += "  ·  " + tr(chapter)
+	var stats := journey(child.progress, child.garden.get("discovery", {}))
+	var text := tr("%d of %d activities finished") % [stats.finished, stats.activities]
+	text += "  ·  " + tr("%d of %d regions visited beyond the valley") % [stats.visited, stats.regions]
+	var line := row(list(), heading, text, func() -> void: desk.go("work"))
+	line.name = "Journey"
+	var part := line.get_child(0)
+	part.add_child(Look.Bar.new(stats.finished / maxf(stats.activities, 1.0)))
+	part.move_child(part.get_child(-1), 1)
+
+
+## Repeat play and lessons shared between subjects count once. Bible stories
+## and prayer have their own place and never contribute to this progress bar.
+static func journey(progress: Dictionary, discovered: Dictionary) -> Dictionary:
+	var out := {"finished": 0, "activities": 0, "visited": 0, "regions": 0}
+	for lesson: Dictionary in Registry.all().values():
+		if lesson.quiet:
+			continue
+		out.activities += 1
+		out.finished += int(progress.get(lesson.id, {}).get("times", 0) > 0)
+	for place: Dictionary in Content.get_world("regions").get("regions", []):
+		if place.get("world_map", false) and place.get("reachable", true):
+			out.regions += 1
+			out.visited += int(discovered.has(place.id))
+	return out
 
 
 func _subjects() -> void:

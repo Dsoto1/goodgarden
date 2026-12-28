@@ -28,6 +28,7 @@ var _pending_use: Interactable:
 			_pending_use.answer(false)
 		_pending_use = value
 		if value:
+			Interaction.clear_focus()
 			value.answer(true)
 var _under: Interactable # what the finger is on now, lit from the moment it lands
 var _use_at := Vector3.ZERO # where that was when the child set out
@@ -214,6 +215,10 @@ func stop(cancel_pointer := true) -> void:
 	velocity = Vector3.ZERO
 
 
+func approaching() -> bool:
+	return is_instance_valid(_pending_use)
+
+
 ## Walks around obstacles using the world's navigation mesh when it's ready,
 ## otherwise straight toward the point. A light shows where the child is going,
 ## or as near as there is room to stand.
@@ -284,7 +289,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var shift: Vector2 = event.position - _press_at
-		if not _steering and shift.length() >= 24.0:
+		# A little finger wobble during the village tour is still a tap.
+		if not _steering and shift.length() >= (64.0 if on_parade else 24.0):
 			on_parade = false
 			_steering = true
 			_touch(null)
@@ -338,13 +344,11 @@ func _thing_at(screen_pos: Vector2) -> Interactable:
 	var from := camera.project_ray_origin(screen_pos)
 	var direction := camera.project_ray_normal(screen_pos)
 	var parade := get_tree().get_first_node_in_group("leading_parade")
-	var target: Interactable = parade.picture_at(from, direction) if parade else null
-	if target == null:
-		var ground := _ground_at(screen_pos)
-		target = Interaction.near_tap(camera, screen_pos, ground, global_position)
-		if target == null:
-			target = _spot_under(from, direction, ground)
-	return target
+	if parade:
+		return parade.picture_at(from, direction)
+	var ground := _ground_at(screen_pos)
+	var target := Interaction.near_tap(camera, screen_pos, ground, global_position)
+	return target if target else _spot_under(from, direction, ground)
 
 
 func _ground_at(screen_pos: Vector2) -> Vector3:
@@ -361,9 +365,9 @@ func _pointer_at(screen_pos: Vector2, meant: Interactable = null) -> void:
 	var from := camera.project_ray_origin(screen_pos)
 	var direction := camera.project_ray_normal(screen_pos)
 	var parade := get_tree().get_first_node_in_group("leading_parade")
-	if parade and parade.tap_picture(from, direction):
+	if parade and (parade.touring or parade.tap_picture(from, direction)):
 		return
-	var target := meant if meant and meant.is_available() else _thing_at(screen_pos)
+	var target := meant if meant and Interaction.can_choose(meant) and meant.is_available() else _thing_at(screen_pos)
 	if target:
 		if _level(target.global_position - global_position).length() <= target.reach:
 			stop()
@@ -396,7 +400,7 @@ func _spot_under(from: Vector3, direction: Vector3, ground: Vector3) -> Interact
 		if hit.is_empty():
 			return null
 		var target := hit.collider as Interactable
-		if target and not target.is_seat and target.is_available() and Interaction.in_view(camera, target, global_position):
+		if target and Interaction.can_choose(target) and not target.is_seat and target.is_available() and Interaction.in_view(camera, target, global_position):
 			if target.is_door() or _level(target.global_position - global_position).length() > target.reach + 0.5:
 				return target
 		skipped.append(hit.rid)
@@ -500,7 +504,7 @@ func _physics_process(delta: float) -> void:
 			preload("res://scripts/world/work_poses.gd").wave(model, _greeting - 0.44)
 	if in_hand.is_valid():
 		in_hand.call()
-	if GameState.is_exploring() and not on_parade:
+	if GameState.is_exploring() and not on_parade and not approaching():
 		Interaction.update_focus(global_position, facing())
 	elif Interaction.focused:
 		Interaction.clear_focus()

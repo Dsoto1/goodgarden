@@ -4,6 +4,9 @@ extends Region
 ## bean row. Its look is derived entirely from the "garden.bed_1" fact and
 ## the current day, so the row grows across days and survives reloads.
 
+const SHED := Vector3(4.48, 0, -6.26)
+const GATE_X := -6.0
+const GATE_POST := 1.45
 const NORTH := -7.45
 const SOUTH := 6.82
 const BED_X := 0.76
@@ -31,17 +34,17 @@ const BORDER_TO := 2.3
 
 func build() -> void:
 	# Fence with a gate gap on the west side, facing the home path.
-	Props.fence(self, "fence_wood", Vector3(-6, 0, NORTH), Vector3(6, 0, NORTH))
-	Props.fence(self, "fence_wood", Vector3(-6, 0, SOUTH), Vector3(6, 0, SOUTH))
+	Props.fence(self, "fence_wood", Vector3(GATE_X, 0, NORTH), Vector3(6, 0, NORTH))
+	Props.fence(self, "fence_wood", Vector3(GATE_X, 0, SOUTH), Vector3(6, 0, SOUTH))
 	Props.fence(self, "fence_wood", Vector3(6, 0, NORTH), Vector3(6, 0, SOUTH))
-	Props.fence(self, "fence_wood", Vector3(-6, 0, NORTH), Vector3(-6, 0, -1.45))
-	Props.fence(self, "fence_wood", Vector3(-6, 0, 1.45), Vector3(-6, 0, SOUTH))
+	Props.fence(self, "fence_wood", Vector3(GATE_X, 0, NORTH), Vector3(GATE_X, 0, -GATE_POST))
+	Props.fence(self, "fence_wood", Vector3(GATE_X, 0, GATE_POST), Vector3(GATE_X, 0, SOUTH))
 	# Autumn's leaves blow up against it from the valley side.
 	preload("res://scripts/world/wonders/leaf_drifts.gd").along(self, Vector3(-6.08, 0, 2.3), Vector3(-6.08, 0, 6.2), Vector3.LEFT, 170)
-	for z: float in [-1.45, 1.45]:
-		MeshKit.box(self, Vector3(0.2, 2.3, 0.2), Vector3(-6, 1.15, z), "wood")
-	MeshKit.box(self, Vector3(0.3, 0.2, 3.22), Vector3(-6, 2.3, 0), "wood")
-	MeshKit.roof(self, 0.9, 0.4, 3.45, Vector3(-6, 2.6, 0), "roof_thatch")
+	for z: float in [-GATE_POST, GATE_POST]:
+		MeshKit.box(self, Vector3(0.2, 2.3, 0.2), Vector3(GATE_X, 1.15, z), "wood")
+	MeshKit.box(self, Vector3(0.3, 0.2, 3.22), Vector3(GATE_X, 2.3, 0), "wood")
+	MeshKit.roof(self, 0.9, 0.4, 3.45, Vector3(GATE_X, 2.6, 0), "roof_thatch")
 
 	for bed_name: String in BED_ROWS:
 		_bed_frame(BED_ROWS[bed_name])
@@ -76,7 +79,7 @@ func build() -> void:
 	add_child(focus)
 
 	# Shed, barrel and tools.
-	_potting_shed(Vector3(4.48, 0, -6.26))
+	_potting_shed(SHED)
 	Props.place(self, "barrel", Vector3(-5.12, 0, -6.47), 0.0, 1.2)
 	Props.place(self, "bucket", Vector3(-4.2, 0, -6.68), 0.4)
 	Props.place(self, "wheelbarrow", Vector3(2.17, 0, -6.45), 1.4)

@@ -159,7 +159,7 @@ func _hang_all() -> void:
 
 ## Garlands in three loops along the wall above the shelf and the window.
 func _wall(t: Trimmings) -> void:
-	var from := Vector3(-1.86, 2.38, -2.76)
+	var from := Vector3(-1.86, 2.38, -2.84)
 	for i in 3:
 		var a := from + Vector3(1.7 * i, 0, 0)
 		var loop := Trimmings.swag(a, a + Vector3(1.7, 0, 0), 0.24, 12)

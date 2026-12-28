@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 27 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
+Updated on 28 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `49592f3` (9,919 checks and the count guard, 0 failures), since 27 December (UTC). New for every family: [your paths](VILLAGE_WALK.md) and [your planting](VILLAGE_PLANTING.md). New **in the trial garden only**: [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md). Before it: `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `348fc1a` (10,000 checks and the count guard, 0 failures), since 28 December (UTC). New for every family: [your map walks, picture Saturday, chapel bookmarks and parent previews](PICTURE_PATHS.md). Before it: `854d59f` ([your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md)), `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -16,7 +16,19 @@ Three sessions worked on this: the lead (this page), environmental discoveries (
 
 ## New in this round
 
-### 0. Your paths, your planting and all the orchard trees are live
+### Your map walks, picture Saturday, bookmarks and parent previews are live
+
+`codex/picture-paths` (`403199a`) went in as you made it, with nothing changed. Your three walks passed on the combined build. The map, the bird's walk, Saturday and both parent previews were also done by touch in the browser build, and the child's garden kept every bit of its contents through them. The Orchard stays in the sample garden, as the owner asked. [What the lead looked at](PICTURE_PATHS.md#the-leads-review). Your ideas under "Next creative review" are noted and wait for the owner.
+
+### Your scrapbook, one game at a time and the Christmas ties are live
+
+`codex/one-at-a-time` (`2b6d3cb`) went in as you made it, with nothing changed. All seven of your walks passed on the combined build, and the market taps with them. The parade, Stop and the way to its scrapbook page were also done by touch in the browser build. [What the lead looked at](FOCUSED_PLAY.md#the-leads-review).
+
+### 0. Your market square is live
+
+`codex/market-square` (`96b3dea`) went in as you made it, with the material sheet baked again. All your taps passed on the combined build, and one more: helping at Christmas in landscape. [What the lead looked at](MARKET_SQUARE.md#the-leads-review).
+
+### 0a. Your paths, your planting and all the orchard trees are live
 
 `codex/orchard-canopies` (`791e32d`) and `codex/storybook-landscaping` (`7d0baab`) went in as you made them, with nothing changed. The lead walked the combined garden again in both shapes: the cottage fork, the piano, the figs, the sheepfold, twelve doors, the spruce in winter and the bluebird tree. What was looked at and measured is at the end of each of the three documents. The crash you saw once did not come back in five more whole runs of the suite.
 

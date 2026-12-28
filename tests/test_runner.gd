@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10082 # excludes the check of this count itself
+const MIN_CHECKS := 10154 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1087,6 +1087,7 @@ func test_chapel_library_books() -> void:
 		names[place["id"]] = place["name"]
 	for id: String in ["chapel_hall", "atrium", "library"]:
 		check(names.has(id), "the chapel's %s has a name for the HUD" % id)
+	await preload("res://tests/bookmark_review.gd").run(self)
 
 
 func test_observations_never_score_reflection() -> void:
@@ -1656,6 +1657,7 @@ func test_vertical_slice_end_to_end() -> void:
 			again.close()
 	await frames(2)
 	await preload("res://tests/guide_route.gd").run(self, main)
+	preload("res://tests/landmark_guide.gd").run(self, main)
 	await frames(2)
 
 	# 3-5. Walk to the garden, talk to Miriam, accept.
@@ -2490,6 +2492,7 @@ func test_vertical_slice_end_to_end() -> void:
 		eq(seek.hidden.size(), 2, "finding a friend once counts once")
 		seek._found(1)
 		seek._found(2)
+		check(not Interaction.playing() and Interaction.can_choose(seek._ask), "finding the last friend hands the square back")
 		check(not seek.playing and Journal.has_entry("work", "hide_seek_%d" % Days.current_day) and int(WorldState.get_fact("play.hide_seek_day", -1)) == Days.current_day, "finding everyone ends the game and notes it")
 		seek.start()
 		seek.hide_all([1, 2, 3])

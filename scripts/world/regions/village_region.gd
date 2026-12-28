@@ -317,7 +317,17 @@ func _village_life() -> void:
 		pat.call()
 		if not dog.is_following():
 			dog.start_following(get_tree().get_first_node_in_group("player") as Node3D, 240.0)
+			# The pat's own words can still be up. Never replace a new reply.
+			var main := get_tree().get_first_node_in_group("main") as Main
+			var pat_words := main.hud.caption_text() if main and main.hud else ""
 			get_tree().create_timer(3.2).timeout.connect(func() -> void:
+				if not is_instance_valid(dog) or not dog.is_following() or not GameState.is_exploring() or Interaction.playing():
+					return
+				var child := dog.follow as Player
+				if child and child.approaching():
+					return
+				if is_instance_valid(main) and main.hud and main.hud.caption_text() not in ["", pat_words]:
+					return
 				get_tree().call_group("main", "show_caption", tr("The little dog wants to come along with you!"), 3.5))
 	for b: Array in [[Vector3(-10.6, 0, 1.8), "barrel"], [Vector3(10.02, 0, 0.6), "barrel"], [Vector3(9.9, 0, 5.4), "crate"], [Vector3(-16.0, 0, 2.2), "barrel"]]:
 		Props.place(self, b[1], b[0], b[0].x)

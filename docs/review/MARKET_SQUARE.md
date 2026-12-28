@@ -88,3 +88,27 @@ Godot 4.3 ran **9,830 checks, zero failures**, including the guard. Content vali
 `codex/market-square` starts directly at `aa0fe7e`. This branch is separate from the path, landscaping and Learning Orchard work. Keep both sets of changes in `scripts/world/regions/village_region.gd`. A three-way text check against the lead’s integration snapshot `49592f3` combined the village scripts and notes cleanly. For the two conflicts, regenerate `assets/rehearsal.tres` with `tools/bake_rehearsal.tscn` on the combined code and add nine to the floor in `tests/test_runner.gd`. With the orchard and landscaping round at 9,919 that would give 9,928 before the guard, plus any further checks.
 
 A temporary copy also included the game scripts, artwork and walk tools from `7d0baab` and `791e32d`. It passed a landscape shopping tap, a portrait Christmas helping tap with Less motion and a Balanced scenery walk. The path survey checked 295 on-screen centres from 538 stops, with no mismatches. The lead's final merge needs its own suite and Web check. Tablet-size windows are simulated. On a physical tablet, approach from the bridge with the buttons showing and try the two ends of Tobias's counter.
+
+## The lead's review
+
+27 December, merged with the orchard and landscaping round as `918d35c`. **Simulated, no tablet.**
+
+![The neighbours' apples, the word cards at Christmas, and the way from the bridge in portrait](market-square/lead-together.jpg)
+
+- **The suite:** 9,928 checks and the count guard, no failures, here and on GitHub. Content validation found nothing.
+- **Touch:** labelling, shopping and helping opened the right activity in 1024 × 768 and in 768 × 1024 with less motion, and helping also at Christmas. The path survey gave the same result as before the merge: 538 stops, 274 targets, no mismatch. The lanes and all twelve doors passed again.
+- **Christmas:** all four words stand clear of the garland, by day and with the cloth on.
+- **The apples:** the heart and the extra pile show the day after sharing. The suite holds the three mornings and the day they end.
+- **The rehearsal sheet:** baked again on the combined code. It holds the same 74 materials as before; only its internal names differ.
+- **Drawing work against the game that was live before (`49592f3`),** day 60, 1024 × 768, Light scenery:
+
+| View | Draws before | Draws now | Primitives |
+| --- | ---: | ---: | ---: |
+| Bridge | 480 | 470 | +0.4% |
+| West | 401 | 395 | +0.5% |
+| East | 442 | 435 | +0.3% |
+| Bakery | 238 | 239 | 0.0% |
+| Workshop | 235 | 237 | 0.0% |
+
+- **The Web build** opened a new and a saved garden in Chromium without an error, with sound, and kept both after a reload. The download grows by about 20 KB.
+- **Nothing was changed.**
