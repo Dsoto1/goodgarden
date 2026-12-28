@@ -34,6 +34,7 @@ var _leg := -1
 var _celebration := preload("res://scripts/world/parade_festival.gd").new()
 var _mask := 0
 var _homeward := false
+var _outside := false
 var ball := preload("res://scripts/world/playground_ball.gd").new()
 var _catch_rest := 0.0
 var _stood := 0.0 # how long the child has been watching
@@ -79,9 +80,8 @@ func _ready() -> void:
 		step.reach = 1.65
 		step.icon = ICONS[i]
 		steps.append(step)
-	# A keyboard/gamepad suggestion with no tap area. The chalk pictures
-	# and friends themselves stay tappable in any order.
-	_shortcut.add_to_group("parade_step")
+	# One suggestion on the HUD. The chalk itself still takes any order.
+	steps[0].add_to_group("square_game")
 	_shortcut.reach = 0.2
 	add_child(_shortcut)
 	Days.day_started.connect(_morning)
@@ -127,6 +127,10 @@ func _free() -> bool:
 		return true
 	if not square.is_out() or square.playing or square.at_lunch:
 		return false
+	# Gathering at the sun is an entry condition only. Children following
+	# the far side of the fountain can be over seven metres from it.
+	if leading:
+		return true
 	if _seek_first and int(WorldState.get_fact("play.hide_seek_day", -1)) != Days.current_day:
 		return false
 	for w in _friends:
@@ -137,7 +141,7 @@ func _free() -> bool:
 
 func _interacted(it: Interactable) -> void:
 	if it not in steps and it != _shortcut:
-		if leading or _demo >= 0 or ball.visible:
+		if _demo >= 0 or ball.visible:
 			_stop()
 		_rest = 7.0
 
@@ -148,14 +152,16 @@ func picture_at(origin: Vector3, direction: Vector3) -> Interactable:
 	var point = Plane(Vector3.UP, global_position.y + 0.069).intersects_ray(origin, direction)
 	if point != null:
 		for i in count:
-			if steps[i].is_available() and steps[i].global_position.distance_to(point) < 0.85:
+			if steps[i].global_position.distance_to(point) < 0.85:
 				return steps[i]
 	return null
 
 
 func tap_picture(origin: Vector3, direction: Vector3) -> bool:
 	var picture := picture_at(origin, direction)
-	if picture:
+	# A second tap on a small (already visited) picture shouldn't
+	# redirect a walk to the ground, or count the same picture twice.
+	if picture and picture.is_available():
 		_step(steps.find(picture))
 	return picture != null
 
@@ -164,7 +170,7 @@ func _step(i: int) -> void:
 	if touring or not is_physics_processing() or not _free():
 		return
 	if not leading:
-		if i != 0:
+		if i != 0 or not Interaction.begin_play(_leave, [_shortcut]):
 			return
 		_put_away()
 		if _demo < 0:
@@ -172,6 +178,7 @@ func _step(i: int) -> void:
 		_demo = -1
 		leading = true
 		_homeward = false
+		_outside = false
 		company.gather(self, world.regions.village, count - 3, festival)
 		add_to_group("leading_parade")
 		world.rig.push_zone(FEAST_VIEW if festival else VIEW)
@@ -193,7 +200,7 @@ func _step(i: int) -> void:
 		elif count > 3:
 			_say(tr("Tom: Can you find the new pictures? We’ll follow you!"))
 		else:
-			_say(tr("Tom: Walk on the pictures! We’ll follow!"))
+			_say(tr("Tom: Pick any big picture! We’ll follow!"))
 	world.player.walk_to(to_global(spots[i]))
 
 
@@ -229,13 +236,20 @@ func _physics_process(delta: float) -> void:
 		_tour(delta, p)
 		return
 	if leading:
-		_shortcut.enabled = _visited < _goal() and Gifts.count() == 0
+		_shortcut.enabled = _visited < _goal()
 		_shortcut.position = p
-		# The child can leave in any direction. Never follow into a stall,
-		# chase someone across the bridge, or recall them for a missed step.
+		# Wait on the cobbles if the child takes a wide turn. The same
+		# illustrated shortcut can bring them back, with no time limit.
 		if not Route.in_parade_area(p, festival):
-			_stop()
+			if _visited == _goal():
+				_stop()
+			elif not Route.in_parade_area(p, festival, 3.0):
+				_leave(false)
+			elif not _outside:
+				_outside = true
+				_say(tr("Tom: Tap the picture to come back!"))
 			return
+		_outside = false
 		# The animals follow in the friends' footsteps round the loop.
 		company.march(delta, p, _behind)
 		_record(p)
@@ -246,6 +260,10 @@ func _physics_process(delta: float) -> void:
 		if _visited == _goal() and _beat > (4.0 if festival else 1.8):
 			_stop()
 			return
+	elif world.player.approaching():
+		if _demo >= 0 or ball.visible:
+			_stop()
+		return
 	elif _demo < 0:
 		if ball.visible and not _can_play_catch(p):
 			_put_away()
@@ -258,7 +276,7 @@ func _physics_process(delta: float) -> void:
 			ball.guest = _watching(delta, p)
 			if ball.step(delta):
 				_put_away()
-		elif not _shown and p.z > 4.0 and distance < 10.0 * 10.0 and not world.player._pending_use:
+		elif not _shown and p.z > 4.0 and distance < 10.0 * 10.0:
 			_shown = true
 			if not Settings.get_value("reduced_motion") and distance > 3.3 * 3.3 and not Interaction.focused:
 				_gather()
@@ -335,6 +353,15 @@ func _gather() -> void:
 		w.model.set_expression("joy")
 
 
+func _leave(stop_walking := true) -> void:
+	if stop_walking:
+		world.player.stop()
+	var finished := not touring and _visited == _goal()
+	_stop()
+	if not finished:
+		_say(tr("Tom: We can play again at the sun!"))
+
+
 func _stop() -> void:
 	if touring:
 		_end_tour(true)
@@ -352,6 +379,7 @@ func _stop() -> void:
 			w.model.look_at_point(null)
 			w.model.set_expression("smile")
 		if leading:
+			Interaction.end_play(_leave)
 			company.dismiss()
 			remove_from_group("leading_parade")
 			world.rig.pop_zone(FEAST_VIEW if festival else VIEW)
@@ -447,7 +475,7 @@ func _land(i: int) -> void:
 	_pictures[i].scale = Vector3(0.57, 1.0, 0.57)
 	_visited += 1
 	_suggest()
-	_shortcut.enabled = _visited < _goal() and Gifts.count() == 0
+	_shortcut.enabled = _visited < _goal()
 	_action = i
 	_beat = 0.0
 	ToyPiano.play_note(get_tree(), 72 if _homeward else [60, 64, 67, 65, 69, 71, 72, 74][i], "bells")
@@ -482,7 +510,7 @@ func _begin_tour() -> void:
 	if _roads.is_empty():
 		lanes.append_array(Route.path(self, Route.EAST))
 	world.player.lead_parade(lanes)
-	_say(tr("Tom: Here we go! Tap the ground to leave the march."))
+	_say(tr("Tom: Here we go! We’ll march all the way back to the sun."))
 
 
 ## Cut across the long connecting roads under a fade. The walkers keep
@@ -529,7 +557,7 @@ func _tour(delta: float, child: Vector3) -> void:
 			_end_tour(false)
 			_finish()
 		else:
-			_stop()
+			_leave(false)
 		return
 	_record(child)
 	_beat += delta

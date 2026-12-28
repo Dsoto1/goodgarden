@@ -32,6 +32,7 @@ const Guide := preload("res://scripts/ui/gesture_guide.gd")
 var _book_tile: Button
 var _map_tile: Button
 var _family: Button
+var _leave_play: Icon.Tile
 var _pack: Icon.Tile
 const Story := preload("res://scripts/ui/storybook.gd")
 var _pocket: Story.Board
@@ -157,6 +158,13 @@ func _ready() -> void:
 		_right.add_child(_present)
 	_right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 
+	_leave_play = Icon.Tile.new("back", tr("Stop"))
+	_leave_play.name = "LeavePlay"
+	_leave_play.position = Vector2(16, 16)
+	_leave_play.pressed.connect(Interaction.leave_play)
+	add_child(_leave_play)
+	Interaction.play_changed.connect(refresh, CONNECT_DEFERRED)
+
 	_tiles = HBoxContainer.new()
 	_tiles.add_theme_constant_override("separation", 10)
 	_tiles.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -263,7 +271,7 @@ func _ready() -> void:
 	add_child(_badge)
 	_bubbles = SpeechBubbles.new()
 	add_child(_bubbles)
-	_bubbles.avoid = [_right, _place_chip, _tiles, _pocket, _watch, _saved]
+	_bubbles.avoid = [_right, _place_chip, _leave_play, _tiles, _pocket, _watch, _saved]
 
 	_caption = PanelContainer.new()
 	_caption.custom_minimum_size.x = 560
@@ -477,13 +485,16 @@ func refresh() -> void:
 	if GameState.mode() != GameState.Mode.MENU and _pocket.visible:
 		_close_pack()
 	var chatting := _bubbles.speaking()
+	var playing := Interaction.playing()
+	_leave_play.visible = exploring and playing
 	_tiles.visible = exploring
-	_right.visible = exploring and not chatting
+	_pack.visible = not playing
+	_right.visible = exploring and not chatting and not playing
 	_badge.visible = exploring and not chatting and not _pocket.visible
 	# Saturday's outing is already a picture in the plan. A second arrow
 	# can point away from a chosen stop or cover a nearby action.
 	var saturday := SaturdayPlan.available()
-	_hints.visible = _badge.visible and not saturday
+	_hints.visible = _badge.visible and not saturday and not playing
 	_place.text = _place_name()
 	var mark: String = PLACES.get(Discovery.current.trim_prefix("road_"), "door" if Discovery.current.begins_with("visit_") else "map")
 	if mark != _place_art.kind:
@@ -550,19 +561,18 @@ func refresh() -> void:
 		var by: ActivityDefinition = ActivityRunner.current
 		_announce_quietly = by != null and by.ends_quietly()
 	_was_done = done
-	if _announce_done and exploring:
+	if _announce_done and exploring and not playing:
 		_announce_done = false
 		_say_day_done(_announce_quietly)
 	_map_tile.visible = Discovery.map_unlocked()
 	var helping := target and TodaysWork.is_step(target, _step)
 	var giving := target and Gifts.count() > 0 and not target.gift_name.is_empty()
-	# Keep the chosen chalk step tappable while Tom or Rosie is talking.
-	# Otherwise a second tap here can send the child out of the square.
-	var marching := target and target.is_in_group("parade_step")
+	# Only the current game's actions can have focus. Keep the picture
+	# or “Found you!” usable while friends are speaking.
 	var offer := not chatting and (by_letter or not _hints.quiet or _listening or helping or giving)
 	if target and target.finished_today():
 		offer = false # the hens are fed: nothing asks for it twice
-	_prompt_panel.visible = exploring and not _pocket.visible and target and (marching or offer)
+	_prompt_panel.visible = exploring and not _pocket.visible and target and (playing or offer)
 	if _prompt_panel.visible:
 		var words := tr(target.shown_prompt())
 		if _prompt_label.text != words:
@@ -849,6 +859,8 @@ func _place_caption() -> void:
 	if not _caption.visible:
 		return
 	var left := _place_chip.get_rect().end.x + 16.0 if _place_chip.visible else 16.0
+	if _leave_play.visible:
+		left = _leave_play.get_rect().end.x + 16.0
 	var right := _right.position.x - 16.0 if _right.visible else size.x - 16.0
 	var x := (size.x - _caption.size.x) / 2.0
 	if right - left >= _caption.size.x:
@@ -888,7 +900,7 @@ func _celebrating() -> bool:
 ## caption, the button for what is in reach), so a passing card keeps clear.
 func text_rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for c: Control in [_right, _caption, _prompt_panel, _place_chip]:
+	for c: Control in [_right, _caption, _prompt_panel, _place_chip, _leave_play]:
 		if c and c.is_visible_in_tree():
 			out.append(c.get_global_rect())
 	return out

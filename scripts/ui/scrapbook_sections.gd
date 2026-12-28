@@ -15,10 +15,22 @@ const SECTIONS := {
 	"ribbons": ["My keepsakes", "star"],
 	"moments": ["Special memories", "heart"],
 }
+## Ordinary gardens use the same book without the trial's lesson record.
+const ALBUM := {
+	"": ["All pictures", "journal"],
+	"helping": ["Things I did", "hammer"],
+	"friends": ["Friends & pets", "pets"],
+	"stories": ["Stories & letters", "book"],
+	"finds": ["My finds", "lens"],
+}
 ## Work that leaves something made by hand.
 const HANDWORK := ["art.", "practical.making", "practical.home.bake"]
 ## What an empty section says. No page is owed.
 const EMPTY := {
+	"helping": "When you make something or lend a hand, your picture goes here.",
+	"friends": "Play a game with your friends or pet an animal. You’ll find them here.",
+	"stories": "Your letters and chapel stories go here.",
+	"finds": "Little things you find and grow go here.",
 	"made": "What you draw, sew, bake and build comes here.",
 	"learned": "The work you do and the stories you hear come here.",
 	"ribbons": "When you finish a whole piece of learning, its keepsake comes here.",
@@ -26,14 +38,36 @@ const EMPTY := {
 }
 
 
-## Sorted pages belong to what is still in preview (orchard_gate.gd).
+## Only the orchard sections belong to the trial garden.
 static func there() -> bool:
 	return Gate.open()
+
+
+static func folders() -> Dictionary:
+	return SECTIONS if there() else ALBUM
+
+
+## Use stable references. A parade or gift is logged as work, just like a
+## lesson, and the wording can change with the language of the garden.
+static func folder(e: Dictionary) -> String:
+	var ref := str(e.get("ref", ""))
+	if e.kind == "family" or ref.begins_with("pet_") or ref.begins_with("parade_") or ref.begins_with("hide_seek_") or ref.begins_with("gift_") or ref.begins_with("sunday_lunch_"):
+		return "friends"
+	if e.kind == "invitation":
+		return "stories"
+	if Pages.number(e) or ref == "first_picture":
+		return "helping"
+	if e.kind == "found" or ref.begins_with("grew_") or ref.begins_with("seeds_"):
+		return "finds"
+	var def := Content.get_activity(ref)
+	return "stories" if def and def.location == "chapel" else "helping"
 
 
 static func entries(section: String) -> Array:
 	var all: Array = Journal.entries()
 	match section:
+		"helping", "stories", "friends", "finds":
+			return all.filter(func(e: Dictionary) -> bool: return folder(e) == section)
 		"made":
 			var known := {}
 			return all.filter(func(e: Dictionary) -> bool: return _is_made(e, known))
@@ -42,7 +76,7 @@ static func entries(section: String) -> Array:
 		"ribbons":
 			return all.filter(func(e: Dictionary) -> bool: return e["kind"] == Milestones.KIND and e.get("details") is Dictionary)
 		"moments":
-			return all.filter(func(e: Dictionary) -> bool: return e["kind"] in ["found", "family"] and Pages.number(e) == 0)
+			return all.filter(func(e: Dictionary) -> bool: return folder(e) in ["friends", "finds"])
 	return all
 
 

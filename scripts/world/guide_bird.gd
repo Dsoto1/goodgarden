@@ -271,6 +271,11 @@ func _player() -> Node3D:
 	return world.get("player") as Node3D
 
 
+## A tap already has a destination. A game in the square has its own clues.
+func _busy(p: Node3D) -> bool:
+	return Interaction.playing() or (p is Player and (p as Player).approaching())
+
+
 ## The first job not done yet (empty when there is none).
 static func next_job() -> Dictionary:
 	if SaturdayPlan.available():
@@ -398,7 +403,7 @@ func show_way(requested := false, to := {}) -> bool:
 	if not Settings.get_value("guide_bird") or not GameState.is_exploring():
 		return false
 	var p := _player()
-	if p == null:
+	if p == null or _busy(p):
 		return false
 	var j := next_job() if to.is_empty() else to
 	if j.is_empty():
@@ -544,10 +549,13 @@ func is_leading() -> bool:
 func _process(delta: float) -> void:
 	_t += delta
 	var p := _player()
-	if p == null or not GameState.is_exploring() or not Settings.get_value("guide_bird"):
+	if p == null or not GameState.is_exploring() or not Settings.get_value("guide_bird") or _busy(p):
 		if visible:
 			hide_now()
 		_idle = 0.0
+		# Don't mistake the distance marched for crossing a room doorway.
+		if p and GameState.is_exploring():
+			_last_player = p.global_position
 		return
 	_check += delta
 	# A room door takes the child to a separate floor. Resolve this side's
@@ -820,8 +828,7 @@ func _watch_child(p: Node3D, delta: float) -> void:
 	if _idle > IDLE_SECONDS and _rest == 0.0:
 		_idle = 0.0
 		var main := get_tree().get_first_node_in_group("main") as Main
-		var seek := get_tree().get_first_node_in_group("hide_and_seek") as HideAndSeek
-		if (seek and seek.playing) or AudioService.is_speaking():
+		if AudioService.is_speaking():
 			return
 		if main and main.hud and not main.hud.caption_text().is_empty():
 			return

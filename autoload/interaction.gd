@@ -5,8 +5,53 @@ extends Node
 signal focus_changed(target: Interactable)
 signal interacted(target: Interactable)
 
+signal play_changed
+
+## While a game takes place in the world, only its own actions compete for
+## attention. The village itself keeps moving. Nothing here goes in a save.
+var _leave: Callable
+var _choices: Array[Interactable] = []
 var focused: Interactable
 var _all: Array[Interactable] = []
+
+
+func playing() -> bool:
+	return _leave.is_valid()
+
+
+func begin_play(leave: Callable, choices: Array[Interactable]) -> bool:
+	if playing():
+		return false
+	_leave = leave
+	_choices.assign(choices)
+	_leave.get_object().tree_exiting.connect(end_play.bind(leave))
+	_change_play()
+	return true
+
+
+func end_play(leave: Callable) -> void:
+	if _leave != leave:
+		return
+	_leave.get_object().tree_exiting.disconnect(end_play.bind(leave))
+	_leave = Callable()
+	_choices.clear()
+	_change_play()
+
+
+func _change_play() -> void:
+	clear_focus()
+	_around.clear()
+	_around_at = Vector3.INF
+	play_changed.emit()
+
+
+func leave_play() -> void:
+	if playing() and GameState.is_exploring():
+		_leave.call()
+
+
+func can_choose(target: Interactable) -> bool:
+	return not playing() or target in _choices
 
 
 func register(target: Interactable) -> void:
@@ -103,7 +148,7 @@ func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Ve
 	var tall := camera.get_viewport().get_visible_rect().size.y
 	var here := from if from != Vector3.INF else camera.global_position
 	var likely := []
-	for target in _all:
+	for target in _choices if playing() else _all:
 		var away := _flat(target.global_position - here)
 		if away > TAP_METRES:
 			continue
@@ -132,6 +177,10 @@ func near_tap(camera: Camera3D, screen_pos: Vector2, ground: Vector3, from := Ve
 			cover *= 3.0
 		elif not target.is_offered() or target.is_seat:
 			cover *= 0.3
+		# After playing once, an untried hello can otherwise beat even
+		# a finger right on Rosie or the sun. Keep the extra area small.
+		if target.is_in_group("square_game") and screen_pos.distance_to(camera.unproject_position(target.middle())) < tall * .016:
+			cover *= 10.0
 		likely.append([cover / (1.0 + away * away / 144.0), target, gap == 0.0, camera.global_position.distance_to(target.middle())])
 	for back: Array in likely:
 		for front: Array in likely:
@@ -199,7 +248,7 @@ func clear_focus() -> void:
 func _look_round(from: Vector3) -> void:
 	_around_at = from
 	_around.clear()
-	for target in _all:
+	for target in _choices if playing() else _all:
 		var to := target.global_position - from
 		var most := maxf(target.reach + STRIDE, NEARBY_METRES)
 		if to.x * to.x + to.z * to.z <= most * most:
@@ -265,7 +314,7 @@ func interact_focused() -> void:
 
 
 func interact(target: Interactable) -> void:
-	if not GameState.is_exploring():
+	if not GameState.is_exploring() or not can_choose(target):
 		return
 	interacted.emit(target)
 	if not target.gift_name.is_empty() and Gifts.count() > 0:

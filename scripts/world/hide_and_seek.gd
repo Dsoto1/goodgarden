@@ -60,6 +60,7 @@ const HELLOS_CHRISTMAS := {
 	"Tom": ["Merry Christmas! The snowmen by the square like it when you wave.", "Hello! I can smell gingerbread all the way from the bakery!"],
 	"Rosie": ["Merry Christmas! Do you know any carols? I know nearly one and a half!"],
 }
+var _count_in := 0.0
 var _hint := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -75,6 +76,7 @@ func build() -> void:
 		w.position = f[2]
 		w.radius = HOME_RADIUS
 		w.speed = 0.9
+		w.center_clearance = 2.25
 		w.pause_range = Vector2(2, 5)
 		add_child(w)
 		friends.append(w)
@@ -87,6 +89,7 @@ func build() -> void:
 		if i == 1:
 			_ask = Interactable.create(w, Vector3.ZERO, "Play hide-and-seek", start, 0.6, 1.5)
 			_ask.reach = 2.2
+			_ask.add_to_group("square_game")
 			_ask.gift_name = "Rosie"
 			_ask.guide_jobs.append("play.hide_seek_day")
 		else:
@@ -99,12 +102,24 @@ func build() -> void:
 
 
 func _process(delta: float) -> void:
-	if not playing or hidden.is_empty():
+	if not playing or not GameState.is_exploring():
 		return
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player and player.global_position.distance_to(global_position) > PLAY_RADIUS:
 		_say(tr("The friends come out of hiding. Let's play again another time!"))
 		stop()
+		return
+	# Pause the count-in with the game. Leaving and asking again must
+	# never let a timer from the previous round close the child's eyes.
+	if hidden.is_empty():
+		if _count_in > 0.0:
+			_count_in = maxf(0.0, _count_in - delta)
+			if _count_in == 0.0:
+				var spots := range(SPOTS.size())
+				spots.shuffle()
+				get_tree().call_group("main", "count_to_ten", hide_all.bind(spots))
+		return
+	if player is Player and player.approaching():
 		return
 	_hint -= delta
 	if _hint <= 0.0:
@@ -129,7 +144,7 @@ static func hello_words(who: String) -> String:
 
 ## Rosie's game begins: eyes shut and count to ten.
 func start() -> void:
-	if playing:
+	if playing or not Interaction.begin_play(_leave, _found_prompts):
 		return
 	playing = true
 	friends[1].pause_for(COUNT_DELAY)
@@ -137,12 +152,15 @@ func start() -> void:
 	_ask.visible = false
 	_show_hellos(false)
 	_say(tr("Rosie: Yes! You count to ten, and we'll all hide. No peeking!"), 3.0)
-	var spots := range(SPOTS.size())
-	spots.shuffle()
-	# A moment to hear Rosie, then eyes shut and count.
-	get_tree().create_timer(COUNT_DELAY).timeout.connect(func() -> void:
-		if is_instance_valid(self) and playing:
-			get_tree().call_group("main", "count_to_ten", hide_all.bind(spots)))
+	_count_in = COUNT_DELAY
+
+
+func _leave() -> void:
+	var child := get_tree().get_first_node_in_group("player") as Player
+	if child:
+		child.stop()
+	stop()
+	_say(tr("Rosie: Come back when you want to play!"))
 
 
 ## Everyone hides (in the first three of `spots`) and the seeking begins.
@@ -170,6 +188,7 @@ func _found(i: int) -> void:
 	if not hidden.has(i):
 		return
 	hidden.erase(i)
+	_hint = HINT_SECONDS
 	_found_prompts[i].visible = false
 	var w := friends[i]
 	(w.model as CharacterModel).sit(0.0)
@@ -189,6 +208,7 @@ func _found(i: int) -> void:
 			Journal.add("work", tr("I played hide-and-seek with Pip, Rosie and Tom, and found them all."), ref)
 		WorldState.set_fact("play.hide_seek_day", Days.current_day)
 		playing = false
+		Interaction.end_play(_leave)
 		_ask.visible = true
 		_show_hellos(true)
 	else:
@@ -221,7 +241,9 @@ func stop() -> void:
 			friends[i].relocate(to_global(FRIENDS[i][2]), HOME_RADIUS)
 		_found_prompts[i].visible = false
 	hidden.clear()
+	_count_in = 0.0
 	playing = false
+	Interaction.end_play(_leave)
 	if _ask:
 		_ask.visible = is_out()
 	_show_hellos(is_out())

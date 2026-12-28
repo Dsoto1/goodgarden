@@ -67,19 +67,33 @@ func throw_stone() -> int:
 		WorldState.set_fact("play.best_skips", n)
 	_skip(from, n, func() -> void:
 		_busy = false
+		_watch_left = minf(_watch_left, LINGER)
+		if not _at_bank():
+			return
 		var line := tr(str(COUNT_WORDS[n])) + "! " + "Plip! ".repeat(n).strip_edges()
 		if n > best and best > 0:
 			line += " " + tr("That's your best ever!")
 		_say(line, 3.5)
-		_watch_left = minf(_watch_left, LINGER)
 		# Let the count be read first: Pip's words take its place.
 		get_tree().create_timer(3.0).timeout.connect(_pip_joins))
 	return n
 
 
+## A stone may still be in the air when the child chooses something else.
+## Keep Pip with the parade and save his turn for a later throw.
+func _at_bank(player: Player = null) -> bool:
+	if not GameState.is_exploring() or Interaction.playing():
+		return false
+	if player == null:
+		player = get_tree().get_first_node_in_group("player") as Player
+	if player == null or player.approaching() or player.walk_goal() != null:
+		return false
+	return player.global_position.distance_to(to_global(SPOT)) <= 3.0
+
+
 ## Raises the view over the water, if the child is standing here to see it.
 func _watch(player: Player) -> bool:
-	if player == null or player.walk_goal() != null or player.global_position.distance_to(to_global(SPOT)) > 3.0:
+	if player == null or not _at_bank(player):
 		return false
 	if _watch_left <= 0.0:
 		get_tree().call_group("camera_rig", "push_zone", WATCH)
@@ -101,7 +115,7 @@ func _process(delta: float) -> void:
 
 ## The first throw of the day, Pip runs over to try too.
 func _pip_joins() -> void:
-	if friends == null or friends.playing or int(WorldState.get_fact("play.pip_skipped_day", -1)) == Days.current_day:
+	if not is_instance_valid(friends) or friends.playing or not _at_bank() or int(WorldState.get_fact("play.pip_skipped_day", -1)) == Days.current_day:
 		return
 	WorldState.set_fact("play.pip_skipped_day", Days.current_day)
 	var pip := friends.friends[0]
@@ -112,7 +126,7 @@ func _pip_joins() -> void:
 
 ## Pip throws once he has reached the bank (or gives up waiting after a while).
 func _pip_throw_when_here(pip: Wanderer, tries: int) -> void:
-	if not is_instance_valid(pip) or friends.playing:
+	if not is_instance_valid(pip) or not is_instance_valid(friends) or friends.playing or not _at_bank():
 		return
 	var at := to_global(SPOT + Vector3(0.9, 0, 0.2))
 	if tries > 0 and Vector2(pip.global_position.x - at.x, pip.global_position.z - at.z).length() > 1.0:
@@ -123,7 +137,8 @@ func _pip_throw_when_here(pip: Wanderer, tries: int) -> void:
 	_watch(get_tree().get_first_node_in_group("player") as Player)
 	_skip((pip.model as CharacterModel).hand_position(), his, func() -> void:
 		_watch_left = minf(_watch_left, LINGER)
-		_say(tr("Pip: %s! Can you do more? Let's both try again!") % tr(str(COUNT_WORDS[his])), 4.0))
+		if _at_bank():
+			_say(tr("Pip: %s! Can you do more? Let's both try again!") % tr(str(COUNT_WORDS[his])), 4.0))
 
 
 ## A stone from `from` that skips `n` times across the river, then sinks.

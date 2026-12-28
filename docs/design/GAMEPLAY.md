@@ -12,6 +12,14 @@ The pattern may be broken intentionally to avoid formulaic play.
 - Core verbs: move, interact, inspect, talk, pick/place when contextually appropriate.
 - No combat, stamina, jumping challenges, or action-game complexity.
 
+## One choice at a time
+
+When a child taps something, give them time to reach it and finish what they chose. A dog may trot alongside the parade. A tap on that dog should leave the child leading the parade. Let the next invitation wait.
+
+- Keep the next useful action visible and easy to tap. A nearby hello, a hint or a passing pet should never take that tap.
+- Give the child room to pause, repeat a step or turn wide. If they lose their way, show them how to come back. Explain a real ending in a friend's voice.
+- Leave Pause and a clear way to stop within reach. Give the world back when the child leaves or finishes, including if they leave during the invitation.
+
 ## Curiosity in everyday places
 
 Imagine a patch of sun moving across the cottage rug. The kitten's ears prick up. A child might follow its gaze and play with the light, or head straight for the garden. Both are good mornings.

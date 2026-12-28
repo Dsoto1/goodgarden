@@ -30,8 +30,16 @@ static func run(suite: Node, main: Main) -> void:
 			beside = beside and Vector2(stop.x - picture.x, stop.z - picture.z).length() >= Wanderer.KEEP_CLEAR
 	suite.check(beside and Wanderer.keep_clear.size() == game.count, "passers-by leave the chalk pictures free")
 	stroller.free()
+	# No one solicits a game on the way to a chosen target.
+	player.walk_to(game.square._ask.global_position, game.square._ask)
+	await _settle(suite)
+	suite.check(player.approaching() and game.square._ask.is_marked() and not Interaction.focused and Interaction.nearby().is_empty(), "only the chosen destination stays marked")
+	player.stop()
 	Interaction.interact(game.steps[0])
-	suite.check(game.leading and game.square._ask.is_available(), "only choosing to lead starts it, and Rosie can still play hide-and-seek")
+	suite.check(game.leading and game.square._ask.is_available() and not Interaction.can_choose(game.square._ask), "Rosie waits to offer hide-and-seek until the parade is over")
+	Interaction.interact(game.square._ask)
+	await _settle(suite)
+	suite.check(game.leading and not game.square.playing and main.hud._leave_play.visible and not main.hud._right.visible, "only the chosen game and its way out are offered")
 	var tom := game.square.friends[2]
 	var start := tom.position
 	for i: int in [0, 2, 1]:
@@ -44,6 +52,7 @@ static func run(suite: Node, main: Main) -> void:
 	await suite.get_tree().physics_frame
 	await suite.get_tree().physics_frame
 	suite.check(not game.leading and tom.is_processing() and player.model.position.y == 0.0, "walking away releases the children and resets hops")
+	suite.check(not Interaction.playing() and Interaction.can_choose(game.square._ask), "other games come back after the cheer")
 	for d: int in [6, 7, 27, 110]:
 		Days.start_day(d)
 		suite.check(not game.steps[0].is_available(), "chalk stays away on weekends and wet or snowy days (%d)" % d)
@@ -72,17 +81,50 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(main.hud._prompt_panel.visible and Interaction.focused == game._shortcut, "the next picture stays tappable during the welcome")
 	suite.check(game.leading and game.count == Parade.STEPS.size() and game.company.guests.size() >= 4 and game.company.animals.size() >= 1, "the festival brings the neighbours and animal friends")
 	_check_spacing(suite, game, Parade.STEPS.size())
+	var pats := {}
+	for t in Interaction._all:
+		# A befriended animal may already have a different invitation.
+		if not main.world.regions.village.is_ancestor_of(t):
+			continue
+		for pet in ["cat", "dog"]:
+			if "animals.%s.petted_day" % pet in t.guide_jobs and not Interaction.can_choose(t):
+				pats[pet] = true
+				Interaction.interact(t)
+	suite.check(pats.size() == 2 and game.leading and Interaction.focused == game._shortcut, "village pets cannot take a parade step or change its prompt %s" % [pats])
+	var eye := player.camera
+	player._pointer_at(eye.unproject_position(game.steps[0].global_position))
+	suite.check(game._visited == 1 and player.walk_goal() == null, "a repeated tap on a spent sun does not set off again")
+	player.teleport(game.to_global(Vector3(0, 0, 8.1)), 0)
+	await _settle(suite)
+	suite.check(game.leading and game._outside and game._visited == 1 and Interaction.focused == game._shortcut, "a wide turn keeps the same next picture and progress")
+	Interaction.interact_focused()
+	suite.check(player.walk_goal() != null and player.walk_goal().distance_to(game.steps[1].global_position) < 0.2, "the picture still brings the child back")
 	for i in range(1, game.count):
 		var picture := game.to_global(game.spots[i])
 		main.world.rig.snap()
 		player._pointer_at(player.camera.unproject_position(picture))
 		suite.check(player.walk_goal() != null and player.walk_goal().distance_to(picture) < 0.2, "tap picture %d through the crowd" % i)
 		player.teleport(picture, 0)
+		if i == 4:
+			# The earlier loop teleported too quickly for a follower to reach
+			# the north edge. This is well beyond the starting radius.
+			tom.position = game.spots[i] + Vector3.RIGHT
+			await _settle(suite)
+			suite.check(tom.position.distance_to(Parade.SUN) > 5.6 and game.leading and game._visited == 5, "friends following around the far side never cancel the lap")
 		await _settle(suite)
 	suite.check(game.steps[0].enabled and not Journal.has_entry("work", "parade_167"), "the festival ends back at the sun")
 	player.teleport(game.to_global(Parade.SUN), 0)
 	await _settle(suite)
 	suite.check(game.touring and not Journal.has_entry("work", "parade_167"), "tapping the sun starts the real village circuit")
+	var next: Variant = player.walk_goal()
+	player._pointer_at(eye.unproject_position(game.to_global(Vector3(0, 0, 6.7))))
+	await _settle(suite)
+	suite.check(game.touring and player.on_parade and player.walk_goal() == next, "a stray tap leaves the village tour running")
+	GameState.push_mode(GameState.Mode.MENU)
+	await _settle(suite)
+	GameState.pop_mode(GameState.Mode.MENU)
+	await _settle(suite)
+	suite.check(game.touring and player.on_parade and main.hud._leave_play.visible, "a pause resumes the same march")
 	var bounds := Rect2(Vector2.ZERO, Vector2.ZERO)
 	var visits := {}
 	var songs := {}
@@ -119,7 +161,28 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(game.touring and game._prize.id == "wilderness", "first road festival is ready on Friday")
 	player.walk_to(game.to_global(Vector3(0, 0, 6.7)))
 	await _settle(suite)
-	suite.check(not game.leading and player.collision_mask == mask and player.walk_goal() != null and not World.earned_road(game._prize), "a new tap leaves the march without an early prize or a lost destination")
+	suite.check(not game.leading and player.collision_mask == mask and player.walk_goal() != null and not World.earned_road(game._prize), "a deliberate change of route leaves the march without an early prize or a lost destination")
+	var clear := true
+	for w in game.square.friends:
+		var original := w.position
+		w.position = Vector3(1, 0, -2.5)
+		for tick in 260:
+			var to := w.home - w.position
+			if to.length() < .1:
+				break
+			w.position += w._round_center(to).limit_length(.05)
+			clear = clear and w.position.length() > 2.15
+		clear = clear and w.position.distance_to(w.home) < .1
+		w.position = original
+	suite.check(clear, "all three friends can return from the far side without stepping through the fountain")
+	game.square.start()
+	var wait := game.square._count_in
+	GameState.push_mode(GameState.Mode.MENU)
+	await _settle(suite)
+	GameState.pop_mode(GameState.Mode.MENU)
+	suite.check(game.square.playing and game.square._count_in == wait and not Interaction.can_choose(game.steps[0]), "Rosie's count waits for an open menu and excludes chalk")
+	Interaction.leave_play()
+	suite.check(not game.square.playing and not Interaction.playing() and game.square._count_in == 0.0, "leaving before counting cancels the pending count")
 	player.teleport(before.origin, before.basis.get_euler().y)
 	Days.start_day(day)
 	await suite.get_tree().physics_frame
