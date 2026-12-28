@@ -103,12 +103,16 @@ func _build_pen(fence: Node3D) -> void:
 
 ## A post-and-rail fence a little lower than the field fences, so the
 ## animals can be seen over it. Its collider keeps the child to the gate.
+static func bays(length: float) -> int:
+	return maxi(1, ceili(length / 1.1))
+
+
 func _low_fence(parent: Node3D, a: Vector3, b: Vector3) -> void:
 	var span := b - a
 	var length := span.length()
 	var dir := span / length
 	var yaw := atan2(dir.x, dir.z)
-	var posts := maxi(1, ceili(length / 1.1))
+	var posts := bays(length)
 	for i in posts + 1:
 		MeshKit.box(parent, Vector3(0.11, 0.66, 0.11), a + dir * (length * i / posts) + Vector3(0, 0.33, 0), "wood")
 	for y: float in [0.24, 0.52]:

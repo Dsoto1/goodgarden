@@ -225,21 +225,24 @@ func _dress_house(t: Trimmings, l: FairyLights, at: Transform3D, shape: Dictiona
 	if shape.straight:
 		rim = PackedVector3Array([Vector3(-half, low - 0.1, edge), Vector3(half, low - 0.1, edge)])
 	l.along(at * rim, 0.33)
-	_door(t, l, at, Vector3(shape.door.x, shape.door.y, shape.front + 0.13))
+	_door(t, l, at, Vector3(shape.door.x, shape.door.y, shape.front), shape.get("arched", false))
 	for pane: Vector2 in shape.windows:
 		l.bulb(at * Vector3(pane.x, pane.y - 0.22, float(shape.front) + 0.2), FairyLights.WARM[0], 0.75)
 
 
 ## A wreath, with a garland hung over it from one side of the door to the other.
-func _door(t: Trimmings, l: FairyLights, at: Transform3D, middle: Vector3) -> void:
-	t.wreath(at * middle, 0.3, at.basis)
+func _door(t: Trimmings, l: FairyLights, at: Transform3D, middle: Vector3, arched: bool) -> void:
+	# A village round light projects beyond its timber surround. A flat
+	# roadside door has only a thin board over the plaster.
+	t.wreath(at * (middle + Vector3.BACK * (.317 if arched else .097)), .3, at.basis)
+	var frame := middle + (Vector3(0, -.09, .218) if arched else Vector3(0, 0, .026))
 	var arch := PackedVector3Array()
 	for i in 13:
 		var a := lerpf(-1.95, 1.95, i / 12.0)
-		arch.append(middle + Vector3(sin(a) * 0.76, cos(a) * 0.74, 0.02))
+		arch.append(frame + Vector3(sin(a) * .644, cos(a) * .65, 0))
 	t.garland(at * arch, 0.085)
 	l.along(at * arch, 0.31, FairyLights.WARM, 0.8)
-	t.bow(at * (middle + Vector3(0, 0.76, 0.1)), 0.42, at.basis)
+	t.bow(at * (frame + Vector3(0, .665, .076)), 0.42, at.basis)
 
 
 # --- The village square ----------------------------------------------------------------
@@ -252,9 +255,9 @@ func _square(t: Trimmings, l: FairyLights, village: Region) -> void:
 		# bread stall. The bow at the middle used to hide "jam" and "egg".
 		var rail := .38 if stall == village.stalls[0] else .72
 		for side: float in [-1., 1.]:
-			t.garland(at * Trimmings.swag(Vector3(0, rail, .44), Vector3(.92 * side, rail, .44), .18), .07)
-		for x: float in [-.92, 0., .92]:
-			t.bow(at * Vector3(x, rail + .02, .5), .3, at.basis)
+			t.garland(at * Trimmings.swag(Vector3(0, rail, .402), Vector3(.87 * side, rail, .42), .18), .07)
+		for x: float in [-.87, 0., .87]:
+			t.bow(at * Vector3(x, rail + .02, .461 if x == 0 else .553), .3, at.basis)
 	for post: Vector3 in village.lantern_posts:
 		_wind_round(t, l, post, 0.2, 1.95)
 		t.bow(post + Vector3(0, 1.98, 0.13), 0.5)
@@ -291,7 +294,7 @@ func _bridge(t: Trimmings, l: FairyLights, at: Vector3) -> void:
 			t.garland(loop, 0.085)
 			l.along(loop, 0.32, FairyLights.WARM, 0.85)
 			t.bow(top.call(a) + Vector3(-side * 0.2, 0.0, 0.05), 0.42)
-		t.bow(at + Vector3(side * 1.52, 1.05, 3.98), 0.55)
+		t.bow(at + Vector3(side * 1.52, .95, 4.08), .5)
 
 
 ## A tree about twice the child's height, with a star and two presents.
@@ -326,12 +329,12 @@ func _city(t: Trimmings, l: FairyLights) -> void:
 		_dress_post(t, l, post)
 	for side: float in [-1.0, 1.0]:
 		for i in 5:
-			var a := Vector3(side * (6.0 + 2.4 * i), 4.62, -18.02)
+			var a := Vector3(side * (6.0 + 2.4 * i), 4.12, -18.68)
 			var loop := Trimmings.swag(a, a + Vector3(side * 2.4, 0, 0), 0.55)
 			t.garland(loop, 0.17)
 			l.along(loop, 0.42, FairyLights.MERRY, 1.5)
 			t.bow(a + Vector3(0, 0.02, 0.16), 0.95)
-		t.wreath(Vector3(side * 1.4, 2.55, -20.06), 0.66)
+		t.wreath(Vector3(side * 1.4, 2.55, -19.84), 0.66)
 
 
 ## The coast: the quay's lamp posts, and lights over Captain Mara's masts and
@@ -357,27 +360,39 @@ func _monastery(t: Trimmings, l: FairyLights) -> void:
 				var turn := TAU * 6.0 * i / 72.0
 				way.append(Vector3(x, 3.0, z) + Vector3(sin(turn) * sin(up) * 0.71, -cos(up) * 2.36, cos(turn) * sin(up) * 0.71))
 			l.along(way, 0.34, FairyLights.WARM, 0.95)
-	t.wreath(Vector3(0, 1.96, -7.68), 0.42)
+	t.wreath(Vector3(0, 1.96, -7.74), 0.42)
 
 
 # --- The garden --------------------------------------------------------------------------
 
 ## The gate, the shed, and the fence at the back that faces the camera.
 func _garden(t: Trimmings, l: FairyLights) -> void:
-	for x: float in [-6.16, -5.84]:
-		l.icicles(PackedVector3Array([Vector3(x, 2.24, -1.35), Vector3(x, 2.24, 1.35)]), 0.27)
-	for z: float in [-1.2, 1.2]:
-		_wind_round(t, l, Vector3(-6, 0, z), 0.15, 2.1, 0.17)
-		t.bow(Vector3(-6, 2.12, z + 0.2), 0.42)
-	t.wreath(Vector3(-6, 2.5, 1.56), 0.24)
-	l.icicles(PackedVector3Array([Vector3(3.45, 1.98, -3.05), Vector3(5.75, 1.98, -3.05)]), 0.27)
-	t.wreath(Vector3(4.6, 1.35, -3.44), 0.3)
-	for i in 8:
-		var a := Vector3(-5.9 + 1.18 * i, 0.98, -5.4)
-		var loop := Trimmings.swag(a, a + Vector3(1.18, 0, 0), 0.2)
-		t.garland(loop, 0.075)
-		l.along(loop, 0.29, FairyLights.MERRY, 0.75)
-		t.bow(a + Vector3(0, 0.02, 0.07), 0.3)
+	var gate := GardenRegion.GATE_X
+	var post := GardenRegion.GATE_POST
+	for x: float in [gate - .16, gate + .16]:
+		l.icicles(PackedVector3Array([Vector3(x, 2.24, -post), Vector3(x, 2.24, post)]), .27)
+	for z: float in [-post, post]:
+		_wind_round(t, l, Vector3(gate, 0, z), .15, 2.1, .135)
+		t.bow(Vector3(gate, 1.96, z + .155), .4)
+	t.wreath(Vector3(gate, 2.5, post + .32), .24)
+	# Hang from the turned roof's front lip. The green door is to the
+	# left of the window, with a rose and handle to keep clear.
+	var shed := GardenRegion.SHED
+	l.icicles(PackedVector3Array([shed + Vector3(-1.02, 1.94, 1.31), shed + Vector3(1.02, 1.94, 1.31)]), .27)
+	t.wreath(shed + Vector3(-.4, 1.22, 1.09), .245)
+	# The pickets have solid shoulders at 56 cm. End before the shed.
+	var end := shed.x - 1.4
+	var start := gate + .08
+	var spans := maxi(1, roundi((end - start) / 1.5))
+	var last := Vector3(start, .535, GardenRegion.NORTH + .105)
+	for i in spans + 1:
+		var tie := Vector3(lerpf(start, end, float(i) / spans), last.y, last.z)
+		t.bow(tie + Vector3.BACK * .065, .3)
+		if i > 0:
+			var loop := Trimmings.swag(last, tie, .14)
+			t.garland(loop, .075)
+			l.along(loop, .29, FairyLights.MERRY, .75)
+		last = tie
 
 
 # --- The child's house -------------------------------------------------------------------
@@ -410,19 +425,22 @@ func _pen(home: Region) -> void:
 	var h := PetPen.SIZE / 2.0
 	var g := PetPen.GATE / 2.0
 	var at: Vector3 = (home.get_node("PetPenYard") as Node3D).position
-	for rail: Array in [[Vector3(-h.x, 0, -h.y), Vector3(h.x, 0, -h.y), 4], [Vector3(-h.x, 0, h.y), Vector3(-g, 0, h.y), 2], [Vector3(g, 0, h.y), Vector3(h.x, 0, h.y), 2],
-			[Vector3(-h.x, 0, -h.y), Vector3(-h.x, 0, h.y), 4], [Vector3(h.x, 0, -h.y), Vector3(h.x, 0, h.y), 4]]:
-		var loops: int = rail[2]
-		for i in loops:
-			var a: Vector3 = at + (rail[0] as Vector3).lerp(rail[1], float(i) / loops) + Vector3(0, 0.63, 0.07)
-			var b: Vector3 = at + (rail[0] as Vector3).lerp(rail[1], float(i + 1) / loops) + Vector3(0, 0.63, 0.07)
-			var loop := Trimmings.swag(a, b, 0.13)
-			t.garland(loop, 0.05)
-			l.along(loop, 0.24, FairyLights.MERRY, 0.65)
-	for x: float in [-h.x, -g, g, h.x]:
-		t.bow(at + Vector3(x, 0.62, h.y + 0.08), 0.3)
-	for x: float in [-h.x, 0.0, h.x]:
-		t.bow(at + Vector3(x, 0.62, -h.y + 0.08), 0.3)
+	for rail: Array in [[Vector3(-h.x, 0, -h.y), Vector3(h.x, 0, -h.y)], [Vector3(-h.x, 0, h.y), Vector3(-g, 0, h.y)], [Vector3(g, 0, h.y), Vector3(h.x, 0, h.y)],
+			[Vector3(-h.x, 0, -h.y), Vector3(-h.x, 0, h.y)], [Vector3(h.x, 0, -h.y), Vector3(h.x, 0, h.y)]]:
+		var start: Vector3 = rail[0]
+		var end: Vector3 = rail[1]
+		var loops := PetPen.bays(start.distance_to(end))
+		var front := Vector3.BACK if start.z == end.z else Vector3.RIGHT * signf(start.x)
+		var tie := at + Vector3.UP * .58 + front * .065
+		for i in loops + 1:
+			var a := tie + start.lerp(end, float(i) / loops)
+			if start.z == end.z and (i == 0 or i == loops or (loops > 2 and i in [2, 3])):
+				t.bow(a + front * .04, .3)
+			if i < loops:
+				var b := tie + start.lerp(end, float(i + 1) / loops)
+				var loop := Trimmings.swag(a, b, .13)
+				t.garland(loop, .05)
+				l.along(loop, .24, FairyLights.MERRY, .65)
 	_hang(t, l, home)
 
 
