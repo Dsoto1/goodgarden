@@ -128,7 +128,7 @@ func _arrange(at_once: bool) -> void:
 		var bird: Wanderer = _birds[k][0]
 		if bird.is_processing() and now >= ROOST[k % ROOST.size()]:
 			_fly_up(bird, k, at_once)
-	if square and square.is_out():
+	if square and square.is_out() and not Interaction.playing():
 		if now >= CHILDREN and (at_once or not square.playing and not square.at_lunch and _unseen(square)):
 			square.go_home(true)
 	if now >= FAMILY and not world.household.evening and (at_once or _nobody_sees_the_family()):

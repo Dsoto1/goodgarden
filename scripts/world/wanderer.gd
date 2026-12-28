@@ -20,6 +20,8 @@ static var keep_clear: Array[Vector3] = []
 const KEEP_CLEAR := 0.95 # metres
 const FAR := 46.0 # metres from the camera
 
+## A few walkers share a local origin with a round obstacle (the fountain).
+var center_clearance := 0.0
 var home: Vector3
 var model: Node3D
 var _target: Vector3
@@ -166,6 +168,8 @@ func _process(delta: float) -> void:
 		_wait = _rng.randf_range(pause_range.x, pause_range.y)
 		_target = _somewhere()
 		return
+	if center_clearance > 0.0:
+		to = _round_center(to)
 	var pace := speed * _hurry
 	position += to.limit_length(pace * delta)
 	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(delta * 5.0, 1.0))
@@ -181,6 +185,19 @@ func _process(delta: float) -> void:
 	else:
 		model.rotation.x = 0.0
 		model.position.y = absf(sin(_t * 8.0 * _hurry)) * 0.02 * _hurry
+
+
+## A friend released on the far side of the square must walk back around
+## the water. Keep the destination, steering along the nearer arc until
+## the straight line to it is clear again. Only the three friends use it.
+func _round_center(to: Vector3) -> Vector3:
+	var here := Vector3(position.x, 0, position.z)
+	var end := here + to
+	var r2 := center_clearance * center_clearance
+	if end.length_squared() < r2 or Geometry3D.get_closest_point_to_segment(Vector3.ZERO, here, end).length_squared() >= r2:
+		return to
+	var turn := .45 if here.cross(end).y >= 0.0 else -.45
+	return here.normalized().rotated(Vector3.UP, turn) * (center_clearance + .3) - here
 
 
 ## Too far away to be drawn (people), or for their steps to be told apart.

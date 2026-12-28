@@ -41,6 +41,9 @@ static func offer(kind: String, holder: Node3D, height: float, use: Interactable
 		return false
 	_offered[kind] = [Days.current_day, Time.get_ticks_msec()]
 	var bubble := _bubble(holder, Vector3(0, height + 0.3, 0))
+	# A pat just before a parade mustn't leave an invitation floating
+	# above the dog after the child has already chosen another game.
+	Interaction.play_changed.connect(bubble.hide, CONNECT_ONE_SHOT)
 	_live[kind] = bubble
 	var own := use == null
 	if own:
