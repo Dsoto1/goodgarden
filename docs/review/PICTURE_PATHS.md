@@ -102,3 +102,19 @@ XDG_DATA_HOME="$(mktemp -d)" godot --path . --fixed-fps 30 --resolution 1024x768
 - Content validation found no problems in 225 activities, 253 day definitions and 10 dialogues. The calendar offers days 1–252.
 - Integration touches the guide, the shared Academy page, the progress summary and the suite counter. Keep the other branch's checks if integrating another round. The guide reads the play and approach state already present in `854d59f`. No rehearsal bake is needed.
 - Full suite on the final game files passed with **10,000 checks plus the count guard, zero failures**, up from 9,955 plus the guard. No script errors. The headless log includes the future-save test, dummy renderer and shutdown messages, and scene-tree, focus and zero-axis diagnostics during the end-to-end test. Their source is unconfirmed. None of the three rendered walks logged errors. The day-preview runs warned about objects remaining at shutdown.
+
+## The lead's review
+
+![The way to the mill on the map, the bird setting off, and the parents' Overview, in the browser build](picture-paths/lead-together.jpg)
+
+*Chromium, by touch, 1024 × 768.*
+
+28 December. Merged as `348fc1a`, the same game code as this branch. **Nothing was changed.**
+
+- **The suite:** 10,000 checks and the count guard, no failures, here and on GitHub. Content validation found nothing.
+- **The three walks** above passed again, and one more at the ordinary text size. So did both rounds of games in the square, the scrapbook with large text, helping at the market stall, the lanes and all twelve doors. The path survey is as before: 538 stops, 274 targets, no mismatch.
+- **The sample garden stays separate.** In Chromium, from a throwaway garden: **Try a day**, day 29, its letter; and **Preview Learning Orchard**. Each went into the sample's own place. The child's garden was saved once on leaving, as always, with the same contents (only its save counter moved), and wasn't touched while the sample was played. The Orchard's gate is the same file as before.
+- **The bird's walk in odd places:** out through the bakery door and the treehouse, whose room is put away behind the child, it picks up on the other side. Called from all seven places beyond the valley, it found a way to the mill. Going into a house by the map ends the walk.
+- **Opening the map,** simulated, 1024 × 768, Light scenery, against the game that was live before (`854d59f`): about 7 ms both times in the middle of twelve openings. The slowest opening of each run took 21 to 24 ms, before 10 to 13 ms. A tap on a place takes under 1 ms.
+- **The Web build** opened a new and a saved garden with sound and kept both after a reload. The download grows by 17 KB.
+- **Still open:** a real iPad and Safari, and the Numbers branches on the family's tablet. Everything here is simulated.
