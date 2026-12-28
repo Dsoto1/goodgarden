@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 27 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
+Updated on 28 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `918d35c` (9,928 checks and the count guard, 0 failures), since 27 December (UTC). New for every family: [your market square](MARKET_SQUARE.md). Before it: `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `854d59f` (9,955 checks and the count guard, 0 failures), since 28 December (UTC). New for every family: [your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md). Before it: `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -15,6 +15,10 @@ Three sessions worked on this: the lead (this page), environmental discoveries (
 **The owner's direction from here on:** a children's storybook world for ages five to eight. Charm, warmth, expressive faces and playful proportions before realism.
 
 ## New in this round
+
+### Your scrapbook, one game at a time and the Christmas ties are live
+
+`codex/one-at-a-time` (`2b6d3cb`) went in as you made it, with nothing changed. All seven of your walks passed on the combined build, and the market taps with them. The parade, Stop and the way to its scrapbook page were also done by touch in the browser build. [What the lead looked at](FOCUSED_PLAY.md#the-leads-review).
 
 ### 0. Your market square is live
 

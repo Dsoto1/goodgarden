@@ -87,3 +87,20 @@ walk trim_walk 1024x768
 ### Integration
 
 The main shared edits are in Interaction, player, HUD, the village and garden regions, the journal panel and scrapbook sections, and the test runner. Keep both the ordinary and trial scrapbook layouts when combining changes. No save migration is required. The review screenshots stay out of the game import with `.gdignore`. The branch raises the minimum by 27 checks. Keep the 14 for play, 3 for the Christmas trim and 10 for the scrapbook when combining the count with other work.
+
+## The lead's review
+
+![The parade in the browser build, the friends group with its new page, and Miriam's fence at Christmas before and after](focused-play/lead-together.jpg)
+
+*Above: Chromium, by touch. Below: the fence in the game that was live before, and now.*
+
+28 December. Merged as `854d59f`, the same game code as this branch. **Nothing was changed.**
+
+- **The suite:** 9,955 checks and the count guard, no failures, here and on GitHub. Content validation found nothing.
+- **The code:** a game that ends, is left, or goes away with its scene always gives the world back. Nothing about play is saved, and no garden needs converting.
+- **The seven walks** above passed again, and so did the market's shopping, labels and helping (also at Christmas), the lanes, all twelve doors and the winter view. The path survey is as before: 538 stops, 274 targets, no mismatch.
+- **By touch in Chromium,** in a throwaway garden: the sun, Stop, the whole small parade with the picture button, Backpack, Scrapbook, Friends & pets, and the page of the parade just led. No errors.
+- **Both scrapbook layouts** were looked at. The trial garden keeps its own five sections.
+- **Drawing work at Christmas against the game that was live before (`918d35c`),** thirteen views, 1024 × 768, Light scenery: the same number of draws in every view, and the same or up to 0.7% fewer primitives.
+- **The Web build** opened a new and a saved garden with sound and kept both after a reload. The download grows by 13 KB.
+- **Still open:** a real iPad and Safari. Everything here is simulated.
