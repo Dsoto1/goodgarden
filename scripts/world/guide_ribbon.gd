@@ -169,8 +169,15 @@ func _sow(it: SeedLight, far: float) -> void:
 func plan(from: Vector3, to: Vector3, reach: float) -> bool:
 	var world := get_tree().get_first_node_in_group("world") as World
 	var map := world.walking_map(from) if world else get_world_3d().navigation_map
+	var route := walking_route(world, map, from, to, reach)
+	return not route.is_empty() and _lay_path(route)
+
+
+## The flat map borrows the same walk, without building any 3D trail,
+## casting rays or changing the bird's current destination.
+static func walking_route(world: World, map: RID, from: Vector3, to: Vector3, reach: float) -> PackedVector3Array:
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
-		return false
+		return PackedVector3Array()
 	var stops := PackedVector3Array()
 	if world and world.regions.has("home"):
 		var home: Region = world.regions.home
@@ -203,10 +210,10 @@ func plan(from: Vector3, to: Vector3, reach: float) -> bool:
 	for stop in stops:
 		var leg := NavigationServer3D.map_get_path(map, from, stop, true)
 		if leg.is_empty() or _gap(from, leg[0]) > 1.0 or _gap(stop, leg[-1]) > reach:
-			return false
+			return PackedVector3Array()
 		route.append_array(leg)
 		from = stop
-	return _lay_path(route)
+	return route
 
 
 static func _gap(a: Vector3, b: Vector3) -> float:

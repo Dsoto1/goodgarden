@@ -24,6 +24,9 @@ const LEAVE := 0.95
 const SIZE := 3.0
 const STOP_WORDS := ["with", "the", "your", "some", "from", "into", "them", "their", "this", "that", "for", "and"]
 
+const LANDMARK_REACH := 1.25
+var _landmark := ""
+var _quiet_job := {} # put aside until the letter is asked for again
 var target: Interactable
 var job: Dictionary = {}
 var _model: Node3D
@@ -73,10 +76,14 @@ func _ready() -> void:
 	add_child(_ribbon)
 	_build_wake()
 	visible = false
-	Interaction.interacted.connect(func(_it: Interactable) -> void: _idle = 0.0)
+	Interaction.interacted.connect(func(it: Interactable) -> void:
+		_idle = 0.0
+		if not _landmark.is_empty() and it != target:
+			hide_now())
 	Days.day_started.connect(func(_d: int) -> void:
 		_jobs_seen_day = -1
 		_greeted.clear()
+		_quiet_job = {}
 		_rest = 0.0
 		hide_now())
 	Settings.changed.connect(_on_setting)
@@ -387,14 +394,107 @@ static func find_spot(job_data: Dictionary, from: Vector3) -> Interactable:
 	# from here before trying to walk to anything on the other side.
 	var tree := best.get_tree()
 	var destination := best.get_parent() as RoomRegion
+	var exit := _room_exit(tree, from)
+	if exit:
+		return best if exit.get_parent() == destination else exit
+	if destination:
+		return tree.get_first_node_in_group("room_door_" + destination.region_id) as Interactable
+	return best
+
+
+static func _room_exit(tree: SceneTree, from: Vector3) -> Interactable:
 	for exit: Interactable in tree.get_nodes_in_group("room_exits"):
 		var room := exit.get_parent() as RoomRegion
 		var local := room.to_local(from)
 		if room.area.grow(0.5).has_point(Vector2(local.x, local.z)):
-			return best if room == destination else exit
-	if destination:
-		return tree.get_first_node_in_group("room_door_" + destination.region_id) as Interactable
-	return best
+			return exit
+	return null
+
+
+## Stand on the threshold, inside the fold, beside the crate or atop the
+## arch. A landmark is a place to walk to, even before its jobs have opened.
+static func landmark_point(id: String) -> Vector3:
+	match id:
+		"mill":
+			return Vector3(-21, 0, Terrain.river_z(-21) + Terrain.river_half_width(-21, false) + 3.65)
+		"sheep":
+			return Vector3(25.6, 0, -22.5)
+		"fish":
+			return Vector3(-32.4, 0, Terrain.river_z(-32.5) - Terrain.river_half_width(-32.5, true) - .7)
+		"bridge":
+			return Vector3(5.5, .92, Terrain.RIVER_Z)
+	return Vector3.INF
+
+
+func active_landmark() -> String:
+	return _landmark
+
+
+## The map can ask while the village is paused. Bake the real route only
+## when the child chooses the bird.
+func can_guide_to_landmark(id: String) -> bool:
+	var p := _player() as Player
+	if not p or not Settings.get_value("guide_bird") or p.on_parade or _busy(p):
+		return false
+	var seek := get_tree().get_first_node_in_group("hide_and_seek") as HideAndSeek
+	if (seek and seek.playing) or get_tree().has_group("leading_parade"):
+		return false
+	var goal := landmark_point(id)
+	return goal.is_finite() and _flat(goal - p.global_position).length() > LANDMARK_REACH
+
+
+func guide_to_landmark(id: String) -> bool:
+	if not GameState.is_exploring() or not can_guide_to_landmark(id):
+		return false
+	var p := _player()
+	var exit := _room_exit(get_tree(), p.global_position)
+	var continuing := id == _landmark
+	hide_now()
+	if not continuing:
+		_quiet_job = next_job()
+	if exit and p.global_position.distance_to(exit.global_position) <= exit.reach:
+		# Already on the step. Wait for the child to use the door.
+		_landmark = id
+		target = exit
+		_last_player = p.global_position
+		get_tree().call_group("main", "show_caption", tr(exit.shown_prompt()))
+		return true
+	if not _plan(p.global_position, exit, landmark_point(id)):
+		return false
+	_landmark = id
+	target = exit
+	_begin(p, false)
+	if not continuing:
+		_invite()
+	return true
+
+
+## Keep the map's choice across a menu or the actual step through an exit.
+## Never show a straight line from the room's separate floor to the valley.
+func _wait_for_door() -> bool:
+	var p := _player() as Player
+	if not p or not Settings.get_value("guide_bird") or Interaction.playing():
+		hide_now()
+		return true
+	if GameState.mode() == GameState.Mode.MENU:
+		return true
+	if not GameState.is_exploring() or (p._pending_use and p._pending_use != target):
+		hide_now()
+		return true
+	if not is_instance_valid(target):
+		return false
+	if p.global_position.distance_to(target.global_position) <= target.reach or p._pending_use == target:
+		if visible:
+			visible = false
+			_ribbon.clear()
+			_trail.emitting = false
+		_last_player = p.global_position
+		return true
+	if not visible or p.global_position.distance_to(_last_player) > 12.0:
+		if not guide_to_landmark(_landmark):
+			hide_now()
+		return true
+	return false
 
 
 ## The first invitation to a job chimes once. Subsequent idle reminders
@@ -406,7 +506,7 @@ func show_way(requested := false, to := {}) -> bool:
 	if p == null or _busy(p):
 		return false
 	var j := next_job() if to.is_empty() else to
-	if j.is_empty():
+	if j.is_empty() or (not requested and (j == _quiet_job or not _landmark.is_empty())):
 		return false
 	var spot := find_spot(j, p.global_position)
 	# The first letter asks the child to find Miriam. Her conversation
@@ -418,8 +518,18 @@ func show_way(requested := false, to := {}) -> bool:
 	var leading := is_leading()
 	if not spot or not _plan(p.global_position, spot):
 		return false
+	_quiet_job = {}
+	_landmark = ""
 	job = j
 	target = spot
+	_begin(p, leading)
+	if requested or not _greeted.has(j.text):
+		_greeted[j.text] = true
+		_invite()
+	return true
+
+
+func _begin(p: Node3D, leading: bool) -> void:
 	_jobs_seen_day = Days.current_day
 	_shown = 0.0
 	_leaving = 0.0
@@ -428,16 +538,16 @@ func show_way(requested := false, to := {}) -> bool:
 	visible = true
 	if not leading:
 		_come(p)
-	if requested or not _greeted.has(j.text):
-		_greeted[j.text] = true
-		ToyPiano.play_note(get_tree(), 84, "bells")
-		get_tree().create_timer(0.12).timeout.connect(func() -> void: ToyPiano.play_note(get_tree(), 88, "bells"))
-		# Keep the short caption above the action. An overhead bubble
-		# covered the line when facing back towards the cottage door.
-		var named := Pets.is_named(Pets.GUIDE)
-		get_tree().call_group("main", "show_named_caption", tr("Follow %s!") % Pets.display_name(Pets.GUIDE) if named else tr("Follow me!"),
-			tr("Follow %s!") % Pets.spoken_name(Pets.GUIDE) if named else tr("Follow me!"), 2.5)
-	return true
+
+
+func _invite() -> void:
+	ToyPiano.play_note(get_tree(), 84, "bells")
+	get_tree().create_timer(0.12).timeout.connect(func() -> void: ToyPiano.play_note(get_tree(), 88, "bells"))
+	# Keep the short caption above the action. An overhead bubble
+	# covered the line when facing back towards the cottage door.
+	var named := Pets.is_named(Pets.GUIDE)
+	get_tree().call_group("main", "show_named_caption", tr("Follow %s!") % Pets.display_name(Pets.GUIDE) if named else tr("Follow me!"),
+		tr("Follow %s!") % Pets.spoken_name(Pets.GUIDE) if named else tr("Follow me!"), 2.5)
 
 
 ## At night, when the child asks: the way home to bed (the badge in the
@@ -446,9 +556,10 @@ func show_home() -> bool:
 	return show_way(true, {"text": "Rest until morning", "where": "at home", "icon": "moon", "fact": BED})
 
 
-func _plan(from: Vector3, spot: Interactable) -> bool:
-	var goal := spot.global_position
-	if not _ribbon.plan(from, goal, spot.reach):
+func _plan(from: Vector3, spot: Interactable, point := Vector3.INF) -> bool:
+	var goal := spot.global_position if spot else point
+	var reach := spot.reach if spot else LANDMARK_REACH
+	if not _ribbon.plan(from, goal, reach):
 		return false
 	_destination = goal
 	_planned = 0.0
@@ -456,7 +567,7 @@ func _plan(from: Vector3, spot: Interactable) -> bool:
 	_along = 0.0
 	var length := _ribbon.path.get_baked_length()
 	# Leave some room in front of a neighbour's face.
-	_end = maxf(0.0, length - (0.88 if not spot.gift_name.is_empty() else 0.0))
+	_end = maxf(0.0, length - (0.88 if spot and not spot.gift_name.is_empty() else 0.0))
 	if is_leading():
 		_change_course()
 	else:
@@ -465,7 +576,7 @@ func _plan(from: Vector3, spot: Interactable) -> bool:
 		_slip = Vector3.ZERO
 		_slip_speed = Vector3.ZERO
 		_fly(0.0, Vector3.ZERO)
-	if length > spot.reach or _flat(goal - from).length() > spot.reach:
+	if length > reach or _flat(goal - from).length() > reach:
 		return true
 	if not is_leading(): # already there: nothing to show
 		_ribbon.clear()
@@ -532,6 +643,7 @@ func guide_from_letter() -> void:
 
 ## Gone at once: a menu, a talk, a door, the end of the day.
 func hide_now() -> void:
+	_landmark = ""
 	target = null
 	job = {}
 	visible = false
@@ -543,10 +655,12 @@ func hide_now() -> void:
 
 
 func is_leading() -> bool:
-	return visible and target != null and _leaving == 0.0
+	return visible and (target != null or not _landmark.is_empty()) and _leaving == 0.0
 
 
 func _process(delta: float) -> void:
+	if not _landmark.is_empty() and _wait_for_door():
+		return
 	_t += delta
 	var p := _player()
 	if p == null or not GameState.is_exploring() or not Settings.get_value("guide_bird") or _busy(p):
@@ -579,11 +693,11 @@ func _process(delta: float) -> void:
 		return
 	_shown += delta
 	_planned += delta
-	if not is_instance_valid(target) or not (target.is_available() or _after_supper(target, job)) or (due and job.get("fact") != BED and next_job() != job):
+	if _landmark.is_empty() and (not is_instance_valid(target) or not (target.is_available() or _after_supper(target, job)) or (due and job.get("fact") != BED and next_job() != job)):
 		_fly_off(0.0)
 		return
 	_along = _progress(here)
-	if _should_replan(here, delta) and not _plan(here, target):
+	if _should_replan(here, delta) and not _plan(here, target, _destination):
 		# Off the walking map for a moment (a hop onto a kerb): keep the way
 		# it has and look again soon. Lost for longer, it says goodbye.
 		_planned = 0.0
@@ -593,7 +707,9 @@ func _process(delta: float) -> void:
 			return
 	var path := _ribbon.path
 	# Never stop at a wall just because the job is close on the other side.
-	if path.get_baked_length() - _along <= target.reach and _flat(target.global_position - here).length() <= target.reach:
+	var reach := target.reach if target else LANDMARK_REACH
+	var goal := target.global_position if target else _destination
+	if path.get_baked_length() - _along <= reach and _flat(goal - here).length() <= reach:
 		_fly_off()
 		return
 	# Keep helping on long walks so the route doesn't vanish mid-journey.
@@ -642,7 +758,7 @@ func _should_replan(here: Vector3, delta: float) -> bool:
 		return true
 	if aside > 0.7 and _walled(here + Vector3.UP * 0.6, path.sample_baked(minf(_along + 0.5, path.get_baked_length())) + Vector3.UP * 0.6):
 		return true
-	return target.global_position.distance_to(_destination) > maxf(0.72, (path.get_baked_length() - _along) * 0.1)
+	return target != null and target.global_position.distance_to(_destination) > maxf(0.72, (path.get_baked_length() - _along) * 0.1)
 
 
 ## Whether a wall or a fence stands between two points.
@@ -786,6 +902,7 @@ static func _damp(value: float, goal: float, speed: float, time: float, delta: f
 ## Goodbye: the light melts away and the bird turns once, up and out of sight.
 ## A flutter on the spot can't take it through a wall.
 func _fly_off(rest := REST) -> void:
+	_landmark = ""
 	_rest = rest
 	if Settings.get_value("reduced_motion"):
 		hide_now()

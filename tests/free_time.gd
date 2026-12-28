@@ -17,6 +17,31 @@ static func run(suite: Node) -> void:
 	Settings.set_value("work_level", level)
 	_bird(suite)
 	_whole_year(suite)
+	await _preview(suite)
+
+
+## The calendar remains reachable without a scroll gesture, even at 1.6.
+static func _preview(suite: Node) -> void:
+	var scale: float = Settings.get_value("text_scale")
+	Settings.set_value("text_scale", 1.6)
+	var page := preload("res://scripts/ui/trial_panel.gd").new()
+	suite.add_child(page)
+	var chose := []
+	page.go.connect(func(day: int, evening: bool) -> void: chose.append([day, evening]))
+	page.show_chapters()
+	await suite.frames(5)
+	suite.check(page.find_child("Chapter1", true, false) != null and page.content.size.x <= 932 and not page.content.has_node("FitScroll"), "first sample chapters fit the paper")
+	page.find_child("Later", true, false).pressed.emit()
+	await suite.frames(5)
+	suite.check(page.find_child("Earlier", true, false) != null and page.content.size.x <= 932 and not page.content.has_node("FitScroll"), "later sample chapters fit and have a way back")
+	page.find_child("Chapter239", true, false).pressed.emit()
+	await suite.frames(5)
+	page.find_child("Day252", true, false).pressed.emit()
+	page.find_child("Evening", true, false).pressed.emit()
+	page._open.pressed.emit()
+	suite.eq(chose, [[252, true]], "a parent can pick the last evening straight away")
+	Settings.set_value("text_scale", scale)
+	await suite.frames(2)
 
 
 static func _game(suite: Node, n: int) -> Play:

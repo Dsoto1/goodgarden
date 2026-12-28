@@ -45,6 +45,14 @@ func leaving() -> void:
 	pass
 
 
+## The overview and device settings open the same previews. Main owns
+## opening a separate sample garden and saving any garden already open.
+func _leave_for(where: String) -> void:
+	var tree := get_tree()
+	desk.close()
+	tree.call_group("main", where)
+
+
 # --- Words, cards and lists --------------------------------------------------------
 
 func words(into: Control, said: String, kind := "") -> Label:
