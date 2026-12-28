@@ -9,6 +9,8 @@ var _heading: Label
 var _prev: Button
 var _next: Button
 var _found_button: Button
+var _choose_title: Label
+var _sheet_number: Label
 ## True while the journal shows "Things I've Found" instead of a day's page.
 var _found := false
 ## Work stamped since the journal was last opened.
@@ -65,8 +67,7 @@ func show_journal(album := false, entry := {}, pictures := false) -> void:
 	_print_button = Story.hit(tr("Open my scrapbook"))
 	_print_button.pressed.connect(_press_picture)
 	Story.place(book, _print_button, .115, .29, .34, .426)
-	if Sections.there():
-		_add_tabs(book)
+	_add_tabs(book)
 	_album_button = UiStyle.story_button(tr("My scrapbook"), true, "book")
 	_album_button.add_theme_font_size_override("font_size", 27)
 	_album_button.pressed.connect(_toggle_album)
@@ -84,6 +85,18 @@ func show_journal(album := false, entry := {}, pictures := false) -> void:
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	Story.place(book, top, 0.517, 0.135, 0.39, 0.10)
+	_choose_title = UiStyle.label(tr("Tap a picture"), "HeadingLabel")
+	_choose_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_choose_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_choose_title.add_theme_color_override("font_color", Color("883c20"))
+	_choose_title.add_theme_font_size_override("font_size", 33)
+	top.add_child(_choose_title)
+	_sheet_number = Story.caption(book, "", 23)
+	_sheet_number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sheet_number.anchor_left = .61
+	_sheet_number.anchor_right = .825
+	_sheet_number.anchor_top = .764
+	_sheet_number.anchor_bottom = .83
 	_found_button = UiStyle.story_button(tr("Things I've Found"), false, "lens")
 	_found_button.add_theme_font_size_override("font_size", mini(32, roundi(26 * UiStyle.text_scale())))
 	_found_button.pressed.connect(_toggle_found)
@@ -115,7 +128,7 @@ func show_journal(album := false, entry := {}, pictures := false) -> void:
 	if not entry.is_empty() or (pictures and not _choosing):
 		_album = true
 		_index = Journal.entries().find(entry) if not entry.is_empty() else Journal.entries().size()-1
-		_shelf = entry.is_empty() and _index > 0
+		_shelf = entry.is_empty()
 	elif album and not _choosing:
 		_album = true
 		_index = Journal.entries().size() - 1
@@ -133,18 +146,23 @@ func _add_tabs(book: Control) -> void:
 	_tabs = VBoxContainer.new()
 	_tabs.name = "Sections"
 	_tabs.add_theme_constant_override("separation", 4)
-	Story.place(book, _tabs, .124, .3, .322, .425)
-	for section: String in Sections.SECTIONS:
-		var about: Array = Sections.SECTIONS[section]
+	Story.place(book, _tabs, .128, .254, .318, .467)
+	var folders := Sections.folders()
+	for section: String in folders:
+		var about: Array = folders[section]
 		var b := UiStyle.story_button(tr(about[0]), false, about[1])
 		b.name = "Section_" + section
 		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_ALL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_vertical = SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 55
 		_tabs.add_child(b) # it has its look only from here on
 		for state in ["normal", "hover", "pressed", "hover_pressed"]:
-			var box := b.get_theme_stylebox(state).duplicate() as StyleBox
+			var active: bool = state in ["pressed", "hover_pressed"]
+			var box := b.get_theme_stylebox("normal" if active else state, "PrimaryButton" if active else "StoryButton").duplicate() as StyleBox
+			if active:
+				b.add_theme_color_override("font_" + state + "_color", Color.WHITE)
 			box.content_margin_top = 4
 			box.content_margin_bottom = 4
 			b.add_theme_stylebox_override(state, box)
@@ -202,8 +220,12 @@ func _refresh() -> void:
 
 func _turn(delta: int) -> void:
 	if _album:
-		var step := PER_PAGE if _shelf else 1
-		_index = clampi(_index + step * delta, 0, maxi(0, _pages().size() - 1))
+		var last := _pages().size() - 1
+		if _shelf:
+			# Always step from the first picture on this sheet, even
+			# after returning from its last picture or a short final sheet.
+			_index = last - ((last - _index) / PER_PAGE) * PER_PAGE
+		_index = clampi(_index + (PER_PAGE if _shelf else 1) * delta, 0, maxi(0, last))
 		_refresh()
 		return
 	var days := Journal.days_with_entries()
@@ -236,7 +258,7 @@ func _spoken_page() -> String:
 		if _shelf:
 			if _pages().is_empty():
 				return tr(Sections.EMPTY[_section])
-			return tr("Tap any picture to see what you did.") if _section.is_empty() else "%s. %s" % [tr(Sections.SECTIONS[_section][0]), tr("Tap any picture to see what you did.")]
+			return tr("Tap any picture to see what you did.") if _section.is_empty() else "%s. %s" % [tr(Sections.folders()[_section][0]), tr("Tap any picture to see what you did.")]
 		var e: Dictionary = _pages()[_index]
 		var verse := Album.excerpt(e)
 		return " ".join([_date(), Album.label(e), str(e.text), Album.note(e), str(verse.get("text", ""))])
@@ -299,6 +321,9 @@ func _show_print(entry: Dictionary) -> void:
 func _render() -> void:
 	Guide.cancel(self)
 	_scroll.scroll_vertical = 0
+	_choose_title.hide()
+	_sheet_number.hide()
+	_found_button.show()
 	for c in _page.get_children():
 		_page.remove_child(c)
 		c.queue_free()
@@ -437,13 +462,16 @@ func _memory() -> void:
 	var e: Dictionary = items[_index]
 	_day = int(e.day)
 	_show_print(e)
-	_heading.text = tr("My scrapbook") + "\n" + (_date() if _section.is_empty() or not _shelf else tr(Sections.SECTIONS[_section][0]))
-	_found_button.show()
-	_found_button.text = tr("Open picture") if _shelf else tr("All pictures")
+	_heading.text = tr("My scrapbook") if _shelf else tr("My scrapbook") + "\n" + _date()
+	_found_button.visible = not _shelf
+	_choose_title.visible = _shelf
+	_found_button.text = tr("Back to pictures")
 	var from_end := items.size() - 1 - _index
 	_prev.disabled = (from_end / PER_PAGE + 1) * PER_PAGE >= items.size() if _shelf else _index == 0
 	_next.disabled = from_end < (PER_PAGE if _shelf else 1)
 	if _shelf:
+		_sheet_number.visible = items.size() > PER_PAGE
+		_sheet_number.text = tr("Page %d of %d") % [1 + from_end / PER_PAGE, ceili(float(items.size()) / PER_PAGE)]
 		_shelf_page(items)
 		return
 	var title := Album.label(e) if e.kind != "invitation" else _letter_heading(e).trim_suffix(":")
@@ -497,7 +525,8 @@ func _memory() -> void:
 
 
 func _empty_section() -> void:
-	_heading.text = tr("My scrapbook") + "\n" + tr(Sections.SECTIONS[_section][0])
+	_heading.text = tr("My scrapbook")
+	_choose_title.hide()
 	_prev.disabled = true
 	_next.disabled = true
 	_found_button.text = tr("All pictures")
@@ -521,7 +550,7 @@ func _shelf_page(items: Array) -> void:
 	for offset in range(first, mini(first + PER_PAGE, items.size())):
 		var i := items.size() - 1 - offset
 		var tile := Story.hit(Album.label(items[i]))
-		tile.custom_minimum_size = Vector2(116, 158)
+		tile.custom_minimum_size = Vector2(116, 173)
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(tile)
 		var printout := Album.Print.new()
@@ -530,13 +559,16 @@ func _shelf_page(items: Array) -> void:
 		printout.design = items[i].get("details",{}).get("design",[])
 		printout.seal = Album.token(items[i])
 		printout.tilt = .043 if i % 2 else -.043
-		Story.place(tile, printout, .03, 0, .94, .78)
-		var day := Story.caption(tile, tr("Day %d") % items[i].day, 23)
-		day.anchor_top = .78
-		day.anchor_bottom = 1.0
-		day.anchor_right = 1.0
+		Story.place(tile, printout, .03, 0, .94, .71)
+		var words := Story.caption(tile, tr(Album.caption(items[i])), 23)
+		words.name = "Caption"
+		words.anchor_top = .68
+		words.anchor_bottom = 1.0
+		words.anchor_right = 1.0
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.max_lines_visible = 2
+		words.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 		tile.pressed.connect(_select.bind(i), CONNECT_DEFERRED)
-	_page.add_child(UiStyle.label(tr("Tap a picture!"), "SmallLabel"))
 	_hint(grid.get_child(0),"pick_picture")
 
 

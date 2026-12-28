@@ -69,12 +69,35 @@ static func label(e: Dictionary) -> String:
 	if ref.begins_with("grew_"):
 		return "In my garden"
 	if ref.begins_with("pet_"):
-		return "A new friend"
+		return "My " + ref.trim_prefix("pet_").replace("_", " ")
+	if ref.begins_with("hide_seek_"):
+		return "Hide-and-seek"
 	if ref.begins_with("bluebird_"):
 		return "The bluebirds"
 	if ref.begins_with("fireflies."):
 		return "Little lights"
 	return {"invitation":"My letter", "family":"A note from home", "found":"Look what I found", "work":"My helping hands", "real_world":"At home"}.get(e.get("kind", ""), "My garden")
+
+
+## Short, concrete names on a sheet. Keep the complete title and the day
+## on the open page, including the original words of an older garden.
+static func caption(e: Dictionary) -> String:
+	var who := sender(e)
+	if not who.is_empty():
+		return Gifts.speaker(who)
+	var ref := str(e.get("ref", ""))
+	if ref.begins_with("grew_"):
+		return ref.trim_prefix("grew_").capitalize()
+	if ref.begins_with("fish_"):
+		return "Fishing"
+	if ref.begins_with("egg_"):
+		return "Eggs"
+	if ref.begins_with("hide_seek_"):
+		return "Hide & seek"
+	if ref.begins_with("bluebird_"):
+		return "Bluebirds"
+	var short := {"calming_storm":"The storm", "workshop_birdhouse":"Birdhouse", "garden_bean_row":"Beans", "first_picture":"First picture", "garden_look_closely":"Ladybirds", "oven_bake":"Bread"}
+	return short.get(ref, label(e))
 
 
 static func token(e: Dictionary) -> String:
@@ -95,6 +118,8 @@ static func token(e: Dictionary) -> String:
 		return "bunny"
 	if ref.begins_with("egg_"):
 		return "egg"
+	if ref.begins_with("hide_seek_"):
+		return "lens"
 	if ref.begins_with("fish_"):
 		return "fish"
 	if ref.begins_with("bluebird_"):
@@ -153,16 +178,39 @@ static func picture(e: Dictionary) -> Texture2D:
 		return Pages.painting(n if n in [5,6,7,10] else 7)
 	if e.get("kind") == Milestones.KIND:
 		return Milestones.picture_of(e)
+	var ref := str(e.get("ref", ""))
+	const Stories := preload("res://scripts/activity/story_paint.gd")
+	var cover := Stories.illustration("nativity" if ref == "christmas_crib" else ref)
+	if cover:
+		return cover
+	if ref.begins_with("hide_seek_"):
+		return Story.art("meadow")
+	if ref == "workshop_birdhouse":
+		# The right-hand tree in the making picture has the child's little
+		# house and tools. A crop shares the texture while the page is open.
+		var tree := AtlasTexture.new()
+		tree.atlas = load("res://assets/orchard_painted/making.webp")
+		var width := tree.atlas.get_width()
+		tree.region = Rect2(width * .64, width * .15, width * .36, width * .36)
+		tree.filter_clip = true
+		return tree
 	var i := scene(e)
-	if i < 0:
-		var ref := str(e.get("ref", ""))
-		var subject := "horse" if ref == "pet_horse" else token(e)
-		const Cards := preload("res://scripts/activity/literacy_art.gd")
-		if Cards.PICTURES.animal_cards.has(subject) or Cards.PICTURES.village_cards.has(subject):
-			return Cards.illustration(subject)
-		var stamp := Icon.stamp(subject)
-		return stamp if stamp else Story.art("memory2")
-	return Story.cell("moments", i, 3, 3) if i < 9 else Story.art("memory%d" % (i - 9))
+	if i >= 0:
+		return Story.cell("moments", i, 3, 3) if i < 9 else Story.art("memory%d" % (i - 9))
+	# Small UI stamps belong on the seal. Use the full painted card on
+	# the page, including when a recent entry came from an older save.
+	const Cards := preload("res://scripts/activity/literacy_art.gd")
+	const SUBJECT := {"wheat":"sheaf", "stone":"pebble", "bread":"loaf_long", "pie":"pie_slice",
+		"seedling":"card_sprout", "measure":"ruler", "leaf":"leaf_maple", "flower":"flower_yellow",
+		"seed":"bean_seed", "flour":"sack", "bean":"bean_pod", "water":"pond"}
+	var subject := "horse" if ref == "pet_horse" else token(e)
+	var art := Cards.illustration(SUBJECT.get(subject, subject))
+	if art:
+		return art
+	const VISITS := {"bells":2, "music":2, "piano":2, "clock":4, "lantern":11, "star":19, "moon":19, "cross":20, "map":27, "picnic":1, "present":18}
+	if subject in VISITS:
+		return Pages.painting(VISITS[subject])
+	return Story.art("memory2")
 
 
 ## A still snapshot of the same child as the mirror. Render one small frame
@@ -226,10 +274,16 @@ class Print:
 	func _draw() -> void:
 		if not photo:
 			return
+		# Keep a wide story wide. A small earned pin sits on a hand-cut
+		# rosette at its own size, even in the full-page view.
 		var side := minf(size.x, size.y) * .90
+		var frame := Vector2.ONE * side
+		if photo.get_width() > photo.get_height() * 1.3 and not sewn:
+			frame.x = minf(size.x * .91, side * 1.54)
+			frame.y = maxf(frame.x * .61, frame.x * photo.get_height() / photo.get_width())
 		var mid := size / 2.0
 		draw_set_transform(mid, tilt)
-		var r := Rect2(-Vector2.ONE * side * .5, Vector2.ONE * side)
+		var r := Rect2(-frame * .5, frame)
 		for i in 3:
 			var sh := r.grow(1.5 * i)
 			sh.position += Vector2(3, 6)
@@ -238,14 +292,23 @@ class Print:
 		draw_rect(r, Color("c99e61"), false, 1.8)
 		var area := r.grow(-side * .035)
 		draw_rect(area,Color("faebce"))
-		var fitted := photo.get_size() * (area.size.x / maxf(photo.get_width(), photo.get_height()))
+		var fit := minf(area.size.x / photo.get_width(), area.size.y / photo.get_height())
+		var fitted := photo.get_size() * minf(1.0, fit)
+		if fit > 1.6 and not sewn:
+			for k in 16:
+				draw_circle(Vector2.RIGHT.rotated(TAU * k / 16.) * side * .269, side * .087, Color("be8540"))
+			draw_circle(Vector2.ZERO, side * .31, Color("f4c76a"))
+			draw_circle(Vector2.ZERO, side * .25, Color("fff8e6"))
+			draw_arc(Vector2.ZERO, side * .23, 0, TAU, 48, Color("bf7438"), 2., true)
 		if sewn:
 			draw_rect(area, Color("cfe3d2"))
 			Needlework.paint(self, sewn, design, area.grow(-side * .07), side > 170)
 		else:
 			draw_texture_rect(photo, Rect2(-fitted/2.0, fitted), false)
+			if seal == "lens" and photo.resource_path.ends_with("/meadow.webp"):
+				_search(fitted)
 		for sign_x: float in [-1., 1.]:
-			draw_set_transform(mid + (Vector2(sign_x, -1) * side * .432).rotated(tilt), tilt + sign_x * .68)
+			draw_set_transform(mid + (Vector2(sign_x, -1) * frame * .432).rotated(tilt), tilt + sign_x * .68)
 			var tape := Rect2(-side*.143,-side*.039,side*.286,side*.078)
 			draw_rect(tape, Color("e4af55c4"))
 			for k in 6:
@@ -262,10 +325,30 @@ class Print:
 		var radius := side * .139
 		var dye := Color("21645a")
 		for sign_x: float in [-1.,1.]:
-			draw_set_transform(mid + Vector2(.43, .365)*side, sign_x * .28, Vector2.ONE * radius)
+			draw_set_transform(mid + Vector2(.43, .365)*frame, sign_x * .28, Vector2.ONE * radius)
 			draw_colored_polygon(PackedVector2Array([Vector2(-.38,.4),Vector2(.38,.4),Vector2(.38,1.65),Vector2(0,1.39),Vector2(-.38,1.65)]),dye)
-		draw_set_transform(mid + Vector2(.43, .365)*side, .14)
+		draw_set_transform(mid + Vector2(.43, .365)*frame, .14)
 		draw_circle(Vector2.ZERO,radius,Color("b17d3d"))
 		draw_circle(Vector2.ZERO,radius*.93,Color("fff3ce"))
 		draw_arc(Vector2.ZERO,radius*.84,0,TAU,42,Color("c99749"),2.,true)
 		Icon.draw(self,seal,Rect2(-Vector2.ONE*radius*.68,Vector2.ONE*radius*1.36))
+
+
+	## Pip's trail, drawn at the size of this print. Follow the little
+	## boot prints into the grass with the looking glass.
+	func _search(page: Vector2) -> void:
+		var ink := Color("794126")
+		for i in 5:
+			var spot := page * Vector2(-.29 + .104 * i, .22 - .065 * i + .055 * (i % 2))
+			var length := page.y * (.054 - .004 * i)
+			draw_line(spot, spot + Vector2(1., -.55) * length, ink, length * .75, true)
+			draw_circle(spot - Vector2(1., -.55) * length * .64, length * .29, ink, true, -1, true)
+		var lens := page * Vector2(.16, -.07)
+		var radius := page.y * .205
+		var handle := Vector2(.7, .72) * radius
+		draw_line(lens + handle, lens + 1.93 * handle, ink, radius * .36, true)
+		draw_line(lens + handle, lens + 1.85 * handle, Color("d89746"), radius * .16, true)
+		draw_circle(lens, radius, Color("98d1d63b"), true, -1, true)
+		draw_arc(lens, radius, 0, TAU, 48, ink, radius * .2, true)
+		draw_arc(lens, radius, 0, TAU, 48, Color("f5bd52"), radius * .083, true)
+		draw_arc(lens, radius * .76, 3.38, 4.46, 12, Color.WHITE, radius * .072, true)
