@@ -263,9 +263,13 @@ class Binding:
 		draw_rect(Rect2(size.x - 4, 0, 2, size.y), Color("bc9459"))
 		for x: float in [6.0, size.x - 11.0]:
 			draw_dashed_line(Vector2(x, 0), Vector2(x, size.y), Color("edca8685"), 1.4, 5)
+		# The weave goes out in one call: a call for each dot tripled the page's.
+		var weave := PackedVector2Array()
 		for y in range(10, int(size.y), 24):
 			for x in range(18 + (y / 24 % 2) * 12, int(size.x) - 14, 24):
-				draw_circle(Vector2(x, y), 1.2, Color("ffefab14"))
+				weave.append_array([Vector2(x - 1, y), Vector2(x + 1, y)])
+		if not weave.is_empty():
+			draw_multiline(weave, Color("ffefab14"), 2.0)
 
 
 ## Draw only on resize. The fill ends exactly at the fraction, including

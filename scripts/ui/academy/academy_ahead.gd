@@ -14,6 +14,7 @@ const PIECES := ["academy/academy_dates", "learning/curriculum", REGISTRY, "acad
 var _left: Array[Callable] = []
 var _kept: Array[GDScript] = []
 var _registry: GDScript
+var _tree: Texture2D # the menu's tree and the subjects share its sheet
 var _rest := 10 # frames: the page itself comes first
 
 
@@ -29,6 +30,8 @@ func _init() -> void:
 		_registry.hold()
 		_registry.map())
 	_left.append(func() -> void: _registry.all())
+	_left.append(func() -> void: _tree = preload("res://scripts/ui/orchard/orchard_portraits.gd").tree("orchard"))
+	_left.append(func() -> void: preload("res://scripts/ui/storybook.gd").art("seasons"))
 
 
 func _process(_delta: float) -> void:
