@@ -228,6 +228,18 @@ func _restore_scroll(scroll: ScrollContainer, to: int) -> void:
 		scroll.scroll_vertical = to
 
 
+## A long name in large print gets letters just small enough to stand there
+## whole. The list it opens is as wide as it needs to be and keeps its size.
+func _fit(who: OptionButton, said: String) -> void:
+	var font := who.get_theme_font("font")
+	var points := who.get_theme_font_size("font_size")
+	var room := _side.custom_minimum_size.x - who.get_theme_stylebox("normal").get_minimum_size().x \
+		- who.get_theme_icon("arrow").get_width() - who.get_theme_constant("h_separation") - 2
+	while points > 14 and font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > room:
+		points -= 1
+	who.add_theme_font_size_override("font_size", points)
+
+
 ## The side: whose pages these are, the six sections, and the way out.
 func _menu() -> void:
 	for c in _side.get_children():
@@ -255,6 +267,7 @@ func _menu() -> void:
 		who.set_meta(&"spoken", tr("Child: %s") % child.name)
 		who.item_selected.connect(func(i: int) -> void: switch_child(children[i]), CONNECT_DEFERRED)
 		_side.add_child(who)
+		_fit(who, child.name)
 		var about := UiStyle.label("%s  ·  %s" % [tr("Day %d") % child.day, Registry.level_short(child.level)], "SmallLabel")
 		about.add_theme_color_override("font_color", Color("e7e9cd"))
 		about.custom_minimum_size.y = 38

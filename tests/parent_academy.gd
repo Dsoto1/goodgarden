@@ -364,6 +364,24 @@ static func _practice(suite: Node) -> void:
 	suite.eq(GameState.mode, mode, "and the game where it was")
 
 
+## The menu shows the whole name of a child, also the longest there can be.
+static func _names(suite: Node, desk: Control, text: float) -> void:
+	var name_of: String = desk.child.name
+	for one: String in ["Anna", "Maximilianette", "Wilhelmina-Mae"]:
+		desk.child.name = one
+		desk.redraw()
+		await suite.frames(2)
+		var who := desk.find_child("Child", true, false) as OptionButton
+		var given := who.size.x
+		who.clip_text = false
+		suite.check(who.text == one and who.get_combined_minimum_size().x <= given, "%s stands whole in the menu at %.1f" % [one, text])
+		if one == "Anna":
+			suite.eq(who.get_theme_font_size("font_size"), desk.theme.get_font_size("font_size", "SideButton") if desk.theme.has_font_size("font_size", "SideButton") else desk.theme.default_font_size, "a short name keeps the size of the others")
+	desk.child.name = name_of
+	desk.redraw()
+	await suite.frames(2)
+
+
 ## The pages themselves, opened from behind the real gate, tap by tap.
 static func _pages(suite: Node) -> void:
 	var garden := SaveService.snapshot()
@@ -480,6 +498,7 @@ static func _pages(suite: Node) -> void:
 		Settings.set_value("text_scale", text)
 		await suite.frames(2)
 		suite.eq(desk.theme.default_font_size, desk.Look.points(20), "another text size is seen at once")
+		await _names(suite, desk, text)
 		for turn: Array in [["home", {}], ["lessons", {}], ["filters", {"find": {"book": "Mark"}}], ["lesson", {"id": "mill_flour"}], ["lesson", {"id": "good_samaritan"}], ["assign", {"entry": {"lesson": "mill_flour"}}], ["plan", {"view": "week"}], ["plan", {"view": "month"}], ["plan", {"view": "open"}], ["item", {"id": item}], ["letter", {"id": item}], ["repeat", {"id": item}], ["week", {}], ["own", {"then": Callable()}], ["units", {}], ["unit", {"id": desk.papers.units[0].id}], ["records", {}], ["note", {}], ["choices", {}], ["work", {}], ["letters", {}], ["family", {}], ["play", {}], ["sound", {}], ["device", {}], ["about", {}], ["ideas", {}], ["progress", {}], ["alone", {}], ["curriculum", {"shelf": "math"}], ["curriculum", {"shelf": "making"}], ["curriculum", {"shelf": "bible"}], ["strand", {"subject": "math", "strand": "number"}], ["skill", {"skill": "math.groups.fair_shares"}], ["ask", {"title": "Which one?", "about": "", "options": range(40).map(func(n: int) -> Array: return [n, "Number %d" % n]), "current": 0, "then": Callable()}], ["day", {"title": "Which day?", "month": "2026-09-01", "then": Callable()}]]:
 			desk.go(turn[0], turn[1])
 			await suite.frames(3)
