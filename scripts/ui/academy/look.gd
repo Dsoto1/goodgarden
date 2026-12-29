@@ -1,25 +1,24 @@
 extends RefCounted
-## How the grown-ups' pages look: a plain desk to work at. White cards on a
-## light ground, one green for what matters, a clear sans-serif, no pictures
-## on buttons. The storybook is for the child; nothing in here is painted.
-##
-## Everything stands in one theme, so pages that were made for the storybook
-## (family_setup.gd, parent_letters.gd, voice_picker.gd) take it on by
-## themselves. `plain` in it tells Icon.IconButton to leave its picture out.
-## The lettering is the one the engine brings along (Open Sans), so it adds
-## nothing to the download.
+## The parent journal. Illustrated landmarks and book type for headings,
+## plain sans-serif for records. The plain flag keeps automatic game icons
+## out of long forms. Only the chosen actions carry a picture.
 
-const GROUND := Color("f3f5f4")
-const PAPER := Color("ffffff")
-const LINE := Color("dbe1de")
-const EDGE := Color("aebab5") # around whatever can be tapped or written in
-const INK := Color("1f2a27")
-const QUIET := Color("55625e")
-const GREEN := Color("1b5e50")
-const SOFT := Color("9cc9bb") # begun, beside GREEN
-const TINT := Color("e2f0eb")
-const SIDE := Color("17423a")
-const NOTICE := Color("fff4d6")
+const GROUND := Color("f8eed9")
+const PAPER := Color("fffaf0")
+const LINE := Color("dfceb0")
+const EDGE := Color("ba9963")
+const INK := Color("382b24")
+const QUIET := Color("645441")
+const GREEN := Color("135949")
+const SOFT := Color("e9a23a")
+const TINT := Color("deeee0")
+const SIDE := Color("104c43")
+const NOTICE := Color("fff0cd")
+const GOLD := Color("eec276")
+const ACTIVE := Color("19816a")
+const TRACK := Color("e8ddc8")
+const BLUE := Color("3576aa")
+const PLUM := Color("885991")
 const TOUCH := 56 # units: 44 points on a tablet
 
 static var _plain: Font
@@ -77,7 +76,15 @@ static func box(fill: Color, edge := Color.TRANSPARENT, radius := 8, across := 1
 
 
 static func card(fill := PAPER) -> StyleBoxFlat:
-	return box(fill, LINE, 10, 20, 16)
+	return page(fill, 20, 16)
+
+
+static func page(fill := PAPER, across := 1, down := 1) -> StyleBoxFlat:
+	var s := box(fill, LINE, 15, across, down)
+	s.shadow_color = Color("784b1c1b")
+	s.shadow_size = 3
+	s.shadow_offset = Vector2(0, 2)
+	return s
 
 
 ## A line of a list: only a hairline parts it from the next.
@@ -99,6 +106,10 @@ static func theme() -> Theme:
 		t.set_font_size("font_size", kind[0], points(kind[1]))
 		t.set_font("font", kind[0], font(kind[2]))
 		t.set_color("font_color", kind[0], QUIET if kind[0] == "SmallLabel" else INK)
+	for kind: String in ["PromptLabel", "HeadingLabel", "TitleLabel"]:
+		t.set_font("font", kind, UiStyle.font())
+		t.set_color("font_color", kind, GREEN)
+		t.set_font_size("font_size", kind, points(26 if kind == "PromptLabel" else 38))
 	_buttons(t)
 	for gap: String in ["h_separation", "v_separation"]:
 		t.set_constant(gap, "HFlowContainer", 8)
@@ -145,14 +156,14 @@ static func _buttons(t: Theme) -> void:
 	ring.set_expand_margin_all(3)
 	# kind, resting, under a finger, edge, words
 	for kind: Array in [
-			["Button", PAPER, Color("e8eeeb"), EDGE, INK],
-			["StoryButton", PAPER, Color("e8eeeb"), EDGE, INK],
-			["PrimaryButton", GREEN, Color("124538"), GREEN, PAPER],
+			["Button", PAPER, Color("f5e5c8"), EDGE, INK],
+			["StoryButton", PAPER, Color("f5e5c8"), EDGE, INK],
+			["PrimaryButton", GREEN, Color("0c4038"), GREEN, PAPER],
 			["QuietButton", Color.TRANSPARENT, TINT, Color.TRANSPARENT, GREEN],
 			["RowButton", Color.TRANSPARENT, Color(GREEN, 0.08), Color.TRANSPARENT, GREEN],
 			["ChipButton", PAPER, TINT, EDGE, INK],
 			["TabButton", Color.TRANSPARENT, Color.TRANSPARENT, Color.TRANSPARENT, QUIET],
-			["NavButton", Color.TRANSPARENT, Color(1, 1, 1, 0.16), Color.TRANSPARENT, Color("d5e4df")],
+			["NavButton", Color.TRANSPARENT, Color(1, 1, 1, 0.16), Color.TRANSPARENT, Color("fff6db")],
 			["SideButton", Color(1, 1, 1, 0.08), Color(1, 1, 1, 0.16), Color(1, 1, 1, 0.35), PAPER]]:
 		var name: String = kind[0]
 		if name != "Button":
@@ -162,23 +173,37 @@ static func _buttons(t: Theme) -> void:
 		var over := box((kind[1] as Color).lerp(kind[2], 0.5), kind[3])
 		t.set_font("font", name, font(true))
 		var held_ink: Color = kind[4]
+		if name in ["PrimaryButton", "Button", "StoryButton", "ChipButton"]:
+			for b: StyleBoxFlat in [rest, over, held]:
+				b.set_corner_radius_all(12)
+				b.border_width_bottom = 3
+				if name == "PrimaryButton":
+					b.border_color = Color("083c34")
+					b.border_width_top = 1
 		match name:
 			"ChipButton":
 				held = box(TINT, GREEN)
 				held.set_border_width_all(2)
 				held_ink = GREEN
 			"TabButton":
-				held = box(Color.TRANSPARENT, Color.TRANSPARENT, 0)
+				held = box(Color("f1e1bf"), Color.TRANSPARENT, 11)
 				held.border_color = GREEN
 				held.border_width_bottom = 3
 				held_ink = GREEN
 			"NavButton":
-				held_ink = PAPER
+				held = box(Color("fff0c9"), GOLD, 12)
+				held.set_border_width_all(2)
+				held_ink = GREEN
 		t.set_stylebox("normal", name, rest)
 		t.set_stylebox("hover", name, over)
 		t.set_stylebox("pressed", name, held)
 		t.set_stylebox("hover_pressed", name, held)
-		t.set_stylebox("focus", name, ring)
+		if name in ["SideButton", "NavButton"]:
+			var light := ring.duplicate() as StyleBoxFlat
+			light.border_color = GOLD
+			t.set_stylebox("focus", name, light)
+		else:
+			t.set_stylebox("focus", name, ring)
 		t.set_stylebox("disabled", name, box(GROUND if kind[1] != Color.TRANSPARENT else Color.TRANSPARENT, LINE if (kind[3] as Color).a > 0.0 else Color.TRANSPARENT))
 		for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
 			t.set_color(state, name, kind[4])
@@ -207,68 +232,79 @@ static func _switch(on: bool) -> ImageTexture:
 	return _switches[on]
 
 
-## The six signs of the side menu, in lines of one weight.
+## A painted stamp from the same atlas the child knows. A cream setting
+## keeps its silhouette distinct on the dark cloth.
 class Sign:
 	extends Control
-	var kind := ""
-	var ink := PAPER
+	const MARKS := {"grid": "home", "calendar": "calendar", "book": "book",
+		"bars": "tree", "people": "heart", "sliders": "settings"}
+	var kind: String
 
-	func _init(what: String, side := 26.0) -> void:
-		kind = what
+	func _init(what: String, side := 40.0) -> void:
+		kind = MARKS.get(what, what)
 		custom_minimum_size = Vector2(side, side)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 	func _draw() -> void:
-		var u := size.x / 24.0
-		var line := func(points_of: Array) -> void:
-			draw_polyline(PackedVector2Array(points_of.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1]) * u)), ink, 2.0 * u, true)
-		var frame := func(x: float, y: float, w: float, h: float) -> void:
-			line.call([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y - 1]])
-		match kind:
-			"grid":
-				for at: Array in [[4, 4], [14, 4], [4, 14], [14, 14]]:
-					frame.call(at[0], at[1], 6, 6)
-			"calendar":
-				frame.call(4, 6, 16, 14)
-				line.call([[4, 11], [20, 11]])
-				line.call([[8.5, 3], [8.5, 8]])
-				line.call([[15.5, 3], [15.5, 8]])
-			"book":
-				line.call([[12, 7], [9, 5], [3, 5], [3, 18], [9, 18], [12, 20], [15, 18], [21, 18], [21, 5], [15, 5], [12, 7], [12, 20]])
-			"bars":
-				line.call([[3, 20], [21, 20]])
-				for bar: Array in [[7, 13], [12, 8], [17, 4]]:
-					line.call([[bar[0], 20], [bar[0], bar[1]]])
-			"people":
-				draw_arc(Vector2(9, 8) * u, 3.5 * u, 0, TAU, 24, ink, 2.0 * u, true)
-				draw_arc(Vector2(9, 20) * u, 6.5 * u, PI, TAU, 20, ink, 2.0 * u, true)
-				draw_arc(Vector2(17, 10) * u, 2.6 * u, 0, TAU, 20, ink, 2.0 * u, true)
-				draw_arc(Vector2(17, 20) * u, 4.6 * u, -PI * 0.55, 0, 14, ink, 2.0 * u, true)
-			"sliders":
-				for bar: Array in [[6, 15], [12, 8], [18, 14]]:
-					line.call([[3, bar[0]], [21, bar[0]]])
-					draw_circle(Vector2(bar[1], bar[0]) * u, 3.0 * u, ink)
+		var c := size * .5
+		var r := minf(c.x, c.y)
+		draw_circle(c, r, Color("c8984f"), true, -1, true)
+		draw_circle(c, r - 1.6, Color("fff2d3"), true, -1, true)
+		Icon.draw(self, kind, Rect2(c - Vector2.ONE * (r - 3), Vector2.ONE * (r * 2 - 6)))
 
 
-## How much of something, as a thin bar beside the number that says it.
+## A cloth binding along the edge of the page. No frame processing.
+class Binding:
+	extends PanelContainer
+
+	func _draw() -> void:
+		draw_rect(Rect2(size.x - 6, 0, 6, size.y), Color("082f29"))
+		draw_rect(Rect2(size.x - 4, 0, 2, size.y), Color("bc9459"))
+		for x: float in [6.0, size.x - 11.0]:
+			draw_dashed_line(Vector2(x, 0), Vector2(x, size.y), Color("edca8685"), 1.4, 5)
+		for y in range(10, int(size.y), 24):
+			for x in range(18 + (y / 24 % 2) * 12, int(size.x) - 14, 24):
+				draw_circle(Vector2(x, y), 1.2, Color("ffefab14"))
+
+
+## Draw only on resize. The fill ends exactly at the fraction, including
+## very small values. The hatched part is practice, the solid part independent.
 class Bar:
 	extends Control
-	var part := 0.0
-	var strong := 1.0 # of the whole: this much of it in the full colour
+	var part: float
+	var strong: float
+	var shade: Color
 
-	func _init(of_one: float, full := 1.0) -> void:
+	func _init(of_one: float, full := 1.0, colour := ACTIVE) -> void:
 		part = clampf(of_one, 0.0, 1.0)
-		strong = minf(clampf(full, 0.0, 1.0), part)
-		custom_minimum_size = Vector2(90, 8)
+		strong = clampf(full, 0.0, part)
+		shade = colour
+		custom_minimum_size = Vector2(90, 15)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		draw_style_box(Flat.box(LINE, Color.TRANSPARENT, 4, 0, 0), Rect2(Vector2.ZERO, size))
-		if part > 0.0:
-			draw_style_box(Flat.box(GREEN if strong >= part else SOFT, Color.TRANSPARENT, 4, 0, 0), Rect2(0, 0, maxf(size.x * part, size.y * (1.75 if strong > 0.0 else 1.0)), size.y))
-			if strong > 0.0 and strong < part:
-				draw_style_box(Flat.box(GREEN, Color.TRANSPARENT, 4, 0, 0), Rect2(0, 0, maxf(size.x * strong, size.y), size.y))
+		var r := size.y * .5
+		draw_style_box(Flat.box(TRACK, Color("d6c6aa"), int(r), 0, 0), Rect2(Vector2.ZERO, size))
+		if part <= 0:
+			return
+		var end := size.x * part
+		var solid := size.x * strong
+		if strong < part:
+			draw_style_box(Flat.box(SOFT, Color.TRANSPARENT, int(r), 0, 0), Rect2(0, 0, end, size.y))
+			var x := solid + r
+			while x + r < end - 2:
+				draw_line(Vector2(x, size.y - 2), Vector2(x + r, 2), Color("ffe8b282"), 3, true)
+				x += 11.0
+		if solid > 0:
+			var fill := Flat.box(shade, Color.TRANSPARENT, int(r), 0, 0)
+			if solid < end:
+				fill.corner_radius_top_right = 0
+				fill.corner_radius_bottom_right = 0
+			draw_style_box(fill, Rect2(0, 0, solid, size.y))
+		if end > 2 * r:
+			draw_line(Vector2(r, 3), Vector2(end - r, 3), Color("ffffff4d"), 1.6, true)
 
 
 ## A box to tick, with a finger's room around it.
@@ -292,3 +328,71 @@ class Tick:
 		draw_style_box(paint, Rect2(at, Vector2(side, side)))
 		if button_pressed:
 			draw_polyline(PackedVector2Array([at + Vector2(7, 14.5), at + Vector2(12, 19.5), at + Vector2(21.5, 9)]), PAPER, 3.0, true)
+
+
+## A vignette from the four calendar paintings. Crop one season around the
+## middle of its landscape and let the paper show through by the words.
+class Landscape:
+	extends PanelContainer
+	const Fit := preload("res://scripts/ui/painting_fit.gd")
+	var art := preload("res://scripts/ui/storybook.gd").art("seasons")
+	var season: int
+
+	func _init(value: String) -> void:
+		season = maxi(0, ["Spring", "Summer", "Autumn", "Winter"].find(value))
+		custom_minimum_size.y = 128
+		add_theme_stylebox_override("panel", Flat.box(Color("fff5d9"), Color("d0aa67"), 15, 20, 12))
+
+	func _draw() -> void:
+		var dest := Rect2(size.x * .4, 0, size.x * .6, size.y)
+		var tile := art.get_size() / 2
+		var src := Fit.crop(Rect2(Vector2(season % 2, season / 2) * tile, tile).grow(-2), dest.size)
+		# The right corners follow the gold keyline of the panel.
+		var pts := PackedVector2Array([dest.position])
+		var uv := PackedVector2Array()
+		var r := 15.0
+		for end in 2:
+			var center := Vector2(size.x - r, size.y - r if end else r)
+			for i in 9:
+				pts.append(center + Vector2.from_angle((end - 1 + i / 8.0) * PI / 2) * r)
+		pts.append(Vector2(dest.position.x, dest.end.y))
+		for point in pts:
+			uv.append((src.position + (point - dest.position) / dest.size * src.size) / art.get_size())
+		draw_polygon(pts, PackedColorArray([Color.WHITE]), uv, art)
+		var edge := dest.position.x + dest.size.x * .46
+		var cream := Color("fff5d9")
+		var clear := Color(cream, 0)
+		draw_polygon(PackedVector2Array([dest.position, Vector2(edge, 0), Vector2(edge, size.y), pts[-1]]),
+			PackedColorArray([cream, clear, clear, cream]))
+		var frame := Flat.box(Color.TRANSPARENT, Color("c79b58"), 15, 0, 0)
+		frame.draw_center = false
+		frame.set_border_width_all(2)
+		draw_style_box(frame, Rect2(Vector2.ZERO, size))
+
+
+## A strand's individual skills use the same key as its total. A future
+## lesson has no empty progress marker to fill.
+class Stage:
+	extends Control
+	var kind: String
+	var available: bool
+
+	func _init(state: String, offered: bool) -> void:
+		kind = state
+		available = offered
+		custom_minimum_size = Vector2(53, 42)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c := Vector2(21, 21)
+		if kind.is_empty():
+			if available:
+				draw_arc(c, 13, 0, TAU, 32, Color("c4b493"), 2, true)
+			return
+		var done := kind == "yes"
+		draw_circle(c, 19, ACTIVE if done else SOFT, true, -1, true)
+		if done:
+			draw_polyline(PackedVector2Array([Vector2(12, 21), Vector2(18, 27), Vector2(31, 14)]), PAPER, 4, true)
+		else:
+			Icon.draw(self, kind, Rect2(6, 6, 30, 30))

@@ -14,4 +14,11 @@ func build() -> void:
 		title = "%s: %s" % [Registry.subject_name(Curriculum.SHELVES.get(args.subject, "")), strand.label]
 		for s: Dictionary in strand.skills:
 			var under := tr(skill_words(learner, s.id)) if s.status == "existing" or learner.worked_on(s.id) else tr("No lesson in the game yet")
-			row(box, s.label, "%s  ·  %s" % [Registry.level_short(s.level), under], func() -> void: desk.go("skill", {"skill": s.id})).set_meta(&"skill", s.id)
+			var line := row(box, s.label, "%s  ·  %s" % [Registry.level_short(s.level), under], func() -> void: desk.go("skill", {"skill": s.id}))
+			line.set_meta(&"skill", s.id)
+			var part := line.get_child(0)
+			var state := "yes" if learner.shown_alone(s.id) else "seedling" if learner.worked_on(s.id) or learner.has(s.id, "encountered") else ""
+			# Keep the wording too. An open circle marks a skill still to try.
+			var mark := Look.Stage.new(state, s.status == "existing")
+			part.add_child(mark)
+			part.move_child(mark, 0)

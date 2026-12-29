@@ -5,6 +5,8 @@ extends "res://scripts/ui/academy/academy_page.gd"
 ## rest. Counts of things that happened: no score, no ranking, nothing is late.
 
 const FEW := 5
+const Portraits := preload("res://scripts/ui/orchard/orchard_portraits.gd")
+const TREES := {"math": "math", "reading": "reading", "nature": "nature", "maps": "geography", "making": "art", "bible": "scripture"}
 
 var _map: Curriculum
 var _learner: RefCounted
@@ -15,7 +17,7 @@ func build() -> void:
 	_map = Registry.map() as Curriculum
 	_learner = desk.learner()
 	foot("Add lesson", func() -> void: desk.go("lessons"), "AddLesson")
-	_journey()
+	journey_meters()
 	_subjects()
 	var both := halves(1.2)
 	_coming(both[0])
@@ -23,64 +25,66 @@ func build() -> void:
 	_units(both[1])
 
 
-## Calendar position, different activities finished and places actually visited.
-## Always read the selected garden, including when another child is playing.
-func _journey() -> void:
-	var total := int(Content.days.keys().max())
-	var heading := tr("Garden day %d of %d") % [child.day, total] if child.day <= total else tr("Garden day %d") % child.day
-	var chapter := str(Content.get_day(child.day).get("arc", ""))
-	if not chapter.is_empty():
-		heading += "  ·  " + tr(chapter)
-	var stats := journey(child.progress, child.garden.get("discovery", {}))
-	var text := tr("%d of %d activities finished") % [stats.finished, stats.activities]
-	text += "  ·  " + tr("%d of %d regions visited beyond the valley") % [stats.visited, stats.regions]
-	var line := row(list(), heading, text, func() -> void: desk.go("work"))
-	line.name = "Journey"
-	var part := line.get_child(0)
-	part.add_child(Look.Bar.new(stats.finished / maxf(stats.activities, 1.0)))
-	part.move_child(part.get_child(-1), 1)
-
-
-## Repeat play and lessons shared between subjects count once. Bible stories
-## and prayer have their own place and never contribute to this progress bar.
-static func journey(progress: Dictionary, discovered: Dictionary) -> Dictionary:
-	var out := {"finished": 0, "activities": 0, "visited": 0, "regions": 0}
-	for lesson: Dictionary in Registry.all().values():
-		if lesson.quiet:
-			continue
-		out.activities += 1
-		out.finished += int(progress.get(lesson.id, {}).get("times", 0) > 0)
-	for place: Dictionary in Content.get_world("regions").get("regions", []):
-		if place.get("world_map", false) and place.get("reachable", true):
-			out.regions += 1
-			out.visited += int(discovered.has(place.id))
-	return out
-
-
 func _subjects() -> void:
-	var box := list("Subjects", self, "Explored: met in any lesson. On their own: done without help at least once.")
+	var title_row := HFlowContainer.new()
+	title_row.add_theme_constant_override("h_separation", 24)
+	add_child(title_row)
+	words(title_row, "Subjects", "PromptLabel").autowrap_mode = TextServer.AUTOWRAP_OFF
+	skill_key(title_row)
+	var box := grid(1 if Look.roomy() else 2)
 	box.name = "Subjects"
+	box.add_theme_constant_override("h_separation", 14)
+	box.add_theme_constant_override("v_separation", 12)
 	var left := new_lessons()
 	for s: Array in Registry.SUBJECTS:
 		var shelf: String = s[0]
-		var open := func() -> void: desk.go("curriculum", {"shelf": shelf})
-		var line: HBoxContainer
+		var panel := PanelContainer.new()
+		panel.set_meta(&"shelf", shelf)
+		panel.add_theme_stylebox_override("panel", Look.page(Look.PAPER, 14, 10))
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.add_child(panel)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 13)
+		panel.add_child(line)
+		var icon := TextureRect.new()
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(90, 90)
+		icon.texture = Portraits.tree(TREES[shelf])
+		line.add_child(icon)
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(details)
+		var name_line := HBoxContainer.new()
+		details.add_child(name_line)
+		var heading := words(name_line, s[1], "PromptLabel")
+		heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var arrow := words(name_line, "›", "PromptLabel")
+		arrow.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var record: String
 		if shelf == "bible":
 			var heard: int = _learner.scripture().filter(func(p: Dictionary) -> bool: return p.heard > 0).size()
-			line = row(box, tr(s[1]), (tr("1 story heard") if heard == 1 else tr("%d stories heard") % heard) + "  ·  " + tr("%d to choose from") % _map.passages.values().filter(func(p: Dictionary) -> bool: return p.get("materials", []).any(Curriculum.is_activity)).size(), open)
+			record = tr("1 story heard") if heard == 1 else tr("%d stories heard") % heard
+			small(details, record)
+			var many := _map.passages.values().filter(func(p: Dictionary) -> bool: return p.get("materials", []).any(Curriculum.is_activity)).size()
+			small(details, tr("%d stories to choose from") % many)
 		else:
 			var here := so_far(shelf)
-			var new: int = left.get(shelf, 0)
-			var said := PackedStringArray([tr("%d of %d skills explored") % [here.met, here.all]])
-			if here.alone > 0:
-				said.append(tr("%d on their own") % here.alone)
-			said.append(tr("1 new lesson left") if new == 1 else tr("%d new lessons left") % new)
-			line = row(box, tr(s[1]), "  ·  ".join(said), open)
-			var part := line.get_child(0)
-			var bar := Look.Bar.new(here.met / maxf(here.all, 1.0), here.alone / maxf(here.all, 1.0))
-			part.add_child(bar)
-			part.move_child(bar, 1)
-		line.set_meta(&"shelf", shelf)
+			var fresh: int = left.get(shelf, 0)
+			var total := maxf(1, here.all)
+			var meter := Look.Bar.new(here.met / total, here.alone / total)
+			meter.name = "SkillFill"
+			details.add_child(meter)
+			record = tr("%d of %d explored") % [here.met, here.all] + "  ·  " + tr("%d on their own") % here.alone
+			var counts := small(details, record)
+			counts.add_theme_color_override("font_color", Look.INK)
+			small(details, tr("1 new lesson left") if fresh == 1 else tr("%d new lessons left") % fresh)
+		var open := tap(panel, "", func() -> void: desk.go("curriculum", {"shelf": shelf}), "RowButton")
+		open.name = "Open_" + shelf
+		open.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		open.set_meta(&"spoken", tr(s[1]) + ". " + record)
+		open.set_meta(&"row", s[1])
 
 
 ## Lessons this child hasn't finished yet, for each subject.
