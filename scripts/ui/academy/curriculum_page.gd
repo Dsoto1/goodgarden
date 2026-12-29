@@ -28,6 +28,7 @@ func build() -> void:
 
 
 func _shelf(shelf: String) -> void:
+	skill_key(flow())
 	var here := list(Registry.subject_name(shelf))
 	level_choice(setting(here, "Level"), shelf)
 	var subjects := _map.subjects.keys().filter(func(id: String) -> bool: return Curriculum.SHELVES.get(id) == shelf)
@@ -53,14 +54,21 @@ func _shelf(shelf: String) -> void:
 
 
 func _strand(into: Control, subject: String, strand: Dictionary) -> void:
-	var all: Array = strand.skills
+	# Use the same denominator as the subject above. Future lessons remain
+	# visible on the next page, so parents can still add their own work.
+	var all: Array = strand.skills.filter(func(s: Dictionary) -> bool: return s.status == "existing")
 	var met := all.filter(func(s: Dictionary) -> bool: return _learner.has(s.id, "encountered") or _learner.worked_on(s.id)).size()
 	var alone := all.filter(func(s: Dictionary) -> bool: return _learner.shown_alone(s.id)).size()
 	var said := tr("%d of %d skills started") % [met, all.size()] + ("  ·  " + tr("%d done alone") % alone if alone > 0 else "")
+	if all.is_empty():
+		said = tr("No lessons in the game yet")
 	var line := row(into, strand.label, said, func() -> void: desk.go("strand", {"subject": subject, "strand": strand.id}))
 	line.set_meta(&"strand", "%s.%s" % [subject, strand.id])
+	if all.is_empty():
+		return
 	var part := line.get_child(0)
-	var bar := Look.Bar.new(met / float(all.size()))
+	var bar := Look.Bar.new(met / float(all.size()), alone / float(all.size()))
+	bar.custom_minimum_size.x = 162
 	part.add_child(bar)
 	part.move_child(bar, 1)
 

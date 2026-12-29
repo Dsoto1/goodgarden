@@ -89,7 +89,7 @@ func card(name_of := "", into: Control = self, fill := Look.PAPER) -> VBoxContai
 ## A card whose lines reach from edge to edge.
 func list(name_of := "", into: Control = self, under := "") -> VBoxContainer:
 	var paper := PanelContainer.new()
-	var box := Look.box(Look.PAPER, Look.LINE, 10, 1, 1)
+	var box := Look.page()
 	paper.add_theme_stylebox_override("panel", box)
 	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	into.add_child(paper)
@@ -615,3 +615,139 @@ func day_tile(into: Control, date: String, top: String, under: String, on: bool,
 	for state: String in ["pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(state, Look.box(Look.TINT, Look.GREEN, 8, 6, 6))
 	return b
+
+
+## Repeat play and lessons shared between subjects count once. Bible stories
+## and prayer have their own place and never contribute to this progress bar.
+static func journey(progress: Dictionary, discovered: Dictionary) -> Dictionary:
+	var out := {"finished": 0, "activities": 0, "visited": 0, "regions": 0}
+	for lesson: Dictionary in Registry.all().values():
+		if lesson.quiet:
+			continue
+		out.activities += 1
+		out.finished += int(progress.get(lesson.id, {}).get("times", 0) > 0)
+	for place in _regions():
+		out.regions += 1
+		out.visited += int(discovered.has(place.id))
+	return out
+
+
+## The same story day and completion counts on Overview and Progress.
+## Stay on the page to see a chapter or the list of places in this garden.
+func journey_meters() -> void:
+	var stats := journey(child.progress, child.garden.get("discovery", {}))
+	var total := int(Content.days.keys().max())
+	var panel := PanelContainer.new()
+	panel.name = "Journey"
+	panel.add_theme_stylebox_override("panel", Look.page(Look.PAPER, 17, 12))
+	add_child(panel)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 20)
+	var stack := VBoxContainer.new()
+	panel.add_child(stack)
+	stack.add_child(line)
+	var info := VBoxContainer.new()
+	info.name = "Details"
+	info.hide()
+	stack.add_child(info)
+	_meter(line, info, "sun", "Garden day", child.day, total, Color("d58a22"))
+	_meter(line, info, "seedling", "Activities finished", stats.finished, stats.activities, Look.ACTIVE)
+	_meter(line, info, "map", "Regions visited", stats.visited, stats.regions, Look.BLUE)
+
+
+func _meter(line: HBoxContainer, info: VBoxContainer, picture: String, title_text: String, have: int, total: int, colour: Color) -> void:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	line.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 9)
+	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(top)
+	var stamp := Icon.Glyph.new(picture, 48)
+	stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(stamp)
+	var pair := VBoxContainer.new()
+	pair.add_theme_constant_override("separation", 0)
+	pair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pair.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(pair)
+	var label := small(pair, title_text)
+	label.add_theme_font_override("font", Look.font(true))
+	var count := words(pair, tr("%d of %d") % [have, total] if have <= total else str(have), "PromptLabel")
+	count.name = "Count_" + picture
+	count.add_theme_font_size_override("font_size", Look.points(30))
+	count.add_theme_color_override("font_color", Color("935307") if picture == "sun" else Look.GREEN if picture == "seedling" else Color("255780"))
+	var arrow := words(top, "›", "PromptLabel")
+	arrow.autowrap_mode = TextServer.AUTOWRAP_OFF
+	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var track := Look.Bar.new(float(have) / maxi(total, 1), 1.0, colour)
+	track.name = "Meter_" + picture
+	box.add_child(track)
+	var hit := _button("", "RowButton")
+	hit.name = "Details_" + picture
+	hit.set_meta(&"spoken", tr(title_text) + ". " + count.text)
+	_does(hit, _detail.bind(picture, info))
+	panel.add_child(hit)
+
+
+func _detail(picture: String, info: VBoxContainer) -> void:
+	if picture == "seedling":
+		desk.go("work", {"deep": true})
+		return
+	for item in info.get_children():
+		info.remove_child(item)
+		item.queue_free()
+	info.visible = not (info.visible and info.get_meta(&"showing", "") == picture)
+	info.set_meta(&"showing", picture)
+	if not info.visible:
+		return
+	if picture == "map":
+		var visited := PackedStringArray()
+		var later := PackedStringArray()
+		var known: Dictionary = child.garden.get("discovery", {})
+		for place in _regions():
+			if known.has(place.id):
+				visited.append(tr(place.name))
+			else:
+				later.append(tr(place.name))
+		if not visited.is_empty():
+			words(info, tr("Visited") + "  ·  " + ", ".join(visited))
+		if not later.is_empty():
+			small(info, tr("Still to visit") + "  ·  " + ", ".join(later))
+		return
+	var chapters := preload("res://scripts/trial_garden.gd").chapters()
+	for i in chapters.size():
+		if chapters[i].to < child.day:
+			continue
+		words(info, tr("Now") + "  ·  " + _chapter(chapters[i]))
+		if i + 1 < chapters.size():
+			small(info, tr("Next") + "  ·  " + _chapter(chapters[i + 1]))
+		return
+	words(info, "The last chapter is finished. The garden stays open.")
+
+
+static func _regions() -> Array:
+	var regions: Array = Content.get_world("regions").get("regions", [])
+	return regions.filter(func(place: Dictionary) -> bool: return place.get("world_map", false) and place.get("reachable", true))
+
+
+func _chapter(c: Dictionary) -> String:
+	return tr(c.name) + "  ·  " + tr("Days %d to %d") % [c.from, c.to]
+
+
+## The key follows the same two fills down into each strand.
+func skill_key(into: Control) -> void:
+	for entry: Array in [[1.0, "On their own"], [0.0, "Introduced or practicing"]]:
+		var key := HBoxContainer.new()
+		key.add_theme_constant_override("separation", 8)
+		into.add_child(key)
+		var sample := Look.Bar.new(1, entry[0])
+		sample.custom_minimum_size.x = 34
+		key.add_child(sample)
+		var label := small(key, entry[1])
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

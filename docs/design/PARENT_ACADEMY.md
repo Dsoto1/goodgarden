@@ -2,9 +2,9 @@
 
 The one place for grown-ups: what each child has done, what is scheduled, the lessons there are, and every setting. It serves a family that only wants to look in as well as one that teaches at home. The child goes on living in the village and never sees a checklist.
 
-**Status:** redrawn on 26 December as one plain workspace, at the owner's wish: “more professional and easy to navigate for the parents … super simple for them to see what they need to see when they need it, menus have true purpose”. It follows version 4 of the [learning contract](LEARNING_CONTRACT.md) and opens straight behind the grown-ups' gate or PIN.
+**29 December, for lead review.** The [parent journal](../review/PARENT_STORYBOOK.md) brings the village's art back into the six sections. Keep the actions direct, the records clear and the artwork tied to the child or subject. The Academy follows version 4 of the [learning contract](LEARNING_CONTRACT.md) and opens behind the grown-ups' gate or PIN.
 
-![Overview](../screenshots/academy_overview.jpg)
+![Overview](../review/parent-storybook/overview.jpg)
 
 ## Where things are
 
@@ -22,8 +22,8 @@ The menu at the side is on every page, with the child's name above it. Six secti
 Rules for whoever adds to it:
 
 - **One home for each thing.** A new page is a tab of a section, or opens from one. A seventh section needs a very good reason.
-- **Plain words, short ones.** “Schedule”, “Assign”, “Completed”. No garden language, no painted frame, no stamps. The child's pages (a lesson, the letter, the page after a lesson) keep the storybook look: `AcademyPanel.storybook()`.
-- **The page's main button stands beside its name** (`foot()`), one green one at most. Everything else is white.
+- **Plain words, short ones.** “Schedule”, “Assign”, “Completed”. Use pictures alongside the words so the same objects are easy to find across pages. The child's pages (a lesson, the letter, the page after a lesson) keep the storybook look: `AcademyPanel.storybook()`.
+- **The page's main button stands beside its name** (`foot()`), one green one at most. Secondary actions sit on cream paper. Show selection with a border and a change of fill.
 - **A list has one tap area per row**, with at most a few buttons at its end. A tick box marks something as done.
 - **A change says what it did**, in a dark line at the foot with **Undo**. There is no such line when there is nothing to say.
 
@@ -31,20 +31,24 @@ What went together: the old Parent Garden page with its six tabs and the Academy
 
 ## What a parent can see at a glance
 
+**Overview** starts with the selected garden's season and chapter. Touch **Garden day** to see the chapters, **Activities finished** to read the record, or **Regions visited** to see places visited and places still to go. These same three meters sit at the top of Progress. The purple bar under Today fills as planned work is completed. It leaves skipped items out. The sample garden is separate from all of these counts.
+
 **Progress → Summary** answers six questions on one page, for any child, also one whose garden is closed:
 
 | Question | Where it stands |
 |---|---|
 | What has my child explored? | **Subjects**: skills met, out of those the game has work for |
-| What do they do on their own? | the dark part of each subject's bar, and **Does on their own**: each skill leads to the days it was seen |
+| What do they do on their own? | the solid teal part of each subject's bar, and **Does on their own**: each skill leads to the days it was seen |
 | What is left? | new lessons in each subject; tap it for every strand and skill |
 | When and where does it come? | **Coming up in the garden**: the garden day, how many days from now, the place. Every lesson also says **Where** and **When** |
 | How do I start it now? | a tap on the lesson: **Start with Anna**, **Add to today**, **Assign…** |
 | Which milestones are reached? | **Units**: finished ones with their date, for good, and those in progress |
 
+Each subject and strand counts skills with existing work in the game. A solid teal section shows skills demonstrated independently, a striped gold section shows the rest of those explored, and the unfilled section shows what is new. The numbers beside each bar are readable without color. A lesson can touch several skills and a skill can have many lessons. The number of new lessons is a separate count.
+
 It reads the same `Learner`, `Lessons` and `learning.units_done` as everything else and keeps nothing. Explored, helped, alone and used elsewhere stay four different things. Bible stories are counted as heard and nothing more. There is no percentage, no comparison and no word for "late".
 
-![Progress, Summary](../screenshots/academy_progress.jpg)
+![Progress, Summary](../review/parent-storybook/progress.jpg)
 
 ## The way through it
 
@@ -198,15 +202,16 @@ A garden begun anew has another identity and never shows an old plan. Every valu
 
 The library's texts are in English and go through `tr`, like the rest of the game. Whatever a parent writes is never translated.
 
-## For Astra
+## Visual direction
 
-**The owner decided the look of these pages on 26 December: professional, plain, no storybook dress.** So the grown-ups' pages need no paintings, stamps or stationery any more. Please don't bring them back without asking the owner.
-
-- **`look.gd`** holds all of it: ten colours, the letters, boxes and six line signs for the menu. Fine-tuning colour, spacing and type there changes every page.
+- **`look.gd`** sets the paper, binding, lettering, illustrated menu, seasonal scene, progress bars and individual skill marks. Reuse existing pictures at their natural proportions. Keep the forms easy to scan.
+- **`academy_page.gd`** shares `journey_meters()` and `skill_key()` across pages. Pair every fill with text. No new grades or data saved.
 - **What a child sees** would still gain from being drawn: the note from home (`InvitationCard.show_note`, today the letter's paper) and the page after a lesson together (`hand_back.gd`, today the meadow with the lesson's stamp). Both have room for a small scene.
 - Words must stay live text in the largest letters. Rows grow taller when a title wraps.
 - A printed page is plain HTML in `learning_report.gd`, ready for a letterhead. Certificates would start from `LearningReport.build`.
 
 ## Tests
+
+The [parent touch walk](../review/PARENT_STORYBOOK.md#testing) follows a fictional family from Overview into one skill group, including the chapter and map details and a return from completed work.
 
 `tests/parent_academy.gd` and `tests/parent_academy_steps.gd` run inside the full suite (`test_parent_academy`): dates, the catalog against the real content, a supplied curriculum, evidence, every planner operation and its Undo, damaged and newer plans, units, three children kept apart, letters, the printed page, practice and the way back from it, the side menu on every section and tab, the Overview for open, closed and missing gardens, and 34 views at two letter sizes, each measured against the room beside the menu. Two throwaway garden files follow: a unit given to an open and a closed garden, the closed file untouched, the plan moving in later, the real letter, and a lesson remembered and ticked. `tests/learning.gd` holds the letter and the note, `tests/garden_safety.gd` units in copies.

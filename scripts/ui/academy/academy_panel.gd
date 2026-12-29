@@ -68,8 +68,8 @@ func open_academy(slot := 0, first := "home", with := {}) -> void:
 	halves.add_theme_constant_override("separation", 0)
 	halves.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(halves)
-	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", Look.box(Look.SIDE, Color.TRANSPARENT, 0, 12, 16))
+	var bar := Look.Binding.new()
+	bar.add_theme_stylebox_override("panel", Look.box(Look.SIDE, Color.TRANSPARENT, 0, 15, 14))
 	halves.add_child(bar)
 	_side = VBoxContainer.new()
 	_side.add_theme_constant_override("separation", 4)
@@ -235,7 +235,10 @@ func _menu() -> void:
 		c.queue_free()
 	_side.custom_minimum_size.x = SIDE + 90 * (Look.scale() - 1.0)
 	var name_of := UiStyle.label(tr("Parent Academy"), "SmallLabel")
-	name_of.add_theme_color_override("font_color", Color("b7cdc6"))
+	name_of.add_theme_color_override("font_color", Look.GOLD)
+	name_of.add_theme_font_override("font", UiStyle.font())
+	name_of.add_theme_font_size_override("font_size", mini(34, Look.points(29)))
+	name_of.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_of.custom_minimum_size.y = 30
 	_side.add_child(name_of)
 	if not child.is_empty():
@@ -253,7 +256,7 @@ func _menu() -> void:
 		who.item_selected.connect(func(i: int) -> void: switch_child(children[i]), CONNECT_DEFERRED)
 		_side.add_child(who)
 		var about := UiStyle.label("%s  ·  %s" % [tr("Day %d") % child.day, Registry.level_short(child.level)], "SmallLabel")
-		about.add_theme_color_override("font_color", Color("b7cdc6"))
+		about.add_theme_color_override("font_color", Color("e7e9cd"))
 		about.custom_minimum_size.y = 38
 		_side.add_child(about)
 	var here := section_of(_root())
@@ -270,17 +273,21 @@ func _menu() -> void:
 		b.pressed.connect(go.bind(s[0]), CONNECT_DEFERRED)
 		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			var wide := theme.get_stylebox(state, "NavButton").duplicate() as StyleBox
-			wide.content_margin_left = 52
+			wide.content_margin_left = 61
 			b.add_theme_stylebox_override(state, wide)
 		var mark := Look.Sign.new(s[2])
 		mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-		mark.offset_left = 14
-		mark.offset_right = 40
-		mark.offset_top = -13
-		mark.offset_bottom = 13
+		mark.offset_left = 10
+		mark.offset_right = 50
+		mark.offset_top = -20
+		mark.offset_bottom = 20
 		b.add_child(mark)
 		_side.add_child(b)
-	var gap := Control.new()
+	var gap := TextureRect.new()
+	gap.texture = preload("res://scripts/ui/orchard/orchard_portraits.gd").tree("orchard")
+	gap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	gap.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_side.add_child(gap)
 	var out := Button.new()

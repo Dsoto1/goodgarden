@@ -294,6 +294,15 @@ static func _pages(suite: Node) -> void:
 static func _summary(suite: Node, desk: Control, map: Curriculum) -> void:
 	var page: Control = desk.page
 	suite.eq(_with(desk, &"shelf").map(func(c: Control) -> String: return c.get_meta(&"shelf")), Registry.SUBJECTS.map(func(s: Array) -> String: return s[0]), "every subject has a line")
+	for panel in _with(desk, &"shelf"):
+		var shelf: String = panel.get_meta(&"shelf")
+		var meter := panel.find_child("SkillFill", true, false) as Control
+		if shelf == "bible":
+			suite.check(meter == null, "stories always have a count and no skill bar")
+			continue
+		var evidence: Dictionary = page.so_far(shelf)
+		var total := maxf(1, evidence.all)
+		suite.check(meter and is_equal_approx(meter.strong, evidence.alone / total) and is_equal_approx(meter.part, evidence.met / total) and meter.strong <= meter.part, "%s counts independent skills within explored ones" % shelf)
 	var so: Dictionary = page.so_far("math")
 	suite.check(so.all == map.skills.keys().filter(func(id: String) -> bool: return map.status(id) == "existing" and Curriculum.SHELVES.get(map.skill(id).subject) == "math").size() and so.alone > 0 and so.met >= so.alone and so.met < so.all, "explored and done alone are told apart %s" % [so])
 	suite.check(page.new_lessons().math == Registry.find({"subject": "math", "seen": "new"}, desk.child.progress, desk.child.day).size(), "the new lessons left are the ones the library finds")
@@ -422,15 +431,33 @@ static func _overview(suite: Node, desk: Control) -> void:
 	for line: Control in _with(desk, &"item"):
 		if line.get_meta(&"item") == id:
 			tick = line.find_child("Tick", true, false)
+	var before: float = desk.page.find_child("DayFill", true, false).part
 	tick.pressed.emit()
 	await suite.frames(2)
 	suite.eq(desk.plan.items[id].state, "done", "one tap says that something of today is done")
+	suite.check(desk.page.find_child("DayFill", true, false).part > before, "ticking a planned lesson fills more of the day")
 	for b: Button in desk.page.find_children("*", "Button", true, false):
 		if b.get_meta(&"row", "") == "Ben":
 			b.pressed.emit()
 			break
 	await suite.frames(3)
 	suite.check(desk.child.name == "Ben" and desk._at.id == "home", "a child's line opens that child")
+	var current := desk.page as Control
+	var totals: Dictionary = current.journey(desk.child.progress, desk.child.garden.get("discovery", {}))
+	suite.check(is_equal_approx(current.find_child("Meter_sun", true, false).part, float(desk.child.day) / int(Content.days.keys().max())), "the calendar follows the child switch")
+	suite.check(is_equal_approx(current.find_child("Meter_seedling", true, false).part, float(totals.finished) / totals.activities), "the activity fill uses the selected garden")
+	suite.check(is_equal_approx(current.find_child("Meter_map", true, false).part, float(totals.visited) / totals.regions), "only visited regions in this garden fill its map")
+	await _tap(suite, desk, "Details_sun")
+	var more := current.find_child("Details", true, false) as Control
+	suite.check(more.visible and more.get_child_count() == 2, "preview this chapter and the next")
+	await _tap(suite, desk, "Details_map")
+	suite.check(more.visible and more.get_child_count() > 0 and more.get_meta(&"showing") == "map", "places replace the chapters")
+	await _tap(suite, desk, "Details_map")
+	suite.check(not more.visible, "tap the same meter to put the list away")
+	await _tap(suite, desk, "Details_seedling")
+	suite.eq(desk._at.id, "work", "activity meter leads to completed work")
+	await _tap(suite, desk, "Back")
+	suite.check(desk._at.id == "home" and desk.child.name == "Ben", "Back remembers whose garden this is")
 	desk.go("work")
 	await suite.frames(2)
 	suite.eq(_with(desk, &"lesson").size(), WeekView.finished(desk.child.progress).size(), "everything a child has finished, though the garden is closed")

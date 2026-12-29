@@ -390,7 +390,7 @@ static func _pages(suite: Node) -> void:
 	desk.go("home")
 	suite.check(_reads(desk.page, "Garden day 64 · Week 10"), "the overview uses the selected garden's day even while another is open")
 	await _tap(suite, desk, "ViewProgress")
-	suite.check(_reads(desk.page, "Garden day 64 of") and _reads(desk.page, "activities finished"), "Ben’s journey follows the selected child")
+	suite.check(_reads(desk.page, "Garden day") and desk.page.find_child("Count_sun", true, false).text == "64 of %d" % int(Content.days.keys().max()) and _reads(desk.page, "Activities finished"), "Ben’s journey follows the selected child")
 	desk.go("lessons")
 	await _tap(suite, desk, "Subject_math")
 	await _tap(suite, desk, "Filters")

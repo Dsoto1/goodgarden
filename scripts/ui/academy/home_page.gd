@@ -1,7 +1,6 @@
 extends "res://scripts/ui/academy/academy_page.gd"
-## The overview: every child in a line, then today and this week for the one
-## chosen. Each part leads to the page that has the rest. Counts only: nothing
-## here ranks children or says that one is behind.
+## The selected garden, today and this week, then the other children.
+## Each part leads to the page that has the rest. No ranks or deadlines.
 
 const Week := preload("res://scripts/academy/week_view.gd")
 
@@ -14,10 +13,10 @@ func build() -> void:
 		return
 	foot("View progress", func() -> void: desk.go("progress"), "ViewProgress", false)
 	foot("Add lesson", func() -> void: desk.go("lessons"), "AddLesson")
-	_notices()
+	_landscape()
+	journey_meters()
 	_samples()
-	if desk.children.size() > 1:
-		_children()
+	_notices()
 	var both := halves(1.45)
 	_today(both[0])
 	_left_over(both[0])
@@ -25,12 +24,42 @@ func build() -> void:
 	_week(both[1])
 	_recent(both[1])
 	_talk(both[1])
+	if desk.children.size() > 1:
+		_children()
+
+
+func _landscape() -> void:
+	var today := Content.get_day(child.day)
+	var season := str(today.get("season", "Spring"))
+	var panel := Look.Landscape.new(season)
+	add_child(panel)
+	var row := HBoxContainer.new()
+	panel.add_child(row)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_stretch_ratio = 1.18
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(column)
+	var heading := tr("Garden %d") % child.slot if child.name == "Garden %d" % child.slot else tr("%s’s garden") % child.name
+	var title_line := own_words(column, heading, "TitleLabel")
+	title_line.add_theme_font_size_override("font_size", Look.points(42))
+	var arc := str(today.get("arc", ""))
+	var chapter := tr(season) if arc.is_empty() else tr(season) + "  ·  " + tr(arc)
+	var note_line := words(column, chapter)
+	note_line.add_theme_color_override("font_color", Color("784115"))
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(space)
 
 
 func _samples() -> void:
 	var hint := tr("Each preview starts fresh with sample progress. Your children’s gardens stay the same.")
 	var box := list()
 	var line := setting(box, "Sample garden", "" if Look.roomy() else hint)
+	var mark := Icon.Glyph.new("butterfly", 42)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(mark)
+	line.move_child(mark, 0)
 	tap(line, "Try a day", _leave_for.bind("open_trial")).name = "AnyDay"
 	tap(line, "Preview Learning Orchard", _leave_for.bind("open_orchard_preview")).name = "Orchard"
 	if Look.roomy():
@@ -72,6 +101,14 @@ func _today(into: Control) -> void:
 	var minutes := plan.minutes_on(today)
 	var box := list(tr("Today, %s") % Dates.words(today), into, tr("About %d min") % minutes if minutes > 0 else "")
 	box.name = "Today"
+	var planned := due.filter(func(item: Dictionary) -> bool: return item.state != "skipped")
+	if not planned.is_empty():
+		var done := planned.filter(func(item: Dictionary) -> bool: return item.state == "done").size()
+		var line := setting(box, tr("%d of %d done today") % [done, planned.size()])
+		var fill := Look.Bar.new(float(done) / planned.size(), 1, Look.PLUM)
+		fill.name = "DayFill"
+		fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(fill)
 	for item in due.slice(0, 5):
 		item_row(box, item)
 	if due.is_empty():
@@ -114,10 +151,16 @@ func _week(into: Control) -> void:
 	var week := Week.stats(child.journal, child.day)
 	var box := card(tr("Garden day %d · Week %d") % [child.day, week.week], into)
 	box.name = "Week"
-	fact(box, "Days played", tr("%d of %d") % [week.days, week.of_days])
-	fact(box, "Activities", str(week.work))
-	fact(box, "Letters read", str(week.letters))
-	fact(box, "Things found", str(week.found))
+	for stat in [["calendar", "Days played", tr("%d of %d") % [week.days, week.of_days]], ["apple", "Activities", str(week.work)], ["letter", "Letters read", str(week.letters)], ["lens", "Things found", str(week.found)]]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		box.add_child(row)
+		row.add_child(Icon.Glyph.new(stat[0], 35))
+		var key := words(row, stat[1])
+		key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var number := words(row, stat[2], "PromptLabel")
+		number.autowrap_mode = TextServer.AUTOWRAP_OFF
 	if not week.stories.is_empty():
 		fact(box, "Bible stories", ", ".join(week.stories))
 
