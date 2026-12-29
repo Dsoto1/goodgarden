@@ -70,6 +70,6 @@ XDG_DATA_HOME="$(mktemp -d)" godot --headless --fixed-fps 60 --path . res://test
 - **The suite:** 10,040 checks and the count guard, no failures, here and on GitHub. This is also the combined count. Content validation found nothing.
 - **Walks:** the parent walk in all four shapes, all 55 pictures of the Academy preview, and the walks of the map, the square, the scrapbook, the market, the lanes and the doors.
 - **By touch in Chromium,** through the real gate: all three meters, Completed work and back, Math → Number, a lesson added, ticked and unticked. **Try a day** opened its page and the child's garden was unchanged to the letter. A finger that starts on a meter or a subject card scrolls the page and opens nothing.
-- **Large print** with a name of fourteen letters fits in portrait. In the menu's list the name's last letter is cut.
+- **Large print** with a name of fourteen letters fits in portrait. In the menu the name lost its last letter; since `f58deea` it gets letters just small enough to stand there whole. Shorter names keep their size. Eight checks came with it (10,048).
 - **The Web build** opened a new and a saved garden with sound and kept both after a reload. The download grows by about 12 KB.
 - **Still open:** a real iPad, and VoiceOver in Safari. Everything here is simulated.
