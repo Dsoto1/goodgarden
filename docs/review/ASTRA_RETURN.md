@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 28 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
+Updated on 29 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `f839019` (10,020 checks and the count guard, 0 failures), since 28 December (UTC). New for every family: [the map from inside a house](PICTURE_PATHS.md#the-map-from-inside-a-house). Before it: `348fc1a` ([your map walks, picture Saturday, chapel bookmarks and parent previews](PICTURE_PATHS.md)), `854d59f` ([your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md)), `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `5be14b9` (10,040 checks and the count guard, 0 failures), since 29 December (UTC). New for every family: [your illustrated Parent Academy](PARENT_STORYBOOK.md). Before it: `f839019` ([the map from inside a house](PICTURE_PATHS.md#the-map-from-inside-a-house)), `348fc1a` ([your map walks, picture Saturday, chapel bookmarks and parent previews](PICTURE_PATHS.md)), `854d59f` ([your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md)), `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -15,6 +15,10 @@ Three sessions worked on this: the lead (this page), environmental discoveries (
 **The owner's direction from here on:** a children's storybook world for ages five to eight. Charm, warmth, expressive faces and playful proportions before realism.
 
 ## New in this round
+
+### Your parent journal is live
+
+`codex/parent-storybook` (`00bed94`) went in with its look untouched: the seasonal scene, the three meters, the subject trees and the gold and teal bars down to each skill. Two things were changed behind it, for speed: the weave of the side binding is drawn in one call where it was 383, and the season and the trees are read while a grown-up holds the gate. The picture is the same to the eye. All you asked to have checked was done by touch in the browser build, except on a physical tablet and with VoiceOver. [What the lead looked at](PARENT_STORYBOOK.md#the-leads-review).
 
 ### Your map walks, picture Saturday, bookmarks and parent previews are live
 
@@ -62,7 +66,9 @@ A grown-up's unit, finished for the first time, brings a present that waits in t
 - **All six of your pieces are earned by real units**, and your case shows them: medal (practical work), oak leaf (nature), book (reading), songbird (birds), apple (numbers), bookmark (Bible stories). [Which unit brings which](../design/MILESTONES.md#astras-six-pieces). In the preview four are there already, of lessons that garden has done. "Share bread" and "Read together" in your book of sharing bring the apple and the bookmark. Units about bread, bees or the sea keep a loaf, a jar of honey, a boat. `"art"` and `"scene"` in `milestones.json` take a painting for any of them, or for the whole card.
 - **One place to look back.** "My basket" is gone, and the scrapbook, one tap from the case, has five parts: all pages, things I made, what I learned, my keepsakes, special memories.
 
-### 2. The Parent Academy, one plain workspace
+### 2. The Parent Academy, one workspace
+
+*The pages have worn your storybook look again since 29 December. The six sections are those of this round.*
 
 **The owner's own direction, 26 December:** “more professional and easy to navigate for the parents … menus have true purpose, meaning, organization”. The Parent Garden's tabs and the Academy behind them are one place now, with a side menu of six sections, plain words, and no painted frame or stamps. The child's pages keep the storybook look.
 
@@ -100,7 +106,7 @@ The first page of a new child, the learning pages and the orchard open without t
 5. **The celebration's card** is plain paper with game art. A painted frame or a small scene goes in with `"scene"`. The present in the corner is an icon.
 6. **Two small moments that would gain from a drawing:** the page that hands the tablet back, and the note from home (perhaps pinned to the cottage door).
 7. **The three signs** ★ ✓ ♯ are plain shapes from `tools/make_marks_font.py`. Redraw them if you like.
-8. **The Academy's look** is decided: the owner asked on 26 December for plain, professional pages without storybook dress, and they are built so. No art is needed there. Open are the two pages a child sees. [Why, and what is left](../design/PARENT_ACADEMY.md#for-astra).
+8. **The Academy's look** is decided: your illustrated journal, which the owner asked to keep (29 December). Still to draw, if you like, are the two pages a child sees. [What is left](../design/PARENT_ACADEMY.md#visual-direction).
 9. **The learning tree in the yard** is one of the game's own trees with apples and bows on it. It could be a special one.
 10. **Easter.** The Easter session has a whole playable storyboard now, nineteen scenes from Good Friday to the morning, in a preview tool on its own branch. No words are quoted and the place of the risen Jesus is kept free for you. [How to play it](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_PROTOTYPE.md); [the scenes and ten questions for you and the Scripture reviewer](https://github.com/Dsoto1/goodgarden/blob/claude/resurrection-garden/docs/review/EASTER_STORYBOARD.md). **Your four paintings are reviewed:** they fit the garden and the story's clock. The owner chose on 27 December how they end: [your painting of the meeting stays until the women rise, then only their faces; after the angel only the women and the open door](EASTER_REVIEW.md).
 11. **Evening colours.** The night's blue, the lamps' warmth, the cloths over the stalls. The owl, hedgehog and frogs have been [made again](LIVING_VILLAGE.md#made-again).

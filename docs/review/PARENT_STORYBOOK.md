@@ -56,3 +56,20 @@ XDG_DATA_HOME="$(mktemp -d)" godot --headless --fixed-fps 60 --path . res://test
 - The parent group passed 874 checks. That includes 20 new checks for the skill fills, today's assignments, sibling changes and the new paths through the three meters. Content validation found zero problems across 225 activities, 253 day entries and 10 dialogues.
 - Full suite on `029fa2b` passed 10,040 checks plus the count guard (10,041 total, zero failures, exit 0). The log contains dummy renderer, scene tree and shutdown diagnostics along with the deliberate save error cases. No GDScript errors appeared. Keep the count floor at 10,040 when testing this branch alone and reconcile it against the combined run at integration.
 - These are desktop checks. Physical touch latency, browser rendering and screen readers still need a device pass. The preview ran without the Linux speech service.
+
+## The lead's review
+
+![Regions on the Overview, the Progress summary, a planned lesson ticked off, and the Number skills, in the browser build](parent-storybook/lead-together.jpg)
+
+*Chromium, by touch, 1024 × 768, a throwaway garden.*
+
+29 December. Merged and live as `5be14b9`. The look is as this branch made it.
+
+- **Changed for speed, not for the eye.** The weave behind the menu was drawn dot by dot: 383 of the 552 drawing calls on Progress. It is one call now, and the pages take 111 to 172, about what they took before the redesign. The seasonal scene and the subject trees are read while a grown-up holds the gate.
+- **First opening,** simulated, 1024 × 768, two runs each: 69 and 75 ms in the version live before, 151 and 173 ms on this branch, 111 and 123 ms now. Later pages take some 10 to 20 ms more than before. The pages use 15 MB of textures, before 7 MB.
+- **The suite:** 10,040 checks and the count guard, no failures, here and on GitHub. This is also the combined count. Content validation found nothing.
+- **Walks:** the parent walk in all four shapes, all 55 pictures of the Academy preview, and the walks of the map, the square, the scrapbook, the market, the lanes and the doors.
+- **By touch in Chromium,** through the real gate: all three meters, Completed work and back, Math → Number, a lesson added, ticked and unticked. **Try a day** opened its page and the child's garden was unchanged to the letter. A finger that starts on a meter or a subject card scrolls the page and opens nothing.
+- **Large print** with a name of fourteen letters fits in portrait. In the menu's list the name's last letter is cut.
+- **The Web build** opened a new and a saved garden with sound and kept both after a reload. The download grows by about 12 KB.
+- **Still open:** a real iPad, and VoiceOver in Safari. Everything here is simulated.

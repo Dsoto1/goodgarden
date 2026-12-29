@@ -2,7 +2,7 @@
 
 The one place for grown-ups: what each child has done, what is scheduled, the lessons there are, and every setting. It serves a family that only wants to look in as well as one that teaches at home. The child goes on living in the village and never sees a checklist.
 
-**29 December, for lead review.** The [parent journal](../review/PARENT_STORYBOOK.md) brings the village's art back into the six sections. Keep the actions direct, the records clear and the artwork tied to the child or subject. The Academy follows version 4 of the [learning contract](LEARNING_CONTRACT.md) and opens behind the grown-ups' gate or PIN.
+**Live since 29 December.** The [parent journal](../review/PARENT_STORYBOOK.md) brings the village's art back into the six sections. Keep the actions direct, the records clear and the artwork tied to the child or subject. The Academy follows version 4 of the [learning contract](LEARNING_CONTRACT.md) and opens behind the grown-ups' gate or PIN.
 
 ![Overview](../review/parent-storybook/overview.jpg)
 
@@ -203,6 +203,8 @@ A garden begun anew has another identity and never shows an old plan. Every valu
 The library's texts are in English and go through `tr`, like the rest of the game. Whatever a parent writes is never translated.
 
 ## Visual direction
+
+**The owner's word, 29 December:** keep the illustrated dashboard and the color-coded skill progress. It takes the place of the plain look asked for on 26 December. Simple navigation and menus with a true purpose stay as asked then.
 
 - **`look.gd`** sets the paper, binding, lettering, illustrated menu, seasonal scene, progress bars and individual skill marks. Reuse existing pictures at their natural proportions. Keep the forms easy to scan.
 - **`academy_page.gd`** shares `journey_meters()` and `skill_key()` across pages. Pair every fill with text. No new grades or data saved.
