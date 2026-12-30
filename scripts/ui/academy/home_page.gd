@@ -14,6 +14,7 @@ func build() -> void:
 	foot("View progress", func() -> void: desk.go("progress"), "ViewProgress", false)
 	foot("Add lesson", func() -> void: desk.go("lessons"), "AddLesson")
 	_landscape()
+	level_invitation()
 	journey_meters()
 	_samples()
 	_notices()

@@ -5,9 +5,6 @@ extends "res://scripts/ui/academy/academy_page.gd"
 ## rest. Counts of things that happened: no score, no ranking, nothing is late.
 
 const FEW := 5
-const Portraits := preload("res://scripts/ui/orchard/orchard_portraits.gd")
-const TREES := {"math": "math", "reading": "reading", "nature": "nature", "maps": "geography", "making": "art", "bible": "scripture"}
-
 var _map: Curriculum
 var _learner: RefCounted
 
@@ -46,12 +43,7 @@ func _subjects() -> void:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 13)
 		panel.add_child(line)
-		var icon := TextureRect.new()
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(90, 90)
-		icon.texture = Portraits.tree(TREES[shelf])
-		line.add_child(icon)
+		subject_tree(line, shelf, 90)
 		var details := VBoxContainer.new()
 		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		details.size_flags_vertical = Control.SIZE_SHRINK_CENTER

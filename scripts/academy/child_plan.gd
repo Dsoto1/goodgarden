@@ -40,6 +40,7 @@ var status := "new"
 var mode := "village"
 var priorities: Array = [] # strands a guided family cares about most
 var placement: Dictionary = {} # subject -> work level, where it differs
+var reviewed: Dictionary = {} # subject -> last garden day considered by the parent
 var items: Dictionary = {} # id -> item
 var records: Array = [] # {id, date, kind, title, note}
 var _next := 1
@@ -60,7 +61,7 @@ static func open(child_key: String) -> RefCounted:
 ## is: nothing here may replace it.
 func save() -> bool:
 	return status != "newer" and Link.keep(key, {
-		"format": Store.FORMAT, "mode": mode, "priorities": priorities, "placement": placement,
+		"format": Store.FORMAT, "mode": mode, "priorities": priorities, "placement": placement, "reviewed": reviewed,
 		"items": items.values(), "records": records, "next": _next,
 	})
 
@@ -72,6 +73,12 @@ func _read(data: Dictionary) -> void:
 	for subject: Variant in placed if placed is Dictionary else {}:
 		if subject is String and placed[subject] is String:
 			placement[subject] = placed[subject]
+	var days: Variant = data.get("reviewed")
+	if days is Dictionary:
+		for subject: Array in Registry.SUBJECTS:
+			var day := Store.number(days.get(subject[0]), 0, 1 << 30, 0)
+			if day > 0:
+				reviewed[subject[0]] = day
 	_next = Store.number(data.get("next"), 1, 1 << 40, 1)
 	for raw: Dictionary in Store.dictionaries(data.get("items")):
 		var item := clean(raw)

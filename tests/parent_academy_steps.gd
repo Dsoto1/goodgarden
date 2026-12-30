@@ -9,9 +9,11 @@ const Family := preload("res://scripts/academy/academy_family.gd")
 const Link := preload("res://scripts/academy/garden_link.gd")
 const Papers := preload("res://scripts/academy/family_papers.gd")
 const Plan := preload("res://scripts/academy/child_plan.gd")
+const Practice := preload("res://scripts/academy/practice_session.gd")
 const Records := preload("res://scripts/ui/academy/records_page.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
 const Rest := preload("res://scripts/academy/rest_days.gd")
+const SuggestionsTest := preload("res://tests/subject_suggestions.gd")
 const WeekView := preload("res://scripts/academy/week_view.gd")
 const MONDAY := Children.TODAY
 
@@ -22,6 +24,7 @@ static func run(suite: Node) -> void:
 	_notes(suite)
 	_shelves(suite)
 	_search(suite)
+	SuggestionsTest.run(suite)
 	Children.clear()
 	await _pages(suite)
 	Children.clear()
@@ -276,6 +279,7 @@ static func _pages(suite: Node) -> void:
 	await _menu(suite, desk)
 	await _overview(suite, desk)
 	await _levels(suite, desk)
+	await _review(suite, desk)
 
 	# Escape turns one page back, and closes only from the front.
 	desk.go("lessons")
@@ -528,3 +532,51 @@ static func _pick_level(suite: Node, pick: OptionButton, index: int) -> void:
 	pick.select(index)
 	pick.item_selected.emit(index)
 	await suite.frames(3)
+
+
+static func _review(suite: Node, desk: Control) -> void:
+	var before: Dictionary = desk.child.garden
+	var day: int = desk.child.day
+	var anna: String = desk.child.key
+	var ben: String = desk.children[1].key
+	var other: Dictionary = Link.papers(ben)
+	desk.child.day = 20
+	desk.child.garden = {"observations": SuggestionsTest._visits(SuggestionsTest.MATH, 17)}
+	desk.plan.reviewed.clear()
+	desk.plan.place("reading", "oldest")
+	desk.keep()
+	desk.go("home")
+	await _tap(suite, desk, "ReviewLevels")
+	suite.check(desk._at.id == "level_review" and not Plan.open(anna).placement.has("math"), "looking at evidence changes nothing")
+	var prior := Link.papers(anna)
+	await _tap(suite, desk, "PreviewLevel")
+	var session := desk.get_child(-1) as Practice
+	suite.check(session and not session._together and session.definition.steps == Content.get_activity("bakery_baskets").steps_at("older"), "preview opens the actual next version")
+	if session:
+		session.work_completed.emit({})
+		session._leave()
+		await suite.frames(2)
+	suite.check(desk._at.id == "level_review" and Link.papers(anna) == prior, "preview returns without recording or deciding")
+	await _tap(suite, desk, "Back")
+	await _tap(suite, desk, "ReviewLevels")
+	await _tap(suite, desk, "KeepLevel")
+	var same := Plan.open(anna)
+	suite.check(not same.placement.has("math") and same.reviewed.get("math") == 20, "keeping the current level remembers the decision")
+	suite.check(desk.page.find_child("ReviewLevels", true, false) == null, "no repeated suggestion from the same lessons")
+	await _tap(suite, desk, "TakeBack")
+	desk.go("choices")
+	await _tap(suite, desk, "ReviewLevels")
+	await _tap(suite, desk, "UseLevel")
+	suite.check(Plan.open(anna).placement.get("math") == "older" and desk.child.level == "younger", "the parent chose Growing just for math")
+	suite.check(Plan.open(anna).placement.get("reading") == "oldest" and Link.papers(ben) == other, "reading and the sibling's plan stay put")
+	await _tap(suite, desk, "TakeBack")
+	suite.check(not Plan.open(anna).placement.has("math") and desk.page.find_child("ReviewLevels", true, false) != null, "undo returns both the level and suggestion")
+	desk.child.garden.observations.append_array(SuggestionsTest._visits(SuggestionsTest.MAPS, 17))
+	desk.go("home")
+	await _tap(suite, desk, "ReviewLevels")
+	await _tap(suite, desk, "Review_maps")
+	await _tap(suite, desk, "UseLevel")
+	suite.check(Plan.open(anna).placement.get("maps") == "older" and not desk.plan.placement.has("math"), "multiple offers let the parent choose just one")
+	suite.check(desk.page.find_child("ReviewLevels", true, false) != null, "the Math offer remains")
+	desk.child.garden = before
+	desk.child.day = day

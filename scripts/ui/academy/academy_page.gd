@@ -12,6 +12,10 @@ const Papers := preload("res://scripts/academy/family_papers.gd")
 const Plan := preload("res://scripts/academy/child_plan.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
 
+const Suggestions := preload("res://scripts/academy/level_suggestions.gd")
+const Portraits := preload("res://scripts/ui/orchard/orchard_portraits.gd")
+const TREES := {"math": "math", "reading": "reading", "nature": "nature", "maps": "geography", "making": "art", "bible": "scripture"}
+
 ## How something planned reaches the child: a mere idea, a line in the letter,
 ## or work to do with a parent.
 const HOW := {"suggested": "Optional", "planned": "Assigned", "guided": "Together"}
@@ -503,13 +507,42 @@ static func skill_words(learner: RefCounted, skill: String) -> String:
 	return "Practicing" if learner.worked_on(skill) else "Introduced" if learner.has(skill, "encountered") else "Not started"
 
 
+func subject_tree(line: Control, shelf: String, size: int) -> void:
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(size, size)
+	icon.texture = Portraits.tree(TREES[shelf])
+	line.add_child(icon)
+	line.move_child(icon, 0)
+
+
+## One invitation, however many subjects. No interruption or child-facing badge.
+func level_invitation() -> void:
+	var offers := Suggestions.review(child, plan)
+	if offers.is_empty():
+		return
+	var shelf: String = offers.keys()[0]
+	var headline := tr("Level suggestions for %d subjects") % offers.size()
+	if offers.size() == 1:
+		headline = tr("Try %s for %s?") % [tr(Registry.level_short(offers[shelf].next)), tr(Registry.subject_name(shelf))]
+	var line := setting(list(), headline)
+	subject_tree(line, shelf, 64)
+	tap(line, "Review", func() -> void: desk.go("level_review"), "PrimaryButton").name = "ReviewLevels"
+
+
 ## A level of its own for one subject, or the child's overall one.
 func level_choice(into: Control, subject: String) -> OptionButton:
 	var follow := ["", tr("Overall · %s") % tr(Registry.level_name(child.level))]
+	var key: String = child.key
 	var b := choice(into, [follow] + Registry.LEVELS, plan.placement.get(subject, ""), func(level: String) -> void:
+		if not is_inside_tree() or desk.page != self or child.key != key or plan.status == "newer":
+			return
+		plan.reviewed[subject] = child.day
 		plan.place(subject, level)
 		desk.keep(plan, tr("%s level changed.") % Registry.subject_name(subject))
 		desk.redraw())
+	b.disabled = plan.status == "newer"
 	b.name = "Level_" + subject
 	return b
 

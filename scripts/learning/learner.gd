@@ -137,7 +137,7 @@ func _finished(id: String, on: int, extra: Dictionary) -> void:
 		if _now["help"] > 0:
 			_mark(skill, "assisted", on, id, touch, "finished after asking to be shown")
 			continue
-		var doubt := _doubt(touch, _now["put_back"], extra.get("heard"))
+		var doubt := doubt_for(touch, _now["put_back"], extra.get("heard"))
 		if doubt.is_empty():
 			_mark(skill, ALONE, on, id, touch, "finished without asking to be shown")
 			_alone_on(skill, on)
@@ -148,7 +148,7 @@ func _finished(id: String, on: int, extra: Dictionary) -> void:
 ## Why finishing alone doesn't show the skill, or "". `put_back` is how many
 ## pieces came back, or -1 when that isn't known. `heard` is whether the voice
 ## read out words the child was asked to read, or null when that isn't known.
-func _doubt(touch: Dictionary, put_back: int, heard: Variant = null) -> String:
+func doubt_for(touch: Dictionary, put_back: int, heard: Variant = null) -> String:
 	if curriculum.skill(touch["skill"]).get("own_reading", false):
 		if not heard is bool:
 			return "the words may have been read aloud"
@@ -258,7 +258,7 @@ func _take_row(id: String, row: Dictionary) -> void:
 		if touch["as"] == "practised":
 			_occasion(skill, first, id, touch, OWN_WAY)
 			continue
-		var doubt := _doubt(touch, -1)
+		var doubt := doubt_for(touch, -1)
 		if not doubt.is_empty():
 			_occasion(skill, last, id, touch, doubt)
 			continue

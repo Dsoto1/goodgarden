@@ -12,6 +12,7 @@ const ABOUT := {
 
 func build() -> void:
 	title = "Learning"
+	level_invitation()
 	var who := list(child.name)
 	choice(setting(who, "Planning", ABOUT[plan.mode]), MODES, plan.mode, func(mode: String) -> void:
 		plan.mode = mode
@@ -26,7 +27,7 @@ func build() -> void:
 	if not child.open:
 		level.disabled = true
 		note(who, tr("To change the overall level, open %s’s garden.") % child.name)
-	var levels := list("Level by subject", self, "Ages are a guide. Choose Overall to follow the garden’s level, or set a subject separately.")
+	var levels := list("Level by subject", self, "Ages are a guide. Choose Overall to follow the garden’s level, or set a subject separately. Suggestions appear on Overview. Only you can change a level.")
 	for s: Array in Registry.SUBJECTS:
 		if s[0] != "bible": # a story has no level
 			level_choice(setting(levels, s[1]), s[0])

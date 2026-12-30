@@ -35,6 +35,14 @@ func _ready() -> void:
 	_fill()
 	desk.go("home")
 	await _picture("overview")
+	await _touch(desk.page.find_child("ReviewLevels", true, false))
+	_check(desk._at.id == "level_review", "A parent can see why a subject is suggested")
+	if desk._at.id == "level_review":
+		await _picture("review")
+		await _touch(desk.page.find_child("UseLevel", true, false))
+		_check(desk.plan.placement.get("math") == "older", "Growing only with approval")
+		await _touch(desk.find_child("TakeBack", true, false))
+		_check(not desk.plan.placement.has("math"), "Parent can undo the level decision")
 	await _touch(desk.page.find_child("OverviewLevel", true, false))
 	_check(desk._at.id == "choices", "The dashboard level opens Learning")
 	await _picture("learning")
@@ -119,7 +127,11 @@ func _garden() -> void:
 		Observations.record("activity_completed", id, {"heard": false})
 		record[id] = {"times": 1, "alone": int(not helped), "level": "younger", "first": Days.current_day, "last": Days.current_day, "days": 1, "known": true}
 	Link.stand_in.done["Anna"] = record
-	Days.current_day = 102
+	Days.current_day = 98
+	for id: String in ["garden_water", "garden_measure", "garden_flower_border", "bakery_baskets"]:
+		Days.current_day += 1
+		Observations.record("activity_started", id)
+		Observations.record("activity_completed", id, {"level": "younger", "heard": false})
 	Journal.add("found", "A blue feather by the pond.", "blue_feather")
 	for place in ["home", "village", "garden", "wilderness", "farmlands", "lake"]:
 		Discovery.discover(place)
