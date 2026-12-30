@@ -153,6 +153,8 @@ Set for each child under **Settings → Learning → Planning**. Switching chang
 
 ## Choosing a learning level
 
+[Reviewing a level suggestion](../review/SUBJECT_LEVELS.md) — Overview and Learning share one optional invitation per child, with a choice of subjects when several are ready to review. Preview opens a real board at the proposed level without recording it. Only the parent can apply the change. Keep waits for fresh work and Back decides nothing. Either choice can be undone.
+
 When creating a garden, choose **Learning level** in My gardener. A parent adding another child sees the choices just after unlocking the parent gate. [See the controls and examples](../review/GARDEN_LEVELS.md).
 
 For the open garden, tap **Level** on Overview or go to **Settings → Learning → Overall level**. Age ranges are approximate. First steps (5–6), Growing (7–8) and Reaching (9–10) affect the work offered in the village as well as practice and scheduled lessons.

@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Subject suggestions, 30 December** — [Pictures, the rule and checks](docs/review/SUBJECT_LEVELS.md). Overview and Learning invite parents to try one subject a level higher. The selector and approval share the plan's placement rules. Never promote automatically. Keep the upper limit and minimum breadth in `scripts/academy/level_suggestions.gd` aligned with `tests/subject_suggestions.gd`. A parent's last decision day for a subject is an optional entry in `ChildPlan.reviewed`. It travels with that child's existing plan. Run `tools/parent_walk.tscn` in both shapes and with large text. A physical iPad check is still open.
+
 **Garden levels, published 30 December as `7e099d2`** — [Pictures and checks](docs/review/GARDEN_LEVELS.md). The first gardener has an optional padlock on the Me page. Adding a sibling already passes the parent gate, so the picker opens straight away. The default still works. Keep the choice in the draft until the garden is confirmed. Overview links to the selected child's level in Learning. A subject follows Overall unless the parent made a separate choice. Recheck the creator and the learning menus with `tools/parent_walk.tscn` at normal and enlarged text sizes.
 
 **My learning book, live in the sample garden on 30 December as `0ac98f7`** — [Review and pictures](docs/review/LEARNING_BOOK.md). `codex/orchard-storybook` from `859250a`, game code `145afb8`. The owner found the literal trees hard to navigate. From Overview choose **Preview learning book → Numbers → Play**. For a specific skill try **Numbers → Counting**. Check practice, Back, the stories, a keepsake and the large text setting. The bluebird in the yard still opens the book. Keep the parent dashboard, six matching subjects, six pictures with no scrolling and the existing sample garden gate. The old pan and zoom map is only in `tools/orchard_map.gd` for diagnostics. The previews still use their own data. No save changes. Already merged and published. Try this on a physical tablet before deciding on wider access.
@@ -36,7 +38,9 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **The Parent Academy is one workspace, 26 December** — [Where things are, the rules, every page](docs/design/PARENT_ACADEMY.md). The owner: “more professional and easy to navigate for the parents … menus have true purpose”. The old Parent Garden page with its tabs and the Academy behind it are one place: a side menu with Overview, Schedule, Lessons, Progress, Family and Settings, the child's name above it and plain words. Its shared style is in `scripts/ui/academy/look.gd`. `SECTIONS` in `academy_panel.gd` is the menu. `ParentPanel` is only the gate now and still the one door for anything behind it. What the child sees keeps the storybook look (`AcademyPanel.storybook()`). In tests, `tests/grown_ups.gd` opens any of its pages on the running garden. Run groups that share a setting in one piece before pushing: GitHub runs the whole suite in one go, and what one group leaves behind meets the next. Notes further down that speak of the Parent Garden's tabs describe earlier builds.
 
-**Live since 30 December (UTC) as `7e099d2`** with 10,315 checks including the count guard and zero failures. Garden levels are available to all families.
+**Live since 30 December (UTC) as `9eccf66`** with 10,377 checks including the count guard and zero failures. Subject suggestions are available to all families in Parent Academy.
+
+**Earlier on 30 December, `7e099d2`** with 10,315 checks. Garden levels are available to all families.
 
 **Previous release `0ac98f7`** with 10,289 checks. [The learning book](docs/review/LEARNING_BOOK.md) is available through the parent preview. Subsequent release notes do not change the build.
 
