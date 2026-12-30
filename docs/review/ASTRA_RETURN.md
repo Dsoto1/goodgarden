@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 29 December 2026 (UTC) by the lead. Everything below is code-made and uses artwork that was already here. No picture was generated.
+Updated on 30 December 2026 (UTC) by Astra after publishing the learning book. Everything below is code-made and uses artwork that was already here. No picture was generated.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `f58deea` (10,048 checks and the count guard, 0 failures), since 29 December (UTC). New for every family: [your illustrated Parent Academy](PARENT_STORYBOOK.md), first as `5be14b9`. Before it: `f839019` ([the map from inside a house](PICTURE_PATHS.md#the-map-from-inside-a-house)), `348fc1a` ([your map walks, picture Saturday, chapel bookmarks and parent previews](PICTURE_PATHS.md)), `854d59f` ([your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md)), `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `0ac98f7` (10,289 checks including the guard, 0 failures), since 30 December (UTC). [The learning book](LEARNING_BOOK.md) is available in the sample garden. Prior build `f58deea`. New for every family: [your illustrated Parent Academy](PARENT_STORYBOOK.md), first as `5be14b9`. Before it: `f839019` ([the map from inside a house](PICTURE_PATHS.md#the-map-from-inside-a-house)), `348fc1a` ([your map walks, picture Saturday, chapel bookmarks and parent previews](PICTURE_PATHS.md)), `854d59f` ([your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md)), `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -40,9 +40,13 @@ Three sessions worked on this: the lead (this page), environmental discoveries (
 
 `codex/storybook-cast` (`b5c3327`) went in as you made it. [What the lead looked at, and the one thing changed](STORYBOOK_CAST.md#the-leads-review): the knot of the headscarf sits a little further back over long hair, which had grown over it. The 29 cat messages you left for a separate look were a real mistake of the village round, and are mended.
 
-### 1. The Learning Orchard, with your paintings as its front
+### 1. My learning book
 
-**To try it on a tablet:** For grown-ups → Settings → This device → *Learning Orchard (preview)*. It opens in the trial garden only. In a child's own garden there is no button, no tree and no shelf, and a test holds that. [What a child finds, how it is made, where more art goes in](../design/ORCHARD_PROTOTYPE.md).
+Open **Pause → For grown-ups → Overview → Preview learning book**. Try Numbers, the suggested activity, Counting and Back. The book and bluebird are in the sample garden only. [Current pictures](LEARNING_BOOK.md) · [Design](../design/ORCHARD_PROTOTYPE.md)
+
+#### Previous Orchard design, for reference
+
+The pictures and navigation below predate the six-picture book.
 
 | | |
 |---|---|
@@ -99,9 +103,9 @@ The first page of a new child, the learning pages and the orchard open without t
 
 ## Decisions that need you
 
-1. **Is the orchard ready for a child's own garden?** The [learning tree](ORCHARD_TREES.md) stands behind the sign bench and *My orchard* is under the backpack's pockets, both in the trial garden only. One line opens them for everybody (`orchard_gate.gd`).
-2. **The painted front and the wide orchard.** Your meadow has three trees. Should the other seven subjects get painted trees too, or is "All the trees" the right second step? Its trees and wreaths are drawn in code (`orchard_paint.gd`).
-3. **The tree called Reading** opens the book of sharing, as you painted it. A reading bough would tell a child more clearly what is behind it. `painted_orchard.gd` can lay any subject on a bough.
+1. **Is the book ready for ordinary gardens?** Check the route on a physical tablet with a child. Access is still limited to a sample garden by `orchard_gate.gd`.
+2. **Resolved.** The parent journal and the book use the same six subject groups. The map is now a diagnostic tool.
+3. **Resolved.** Words opens literacy practice. Bible stories has a separate picture on the cover.
 4. **The bookmark remembers reading, as you wrote, and is no award.** The owner's rule is that faith is never scored. So it comes with "We read together" and the family's words, without a ribbon, confetti or "You did it". Prayers leave nothing. Does that feel right?
 5. **The celebration's card** is plain paper with game art. A painted frame or a small scene goes in with `"scene"`. The present in the corner is an icon.
 6. **Two small moments that would gain from a drawing:** the page that hands the tablet back, and the note from home (perhaps pinned to the cottage door).

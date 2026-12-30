@@ -1,6 +1,8 @@
 # A child's progress in six pictures
 
-For lead review, 30 December. Game code `145afb8` on `codex/orchard-storybook` from `859250a`, the live game `f58deea` plus notes. All pictures are Godot captures from disposable gardens. [Design and navigation](../design/ORCHARD_PROTOTYPE.md).
+Live on [ToshiroPlay](https://toshiroplay.com/play/the-good-garden/) in the sample garden on 30 December 2026 as `0ac98f7`. [Tests and web build](https://github.com/Dsoto1/goodgarden/actions/runs/52664532281) · [Publication](https://github.com/Dsoto1/toshiroplay/actions/runs/52665642510). Previous release `f58deea`.
+
+Game code `145afb8` on `codex/orchard-storybook` from `859250a`, the live game `f58deea` plus notes. All pictures are Godot captures from disposable gardens. [Design and navigation](../design/ORCHARD_PROTOTYPE.md).
 
 ## One choice, then play
 
@@ -30,7 +32,29 @@ Choose **Pause → For grown-ups → Overview → Preview learning book**. This 
 |---|---|
 | ![Preview learning book in the sample section](learning-book/parents.jpg) | ![A fresh sample with some skills explored](learning-book/sample.jpg) |
 
-For integration, leave the existing gate in place. Check whether a child can find Numbers, start a game, pick a different topic and find the cover again. On a real tablet check the first opening, the first math tap, the largest text, a canceled lesson and one completed lesson. Physical iPad and Safari checks remain open.
+The gate remains in place for the release. Check whether a child can find Numbers, start a game, pick a different topic and find the cover again. On a real tablet check the first opening, the first math tap, the largest text, a canceled lesson and one completed lesson. Physical iPad and Safari checks remain open.
+
+## Browser checks on the release
+
+I verified `0ac98f7` in the live player in two fresh Chromium profiles on Linux. The first saved the morning letter even when I closed the tab at the instant the browser wrote it. After reopening, the journal had one entry and the invitation was cleared. I checked keyboard input, pause, backpack, browser audio output, fullscreen and rotation at 960 × 720, 720 × 960 and 1360 × 600. In the second I opened the parent gate, tapped Preview learning book, Numbers and Counting, then returned with My book. These screenshots show the published player with simulated touch.
+
+| Live parent preview | Live learning book |
+|---|---|
+| ![The Preview learning book button in Overview](learning-book/live-overview.jpg) | ![The six subjects in the published sample garden](learning-book/live-book.jpg) |
+
+### Completing a lesson in the local browser build
+
+I exported the merged revision locally with Godot 4.3 after the GitHub artifact host denied the download. The [main workflow](https://github.com/Dsoto1/goodgarden/actions/runs/52664532281) passed and ToshiroPlay built the same revision from source.
+
+In a fresh Chromium profile on Linux at 768 × 480, I used the parent preview, Numbers → Counting → More → Adding within 20 → Collecting the Eggs. I put four, two and three eggs in the baskets by touch, chose nine and tapped Done. The activity showed Play again. Back returned to page two of Counting. My book showed 21 of 42 explored, up from 20. The ordinary garden's stored revision and journal count stayed the same through the lesson.
+
+| Collecting the Eggs | Back on the cover |
+|---|---|
+| ![The answer nine above three baskets in the browser game](learning-book/web-eggs.jpg) | ![A new teal segment in Numbers and 21 of 42 explored](learning-book/web-progress.jpg) |
+
+Finish later in Stooking the Sheaves returned to Numbers. Opening a new skill counts toward Exploring even if the child sets the game aside. A completed activity and independent work have separate records. I also checked the cover, story pages and keepsakes upright at 560 × 840.
+
+**Follow-up for activity prompts.** Godot logged `!is_inside_tree()` at `can_process` on touch advances in both activities, including Begin and Done in Collecting the Eggs. The keyboard advance was quiet. The book returned to the right place and the lesson worked. The shared prompt code in `scripts/activity/activity_workspace.gd` was unchanged in this release. Check the timing of removing a button during its own touch release before attributing a cause.
 
 ## Automated and rendered checks
 
