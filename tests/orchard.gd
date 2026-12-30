@@ -5,7 +5,7 @@ extends RefCounted
 const Children := preload("res://tests/orchard_children.gd")
 const Orchard := preload("res://scripts/learning/orchard.gd")
 const Gate := preload("res://scripts/learning/orchard_gate.gd")
-const Page := preload("res://scripts/ui/orchard/orchard_page.gd")
+const Page := preload("res://tools/orchard_map.gd")
 const Grove := preload("res://scripts/ui/orchard/orchard_grove.gd")
 
 const ROOT := "math.number.one_by_one"

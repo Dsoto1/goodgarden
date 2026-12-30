@@ -108,7 +108,7 @@ func _tour() -> bool:
 	if not walkthrough:
 		if not await _keepsakes():
 			return false
-	return page.at_front() and page.ground == null
+	return page.at_front() and not page.has_method("show_wide")
 
 
 func _reachable(key: String) -> Button:

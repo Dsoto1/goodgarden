@@ -433,7 +433,7 @@ func _turn(page: Control, key: String) -> bool:
 
 
 func _orchard() -> void:
-	const Orchard := "res://scripts/ui/orchard/orchard_page.gd"
+	var Orchard := "res://tools/orchard_map.gd" if "--wide-orchard" in OS.get_cmdline_user_args() else "res://scripts/ui/orchard/orchard_page.gd"
 	if not ResourceLoader.exists(Orchard):
 		return
 	for lap in 2:

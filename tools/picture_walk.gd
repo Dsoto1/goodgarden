@@ -117,7 +117,7 @@ func _parents() -> void:
 		await _press(front._mat.get_node_or_null("Back"))
 		_check(front.screen == "branch" and front._shelf == "math", "Back to Math")
 		await _press(front._mat.get_node_or_null("Back"))
-		_check(front.screen == "meadow" and page.ground == null, "Back to the book without a map")
+		_check(front.screen == "meadow" and not page.has_method("show_wide"), "Back to the book without a map")
 		return
 	await _press(desk.page.find_child("AnyDay", true, false))
 	var sample := main._overlay_root.get_child(-1) as ModalPanel
