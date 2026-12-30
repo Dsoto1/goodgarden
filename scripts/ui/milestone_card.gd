@@ -67,7 +67,7 @@ func show_for(which: Dictionary, to_orchard := true) -> void:
 	var done := _button(buttons, "Done", tr("Done"), "yes", close)
 	_shelf_button = _button(buttons, "Shelf", "", "home", _to_shelf, true)
 	if to_orchard:
-		_button(buttons, "Orchard", tr("See my orchard"), "tree", func() -> void:
+		_button(buttons, "Orchard", tr("See my book"), "book", func() -> void:
 			var lessons: Array = entry["details"].get("lessons", [])
 			close()
 			get_tree().call_group("main", "open_orchard", str(lessons.back()) if not lessons.is_empty() else ""))

@@ -27,6 +27,7 @@ static func run(suite: Node) -> void:
 	_ground(suite)
 	Settings.set_value("reduced_motion", true)
 	await _front(suite)
+	await _learn_in_book(suite)
 	await _meadow(suite)
 	await _wander(suite)
 	await _work(suite)
@@ -231,33 +232,28 @@ static func _learned(suite: Node, page: Page) -> void:
 		await suite.get_tree().process_frame
 
 
-## Astra's paintings: the first page, with every way on from it.
+## The whole book is in sight. One more tap after a subject starts a game.
 static func _front(suite: Node) -> void:
 	_garden("begun")
-	var facts := JSON.stringify(WorldState.to_save())
 	var made := await _open(suite)
 	var page: Page = made[1]
 	var front := page.front
-	suite.check(page.at_front() and front.screen == "meadow" and page.meadow == null and not page._bar.visible, "the painted meadow comes first, and nothing behind it is planted yet")
-	await _press(suite, front, "Numbers")
-	suite.check(front.screen == "branch" and front.find_children("Skill*", "Button", true, false).size() == 5, "the apple tree opens on five pictures")
-	await _press(suite, front, "Skill2")
-	suite.check(front._index == 2 and (front._mat.get_node("About") as Button).text == page.orchard.name_of(front._skills[2]), "a tap moves the bird, and the board says what it is")
-	var met := {}
-	for n in ceili(front._skills.size() / 5.0):
-		for b in front.find_children("Skill*", "Button", true, false):
-			met[b.text] = true
-		if front._mat.has_node("More"):
-			await _press(suite, front, "More")
-	suite.check(met.size() == front._skills.size() and front._skills.size() == page.orchard.skills("math").size(), "page by page the bough holds every place of the wide orchard (%d)" % met.size())
-	await _press(suite, front, "Back")
-	await _press(suite, front, "Continue")
-	suite.eq(front._skills[front._index], page.orchard.blossoms("math")[0], "\"Keep growing\" is the same suggestion as everywhere")
+	suite.check(page.at_front() and front.screen == "meadow" and page.meadow == null and not page._bar.visible, "the learning book opens without building the map")
+	var cover := front._mat
+	suite.eq(cover.find_children("Shelf_*", "Button", true, false).size(), 6, "the six parent subjects all fit on the cover")
+	suite.check(not cover.has_node("Trees") and not cover.has_node("NextTrees"), "no other way through the book to puzzle out")
+	suite.check(not cover.get_node("Shelf_bible").has_node("Progress"), "stories have no grade")
+	suite.eq(front.record.stories().filter(func(s: Dictionary) -> bool: return s.heard).size(), 1, "one story heard")
+	var facts := JSON.stringify(WorldState.to_save())
+	await _topics(suite, page)
+	suite.eq(JSON.stringify(WorldState.to_save()), facts, "browsing every subject writes nothing")
+	await _press(suite, front, "Shelf_math")
+	var pick := front.record.suggestion("math")
 	await _press(suite, front, "Try")
-	suite.check(ActivityRunner.is_running() and ActivityRunner.practising and not page.visible, "\"Try it\" opens the real work")
+	suite.check(ActivityRunner.is_running() and ActivityRunner.practising and not page.visible and ActivityRunner.current.id == pick.id, "Play opens the pictured work directly")
 	ActivityRunner.set_aside()
 	await suite.frames(3)
-	suite.check(page.visible and page.at_front() and front.screen == "branch", "and comes back to the same picture")
+	suite.check(page.visible and page.at_front() and front.screen == "branch" and front._shelf == "math", "cancel returns to Numbers")
 	await _press(suite, front, "Sharing")
 	await _press(suite, front, "Read")
 	suite.check(ActivityRunner.is_running() and ActivityRunner.current.id == "five_thousand", "the book of sharing leads to its story")
@@ -265,21 +261,23 @@ static func _front(suite: Node) -> void:
 	await suite.frames(3)
 	await _press(suite, front, "Back")
 	suite.check(front.screen == "branch", "and closes where it was opened")
-	await _press(suite, front, "About")
+	await _press(suite, front, "Back")
+	await _press(suite, front, "Shelf_bible")
+	await _press(suite, front, "More")
+	var story: String = front.record.stories()[6].activity
+	await _press(suite, front, "Story0")
+	suite.check(ActivityRunner.is_running() and ActivityRunner.current.id == story, "the named story opens at once")
+	ActivityRunner.set_aside()
 	await suite.frames(3)
-	suite.check(not page.at_front() and page.ground.id == "math" and is_instance_valid(page.card), "the name board leads to that place in the wide orchard, with its card")
-	page._step_back()
+	suite.check(front._leaf == 1 and front._mat.has_node("Earlier"), "keep the child's page in Bible stories")
+	await _press(suite, front, "Earlier")
+	await _press(suite, front, "Back")
+	await _press(suite, front, "Learned")
 	await suite.frames(2)
-	suite.check(page.at_front() and not is_instance_valid(page.card) and not page._bar.visible, "and back to the painting")
-	page.front._open("meadow")
+	var album := (made[0] as Control).get_children().filter(func(c: Node) -> bool: return c is JournalPanel)
+	suite.check(album.size() == 1 and album[0]._section == "learned", "completed work has its own way back from the scrapbook")
+	album[0].close()
 	await suite.frames(2)
-	await _press(suite, front, "Bible")
-	await suite.frames(3)
-	suite.check(page.ground.id == Orchard.SCRIPTURE and page._view.visible, "the olive tree leads to the arbour")
-	page._step_back()
-	await suite.frames(2)
-	await _clearings(suite, page)
-	suite.eq(JSON.stringify(WorldState.to_save()), facts, "looking at the paintings writes nothing")
 	await _press(suite, front, "Keepsakes")
 	suite.check(front.screen == "case" and not front._mat.has_node("Pin0") and not front._mat.has_node("Display"), "without a finished unit the case is empty")
 	await _press(suite, front, "Scrapbook")
@@ -316,61 +314,85 @@ static func _front(suite: Node) -> void:
 	await _press(suite, front, "More")
 	suite.check(front._chosen == "unit:c6", "the rest is on the next page")
 	await _press(suite, front, "Back")
-	suite.check(front.screen == "meadow", "and back leads to the trees")
+	suite.check(front.screen == "meadow", "and back leads to the book")
 	page.close()
 	await suite.frames(2)
 	made[0].queue_free()
 
 
-## Traverse every painted tree, including return trips from another clearing.
-static func _clearings(suite: Node, page: Page) -> void:
+## Visit every topic and skill page without counting future lessons.
+static func _topics(suite: Node, page: Page) -> void:
 	var front := page.front
-	var seen := {}
-	var unclear := []
-	for i in front.TREES.size():
-		var art: Texture2D = front._paintings[front.CLEARINGS[i]]
-		suite.check(front.CLEARINGS.filter(func(key: String) -> bool: return front._paintings.has(key)) == [front.CLEARINGS[i]], "only this clearing is retained after turning the page")
-		var signs := front._mat.get_children().filter(func(b: Node) -> bool: return b is Button and not b.flat)
-		suite.check(signs.all(func(b: Button) -> bool: return signs.all(func(c: Button) -> bool: return c == b or not c.get_global_rect().intersects(b.get_global_rect()))), "signs stand apart on clearing %d" % i)
-		for subject: String in front.TREES[i]:
-			seen[subject] = true
-			if subject == Orchard.SCRIPTURE:
-				continue # the olive tree was checked separately
-			var name := "Numbers" if subject == "math" else subject.capitalize()
-			await _press(suite, front, "Tree" + name)
-			suite.check(front.screen == "branch" and front._subject == subject and front._skills.size() == page.orchard.skills(subject).size() and front._mat.has_node("Try"), "%s has all its skills and a lesson to try" % subject)
-			var symbols := {}
-			for k in front._skills.size():
-				if k % 5 == 0:
-					symbols.clear()
-				var skill := front._skills[k]
-				var icon := front.Spot.sign_of(skill)
-				if symbols.has(icon) or (icon.is_valid_identifier() and not front.Spot.picture(icon)):
-					unclear.append(skill)
-				symbols[icon] = true
-			if subject == "art":
-				await _press(suite, front, "Skill%d" % front._skills.find("art.colour.choose"))
-				suite.check(front._mat.has_node("Find") and not front._mat.has_node("Try"), "choosing colours shows where it lives")
-				await _press(suite, front, "Find")
-				await suite.frames(3)
-				suite.check(not page.at_front() and is_instance_valid(page.card) and page.ground.id == "art", "where is it opens the garden places for Art")
-				page._step_back()
-				await suite.frames(3)
-			if subject == "reading":
-				await _press(suite, front, "Sharing")
-				suite.check(front._mat.has_node("Rolls") and front._mat.has_node("Read"), "both halves of the book can still be opened from Reading")
+	var record := front.record
+	var learner = page.orchard.learner
+	for shelf: String in record.TOPICS:
+		var skills: Array[String] = []
+		for subject: String in page.orchard.subjects():
+			if Curriculum.SHELVES[subject] == shelf:
+				skills.append_array(page.orchard.skills(subject))
+		var met := skills.filter(func(id: String) -> bool: return learner.has(id, "encountered") or learner.worked_on(id)).size()
+		var alone := skills.filter(func(id: String) -> bool: return learner.shown_alone(id)).size()
+		var bar := front._mat.get_node("Shelf_" + shelf + "/Progress")
+		suite.check(is_equal_approx(bar.part, float(met)/skills.size()) and is_equal_approx(bar.strong, float(alone)/skills.size()), shelf + " uses the parent's two fills")
+		await _press(suite, front, "Shelf_" + shelf)
+		suite.check(front._mat.has_node("Try") and page.ground == null, "one big playable choice in " + shelf)
+		var groups := record.groups(shelf)
+		suite.check(groups.size() <= 6 and not groups.is_empty(), "all the topics on one page of " + shelf)
+		var found: Array[String] = []
+		for i in groups.size():
+			var group := groups[i]
+			suite.check(front.Spot.picture(group.art) != null, "a picture for " + str(group.title))
+			await _press(suite, front, "Group%d" % i)
+			for n in ceili(group.skills.size() / 6.0):
+				var buttons := front._mat.find_children("Skill*", "Button", true, false)
+				suite.eq(buttons.size(), mini(6, group.skills.size() - n * 6), "every skill in sight on this page")
+				for b in buttons.size():
+					var id: String = group.skills[n * 6 + b]
+					var icon := front.Spot.sign_of(id)
+					suite.check(buttons[b].get_meta(&"spoken").begins_with(page.orchard.name_of(id)) and (not icon.is_valid_identifier() or front.Spot.picture(icon) != null), "picture and name together for " + id)
+					found.append(id)
+				if front._mat.has_node("More"):
+					await _press(suite, front, "More")
+			if "art.colour.choose" in group.skills:
+				await _press(suite, front, "Skill%d" % group.skills.find("art.colour.choose"))
+				suite.check(front.screen == "games" and front._mat.has_node("Garden") and not ActivityRunner.is_running(), "a village-only experience has a hint and a way home")
 				await _press(suite, front, "Back")
 			await _press(suite, front, "Back")
-			suite.check(front.screen == "meadow" and front._clearing == i and front._mat.has_node(name), "return to the same painted %s tree" % subject)
-		suite.check(front._paintings[front.CLEARINGS[i]] == art, "Back reuses the current painting")
-		await _press(suite, front, "NextTrees")
-		suite.eq(front._clearing, (i + 1) % front.TREES.size(), "one big button turns the page")
-	suite.eq(unclear, [], "each picture on a bough can be seen and told apart")
-	suite.check(seen.size() == 11 and page.orchard.subjects().all(func(id: String) -> bool: return seen.has(id)), "the four paintings cover the entire orchard")
-	await _press(suite, front, "Continue")
-	suite.check(front._subject == "nature" and front._clearing == 3 and front.screen == "branch", "keep growing remembers the chosen tree across clearings")
+			suite.check(front.screen == "branch" and front._shelf == shelf, "Back remembers the subject")
+		found.sort()
+		skills.sort()
+		suite.eq(found, skills, shelf + " includes all its available skills exactly once")
+		await _press(suite, front, "Back")
+		suite.check(front.screen == "meadow", "Back reaches the six choices")
+
+
+## A first visit, a family at a different level and a completed board.
+static func _learn_in_book(suite: Node) -> void:
+	for level in LearningRecord.LEVELS:
+		_garden("new", level)
+		var garden := Orchard.new()
+		garden.read()
+		var record := preload("res://scripts/ui/orchard/learning_book.gd").new(garden)
+		for shelf: String in record.TOPICS:
+			var pick := record.suggestion(shelf)
+			suite.check(not pick.is_empty() and pick.skill in record.skills(shelf) and Content.get_activity(pick.id) != null and pick.level in LearningRecord.LEVELS, "one playable suggestion at %s for %s" % [level, shelf])
+	_garden("new")
+	var made := await _open(suite)
+	var page: Page = made[1]
+	var front := page.front
+	await _press(suite, front, "Shelf_math")
+	var pick := front.record.suggestion("math")
+	await _press(suite, front, "Try")
+	ActivityRunner._on_workspace_finished({}, ActivityRunner.workspace)
+	await suite.frames(4)
+	suite.check(page.visible and page.ground == null and front.screen == "branch", "finishing a lesson returns to the open book")
+	suite.check(front.record.status(pick.skill) != "new", "the skill reflects the finished work immediately")
 	await _press(suite, front, "Back")
-	await _press(suite, front, "NextTrees")
+	var fill := front._mat.get_node("Shelf_math/Progress")
+	suite.check(fill.part > 0 and fill.strong <= fill.part, "the cover fills from the same work")
+	page.close()
+	await suite.frames(2)
+	made[0].queue_free()
 
 
 static func _press(suite: Node, front: Control, called: String) -> void:
@@ -431,19 +453,26 @@ static func _meadow(suite: Node) -> void:
 	var maps: Array[WeakRef] = []
 	for to: String in ["share_rolls", "math", FAR, "sower"]:
 		made = await _open(suite, Vector2(1280, 720), 1.0, to)
-		suite.check(made[1].ground != made[1].meadow, "it can open straight at %s" % to)
-		maps.append(weakref(made[1].meadow))
+		var book: Control = made[1].front
+		var wanted := {"share_rolls": "games", "math": "branch", FAR: "group", "sower": "branch"}
+		suite.check(made[1].ground == null and book.screen == wanted[to], "directly into the book at %s" % to)
+		suite.check(book._shelf == ("bible" if to == "sower" else "math"), "correct subject for " + to)
+		maps.append(weakref(book))
 		made[1].close()
 		made[0].queue_free()
 	await suite.frames(3)
-	suite.check(maps.all(func(ref: WeakRef) -> bool: return ref.get_ref() == null), "closing a direct lesson or story releases its unseen map")
+	suite.check(maps.all(func(ref: WeakRef) -> bool: return ref.get_ref() == null), "closing a direct lesson or story releases its book")
 
 
 static func _wander(suite: Node) -> void:
 	_garden("begun")
 	var facts := JSON.stringify(WorldState.to_save())
-	var made := await _open(suite, Vector2(1280, 720), 1.0, SHARING)
+	var made := await _open(suite)
 	var page: Page = made[1]
+	page.show_wide("math")
+	await page.planted
+	page.look_at_place(SHARING, false)
+	await suite.frames(3)
 	page._look_at(page.ground.size / 2.0, false)
 	var start := page.ground.position
 	await _finger(suite, Vector2(640, 60), Vector2(840, 160))
@@ -513,8 +542,12 @@ static func _work(suite: Node) -> void:
 	_garden("begun")
 	var mode := GameState.mode()
 	var next := "math.fractions.parts_of_whole"
-	var made := await _open(suite, Vector2(1280, 720), 1.0, next)
+	var made := await _open(suite)
 	var page: Page = made[1]
+	page.show_wide("math")
+	await page.planted
+	page.look_at_place(next, false)
+	await suite.frames(3)
 	page.visit(next)
 	var lesson: Dictionary = page.orchard.lessons(next)[0]
 	suite.check(lesson["level"] == "" and page.card.body.find_child("Lesson_" + str(lesson["id"]), true, false) != null, "the child's own work comes first")
@@ -555,7 +588,7 @@ static func _shapes(suite: Node) -> void:
 		var made := await _open(suite, shape[0], shape[1])
 		var page: Page = made[1]
 		var where := "%s at %s" % [shape[0], shape[1]]
-		for screen: String in ["meadow", "branch", "sharing"]:
+		for screen: String in ["meadow", "branch", "group", "sharing"]:
 			page.front._open(screen)
 			await suite.frames(2)
 			var on_it := page.front._mat.get_children().filter(func(b: Node) -> bool: return b is Button and not b.flat)

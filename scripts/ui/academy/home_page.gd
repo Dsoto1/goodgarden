@@ -61,7 +61,7 @@ func _samples() -> void:
 	line.add_child(mark)
 	line.move_child(mark, 0)
 	tap(line, "Try a day", _leave_for.bind("open_trial")).name = "AnyDay"
-	tap(line, "Preview Learning Orchard", _leave_for.bind("open_orchard_preview")).name = "Orchard"
+	tap(line, "Preview learning book", _leave_for.bind("open_orchard_preview")).name = "Orchard"
 	if Look.roomy():
 		note(box, hint)
 

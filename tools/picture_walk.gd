@@ -102,20 +102,22 @@ func _parents() -> void:
 		await _press(desk.page.find_child("Orchard", true, false))
 		await _opened_sample()
 		var page := main._overlay_root.get_child(-1) as ModalPanel
-		_check(page and page.has_method("at_front") and page.at_front(), "Open the sample tree")
-		if page:
-			await _shot("orchard")
-			await _press(page.find_child("Trees", true, false))
-			await _wait(40)
-			await _shot("trees")
-			_check(not page.at_front(), "All the trees")
-			await _press(page.ground.spots.get("math"))
-			await _wait(50)
-			_check(page.ground.id == "math", "Find the connected number skills")
-			await _shot("numbers")
-			await _press(page.find_child("Whole", true, false))
-			await _wait(48)
-			await _shot("branches")
+		if not page or not page.has_method("at_front") or not page.at_front():
+			_check(false, "Open the sample book")
+			return
+		var front: Control = page.front
+		_check(front.screen == "meadow", "Open the sample book")
+		await _shot("orchard")
+		await _press(front._mat.get_node_or_null("Shelf_math"))
+		_check(front.screen == "branch" and front._shelf == "math", "Open Math")
+		await _shot("math")
+		await _press(front._mat.get_node_or_null("Group0"))
+		_check(front.screen == "group" and front._mat.has_node("Skill0"), "Find a skill in Math")
+		await _shot("numbers")
+		await _press(front._mat.get_node_or_null("Back"))
+		_check(front.screen == "branch" and front._shelf == "math", "Back to Math")
+		await _press(front._mat.get_node_or_null("Back"))
+		_check(front.screen == "meadow" and page.ground == null, "Back to the book without a map")
 		return
 	await _press(desk.page.find_child("AnyDay", true, false))
 	var sample := main._overlay_root.get_child(-1) as ModalPanel

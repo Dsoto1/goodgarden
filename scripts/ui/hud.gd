@@ -193,7 +193,7 @@ func _ready() -> void:
 	Story.place(_pocket, close, 0.876, 0, 0.12, 0.21)
 	close.pressed.connect(_show_pack.bind(false))
 	if Gate.open():
-		_shortcut = UiStyle.story_button(tr("My orchard"), true, "tree")
+		_shortcut = UiStyle.story_button(tr("My book"), true, "book")
 		_shortcut.name = "Orchard"
 		Story.place(_pocket, _shortcut, 0.375, 0.868, 0.25, 0.115)
 		_shortcut.pressed.connect(func() -> void:

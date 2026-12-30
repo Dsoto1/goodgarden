@@ -43,10 +43,10 @@ func _build(yard: Node3D) -> void:
 	add_child(tree)
 	_bird = Sapling.bluebird(self)
 	MeshKit.solid(self, Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0))
-	var visit := Interactable.create(yard, VISIT, "Visit my orchard", func() -> void:
+	var visit := Interactable.create(yard, VISIT, "Open my book", func() -> void:
 		get_tree().call_group("main", "open_orchard"), 0.22, 1.6)
 	# Walk round the left end of the bench. Leave its own tap area free.
-	visit.icon = "tree"
+	visit.icon = "book"
 	visit.leaves_room = true
 	visit.round_thing(AT + Vector3(0, 2.15, 0), Vector2(2.1, 1.6), false)
 	visit.tap_box(AT + Vector3(-.06, .75, .21), Vector3(.84, 1.5, 1.2))

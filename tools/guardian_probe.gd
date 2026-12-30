@@ -14,9 +14,11 @@ extends Node
 ## --level=younger|older|oldest  whose boards are opened
 ## --title waits at the title until the head start is done, as a slower child does.
 ## --who names the scripts that take the most time in each place.
+## --wide-orchard adds the old zooming map for comparisons during learning.
 ## Prints "GUARD {json}" lines. Uses its own throwaway garden.
 
 const SCENARIOS := ["load", "cottage", "walk", "taps", "garden", "rain", "snow", "christmas", "evening", "dusk", "wonders", "square", "parade", "rooms", "pages", "learning", "boards", "piano", "save", "memory"]
+const SHELVES := ["math", "reading", "nature", "maps", "making", "bible"]
 const ROUTE := [
 	["to the square", "village_plaza", Vector3(0, 0, 1.5)],
 	["to the chapel", "chapel_door", Vector3(0, 0, 2.0)],
@@ -419,8 +421,17 @@ func _learning() -> void:
 	await _orchard()
 
 
-## The Learning Orchard: the paintings, the wide meadow, every tree, and moving
-## about with a finger.
+## Open the book and turn the same pages a child can reach. The old
+## zooming map stays out of the measurements unless explicitly requested.
+func _turn(page: Control, key: String) -> bool:
+	var button := page.front._mat.get_node_or_null(key) as Button
+	if not button or not button.is_visible_in_tree() or button.disabled:
+		push_error("No orchard button " + key)
+		return false
+	button.pressed.emit()
+	return true
+
+
 func _orchard() -> void:
 	const Orchard := "res://scripts/ui/orchard/orchard_page.gd"
 	if not ResourceLoader.exists(Orchard):
@@ -434,17 +445,25 @@ func _orchard() -> void:
 		var call_ms := _since(t)
 		await _wait(20)
 		_end("open the orchard, %d" % (lap + 1), true, {"call_ms": call_ms})
-		if not page.has_method("show_wide"):
-			page.close()
-			await _wait(8)
-			continue
 		if lap == 0:
-			await _measure("the painted orchard, standing open")
-		var steps := {"the bough of numbers": func() -> void: page.front._open("branch"), "the next five": func() -> void: page.front._pick(5),
-			"the book of sharing": func() -> void: page.front._open("sharing"), "all the trees": page.show_wide}
-		for subject: String in Curriculum.open().subjects:
-			steps["into " + subject] = page.enter.bind(subject)
-			steps["out of " + subject] = page.step_out
+			await _measure("the orchard book, standing open")
+		var steps := {}
+		for shelf: String in SHELVES:
+			steps["into " + shelf] = _turn.bind(page, "Shelf_" + shelf)
+			if shelf == "math":
+				steps["a math group"] = _turn.bind(page, "Group0")
+				steps["back from a group"] = _turn.bind(page, "Back")
+				steps["the book of sharing"] = _turn.bind(page, "Sharing")
+				steps["back from sharing"] = _turn.bind(page, "Back")
+			steps["out of " + shelf] = _turn.bind(page, "Back")
+		steps["keepsakes"] = _turn.bind(page, "Keepsakes")
+		steps["back from keepsakes"] = _turn.bind(page, "Back")
+		var wide := "--wide-orchard" in OS.get_cmdline_user_args() and page.has_method("show_wide")
+		if wide:
+			steps["all the trees"] = page.show_wide
+			for subject: String in Curriculum.open().subjects:
+				steps["wide into " + subject] = page.enter.bind(subject)
+				steps["wide out of " + subject] = page.step_out
 		for step: String in steps:
 			_begin()
 			t = Time.get_ticks_usec()
@@ -452,7 +471,7 @@ func _orchard() -> void:
 			call_ms = _since(t)
 			await _wait(45)
 			_end("orchard, %s, %d" % [step, lap + 1], true, {"call_ms": call_ms})
-		if lap == 0:
+		if wide and lap == 0:
 			page.enter("math")
 			await _wait(60)
 			await _measure("the number trees, standing open")
@@ -635,17 +654,18 @@ func _memory_scenario() -> void:
 			await _wait(4)
 			_close_pages()
 			await _wait(3))
-	await _memory_growth("the orchard and five of its trees", func() -> void:
+	await _memory_growth("the orchard book and its six subjects", func() -> void:
 		var page: Control = load("res://scripts/ui/orchard/orchard_page.gd").new()
 		main.add_overlay(page)
 		page.show_orchard()
-		await _wait(4)
-		page.show_wide()
-		for subject: String in ["math", "nature", "scripture", "music", "geography"]:
-			page.enter(subject)
-			await _wait(60)
-			page.step_out()
-			await _wait(40)
+		await page.planted
+		for shelf: String in SHELVES:
+			if not _turn(page, "Shelf_" + shelf):
+				break
+			await _wait(8)
+			if not _turn(page, "Back"):
+				break
+			await _wait(8)
 		page.close()
 		await _wait(8), 4)
 	await _memory_growth("the Academy, seven pages", func() -> void:

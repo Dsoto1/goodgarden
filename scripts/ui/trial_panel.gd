@@ -46,7 +46,7 @@ func show_chapters() -> void:
 		grid.add_child(b)
 	var back := UiStyle.story_button(tr("Back"), false, "back")
 	back.pressed.connect(close)
-	var orchard := UiStyle.story_button(tr("Preview Learning Orchard"), false, "tree")
+	var orchard := UiStyle.story_button(tr("Preview learning book"), false, "book")
 	orchard.name = "Orchard"
 	orchard.pressed.connect(func() -> void:
 		close()

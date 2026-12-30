@@ -1,106 +1,102 @@
 extends Control
-## Four clearings, ten school subjects and the olive tree for Bible stories.
-## The page behind the paintings owns the route to a lesson and all that is saved.
+## A picture book of what the child has explored. The cover and each topic
+## fit on one screen. There is always a way back without a swipe or pinch.
 signal leave
 signal practice(activity: String, level: String)
-## The wide orchard: at a skill or a subject, or "" for all the trees.
-signal wide(at: String)
 signal scrapbook
-## The child wants this keepsake in their room, or down again.
+signal learned
 signal display_keepsake(entry: Dictionary, there: bool)
 signal present
-## A page stands there with all its buttons.
 signal laid
 
 const Orchard := preload("res://scripts/learning/orchard.gd")
 const Spot := preload("res://scripts/ui/orchard/orchard_spot.gd")
 const Book := preload("res://scripts/ui/storybook.gd")
-const Art := "res://assets/orchard_painted/"
-const Portraits := preload("res://scripts/ui/orchard/orchard_portraits.gd")
-const CLEARINGS := ["meadow", "words", "making", "wonders"]
-const TREES := [["math", "reading", "scripture"], ["spelling", "writing", "geography"],
-	["music", "art", "practical"], ["science", "nature"]]
-## Painted in a 1280 x 720 frame. Each tree and the things at its foot
-## answer together. The little sign has the same action and its own focus.
-const REACH := {
-	"math": Rect2(4, 104, 420, 488), "reading": Rect2(426, 103, 430, 325), "scripture": Rect2(858, 104, 418, 488),
-	"spelling": Rect2(4, 104, 390, 488), "writing": Rect2(400, 103, 473, 321), "geography": Rect2(880, 104, 396, 488),
-	"music": Rect2(4, 104, 397, 488), "art": Rect2(406, 103, 442, 387), "practical": Rect2(854, 104, 422, 488),
-	"science": Rect2(4, 104, 525, 490), "nature": Rect2(802, 104, 474, 490),
-}
-const SIGNS := {
-	"math": Rect2(251, 370, 236, 80), "reading": Rect2(633, 254, 215, 80), "scripture": Rect2(886, 308, 300, 80),
-	"spelling": Rect2(92, 514, 270, 80), "writing": Rect2(505, 414, 266, 80), "geography": Rect2(865, 517, 364, 80),
-	"music": Rect2(75, 522, 268, 80), "art": Rect2(531, 477, 220, 80), "practical": Rect2(856, 522, 368, 80),
-	"science": Rect2(444, 184, 364, 82), "nature": Rect2(840, 250, 254, 82),
-}
-const PAIR := "five_thousand" # the story in the book of sharing
-const AT := [Vector2(132, 486), Vector2(330, 405), Vector2(531, 338), Vector2(733, 276), Vector2(935, 201)]
+const Record := preload("res://scripts/ui/orchard/learning_book.gd")
+const Tile := preload("res://scripts/ui/orchard/learning_tile.gd")
+const Card := preload("res://scripts/ui/orchard/orchard_card.gd")
+const Rooms := preload("res://scripts/ui/visit_pages.gd")
+const Ink := preload("res://scripts/ui/academy/look.gd")
+const SHELVES := {"math": "Numbers", "reading": "Words", "nature": "Nature", "maps": "Places", "making": "Making", "bible": "Bible stories"}
+const PINS := 6
+const EACH := 6
 const INK := Color("462211")
-const PINS := 6 # keepsakes on one page of the case
 
 var orchard: Orchard
+var record: Record
 var screen := "meadow"
-var _clearing := 0
-var _subject := ""
-var _skills: Array[String]
-var _index := 0
-var _suggested := 0
+var _shelf := "math"
+var _group := 0
+var _skill := ""
+var _leaf := 0
+var _games := 0
 var _previous := "meadow"
 var _mat: Control
-var _desk: Book.Board
 var _scheduled := false
-var _pair := true
-var _paintings := {}
-var _portraits := {}
-var _kept_clearing := 0
-var _chosen := "" # the unit whose keepsake is picked
+var _chosen := ""
 var _page := 0
+var _focus := ""
+var _before := {}
 
 
-func setup(model: Orchard) -> void:
+func setup(model: Orchard, at := "") -> void:
 	orchard = model
-	_pair = orchard.subject_of(PAIR) == Orchard.SCRIPTURE and Content.get_activity(PAIR) != null
-	_choose_tree(orchard.subject_of(orchard.current()))
-	_open("meadow")
-	_read_ahead()
-
-
-func _choose_tree(subject: String) -> void:
-	if _subject == subject:
-		return
-	_subject = subject
-	_skills = orchard.skills(subject)
-	# Preserve the illustrated route through Numbers, including Sharing.
-	if subject == "math":
-		for id: String in ["math.fractions.compare", "math.groups.fair_shares", "math.number.count_out", "math.groups.equal_groups", "math.number.one_by_one"]:
-			if id in _skills:
-				_skills.erase(id)
-				_skills.push_front(id)
-	elif subject == "art" and "art.design.card" in _skills:
-		# Lead with something a child can make here. Choosing colours
-		# happens out in the village, at the rose window and the pen signs.
-		_skills.erase("art.design.card")
-		_skills.push_front("art.design.card")
-	_suggest()
-
-
-## The child's record was read again, or somebody has brought something.
-func refresh() -> void:
-	_suggest()
+	record = Record.new(model)
+	if not at.is_empty():
+		_follow(at)
 	_layout()
 
 
-func _suggest() -> void:
-	var ready := orchard.blossoms(_subject)
-	_suggested = maxi(_skills.find(ready[0]), 0) if not ready.is_empty() else 0
+## A keepsake can name a subject, skill, story or lesson. Go to that
+## picture without playing it until the child taps.
+func _follow(at: String) -> void:
+	var id := at
+	if not orchard.map.subjects.has(id) and orchard.subject_of(id).is_empty():
+		id = orchard.place_of(at)
+	var subject := id if orchard.map.subjects.has(id) else orchard.subject_of(id)
+	if subject not in Curriculum.SHELVES:
+		return
+	_shelf = Curriculum.SHELVES[subject]
+	screen = "branch"
+	if _shelf == "bible":
+		var stories := record.stories()
+		for i in stories.size():
+			if at in [stories[i].activity, stories[i].book]:
+				_leaf = i / EACH
+				_focus = "Story%d" % (i % EACH)
+				break
+		return
+	var groups := record.groups(_shelf)
+	for g in groups.size():
+		var k: int = groups[g].skills.find(id)
+		if k < 0:
+			continue
+		_group = g
+		_leaf = k / EACH
+		_skill = id
+		screen = "group"
+		_focus = "Skill%d" % (k % EACH)
+		var lessons := orchard.lessons(id)
+		for i in lessons.size():
+			if lessons[i].id == at:
+				_games = i / EACH
+				_focus = "Lesson%d" % (i % EACH)
+				screen = "games"
+				break
+		return
+
+
+func refresh(completed := false) -> void:
+	if completed and screen == "branch" and _mat and not Settings.get_value("reduced_motion"):
+		for item in _mat.get_children():
+			var bar := item.get_node_or_null("Progress") as Ink.Bar
+			if bar:
+				_before[item.name] = Vector2(bar.part, bar.strong)
+	_layout()
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_desk = Book.Board.new()
-	_desk.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(_desk)
 	resized.connect(_layout)
 	_layout()
 
@@ -117,13 +113,20 @@ func _open(to: String) -> void:
 
 
 func back() -> void:
-	if screen == "meadow":
-		if _clearing > 0:
-			_turn_page(_clearing - 1)
-		else:
-			leave.emit()
-	else:
-		_open(_previous if screen == "sharing" else "meadow")
+	match screen:
+		"meadow": leave.emit()
+		"sharing": _open(_previous)
+		"group":
+			_focus = "Group%d" % _group
+			_leaf = 0
+			_open("branch")
+		"games":
+			_focus = "Skill%d" % (record.groups(_shelf)[_group].skills.find(_skill) % EACH)
+			_open("group")
+		_:
+			_focus = "Keepsakes" if screen == "case" else "Shelf_" + _shelf
+			_leaf = 0
+			_open("meadow")
 
 
 func _layout() -> void:
@@ -137,97 +140,277 @@ func _build() -> void:
 	if not is_inside_tree() or size.x <= 0 or size.y <= 0:
 		return
 	var held := get_viewport().gui_get_focus_owner()
-	var at := str(held.name) if held and _mat and _mat.is_ancestor_of(held) else ""
+	if _focus.is_empty() and held and _mat and _mat.is_ancestor_of(held):
+		_focus = str(held.name)
 	if _mat:
 		remove_child(_mat)
 		_mat.queue_free()
 	_mat = Control.new()
 	add_child(_mat)
 	var tall := size.y > size.x
-	# Only the decorative table underneath may crop. The paintings always fit.
-	_desk.texture = Book.art("desk")
-	_desk.rotation = PI / 2.0 if tall else 0.0
-	_desk.size = Vector2(size.y, size.x) if tall else size
-	_desk.position = Vector2(size.x, 0) if tall else Vector2.ZERO
 	var frame := Vector2(1280, 1640 if tall else 720)
+	if screen not in ["sharing", "case"]:
+		# Give books the extra height of a tablet. Use fixed proportions
+		# only for the two full paintings with controls on the art.
+		var width := 960.0 if tall else 1280.0
+		frame = Vector2(width, clampf(width * size.y / size.x, 720, 1480 if tall else 1060))
 	var factor := minf(size.x / frame.x, size.y / frame.y)
 	_mat.size = frame
 	_mat.scale = Vector2.ONE * factor
-	_mat.position = (size - frame * factor) * 0.5
-	var tex := _scene()
-	if tall and screen in ["meadow", "branch"]:
-		_label(tr("Choose a tree") if screen == "meadow" else tr("Pick a picture"), Rect2(444, 220, 607, 108), 55)
-		if screen == "meadow":
-			_picture(_portrait("orchard"), Rect2(255, 174, 192, 192))
-	if tall and screen == "sharing":
-		for n in 2:
-			var half := AtlasTexture.new()
-			half.atlas = tex
-			half.region = Rect2(tex.get_width() * n * 0.5, 0, tex.get_width() * 0.5, tex.get_height())
-			_picture(half, Rect2(270, 100 + n * 760, 740, 740))
-	else:
-		_picture(tex, Rect2(0, (frame.y - 720) / 2, 1280, 720))
-	if screen == "case":
-		_panel(Rect2(Vector2.ZERO, frame), Color("133b36ef"))
+	_mat.position = (size - frame * factor) * .5
 	match screen:
-		"meadow": _meadow(tall)
-		"branch": _branch(tall)
-		"sharing": _book(tall)
-		"case": _case(tall)
-	if not Milestones.waiting().is_empty():
-		_button("Present", tr("For you"), Rect2(1045, 10, 217, 83), present.emit, false, "present").set_meta(&"spoken", tr("Somebody has something for you"))
-	elif screen == "case":
-		_button("Scrapbook", tr("Scrapbook"), Rect2(1045, 10, 217, 83), scrapbook.emit)
-	_button("Back", tr("Back") if screen == "meadow" else _title(_subject) if screen == "sharing" and _previous == "branch" else tr("Orchard"), Rect2(14, 10, 217, 83), back)
-	queue_redraw()
-	var again := _mat.get_node_or_null(at) as Control if not at.is_empty() else null
+		"case":
+			_panel(Rect2(Vector2.ZERO, frame), Color("133b36f5"))
+			_case(tall)
+		"sharing": _sharing(tall)
+		"meadow": _cover()
+		"branch":
+			if _shelf == "bible":
+				_stories()
+			else:
+				_topics()
+		"group": _skills()
+		"games": _lessons()
+	_before.clear()
+	_navigation()
+	var again := _mat.get_node_or_null(_focus) as Control if not _focus.is_empty() else null
+	_focus = ""
 	if is_visible_in_tree():
 		(again if again else _mat.get_node("Back") as Control).grab_focus()
 	laid.emit()
 
 
-## Keep the way back warm without retaining every large painting. The
-## second, third and fourth clearing share one sheet for their boughs.
-func _scene() -> Texture2D:
-	if _kept_clearing != _clearing:
-		for key: String in _paintings.keys():
-			if key != "boughs" or _clearing == 0:
-				_paintings.erase(key)
-		_kept_clearing = _clearing
+func _navigation() -> void:
+	var right := Rect2(_mat.size.x - 248, 12, 228, 81)
+	var back_to := tr("Garden") if screen == "meadow" else tr("Back")
+	_button("Back", back_to, Rect2(20, 12, 215, 81), back, false, "back")
+	var waiting := not Milestones.waiting().is_empty()
 	if screen == "meadow":
-		return _painting(CLEARINGS[_clearing])
-	if screen in ["branch", "case"] and _clearing > 0:
-		var bough := AtlasTexture.new()
-		bough.atlas = _painting("boughs")
-		bough.region = Rect2(6, 543 * (_clearing - 1) + 3, 953, 536)
-		bough.filter_clip = true
-		return bough
-	return _painting("branch" if screen == "case" else screen)
+		_button("Keepsakes", tr("Keepsakes"), right, _open.bind("case"))
+		right = Rect2(_mat.size.x - 288, _mat.size.y - 96, 260, 78)
+		if not waiting:
+			_button("Learned", tr("Scrapbook"), right, learned.emit, false, "journal")
+	elif not waiting:
+		if screen == "case":
+			_button("Scrapbook", tr("Scrapbook"), right, scrapbook.emit)
+		elif screen == "branch" and _shelf in ["math", "reading"] and Content.get_activity("five_thousand"):
+			_button("Sharing", tr("Bread story"), right, _open.bind("sharing"), false, "book")
+		elif screen in ["group", "games"]:
+			_button("Home", tr("My book"), right, _home, false, "book")
+	if waiting:
+		_button("Present", tr("For you"), right, present.emit, true, "present")
 
 
-func _portrait(subject: String) -> AtlasTexture:
-	if not _portraits.has(subject):
-		_portraits[subject] = Portraits.tree(subject)
-	return _portraits[subject]
+func _home() -> void:
+	_leaf = 0
+	_focus = "Shelf_" + _shelf
+	_open("meadow")
 
 
-func _painting(of: String) -> Texture2D:
-	if not _paintings.has(of):
-		_paintings[of] = load(Art + of + ".webp")
-	return _paintings[of]
+func _title(words: String) -> void:
+	_label(words, Rect2(250, 10, _mat.size.x - 510, 85), 48, true)
 
 
-## The next pages are read while a child looks at the first.
-func _read_ahead() -> void:
-	for of: String in ["branch", "sharing"]:
-		await get_tree().create_timer(0.7).timeout
-		if not is_inside_tree() or _clearing != 0:
-			return
-		_painting(of)
+func _grid(index: int, count: int, top: float, bottom: float) -> Rect2:
+	var rows := mini(3, ceili(count / 2.0))
+	var width := minf(1180, _mat.size.x - 64)
+	var height := minf((_mat.size.y - top - bottom + 14) / rows, 392 if _mat.size.y > _mat.size.x else 228)
+	var x := (_mat.size.x - width) * .5
+	var y := top + (_mat.size.y - top - bottom - height * rows + 14) * .5
+	var last := count % 2 == 1 and index == count - 1
+	var col := .5 if last else float(index % 2)
+	return Rect2(x + col * (width + 20) * .5, y + (index / 2) * height, (width - 20) * .5, height - 14)
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("143b37"))
+func _cover() -> void:
+	_title(tr("My learning book"))
+	for i in SHELVES.size():
+		var shelf: String = SHELVES.keys()[i]
+		var tile := Tile.new()
+		tile.place(_mat, "Shelf_" + shelf, _grid(i, SHELVES.size(), 119, 120), _visit.bind(shelf))
+		var heard := -1
+		if shelf == "bible":
+			heard = record.stories().filter(func(s: Dictionary) -> bool: return s.heard).size()
+		tile.chapter(tr(SHELVES[shelf]), _illustration(shelf), record.progress(record.skills(shelf)), heard)
+	var w := minf(_mat.size.x - 332, 860)
+	var box := Rect2((_mat.size.x - w - 268) / 2, _mat.size.y - 96, w, 78)
+	var paper := Panel.new()
+	paper.add_theme_stylebox_override("panel", get_theme_stylebox("normal", "StoryButton"))
+	_place(paper, box)
+	for i in 2:
+		var x := box.position.x + i * w / 2 + 20
+		var y := box.position.y
+		_picture(Icon.stamp("yes" if i == 0 else "flower"), Rect2(x - 6, y + 15, 46, 46))
+		var sample := Ink.Bar.new(1.0, 1.0 - i)
+		sample.custom_minimum_size.x = 0
+		_place(sample, Rect2(x + 48, y + 28, 48, 22))
+		_label(tr("On my own") if i == 0 else tr("Exploring"), Rect2(x + 85, y + 4, w / 2 - 105, 70), 33)
+
+
+func _illustration(shelf: String) -> Texture2D:
+	match shelf:
+		"math": return Rooms.painting(10)
+		"reading": return Book.art("memory2")
+		"nature": return Book.cell("moments", 1, 3, 3)
+		"maps": return Book.cell("country_views", 1, 3, 2)
+		"making": return Rooms.painting(3)
+	return Book.cell("moments", 5, 3, 3)
+
+
+func _visit(shelf: String) -> void:
+	_shelf = shelf
+	_leaf = 0
+	_group = 0
+	_open("branch")
+
+
+func _topics() -> void:
+	_title(tr(SHELVES[_shelf]))
+	var groups := record.groups(_shelf)
+	var pick := record.suggestion(_shelf)
+	var start := 118.0
+	if not pick.is_empty():
+		var task := Content.get_activity(pick.id)
+		var tile := Tile.new()
+		var margin := (_mat.size.x - _grid(0, 2, 0, 0).size.x * 2 - 20) / 2
+		tile.place(_mat, "Try", Rect2(margin, 108, _mat.size.x - margin * 2, 103), practice.emit.bind(pick.id, pick.level), true)
+		tile.invitation(tr(task.title), Card.picture_of(task))
+		start = 225
+	for i in groups.size():
+		var g := groups[i]
+		var tile := Tile.new()
+		tile.place(_mat, "Group%d" % i, _grid(i, groups.size(), start, 24), _open_group.bind(i))
+		tile.chapter(tr(g.title), Spot.picture(g.art), record.progress(g.skills))
+		if _before.has(tile.name):
+			tile.fill_from(_before[tile.name])
+
+
+func _open_group(index: int) -> void:
+	_group = index
+	_leaf = 0
+	_open("group")
+
+
+func _skills() -> void:
+	var group := record.groups(_shelf)[_group]
+	_title(tr(group.title))
+	var ids: Array = group.skills
+	var many := mini(EACH, ids.size() - _leaf * EACH)
+	for i in many:
+		var id: String = ids[_leaf * EACH + i]
+		var tile := Tile.new()
+		tile.place(_mat, "Skill%d" % i, _grid(i, many, 118, 111), _choose_skill.bind(id))
+		var art := Spot.sign_of(id)
+		var text := art if not art.is_valid_identifier() else ""
+		var state := record.status(id)
+		var note := tr("On my own") if state == "alone" else tr("Exploring") if state == "met" else tr("New")
+		var mark := "yes" if state == "alone" else "flower" if state == "met" else ""
+		tile.choice(orchard.name_of(id), Spot.picture(art), note, mark, text)
+	_pages(_leaf, ids.size())
+
+
+func _choose_skill(id: String) -> void:
+	var options := orchard.lessons(id)
+	if options.size() == 1:
+		practice.emit(options[0].id, options[0].level)
+		return
+	_skill = id
+	_games = 0
+	_open("games")
+
+
+func _lessons() -> void:
+	_title(orchard.name_of(_skill))
+	var options := orchard.lessons(_skill)
+	if options.is_empty():
+		_hint()
+		return
+	var many := mini(EACH, options.size() - _games * EACH)
+	for i in many:
+		var lesson := options[_games * EACH + i]
+		var task := Content.get_activity(lesson.id)
+		var tile := Tile.new()
+		tile.place(_mat, "Lesson%d" % i, _grid(i, many, 118, 111), practice.emit.bind(lesson.id, lesson.level))
+		tile.choice(tr(task.title), Card.picture_of(task), tr("Play again") if lesson.done else tr("Play"), "yes" if lesson.done else "")
+	_pages(_games, options.size())
+
+
+func _hint() -> void:
+	var directions := orchard.at_home(_skill)
+	var places := orchard.met_at(_skill)
+	if not places.is_empty():
+		var first := places[0]
+		directions = tr(first.label)
+		if not str(first.place).is_empty():
+			directions += "  ·  " + tr(first.place)
+	if directions.is_empty():
+		directions = tr("Look for this while you play in the village.")
+	var w := _mat.size.x - 132
+	var y := _mat.size.y / 2 - 180
+	var box := Panel.new()
+	box.add_theme_stylebox_override("panel", get_theme_stylebox("normal", "StoryButton"))
+	_place(box, Rect2(66, y, w, 360))
+	_picture(Spot.picture(Spot.sign_of(_skill)), Rect2(_mat.size.x / 2 - 78, y + 24, 156, 156))
+	var hint := Label.new()
+	hint.text = directions
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 33)
+	hint.add_theme_color_override("font_color", INK)
+	_place(hint, Rect2(104, y + 177, w - 76, 154))
+	_button("Garden", tr("Garden"), Rect2(_mat.size.x / 2 - 160, y + 392, 320, 87), leave.emit, true, "walk")
+
+
+func _stories() -> void:
+	_title(tr("Bible stories"))
+	var rows := record.stories()
+	var many := mini(EACH, rows.size() - _leaf * EACH)
+	for i in many:
+		var row := rows[_leaf * EACH + i]
+		var story := Content.get_activity(row.activity)
+		var tile := Tile.new()
+		tile.place(_mat, "Story%d" % i, _grid(i, many, 118, 111), practice.emit.bind(story.id, ""))
+		var under := orchard.map.cite(orchard.map.passage_of(story.id))
+		tile.choice(tr(story.title), Card.picture_of(story), under, "heart" if row.heard else "")
+		if row.heard:
+			tile.set_meta(&"spoken", str(tile.get_meta(&"spoken")) + ". " + tr("I heard this story"))
+	_pages(_leaf, rows.size())
+
+
+func _pages(current: int, count: int) -> void:
+	var y := _mat.size.y - 94
+	var width := _mat.size.x
+	var pages := ceili(count / float(EACH))
+	if pages == 1:
+		return
+	if current > 0:
+		_button("Earlier", tr("Earlier"), Rect2(36, y, 253, 80), _turn_leaf.bind(-1), false, "back")
+	_label(tr("%d of %d") % [current + 1, pages], Rect2(width * .5 - 124, y, 248, 80), 34, true)
+	if current + 1 < pages:
+		_button("More", tr("More"), Rect2(width - 289, y, 253, 80), _turn_leaf.bind(1), true, "next")
+
+
+func _turn_leaf(step: int) -> void:
+	if screen == "games":
+		_games += step
+	else:
+		_leaf += step
+	AudioService.play("page")
+	_layout()
+
+
+func _sharing(tall: bool) -> void:
+	var art := load("res://assets/orchard_painted/sharing.webp") as Texture2D
+	if tall:
+		for n in 2:
+			var half := AtlasTexture.new()
+			half.atlas = art
+			half.region = Rect2(art.get_width() * n * .5, 0, art.get_width() * .5, art.get_height())
+			_picture(half, Rect2(270, 100 + n * 760, 740, 740))
+	else:
+		_picture(art, Rect2(0, 0, 1280, 720))
+	_book(tall)
 
 
 func _picture(texture: Texture2D, box: Rect2) -> void:
@@ -306,163 +489,6 @@ func _hit(id: String, words: String, box: Rect2, action: Callable) -> Button:
 	b.size = box.size
 	b.pressed.connect(action)
 	return b
-
-
-func _key(subject: String) -> String:
-	return {"math": "Numbers", "scripture": "Bible"}.get(subject, subject.capitalize())
-
-
-func _title(subject: String) -> String:
-	match subject:
-		"math": return tr("Numbers")
-		"scripture": return tr("Bible stories")
-	return orchard.subject_name(subject)
-
-
-func _turn_page(index: int) -> void:
-	_clearing = index
-	AudioService.play("page")
-	_layout()
-
-
-func _visit(subject: String, resume := false) -> void:
-	if subject == Orchard.SCRIPTURE:
-		wide.emit(subject)
-		return
-	_choose_tree(subject)
-	if _skills.is_empty():
-		wide.emit(subject)
-		return
-	# Keep growing can lead to a tree on another page. Back should
-	# always put the child at the foot of the tree they just visited.
-	for i in TREES.size():
-		if subject in TREES[i]:
-			_clearing = i
-			break
-	_index = _suggested if resume else 0
-	_open("branch")
-
-
-func _meadow(tall: bool) -> void:
-	var titles := [tr("My Learning Orchard"), tr("Words and places"), tr("Things we make"), tr("Little wonders")]
-	_label(titles[_clearing], Rect2(275, 10, 730, 83), 45, true)
-	var offset := 460 if tall else 0
-	var here: Array = TREES[_clearing]
-	for subject: String in here:
-		var hit: Rect2 = REACH[subject]
-		hit.position.y += offset
-		_hit("Tree" + _key(subject), _title(subject), hit, _visit.bind(subject))
-	# All labels must sit above all picture targets, even where a label
-	# reaches over the edge of the neighbouring tree.
-	for i in here.size():
-		var subject: String = here[i]
-		var sign: Rect2 = SIGNS[subject]
-		if tall:
-			var slot := 1260.0 / here.size()
-			sign = Rect2(20 + i * slot, 1200, slot - 20, 114)
-		_button(_key(subject), _title(subject), sign, _visit.bind(subject))
-	if _clearing == 1:
-		# Live type on the painted blocks.
-		for i in 3:
-			var center: Vector2 = [Vector2(250, 359), Vector2(215, 418), Vector2(280, 418)][i]
-			_label(["A", "B", "C"][i], Rect2(center + Vector2(-48, offset - 30), Vector2(96, 60)), 34)
-	var foot := 1430 if tall else 615
-	var next := (_clearing + 1) % CLEARINGS.size()
-	_button("Keepsakes", tr("Keepsakes"), Rect2(14, foot, 277, 92), _open.bind("case"))
-	_button("Trees", tr("All the trees"), Rect2(304, foot, 300, 92), wide.emit.bind(""))
-	_button("Continue", tr("Keep growing"), Rect2(617, foot, 316, 92), _visit.bind(_subject, true), false, "bird").set_meta(&"spoken", tr("Keep growing") + ". " + _title(_subject))
-	_button("NextTrees", tr("More trees") if next else tr("First trees"), Rect2(946, foot, 320, 92), _turn_page.bind(next), true, "next")
-
-
-func _pick(index: int) -> void:
-	_index = index
-	_layout()
-	AudioService.narrate(orchard.name_of(_skills[index]))
-
-
-func _branch(tall: bool) -> void:
-	_label(_title(_subject), Rect2(385, 10, 500, 82), 42, true)
-	if tall:
-		_picture(_portrait(_subject), Rect2(280, 184, 183, 183))
-	else:
-		var seal := Control.new()
-		_place(seal, Rect2(298, 1, 100, 100))
-		seal.draw.connect(func() -> void:
-			seal.draw_circle(Vector2(50, 50), 50, Color("984f21"), true, -1, true)
-			seal.draw_circle(Vector2(50, 50), 46, Color("fff3ce"), true, -1, true))
-		_picture(_portrait(_subject), Rect2(309, 12, 78, 78))
-	var first := _index - _index % 5
-	var count := mini(5, _skills.size() - first)
-	var dy := 460 if tall else 0
-	var line := Line2D.new()
-	line.default_color = Color("ffcf57")
-	line.width = 6
-	_mat.add_child(line)
-	for i in count:
-		var slot := i + (5 - count) / 2
-		var c: Vector2 = AT[slot] + Vector2(30 * slot, dy)
-		line.add_point(c)
-		var k := i + first
-		var skill := _skills[k]
-		var chosen := k == _index
-		var radius := 105 if chosen else 86
-		var box := Rect2(c - Vector2.ONE * radius, Vector2.ONE * radius * 2)
-		var token := _hit("Skill" + str(i), orchard.name_of(skill), box, _pick.bind(k))
-		var state := orchard.look(skill)
-		var art := Spot.sign_of(skill)
-		var picture := Spot.picture(art) if art.is_valid_identifier() else null
-		token.draw.connect(_draw_token.bind(token, picture, art, state, chosen))
-		if chosen:
-			var bird := TextureRect.new()
-			bird.texture = Icon.stamp("bird")
-			bird.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			bird.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			# The last perch sits below the present in the upper corner.
-			var offset := Vector2(-141, -radius - 20) if slot == 4 else Vector2(-51, -radius - 73)
-			_place(bird, Rect2(c + offset, Vector2(102, 94)))
-			if not Settings.get_value("reduced_motion"):
-				var perch := bird.position.y
-				bird.position.y -= 12 if slot == 4 else 24
-				bird.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(bird, "position:y", perch, 0.24)
-	var foot := 1460 if tall else 615
-	if first > 0:
-		_button("Earlier", tr("Earlier"), Rect2(15, foot, 220, 84), _pick.bind(first - 5))
-	if first + count < _skills.size():
-		_button("More", tr("More"), Rect2(1045, foot, 214, 84), _pick.bind(first + 5))
-	if count == 0:
-		return
-	var id := _skills[_index]
-	var label := orchard.name_of(id)
-	_button("About", label, Rect2(335, 1220 if tall else 494, 609, 90), wide.emit.bind(id), false, "tree")
-	var choices := orchard.lessons(id)
-	if not choices.is_empty():
-		var lesson: Dictionary = choices[0]
-		_button("Try", tr("Try it"), Rect2(490, foot, 300, 86), practice.emit.bind(lesson["id"], lesson["level"]), true)
-	else:
-		# Some experiences live only in the village or at home. The
-		# existing card knows where to find them at the child's level.
-		_button("Find", tr("Where is it?"), Rect2(436, foot, 408, 86), wide.emit.bind(id), true, "map")
-	if _pair and _subject in ["math", "reading"]:
-		_button("Sharing", tr("Sharing"), Rect2(975, 1230 if tall else 503, 282, 78), _open.bind("sharing"), false, "book")
-
-
-func _draw_token(b: Button, picture: Texture2D, art: String, state: String, chosen: bool) -> void:
-	var c := b.size * 0.5
-	var r := c.x - 3.0
-	for layer in [[0, "733b17"], [3, "f4c474"], [7, "bb742a"], [10, "fff3d8"]]:
-		b.draw_circle(c, r - layer[0], Color(layer[1]), true, -1, true)
-	if chosen:
-		b.draw_arc(c, r - 1, 0, TAU, 80, Color("ffdc60"), 6, true)
-	if picture:
-		var span := Vector2(picture.get_size())
-		var fit := span * (r * 1.47 / maxf(span.x, span.y))
-		b.draw_texture_rect(picture, Rect2(c - fit / 2, fit), false)
-	else:
-		b.draw_string(UiStyle.font(), Vector2(0, c.y + 13), art, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 36, INK)
-	if state != Orchard.AHEAD:
-		var stamp := Icon.stamp("apple" if state == Orchard.FRUIT else "flower")
-		if stamp:
-			b.draw_texture_rect(stamp, Rect2(c + Vector2(r * 0.28, r * 0.42), Vector2(53, 53)), false)
 
 
 func _book(tall: bool) -> void:

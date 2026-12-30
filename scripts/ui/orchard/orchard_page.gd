@@ -1,16 +1,8 @@
 extends ModalPanel
-## The Learning Orchard as a child sees it. Astra's painted meadow comes first
-## (painted_orchard.gd). "All the trees" leads on to the wide one, with a tree
-## for each subject. A tap goes in among that subject's branches, one finger
-## moves about there, two fingers come closer or stand back, and a tap on a
-## place opens a card about it. Work opened from there comes back here.
-## In preview: see scripts/learning/orchard_gate.gd and
-## docs/design/ORCHARD_PROTOTYPE.md.
-##
-## Nothing is counted out loud, nothing is closed, and nothing is stored: the
-## orchard is worked out from what the garden already remembers.
+## Every child entry opens the picture book, including direct links from
+## keepsakes. The old wide map remains available to diagnostic tools only.
+## Its ground and input handling are dormant during ordinary use.
 
-## Everything on the page stands there: the painted one, or a new ground.
 signal planted
 
 const Orchard := preload("res://scripts/learning/orchard.gd")
@@ -81,28 +73,25 @@ func show_orchard(at := "") -> void:
 	if not is_inside_tree():
 		return
 	ActivityRunner.practice_finished.connect(_came_back)
-	if at.is_empty():
-		show_front()
-	else:
-		show_wide(at)
+	show_front(at)
 
 
 # --- The painted front ------------------------------------------------------------------------
 
 ## The page a child comes to first.
-func show_front() -> void:
+func show_front(at := "") -> void:
 	if front == null:
 		front = Front.new()
 		Storybook.place(self, front, 0, 0, 1, 1)
 		front.leave.connect(close)
-		front.wide.connect(show_wide)
+		front.learned.connect(_open_book.bind("learned"))
 		front.practice.connect(func(id: String, level: String) -> void: play(id, level))
 		front.scrapbook.connect(_open_book.bind("ribbons"))
 		front.display_keepsake.connect(_display)
 		front.present.connect(func() -> void: celebrate(Milestones.waiting()))
 		front.laid.connect(func() -> void: planted.emit(), CONNECT_ONE_SHOT)
-		front.setup(orchard)
-		AudioService.narrate(tr("Your orchard. Tap a tree to go in."))
+		front.setup(orchard, at)
+		AudioService.narrate(tr("My learning book. Pick a picture."))
 	else:
 		_away_with_card()
 		front.refresh()
@@ -643,12 +632,13 @@ func _came_back(def: ActivityDefinition, completed: bool) -> void:
 	if visible:
 		return
 	_aside(false)
-	if not completed:
-		return
 	if ground == null:
 		orchard.read({}, levels)
-		front.refresh()
-		AudioService.play("celebrate")
+		front.refresh(completed)
+		if completed:
+			AudioService.play("celebrate")
+		return
+	if not completed:
 		return
 	var before := {}
 	for id: String in ground.places:
