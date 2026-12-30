@@ -151,7 +151,13 @@ Set for each child under **Settings → Learning → Planning**. Switching chang
 | **Guided** | Also ideas from the subjects they chose | Village life, and one planned thing at a time |
 | **Homeschool** | Also ideas, with units and days put together freely | Village life, and one planned thing at a time |
 
-A parent can set a level for one subject, and choose another for one lesson. The subject's level counts everywhere from then on: for what is planned, for practice and for the village's own jobs. Everything else follows the garden's own level, which a parent changes in the same place, for the garden that is open.
+## Choosing a learning level
+
+When creating a garden, choose **Learning level** in My gardener. A parent adding another child sees the choices just after unlocking the parent gate. [See the controls and examples](../review/GARDEN_LEVELS.md).
+
+For the open garden, tap **Level** on Overview or go to **Settings → Learning → Overall level**. Age ranges are approximate. First steps (5–6), Growing (7–8) and Reaching (9–10) affect the work offered in the village as well as practice and scheduled lessons.
+
+Under **Level by subject**, Overall follows the garden whenever it changes. A specific choice stays in place until the parent changes it. A parent can choose another level for a single lesson. Bible stories have no level.
 
 ## Contract: curriculum
 
