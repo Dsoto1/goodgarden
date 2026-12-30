@@ -38,6 +38,9 @@ var draft: Dictionary
 var preview := Portrait.new()
 var _new := false
 var _setup := CheckButton.new()
+var _level_button: Button
+var _starting_level := ""
+var _default_level := "younger"
 var _changed := {}
 var _page := 0
 var _mirror := Control.new()
@@ -65,9 +68,12 @@ static func newcomer() -> Dictionary:
 			"outfit": "dress", "pants": "cloth_blue", "eyes": "iris_green", "freckles": true}, true)
 
 
-func open(new_garden: bool) -> void:
+func open(new_garden: bool, slot := 0) -> void:
 	name = "MyGardener"
 	_new = new_garden
+	# Match the first garden's legacy preference and siblings' own default.
+	if _new and slot <= 1 and Settings.device_value("work_level") in LearningRecord.LEVELS:
+		_default_level = Settings.device_value("work_level")
 	draft = newcomer() if _new else Profile.read()
 	_large = UiStyle.text_scale() > 1.25
 	_pictures = load(CHOICES_PICTURE)
@@ -237,9 +243,14 @@ func _build_me(page: VBoxContainer) -> void:
 		choose.custom_minimum_size.y = 78
 		choose.add_theme_font_size_override("font_size", _font(33))
 		group.add_child(choose)
-	page.add_child(_label(tr("My village name"), 30))
+	var name_line := _row(page)
+	name_line.add_child(_label(tr("My village name"), 30))
+	name_line.add_spacer(false)
+	var privacy := _label(tr("Only saved in this garden."), 21)
+	privacy.add_theme_color_override("font_color", Color("705439"))
+	name_line.add_child(privacy)
 	_name_input.name = "Nickname"
-	_name_input.placeholder_text = tr("A nickname, if you like")
+	_name_input.placeholder_text = tr("A pretend name, if you like")
 	_name_input.text = draft.name
 	_name_input.max_length = Profile.MAX_NAME
 	_name_input.clear_button_enabled = true
@@ -272,16 +283,42 @@ func _build_me(page: VBoxContainer) -> void:
 	_setup.text = tr("Set up family with a grown-up")
 	_setup.custom_minimum_size.y = 55
 	_setup.add_theme_font_size_override("font_size", _font(24))
-	page.add_child(_setup)
-	var hint := _label(tr("Choose a pretend name or leave it blank."), 22)
-	hint.add_theme_color_override("font_color", Color("705439"))
-	page.add_child(hint)
 	var ideas := _row(page)
 	for idea: String in NAMES:
 		ideas.add_child(_option("name", idea, idea))
-	var privacy := _label(tr("Only saved in this garden."), 21)
-	privacy.add_theme_color_override("font_color", Color("705439"))
-	page.add_child(privacy)
+	if _new:
+		_level_button = UiStyle.story_button("", false, "lock")
+		_level_button.name = "LearningLevel"
+		_level_button.custom_minimum_size.y = 62
+		_level_button.add_theme_font_size_override("font_size", _font(26))
+		_level_button.pressed.connect(_ask_parent)
+		page.add_child(_level_button)
+		_show_level(_default_level)
+	page.add_child(_setup)
+
+
+func _show_level(id: String) -> void:
+	_level_button.text = tr("Learning level · %s") % tr(LearningRecord.LEVEL_NAMES[id][0])
+
+
+func _ask_parent() -> void:
+	var gate := ParentPanel.new()
+	add_child(gate)
+	gate.show_gate(tr("Choose a learning level for this garden."), choose_level)
+
+
+## Main can open this directly immediately after a grown-up passes the
+## Add a gardener or Restart gate. Reopening it always needs the gate.
+func choose_level() -> void:
+	if not _new or _ended:
+		return
+	var page := preload("res://scripts/ui/starting_level.gd").new()
+	add_child(page)
+	page.chosen.connect(func(id: String) -> void:
+		_starting_level = id
+		_show_level(id))
+	page.closed.connect(_level_button.grab_focus)
+	page.show_levels(_default_level if _starting_level.is_empty() else _starting_level)
 
 
 func _add_grid(page: VBoxContainer, title: String, key: String, columns: int) -> void:
@@ -435,6 +472,8 @@ func _accept() -> void:
 	var choices := draft.duplicate()
 	if _setup.button_pressed:
 		choices.setup_family = true
+	if _new and not _starting_level.is_empty():
+		choices.work_level = _starting_level
 	accepted.emit(choices)
 
 

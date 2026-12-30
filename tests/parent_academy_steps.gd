@@ -275,6 +275,7 @@ static func _pages(suite: Node) -> void:
 	await _curriculum(suite, desk)
 	await _menu(suite, desk)
 	await _overview(suite, desk)
+	await _levels(suite, desk)
 
 	# Escape turns one page back, and closes only from the front.
 	desk.go("lessons")
@@ -443,6 +444,7 @@ static func _overview(suite: Node, desk: Control) -> void:
 	await suite.frames(3)
 	suite.check(desk.child.name == "Ben" and desk._at.id == "home", "a child's line opens that child")
 	var current := desk.page as Control
+	suite.check(current.find_child("OverviewLevel", true, false).text.contains("Growing (7–8)"), "the level belongs to Ben even while Anna's garden is open")
 	var totals: Dictionary = current.journey(desk.child.progress, desk.child.garden.get("discovery", {}))
 	suite.check(is_equal_approx(current.find_child("Meter_sun", true, false).part, float(desk.child.day) / int(Content.days.keys().max())), "the calendar follows the child switch")
 	suite.check(is_equal_approx(current.find_child("Meter_seedling", true, false).part, float(totals.finished) / totals.activities), "the activity fill uses the selected garden")
@@ -491,3 +493,38 @@ static func _overview(suite: Node, desk: Control) -> void:
 	empty.academy.close()
 	await suite.frames(2)
 	Family.roster = roster
+
+
+## Anna can change her overall level and still do math at a level of its own.
+static func _levels(suite: Node, desk: Control) -> void:
+	var labels := ["First steps (5–6)", "Growing (7–8)", "Reaching (9–10)"]
+	desk.go("home")
+	await suite.frames(2)
+	suite.check(desk.page.find_child("OverviewLevel", true, false).text.contains(labels[0]), "Anna's overview shows her starting range")
+	await _tap(suite, desk, "OverviewLevel")
+	suite.eq(desk._at.id, "choices", "the overview level opens Learning")
+	var overall := desk.page.find_child("WorkLevel", true, false) as OptionButton
+	var math := desk.page.find_child("Level_math", true, false) as OptionButton
+	suite.check(overall.selected == 0 and not overall.disabled and math.selected == 0, "math begins at the open garden's level")
+	for i in labels.size():
+		suite.eq(overall.get_item_text(i), labels[i], "the overall choice includes the age range")
+		suite.eq(math.get_item_text(i + 1), labels[i], "the same range is available for math")
+	await _pick_level(suite, math, 2)
+	var active := Settings.garden_active
+	Settings.garden_active = true
+	await _pick_level(suite, desk.page.find_child("WorkLevel", true, false), 2)
+	math = desk.page.find_child("Level_math", true, false)
+	suite.check(desk.child.level == "oldest" and math.selected == 2 and Plan.open(desk.child.key).placement.get("math") == "older", "Growing math stays chosen when the garden moves to Reaching")
+	await _pick_level(suite, math, 0)
+	suite.eq(desk.plan.level_for(Registry.lesson("share_seeds"), desk.child.level), "oldest", "choosing Overall makes math follow the garden again")
+	desk.go("home")
+	suite.check(desk.page.find_child("OverviewLevel", true, false).text.contains(labels[2]), "the updated level is visible on return")
+	Settings.set_value("work_level", "younger")
+	Settings.garden_active = active
+	desk.look_again()
+
+
+static func _pick_level(suite: Node, pick: OptionButton, index: int) -> void:
+	pick.select(index)
+	pick.item_selected.emit(index)
+	await suite.frames(3)

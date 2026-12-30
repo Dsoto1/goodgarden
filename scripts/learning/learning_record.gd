@@ -13,9 +13,9 @@ const FACT := "learning.record"
 const LEVELS := ["younger", "older", "oldest"]
 ## What the parents read: the name, about how old, and what it asks.
 const LEVEL_NAMES := {
-	"younger": ["First steps (about 5 to 6)", "Counting what is there, first words and full hours, with dots and pictures to help."],
-	"older": ["Growing (about 7 to 8)", "Bigger numbers with fewer helps, a sum to write after the work, and half hours on the clock."],
-	"oldest": ["Reaching (about 9 to 10)", "Fractions, times tables, elapsed time, careful spending, measuring and letters to read closely. Work without a harder part of its own stays as it is in Growing."],
+	"younger": ["First steps (5–6)", "Counting what is there, first words and full hours, with dots and pictures to help."],
+	"older": ["Growing (7–8)", "Bigger numbers with fewer helps, a sum to write after the work, and half hours on the clock."],
+	"oldest": ["Reaching (9–10)", "Fractions, times tables, elapsed time, careful spending, measuring and letters to read closely. Work without a harder part of its own stays as it is in Growing."],
 }
 ## A row in the garden: [times, alone, level, first, last, days]. `level`
 ## counts from 1, 0 for none; `first` is 0 when it was before the record.

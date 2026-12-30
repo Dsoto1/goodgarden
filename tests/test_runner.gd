@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10288 # excludes the check of this count itself
+const MIN_CHECKS := 10314 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1487,6 +1487,19 @@ func test_garden_safety() -> void:
 	preload("res://tests/garden_safety.gd").run(self)
 
 
+func _choose_starting_level(main: Main, id: String) -> void:
+	var editor := main.creator
+	(editor.find_child("LearningLevel", true, false) as Button).pressed.emit()
+	var gate := editor.get_child(-1) as ParentPanel
+	check(gate and gate._hold and not editor.has_node("StartingLevel"), "first garden level uses the parent gate")
+	gate._hold.held.emit()
+	await frames(3)
+	var card := editor.get_node("StartingLevel")
+	(card.find_child("Choose_" + id, true, false) as Button).pressed.emit()
+	await frames(3)
+	check(editor._level_button.text.contains(LearningRecord.LEVEL_NAMES[id][0]) and not editor.has_node("StartingLevel"), "the selected age range is visible before beginning")
+
+
 func test_vertical_slice_end_to_end() -> void:
 	Settings.set_value("reduced_motion", false) # everything moves, as for most children
 	SaveService.delete_save()
@@ -1495,6 +1508,19 @@ func test_vertical_slice_end_to_end() -> void:
 	await frames()
 	var picture := _find(main.title, TextureRect) as TextureRect
 	check(picture != null and picture.texture != null and picture.texture.get_width() > 0, "the title has its valley illustration before play")
+	var prior_level := str(Settings.device_value("work_level"))
+	Settings.set_value("work_level", "oldest")
+	main._new_gardener(2, {}, true)
+	await frames(3)
+	var sibling := main.creator.get_node_or_null("StartingLevel")
+	check(sibling and main.creator._level_button.text.contains("First steps (5–6)"), "adding a sibling after parent approval offers a separate starting level without a second gate")
+	sibling.close()
+	await frames(2)
+	check(main.creator._starting_level.is_empty() and main.creator.visible, "Back leaves the sibling at the usual default and returns to the mirror")
+	main.creator.close()
+	await frames(2)
+	check(Settings.device_value("work_level") == "oldest" and SaveService.path == SAVE_PATH and not SaveService.has_save(), "cancelling sibling setup leaves the previous slot and preferences untouched")
+	Settings.set_value("work_level", prior_level)
 	main.title.new_pressed.emit()
 	await frames()
 	check(main.creator and not main.world and not main.title.visible, "Begin a new garden opens the mirror before day one")
@@ -1502,11 +1528,15 @@ func test_vertical_slice_end_to_end() -> void:
 	check(main.creator.draft.gender == "boy" and main.creator.draft.outfit == "explorer", "the boy has a starting outfit")
 	main.creator._options.name.Fern.pressed.emit()
 	check(main.creator.draft.name == "Fern" and not SaveService.has_save(), "a suggested name is only a preview")
+	await _choose_starting_level(main, "oldest")
+	check(not SaveService.has_save() and not WorldState.has_fact("family.settings.work_level") and Settings.device_value("work_level") == prior_level, "a draft cannot write a level to a garden or the device")
 	main.creator.close()
 	await frames()
 	check(main.title.visible and not SaveService.has_save() and GameState.mode() == GameState.Mode.TITLE, "backing out of the creator leaves the title intact")
 	main.title.new_pressed.emit()
 	check(main.creator.draft.name.is_empty() and main.creator.draft.gender == "girl", "a new visit starts fresh")
+	check(main.creator._starting_level.is_empty(), "a cancelled garden left no level choice behind")
+	await _choose_starting_level(main, "older")
 	main.creator._tabs[1].pressed.emit()
 	main.creator._options.hair.hair_dirty_blond.pressed.emit()
 	main.creator._options.hair_style.long.pressed.emit()
@@ -1529,6 +1559,9 @@ func test_vertical_slice_end_to_end() -> void:
 	check(rising, "the world reports each step of its build, rising to 1 (%s)" % [built])
 	check(not is_instance_valid(cover) and main._cover == null, "the cover goes once the garden is ready")
 	check(not main.creator and SaveService.has_save() and not WorldState.has_fact("player.name"), "the child can begin without giving a name")
+	eq(LearningRecord.level_for(), "older", "day one uses the parent's choice")
+	check(Settings.device_value("work_level") == prior_level and SaveService.snapshot().world.get("family.settings.work_level") == "older", "the level belongs only to this new garden")
+	WorldState.clear_fact("family.settings.work_level")
 	check(Player.current_look().gender == "girl" and Player.current_look().hair == "hair_dirty_blond", "the chosen girl and color enter the world")
 	var world := main.world
 	check(world != null, "world built")

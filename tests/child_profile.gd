@@ -84,6 +84,7 @@ static func _mirror(suite: Node, main: Main) -> void:
 	if not is_instance_valid(editor):
 		return
 	suite.eq(editor.draft, old, "the first preview wears the old hat and shirt")
+	suite.check(not editor.has_node("StartingLevel") and not editor.find_child("LearningLevel", true, false), "the bedroom mirror has no access to learning settings")
 	var keep := editor.find_child("Keep", true, false) as Button
 	suite.check(keep and editor.get_viewport_rect().encloses(keep.get_global_rect()), "Keep stays on screen at the largest text size")
 	var front := editor.preview.model.basis.z

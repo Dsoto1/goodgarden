@@ -230,7 +230,7 @@ func show_title() -> void:
 			gate.show_gate(tr("Starting over replaces only this gardener’s progress and notes."), func() -> void:
 				var c := ConfirmCard.new()
 				_overlay_root.add_child(c)
-				c.ask(warning, tr("Yes, start over"), tr("Go back"), _new_gardener.bind(slot, expected)))
+				c.ask(warning, tr("Yes, start over"), tr("Go back"), _new_gardener.bind(slot, expected, true)))
 		else:
 			_new_gardener(SaveService.active_slot()))
 	title.settings_pressed.connect(open_settings)
@@ -248,7 +248,7 @@ func _family_gardens() -> void:
 	page.add_gardener.connect(func(slot: int) -> void:
 		var gate := ParentPanel.new()
 		add_overlay(gate)
-		gate.show_gate(tr("Give another child a separate garden. Everyone keeps their progress."), _new_gardener.bind(slot)))
+		gate.show_gate(tr("Give another child a separate garden. Everyone keeps their progress."), _new_gardener.bind(slot, {}, true)))
 	page.restart.connect(func() -> void: title.new_pressed.emit())
 	page.any_day.connect(func() -> void:
 		var gate := ParentPanel.new()
@@ -257,11 +257,13 @@ func _family_gardens() -> void:
 	page.show_gardens()
 
 
-func _new_gardener(slot := 0, expected := {}) -> void:
+func _new_gardener(slot := 0, expected := {}, parent_present := false) -> void:
 	if creator or _opening_garden:
 		return
 	title.hide()
 	_show_creator(true, slot, expected)
+	if parent_present:
+		creator.choose_level()
 
 
 func open_mirror() -> void:
@@ -291,7 +293,7 @@ func _show_creator(fresh: bool, slot := 0, expected := {}) -> void:
 			AudioService.play("pet")
 		if with_family and is_instance_valid(world) and not world.is_queued_for_deletion() and GameState.is_exploring():
 			open_parents(true))
-	creator.open(fresh)
+	creator.open(fresh, slot)
 
 
 ## Builds the world behind a "getting ready" screen, so the wait after
@@ -351,11 +353,17 @@ func _begin_garden(slot: int, choices: Dictionary, expected: Dictionary) -> void
 			_family_gardens()
 			return
 		SaveService.path = SaveService.garden_path(slot)
-	start_new_game(choices)
+	var level := str(choices.get("work_level", ""))
+	choices.erase("work_level")
+	start_new_game(choices, level)
 
 
-func start_new_game(choices: Dictionary = {}) -> void:
+func start_new_game(choices: Dictionary = {}, level := "") -> void:
 	SaveService.new_game()
+	# Settings still points at the device on the title screen. Write only to
+	# the new garden, after rechecking its slot and before the first day.
+	if level in LearningRecord.LEVELS:
+		WorldState.set_fact("family.settings.work_level", level)
 	if SaveService.active_slot() > 0:
 		WorldState.set_fact("family.branch", Crypto.new().generate_random_bytes(12).hex_encode())
 	if not choices.is_empty():

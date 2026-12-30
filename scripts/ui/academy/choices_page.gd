@@ -18,7 +18,7 @@ func build() -> void:
 		desk.keep(plan, "Saved.")
 		desk.redraw()).name = "Mode"
 	var line := setting(who, "Overall level", LearningRecord.LEVEL_NAMES.get(child.level, ["", ""])[1])
-	var level := choice(line, Registry.LEVELS.map(func(l: Array) -> Array: return [l[0], Registry.level_short(l[0])]), child.level, func(to: String) -> void:
+	var level := choice(line, Registry.LEVELS, child.level, func(to: String) -> void:
 		Settings.set_value("work_level", to)
 		desk.look_again()
 		desk.redraw())
@@ -26,7 +26,7 @@ func build() -> void:
 	if not child.open:
 		level.disabled = true
 		note(who, tr("To change the overall level, open %s’s garden.") % child.name)
-	var levels := list("Level by subject", self, "The game uses these too. Only you change them.")
+	var levels := list("Level by subject", self, "Ages are a guide. Choose Overall to follow the garden’s level, or set a subject separately.")
 	for s: Array in Registry.SUBJECTS:
 		if s[0] != "bible": # a story has no level
 			level_choice(setting(levels, s[1]), s[0])

@@ -47,6 +47,9 @@ func _landscape() -> void:
 	var chapter := tr(season) if arc.is_empty() else tr(season) + "  ·  " + tr(arc)
 	var note_line := words(column, chapter)
 	note_line.add_theme_color_override("font_color", Color("784115"))
+	var level := tap(column, tr("Level · %s") % tr(Registry.level_name(child.level)), func() -> void: desk.go("choices"))
+	level.name = "OverviewLevel"
+	level.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var space := Control.new()
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(space)

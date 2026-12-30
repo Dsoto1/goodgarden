@@ -505,7 +505,8 @@ static func skill_words(learner: RefCounted, skill: String) -> String:
 
 ## A level of its own for one subject, or the child's overall one.
 func level_choice(into: Control, subject: String) -> OptionButton:
-	var b := choice(into, [["", tr("Overall (%s)") % Registry.level_short(child.level)]] + Registry.LEVELS.map(func(l: Array) -> Array: return [l[0], Registry.level_short(l[0])]), plan.placement.get(subject, ""), func(level: String) -> void:
+	var follow := ["", tr("Overall · %s") % tr(Registry.level_name(child.level))]
+	var b := choice(into, [follow] + Registry.LEVELS, plan.placement.get(subject, ""), func(level: String) -> void:
 		plan.place(subject, level)
 		desk.keep(plan, tr("%s level changed.") % Registry.subject_name(subject))
 		desk.redraw())

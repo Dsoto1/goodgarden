@@ -26,6 +26,7 @@ func _ready() -> void:
 	_garden()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiStyle.build_theme(UiStyle.text_scale())
+	await _setup_level()
 	parent = ParentPanel.new()
 	add_child(parent)
 	parent.show_gate()
@@ -34,6 +35,13 @@ func _ready() -> void:
 	_fill()
 	desk.go("home")
 	await _picture("overview")
+	await _touch(desk.page.find_child("OverviewLevel", true, false))
+	_check(desk._at.id == "choices", "The dashboard level opens Learning")
+	await _picture("learning")
+	var work := desk.page.find_child("WorkLevel", true, false) as OptionButton
+	_check(work and work.get_item_text(2) == "Reaching (9–10)", "Age ranges in the level menu")
+	desk.go("home")
+	await _frames(6)
 	await _touch(desk.page.find_child("Details_sun", true, false))
 	var detail := desk.page.find_child("Details", true, false) as Control
 	_check(detail.visible and detail.get_child_count() == 2, "Current and next chapters")
@@ -64,6 +72,31 @@ func _ready() -> void:
 	Children.move_out()
 	print("PARENT WALK ", "failed" if failed else "passed")
 	get_tree().quit(1 if failed else 0)
+
+
+func _setup_level() -> void:
+	var editor := preload("res://scripts/ui/character_creator.gd").new()
+	add_child(editor)
+	editor.open(true, 2)
+	await _frames(10)
+	await _capture("new-garden")
+	var button := editor.find_child("LearningLevel", true, false) as Button
+	_check(editor._scroll.get_global_rect().encloses(button.get_global_rect()), "Learning level visible on the first page")
+	_check(editor._scroll.get_global_rect().encloses(editor._setup.get_global_rect()), "Family setup still fits below the level")
+	await _press_at(button.get_global_rect().get_center())
+	var gate := editor.get_child(-1) as ParentPanel
+	_check(gate and gate._hold, "A grown-up chooses the level")
+	if gate and gate._hold:
+		gate._hold.held.emit()
+		await _frames(10)
+		await _capture("starting-level")
+		var growing := editor.find_child("Choose_older", true, false) as Button
+		_check(growing and get_viewport_rect().encloses(growing.get_global_rect()), "The level is in reach")
+		if growing:
+			await _press_at(growing.get_global_rect().get_center())
+			_check(button.text.contains("Growing (7–8)"), "Choice returns to the same gardener")
+	editor.close()
+	await _frames(3)
 
 
 ## Anna has finished some of the early letters independently, others with
@@ -109,6 +142,10 @@ func _touch(c: Control) -> void:
 		await _frames(4)
 	var point := c.get_global_rect().get_center()
 	_check(get_viewport_rect().has_point(point) and (not scroll.is_ancestor_of(c) or scroll.get_global_rect().has_point(point)), "Target is on screen")
+	await _press_at(point)
+
+
+func _press_at(point: Vector2) -> void:
 	for down in [true, false]:
 		var event := InputEventScreenTouch.new()
 		event.position = get_viewport().get_final_transform() * point
@@ -129,6 +166,10 @@ func _picture(label: String) -> void:
 		var bounds := scroll.get_global_rect() if scroll.is_ancestor_of(b) else get_viewport_rect()
 		if area.position.x < bounds.position.x - 1 or area.end.x > bounds.end.x + 1:
 			_check(false, "%s clips %s at %s in %s" % [label, b.get_path(), area, bounds])
+	await _capture(label)
+
+
+func _capture(label: String) -> void:
 	await RenderingServer.frame_post_draw
 	_check(get_viewport().get_texture().get_image().save_jpg(out_dir.path_join(label + ".jpg"), .93) == OK, label)
 

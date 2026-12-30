@@ -73,7 +73,7 @@ func build() -> void:
 		lengths.sort()
 	choice(setting(details, "Length"), lengths.map(func(m: int) -> Array: return [m, tr("%d min") % m]), int(item.minutes), _write_now.bind("minutes")).name = "Minutes"
 	if not lesson.is_empty() and not lesson.quiet and lesson.levels.size() > 1:
-		choice(setting(details, "Level"), lesson.levels.map(func(l: String) -> Array: return [l, Registry.level_short(l)]), item.level if not item.level.is_empty() else plan.level_for(lesson, child.level), _write_now.bind("level")).name = "Level"
+		choice(setting(details, "Level"), lesson.levels.map(func(l: String) -> Array: return [l, Registry.level_name(l)]), item.level if not item.level.is_empty() else plan.level_for(lesson, child.level), _write_now.bind("level")).name = "Level"
 	toggle(details, "Needs an adult", item.together, _write_now.bind("together"))
 
 	var do := flow()
