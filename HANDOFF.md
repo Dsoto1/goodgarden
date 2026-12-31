@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Practice together, 31 December** — [Pictures, the rule and checks](docs/review/PRACTICE_IDEAS.md). Two garden days with a requested demonstration on the same skill can prompt a parent review. Keep this in the Academy, with no child-facing assessment or automatic assignment. `practice_suggestions.gd` uses the existing curriculum and only the part number of a multi-part demonstration. Keep `tools/parent_walk.tscn` in both shapes and with large text. The branch added 89 checks. The suite minimum is 10,465 before the guard.
+
 **Subject suggestions, 30 December** — [Pictures, the rule and checks](docs/review/SUBJECT_LEVELS.md). Overview and Learning invite parents to try one subject a level higher. The selector and approval share the plan's placement rules. Never promote automatically. Keep the upper limit and minimum breadth in `scripts/academy/level_suggestions.gd` aligned with `tests/subject_suggestions.gd`. A parent's last decision day for a subject is an optional entry in `ChildPlan.reviewed`. It travels with that child's existing plan. Run `tools/parent_walk.tscn` in both shapes and with large text. A physical iPad check is still open.
 
 **Garden levels, published 30 December as `7e099d2`** — [Pictures and checks](docs/review/GARDEN_LEVELS.md). The first gardener has an optional padlock on the Me page. Adding a sibling already passes the parent gate, so the picker opens straight away. The default still works. Keep the choice in the draft until the garden is confirmed. Overview links to the selected child's level in Learning. A subject follows Overall unless the parent made a separate choice. Recheck the creator and the learning menus with `tools/parent_walk.tscn` at normal and enlarged text sizes.
@@ -38,7 +40,7 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **The Parent Academy is one workspace, 26 December** — [Where things are, the rules, every page](docs/design/PARENT_ACADEMY.md). The owner: “more professional and easy to navigate for the parents … menus have true purpose”. The old Parent Garden page with its tabs and the Academy behind it are one place: a side menu with Overview, Schedule, Lessons, Progress, Family and Settings, the child's name above it and plain words. Its shared style is in `scripts/ui/academy/look.gd`. `SECTIONS` in `academy_panel.gd` is the menu. `ParentPanel` is only the gate now and still the one door for anything behind it. What the child sees keeps the storybook look (`AcademyPanel.storybook()`). In tests, `tests/grown_ups.gd` opens any of its pages on the running garden. Run groups that share a setting in one piece before pushing: GitHub runs the whole suite in one go, and what one group leaves behind meets the next. Notes further down that speak of the Parent Garden's tabs describe earlier builds.
 
-**Live since 30 December (UTC) as `9eccf66`** with 10,377 checks including the count guard and zero failures. Subject suggestions are available to all families in Parent Academy.
+**Live since 31 December (UTC) as `87b4f7a`** with 10,466 checks including the count guard and zero failures. Parent Academy offers practice ideas as well as the earlier suggestions for trying a higher level.
 
 **Earlier on 30 December, `7e099d2`** with 10,315 checks. Garden levels are available to all families.
 

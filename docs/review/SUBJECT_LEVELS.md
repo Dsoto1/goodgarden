@@ -18,6 +18,8 @@ In this example Anna counted, measured plants, continued a pattern and practiced
 
 ## What counts
 
+The parent review can also suggest [practice at the current level](PRACTICE_IDEAS.md). If practice and moving up would both be offered in one subject, parents see the practice idea first.
+
 This is a prompt to take a look. A child may have worked with a sibling, asked a grown-up for help, or found a favorite activity easy. The game can't see that context.
 
 The garden looks at up to five recent, comparable completions at the current subject level within 28 garden days. At least four, including the latest, must show work without in-game help. Those examples must cover at least three different lessons across three or more garden days, and at least two skills. Maps uses several routes because its directions have one skill at each level.

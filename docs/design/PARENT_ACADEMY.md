@@ -153,6 +153,8 @@ Set for each child under **Settings → Learning → Planning**. Switching chang
 
 ## Choosing a learning level
 
+[Practice together](../review/PRACTICE_IDEAS.md) shares the same parent review. Requests for a demonstration on the same skill on two garden days at the current level can offer a short activity at home and up to two compatible lessons. Show the actual examples and the part when known. Another independent finish clears that pattern. Practice takes priority over a move up for the same subject. Scheduling a lesson and choosing **Not now** both wait for new evidence. Undo includes that decision. A parent can always pick another lesson from the library. No change of level, automatic assignment or prompt during play.
+
 [Reviewing a level suggestion](../review/SUBJECT_LEVELS.md) — Overview and Learning share one optional invitation per child, with a choice of subjects when several are ready to review. Preview opens a real board at the proposed level without recording it. Only the parent can apply the change. Keep waits for fresh work and Back decides nothing. Either choice can be undone.
 
 When creating a garden, choose **Learning level** in My gardener. A parent adding another child sees the choices just after unlocking the parent gate. [See the controls and examples](../review/GARDEN_LEVELS.md).
