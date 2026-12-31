@@ -66,7 +66,7 @@ The walk uses real taps in the real game (simulated at 1024×768, two throwaway 
 | Do a lesson with the child | 5 taps, then the tablet showed the grown-ups' pages | 5 taps, then a page for the child |
 | Plan something after today's letter was read | it waited for the next letter | a small heart in the child's corner, at once |
 
-**What the child meets.** The morning letter brings one planned thing. If the letter has been read, or the day has none, a small note from home brings it: a heart below the day's own note, a card with the parent's words, and **Open** or **Go and play**. When the day's own work is over, the next planned thing follows, one at a time. Nothing in the village waits for any of it.
+**What the child meets.** The morning letter brings one planned thing. If the letter has been read, or the day has none, a small note from home brings it: a heart below the day's own note, a card with the parent's words, and [**Start** and **Later**](../review/ACTIVITY_STARTS.md) for a playable lesson. A family message on its own still has **Go and play**. Starting a lesson brings up the first task or an illustrated story cover. A letter preview in the Academy cannot launch it. When the day's own work is over, the next planned thing follows, one at a time. Nothing in the village waits for any of it.
 
 **Handing the tablet back.** After **Start with Anna** the child has the tablet. A page of their own covers the Academy: **Go and play** leads straight back to the garden, **For grown-ups** asks for the gate or PIN and returns to the page the parent left. **Preview** goes straight back.
 

@@ -91,6 +91,8 @@ While the title is up, `head_start.gd` reads the models a garden needs, a little
 
 ## Activities: definition → primitive → world
 
+A child accepts a village job in the dialogue, or a planned lesson on a letter or note. `Dialogue.opening` can put a plain follow-up job question beside its greeting, retaining the first meeting actions. `ActivityWorkspace.run` opens the first step immediately. Put the first instruction in the step prompt and keep the pieces usable from the start. Only `is_reflection()` reads opening lines and preloads paintings behind a story cover. See [the first tap](review/ACTIVITY_STARTS.md).
+
 An activity JSON lists **steps**. Each step names a **primitive**, a reusable manipulation registered in `PrimitiveRegistry`:
 
 | Primitive | Montessori idea | Control of error | Used by |

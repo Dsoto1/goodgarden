@@ -38,6 +38,8 @@ On a longer lesson, the local notebook can now remember which numbered part was 
 
 For the tablet examples, run `tools/parent_walk.tscn` at 1024 × 768 and again with `--large` at 1280 × 720 and 768 × 1024. The walkthrough supplies two requests on garden days 103 and 104. Check the name, skill, activity controls and buttons, then assign and undo. These are test gardens.
 
+The pictures and checks below describe the original release. [Straight to play](ACTIVITY_STARTS.md) has since removed Next and Begin from hands-on lessons, including practice previews.
+
 The browser examples use a separate disposable garden on days 2 and 3 in a 768 × 432 Chromium viewport with touch enabled. Six example observations were loaded. Review opened from the parent gate. Next and Begin showed the five baskets in **Bread for Every Family**. Closing the preview left the record untouched. Choosing Tomorrow and Optional made no assignment until **Assign** was pressed. That added one lesson, with a Math review on day 3 and the level unchanged. **Undo** restored the original plan. **Not now** recorded the decision without an assignment. Its Undo worked too.
 
 Godot 4.3 logged the existing [preview warning](SUBJECT_LEVELS.md) from `can_process` while advancing the introduction. The activity opened and the return worked. These checks use simulated touch. A physical iPad and Safari remain untested.
