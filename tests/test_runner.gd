@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10489 # excludes the check of this count itself
+const MIN_CHECKS := 10497 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -2543,6 +2543,7 @@ func test_vertical_slice_end_to_end() -> void:
 	rod.queue_free()
 	await frames(1)
 	check(Fishing.buddy_today(2) and not Fishing.buddy_today(1), "Tom comes fishing on some days")
+	preload("res://tests/river_fishing.gd").run(self, world)
 	# Skipping stones by the village river.
 	var skipping_spots := world.find_children("StoneSkipping", "", true, false)
 	check(not skipping_spots.is_empty(), "a pile of flat stones waits by the village river")

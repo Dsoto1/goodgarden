@@ -470,7 +470,7 @@ func _sit_and_fish(spot: Node3D, bob: Vector3) -> void:
 	player.model.hold(rod)
 	resting.visible = false
 	# Now and then a fish nibbles (see Fishing).
-	var fishing := Fishing.begin(self, rod)
+	var fishing := Fishing.begin(self, rod, bob)
 	# On some days Tom comes fishing too, sitting on the bank beside the child.
 	var tom: Wanderer = null
 	if Fishing.buddy_today(Days.current_day):
@@ -480,14 +480,13 @@ func _sit_and_fish(spot: Node3D, bob: Vector3) -> void:
 		tom.radius = 0.0
 		tom.speed = 0.0
 		spot.add_child(tom)
-		tom.relocate(spot.global_transform * Vector3(0.95, 0, 0.45), 0.0, spot.global_rotation.y)
+		tom.relocate(spot.global_transform * Vector3(0.95, 0, 0.45), 0.0)
 		(tom.model as CharacterModel).sit(0.1)
 		var tom_rod := FishingRod.create(Terrain.RIVER_LEVEL)
 		(tom.model as CharacterModel).hold(tom_rod)
 		fishing.add_buddy(tom, tom_rod)
-		get_tree().call_group("main", "show_caption", tr("Tom is here fishing too! \"Shh... we have to be quiet, so the fish come.\""), 4.5)
 	get_tree().call_group("main", "take_seat", seat, spot.global_rotation.y, false,
-		bob + Vector3(0, -0.2, 0), 5.0, 16.0, 200.0, null, func() -> void:
+		bob + Vector3(-0.35, 0.34, -0.58), 6.45, 39.0, 188.0, null, func() -> void:
 		if is_instance_valid(fishing):
 			fishing.stop()
 		if is_instance_valid(tom):

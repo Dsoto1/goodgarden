@@ -1,15 +1,19 @@
 class_name FishingRod
 extends Node3D
-## A rod held in a character's hand. Its line hangs from the tip straight
-## down to a float resting on the water, wherever the hand moves it.
+## The line hangs from the child's hand to the float. A cast moves the float
+## independently across the water. The loose end keeps up with the rod.
 
 const LENGTH := 2.1
 
 var water_y := 0.0
-## True while a fish nibbles: the float dips and bobs quickly.
 var biting := false
 var _line: MeshInstance3D
 var _float: Node3D
+var _spot := Vector3.INF
+var _from := Vector3.ZERO
+var _flight := 1.0
+var _arc := 0.0
+var _still := false
 
 
 static func create(water_level: float) -> FishingRod:
@@ -20,17 +24,32 @@ static func create(water_level: float) -> FishingRod:
 	rod._line.top_level = true
 	rod._float = CraftedProps.fishing_float(rod, Vector3.ZERO)
 	rod._float.top_level = true
+	rod._still = Settings.get_value("reduced_motion")
 	return rod
 
 
-func _process(_delta: float) -> void:
+func cast(at: Vector3, arc := true) -> void:
+	_from = _float.global_position
+	_spot = at
+	_spot.y = water_y + 0.02
+	_flight = 1.0 if _still else 0.0
+	_arc = 0.78 if arc else 0.0
+
+
+func _process(delta: float) -> void:
 	var tip := global_transform * Vector3(0, 0, -LENGTH)
 	var bob := Vector3(tip.x, water_y + 0.02, tip.z)
-	var t := Time.get_ticks_msec()
-	var dip := (-0.045 + sin(t * 0.03) * 0.025) if biting else sin(t * 0.0021) * 0.008
-	_float.global_position = bob + Vector3(0, dip, 0)
-	var drop := maxf(tip.y - bob.y, 0.01)
-	_line.global_transform = Transform3D(Basis.from_scale(Vector3(0.006, drop, 0.006)), (tip + bob) / 2.0)
+	if _spot.is_finite():
+		_flight = minf(1.0, _flight + delta * (2.0 if _arc > 0.0 else 3.5))
+		bob = _from.lerp(_spot, _flight)
+		bob.y += _arc * 4.0 * _flight * (1.0 - _flight)
+	if not _still:
+		var t := Time.get_ticks_msec()
+		bob.y += (-0.03 + sin(t * 0.018) * 0.032) if biting else sin(t * 0.0021) * 0.008
+	_float.global_position = bob
+	var drop := tip - bob
+	var tilt := Basis(Quaternion(Vector3.UP, drop.normalized())) if drop.length_squared() > 0.0001 else Basis.IDENTITY
+	_line.global_transform = Transform3D(tilt * Basis.from_scale(Vector3(0.009, maxf(drop.length(), 0.01), 0.009)), (tip + bob) / 2.0)
 
 
 ## Where the float rests on the water (world).
