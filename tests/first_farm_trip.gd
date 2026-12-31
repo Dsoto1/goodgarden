@@ -1,0 +1,73 @@
+extends RefCounted
+## A sleepy first week still leads to the same invitation. Exercise the real
+## letter, trip, station, board, visible answer and way home in a fresh save.
+
+
+static func run(suite: Node, main: Main) -> void:
+	var world := main.world
+	var farm: FarRegion = world.regions.farmlands
+	var calm: bool = Settings.get_value("reduced_motion")
+	Settings.set_value("reduced_motion", true)
+	var entry := world.anchor("farmlands_arrive").global_position
+	var feed := farm.get_node("JobSpot_farm_feed/FarmWork")
+	var nest := farm.get_node("JobSpot_farm_chick/FarmWork")
+	var wheat := farm.get_node("JobSpot_farm_sheaves/FarmWork")
+	for day in range(1, 8):
+		Days.start_day(day)
+		suite.check(not farm.visible and not world.travel_to("farmlands") and not world.travel_to("farmhouse"), "the farm and its kitchen wait on day %d" % day)
+	suite.check(not feed.is_visible_in_tree() and not nest.is_visible_in_tree(), "no floating materials on the other side of a closed road")
+	Discovery.from_save({"home": 1})
+	Days.start_day(8)
+	await suite.frames(3)
+	suite.check(Discovery.map_unlocked() and farm.visible and Roads.place_open("farmhouse"), "Monday opens the farm, the kitchen and a way back even after a quiet week")
+	suite.check(nest.is_visible_in_tree() and feed.is_visible_in_tree() and not wheat.is_visible_in_tree(), "a hen and the cows come first")
+	var arr := main.world.player.global_position
+	var letter := InvitationCard.new()
+	main._overlay_root.add_child(letter)
+	letter.show_invitation(Invitations.pending_id)
+	await suite.frames(3)
+	var visit := letter.find_child("VisitFarm", true, false) as Button
+	suite.check(visit and visit.is_visible_in_tree() and not visit.disabled and world.player.global_position.distance_to(arr) < 1.0, "the first visit is a choice")
+	if not visit:
+		letter.close()
+	else:
+		visit.pressed.emit()
+	await suite.wait(.45)
+	suite.check(world.player.global_position.distance_to(entry) < 1 and GameState.is_exploring(), "one choice brings the child to Mrs. Hannah's lane")
+	preload("res://tests/village_farm.gd").run(suite, world)
+	var job: Dictionary = TodaysWork.next_in(TodaysWork.today())
+	var destination := GuideBird.find_spot(job, entry)
+	suite.check(job.get("activity") == "farm_feed" and destination and farm.is_ancestor_of(destination), "the first task has a real destination beside the cows")
+	var work := GuideBird.find_spot({"activity": "farm_chick"}, entry)
+	suite.check(work != null and farm.is_ancestor_of(work), "the nest has its own invitation")
+	if work:
+		world.player.teleport(work.global_position + Vector3(0, .05, -.6), PI)
+		await suite.frames(3)
+		world.rig.arrive()
+		var target := world.player._thing_at(world.rig.camera.unproject_position(nest.global_position + Vector3.UP*.55))
+		suite.check(target == work, "a finger on the nest selects the egg")
+		work.trigger()
+		await suite.frames(3)
+		suite.check(ActivityRunner.is_running() and ActivityRunner.current.id == "farm_chick", "an optional life cycle lesson opens here")
+		if ActivityRunner.is_running():
+			var board: Variant = ActivityRunner.workspace.step
+			for card: DragPiece in board.cards:
+				suite._drop(card, board.places[card.get_meta("order")].center())
+			await suite.wait(3)
+			suite.check(not ActivityRunner.is_running() and nest.has_node("Finished/Batched") and not work.is_available(), "the hen’s story leaves a chick in the nest with no repeat prompt")
+	Days.start_day(9)
+	await suite.frames(3)
+	suite.check(wheat.is_visible_in_tree() and nest.has_node("Waiting/Batched"), "next morning the wheat is ready and a new egg waits")
+	var map := MapPanel.new()
+	main._overlay_root.add_child(map)
+	map.show_map()
+	await suite.frames(3)
+	var back := map.find_child("FarmTrip", true, false) as Button
+	suite.check(back and back.text == "Home", "a single Home button on the map out here")
+	if back:
+		back.pressed.emit()
+	else:
+		map.close()
+	await suite.wait(.45)
+	suite.check(world.player.global_position.distance_to(world.anchor("home_door").global_position) < 1, "one tap returns to the cottage")
+	Settings.set_value("reduced_motion", calm)

@@ -227,8 +227,19 @@ static func homes(suite: Node, world: World) -> void:
 	Days.current_day = 1
 	roads.sync()
 	world._show_open_places()
-	suite.check(visits.active == null and visits.doors.size() == 52, "the new rooms stay unbuilt on the first morning")
-	suite.check(visits.doors[1].is_available() and not visits.doors[30].is_available() and not visits.doors[52].is_available(), "a village door is open while Bellhaven waits")
+	suite.check(visits.active == null and visits.doors.size() == 53, "the new rooms stay unbuilt on the first morning")
+	suite.check(visits.doors[1].is_available() and visits.doors[59].is_available() and not visits.doors[30].is_available() and not visits.doors[52].is_available(), "a village door is open while Bellhaven waits")
+	# Check the real door panels from the approach, as well as from
+	# the landing used below. The garden gate itself must not steal a tap.
+	var yard: GardenRegion = world.regions.garden
+	for n: int in [59, 7]:
+		var approach := Vector3(-5.65,0,0) if n == 59 else Vector3(7.78,0,-2.01)
+		var panel := GardenRegion.COTTAGE + Vector3(-.67,1.2,1.68) if n == 59 else GardenRegion.SHED + Vector3(-.4,.94,1.03)
+		child.teleport(yard.to_global(approach),PI)
+		await suite.frames(3)
+		world.rig.arrive()
+		var tap := child.camera.unproject_position(yard.to_global(panel))
+		suite.check(child._thing_at(tap) == visits.doors[n], "the painted garden door answers a tap at " + visits.doors[n].prompt)
 	Days.current_day = 74
 	roads.sync()
 	world._show_open_places()
@@ -276,6 +287,8 @@ static func homes(suite: Node, world: World) -> void:
 		suite.check(toy.step == 2 and WorldState.get_fact(toy.key) == toy.step, "tap the discovery in "+inside.display_name)
 		if i in [7,8,9,10,12,16]:
 			suite.check(inside.has_node("CountryJoinery") and inside.has_node("Room_country_views"), "one carved room and a painted view in "+inside.display_name)
+		if i == 59:
+			suite.check(world.regions.garden.get_node("PairedFlowers").visible, "matching the pairs brings flowers to Miriam’s door")
 		if i==7:
 			var flower := toy.moving.get_node("Batched") as MeshInstance3D
 			suite.check(toy.flower=="sunflower" and flower.mesh==garden._sculptures["sunflower3"][0],"the pot displays the child's own garden sculpture")

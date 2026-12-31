@@ -44,8 +44,8 @@
 			"id": "stooks",
 			"primitive": "count_into_slots",
 			"speaker": "hannah",
-			"prompt": "Put three sheaves in each stook. Count: one, two, three.",
-			"hint": "Find a stook with an empty dip, and stand a sheaf there.",
+			"prompt": "Stand the wheat in groups. Three bundles in each group.",
+			"hint": "Find an empty dip. Stand a bundle of wheat in it.",
 			"slots": 4,
 			"per_slot": 3,
 			"piece": "sheaf",
@@ -56,12 +56,12 @@
 				"slots": 5,
 				"per_slot": 4,
 				"show_dimples": false,
-				"prompt": "Four sheaves in each stook this time, and five stooks. No dips: count them yourself.",
-				"hint": "Count the sheaves as you stand them up. Stop at four, then start the next stook."
+				"prompt": "Make five groups of wheat. Count four bundles into each group.",
+				"hint": "Count the bundles as you stand them up. Stop at four and start the next group."
 			},
 			"feedback": {
-				"full": "That stook has its sheaves. Try the next one.",
-				"all_good": "{Places} stooks of {each}: {total} sheaves, drying in the sun!"
+				"full": "That group is full. Try the next one.",
+				"all_good": "{Places} groups of {each}. All {total} bundles can dry in the sun!"
 			}
 		}
 	],
@@ -90,6 +90,6 @@
 	],
 	"replay": "free",
 	"real_world_invitation": "rw_count_out",
-	"journal_line": "I stood the wheat sheaves in stooks with Mrs. Hannah.",
+	"journal_line": "I stood the wheat in groups with Mrs. Hannah. Each group is called a stook.",
 	"unavailable_text": "The sheaves are standing for today."
 }

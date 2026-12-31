@@ -1,11 +1,11 @@
 {
 	"id": "inv_day_010",
 	"from": "miriam",
-	"body": "Good morning, my friend!\n\nThree little apple trees have come for the meadow beside your house. Would you please help me plant them?\n\nI'll be waiting in the meadow beside your house, past the woodpile.",
+	"body": "Good morning, my friend!\n\nWill you help me plant three little apple trees in the meadow past your woodpile?\n\nThen we can water the beans. Mrs. Ruth has some hungry lambs at the sheepfold, too.",
 	"signature": "Miss Miriam",
 	"suggests": "orchard_plant",
 	"summary": "Plant apple trees with Miss Miriam in the meadow.",
-	"done": "The apple trees are planted, the beans are watered and the pigs are happy. Well done!",
+	"done": "The trees are planted, the beans have had a drink and the lambs are munching hay!",
 	"tasks": [
 		{
 			"text": "Plant apple trees",
@@ -20,15 +20,10 @@
 			"where": "in the garden"
 		},
 		{
-			"text": "Pet a pig",
-			"done_when": [
-				{
-					"fact": "animals.pig.petted_day",
-					"is_today": true
-				}
-			],
-			"icon": "heart",
-			"where": "just past the sheepfold at the Village Farm"
+			"text": "Feed the lambs",
+			"activity": "sheepfold_hay",
+			"icon": "sheep",
+			"where": "at the sheepfold"
 		}
 	]
 }

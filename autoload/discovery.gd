@@ -51,7 +51,8 @@ func discovered_ids() -> Array:
 
 
 func map_unlocked() -> bool:
-	if _discovered.size() >= MAP_UNLOCK_COUNT:
+	# A child who skipped a few invitations still needs a map for the first trip.
+	if _discovered.size() >= MAP_UNLOCK_COUNT or Roads.place_open("farmlands"):
 		return true
 	for road in Roads.PLACES:
 		if WorldState.has_fact("parade.road." + road):

@@ -1,28 +1,17 @@
 {
 	"id": "inv_day_005",
 	"from": "ruth",
-	"body": "Hello, little one!\n\nThe lambs in the sheepfold are hungry. Would you please help me share out their hay?\n\nI'll be waiting at the sheepfold, past the village, by the hay bales.",
+	"body": "Hello, little one!\n\nWill you count out some coins for supper at Mr. Tobias's stall? Look for the little price tags.\n\nMrs. Hannah stopped by the well today. She'll open Farm Road on Monday!",
 	"signature": "Mrs. Ruth",
-	"suggests": "sheepfold_hay",
-	"summary": "Feed the hungry lambs at the sheepfold.",
-	"done": "The lambs, the cows and the hens are all cared for. Thank you!",
+	"suggests": "market_buy",
+	"summary": "Shop at the village stall and get ready for supper.",
+	"done": "Supper is ready and the hens have eaten too. Thank you!",
 	"tasks": [
 		{
-			"text": "Feed the lambs",
-			"activity": "sheepfold_hay",
-			"icon": "sheep",
-			"where": "at the sheepfold"
-		},
-		{
-			"text": "Pet a cow",
-			"done_when": [
-				{
-					"fact": "animals.cow.petted_day",
-					"is_today": true
-				}
-			],
-			"icon": "heart",
-			"where": "by the windmill at the Village Farm"
+			"text": "Buy food for supper",
+			"activity": "market_buy",
+			"icon": "coin",
+			"where": "at Mr. Tobias's stall in the square"
 		},
 		{
 			"text": "Feed the hens",
@@ -34,6 +23,17 @@
 			],
 			"icon": "hen",
 			"where": "by the coop at home"
+		},
+		{
+			"text": "Set the table",
+			"done_when": [
+				{
+					"fact": "home.table_set_day",
+					"is_today": true
+				}
+			],
+			"icon": "table",
+			"where": "at home"
 		}
 	]
 }

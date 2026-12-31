@@ -27,7 +27,7 @@
 		},
 		{
 			"when": [
-				{"day": 5},
+				{"day": 10},
 				{"not": {"fact": "valley.lambs_fed", "is_today": true}}
 			],
 			"start": "lambs_offer"

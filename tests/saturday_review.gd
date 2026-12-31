@@ -26,8 +26,11 @@ static func run(suite: Node, main: Main) -> void:
 	for key: String in panel._cards:
 		if key != SaturdayPlan.MUSIC:
 			suite.check(GuideBird.find_spot({"fact": key}, main.world.player.global_position) != null, "a guide destination exists for " + key)
-	var first := SaturdayPlan.FRIENDS
-	var second := "play.fished_day"
+	var first := "animals.dog.petted_day"
+	var second := "animals.cat.petted_day"
+	suite.check(panel._cards.size() == 6 and panel._cards.has("npc.miriam.greeted_day") and not panel._cards.has(SaturdayPlan.FRIENDS) and not panel._cards.has("play.fished_day") and not panel._cards.has("animals.lamb.petted_day"), "the first Saturday offers the cottage, garden and village")
+	SaturdayPlan.choose(["play.fished_day"], "play.fished_day")
+	suite.check(SaturdayPlan.picks().is_empty() and SaturdayPlan.current().is_empty(), "old first Saturday plans do not send the guide outside the village")
 	var butterfly := panel._roam.get_global_rect()
 	suite.check(not panel._stops[0].visible and not panel._stops[1].visible and panel._roam.visible and panel._go.disabled, "free play needs no choices")
 	panel._cards[first].pressed.emit()

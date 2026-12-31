@@ -56,7 +56,7 @@
 			"on_terrain": true
 		},
 		{"id": "wilderness", "name": "The Wilderness", "scene": "res://scenes/world/regions/wilderness.tscn", "site": "wilderness", "world_map": true, "icon": "tree", "arrive": "wilderness_arrive", "open_when": [{"day_at_least": 22}]},
-		{"id": "farmlands", "name": "The Farmlands", "scene": "res://scenes/world/regions/farmlands.tscn", "site": "farmlands", "world_map": true, "icon": "wheat", "arrive": "farmlands_arrive", "open_when": [{"day_at_least": 36}]},
+		{"id": "farmlands", "name": "The Farmlands", "scene": "res://scenes/world/regions/farmlands.tscn", "site": "farmlands", "world_map": true, "icon": "wheat", "arrive": "farmlands_arrive", "parade_early": false, "open_when": [{"day_at_least": 8}]},
 		{"id": "lake", "name": "The Lake", "scene": "res://scenes/world/regions/lake.tscn", "site": "lake", "world_map": true, "icon": "boat", "arrive": "lake_arrive", "open_when": [{"day_at_least": 43}]},
 		{"id": "city", "name": "Bellhaven", "scene": "res://scenes/world/regions/city.tscn", "site": "bellhaven", "world_map": true, "icon": "castle", "arrive": "city_arrive", "open_when": [{"day_at_least": 50}]},
 		{"id": "monastery", "name": "The Monastery", "scene": "res://scenes/world/regions/monastery.tscn", "site": "monastery", "world_map": true, "icon": "cross", "arrive": "monastery_arrive", "open_when": [{"day_at_least": 57}]},
@@ -67,7 +67,7 @@
 		{"id": "ship_cabin", "parade_road": "coast", "name": "Captain Mara's Cabin", "scene": "res://scenes/world/regions/ship_cabin.tscn", "origin": [2000, 0, 120], "arrive": "ship_cabin_arrive", "open_when": [{"day_at_least": 64}]},
 		{"id": "village_bakery", "name": "The Bakery", "scene": "res://scenes/world/regions/bakery_room.tscn", "origin": [2000, 0, 180], "arrive": "village_bakery_arrive", "open_when": [{"day_at_least": 1}]},
 		{"id": "village_workshop", "name": "The Workshop", "scene": "res://scenes/world/regions/workshop_room.tscn", "origin": [2000, 0, 240], "arrive": "village_workshop_arrive", "open_when": [{"day_at_least": 1}]},
-		{"id": "farmhouse", "parade_road": "farmlands", "name": "Mrs. Hannah's Farmhouse", "scene": "res://scenes/world/regions/farmhouse_room.tscn", "origin": [2000, 0, 300], "arrive": "farmhouse_arrive", "open_when": [{"day_at_least": 36}]},
+		{"id": "farmhouse", "parade_road": "farmlands", "name": "Mrs. Hannah's Farmhouse", "scene": "res://scenes/world/regions/farmhouse_room.tscn", "origin": [2000, 0, 300], "arrive": "farmhouse_arrive", "open_when": [{"day_at_least": 8}]},
 		{"id": "shepherd_hut", "parade_road": "mountains", "name": "Mr. Silas's Hut", "scene": "res://scenes/world/regions/shepherd_hut.tscn", "origin": [2000, 0, 360], "arrive": "shepherd_hut_arrive", "open_when": [{"day_at_least": 71}]}
 	],
 	"places": [

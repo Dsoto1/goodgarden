@@ -11,11 +11,11 @@ const EAST := [Vector2(3.8, -7.75), Vector2(6.95, -7.9), Vector2(7.55, -5.9),
 	Vector2(3.1, 0.05), Vector2(2.7, 1.9), Vector2(2.55, 3.85), Vector2(0, 4.9)]
 
 
-## A little road festival on the Friday before each Monday opening.
+## The first trip waits for Monday’s invitation. Later roads can open on Friday.
 ## Keep the content calendar as the only source of opening dates.
 static func prize(day: int) -> Dictionary:
 	for entry: Dictionary in Content.get_world("regions").regions:
-		if entry.get("world_map", false) and entry.get("reachable", true):
+		if entry.get("world_map", false) and entry.get("reachable", true) and entry.get("parade_early", true):
 			var conditions: Array = entry.get("open_when", [])
 			if conditions.size() == 1 and conditions[0].get("day_at_least", 0) == day + 3:
 				return entry

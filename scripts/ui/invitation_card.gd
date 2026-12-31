@@ -69,6 +69,18 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 	var keep := UiStyle.story_button(tr("Later") if _start and _preview.is_empty() else save_words, not _start, "journal" if mark_read else "yes")
 	keep.pressed.connect(close)
 	var buttons := [hear, keep]
+	# The first farm trip is a choice on the actual morning letter. A
+	# parent preview or an old letter in the album must never move anyone.
+	var first_trip: bool = invitation_id == "inv_day_008" and invitation_id == Days.definition().get("invitation") and mark_read and _preview.is_empty()
+	if first_trip and Roads.place_open("farmlands") and (step.get("activity") == "farm_feed" or step.get("fact") == "animals.horse.petted_day"):
+		keep.text = tr("Later")
+		var ride := UiStyle.story_button(tr("Visit the farm"), true, "cow")
+		ride.name = "VisitFarm"
+		ride.pressed.connect(func() -> void:
+			if not is_queued_for_deletion() and Roads.place_open("farmlands"):
+				close()
+				get_tree().call_group("main", "travel_to", "farmlands"))
+		buttons.append(ride)
 	if not mark_read and _preview.is_empty() and Settings.get_value("guide_bird") and not step.is_empty():
 		var guide := UiStyle.story_button(tr("Show the way"), false, "bird")
 		guide.pressed.connect(func() -> void:

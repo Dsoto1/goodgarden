@@ -9,7 +9,6 @@ const FIGS := "kindness.figs_day"
 const BLOOM := "kindness.bloom_day"
 const CUTTING := "kindness.cutting_day"
 const PATCH := Vector3(3.66, 0, 9.92)
-const COTTAGE := Vector3(-5.86, 0, -23.92)
 const BAKERY := Vector3(-0.55, 0, -36.79)
 
 @onready var world := get_parent() as World
@@ -50,7 +49,7 @@ static func clue() -> String:
 			return TranslationServer.translate("A bluebird, a gardener and a baker. Look for blue petals at the bakery door.")
 		if Days.current_day >= shared + 2:
 			return TranslationServer.translate("New flowers at Miss Miriam’s thatched cottage! Who else is new on the garden fence?")
-		return TranslationServer.translate("Find Miss Miriam’s thatched cottage on the village path to the chapel.")
+		return TranslationServer.translate("Find Miss Miriam’s thatched cottage just inside her garden gate.")
 	match stage():
 		0: return TranslationServer.translate("What did the bluebird leave in the little pot in your front garden?")
 		1, 2: return TranslationServer.translate("Look in the little pot by your garden beds. What will grow from the bluebird’s seed?")
@@ -76,7 +75,7 @@ func _morning(day: int) -> void:
 	var seed_day := int(WorldState.get_fact(FIGS, 0)) + 1
 	var new_gift := (stage() == 0 and day == seed_day) or (age < 0 and day == int(WorldState.get_fact(BLOOM, 0)))
 	patch = _place(patch, PATCH, -112, stage(), new_gift)
-	cottage = _place(cottage, COTTAGE, 94, -1 if age < 1 else (2 if age == 1 else 3), age == 2)
+	cottage = _place(cottage, world.regions.garden.to_global(GardenRegion.CUTTING), 0, -1 if age < 1 else (2 if age == 1 else 3), age == 2)
 	bakery = _place(bakery, BAKERY, 0, 3 if age >= 3 else -1, age == 3)
 	# A cutting tucked into her apron, on the opposite side from a gift pin.
 	if is_instance_valid(_pin) and age != 0:
@@ -198,7 +197,7 @@ func _accept() -> void:
 func _gave() -> void:
 	Journal.add("found", tr("I shared a cutting of my blue flowers with Miss Miriam."), "blue_cutting")
 	if note:
-		note.read(tr("From Miss Miriam"), tr("Thank you! In two mornings, look for blue at my thatched cottage on the path to the chapel."))
+		note.read(tr("From Miss Miriam"), tr("Thank you! In two mornings, look for blue at my thatched cottage in my garden."))
 		var gift := Flowers.cutting()
 		var plant := patch.get_node("BlueFlowers")
 		plant.add_child(gift)

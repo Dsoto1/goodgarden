@@ -201,8 +201,8 @@ static func walking_route(world: World, map: RID, from: Vector3, to: Vector3, re
 			var garden := world.regions.get("garden") as GardenRegion
 			if garden:
 				var local := garden.to_local(home.to_global(outside))
-				if absf(local.x) < 6.0 and local.z > GardenRegion.NORTH and local.z < GardenRegion.SOUTH:
-					stops.append(garden.to_global(Vector3(-6, 0, 0)))
+				if local.x > GardenRegion.GATE_X and local.x < GardenRegion.EAST and local.z > GardenRegion.NORTH and local.z < GardenRegion.SOUTH:
+					stops.append(garden.to_global(Vector3(GardenRegion.GATE_X, 0, 0)))
 			if not leaving:
 				stops.reverse()
 	stops.append(to)

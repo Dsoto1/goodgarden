@@ -1,11 +1,11 @@
 {
 	"id": "inv_day_018",
 	"from": "miriam",
-	"body": "Good morning!\n\nI have a tray of flowers to plant along the garden fence: red ones, yellow ones and blue ones.\n\nI want to plant them in a pattern, to make the garden beautiful. Will you help me?",
+	"body": "Good morning!\n\nI have red, yellow and blue flowers. Will you plant a pattern along my fence?\n\nMrs. Hannah needs help with a pattern too. Her wheat dries in little groups. Look for the pigs while you're there!",
 	"signature": "Miss Miriam",
 	"suggests": "garden_flower_border",
-	"summary": "Plant a flower border in a pattern with Miss Miriam.",
-	"done": "The flower border is planted. How beautiful!",
+	"summary": "Plant a flower border with Miss Miriam, then help Mrs. Hannah with the wheat.",
+	"done": "Flowers in a row and wheat drying in the sun. What a beautiful sight!",
 	"tasks": [
 		{
 			"text": "Plant the flower border",
@@ -14,10 +14,10 @@
 			"where": "in Miss Miriam's garden"
 		},
 		{
-			"text": "Look in the pond",
-			"activity": "pond_creatures",
-			"icon": "fish",
-			"where": "at the pond west of home"
+			"text": "Group the wheat",
+			"activity": "farm_sheaves",
+			"icon": "wheat",
+			"where": "in the fields at Mrs. Hannah's farm"
 		},
 		{
 			"text": "Pet the pig",
@@ -28,7 +28,7 @@
 				}
 			],
 			"icon": "heart",
-			"where": "in the pig's pen"
+			"where": "in the pig pen at the farm"
 		}
 	]
 }

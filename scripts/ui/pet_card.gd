@@ -35,9 +35,9 @@ const MEET := {
 	"bird": ["bluebird", "Help the bluebirds by the bridge. Wait for the chicks."],
 	"lamb": ["sheep", "Pet a lamb at the sheepfold by the village."],
 	"puppy": ["dog", "Pet the little dog in the village."],
-	"piglet": ["pig", "Pet a pig at the Village Farm by the sheepfold."],
-	"calf": ["cow", "Pet a cow at the Village Farm by the sheepfold."],
-	"foal": ["coat_foal_red", "Pet the horse at the Village Farm by the sheepfold."],
+	"piglet": ["pig", "Pet a pig at Mrs. Hannah’s farm."],
+	"calf": ["cow", "Pet a cow at Mrs. Hannah’s farm."],
+	"foal": ["coat_foal_red", "Pet the horse at Mrs. Hannah’s farm."],
 }
 
 var kind := "cat"
@@ -294,8 +294,11 @@ func _all_page() -> void:
 ## page and aloud. It changes nothing.
 func _say_where(k: String) -> void:
 	AudioService.play("place")
-	_strip([str(MEET[k][0]), "come_home"], tr(str(MEET[k][1])))
-	AudioService.narrate(tr(str(MEET[k][1])))
+	var hint := tr(str(MEET[k][1]))
+	if k in ["foal", "calf", "piglet"] and not Roads.place_open("farmlands"):
+		hint = tr("The farm road opens next Monday!")
+	_strip([str(MEET[k][0]), "come_home"], hint)
+	AudioService.narrate(hint)
 
 
 ## The line beside "All done". With pictures it is an answer to a tap, on a

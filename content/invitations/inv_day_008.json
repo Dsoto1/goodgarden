@@ -1,17 +1,17 @@
 {
 	"id": "inv_day_008",
-	"from": "tobias",
-	"body": "Good morning!\n\nI need flour for tomorrow’s bread. Will you meet me at the mill by the river? We can clean the grain and weigh the flour together.\n\nLook for the big water wheel.",
-	"signature": "Mr. Tobias, the baker",
-	"suggests": "mill_flour",
-	"summary": "Help Mr. Tobias make flour at the mill.",
-	"done": "The flour is ready for tomorrow's bread, and you bought food for supper. Well done!",
+	"from": "hannah",
+	"body": "Good morning!\n\nFarm Road is open! Come share some hay with my cows. Daisy will know your voice soon.\n\nCome meet my horse, too! On your way home, help Mr. Tobias grind our wheat at the river mill.",
+	"signature": "Mrs. Hannah, at the farm",
+	"suggests": "farm_feed",
+	"summary": "Visit Mrs. Hannah in the Farmlands and share hay with her cows.",
+	"done": "Happy cows, a happy horse and flour for tomorrow's bread. Thank you!",
 	"tasks": [
 		{
-			"text": "Make flour",
-			"activity": "mill_flour",
-			"icon": "mill",
-			"where": "at the mill"
+			"text": "Feed the cows",
+			"activity": "farm_feed",
+			"icon": "cow",
+			"where": "at Mrs. Hannah's farm"
 		},
 		{
 			"text": "Pet the horse",
@@ -22,13 +22,13 @@
 				}
 			],
 			"icon": "heart",
-			"where": "past the pigs at the Village Farm"
+			"where": "in the paddock at the farm"
 		},
 		{
-			"text": "Buy food for supper",
-			"activity": "market_buy",
-			"icon": "coin",
-			"where": "at Mr. Tobias's stall in the square"
+			"text": "Make flour",
+			"activity": "mill_flour",
+			"icon": "mill",
+			"where": "with Mr. Tobias at the river mill"
 		}
 	]
 }

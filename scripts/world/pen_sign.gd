@@ -25,10 +25,10 @@ const COLORS := [["cloth_red", "Red"], ["cloth_blue", "Blue"], ["cloth_green", "
 const PENS := {
 	"hen": {"word": "hen", "shape": "hen", "where": "by the hens at home", "animals": ["hen"], "sound": "hens"},
 	"pets": {"word": "pets", "shape": "pets", "where": "by my pets' pen", "animals": [], "sound": ""},
-	"pig": {"word": "pig", "shape": "pig", "where": "by the pigs' sty", "animals": ["pig"], "sound": "pig"},
-	"horse": {"word": "horse", "shape": "horse", "where": "by the horse's paddock", "animals": ["horse"], "sound": "horse"},
+	"pig": {"word": "pig", "shape": "pig", "where": "by the pigs on the farm", "animals": ["pig"], "sound": "pig", "farm": true},
+	"horse": {"word": "horse", "shape": "horse", "where": "by the horse on the farm", "animals": ["horse"], "sound": "horse", "farm": true},
 	"sheep": {"word": "sheep", "shape": "sheep", "where": "at the sheepfold", "animals": ["sheep", "lamb"], "sound": "sheep"},
-	"cow": {"word": "cow", "shape": "cow", "where": "by the cows' pasture", "animals": ["cow"], "sound": "cow"},
+	"cow": {"word": "cow", "shape": "cow", "where": "by the farm's cow pasture", "animals": ["cow"], "sound": "cow", "farm": true},
 	"farm_hens": {"word": "eggs", "shape": "eggs", "where": "by the farm's hen house", "animals": ["hen"], "sound": "hens", "farm": true},
 	"farm_cows": {"word": "milk", "shape": "milk", "where": "by the farm's cow meadow", "animals": ["cow"], "sound": "cow", "farm": true},
 }

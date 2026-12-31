@@ -437,7 +437,7 @@ func _stall(at: Vector3, rot: float, awning: String, index: int) -> void:
 	label.round_thing(Vector3(0, 0.9, 0.3), Vector2(1.0, 0.5)) # the goods on the counter
 	label.conditions = [{"day_at_least": 4}, {"fact": "village.stall_labels", "exists": false}]
 	label.guide_jobs.append("market_labels")
-	# From the second week the child can shop here, counting out coins.
+	# On Friday, shop at the stall the child labelled on Thursday.
 	var shop := Interactable.create(root, Vector3(0.7, 0, 1.2), "Buy food for supper", func() -> void:
 		_open_stall(0)
 		get_tree().call_group("main", "start_activity_here", "market_buy", root.global_position + Vector3(0, 1.0, 0)), 0.7, 1.6)
@@ -445,7 +445,7 @@ func _stall(at: Vector3, rot: float, awning: String, index: int) -> void:
 	# Stagger the targets across the counter, from the edge of the nut
 	# bowl to the back of the bread basket, including the picture above it.
 	shop.round_thing(Vector3(.55, 1., .27), Vector2(.68, .4))
-	shop.conditions = [{"day_at_least": 8}, {"not": {"fact": "home.bought_day", "is_today": true}}]
+	shop.conditions = [{"day_at_least": 5}, {"not": {"fact": "home.bought_day", "is_today": true}}]
 	shop.guide_jobs.append("market_buy")
 	# In the market week Mr. Tobias has work here: weighing, counting, minding.
 	var help := Interactable.create(root, Vector3(-0.7, 0, 1.2), "Help at the bread stall", func() -> void:

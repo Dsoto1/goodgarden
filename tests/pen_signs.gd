@@ -129,18 +129,22 @@ static func _sounds(suite: Node) -> void:
 ## whenever the child finds them.
 static func _new_garden(suite: Node, main: Main, signs: Dictionary) -> void:
 	_clear()
+	var early := Discovery.to_save()
+	early.erase("farmlands")
+	Discovery.from_save(early)
+	WorldState.clear_fact("parade.road.farmlands")
 	Days.start_day(1)
 	await suite.frames(2)
 	suite.check(signs.values().all(_in_pieces), "in a new garden every sign has fallen apart")
 	var offered := func() -> Array:
 		return signs.keys().filter(func(pen: String) -> bool: return signs[pen]._fix.is_available())
 	var first: Array = offered.call()
-	suite.check(not first.has("hen") and not first.has("pig") and first.has("sheep") and first.has("cow") and first.has("horse") and first.has("pets"), "on the first day all but the hens' and pigs' can be mended %s" % [first])
+	suite.check(not first.has("hen") and first.size() == 2 and first.has("sheep") and first.has("pets"), "only the two reachable boards are ready on the first day %s" % [first])
 	suite.check(not signs.values().any(func(s: PenSign) -> bool: return s._paint.is_available()), "and none can be painted yet")
 	_walk(suite, main, signs, "in a new garden")
 	Days.start_day(2)
 	await suite.frames(2)
-	suite.check(offered.call().has("hen") and offered.call().has("pig") and signs["hen"].activity_id() == "home_animal_signs" and signs["cow"].activity_id() == "pen_sign_cow", "on the second day, theirs is the letter's own job")
+	suite.check(offered.call().has("hen") and not offered.call().has("pig") and signs["hen"].activity_id() == "home_animal_signs" and signs["cow"].activity_id() == "pen_sign_cow", "Tuesday’s boards can be made here before the farm opens")
 	var home: Node3D = main.world.regions["home"]
 	var bench := GuideBird.find_spot({"activity": "home_animal_signs", "text": "Make new animal signs"}, home.global_position)
 	suite.check(bench != null and bench.prompt.contains("name signs"), "to which the bird still leads by way of the bench")
@@ -290,7 +294,7 @@ static func _hides(sign: PenSign, spot: Vector3) -> bool:
 
 
 ## "Things I've Found": where each sign is, and a star for the last one. The
-## farm's two wait until its road is open (in the suite the child has been
+## farm signs wait until the road is open (in the suite the child has been
 ## there long ago; run() puts everything back).
 static func _found(suite: Node, main: Main) -> void:
 	_clear()
@@ -298,11 +302,11 @@ static func _found(suite: Node, main: Main) -> void:
 	not_yet.erase("farmlands")
 	Discovery.from_save(not_yet)
 	WorldState.clear_fact("parade.road.farmlands")
-	Days.start_day(10)
+	Days.start_day(7)
 	await suite.frames(2)
 	var page := func() -> Array:
 		return JournalPanel.found_sections(true).filter(func(s: Array) -> bool: return s[2] == "signs")[0][1]
-	suite.eq(page.call().size(), PenSign.PENS.size() - 2, "the page lists the signs in the valley first")
+	suite.eq(page.call().size(), PenSign.PENS.size() - 5, "the page lists the signs in the valley first")
 	suite.check(page.call().all(func(i: Array) -> bool: return not i[2] and str(i[3]).length() > 5), "and where each one waits")
 	var panel := JournalPanel.new()
 	main._overlay_root.add_child(panel)
@@ -314,13 +318,12 @@ static func _found(suite: Node, main: Main) -> void:
 	var stars := main.get_node("CollectionStars") as CollectionStars
 	WorldState.set_fact("home.signs", ["hen", "cat", "pig"])
 	WorldState.set_fact("home.signs_day", 2)
-	for pen: String in ["pets", "horse", "sheep"]:
-		WorldState.set_fact("pens.%s.sign" % pen, 10)
+	WorldState.set_fact("pens.pets.sign", 7)
 	stars.check()
-	suite.check(not CollectionStars.has_star("signs"), "one is still to mend")
-	WorldState.set_fact("pens.cow.sign", 10)
+	suite.check(not CollectionStars.has_star("signs"), "the sheep sign is still to mend")
+	WorldState.set_fact("pens.sheep.sign", 7)
 	stars.check()
 	suite.check(CollectionStars.has_star("signs"), "the last one in the valley earns the star, though the farm is still far off")
-	Days.start_day(40)
+	Days.start_day(8)
 	await suite.frames(2)
-	suite.check(page.call().size() == PenSign.PENS.size() and page.call().filter(func(i: Array) -> bool: return not i[2]).size() == 2, "when its road opens, the farm's two join the page")
+	suite.check(page.call().size() == PenSign.PENS.size() and page.call().filter(func(i: Array) -> bool: return not i[2]).size() == 4, "Monday adds five farm signs, including the pig board already made")

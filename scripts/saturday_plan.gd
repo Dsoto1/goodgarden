@@ -13,6 +13,16 @@ const IDEAS := {
 	MUSIC: ["Play music", "in your backpack", "piano"],
 	"home.table_set_day": ["Set the table", "at home", "table"],
 }
+## Offer familiar stops until Monday's first trip. Children are still free
+## to find the picnic, river and fold on their own.
+const FIRST_SATURDAY := {
+	"animals.dog.petted_day": ["Pet the dog", "in the village square", "dog"],
+	"npc.miriam.greeted_day": ["Visit Miss Miriam", "in her garden", "seedling"],
+	"animals.cat.petted_day": ["Pet the cat", "at home", "cat"],
+	MUSIC: IDEAS[MUSIC],
+	"home.hens_fed_day": IDEAS["home.hens_fed_day"],
+	"home.table_set_day": IDEAS["home.table_set_day"],
+}
 const GAMES := {
 	"picnic": ["Join the picnic", "by the pond", "picnic"],
 	"kites": ["Fly a kite", "on the hill by the pond", "kite"],
@@ -25,6 +35,8 @@ static func available() -> bool:
 
 
 static func ideas() -> Dictionary:
+	if Days.current_day == 6:
+		return FIRST_SATURDAY
 	var list := {}
 	var event := SaturdayFun.event_for(Days.current_day)
 	if GAMES.has(event):

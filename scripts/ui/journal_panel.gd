@@ -784,7 +784,7 @@ static func found_sections(on_page := false) -> Array:
 	var fish := []
 	for kind: String in Fishing.FISH:
 		fish.append([TranslationServer.translate(str(Fishing.NAMES[kind])), "fish", Fishing.caught(kind)])
-	# The farm's two signs count once its road is open.
+	# The signs in the outer pastures join the page when the road opens.
 	var signs := []
 	for pen: String in PenSign.PENS:
 		var about: Dictionary = PenSign.PENS[pen]

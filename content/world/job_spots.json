@@ -89,7 +89,7 @@
 		{
 			"region": "garden",
 			"at": [
-				-3.89,
+				1.16,
 				0,
 				-2.03
 			],
@@ -259,7 +259,7 @@
 		{
 			"region": "garden",
 			"at": [
-				-0.61,
+				2.39,
 				0,
 				2.28
 			],
@@ -411,9 +411,18 @@
 			],
 			"prompt": "Stand up the sheaves",
 			"activity": "farm_sheaves",
-			"from_day": 36,
+			"from_day": 9,
 			"until_day": 9999,
-			"look": "crate"
+			"look": "stook"
+		},
+		{
+			"region": "farmlands",
+			"at": [7.5, 0, -4.2],
+			"prompt": "Find out what hatches from the egg",
+			"activity": "farm_chick",
+			"from_day": 8,
+			"until_day": 9999,
+			"look": "nest"
 		},
 		{
 			"region": "farmlands",
@@ -424,9 +433,9 @@
 			],
 			"prompt": "Share hay for the cows",
 			"activity": "farm_feed",
-			"from_day": 36,
+			"from_day": 8,
 			"until_day": 9999,
-			"look": "basket"
+			"look": "manger"
 		},
 		{
 			"region": "city",
@@ -985,7 +994,7 @@
 		{
 			"region": "garden",
 			"at": [
-				-3.89,
+				1.16,
 				0,
 				-2.03
 			],
@@ -1229,7 +1238,7 @@
 		{
 			"region": "garden",
 			"at": [
-				-0.61,
+				2.39,
 				0,
 				2.28
 			],
@@ -1241,7 +1250,7 @@
 		{
 			"region": "garden",
 			"at": [
-				-3.89,
+				1.16,
 				0,
 				-2.03
 			],
@@ -1914,7 +1923,7 @@
 		{
 			"region": "garden",
 			"at": [
-				-0.61,
+				2.39,
 				0,
 				2.28
 			],

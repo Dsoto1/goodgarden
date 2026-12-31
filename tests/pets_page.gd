@@ -81,7 +81,9 @@ static func _overview(suite: Node, main: Main, heard: Array[String]) -> void:
 	for kind: String in Pets.PEN_KINDS:
 		heard.clear()
 		(card._tiles[kind] as Button).pressed.emit()
-		if card._hint.text == PetCard.MEET[kind][1] and heard == [PetCard.MEET[kind][1]]:
+		var before_monday := kind in ["foal", "calf", "piglet"] and not Roads.place_open("farmlands")
+		var expected: String = "The farm road opens next Monday!" if before_monday else PetCard.MEET[kind][1]
+		if card._hint.text == expected and heard == [expected]:
 			told += 1
 	suite.eq(told, 7, "a tap on a grey one says where to meet it, on the page and aloud")
 	suite.check(card.page == "all" and _facts() == facts, "and neither that nor opening the page changes the garden")
@@ -102,14 +104,14 @@ static func _hints_are_true(suite: Node, world: World) -> void:
 	suite.check(nest != null and (bridge == null or nest.global_position.distance_to(bridge.global_position) < 14.0), "the bluebirds nest by the bridge")
 	suite.check(_met_at(world, "Pet the lamb").any(func(at: Vector3) -> bool: return at.distance_to(village) < 30.0), "lambs are petted by the village")
 	suite.check(_met_at(world, "Pet the dog").any(func(at: Vector3) -> bool: return at.distance_to(village) < 14.0), "the little dog is in the village")
-	var farm := world.regions["valley"] as Region
+	var farm := world.regions["farmlands"] as FarRegion
 	for prompt: String in ["Pet the pig", "Pet the cow", "Pet the horse"]:
 		var friends := _met_at(farm, prompt)
-		var meadow := Rect2(22, -40, 14, 21)
+		var meadow := farm.area
 		var in_farm := func(at: Vector3) -> bool:
 			var spot := farm.to_local(at)
 			return meadow.has_point(Vector2(spot.x, spot.z))
-		suite.check(not friends.is_empty() and friends.all(in_farm), prompt + " at the Village Farm by the sheepfold")
+		suite.check(not friends.is_empty() and friends.all(in_farm) and _met_at(world.regions.valley, prompt).is_empty(), prompt + " only at Mrs. Hannah’s farm")
 
 
 static func _met_at(place: Node, prompt: String) -> Array:

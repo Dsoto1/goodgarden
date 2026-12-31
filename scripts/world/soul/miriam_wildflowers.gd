@@ -16,11 +16,11 @@ const Habits := preload("res://scripts/world/soul/habits.gd")
 const Delivery := preload("res://scripts/world/bread_delivery.gd")
 
 ## The middle of the border, in the garden's own space, and its size.
-const AT := Vector3(-0.2, 0, -6.9)
+const AT := Vector3(2.8, 0, -6.9)
 const LENGTH := 3.5
 const DEPTH := 0.8
 ## Where she stands to tend it, facing the fence.
-const TEND := [Vector2(0.75, -5.82), Vector2(-1.3, -5.82)]
+const TEND := [Vector2(3.75, -5.65), Vector2(1.52, -5.65)]
 const NEGLECTED := 0
 const CLEARING := 1
 const SOWN := 2
@@ -95,20 +95,20 @@ func weave(round: Round, day: int) -> void:
 	# Soil brushed from her apron where she has just been watering.
 	_stop(round, -4.18, 2.3, 3.6, -1.07, "apron", 2, 1)
 	# A leaf of the flower row turned to the light.
-	_stop(round, -3.1, -0.3, 4.6, -PI / 2.0, "leaf", 3, 0)
+	_stop(round, -.24, -0.3, 4.6, -PI / 2.0, "leaf", 3, 0)
 	# The child's bean row, once there is something growing in it.
 	if WorldState.has_fact("garden.bed_1"):
-		_stop(round, -3.6, 3.05, 4.4, -1.92, "grown", 4, 1)
+		_stop(round, -.34, 3.05, 4.4, -1.92, "grown", 4, 1)
 	# Up the west side to the border, a while there, and back the same way.
 	var at: Vector2 = TEND[pick(day, 3, TEND.size())]
 	var work: String = {NEGLECTED: "regard", CLEARING: "pull", SOWN: "whisper", WINTER: "regard"}.get(now, "whisper")
 	var trip := [
-		[-3.6, 1.2, 0.05, 0.0, ""], [-3.6, -5.7, 0.05, 0.0, ""],
+		[-.75, 1.2, 0.05, 0.0, ""], [-.75, -5.43, 0.05, 0.0, ""],
 		[at.x, at.y, 7.5, 0.0, work],
 	]
 	if now in [YOUNG, BLOOM, SEED, RETURN]:
 		trip.append([at.x - 0.55, at.y, 4.4, 0.0, "leaf"])
-	trip.append_array([[-3.6, -5.7, 0.05, 0.0, ""], [-3.6, 1.2, 0.05, 0.0, ""]])
+	trip.append_array([[-.75, -5.43, 0.05, 0.0, ""], [-.75, 1.2, 0.05, 0.0, ""]])
 	for leg: Array in trip:
 		_stop(round, leg[0], leg[1], leg[2], leg[3], leg[4], 4, 2).free = _free_to_go
 

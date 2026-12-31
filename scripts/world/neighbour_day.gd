@@ -150,7 +150,7 @@ func _morning(day: int) -> void:
 		route = [
 			Stop.new(-4.3, 3.6, 4.4, 1.49 if own else -1.49, "butterfly" if Days.snow() <= 0.0 and Days.season() != "Winter" else "admire"),
 			Stop.new(-4.39, 2.02 if own else 1.06, 0.05, 0),
-			Stop.new(-4.47 if own else -3.54, 1.75 if own else 0.30, 6.9, 1.65 if own else -1.43, "water"),
+			Stop.new(-4.47 if own else -.48, 1.75 if own else 0.30, 6.9, 1.65 if own else -1.43, "water"),
 			Stop.new(-4.18, 2.3, 1.8, -1.07, "admire"),
 		]
 	elif who == "tobias":

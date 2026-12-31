@@ -28,7 +28,7 @@ const ROOMS := {
 	29:[3,3], 30:[2,4], 31:[1,-1], 32:[7,1], 33:[3,8], 34:[4,4],
 	35:[5,3], 37:[4,4], 38:[4,2], 39:[2,4], 40:[8,8], 41:[1,1],
 	42:[7,-2], 43:[6,6], 44:[7,-3], 45:[7,7], 46:[8,6], 47:[1,3],
-	48:[7,5], 49:[4,2], 50:[4,4], 51:[2,-1], 52:[3,3],
+	48:[7,5], 49:[4,2], 50:[4,4], 51:[2,-1], 52:[3,3], 59:[1,-1],
 }
 var ground: RID # the walking map of these rooms
 var toy: Node3D
@@ -84,6 +84,9 @@ func build() -> void:
 	else:
 		_back_wall(tint, side, cavern, church)
 	var suite: Array = AFTER[kind]
+	if number == 59:
+		suite = ["bed", "bookshelf", "book"]
+		_herbs()
 	if number in [13,15]:
 		suite = ["sack","crate_carrots","bowl"]
 	if not special:
@@ -196,6 +199,23 @@ func _mat(pos: Vector3, width: float, depth: float, color: String) -> void:
 			for j in 7:
 				MeshKit.box(self,Vector3(.16,.012,.16),pos+Vector3(s*1.8,.018,(j-3)*.38),"cloth_cream",false,PI/4)
 
+
+
+## Miriam saves her herbs by the window. Three tied bunches hang upside
+## down to dry, ready for tea.
+func _herbs() -> void:
+	var rack := Node3D.new()
+	add_child(rack)
+	MeshKit.box(rack,Vector3(1.74,.088,.15),Vector3(3.12,2.16,-3.06),"wood_dark")
+	for i in 3:
+		var knot := Vector3(2.66+i*.47,2.12,-3.03)
+		MeshKit.cylinder(rack,.042,.048,.26,knot,"way_honey",6)
+		for j in 3:
+			var at := knot + Vector3((j-1)*.106,-.38-i*.047,.02)
+			MeshKit.cylinder(rack,.012,.024,.54,at+Vector3(0,.047,0),"pine",5).rotation.z = (j-1)*.32
+			MeshKit.sphere(rack,.083,at+Vector3(0,-.18,.014),["leaf","cloth_purple","flower_pink"][i],Vector3(.83,1.83,.81),6,3)
+			MeshKit.sphere(rack,.078,at,"sprout",Vector3(.82,1.56,.66),6,3).rotation.z = .68
+	StaticBatch.bake_accessories(rack)
 
 
 func _back_wall(tint: String, side: float, cavern: bool, church: bool) -> void:

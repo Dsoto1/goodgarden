@@ -69,11 +69,12 @@ static func steps_aside(foot: Vector3, reach: float, child: Vector3, lens: Vecto
 ## end of that week ("until_day"); the prompt only while the activity can be
 ## started.
 ##   {"region", "at": [x, y, z], "prompt", "activity", "from_day", "until_day"?,
-##    "look": "crate"|"basket"|"table"|"none", "conditions"?: [...]}
+##    "look": "crate"|"basket"|"table"|"manger"|"stook"|"nest"|"none", "conditions"?: [...]}
 var _job_spots := {} # local position -> jobs sharing the same spot
 ## Each look's width and height. With nothing to show, the light lies low on
 ## the ground like a patch of sun.
-const JOB_LOOKS := {"crate": Vector2(0.6, 0.43), "basket": Vector2(0.48, 0.26), "table": Vector2(1.0, 0.73), "none": Vector2(1.1, 0.24)}
+const FarmWork := preload("res://scripts/world/farm_work.gd")
+const JOB_LOOKS := {"manger": Vector2(1.32, 1.18), "stook": Vector2(1.08, .95), "nest": Vector2(.95, 1.06), "crate": Vector2(0.6, 0.43), "basket": Vector2(0.48, 0.26), "table": Vector2(1.0, 0.73), "none": Vector2(1.1, 0.24)}
 
 
 func _build_job_spots() -> void:
@@ -87,6 +88,8 @@ func _build_job_spots() -> void:
 		var until_day := int(spot.get("until_day", from_day + 5 - (from_day - 1) % 7))
 		var holder := group_node("JobSpot_" + activity)
 		match str(spot.get("look", "crate")):
+			"manger", "stook", "nest":
+				FarmWork.place(holder, at, activity)
 			"crate":
 				MeshKit.box(holder, Vector3(0.6, 0.4, 0.45), at + Vector3(0, 0.2, 0), "wood")
 				MeshKit.box(holder, Vector3(0.5, 0.04, 0.35), at + Vector3(0, 0.41, 0), "wood_light")
@@ -97,8 +100,9 @@ func _build_job_spots() -> void:
 				for x: float in [-0.42, 0.42]:
 					MeshKit.box(holder, Vector3(0.06, 0.7, 0.5), at + Vector3(x, 0.35, 0), "wood_dark")
 		var focus := position + at + Vector3(0, 0.8, 0)
-		var it := Interactable.create(self, at + Vector3(0, 0, 0.7), str(spot["prompt"]), func() -> void:
-			get_tree().call_group("main", "start_activity_here", activity, focus), 0.7, 1.3)
+		var farm := region_id == "farmlands"
+		var it := Interactable.create(self, at + Vector3(0, 0, -0.7 if farm else 0.7), str(spot["prompt"]), func() -> void:
+			get_tree().call_group("main", "start_activity_here", activity, focus, 180.0 if farm else 0.0), 0.7, 1.3)
 		it.set_meta(&"activity", activity) # so the guide bird can find it
 		var size: Vector2 = JOB_LOOKS.get(str(spot.get("look", "crate")), JOB_LOOKS["none"])
 		it.round_thing(at + Vector3(0, size.y / 2.0, 0), size)

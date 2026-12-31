@@ -4,7 +4,7 @@
 	"week": 2,
 	"arc": "Creation & Home",
 	"invitation": "inv_day_010",
-	"npcs": {"miriam": "orchard_miriam"},
+	"npcs": {"miriam": "orchard_miriam", "ruth": "sheepfold_ruth"},
 	"primary_activity": "orchard_plant",
 	"free_work": ["home_set_table"],
 	"chapel": ["good_samaritan", "mustard_seed", "leaven", "lost_sheep", "fishers", "five_thousand", "good_shepherd"],

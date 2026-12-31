@@ -124,11 +124,21 @@ static func _garden_ties(suite: Node, garden: GardenRegion) -> void:
 	var lights := garden.get_node("FairyLights") as FairyLights
 	var fence := 0
 	var shed := 0
+	var cottage := 0
 	var coils := 0
 	var loose := 0
 	for bulb: Array in lights._bulbs:
 		var pos: Vector3 = bulb[0]
 		var relative := pos - GardenRegion.SHED
+		var wall := pos - GardenRegion.COTTAGE
+		var arch := Vector3(-.67, 1.52, 1.636)
+		var candle := Vector3(.893, 1.38, 1.81)
+		if absf(wall.z - 2.01) < .04 and absf(wall.y - (4.6 - absf(wall.x) * 1.9 / 2.26)) < .05:
+			cottage += 1
+			continue
+		if wall.distance_to(candle) < .04 or (absf(wall.z - arch.z) < .04 and absf(wall.distance_to(arch) - .65) < .05):
+			cottage += 1
+			continue
 		if absf(pos.z - GardenRegion.NORTH) < .16 and pos.y < .65:
 			fence += 1
 		elif absf(relative.x) < 1.06 and absf(relative.z - 1.31) < .05 and relative.y > 1.45:
@@ -141,6 +151,7 @@ static func _garden_ties(suite: Node, garden: GardenRegion) -> void:
 					loose += 1
 		else:
 			loose += 1
+	suite.check(cottage >= 20, "the cottage lights trace the gable and door arch and leave a candle at the window")
 	suite.check(fence > 12 and shed > 6, "lights hang from the pickets and the turned shed roof")
 	suite.check(coils >= 10 and loose == 0, "both gate posts carry lights and none float over the beds")
 	var mesh := garden.get_node("Trimmings") as MeshInstance3D

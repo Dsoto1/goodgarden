@@ -2,7 +2,7 @@
 	"id": "pen_sign_pig",
 	"title": "Mend the Pigs' Sign",
 	"mode": "task",
-	"location": "valley",
+	"location": "farmlands",
 	"surface": "wood_table",
 	"readiness": {"ages": [5, 8], "math": "none", "reading": "hearing the sounds in a short word; matching sounds to letters (moveable alphabet)"},
 	"concepts": ["letter sounds", "hearing each sound in a word", "building words from sounds"],

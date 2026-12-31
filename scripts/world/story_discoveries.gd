@@ -15,7 +15,7 @@ const PLACES := [
 
 static func clearings() -> Array[Dictionary]:
 	var patches: Array[Dictionary] = []
-	for pot: Vector3 in [BlueFlowers.PATCH, BlueFlowers.COTTAGE, BlueFlowers.BAKERY]:
+	for pot: Vector3 in [BlueFlowers.PATCH, BlueFlowers.BAKERY]:
 		patches.append({"rect": Rect2(pot.x - 0.48, pot.z - 0.48, 0.96, 0.96)})
 	for place in PLACES:
 		for spec: Dictionary in place.SPOTS.values():

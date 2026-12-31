@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10519 # excludes the check of this count itself
+const MIN_CHECKS := 10570 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -32,7 +32,7 @@ func _ready() -> void:
 		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_lettering, test_free_time, test_gentle_evening, test_small_finds,
 		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_year_of_work, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_words_heard, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
-		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_parent_academy, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_seats, test_curriculum, test_orchard, test_milestones, test_vertical_slice_end_to_end,
+		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_parent_academy, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_seats, test_curriculum, test_orchard, test_milestones, test_first_farm_trip, test_vertical_slice_end_to_end,
 	]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -86,6 +86,10 @@ func test_validator_catches_errors() -> void:
 	check(errors.size() >= 3, "unknown primitive, duplicate step id and bad replay are reported (%s)" % [errors])
 
 
+func test_first_farm_trip() -> void:
+	await _in_a_garden("res://tests/first_farm_trip.gd")
+
+
 func test_wider_world_opens_in_time() -> void:
 	Days.current_day = 1
 	var coast: Dictionary = Content.get_world("regions")["regions"].filter(func(e: Dictionary) -> bool: return e["id"] == "coast")[0]
@@ -95,7 +99,9 @@ func test_wider_world_opens_in_time() -> void:
 	check(Terrain.height(Terrain.SEA_X + 30.0, 0.0) < Terrain.SEA_LEVEL, "beyond the shore is the sea")
 	check(absf(Terrain.height(Terrain.SITES["coast"][0].x, Terrain.SITES["coast"][0].y) - Terrain.site_level("coast")) < 0.01, "the harbour stands on level ground")
 	const Route := preload("res://scripts/world/parade_route.gd")
-	for day in [19, 33, 40, 47, 54, 61, 68]:
+	check(Route.prize(5).is_empty(), "the very first Friday parade leaves the farm for Monday")
+	check(Route.prize(33).is_empty(), "the farm is already open before market week")
+	for day in [19, 40, 47, 54, 61, 68]:
 		Days.current_day = day
 		var prize := Route.prize(day)
 		check(not prize.is_empty() and not World.is_open(prize), "Friday road is still locked before parade %d" % day)
@@ -1595,11 +1601,10 @@ func test_vertical_slice_end_to_end() -> void:
 	var sound_spots := world.find_children("*", "SoundSpot", true, false)
 	check(sound_spots.size() >= 12, "the river, waterfall, fountain, sheep and hens can be heard (%d sound spots)" % sound_spots.size())
 	check(sound_spots.any(func(sp: SoundSpot) -> bool: return sp.sound == "waterfall") and sound_spots.any(func(sp: SoundSpot) -> bool: return sp.sound == "hens"), "the waterfall and the hens have sounds")
-	preload("res://tests/village_farm.gd").run(self, world)
 	var kinds := {}
 	for a in world.find_children("*", "FarmAnimal", true, false):
 		kinds[(a as FarmAnimal).kind] = true
-	eq(kinds.size(), FarmAnimal.KINDS.size(), "sheep, lambs, cows, the horse, pigs and the dog live in the valley and village")
+	eq(kinds.size(), FarmAnimal.KINDS.size(), "sheep, lambs, cows, the horse, pigs and the dog live across the village, valley and Farmlands")
 	var pettable := world.find_children("*", "Interactable", true, false).filter(func(it: Interactable) -> bool: return it.get_parent() is Wanderer)
 	check(pettable.size() >= 12, "the animals can be petted (%d)" % pettable.size())
 	# The river winds, but the only ways over it are the bridge and the stepping stones.
@@ -1970,7 +1975,7 @@ func test_vertical_slice_end_to_end() -> void:
 	check(Dialogue.start("ruth") and Dialogue.current_line()["text"].contains("bread basket"), "Ruth thanks the child for the bread")
 	Dialogue.end()
 
-	# Days 4 to 7: watering the beans, feeding the lambs, the mill and the oven.
+	# Days 4 and 5: water the beans, label the stall, come back to shop.
 	await main.rest_until_morning()
 	await frames(3)
 	eq(Invitations.pending_id, "inv_day_004", "day 4: Miriam's letter about thirsty beans")
@@ -2000,26 +2005,26 @@ func test_vertical_slice_end_to_end() -> void:
 
 	await main.rest_until_morning()
 	await frames(3)
-	eq(Invitations.pending_id, "inv_day_005", "day 5: Ruth's letter about the lambs")
+	eq(Invitations.pending_id, "inv_day_005", "day 5: Ruth asks for supper from the village")
 	var ruth := _find_named(main.world, "Ruth") as Node3D
 	var fold_spot := _find_named(main.world, "Anchor_sheepfold_ruth") as Node3D
-	check(ruth != null and fold_spot != null and ruth.global_position.distance_to(fold_spot.global_position) < 1.0, "Mrs. Ruth waits at the sheepfold, as her letter says")
-	var hay_ws := ActivityRunner.workspace if await _start_by_talking("ruth") else null
-	if hay_ws:
-		var hay := hay_ws.current_step()
-		eq(hay.holes.size(), 3, "three troughs")
-		for h in 3:
-			for i in 3:
-				_drop(hay.pieces[h * 3 + i], hay.holes[h].center())
-		check(hay.is_done, "every trough has the same")
-		await _finish_activity(hay_ws)
-		# Let the post-activity camera give control back before asking for bed.
-		# At a fixed frame rate the two transitions can otherwise overlap.
-		if GameState.mode() == GameState.Mode.TRANSITION:
-			await wait(2.3)
-	eq(int(WorldState.get_fact("valley.lambs_fed", 0)), 5, "the lambs were fed today")
-	var fed := _find_named(main.world, "FedLambs") as Node3D
-	check(fed != null and fed.visible, "hay is in the troughs and the lambs are eating")
+	check(ruth != null and fold_spot != null and ruth.global_position.distance_to(fold_spot.global_position) > 5.0, "Ruth stays in the village on the first Friday")
+	eq(TodaysWork.jobs(Content.get_invitation("inv_day_002"))[2].fact, "animals.cat.petted_day", "the first animal visit is at home")
+	var friday := Content.get_invitation(Invitations.pending_id)
+	check(friday.body.contains("Monday") and friday.suggests == "market_buy", "Friday previews Monday without asking for a journey")
+	# Money: buying food for supper at Mr. Tobias's stall.
+	var shop_ws := ActivityRunner.workspace if await _start_from("Buy food for supper") else null
+	if shop_ws:
+		var shop := shop_ws.current_step()
+		for item in shop.buy.size():
+			for coin_n in shop.price():
+				var coin: DragPiece = shop.coins.filter(func(c: DragPiece) -> bool: return c.placed_in == null and not c.is_queued_for_deletion())[0]
+				_drop(coin, shop.dish.center())
+			shop.pay()
+			await wait(1.8)
+		check(shop.is_done, "the bun and the egg are bought with counted coins")
+		await _finish_activity(shop_ws)
+	check(_find_named(main.world, "Shopping") != null and (_find_named(main.world, "Shopping") as Node3D).visible, "the shopping waits on the table at home")
 
 	# Day 6 is Saturday: a free day, with no letter and no jobs.
 	await main.rest_until_morning()
@@ -2028,8 +2033,6 @@ func test_vertical_slice_end_to_end() -> void:
 	eq(Invitations.pending_id, "", "no letter on a free day")
 	eq(TodaysWork.today().size(), 0, "Saturday has no jobs")
 	await preload("res://tests/saturday_review.gd").run(self, main)
-	check(fed != null and not fed.visible, "the next day the troughs are empty again")
-	check(ruth.global_position.distance_to(fold_spot.global_position) > 5.0, "and Mrs. Ruth is back home in the village")
 
 	# Day 7 is Sunday: a day of rest, with the neighbours at the Chapel.
 	await main.rest_until_morning()
@@ -2056,12 +2059,27 @@ func test_vertical_slice_end_to_end() -> void:
 	Dialogue.end()
 	check(AudioService.world_stream("bells") != null, "the chapel bells ring")
 
-	# Week 2. Monday, day 8: making flour at the mill.
+	# Week 2. Monday, day 8: a visit to the farm before the mill.
 	await main.rest_until_morning()
 	await frames(3)
 	eq(Days.weekday(), "monday", "a new week begins on Monday")
 	eq(Days.week(), 2, "week 2")
-	eq(Invitations.pending_id, "inv_day_008", "day 8: Tobias asks for flour")
+	eq(Invitations.pending_id, "inv_day_008", "day 8: Mrs. Hannah opens the farm")
+	var farm_jobs := TodaysWork.jobs(Content.get_invitation(Invitations.pending_id))
+	eq([farm_jobs[0].activity, farm_jobs[1].fact, farm_jobs[2].activity], ["farm_feed", "animals.horse.petted_day", "mill_flour"], "feed the cows and meet the horse before heading home by the mill")
+	check(GuideBird.find_spot(farm_jobs[0], main.world.player.global_position) != null, "the guide can lead to the cow feed on Monday")
+	var cows_ws := ActivityRunner.workspace if await _start_by_talking("hannah") else null
+	if cows_ws:
+		var cow_hay := cows_ws.current_step()
+		eq([cow_hay.pieces.size(), cow_hay.plates.size()], [12, 3], "one round of fair shares at the farm")
+		for i in cow_hay.pieces.size():
+			_drop(cow_hay.pieces[i], cow_hay.plates[i % cow_hay.plates.size()].center())
+		cow_hay.check()
+		check(cow_hay.is_done, "every cow has four bundles")
+		await _finish_activity(cows_ws)
+	eq(int(WorldState.get_fact("places.farm_feed_day", 0)), 8, "the farm remembers today's hay")
+	check(Dialogue.start("hannah") and Dialogue.current_line()["choices"].is_empty() and Dialogue.current_line()["text"].contains("horse"), "after the cows, Hannah points to the horse without offering another lesson")
+	Dialogue.end()
 	var tobias := _find_named(main.world, "Tobias") as Node3D
 	var mill_spot := _find_named(main.world, "Anchor_mill_tobias") as Node3D
 	check(tobias != null and mill_spot != null and tobias.global_position.distance_to(mill_spot.global_position) < 1.0, "Mr. Tobias waits at the mill")
@@ -2089,25 +2107,12 @@ func test_vertical_slice_end_to_end() -> void:
 		await _finish_activity(mill)
 	eq(int(WorldState.get_fact("village.flour_day", 0)), 8, "there is flour for tomorrow")
 	check(9 in WorldState.get_fact("discovery.flour.deliveries", []), "the full mill job sends a sack to the bakery before saving")
-	# Money: buying food for supper at Mr. Tobias's stall.
-	var shop_ws := ActivityRunner.workspace if await _start_from("Buy food for supper") else null
-	if shop_ws:
-		var shop := shop_ws.current_step()
-		for item in shop.buy.size():
-			for coin_n in shop.price():
-				var coin: DragPiece = shop.coins.filter(func(c: DragPiece) -> bool: return c.placed_in == null and not c.is_queued_for_deletion())[0]
-				_drop(coin, shop.dish.center())
-			shop.pay()
-			await wait(1.8)
-		check(shop.is_done, "the bun and the egg are bought with counted coins")
-		await _finish_activity(shop_ws)
-	check(_find_named(main.world, "Shopping") != null and (_find_named(main.world, "Shopping") as Node3D).visible, "the shopping waits on the table at home")
-
-
 	# Day 9: baking the bread with yesterday's flour.
 	await main.rest_until_morning()
 	await frames(3)
 	eq(Invitations.pending_id, "inv_day_009", "day 9: baking day")
+	check(Dialogue.start("hannah") and Dialogue.current_line()["choices"].size() == 3, "the next farm visit offers a choice of wheat or hay")
+	Dialogue.end()
 	var oven := ActivityRunner.workspace if await _start_from("Bake bread with Mr. Tobias") else null
 	if oven:
 		var load := oven.current_step()
@@ -2164,9 +2169,31 @@ func test_vertical_slice_end_to_end() -> void:
 	var trees := _find_named(main.world, "Orchard") as Node3D
 	check(trees != null and trees.get_child_count() > 0, "young apple trees stand in the meadow")
 
+	# The lambs live near the village. Their first job follows the new farm visit.
+	check(ruth != null and fold_spot != null and ruth.global_position.distance_to(fold_spot.global_position) < 1.0, "Mrs. Ruth waits at the sheepfold, as the letter says")
+	var hay_ws := ActivityRunner.workspace if await _start_by_talking("ruth") else null
+	if hay_ws:
+		var hay := hay_ws.current_step()
+		eq(hay.holes.size(), 3, "three troughs")
+		for h in 3:
+			for i in 3:
+				_drop(hay.pieces[h * 3 + i], hay.holes[h].center())
+		check(hay.is_done, "every trough has the same")
+		await _finish_activity(hay_ws)
+		# Let the post-activity camera give control back before asking for bed.
+		# At a fixed frame rate the two transitions can otherwise overlap.
+		if GameState.mode() == GameState.Mode.TRANSITION:
+			await wait(2.3)
+	eq(int(WorldState.get_fact("valley.lambs_fed", 0)), 10, "the lambs were fed today")
+	var fed := _find_named(main.world, "FedLambs") as Node3D
+	check(fed != null and fed.visible, "hay is in the troughs and the lambs are eating")
+
 	# Day 11: the pond with Mrs. Ruth.
 	await main.rest_until_morning()
 	await frames(3)
+	check(fed != null and not fed.visible, "the next day the troughs are empty again")
+	check(ruth.global_position.distance_to(fold_spot.global_position) > 5.0, "and Ruth has left the fold")
+
 	var pond_spot := _find_named(main.world, "Anchor_pond_ruth") as Node3D
 	check(pond_spot != null and ruth.global_position.distance_to(pond_spot.global_position) < 1.0, "Mrs. Ruth waits by the pond")
 	var pond := ActivityRunner.workspace if await _start_by_talking("ruth") else null
@@ -2228,11 +2255,17 @@ func test_vertical_slice_end_to_end() -> void:
 	await main.rest_until_morning()
 	await frames(3)
 	eq([Days.weekday(), Invitations.pending_id], ["saturday", ""], "day 13 is a free Saturday")
+	var next_saturday := SaturdayPlan.ideas()
+	check(next_saturday.has("play.fished_day") and next_saturday.has("animals.lamb.petted_day") and next_saturday.has(SaturdayPlan.FRIENDS), "the second Saturday brings the river, lambs and a game with friends")
 	await main.rest_until_morning()
 	await frames(3)
 	eq([Days.weekday(), Invitations.pending_id], ["sunday", "inv_day_014"], "day 14 is a Sunday of rest")
 	for i in 7:
 		await main.rest_until_morning()
+		if Days.current_day == 18:
+			var wheat_trip := TodaysWork.jobs(Content.get_invitation(Invitations.pending_id))
+			eq([wheat_trip[0].activity, wheat_trip[1].activity, wheat_trip[2].fact], ["garden_flower_border", "farm_sheaves", "animals.pig.petted_day"], "patterns in the garden lead to groups of wheat and a visit to the pigs")
+			check(GuideBird.find_spot(wheat_trip[1], main.world.player.global_position) != null and GuideBird.find_spot(wheat_trip[2], main.world.player.global_position) != null, "the wheat and the pigs each have a guide destination")
 	await frames(3)
 	eq([Days.current_day, Invitations.pending_id], [21, "inv_day_021"], "day 21 is the third Sunday")
 	# Week 4 opens the Grove behind the chapel.

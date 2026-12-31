@@ -13,6 +13,42 @@
 		{
 			"when": [
 				{
+					"day": 8
+				},
+				{
+					"not": {
+						"fact": "places.farm_feed_day",
+						"is_today": true
+					}
+				}
+			],
+			"start": "first_cows"
+		},
+		{
+			"when": [
+				{
+					"day": 8
+				},
+				{
+					"not": {
+						"fact": "animals.horse.petted_day",
+						"is_today": true
+					}
+				}
+			],
+			"start": "first_horse"
+		},
+		{
+			"when": [
+				{
+					"day": 8
+				}
+			],
+			"start": "first_thanks"
+		},
+		{
+			"when": [
+				{
 					"fact": "npc.hannah.met",
 					"exists": false
 				}
@@ -150,6 +186,55 @@
 			"mood": "joy",
 			"text": "Thank you for all your help today. Come back soon!",
 			"reply": "Goodbye!"
+		},
+		"first_cows": {
+			"mood": "joy",
+			"text": "Welcome to the farm! Daisy's nose is in my hay basket. Can we share it with all the cows?",
+			"actions": [
+				{
+					"op": "set_fact",
+					"fact": "npc.hannah.met",
+					"value": true
+				}
+			],
+			"choices": [
+				{
+					"text": "Feed the cows",
+					"icon": "cow",
+					"actions": [
+						{
+							"op": "start_activity",
+							"id": "farm_feed"
+						}
+					]
+				},
+				{
+					"text": "Not yet, thanks",
+					"next": "later"
+				}
+			]
+		},
+		"first_horse": {
+			"mood": "gentle",
+			"text": "Hear that soft whinny? My horse loves a pat on the nose.",
+			"actions": [
+				{
+					"op": "set_fact",
+					"fact": "npc.hannah.met",
+					"value": true
+				}
+			]
+		},
+		"first_thanks": {
+			"mood": "joy",
+			"text": "Daisy is still chewing! Thank you for taking such good care of everyone.",
+			"actions": [
+				{
+					"op": "set_fact",
+					"fact": "npc.hannah.met",
+					"value": true
+				}
+			]
 		}
 	}
 }

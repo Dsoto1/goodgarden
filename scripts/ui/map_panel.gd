@@ -7,7 +7,7 @@ const VIEW := Vector2(880, 480)
 static var VALLEY := Transform3D(Basis.IDENTITY, Vector3(0, 74, 40)).looking_at(Vector3(0, 0, -19)) # where the picture is taken from
 ## Where each place's card stands in the world (the region's own spot).
 const PLACE_ICONS := {"home": "home", "garden": "seedling", "village": "village", "chapel": "chapel", "bellhaven": "chapel"}
-const LANDMARKS := {"mill": "The Mill", "sheep": "The Village Farm", "fish": "The Fishing Spot", "bridge": "The Bridge"}
+const LANDMARKS := {"mill": "The Mill", "sheep": "The Sheepfold", "fish": "The Fishing Spot", "bridge": "The Bridge"}
 const Ribbon := preload("res://scripts/world/guide_ribbon.gd")
 
 var _badges := {}
@@ -111,10 +111,20 @@ func show_map() -> void:
 	garden.pressed.connect(_travel.bind("my_garden"))
 	var done := UiStyle.story_button(tr("Close the map"), false, "yes")
 	done.pressed.connect(close)
-	var bottom := add_buttons([garden, done])
+	# A familiar round trip without needing to discover the wider-world tab.
+	var actions := [garden]
+	if Roads.place_open("farmlands"):
+		var away := Terrain.outside(_here.x, _here.z) > 8.0
+		var ride := UiStyle.story_button(tr("Home") if away else tr("Farm"), false, "home" if away else "cow")
+		ride.name = "FarmTrip"
+		ride.pressed.connect(_travel.bind("home" if away else "farmlands"))
+		actions.append(ride)
+		done.text = tr("Close")
+	actions.append(done)
+	var bottom := add_buttons(actions)
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	# A scroll bar would cover the far side of this fixed-width map.
-	for control: Control in [_walk, _toggle, close_x, garden, done]:
+	for control: Control in [_walk, _toggle, close_x] + actions:
 		if control:
 			control.add_theme_font_size_override("font_size", mini(26, control.get_theme_font_size("font_size")))
 	_title.add_theme_font_size_override("font_size", 32)

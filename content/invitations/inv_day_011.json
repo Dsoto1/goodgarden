@@ -5,7 +5,7 @@
 	"signature": "Mrs. Ruth",
 	"suggests": "pond_creatures",
 	"summary": "Look at the pond creatures with Mrs. Ruth.",
-	"done": "Every creature is back home, and the lambs are fed. Thank you!",
+	"done": "Every little creature is back in the water. Thank you for being so gentle!",
 	"tasks": [
 		{
 			"text": "Look in the pond",
@@ -14,10 +14,15 @@
 			"where": "with Mrs. Ruth"
 		},
 		{
-			"text": "Feed the lambs",
-			"activity": "sheepfold_hay",
-			"icon": "sheep",
-			"where": "at the sheepfold"
+			"text": "Skip a stone",
+			"icon": "stone",
+			"where": "on the riverbank below the village square",
+			"done_when": [
+				{
+					"fact": "play.skipped_day",
+					"is_today": true
+				}
+			]
 		},
 		{
 			"text": "Go fishing by the river",

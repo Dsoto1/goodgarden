@@ -62,6 +62,7 @@ const ROOMS := {
 	56: ["peek", 4, "Find the shepherd’s lambs", "I brought the little lambs back to the flock.", "sheep hay"],
 	57: ["sew", 6, "Decorate a bookmark", "I made a bookmark for the brothers.", "leaf"],
 	58: ["trail", 5, "Follow the silver fish", "I followed the little fish out to sea.", "fish boat"],
+	59: ["pairs", 6, "Pair the flowers for the front door", "I matched flowers for Miss Miriam’s cottage door.", "flower_yellow flower_red flower_blue"],
 }
 const SPECIAL := ["village_bakery","village_workshop","farmhouse","shepherd_hut","scriptorium","ship_cabin"]
 const ICON := {"basket":"bread", "peek":"lens", "trail":"walk", "mill":"mill", "bells":"bells", "quiet":"cross", "sew":"paint", "pairs":"wonder"}

@@ -2,7 +2,7 @@
 	"id": "pen_sign_horse",
 	"title": "Mend the Horse's Sign",
 	"mode": "task",
-	"location": "valley",
+	"location": "farmlands",
 	"surface": "wood_table",
 	"readiness": {"ages": [5, 8], "math": "none", "reading": "hearing the sounds in a short word; two letters that make one sound (moveable alphabet)"},
 	"concepts": ["letter sounds", "hearing each sound in a word", "building words from sounds", "two letters that make one sound"],

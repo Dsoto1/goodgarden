@@ -100,7 +100,9 @@ static func _invite(suite: Node, main: Main, pen: PetPen) -> void:
 	await suite.frames(2)
 	suite.check(lamb.prompt == "Pet the lamb", "a kind at home is never offered again")
 	# Ignored, it fades and nothing changes; it doesn't nag in the same visit.
-	var pig := _pat_for(world, "Pet the pig", "valley")
+	Days.start_day(8)
+	await suite.frames(2)
+	var pig := _pat_for(world, "Pet the pig", "farmlands")
 	suite.check(pig != null, "a pig to pet")
 	if pig:
 		pig.trigger()
@@ -178,7 +180,7 @@ static func _pen_pets(suite: Node, main: Main, pen: PetPen) -> void:
 	Pets.send_back("piglet")
 	await suite.frames(2)
 	suite.check(not pen.pets.has("piglet") and not pen._houses["piglet"].visible, "a pet sent back leaves the pen")
-	suite.check(_pat_for(main.world, "Pet the pig", "valley") != null, "and the pigs are still there to pet")
+	suite.check(_pat_for(main.world, "Pet the pig", "farmlands") != null, "and the pigs are still there to pet")
 
 
 static func _sign(suite: Node, main: Main) -> void:
@@ -280,7 +282,7 @@ static func _welcome(suite: Node, main: Main, pen: PetPen) -> void:
 static func _new_friends(suite: Node, main: Main, pen: PetPen) -> void:
 	for pair: Array in [["cow", "calf"], ["horse", "foal"]]:
 		var kind := str(pair[1])
-		var pat := _pat_for(main.world, "Pet the " + str(pair[0]), "valley")
+		var pat := _pat_for(main.world, "Pet the " + str(pair[0]), "farmlands")
 		suite.check(pat != null, "meet the " + pair[0])
 		if pat == null:
 			continue

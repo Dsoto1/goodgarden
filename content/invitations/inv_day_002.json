@@ -1,10 +1,10 @@
 {
 	"id": "inv_day_002",
 	"from": "miriam",
-	"body": "Dear friend,\n\nI could hear the rain pattering on the roof last night. Just what our beans needed!\n\nBut the animals' old name signs are falling apart. I left some new boards and letters on the bench by your door. Will you make new ones?",
+	"body": "Dear friend,\n\nRain pattered on my roof last night. Our beans had a good drink!\n\nCan you make some animal signs at the bench by your door? I'll send the pig's sign to Mrs. Hannah at the farm.",
 	"signature": "Miss Miriam",
 	"summary": "Make new name signs for the animals, and see what the rain did to your beans.",
-	"done": "The animals have their new name signs, and you saw the sprouts. Wonderful!",
+	"done": "The signs are ready! Did you spot the word CAT on the little bed?",
 	"tasks": [
 		{
 			"text": "Make new animal signs",
@@ -24,15 +24,15 @@
 			"where": "in her garden, by your beans"
 		},
 		{
-			"text": "Pet a lamb",
+			"text": "Pet the cat",
 			"done_when": [
 				{
-					"fact": "animals.lamb.petted_day",
+					"fact": "animals.cat.petted_day",
 					"is_today": true
 				}
 			],
-			"icon": "sheep",
-			"where": "at the sheepfold"
+			"icon": "heart",
+			"where": "at home"
 		}
 	],
 	"suggests": "home_animal_signs"

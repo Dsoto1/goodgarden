@@ -16,7 +16,7 @@ const HOMES := {
 	4: ["village", 12.6, -8.45, "The Clockmaker’s", "clock", -45],
 	5: ["village", 9.0, 6.5, "The Wool Cottage", "basket", -95],
 	6: ["village", -11.8, 4.8, "The River Cottage", "boat", 90],
-	7: ["garden", 4.56, -4.83, "The Potting Shed", "bloom", 26],
+	7: ["garden", GardenRegion.SHED.x + .08, GardenRegion.SHED.z + 1.43, "The Potting Shed", "bloom", 26],
 	8: ["valley", 29.74, -39.62, "The Windmill", "sails", -82],
 	9: ["valley", -21.0, 0, "The Watermill", "wheel", 0],
 	10: ["home", -9.1, 9.77, "The Hen House", "chick", 0],
@@ -49,6 +49,8 @@ const HOMES := {
 	37: ["city", 1.3, -18.8, "The Castle Hall", "stars", 0],
 	38: ["city", -17, -17.6, "The West Tower", "clock", 0],
 	39: ["city", Fronts.FRONTS[39].at.x, Fronts.FRONTS[39].at.z, "The East Tower", "chime", Fronts.FRONTS[39].yaw],
+	# 53–58 already belong to the bakery, workshop and other room games.
+	59: ["garden", GardenRegion.STEP.x, GardenRegion.STEP.z, "Miss Miriam’s Cottage", "bloom", 0],
 }
 
 # Buildings beyond the walkable verge. Each little door sign stands on
