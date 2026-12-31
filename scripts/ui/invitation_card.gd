@@ -74,13 +74,17 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 	var first_trip: bool = invitation_id == "inv_day_008" and invitation_id == Days.definition().get("invitation") and mark_read and _preview.is_empty()
 	if first_trip and Roads.place_open("farmlands") and (step.get("activity") == "farm_feed" or step.get("fact") == "animals.horse.petted_day"):
 		keep.text = tr("Later")
-		var ride := UiStyle.story_button(tr("Visit the farm"), true, "cow")
+		var ride := UiStyle.story_button(tr("Go by map"), false, "map")
 		ride.name = "VisitFarm"
 		ride.pressed.connect(func() -> void:
 			if not is_queued_for_deletion() and Roads.place_open("farmlands"):
 				close()
 				get_tree().call_group("main", "travel_to", "farmlands"))
 		buttons.append(ride)
+		var walk := UiStyle.story_button(tr("Walk there"), true, "walk")
+		walk.name = "WalkFarm"
+		walk.pressed.connect(_walk_to_farm)
+		buttons.append(walk)
 	if not mark_read and _preview.is_empty() and Settings.get_value("guide_bird") and not step.is_empty():
 		var guide := UiStyle.story_button(tr("Show the way"), false, "bird")
 		guide.pressed.connect(func() -> void:
@@ -94,6 +98,20 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 		if _start:
 			_focus_button.call_deferred(_start)
 		AudioService.narrate(spoken)
+
+
+func _walk_to_farm() -> void:
+	if is_queued_for_deletion() or not Roads.place_open("farmlands"):
+		return
+	var main := get_tree().get_first_node_in_group("main") as Main
+	if not main or not main.world:
+		return
+	var world := main.world
+	close()
+	# Walk out of the cottage before turning by the flower beds.
+	var steps := preload("res://scripts/world/farm_directions.gd").route(world, true)
+	steps.insert(0, world.anchor("home_door").global_position)
+	world.player.walk_along(steps)
 
 
 ## Something from home that came after the letter was read, or on a day without

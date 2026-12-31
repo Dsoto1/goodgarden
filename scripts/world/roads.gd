@@ -203,18 +203,32 @@ func _paint(lengths: Array[float], mist: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"gg_mist", mist)
 	if ground == null:
 		return
-	var lines := segments(lengths)
+	var wheels: Array[int] = []
+	var lines := segments(lengths, wheels)
+	ground.set_shader_parameter("cart_lane", Vector2i(wheels[0], wheels[1]))
 	ground.set_shader_parameter("road_count", lines.size())
 	if not lines.is_empty():
 		ground.set_shader_parameter("roads", lines)
 
 
+# The cart turns around the outside of the flower beds. Keep the extra
+# paint out of the road collider and gate geometry on the valley floor.
+const CART_TURN := [Vector2(5.6, 5.1), Vector2(6.28, 8.1), Vector2(6.25, 11.5), Vector2(4.4, 15.0)]
+
+
 ## The painted stretches for `lengths` metres of each road, as the ground
 ## shader wants them (a.xy, b.xy in world x/z).
-static func segments(lengths: Array[float]) -> Array[Vector4]:
+static func segments(lengths: Array[float], wheels: Array[int] = []) -> Array[Vector4]:
 	var out: Array[Vector4] = []
 	for i in Terrain.ROADS.size():
 		var left := lengths[i]
+		if i == Roadside.FARM:
+			wheels.append(out.size())
+			if left > .05:
+				var a: Vector2 = CART_TURN[0]
+				for b: Vector2 in CART_TURN.slice(1) + [Terrain.ROADS[i][0]]:
+					out.append(Vector4(a.x, a.y, b.x, b.y))
+					a = b
 		for k in range(1, Terrain.ROADS[i].size()):
 			var a: Vector2 = Terrain.ROADS[i][k - 1]
 			var b: Vector2 = Terrain.ROADS[i][k]
@@ -225,6 +239,8 @@ static func segments(lengths: Array[float]) -> Array[Vector4]:
 				b = a.lerp(b, left / length)
 			out.append(Vector4(a.x, a.y, b.x, b.y))
 			left -= length
+		if i == Roadside.FARM:
+			wheels.append(out.size())
 	return out
 
 
@@ -256,6 +272,8 @@ static func walk_line(i: int) -> PackedVector2Array:
 ## clearings of their own. Include the approaches inside the valley too.
 static func clearings() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	for k in range(1, CART_TURN.size()):
+		out.append({"a": CART_TURN[k-1], "b": CART_TURN[k], "width": 2.6})
 	for i in PLACES.size():
 		var line := walk_line(i)
 		for k in range(1, line.size()):

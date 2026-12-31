@@ -65,6 +65,7 @@ static func run(suite: Node, world: World) -> void:
 	rig.pop_zone({"yaw": 180.0})
 
 	# --- A held finger ------------------------------------------------------
+	Discovery.discover("farmlands")
 	for road: int in [1, 3]:
 		var place := "farmlands" if road == 1 else "coast"
 		var line: Array = Terrain.ROADS[road]
@@ -81,16 +82,22 @@ static func run(suite: Node, world: World) -> void:
 				rig.snap()
 				var view := rig.heading
 				var back := await _lead(child, way.normalized(), way.length())
-				suite.check(back < 0.3 and absf(wrapf(rig.heading - view, -180.0, 180.0)) > 80.0, "a held finger leads %s the %s without turning back, though the view turns%s (%.1f m back)" % ["into" if inward else "out of", place, " in one cut" if still else "", back])
+				var change := absf(wrapf(rig.heading - view, -180., 180.))
+				# Farm Road has already come round to face the barn. The coast
+				# still turns at the threshold and exercises the held direction.
+				var expected := change < 6. and absf(view - 180.) < 6. if road == 1 else change > 80.
+				suite.check(back < .3 and expected, "a held finger leads %s the %s without turning back (%.1f m back, %.1f degrees)" % ["into" if inward else "out of", place, back, change])
 	Settings.set_value("reduced_motion", false)
 	# The same with the arrow keys, and what a new push means.
 	child.teleport(Vector3(-18.7, Terrain.height(-18.7, 62.0) + 0.1, 62.0), 0.0)
 	await suite.frames(6)
 	rig.snap()
-	Input.action_press("move_down")
+	Input.action_press("move_up")
 	for frame in 180:
 		await tree.physics_frame
 	suite.check(child.global_position.z > 70.0 and child.velocity.z > 3.0, "so does an arrow key (z %.1f)" % child.global_position.z)
+	Input.action_release("move_up")
+	Input.action_press("move_down")
 	Input.action_press("move_right")
 	for frame in 30:
 		await tree.physics_frame

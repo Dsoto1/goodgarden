@@ -14,6 +14,7 @@ const LOOK_AHEAD := 2.0
 
 var parade_direction := Vector3.ZERO
 var target: Node3D
+var farm: Node3D
 var camera: Camera3D
 ## What the see-through keeps in view (the child, or what is being framed).
 var see_through_target := Vector3.ZERO
@@ -178,10 +179,39 @@ static func _thin(hit: Dictionary) -> bool:
 	return maxf(size.x, size.z) <= THIN_METRES
 
 
+## Follow the bends at walking speed instead of reversing the view on the
+## farmhouse threshold. The framing is the same coming back, with room at
+## the bottom for a second tap. Stopping or doubling back never spins it.
+func _farm_view(goal: Dictionary, p: Vector3) -> void:
+	if p.z < 3.5 or p.z > 73.0 or p.x < -30.0 or p.x > 14.0 or not farm or not farm.visible:
+		return
+	# Outside the valley this strip is bounded by the two verges. Taper
+	# across the yard at both ends, clear of the indoor and door views.
+	var lane := 1.0
+	if p.z < 14.0:
+		lane = smoothstep(3.5, 8.0, p.z) * (1.0 - smoothstep(3.0, 7.0, absf(p.x - 4.6)))
+	elif p.z >= 64.0:
+		lane = (1.0 - smoothstep(66.0, 73.0, p.z)) * (1.0 - smoothstep(3.5, 8.0, absf(p.x + 20.0)))
+	if lane <= 0.0:
+		return
+	# The first bend frames the mill. Come parallel with the barn before
+	# the farm's own south-facing camera zone takes over.
+	goal.yaw = 136.0 * smoothstep(10.0, 34.0, p.z) + 44.0 * smoothstep(39.0, 60.0, p.z)
+	var horizon := smoothstep(19.0, 30.0, p.z)
+	var mill := smoothstep(22., 30., p.z) * (1. - smoothstep(38., 51., p.z))
+	goal.pitch = lerpf(goal.pitch, lerpf(31.0, 22.0, horizon) - 15.7 * mill, lane)
+	goal.distance = lerpf(goal.distance, 9.35, lane)
+	goal.height = lerpf(goal.height, .65 + .72 * mill, lane)
+	goal.fov = lerpf(goal.fov, 60.0 + mill * 3.0, lane)
+
+
 func _update(delta: float, instant: bool) -> void:
 	var goal := DEFAULT_FRAMING.duplicate()
 	for z in _zones:
 		goal.merge(z, true)
+	if target is Player and not target.on_parade and _focus.is_empty() and not _step.is_finite():
+		if _zones.is_empty() or _zones.back() == {"yaw": 180.0}:
+			_farm_view(goal, target.global_position)
 	if _step.is_finite() and target:
 		_on_the_step(goal, instant)
 	var look_goal := target.global_position + Vector3(0, goal["height"], 0) if target else Vector3.ZERO

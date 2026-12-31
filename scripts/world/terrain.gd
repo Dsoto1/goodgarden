@@ -69,7 +69,7 @@ const ROADS := [
 ## Scenery along the roads (world x/z, kind, yaw): see Waysides.
 const WAYSIDES := [
 	[Vector2(-45, 2), "cottage", 0.6], [Vector2(-48, 6), "woodpile", 0.2], # woodcutter by the wilderness road
-	[Vector2(10, 36), "cottage", -1.2], [Vector2(13, 45), "field", 0.3], [Vector2(9, 28), "haystack", 0.0], [Vector2(-19, 45), "windmill", 0.8], # farmstead on the farm road
+	[Vector2(10, 36), "cottage", -1.2], [Vector2(13, 45), "field", 0.3], [Vector2(9, 28), "haystack", 0.0], [Vector2(-19, 45), "windmill", 2.22], # farmstead on the farm road
 	[Vector2(22, 30), "house_yellow", 1.4], # by the lake road
 	[Vector2(68, -7), "watermill", PI], [Vector2(78, 12), "windmill", -0.4], [Vector2(113, 14), "house_b_blue", 3.0], [Vector2(127, 19), "house_yellow", 2.6],
 	[Vector2(119, 27), "field", 0.2], [Vector2(130, 0), "house_tall_red", 2.9], # mill, windmill and hamlet along the coast road

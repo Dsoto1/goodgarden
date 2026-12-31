@@ -140,10 +140,14 @@ func sync() -> void:
 	var cat_in := int(WorldState.get_fact("home.cat_in_day", -1)) == today
 	_bowl.visible = cat_in
 	if cat and is_instance_valid(cat):
+		# When the cart starts coming by, the kitten waits on the flower
+		# side of the porch, out of the return path to the front door.
+		var cart := Roads.place_open("farmlands")
+		var yard := Vector3(-2.16, 0, 6.69) if cart else Vector3(1.8, 0, 5.2)
 		if cat_in and cat.home.distance_to(Vector3(1.42, 0, 1.93)) > 0.5:
 			cat.relocate(region.to_global(Vector3(1.42, 0.1, 1.93)), 0.3, PI)
-		elif not cat_in and cat.home.distance_to(Vector3(1.8, 0, 5.2)) > 0.5:
-			cat.relocate(region.to_global(Vector3(1.8, 0, 5.2)), 1.2)
+		elif not cat_in and cat.home.distance_to(yard) > 0.5:
+			cat.relocate(region.to_global(yard), .72 if cart else 1.2)
 	if WorldState.has_fact("home.chick_day") and _chicks.get_child_count() == 0:
 		var chick := Wanderer.new().setup(AnimalModel.make("chicken"), 31)
 		chick.scale = Vector3.ONE * 0.45

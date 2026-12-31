@@ -100,6 +100,7 @@ func _ready() -> void:
 	rig.name = "CameraRig"
 	add_child(rig)
 	rig.target = player
+	rig.farm = regions.farmlands
 	player.camera = rig.camera
 	_spawn_npcs()
 	add_child(visits)

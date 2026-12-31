@@ -89,7 +89,15 @@ func _bellhaven_wood() -> void:
 ## looks across it from about 8 m south of the child: it could only fill the
 ## view of a walk there.
 static func fills_road_view(p: Vector2) -> bool:
-	return Terrain.road_distance(p.x, p.y - 5.0) < 4.0
+	if Terrain.road_distance(p.x, p.y - 5.0) < 4.0:
+		return true
+	# The camera passes east of the lane near the first bend, then north
+	# of it. Leave both the camera arm and the view of the mill clear.
+	if p.y < 13.0 or p.y > 63.0 or p.x < -24.0 or p.x > 15.0:
+		return false
+	if p.y < 33.0 and Terrain.road_distance(p.x - 6.0, p.y) < 4.5:
+		return true
+	return Terrain.road_distance(p.x, p.y + 6.0) < 4.0
 
 
 ## Keeps the sightline from the overlook to Bellhaven open.

@@ -16,6 +16,12 @@ static func run(suite: Node, main: Main) -> void:
 		Days.start_day(day)
 		suite.check(not farm.visible and not world.travel_to("farmlands") and not world.travel_to("farmhouse"), "the farm and its kitchen wait on day %d" % day)
 	suite.check(not feed.is_visible_in_tree() and not nest.is_visible_in_tree(), "no floating materials on the other side of a closed road")
+	var road := world.get_node("Roadside")
+	var barn: Node3D = road.get_node("Signpost_farmlands")
+	var cottage: Node3D = road.get_node("WayHome")
+	var mill: Waysides = world.get_node("Waysides")
+	var land: ShaderMaterial = world.regions.valley.land_material
+	suite.check(not barn.visible and not cottage.visible and not mill._sails.is_visible_in_tree() and land.get_shader_parameter("cart_lane") == Vector2i.ZERO, "the cart lane, signs and sails wait until Monday")
 	Discovery.from_save({"home": 1})
 	Days.start_day(8)
 	await suite.frames(3)
@@ -23,11 +29,16 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(nest.is_visible_in_tree() and feed.is_visible_in_tree() and not wheat.is_visible_in_tree(), "a hen and the cows come first")
 	var path := NavigationServer3D.map_get_path(world.get_world_3d().navigation_map, world.anchor("home_door").global_position, entry, true)
 	suite.check(path.size() > 1 and path[-1].distance_to(entry) < 1.0, "Farm Road connects the home doorstep to the farm on the first morning")
+	var wheels: Vector2i = land.get_shader_parameter("cart_lane")
+	suite.check(wheels.y - wheels.x == Roads.CART_TURN.size() + Terrain.ROADS[1].size() - 1, "paint both tracks from the cottage path to the farm")
+	suite.check(mill._sails.is_visible_in_tree() and not mill.is_processing(), "the mill opens with its road and stays still with less motion")
 	var arr := main.world.player.global_position
 	var letter := InvitationCard.new()
 	main._overlay_root.add_child(letter)
 	letter.show_invitation(Invitations.pending_id)
 	await suite.frames(3)
+	var walk := letter.find_child("WalkFarm", true, false) as Button
+	suite.check(walk and walk.is_visible_in_tree() and not walk.disabled, "the morning letter offers a walk alongside the map")
 	var visit := letter.find_child("VisitFarm", true, false) as Button
 	suite.check(visit and visit.is_visible_in_tree() and not visit.disabled and world.player.global_position.distance_to(arr) < 1.0, "the first visit is a choice")
 	if not visit:
@@ -72,4 +83,31 @@ static func run(suite: Node, main: Main) -> void:
 		map.close()
 	await suite.wait(.45)
 	suite.check(world.player.global_position.distance_to(world.anchor("home_door").global_position) < 1, "one tap returns to the cottage")
+	await _by_sign(suite, world, barn, entry)
+	await _by_sign(suite, world, cottage, world.anchor("home_door").global_position)
 	Settings.set_value("reduced_motion", calm)
+
+
+static func _by_sign(suite: Node, world: World, post: Node3D, end: Vector3) -> void:
+	var child := world.player
+	var camera := world.rig.camera
+	var point := post.to_global(Vector3.UP * 1.49)
+	var tap := camera.unproject_position(point)
+	var pick := child._thing_at(tap)
+	suite.check(camera.is_position_in_frustum(point) and pick and pick.get_parent() == post, "the painted board answers from the path at " + post.name)
+	child._pointer_at(tap)
+	var crossed := false
+	var jump := 0.
+	var last := camera.global_rotation.y
+	for i in 1740:
+		await child.get_tree().physics_frame
+		var p := child.global_position
+		if p.z > 33. and p.z < 34. and absf(p.x - 2.) < .8:
+			crossed = true
+		jump = maxf(jump, absf(wrapf(camera.global_rotation.y - last, -PI, PI)))
+		last = camera.global_rotation.y
+		if child.walk_goal() == null:
+			break
+	suite.check(crossed and rad_to_deg(jump) < 3., "the child follows the bend without a camera flip at " + post.name)
+	suite.check(child.global_position.distance_to(end) < .65 and GameState.is_exploring(), "the walk finishes without a map or conversation from " + post.name)
+	await suite.frames(8)

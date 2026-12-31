@@ -1,7 +1,7 @@
 {
 	"id": "inv_day_008",
 	"from": "hannah",
-	"body": "Good morning!\n\nFarm Road is open! Come share some hay with my cows. Daisy will know your voice soon.\n\nCome meet my horse, too! On your way home, help Mr. Tobias grind our wheat at the river mill.",
+	"body": "Good morning!\n\nFarm Road is open! Follow the wagon tracks. Can you spot the windmill?\n\nCome feed my cows and pet my horse. On your way home, help Mr. Tobias grind our wheat at the river mill.",
 	"signature": "Mrs. Hannah, at the farm",
 	"suggests": "farm_feed",
 	"summary": "Visit Mrs. Hannah in the Farmlands and share hay with her cows.",

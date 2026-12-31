@@ -247,6 +247,15 @@ func walk_to(point: Vector3, use: Interactable = null) -> void:
 			(use.get_parent() as Wanderer).pause_for(length / SPEED + 1.5)
 
 
+## Join a known lane at its first point using ordinary tap navigation.
+## A new tap, steering or stopping cancels the remaining steps as usual.
+func walk_along(lane: PackedVector3Array) -> void:
+	if lane.is_empty():
+		return
+	walk_to(lane[0])
+	_path.append_array(lane.slice(1))
+
+
 ## Two lights take turns: one melts away while the next comes up.
 func _make_spots() -> void:
 	for k in 2:

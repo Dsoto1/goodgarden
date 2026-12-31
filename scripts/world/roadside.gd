@@ -11,6 +11,7 @@ extends Node3D
 ## Road indices (Terrain.ROADS / Roads.PLACES).
 const WILD := 0
 const FARM := 1
+const Fingerposts := preload("res://scripts/world/farm_directions.gd")
 const LAKE := 2
 const COAST := 3
 const MONASTERY := 4
@@ -132,6 +133,16 @@ func _say(text: String) -> void:
 
 ## A signpost where the road leaves the valley (or the road it branches from).
 func _signpost(i: int) -> void:
+	if i == FARM:
+		_signs["farmlands"] = Fingerposts.place(self, Vector3(4.46,0,3.32), true)
+		var back := Fingerposts.place(self, Vector3(-17.25,Terrain.site_level("farmlands"),71.3), false)
+		_along.append([back, FARM, 0.0])
+		var edges := Node3D.new()
+		add_child(edges)
+		Fingerposts.flowers(edges)
+		_warm.append(edges)
+		_along.append([edges, FARM, 0.0])
+		return
 	var at := 3.0 if Roads.is_branch(i) else 0.0
 	if not Roads.is_branch(i):
 		# Just past the valley's edge, where the road comes out.
@@ -142,7 +153,7 @@ func _signpost(i: int) -> void:
 		at = k + 1.5
 	# Keep the painted face toward the valley camera even on east-west
 	# trails. The arrow follows the actual tangent of this stretch of road.
-	var side := 1.0 if i in [FARM, MONASTERY, LAKE] else -1.0
+	var side := 1.0 if i in [MONASTERY, LAKE] else -1.0
 	var s := spot(i, at, side * BESIDE)
 	var post := _sign("Signpost_" + Roads.PLACES[i], s, side, SIGN_NAMES[i], SIGN_SPOKEN[i])
 	_signs[Roads.PLACES[i]] = post
@@ -218,7 +229,10 @@ static func _point_on(line: PackedVector2Array, along: float) -> Vector2:
 
 ## A traveller standing at the road's edge, who stops and turns to say a word.
 func _traveller(t: Array) -> void:
-	var s := spot(t[0], t[1], float(t[2]) * ON_EDGE)
+	# On the rise, keep the drover and ewe on the leafy shoulder. The
+	# child can still reach them from inside the walkable verge.
+	var edge := 2.62 if t[0] == FARM else ON_EDGE
+	var s := spot(t[0], t[1], float(t[2]) * edge)
 	var w := Wanderer.new().setup(CharacterModel.new().build(t[3]), int(t[1] * 10) + t[0])
 	w.name = "Traveller_" + Roads.PLACES[t[0]]
 	w.position = s["pos"]
@@ -232,6 +246,7 @@ func _traveller(t: Array) -> void:
 	var lines: Array = t[4]
 	var road: int = t[0]
 	var it := Interactable.create(w, Vector3.ZERO, tr("Say hello"), Callable(), 0.6, 2.0)
+	it.leaves_room = road == FARM
 	it.reach = 1.8
 	it.gift_name = tr(["the woodcutter", "the drover", "the fisher girl", "the pedlar", "the pilgrim", "the shepherd boy", "the watchtower keeper"][road])
 	_talk[road] = it
@@ -256,7 +271,9 @@ func _traveller(t: Array) -> void:
 		return
 	var pet := Wanderer.new().setup(AnimalModel.make(kind), int(t[1] * 7) + 3)
 	pet.position = s["pos"] + Vector3(s["dir"].x, 0, s["dir"].y) * 1.4
-	pet.radius = 0.8
+	if road == FARM:
+		pet.position.y = Terrain.height(pet.position.x, pet.position.z)
+	pet.radius = 0.42 if road == FARM else 0.8
 	pet.speed = 0.3
 	pet.pause_range = Vector2(4, 10)
 	add_child(pet)

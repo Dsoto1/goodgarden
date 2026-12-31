@@ -534,6 +534,9 @@ func _boundary() -> void:
 	# Groves round the edge (not across the roads out), and a low stone wall
 	# along the north so the overlook can see Bellhaven.
 	var grove := func(kind: String, at: Vector3, yaw: float) -> void:
+		# From Farm Road the view briefly looks west across this bank.
+		if at.z > 19.0 and at.x > 7.0 and at.x < 16.0:
+			return
 		if Roads.distance(Vector2(at.x, at.z)) > 5.0:
 			Props.place(self, kind, at, yaw)
 	while x <= b.end.x:

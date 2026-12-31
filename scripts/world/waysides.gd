@@ -33,17 +33,19 @@ const LANDMARKS := [
 ]
 
 
-## Buildings close enough to the valley to look like the next place to go:
-## the watchtower and cottages past the village wall. They come into view with
-## the road they stand on.
-const ON_THE_WAY := {Vector2(-2, -72): "city", Vector2(19, -64): "city", Vector2(15, -60): "city"}
+## Reveal the watchtower, cottages beyond the village wall and Meadow Mill
+## on the same morning their roads open.
+const ON_THE_WAY := {Vector2(-2, -72): "city", Vector2(19, -64): "city", Vector2(15, -60): "city", Vector2(-19, 45): "farmlands"}
 
 
+var _sails: Node3D
+var _window: VisibleOnScreenNotifier3D
 var _map_only: Node3D # the map's painted landmarks, kept apart from the merge
 var _waiting := {} # place id -> the buildings that wait for its road
 
 
 func build() -> void:
+	set_process(false)
 	_map_only = Node3D.new()
 	_map_only.name = "MapLandmarks"
 	StaticBatch.mark_live(_map_only)
@@ -68,7 +70,9 @@ func build() -> void:
 				b.scale = Vector3.ONE * BRIDGE_SCALE
 			_:
 				var road := str(ON_THE_WAY.get(at, ""))
-				Props.place(self if road.is_empty() else _group_for(road), kind, pos, yaw, 1.25)
+				var model := Props.place(self if road.is_empty() else _group_for(road), kind, pos, yaw, 1.25)
+				if road == "farmlands":
+					_meadow_mill(model)
 				var mark := _landmark(kind, pos, yaw, 2.8)
 				if not road.is_empty():
 					mark.set_meta(&"place", road)
@@ -110,6 +114,32 @@ func _bellflowers(parent: Node3D) -> void:
 	drift.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	drift.visibility_range_end = 42.
 	parent.add_child(drift)
+
+
+## The imported sails turn around their own hub. Their blades are the
+## only moving part. Offscreen, indoors or with less motion, no tick.
+func _meadow_mill(model: Node3D) -> void:
+	_sails = model.find_child("*windmill_top_fan*", true, false)
+	if not _sails:
+		return
+	StaticBatch.mark_live(_sails)
+	_window = VisibleOnScreenNotifier3D.new()
+	model.add_child(_window)
+	_window.position = model.to_local(_sails.global_position)
+	_window.aabb = AABB(Vector3(-3,-3,-3),Vector3(6,6,6))
+	_window.screen_entered.connect(_wind)
+	_window.screen_exited.connect(_wind)
+	Settings.changed.connect(func(key: String) -> void:
+		if key == "reduced_motion":
+			_wind())
+
+
+func _wind() -> void:
+	set_process(_window.is_on_screen() and not Settings.get_value("reduced_motion"))
+
+
+func _process(delta: float) -> void:
+	_sails.rotation.z -= delta * .38
 
 
 func _group_for(road: String) -> Node3D:

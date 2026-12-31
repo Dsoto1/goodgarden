@@ -58,7 +58,7 @@ const HOMES := {
 # [road, metres, side, name, discovery, location of the building]
 const LANES := {
 	40: [0, 9, 1, "The Woodcutter’s Cottage", "clock", -45, 2],
-	41: [1, 17, -1, "The Orchard Cottage", "honey", 10, 36],
+	41: [1, 24, -1, "The Orchard Cottage", "honey", 10, 36],
 	42: [1, 36, 1, "The Meadow Mill", "sails", -19, 45],
 	43: [2, 12, 1, "The Lakeside Cottage", "pearl", 22, 30],
 	44: [3, 29, -1, "The River Wheel", "wheel", 68, -7],

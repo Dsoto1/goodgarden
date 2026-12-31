@@ -16,9 +16,12 @@ uniform vec3 rock : source_color = vec3(0.42, 0.44, 0.48);
 uniform vec3 snow : source_color = vec3(0.95, 0.96, 1.0);
 uniform vec3 sand : source_color = vec3(0.86, 0.77, 0.55);
 uniform vec3 dirt : source_color = vec3(0.72, 0.58, 0.38);
-// The seven roads use 34 segments (a.xy, b.xy) in world x/z.
+// The seven roads and the cottage turn (a.xy, b.xy) in world x/z.
 uniform vec4 roads[48];
 uniform int road_count = 0;
+// Half-open range within the existing array. Both zero on a closed road.
+uniform ivec2 cart_lane = ivec2(0);
+varying float wheel_side;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -55,22 +58,31 @@ float glints(vec2 p, float away) {
 // Terrain uses metre-wide cells along the roads. Here the distance to
 // either side of a straight road varies linearly right up to its bends.
 // Measuring the network once per vertex keeps its cost independent of screen resolution.
-float nearest_road(vec2 p) {
+vec2 nearest_road(vec2 p) {
+	float side = 0.0;
 	float d2 = 25.0;
 	for (int i = 0; i < min(road_count, roads.length()); i++) {
 		vec2 offset = p - roads[i].xy;
 		vec2 segment = roads[i].zw - roads[i].xy;
 		float t = clamp(dot(offset, segment) / dot(segment, segment), 0.0, 1.0);
 		vec2 gap = offset - segment * t;
-		d2 = min(d2, dot(gap, gap));
+		float next_d2 = dot(gap, gap);
+		if (next_d2 < d2) {
+			d2 = next_d2;
+			side = (i >= cart_lane.x && i < cart_lane.y)
+				? (segment.y * gap.x < segment.x * gap.y ? -1.0 : 1.0) : 0.0;
+		}
 	}
-	return sqrt(d2);
+	float dist = sqrt(d2);
+	return vec2(dist, side == 0.0 ? 5.0 : side * dist);
 }
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	road_distance = nearest_road(world_pos.xz);
+	vec2 road = nearest_road(world_pos.xz);
+	road_distance = road.x;
+	wheel_side = road.y;
 }
 
 void fragment() {
@@ -143,6 +155,16 @@ void fragment() {
 		c = mix(c, powder, clamp(lie * 1.65, 0.0, 1.0));
 		c = mix(c, c * vec3(1.13, 1.09, 1.05), gg_christmas * clamp(lie, 0.0, 1.0));
 		glitter = gg_christmas * clamp(lie, 0.0, 1.0);
+	}
+	// Interpolating signed distance lets the two ruts cross metre-wide
+	// triangles without a seam down the middle. Reuse the painted flecks
+	// for a broken edge and catch a little sun on the raised inside lip.
+	if (road_distance < 1.5 && abs(wheel_side) < 1.3 && p.y > 5.1 && p.y < 67.) {
+		float rim = abs(wheel_side + .045 * marks.r) - .57;
+		float fade = smoothstep(5.1, 7.8, p.y) * (1.0 - smoothstep(63., 67., p.y));
+		float worn = 1.0 - smoothstep(.045, .128, abs(rim));
+		float lip = 1.0 - smoothstep(.0, .073, abs(rim + .119));
+		c *= 1.0 + (.18 * lip - .29 * worn) * fade * (.9 + .68 * marks.g);
 	}
 	if (h > 78.0 && steep < 0.75) {
 		float snowline = 78.0 + 18.0 * noise(p * 0.02);

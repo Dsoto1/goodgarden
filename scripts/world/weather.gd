@@ -7,7 +7,7 @@ extends Node3D
 
 ## Where puddles gather (world x/z, on the valley's and village's paths).
 const PUDDLES := [
-	Vector2(1.5, 5.5), Vector2(5.0, 9.0), Vector2(-6.5, -7.7), Vector2(3.5, -19.5), Vector2(8.0, -24.0),
+	Vector2(-4.18, 5.61), Vector2(9.65, 6.15), Vector2(-6.5, -7.7), Vector2(3.5, -19.5), Vector2(8.0, -24.0),
 	Vector2(1.0, -31.0), Vector2(-14.0, -24.5), Vector2(12.0, -2.5),
 ]
 
