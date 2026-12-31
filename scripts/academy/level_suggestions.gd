@@ -5,6 +5,7 @@ extends RefCounted
 
 const Plan := preload("res://scripts/academy/child_plan.gd")
 const Registry := preload("res://scripts/academy/curriculum_registry.gd")
+const Practice := preload("res://scripts/academy/practice_suggestions.gd")
 const WINDOW := 28 # garden days, so a holiday away doesn't matter
 const SAMPLE := 5
 
@@ -20,6 +21,7 @@ static func review(child: Dictionary, plan: Plan) -> Dictionary:
 	var start := ""
 	var on := 0
 	var helped := false
+	var parts := []
 	# A cropped log can begin halfway through a lesson. Parent previews and
 	# work done together also lack a matching start in the child's notebook.
 	for entry: Variant in entries:
@@ -34,34 +36,47 @@ static func review(child: Dictionary, plan: Plan) -> Dictionary:
 			start = id
 			on = day
 			helped = false
+			parts.clear()
 		elif not id.is_empty() and id == start and day == on:
 			match kind:
-				"help_requested", "self_correction": helped = true
+				"self_correction": helped = true
+				"help_requested":
+					helped = true
+					var data: Variant = entry.get("data")
+					var part := int(data.get("part", 0)) if data is Dictionary else 0
+					if part not in parts:
+						parts.append(part)
 				"activity_set_aside": start = ""
 				"activity_completed":
 					if entry.get("data") is Dictionary:
-						_finish(recent, judge, child.level, plan, id, day, helped, entry.data)
+						_finish(recent, judge, child.level, plan, id, day, helped, parts, entry.data)
 					start = ""
 	var out := {}
 	for s: Array in Registry.SUBJECTS:
 		var shelf: String = s[0]
 		if recent.has(shelf):
-			var offer := _consider(recent[shelf], shelf, plan)
+			# One invitation per subject. Don't offer a higher level and
+			# extra practice on the same evidence.
+			var offer := Practice.review(recent[shelf], child, plan, judge.curriculum)
+			if offer.is_empty():
+				offer = _consider(recent[shelf], shelf, plan)
 			if not offer.is_empty():
 				out[shelf] = offer
 	return out
 
 
-static func _finish(recent: Dictionary, judge: Object, overall: String, plan: Plan, id: String, day: int, helped: bool, data: Dictionary) -> void:
+static func _finish(recent: Dictionary, judge: Object, overall: String, plan: Plan, id: String, day: int, helped: bool, parts: Array, data: Dictionary) -> void:
 	var level := str(data.get("level", ""))
-	if level not in LearningRecord.LEVELS or level == LearningRecord.LEVELS.back():
+	if level not in LearningRecord.LEVELS:
 		return
 	var def := Content.get_activity(id)
 	if not def or def.ends_quietly() or def.is_reflection():
 		return
 	var map: Curriculum = judge.curriculum
 	var date := 0 if data.get("practice", false) else day
-	for touch: Dictionary in map.touches(id, level, date):
+	var touches := map.touches(id, level, date)
+	var shown := {} if parts.is_empty() else Practice.shown(def.on_day(date).steps_at(level), parts, touches)
+	for touch: Dictionary in touches:
 		if touch.as not in ["guided", "checked"]:
 			continue
 		var shelf: String = Curriculum.SHELVES.get(map.skill(touch.skill).subject, "")
@@ -73,9 +88,11 @@ static func _finish(recent: Dictionary, judge: Object, overall: String, plan: Pl
 		# turn the same day's work into independent evidence.
 		var rows: Dictionary = recent.get_or_add(shelf, {})
 		var key := "%d/%s" % [day, id]
-		var row: Dictionary = rows.get(key, {"id": id, "day": day, "level": level, "alone": true, "skills": []})
+		var row: Dictionary = rows.get(key, {"id": id, "day": day, "level": level, "alone": true, "skills": [], "shown": {}})
 		rows.erase(key) # a repeat is still the most recent attempt
 		rows[key] = row
+		if shown.has(touch.skill):
+			row.shown[touch.skill] = shown[touch.skill]
 		if helped or (shelf == "reading" and data.get("heard") == true) or not judge.doubt_for(touch, 0, data.get("heard")).is_empty():
 			row.alone = false
 		if touch.skill not in row.skills:
@@ -84,7 +101,7 @@ static func _finish(recent: Dictionary, judge: Object, overall: String, plan: Pl
 
 static func _consider(rows: Dictionary, shelf: String, plan: Plan) -> Dictionary:
 	var last := rows.values().slice(-SAMPLE)
-	if not last.back().alone:
+	if not last.back().alone or last.back().level == LearningRecord.LEVELS.back():
 		return {}
 	var current: String = last.back().level
 	var next: String = LearningRecord.LEVELS[LearningRecord.LEVELS.find(current) + 1]

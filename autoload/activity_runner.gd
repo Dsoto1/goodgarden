@@ -195,7 +195,13 @@ func _offer_real_world_invitation(def: ActivityDefinition) -> void:
 
 func _on_observed(kind: String, data: Dictionary) -> void:
 	if current:
-		_helped = _helped or kind == "help_requested"
+		if kind == "help_requested":
+			_helped = true
+			# Only the part number helps disambiguate a demonstration on a
+			# multi-part lesson. No answers, coordinates or words are kept.
+			data = {}
+			if workspace and current.steps.size() > 1 and not current.ends_quietly():
+				data["part"] = workspace.step_index + 1
 		if kind == "words_heard" or (kind == "words_to_read" and _heard == null):
 			_heard = kind == "words_heard"
 		Observations.record(kind, current.id, data)

@@ -523,9 +523,12 @@ func level_invitation() -> void:
 	if offers.is_empty():
 		return
 	var shelf: String = offers.keys()[0]
-	var headline := tr("Level suggestions for %d subjects") % offers.size()
+	var headline := tr("Learning ideas for %d subjects") % offers.size()
 	if offers.size() == 1:
-		headline = tr("Try %s for %s?") % [tr(Registry.level_short(offers[shelf].next)), tr(Registry.subject_name(shelf))]
+		if offers[shelf].has("practice"):
+			headline = tr("Practice together · %s") % Registry.map().label(offers[shelf].skill)
+		else:
+			headline = tr("Try %s for %s?") % [tr(Registry.level_short(offers[shelf].next)), tr(Registry.subject_name(shelf))]
 	var line := setting(list(), headline)
 	subject_tree(line, shelf, 64)
 	tap(line, "Review", func() -> void: desk.go("level_review"), "PrimaryButton").name = "ReviewLevels"

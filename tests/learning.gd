@@ -340,6 +340,16 @@ static func in_game(suite: Node, main: Main) -> void:
 		suite.check(seal.next.is_empty() and seal.achievement.contains(TranslationServer.translate(Content.get_activity(far).title)), "the card names the lesson and claims no work")
 		suite.eq(seal.find_children("*", "Label", true, false).size(), 1, "and no stamp in the journal")
 		seal.queue_free()
+	# Only the part number distinguishes help on a sequence from help with
+	# the clock. No answer or step name travels in the garden.
+	suite.check(ActivityRunner.practise("abbey_day", "younger"), "a multi-part activity")
+	ActivityRunner.workspace.step_index = 1
+	ActivityRunner._on_observed("help_requested", {"step": "hour", "word": "private"})
+	suite.eq(Observations.entries().back().data, {"part": 2}, "the second demonstration saves only a number")
+	suite.eq(Observations._kept_data("help_requested", {"part": 2.0, "letter": "a"}), {"part": 2}, "the JSON round trip keeps the part")
+	suite.check(Observations._kept_data("help_requested", {"part": "2"}).is_empty() and Observations._kept_data("help_requested", {"part": -1}).is_empty(), "ignore malformed part numbers")
+	ActivityRunner.set_aside()
+	await suite.frames(2)
 	# A chapel story is only met.
 	var story: String = Content.activities.keys().filter(func(id: String) -> bool: return Content.get_activity(id).is_reflection())[0]
 	ActivityRunner.practise(story)

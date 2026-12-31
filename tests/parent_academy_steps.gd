@@ -25,6 +25,7 @@ static func run(suite: Node) -> void:
 	_shelves(suite)
 	_search(suite)
 	SuggestionsTest.run(suite)
+	preload("res://tests/practice_suggestions.gd").run(suite)
 	Children.clear()
 	await _pages(suite)
 	Children.clear()
@@ -578,5 +579,47 @@ static func _review(suite: Node, desk: Control) -> void:
 	await _tap(suite, desk, "UseLevel")
 	suite.check(Plan.open(anna).placement.get("maps") == "older" and not desk.plan.placement.has("math"), "multiple offers let the parent choose just one")
 	suite.check(desk.page.find_child("ReviewLevels", true, false) != null, "the Math offer remains")
+	await _practice_review(suite, desk)
 	desk.child.garden = before
 	desk.child.day = day
+
+
+static func _practice_review(suite: Node, desk: Control) -> void:
+	var sample := preload("res://tests/practice_suggestions.gd")
+	desk.child.garden = {"observations": sample._visit("share_rolls", 19) + sample._visit("share_seeds", 20)}
+	var anna: String = desk.child.key
+	var ben: String = desk.children[1].key
+	var prior := Link.papers(anna)
+	var sibling := Link.papers(ben)
+	var levels: Dictionary = desk.plan.placement.duplicate()
+	desk.go("home")
+	await _tap(suite, desk, "ReviewLevels")
+	suite.check(not desk.page.find_child("UseLevel", true, false), "no promotion control in practice ideas")
+	await _tap(suite, desk, "SkipPractice")
+	suite.check(Plan.open(anna).reviewed.get("math") == 20 and not desk.page.find_child("ReviewLevels", true, false), "wait for fresh work")
+	await _tap(suite, desk, "TakeBack")
+	await _tap(suite, desk, "ReviewLevels")
+	var button: Node = desk.page.find_child("Preview_*", true, false)
+	suite.check(button != null, "a specific activity to preview")
+	if button == null:
+		return
+	var id := str(button.name).trim_prefix("Preview_")
+	await _tap(suite, desk, "Preview_" + id)
+	var session := desk.get_child(-1) as Practice
+	suite.check(session and session.definition.id == id and not session._together, "preview the real activity")
+	if session:
+		session.work_completed.emit({})
+		session._leave()
+		await suite.frames(2)
+	suite.eq(Link.papers(anna), prior, "preview did not assign, move or dismiss")
+	await _tap(suite, desk, "Schedule_" + id)
+	suite.check(desk._at.id == "assign" and not desk.plan.ahead().has(id), "choose the date first")
+	await _tap(suite, desk, "Back")
+	suite.eq(Link.papers(anna), prior, "leaving the choice alone changes nothing")
+	await _tap(suite, desk, "Schedule_" + id)
+	await _tap(suite, desk, "Give")
+	var saved := Plan.open(anna)
+	suite.check(saved.ahead().has(id) and saved.reviewed.get("math") == 20 and desk._at.id == "home", "one assignment and the suggestion is put away")
+	suite.check(saved.placement == levels and Link.papers(ben) == sibling, "no placement or sibling changes")
+	await _tap(suite, desk, "TakeBack")
+	suite.check(Link.papers(anna) == prior and desk.page.find_child("ReviewLevels", true, false), "undo the assignment and the decision together")

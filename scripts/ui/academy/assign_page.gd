@@ -76,6 +76,9 @@ func _set_arg(key: String, value: Variant) -> void:
 
 func _give() -> void:
 	var made := 0
+	var practice := args.has("practice_subject")
+	if practice and (not is_inside_tree() or desk.page != self or args.practice_child != child.key):
+		return
 	for one: Dictionary in desk.children:
 		if not one.key in args["keys"]:
 			continue
@@ -86,9 +89,18 @@ func _give() -> void:
 			var entry: Dictionary = args.entry.merged({"how": args.get("how", "planned"), "theme": args.get("theme", "")})
 			if one.key != child.key:
 				entry.level = "" # their own
-			made += 0 if theirs.add(entry, args.date).is_empty() else 1
+			if practice and theirs.ahead().has(entry.lesson):
+				continue
+			if not theirs.add(entry, args.date).is_empty():
+				made += 1
+				if practice and one.key == child.key:
+					# Remember the decision with the assignment. Undo restores both.
+					theirs.reviewed[args.practice_subject] = one.day
 		if not desk.keep(theirs, "Assigned."):
 			break
 	if made == 0:
 		desk.say(tr("Already assigned."))
-	desk.back()
+	if practice and made > 0:
+		desk.go("home")
+	else:
+		desk.back()

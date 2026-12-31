@@ -77,9 +77,35 @@ func _ready() -> void:
 			_check(desk._at.id == "strand" and desk.page.args.get("strand") == "number", "Numbers opens its skills")
 			if desk._at.id == "strand":
 				await _picture("number")
+	await _practice_ideas()
 	Children.move_out()
 	print("PARENT WALK ", "failed" if failed else "passed")
 	get_tree().quit(1 if failed else 0)
+
+
+func _practice_ideas() -> void:
+	for id: String in ["share_rolls", "share_seeds"]:
+		Days.current_day += 1
+		Observations.record("activity_started", id)
+		Observations.record("help_requested", id)
+		Observations.record("activity_completed", id, {"level": "younger"})
+	desk.look_again()
+	desk.go("home")
+	await _picture("practice-offer")
+	await _touch(desk.page.find_child("ReviewLevels", true, false))
+	await _picture("practice")
+	var button := desk.page.find_child("Schedule_*", true, false) as Button
+	_check(button and not desk.page.find_child("UseLevel", true, false), "Practice without a competing level suggestion")
+	if not button:
+		return
+	var lesson := str(button.name).trim_prefix("Schedule_")
+	await _touch(button)
+	_check(desk._at.id == "assign" and not desk.plan.ahead().has(lesson), "Parent chooses the day before anything is assigned")
+	await _picture("practice-day")
+	await _touch(desk.find_child("Give", true, false))
+	_check(desk.plan.ahead().has(lesson) and not desk.plan.placement.has("math"), "The chosen activity is scheduled at the same level")
+	await _touch(desk.find_child("TakeBack", true, false))
+	_check(not desk.plan.ahead().has(lesson) and desk.page.find_child("ReviewLevels", true, false), "Undo restores the practice invitation")
 
 
 func _setup_level() -> void:

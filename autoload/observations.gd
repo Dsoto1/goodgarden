@@ -122,6 +122,12 @@ func summarize() -> PackedStringArray:
 static func _kept_data(kind: String, data: Dictionary) -> Dictionary:
 	if kind == "retold":
 		return {"seconds": int(data.get("seconds", 0))}
+	if kind == "help_requested":
+		# The numbered part displayed alongside a practice suggestion.
+		var part: Variant = data.get("part")
+		if (part is int or part is float) and part >= 1 and part <= 64 and part == int(part):
+			return {"part": int(part)}
+		return {}
 	var out := {}
 	if kind == "activity_completed":
 		if data.get("level") in LearningRecord.LEVELS:
