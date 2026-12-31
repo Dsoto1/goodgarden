@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10497 # excludes the check of this count itself
+const MIN_CHECKS := 10515 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0

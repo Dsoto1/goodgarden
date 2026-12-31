@@ -159,6 +159,8 @@ static func kind_of(w: Wanderer) -> String:
 
 
 static func _marker_height(w: Wanderer) -> float:
+	if w.has_meta(&"pet_kind"):
+		return 1.0
 	if w.model is FarmAnimal:
 		return {"cow": 1.9, "horse": 2.2, "sheep": 1.3, "lamb": 1.0, "pig": 1.0, "dog": 0.9}.get((w.model as FarmAnimal).kind, 1.2)
 	return 0.9

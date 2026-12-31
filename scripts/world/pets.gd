@@ -13,9 +13,9 @@ extends RefCounted
 ## sign and the pet card and never spoken, journalled or reported. Use
 ## spoken_name() for anything that might be read aloud.
 
-const KINDS := ["cat", "bunny", "bird", "lamb", "puppy", "piglet"]
+const KINDS := ["cat", "bunny", "bird", "lamb", "puppy", "piglet", "calf", "foal"]
 ## The kinds that live in the pen (the cat lives in the cottage).
-const PEN_KINDS := ["bunny", "bird", "lamb", "puppy", "piglet"]
+const PEN_KINDS := ["bunny", "bird", "lamb", "puppy", "piglet", "calf", "foal"]
 ## The little bird that shows the way. It lives in nobody's pen and never
 ## walks along, but the child names and dresses it on the same page (facts
 ## pets.guide.name / .coat / .extra).
@@ -28,10 +28,11 @@ const PICTURE_NAMES := [
 	["sunny", "Sunny"], ["biscuit", "Biscuit"], ["snowdrop", "Snowdrop"], ["bramble", "Bramble"],
 ]
 ## The words for each kind, as a sign or a caption says them.
-const WORDS := {"cat": "cat", "bunny": "bunny", "bird": "bird", "lamb": "lamb", "puppy": "puppy", "piglet": "piglet", "guide": "guide bird"}
+const WORDS := {"cat": "cat", "bunny": "bunny", "bird": "bird", "lamb": "lamb", "puppy": "puppy", "piglet": "piglet", "calf": "calf", "foal": "foal", "guide": "guide bird"}
 ## Choices per kind and part: [id, words, Palette colour for the swatch]. The
 ## first is the default (today's look).
 const COLLARS := [["", "No collar", ""], ["cloth_red", "Red", "cloth_red"], ["cloth_blue", "Blue", "cloth_blue"], ["cloth_green", "Green", "cloth_green"], ["cloth_purple", "Purple", "cloth_purple"], ["flower_pink", "Pink", "flower_pink"]]
+const PATCHES := [["none", "Plain", ""], ["socks", "Socks", "white"], ["blaze", "Blaze", "white"], ["spots", "Patches", "hair_brown"]]
 const LOOKS := {
 	"cat": {
 		"coat": [["ginger", "Ginger", "ginger_fur"], ["grey", "Grey", "fur_grey"], ["black", "Black", "hair_black"], ["cream", "Cream", "cloth_cream"]],
@@ -47,9 +48,26 @@ const LOOKS := {
 		"coat": [["bluebird", "Bluebird", "cloth_blue"], ["robin", "Robin", "cloth_red"], ["canary", "Canary", "flower_yellow"], ["dove", "Dove", "white"]],
 		"marks": [["none", "Plain", ""], ["bars", "Wing bars", "white"], ["crest", "Little crest", "gold"]],
 	},
-	"lamb": {"extra": COLLARS},
-	"puppy": {"extra": COLLARS},
-	"piglet": {"extra": COLLARS},
+	"lamb": {
+		"coat": [["white", "Snow", "white"], ["tan", "Toffee", "cloth_tan"], ["grey", "Mist", "fur_grey"], ["brown", "Cocoa", "cloth_brown"]],
+		"marks": PATCHES, "extra": COLLARS,
+	},
+	"puppy": {
+		"coat": [["tan", "Fawn", "cloth_tan"], ["brown", "Cocoa", "cloth_brown"], ["white", "Snow", "white"], ["black", "Black", "hair_black"]],
+		"marks": PATCHES, "extra": COLLARS,
+	},
+	"piglet": {
+		"coat": [["pink", "Pink", "cheek"], ["peach", "Peach", "skin_peach"], ["brown", "Cocoa", "cloth_brown"], ["black", "Black", "hair_black"]],
+		"marks": PATCHES, "extra": COLLARS,
+	},
+	"calf": {
+		"coat": [["white", "Snow", "white"], ["tan", "Honey", "cloth_tan"], ["red", "Rust", "hair_red"], ["black", "Black", "hair_black"]],
+		"marks": [PATCHES[3], PATCHES[1], PATCHES[2], PATCHES[0]], "extra": COLLARS,
+	},
+	"foal": {
+		"coat": [["red", "Chestnut", "hair_red"], ["gold", "Golden", "hair_blond"], ["grey", "Mist", "fur_grey"], ["black", "Black", "hair_black"]],
+		"marks": PATCHES, "extra": COLLARS,
+	},
 	"guide": { # its feathers are in guide_bird.gd
 		"coat": [["bluebird", "Blue", "bird_blue"], ["robin", "Robin", "cloth_brown"], ["canary", "Yellow", "flower_yellow"], ["finch", "Green", "cloth_green"], ["rose", "Pink", "flower_pink"], ["violet", "Purple", "cloth_purple"]],
 		"extra": COLLARS,
@@ -58,7 +76,8 @@ const LOOKS := {
 ## Palette colours for each coat id.
 const COATS := {
 	"ginger": "ginger_fur", "grey": "fur_grey", "black": "hair_black", "cream": "cloth_cream",
-	"brown": "cloth_brown", "white": "white",
+	"brown": "cloth_brown", "white": "white", "tan": "cloth_tan", "pink": "cheek",
+	"peach": "skin_peach", "red": "hair_red", "gold": "hair_blond",
 	"bluebird": "cloth_blue", "robin": "cloth_brown", "canary": "flower_yellow", "dove": "white",
 }
 
@@ -87,7 +106,7 @@ static func home_kinds() -> Array[String]:
 
 ## The pet kind a world animal belongs to (a neighbour's dog sends a puppy).
 static func kind_for_animal(animal_kind: String) -> String:
-	return str({"cat": "cat", "lamb": "lamb", "dog": "puppy", "pig": "piglet", "rabbit": "bunny", "bird": "bird"}.get(animal_kind, ""))
+	return str({"cat": "cat", "lamb": "lamb", "dog": "puppy", "pig": "piglet", "cow": "calf", "horse": "foal", "rabbit": "bunny", "bird": "bird"}.get(animal_kind, ""))
 
 
 ## Brings a kind home today. Returns false if it was already home.

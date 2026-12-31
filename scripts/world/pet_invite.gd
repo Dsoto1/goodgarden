@@ -19,6 +19,8 @@ const CAPTIONS := {
 	"bird": "The little bird will wait for you in your pen.",
 	"lamb": "The shepherd says a lamb may live with you. It will wait in your pen.",
 	"puppy": "The neighbours say a puppy may live with you. It will wait in your pen.",
+	"calf": "The farmer says a little calf can come home. Look in your pen!",
+	"foal": "The farmer says the foal can come home. Look in your pen!",
 	"piglet": "The neighbours say a piglet may live with you. It will wait in your pen.",
 }
 

@@ -4,13 +4,15 @@ extends RefCounted
 ## and passive moments 1, 4 and 5). No buttons and no captions beyond the
 ## one line a pat already says; each has a Less motion version.
 
-const SOUNDS := {"cat": "purr", "puppy": "dog", "lamb": "sheep", "piglet": "pig", "bunny": "", "bird": ""}
+const SOUNDS := {"cat": "purr", "puppy": "dog", "lamb": "sheep", "piglet": "pig", "foal": "horse", "calf": "cow", "bunny": "", "bird": ""}
 const LINES := {
 	"cat": ["The cat purrs and rubs against your hand.", "Purr, purr. The cat stays to be petted."],
 	"bunny": ["The bunny's nose twitches. It snuggles into your hand.", "Soft, soft fur. The bunny stays very still."],
 	"bird": ["The little bird hops onto your finger and sings.", "Cheep! The bird fluffs up its feathers."],
 	"lamb": ["The lamb nuzzles your hand. Baa!", "The lamb leans against you, warm and woolly."],
 	"puppy": ["The puppy wags and wags.", "The puppy licks your hand. Woof!"],
+	"calf": ["A warm, wet nose nudges your palm.", "The calf licks your hand. What a tickle!"],
+	"foal": ["The foal nuzzles your shoulder.", "The foal leans in for a scratch behind the ears."],
 	"piglet": ["The piglet gives a happy little grunt.", "The piglet wiggles its curly tail."],
 }
 

@@ -22,12 +22,8 @@ static func pet(ci: CanvasItem, kind: String, c: Vector2, s: float, look := {}) 
 			_bird(ci, c, s, look)
 		"guide":
 			_guide(ci, c, s, look)
-		"lamb":
-			_lamb(ci, c, s)
-		"puppy":
-			_puppy(ci, c, s)
-		"piglet":
-			_piglet(ci, c, s)
+		"lamb", "puppy", "piglet", "calf", "foal":
+			_little(ci, kind, c, s, look)
 
 
 static func _cat(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> void:
@@ -122,52 +118,47 @@ static func _guide(ci: CanvasItem, c: Vector2, s: float, look: Dictionary) -> vo
 	_eye(ci, c + Vector2(0.2, -0.1) * s, s, f.blue)
 
 
-## A black face, black feet and white wool, like the one in the pen.
-static func _lamb(ci: CanvasItem, c: Vector2, s: float) -> void:
-	var wool := Color("f8f2e4")
-	var dark := Color("4a403b")
+## The pet itself on each coat and marking button, including the small
+## changes to its ears, forehead and toes. No additional render targets.
+static func _little(ci: CanvasItem, k: String, c: Vector2, s: float, look: Dictionary) -> void:
+	var coat := PetModel.coat_color(k, look)
+	var fur := Palette.color(coat)
+	var marks := str(look.get("marks", Pets.choices(k, "marks")[0][0]))
+	var patch := Palette.color("hair_black" if coat in ["white", "cheek", "skin_peach", "cloth_tan", "hair_blond"] else "flour")
+	var light := Palette.color("cloth_tan" if coat == "white" else "flour")
+	var dark := Palette.color("hair_brown" if coat == "hair_black" else "hair_dark")
+	var horse := k == "foal"
+	var lamb := k == "lamb"
+	var dog := k == "puppy"
+	var pig := k == "piglet"
+	var base := Palette.color("hair_brown") if lamb else fur
+	var middle := c + Vector2(0, 0.19) * s
+	_shape(ci, _fleece(middle, Vector2(0.265, 0.22) * s, 11) if lamb else oval(middle, Vector2(0.22, 0.218) * s), fur, s)
+	if marks == "spots":
+		for side: float in [-1.0, 1.0]:
+			_shape(ci, oval(middle + Vector2(side * 0.12, side * 0.033) * s, Vector2(0.08, 0.06) * s, side * 0.48), patch, s)
 	for side: float in [-1.0, 1.0]:
-		_shape(ci, oval(c + Vector2(side * 0.11, 0.415) * s, Vector2(0.075, 0.055) * s), dark, s)
-	_shape(ci, _fleece(c + Vector2(0, 0.2) * s, Vector2(0.27, 0.22) * s, 11), wool, s)
-	for side: float in [-1.0, 1.0]:
-		_shape(ci, oval(c + Vector2(side * 0.225, -0.14) * s, Vector2(0.11, 0.05) * s, side * 0.4), dark, s)
-	_shape(ci, oval(c + Vector2(0, -0.1) * s, Vector2(0.165, 0.185) * s), dark, s)
-	_shape(ci, _fleece(c + Vector2(0, -0.28) * s, Vector2(0.17, 0.105) * s, 7), wool, s)
-	_face(ci, c + Vector2(0, -0.1) * s, s * 0.9, EYES)
-
-
-## A fawn pug: a dark mask, soft ears and a curl of a tail.
-static func _puppy(ci: CanvasItem, c: Vector2, s: float) -> void:
-	var fur := Color("dcbd94")
-	var dark := Color("4f3f38")
-	ci.draw_arc(c + Vector2(0.23, 0.09) * s, 0.07 * s, -PI, PI * 0.7, 14, fur.darkened(0.16), 0.055 * s, true)
-	_shape(ci, oval(c + Vector2(0, 0.2) * s, Vector2(0.2, 0.235) * s), fur, s)
-	for side: float in [-1.0, 1.0]:
-		_shape(ci, oval(c + Vector2(side * 0.1, 0.42) * s, Vector2(0.09, 0.05) * s), fur.lightened(0.1), s)
-	_shape(ci, oval(c + Vector2(0, -0.12) * s, Vector2(0.235, 0.205) * s), fur, s)
-	for side: float in [-1.0, 1.0]:
-		_shape(ci, oval(c + Vector2(side * 0.205, -0.215) * s, Vector2(0.06, 0.105) * s, side * -0.45), dark, s)
-	_shape(ci, oval(c + Vector2(0, -0.05) * s, Vector2(0.125, 0.09) * s), dark, s)
-	for side: float in [-1.0, 1.0]:
-		_eye(ci, c + Vector2(side * 0.11, -0.15) * s, s * 1.1, fur)
-		ci.draw_arc(c + Vector2(side * 0.028, -0.028) * s, 0.03 * s, 0.1, PI - 0.1, 8, fur, maxf(1.0, 0.016 * s), true)
-	ci.draw_colored_polygon(oval(c + Vector2(0, -0.085) * s, Vector2(0.042, 0.028) * s), Color("241a16"))
-
-
-## A pink piglet with a round snout.
-static func _piglet(ci: CanvasItem, c: Vector2, s: float) -> void:
-	var skin := Color("f0b7ae")
-	ci.draw_arc(c + Vector2(0.255, 0.17) * s, 0.045 * s, -PI, PI * 0.8, 12, skin.darkened(0.2), 0.03 * s, true)
-	_shape(ci, oval(c + Vector2(0, 0.2) * s, Vector2(0.23, 0.225) * s), skin, s)
-	for side: float in [-1.0, 1.0]:
-		_shape(ci, oval(c + Vector2(side * 0.11, 0.42) * s, Vector2(0.07, 0.05) * s), skin.darkened(0.25), s)
-		_shape(ci, PackedVector2Array([c + Vector2(side * 0.06, -0.27) * s, c + Vector2(side * 0.2, -0.4) * s, c + Vector2(side * 0.225, -0.19) * s]), skin.darkened(0.1), s)
-	_shape(ci, oval(c + Vector2(0, -0.11) * s, Vector2(0.23, 0.2) * s), skin, s)
-	_shape(ci, oval(c + Vector2(0, -0.065) * s, Vector2(0.1, 0.07) * s), skin.darkened(0.12), s)
-	for side: float in [-1.0, 1.0]:
-		_eye(ci, c + Vector2(side * 0.115, -0.155) * s, s, skin)
-		ci.draw_colored_polygon(oval(c + Vector2(side * 0.035, -0.065) * s, Vector2(0.015, 0.024) * s), Color("9c5a55"))
-	ci.draw_arc(c + Vector2(0, 0.012) * s, 0.05 * s, 0.35, PI - 0.35, 8, _line(skin), maxf(1.0, 0.016 * s), true)
+		_shape(ci, oval(c + Vector2(side * 0.11, 0.40) * s, Vector2(0.084, 0.056) * s), Color.WHITE if marks == "socks" else dark, s)
+		var ear := patch if marks == "spots" and side < 0 else dark if lamb or dog else fur
+		if horse or pig:
+			_shape(ci, PackedVector2Array([c + Vector2(side * 0.065, -0.23) * s, c + Vector2(side * 0.225, -0.455) * s, c + Vector2(side * 0.237, -0.177) * s]), ear, s)
+		else:
+			var at := c + Vector2(side * 0.241, -0.191) * s
+			_shape(ci, oval(at, Vector2(0.087, 0.165) * s if dog else Vector2(0.13, 0.066) * s, side * (0.27 if dog or lamb else -0.45)), ear, s)
+	var face := c + Vector2(0, -0.096) * s
+	_shape(ci, oval(face, Vector2(0.244, 0.222) * s), base, s)
+	if marks == "blaze":
+		_shape(ci, oval(face - Vector2(0, 0.097) * s, Vector2(0.054, 0.107) * s), light, s)
+	if horse or lamb:
+		_shape(ci, _fleece(c + Vector2(0, -0.282) * s, Vector2(0.18, 0.097) * s, 7), fur if lamb else dark, s)
+	if lamb or dog:
+		_face(ci, face, s * 1.15, base)
+	else:
+		var snout := face + Vector2(0, 0.105) * s
+		_shape(ci, oval(snout, Vector2(0.151, 0.093) * s), Palette.color("skin_peach") if horse else PINK, s)
+		for side: float in [-1.0, 1.0]:
+			_eye(ci, face + Vector2(side * 0.114, -0.025) * s, s * 1.17, base)
+			ci.draw_circle(snout + Vector2(side * 0.053, -0.009) * s, s * 0.021, dark)
 
 
 ## An oval of woolly curls.

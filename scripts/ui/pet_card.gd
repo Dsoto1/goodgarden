@@ -1,7 +1,7 @@
 class_name PetCard
 extends ModalPanel
 ## "My pets" (docs/design/PLAYTEST_FUN.md, section 1). The backpack opens the
-## overview: six picture cards, the pets at home in their own looks and the
+## overview: eight picture cards, the pets at home in their own looks and the
 ## kinds still to meet as soft grey shapes. Each pet has a page of its own
 ## with three big buttons: walk with me, its name, its looks.
 ##
@@ -35,7 +35,9 @@ const MEET := {
 	"bird": ["bluebird", "Help the bluebirds by the bridge. Wait for the chicks."],
 	"lamb": ["sheep", "Pet a lamb at the sheepfold by the village."],
 	"puppy": ["dog", "Pet the little dog in the village."],
-	"piglet": ["pig", "Pet a pig in the pen past the pond."],
+	"piglet": ["pig", "Pet a pig at the Village Farm by the sheepfold."],
+	"calf": ["cow", "Pet a cow at the Village Farm by the sheepfold."],
+	"foal": ["coat_foal_red", "Pet the horse at the Village Farm by the sheepfold."],
 }
 
 var kind := "cat"
@@ -59,7 +61,7 @@ var _turned := false # a page has been turned since it opened
 var _first_name := "" # the picture name kept while the child tries letters
 
 
-## Opens on "My pets", all six kinds.
+## Opens on "My pets", all eight kinds.
 func show_all() -> void:
 	_frame()
 	page = "all"
@@ -168,7 +170,7 @@ func _fill(from: String) -> void:
 		"looks":
 			_looks_page()
 	if _keys and _start:
-		_start.grab_focus.call_deferred()
+		_focus_button.call_deferred(_start)
 
 
 ## "My pets", the live picture and the name: the same on every page of a pet.
@@ -264,7 +266,7 @@ func _all_page() -> void:
 		top.add_child(guide)
 	_right.add_child(top)
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = Pictures.COLUMNS
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 14)
@@ -324,7 +326,7 @@ func _strip(icons: Array[String], text: String) -> void:
 		slip.create_tween().tween_property(slip, "modulate:a", 1.0, 0.25)
 
 
-## The six pictures come in one by one, once the cards know their size.
+## The eight pictures come in one by one, once the cards know their size.
 func _draw_pictures() -> void:
 	await get_tree().process_frame
 	if page != "all" or _tiles.is_empty() or is_queued_for_deletion():

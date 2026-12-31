@@ -5,10 +5,10 @@ extends Control
 
 const Figures := preload("res://scripts/ui/pet_figures.gd")
 const Paper := preload("res://scripts/ui/pet_paper.gd")
-## How much larger than life each kind stands, so all six fill their picture.
-const FIT := {"cat": 1.32, "bunny": 1.55, "bird": 3.2, "lamb": 1.15, "puppy": 1.85, "piglet": 1.1, "guide": 3.1}
+## How much larger than life each kind stands, so all eight fill their picture.
+const FIT := {"cat": 1.32, "bunny": 1.55, "bird": 3.2, "lamb": 1.28, "puppy": 1.46, "piglet": 1.48, "calf": 1.17, "foal": 1.02, "guide": 3.1}
 ## The way each one faces at first: the child sees its face and its side.
-const TURN := {"cat": 2.66, "bunny": 2.66, "bird": 2.66, "lamb": 2.5, "puppy": 2.66, "piglet": 2.4, "guide": 2.66}
+const TURN := {"cat": 2.66, "bunny": 2.66, "bird": 2.66, "lamb": 2.5, "puppy": 2.66, "piglet": 2.56, "calf": 2.56, "foal": 2.55, "guide": 2.66}
 const LOW := {"bird": 0.017, "guide": 0.012} # no feet to stand on: how far it hangs above the ground
 const FEET := 0.86 # how far down the picture it stands, on the painted grass
 
@@ -28,17 +28,21 @@ var _corner: Control
 var _model: Node3D
 var _kind := ""
 var _look := {}
+var _rest := 0.0
+var _dragging := false
+var _distance := 0.0
 
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = CURSOR_DRAG
 	_viewport.size = Vector2i(360, 400)
 	set_up(_viewport)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(_viewport)
 	_viewport.add_child(_stage)
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
-	_camera.fov = 38.0
+	_camera.fov = 31.0
 	_viewport.add_child(_camera)
 	_camera.look_at_from_position(Vector3(0, 0.74, 1.9), Vector3(0, 0.36, 0))
 	_picture.texture = _viewport.get_texture()
@@ -74,7 +78,7 @@ static func set_up(view: SubViewport) -> void:
 
 ## The pet's model as its pictures show it.
 static func pose(kind: String, look: Dictionary) -> Node3D:
-	var model := PetModel.make(kind, look)
+	var model := PetModel.make(kind, look, true)
 	var fit := float(FIT[kind])
 	model.scale *= fit
 	model.rotation.y = TURN[kind]
@@ -92,6 +96,8 @@ func show_pet(kind: String) -> void:
 	var look := Pets.look(kind)
 	if kind == _kind and look == _look and is_instance_valid(_model):
 		return
+	if kind != _kind:
+		_rest = 0.0
 	var turn := _model.rotation.y if kind == _kind and is_instance_valid(_model) else float(TURN[kind])
 	_kind = kind
 	_look = look
@@ -112,7 +118,29 @@ func _fit() -> void:
 	queue_redraw()
 
 
+## A finger can turn the pet to inspect a marking. A single tap brings
+## its face back. This works with Less motion too, with no automatic turn.
+func _gui_input(event: InputEvent) -> void:
+	if not is_instance_valid(_model):
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_distance = 0.0
+		elif _dragging and _distance < 6.0:
+			_model.rotation.y = TURN[_kind]
+		_dragging = event.pressed
+		_rest = 3.5
+		accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		_distance += absf(event.relative.x)
+		_model.rotation.y += event.relative.x * TAU / maxf(size.x, 1.0)
+		accept_event()
+
+
 func _process(delta: float) -> void:
+	if _dragging or _rest > 0.0:
+		_rest = maxf(0.0, _rest - delta)
+		return
 	if is_visible_in_tree() and is_instance_valid(_model) and not Settings.get_value("reduced_motion"):
 		# A slow turn and a pause facing the child.
 		_model.rotation.y += delta * (0.65 + 0.44 * cos(_model.rotation.y))

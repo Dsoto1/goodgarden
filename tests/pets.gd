@@ -72,7 +72,7 @@ static func _facts(suite: Node) -> void:
 	Pets.repair()
 	suite.check(not WorldState.has_fact("pets.cat.coat") and not WorldState.has_fact("pets.cat.name") and not WorldState.has_fact("pets.cat.since"), "loading repairs damaged pet facts")
 	suite.eq(WorldState.get_fact("pets.walking"), "", "an unknown walker is sent home")
-	suite.check(not Pets.invite("cat") and not Pets.invite("dragon"), "the cat is already home and only the six kinds can come")
+	suite.check(not Pets.invite("cat") and not Pets.invite("dragon"), "the cat is already home and only the eight kinds can come")
 	Pets.set_walking("lamb")
 	suite.eq(Pets.walking(), "", "a pet that is not home cannot walk along")
 	_clear()

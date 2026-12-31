@@ -26,6 +26,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _sign(suite, main)
 	await _perch(suite, main)
 	await _welcome(suite, main, pen)
+	await _new_friends(suite, main, pen)
 	_clear()
 	await suite.frames(2)
 	suite.check(pen.pets.is_empty(), "a save without pet facts has an empty pen")
@@ -128,7 +129,7 @@ static func _invite(suite: Node, main: Main, pen: PetPen) -> void:
 		use.trigger()
 		await suite.frames(2)
 		suite.check(Pets.is_home("bunny"), "one tap, and the bunny comes home")
-	suite.check(not PetInvite.offer("cat", rabbit, 0.4) and not PetInvite.offer("horse", rabbit, 0.4), "only the five pen kinds are invited")
+	suite.check(not PetInvite.offer("cat", rabbit, 0.4) and not PetInvite.offer("horse", rabbit, 0.4), "only the seven pen kinds are invited")
 
 
 static func _pen_pets(suite: Node, main: Main, pen: PetPen) -> void:
@@ -160,9 +161,11 @@ static func _pen_pets(suite: Node, main: Main, pen: PetPen) -> void:
 	suite.check(board.is_visible_in_tree() and pen.find_children("*", "MeshInstance3D", true, false).all(func(m: MeshInstance3D) -> bool: return not m.mesh is TextMesh), "written with every letter, so she can read it")
 	card.go("pet")
 	suite.check(card.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is ParentPanel.HoldButton), "it can go back to its first home, with a hold")
+	var bare := ((pen.pets["lamb"] as Wanderer).model.get_node("Batched") as MeshInstance3D).mesh
 	Pets.set_look("lamb", "extra", "cloth_blue")
 	await suite.frames(2)
-	suite.check((pen.pets["lamb"] as Wanderer).model.has_node("Collar"), "a collar shows on the lamb")
+	var dressed := ((pen.pets["lamb"] as Wanderer).model.get_node("Batched") as MeshInstance3D).mesh
+	suite.check(dressed != bare and dressed.get_faces().size() > bare.get_faces().size(), "the collar and bell are sewn into the lamb's one surface")
 	card.close()
 	await suite.frames(2)
 	var named: Wanderer = pen.pets.get("lamb")
@@ -273,3 +276,34 @@ static func _welcome(suite: Node, main: Main, pen: PetPen) -> void:
 	await suite.wait(0.7)
 	suite.check(not pen._away, "once per return")
 	Settings.set_value("reduced_motion", true)
+
+static func _new_friends(suite: Node, main: Main, pen: PetPen) -> void:
+	for pair: Array in [["cow", "calf"], ["horse", "foal"]]:
+		var kind := str(pair[1])
+		var pat := _pat_for(main.world, "Pet the " + str(pair[0]), "valley")
+		suite.check(pat != null, "meet the " + pair[0])
+		if pat == null:
+			continue
+		pat.trigger()
+		await suite.frames(2)
+		suite.eq(pat.prompt, PetInvite.PROMPT, "petting offers a " + kind)
+		pat.trigger()
+		await suite.frames(2)
+		suite.check(Pets.is_home(kind) and pen.pets.has(kind), "a " + kind + " has a stall at home")
+		Pets.set_look(kind, "coat", "black")
+		Pets.set_look(kind, "marks", "socks")
+		Pets.set_look(kind, "extra", "cloth_blue")
+		Pets.mark_met(kind)
+		await suite.frames(2)
+		var w := pen.pets[kind] as Wanderer
+		var picture := PetModel.make(kind, Pets.look(kind), true)
+		var body := w.model.get_node("Batched") as MeshInstance3D
+		suite.check(w.get_meta(&"look").coat == "black" and w.get_meta(&"look").marks == "socks" and w.home.distance_to(PetPen.door(kind)) < 0.01, "the pet wears its look at its stall")
+		suite.check(body.skin != null and body.mesh.get_surface_count() == 1 and body.mesh.get_aabb().is_equal_approx((picture.get_child(0) as MeshInstance3D).mesh.get_aabb()), "the portrait and walking mesh agree in one draw")
+		picture.free()
+		Pets.set_walking(kind)
+		await suite.frames(2)
+		suite.check(Pets.walking() == kind and not w.visible, "going for a walk leaves one " + kind)
+		Pets.send_back(kind)
+		await suite.frames(2)
+		suite.check(Pets.walking().is_empty() and not pen.pets.has(kind) and not WorldState.has_fact("pets.%s.coat" % kind), "returning the pet clears its coat and walk")

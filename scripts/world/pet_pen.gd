@@ -23,8 +23,10 @@ const HOUSES := {
 	"bird": Vector3(0.0, 0, -1.65),
 	"puppy": Vector3(1.05, 0, -1.5),
 	"lamb": Vector3(1.95, 0, -1.0),
+	"calf": Vector3(-2.03, 0, 0.7),
+	"foal": Vector3(2.03, 0, 0.7),
 }
-const TURNS := {"piglet": 0.35, "bunny": 0.1, "puppy": -0.1, "lamb": -0.35}
+const TURNS := {"piglet": 0.35, "bunny": 0.1, "puppy": -0.1, "lamb": -0.35, "calf": 1.28, "foal": -1.28}
 const AWAY := 22.0
 ## Hetty and Dot live west of the ramp, Pearl east. They walk straight
 ## to their greeting spots, so a shared spot sent Dot through the coop
@@ -79,8 +81,8 @@ func _build_pen(fence: Node3D) -> void:
 	for side: Array in [[Vector3(-h.x, 0, -h.y), Vector3(h.x, 0, -h.y)], [Vector3(-h.x, 0, -h.y), Vector3(-h.x, 0, h.y)],
 			[Vector3(h.x, 0, -h.y), Vector3(h.x, 0, h.y)], [Vector3(-h.x, 0, h.y), Vector3(-g, 0, h.y)], [Vector3(g, 0, h.y), Vector3(h.x, 0, h.y)]]:
 		_low_fence(fence, side[0], side[1])
-	# A water trough along the east rail and wildflowers by the gate.
-	CraftedProps.water_trough(fence, Vector3(h.x - 0.4, 0, h.y - 1.0), PI / 2.0)
+	# A water trough just inside the south rail and wildflowers by the gate.
+	CraftedProps.water_trough(fence, Vector3(h.x - 0.8, 0, h.y - 0.23), 0.0)
 	MeshKit.flowers(fence, Vector3(h.x - 0.4, 0, h.y + 0.35), 0.25, 5, 41)
 	MeshKit.flowers(fence, Vector3(-h.x + 0.3, 0, h.y + 0.35), 0.2, 3, 42)
 	# Straw on the floor of the pen.
@@ -133,6 +135,14 @@ func _build_house(house: Node3D, kind: String) -> void:
 			MeshKit.roof(house, 0.74, 0.3, 0.72, Vector3(0, 0.48, 0), "roof_blue", 0.0)
 			var door := MeshKit.cylinder(house, 0.14, 0.14, 0.02, Vector3(0, 0.2, 0.305), "dark", 12)
 			door.rotation.x = PI / 2.0
+		"calf", "foal": # open stalls, with a low manger at the back
+			var color := "roof_blue" if kind == "foal" else "roof_red"
+			for x: float in [-0.35, 0.35]:
+				MeshKit.box(house, Vector3(0.06, 0.65, 0.06), Vector3(x, 0.32, -0.27), "wood_dark")
+				MeshKit.box(house, Vector3(0.06, 0.7, 0.06), Vector3(x, 0.35, 0.28), "wood_dark")
+			MeshKit.box(house, Vector3(0.8, 0.055, 0.78), Vector3(0, 0.69, 0), color).rotation.x = -0.1
+			MeshKit.box(house, Vector3(0.63, 0.2, 0.26), Vector3(0, 0.12, -0.15), "wood")
+			MeshKit.sphere(house, 0.18, Vector3(0, 0.22, -0.15), "roof_thatch", Vector3(1.65, 0.6, 0.75), 8, 4)
 		"lamb", "piglet": # a straw shelter: posts and a thatched lean-to
 			for x: float in [-0.35, 0.35]:
 				MeshKit.box(house, Vector3(0.06, 0.7, 0.06), Vector3(x, 0.35, -0.3), "wood_dark")
@@ -236,6 +246,7 @@ func sync() -> void:
 			# Named at the gate: it trots over to its own house.
 			have.set_meta(&"at_gate", false)
 			have.home = door(kind)
+			have.radius = 0.25
 
 
 ## Where a pet potters (pen-local): just in front of its house, inside the fence.
@@ -252,15 +263,19 @@ func _add_pet(kind: String) -> void:
 	w.name = "Pet_" + kind
 	w.set_meta(&"look", look)
 	w.set_meta(&"pet_kind", kind)
-	w.set_meta(&"animal_kind", {"bunny": "rabbit", "bird": "bird", "lamb": "lamb", "puppy": "dog", "piglet": "pig"}[kind])
+	w.set_meta(&"animal_kind", {"bunny": "rabbit", "bird": "bird", "lamb": "lamb", "puppy": "dog", "piglet": "pig", "foal": "horse", "calf": "cow"}[kind])
 	w.add_to_group("home_pets")
 	# A new pet waits at the gate to be named; then it lives by its house.
 	var spot := door(kind)
 	w.set_meta(&"at_gate", not Pets.has_met(kind))
 	if not Pets.has_met(kind):
-		# Side by side when more than one is waiting: middle, right, left...
-		var waiting := pets.values().filter(func(p: Wanderer) -> bool: return is_instance_valid(p) and p.get_meta(&"at_gate", false)).size()
-		spot = Vector3(0.6 * ceilf(waiting / 2.0) * (1.0 if waiting % 2 else -1.0), 0, SIZE.y / 2.0 - 0.55)
+		# Three welcome spots. Reuse a gap when a friend has gone back
+		# to its house. Further arrivals wait by their own name boards.
+		for x: float in [0.0, 0.66, -0.66]:
+			var at := Vector3(x, 0, SIZE.y / 2.0 - 0.55)
+			if not pets.values().any(func(p: Wanderer) -> bool: return p != old and p.home.distance_to(at) < 0.59):
+				spot = at
+				break
 	w.rotation.y = PI + 0.35 * (Pets.KINDS.find(kind) % 3 - 1) # looking out towards the gate
 	if old and is_instance_valid(old):
 		spot = old.position
@@ -268,7 +283,7 @@ func _add_pet(kind: String) -> void:
 		pets.erase(kind)
 		old.queue_free()
 	w.position = spot
-	w.radius = 0.4 if kind != "bird" else 0.3
+	w.radius = 0.14 if not Pets.has_met(kind) else 0.25
 	w.speed = 0.3
 	w.pause_range = Vector2(4, 10)
 	w.gait = "hop" if kind in ["bunny", "bird"] else "walk"

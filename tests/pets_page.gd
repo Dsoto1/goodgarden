@@ -1,5 +1,5 @@
 extends RefCounted
-## "My pets", the pages (scripts/ui/pet_card.gd): the overview with its six
+## "My pets", the pages (scripts/ui/pet_card.gd): the overview with its eight
 ## cards and the hints to friends still to meet, the way back and the way out
 ## of every page, walking on and off, keys and gamepad, and the layout on a
 ## computer and a tablet with very large text. Uses the running garden and
@@ -25,7 +25,7 @@ static func run(suite: Node, main: Main) -> void:
 	await _walk(suite, main)
 	await _letters(suite, main)
 	await _keys(suite, main)
-	await _six(suite, main, heard)
+	await _eight(suite, main, heard)
 	await _layout(suite)
 	AudioService.asked_to_narrate.disconnect(listen)
 	_clear()
@@ -75,7 +75,7 @@ static func _overview(suite: Node, main: Main, heard: Array[String]) -> void:
 		return
 	await suite.frames(10)
 	var tiles: Array = card._tiles.values()
-	suite.eq(tiles.map(func(t: PetTiles.PetTile) -> String: return t.caption), ["Your cat", "Meet a bunny", "Meet a bird", "Meet a lamb", "Meet a puppy", "Meet a piglet"], "an old garden: the cat at home, and five friends to meet")
+	suite.eq(tiles.map(func(t: PetTiles.PetTile) -> String: return t.caption), ["Your cat", "Meet a bunny", "Meet a bird", "Meet a lamb", "Meet a puppy", "Meet a piglet", "Meet a calf", "Meet a foal"], "an old garden: the cat at home, and seven friends to meet")
 	suite.check(tiles.all(func(t: PetTiles.PetTile) -> bool: return t.at_home == (t.kind == "cat") and t.shown == 1.0 and t.region.size.x > 0.0), "each with its picture, the ones to meet as grey shapes")
 	var told := 0
 	for kind: String in Pets.PEN_KINDS:
@@ -83,10 +83,10 @@ static func _overview(suite: Node, main: Main, heard: Array[String]) -> void:
 		(card._tiles[kind] as Button).pressed.emit()
 		if card._hint.text == PetCard.MEET[kind][1] and heard == [PetCard.MEET[kind][1]]:
 			told += 1
-	suite.eq(told, 5, "a tap on a grey one says where to meet it, on the page and aloud")
+	suite.eq(told, 7, "a tap on a grey one says where to meet it, on the page and aloud")
 	suite.check(card.page == "all" and _facts() == facts, "and neither that nor opening the page changes the garden")
 	var pictures: Node = card._pictures
-	suite.check(pictures._view.render_target_update_mode != SubViewport.UPDATE_ALWAYS and not pictures.is_processing(), "the six pictures are drawn once, not all the time")
+	suite.check(pictures._view.render_target_update_mode != SubViewport.UPDATE_ALWAYS and not pictures.is_processing(), "the eight pictures are drawn once, not all the time")
 	card.close()
 	await suite.frames(2)
 	suite.check(not is_instance_valid(pictures) and GameState.is_exploring(), "closing it hands the garden back and drops the pictures")
@@ -102,13 +102,18 @@ static func _hints_are_true(suite: Node, world: World) -> void:
 	suite.check(nest != null and (bridge == null or nest.global_position.distance_to(bridge.global_position) < 14.0), "the bluebirds nest by the bridge")
 	suite.check(_met_at(world, "Pet the lamb").any(func(at: Vector3) -> bool: return at.distance_to(village) < 30.0), "lambs are petted by the village")
 	suite.check(_met_at(world, "Pet the dog").any(func(at: Vector3) -> bool: return at.distance_to(village) < 14.0), "the little dog is in the village")
-	var pond: Vector3 = world.regions["valley"].to_global(ValleyRegion.POND)
-	var pigs := _met_at(world, "Pet the pig")
-	suite.check(not pigs.is_empty() and pigs.all(func(at: Vector3) -> bool: return at.x < pond.x and at.distance_to(pond) < 14.0), "and the pigs live just past the pond")
+	var farm := world.regions["valley"] as Region
+	for prompt: String in ["Pet the pig", "Pet the cow", "Pet the horse"]:
+		var friends := _met_at(farm, prompt)
+		var meadow := Rect2(22, -40, 14, 21)
+		var in_farm := func(at: Vector3) -> bool:
+			var spot := farm.to_local(at)
+			return meadow.has_point(Vector2(spot.x, spot.z))
+		suite.check(not friends.is_empty() and friends.all(in_farm), prompt + " at the Village Farm by the sheepfold")
 
 
-static func _met_at(world: World, prompt: String) -> Array:
-	return world.find_children("*", "Interactable", true, false).filter(func(it: Interactable) -> bool: return it.prompt == prompt).map(func(it: Interactable) -> Vector3: return it.global_position)
+static func _met_at(place: Node, prompt: String) -> Array:
+	return place.find_children("*", "Interactable", true, false).filter(func(it: Interactable) -> bool: return it.prompt == prompt).map(func(it: Interactable) -> Vector3: return it.global_position)
 
 
 static func _way_out(suite: Node, main: Main) -> void:
@@ -239,7 +244,7 @@ static func _keys(suite: Node, main: Main) -> void:
 	await suite.frames(2)
 
 
-static func _six(suite: Node, main: Main, heard: Array[String]) -> void:
+static func _eight(suite: Node, main: Main, heard: Array[String]) -> void:
 	for kind: String in Pets.PEN_KINDS:
 		WorldState.set_fact("pets.%s.since" % kind, 1)
 	for kind: String in Pets.KINDS:
@@ -247,7 +252,7 @@ static func _six(suite: Node, main: Main, heard: Array[String]) -> void:
 	heard.clear()
 	var card := await _open(suite, main)
 	var tiles: Array = card._tiles.values()
-	suite.check(tiles.all(func(t: PetTiles.PetTile) -> bool: return t.at_home and t.caption == LONG and not SpokenButton.words(t).contains(LONG)), "six friends at home: their own names to see, 'your lamb' to hear")
+	suite.check(tiles.all(func(t: PetTiles.PetTile) -> bool: return t.at_home and t.caption == LONG and not SpokenButton.words(t).contains(LONG)), "eight friends at home: their own names to see, 'your lamb' to hear")
 	suite.check(not Pets.has_met("lamb"), "looking at them all is not a first pat")
 	var homes := []
 	var fits := true
@@ -257,11 +262,11 @@ static func _six(suite: Node, main: Main, heard: Array[String]) -> void:
 		if _buttons(card).any(func(b: Node) -> bool: return b is ParentPanel.HoldButton):
 			homes.append(kind)
 		fits = fits and card._title.text == LONG and card._title.size.x <= PetCard.SIDE + 1.0
-	suite.eq(homes, Pets.PEN_KINDS, "only the five who had a first home can go back to it")
+	suite.eq(homes, Pets.PEN_KINDS, "only the seven who had a first home can go back to it")
 	suite.check(fits, "twelve letters fit under the picture")
 	card.go("looks", "lamb")
 	var choices := _buttons(card).filter(func(b: Node) -> bool: return b is PetTiles.Choice)
-	suite.eq(choices.map(func(b: PetTiles.Choice) -> String: return b.caption), ["No collar", "Red", "Blue", "Green", "Purple", "Pink"], "a lamb has a collar to choose, and nothing else")
+	suite.eq(choices.map(func(b: PetTiles.Choice) -> String: return b.caption), ["Snow", "Toffee", "Mist", "Cocoa", "Plain", "Socks", "Blaze", "Patches", "No collar", "Red", "Blue", "Green", "Purple", "Pink"], "four coats, four markings and the familiar collar row")
 	card.go("looks", "bunny")
 	suite.check(_buttons(card).any(func(b: Node) -> bool: return b is PetTiles.Choice and (b as PetTiles.Choice).caption == "No ribbon"), "the bunny's is a ribbon")
 	card.go("pet", "piglet")
@@ -300,7 +305,7 @@ static func _layout(suite: Node) -> void:
 			var card := PetCard.new()
 			root.add_child(card)
 			card.show_all()
-			for where: Array in [["all", "cat"], ["pet", "cat"], ["pet", "lamb"], ["name", "cat"], ["letters", "lamb"], ["looks", "cat"], ["looks", "bird"], ["looks", "lamb"]]:
+			for where: Array in [["all", "cat"], ["pet", "cat"], ["pet", "lamb"], ["name", "cat"], ["letters", "lamb"], ["looks", "cat"], ["looks", "bird"], ["looks", "lamb"], ["looks", "calf"], ["looks", "foal"]]:
 				if where[0] != "all":
 					card.go(where[0], where[1])
 				await suite.frames(3)

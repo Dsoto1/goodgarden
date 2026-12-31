@@ -1,14 +1,14 @@
 extends Node
-## The six little pictures on "My pets", each drawn from the pet's own model
-## in its own coat. One small stage holds them in three columns and two rows
+## The eight little pictures on "My pets", each drawn from the pet's own model
+## in its own coat. One small stage holds them in four columns and two rows
 ## and is drawn only when a pet joins it or has changed, so a page that stays
-## open costs nothing. One pet is built per frame: six at once would stop the
+## open costs nothing. One pet is built per frame: all at once would stop the
 ## game for a moment on a tablet. Freed with the page, pictures and all.
 
 signal placed(kind: String)
 
 const Preview := preload("res://scripts/ui/pet_preview.gd")
-const COLUMNS := 3
+const COLUMNS := 4
 const TALL := 1.02 # metres of the stage each pet gets, from top to bottom
 
 var _view: SubViewport
@@ -87,7 +87,7 @@ func _process(_delta: float) -> void:
 	var model := Preview.pose(kind, look)
 	var i := Pets.KINDS.find(kind)
 	var wide := TALL * _cell.x / _cell.y
-	model.position += _right * (i % COLUMNS - 1) * wide + _up * TALL * (0.5 - i / COLUMNS - 0.29)
+	model.position += _right * (i % COLUMNS - (COLUMNS - 1) * 0.5) * wide + _up * TALL * (0.5 - i / COLUMNS - 0.29)
 	_view.add_child(model)
 	_models[kind] = model
 	_looks[kind] = look

@@ -1,31 +1,22 @@
 class_name PetModel
 extends RefCounted
 ## The child's pets, drawn in their chosen look (Pets.look). Each faces -Z like
-## AnimalModel. The cat, bunny and bird are a few primitives merged into one
-## mesh per material, so a coat, a marking or a collar costs no extra draws.
-## The lamb, puppy and piglet are the young of the farm models (Quaternius,
-## CC0), smaller and not recoloured; a collar is a small ring at the neck.
+## AnimalModel. The shape on a card and the one walking beside the child
+## use the same geometry. Each has one surface, including its accessories.
 
-## Young sizes for the farm models, against their grown-up scale.
-const YOUNG := {"lamb": ["lamb", 1.0], "puppy": ["dog", 0.72], "piglet": ["pig", 0.62]}
-
+const Young := preload("res://scripts/world/young_pet.gd")
 
 static var _shapes := {} # kind and look -> its mesh
 
 
-static func make(kind: String, look := {}) -> Node3D:
+static func make(kind: String, look := {}, picture := false) -> Node3D:
 	if kind == Pets.GUIDE:
 		return GuideBird.shape(look)
-	if not kind in ["cat", "bunny", "bird"]:
-		var young: Array = YOUNG.get(kind, ["lamb", 1.0])
-		var animal := FarmAnimal.make(str(young[0]))
-		animal.scale = Vector3.ONE * float(young[1])
-		Style.no_snow(animal, true)
-		_farm_collar(animal, kind, str(look.get("extra", "")), str(look.get("ribbon", "")))
-		return animal
 	# Shaping one takes a browser 10 to 30 ms. The birds of the valley, and a
 	# pet on its page, in its pen and beside the child, share one mesh.
 	var key := " ".join([kind, look.get("coat", ""), look.get("marks", ""), look.get("extra", ""), look.get("ribbon", "")])
+	if kind in Young.PARENTS:
+		return Young.build(kind, look, key, picture)
 	if not _shapes.has(key):
 		if _shapes.size() >= 24: # a child trying on every coat and collar
 			_shapes.clear()
@@ -78,7 +69,8 @@ static func _one_finish(root: Node3D) -> void:
 
 
 static func coat_color(kind: String, look: Dictionary) -> String:
-	var default: String = {"cat": "ginger", "bunny": "brown", "bird": "bluebird"}.get(kind, "")
+	var options := Pets.choices(kind, "coat")
+	var default := str(options[0][0]) if not options.is_empty() else ""
 	return str(Pets.COATS.get(str(look.get("coat", default)), "cloth_gold"))
 
 
@@ -159,31 +151,32 @@ static func _bunny(look: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	var fur := coat_color("bunny", look)
 	var light := "white" if fur != "white" else "flour"
-	MeshKit.sphere(root, 0.15, Vector3(0, 0.15, 0.03), fur, Vector3(1, 0.95, 1.2), 8, 4)
-	MeshKit.sphere(root, 0.095, Vector3(0, 0.25, -0.14), fur, Vector3(1, 1, 1.05), 8, 4)
+	MeshKit.sphere(root, 0.15, Vector3(0, 0.15, 0.03), fur, Vector3(1, 0.95, 1.2), 14, 7)
+	MeshKit.sphere(root, 0.112, Vector3(0, 0.25, -0.14), fur, Vector3(1.10, 1.0, 0.95), 14, 8)
 	for side: float in [-1.0, 1.0]:
-		var ear := MeshKit.sphere(root, 0.04, Vector3(side * 0.04, 0.39, -0.12), fur, Vector3(0.7, 2.2, 0.45), 6, 3)
+		var ear := MeshKit.sphere(root, 0.04, Vector3(side * 0.04, 0.39, -0.12), fur, Vector3(0.76, 2.46, 0.47), 10, 6)
 		ear.rotation.z = -side * 0.18
 		var inner := MeshKit.sphere(root, 0.026, ear.position + Vector3(0, 0.004, -0.012), "cheek", Vector3(0.6, 2.58, 0.34), 8, 5)
 		inner.rotation.z = ear.rotation.z
-		MeshKit.sphere(root, 0.016, Vector3(side * 0.05, 0.263, -0.22), "hair_black", Vector3.ONE, 8, 4)
-		MeshKit.sphere(root, 0.006, Vector3(side * 0.054, 0.27, -0.233), "eye_white", Vector3.ONE, 6, 3)
-		MeshKit.sphere(root, 0.045, Vector3(side * 0.069, 0.036, -0.089), light, Vector3(1, 0.77, 1.65), 8, 4)
-	MeshKit.sphere(root, 0.012, Vector3(0, 0.235, -0.244), "lips", Vector3.ONE, 7, 4)
-	MeshKit.sphere(root, 0.05, Vector3(0, 0.18, 0.2), "white", Vector3.ONE, 6, 3)
+		MeshKit.sphere(root, 0.022, Vector3(side * 0.054, 0.263, -0.234), "hair_black", Vector3.ONE, 8, 4)
+		MeshKit.sphere(root, 0.007, Vector3(side * 0.058, 0.272, -0.253), "eye_white", Vector3.ONE, 6, 3)
+		MeshKit.sphere(root, 0.027, Vector3(side * 0.024, 0.222, -0.239), light, Vector3(1.2, 0.92, 0.83), 8, 5)
+		MeshKit.sphere(root, 0.045, Vector3(side * 0.069, 0.036, -0.089), light, Vector3(1, 0.77, 1.65), 10, 5)
+	MeshKit.sphere(root, 0.014, Vector3(0, 0.235, -0.263), "lips", Vector3.ONE, 7, 4)
+	MeshKit.sphere(root, 0.058, Vector3(0, 0.18, 0.2), "white", Vector3.ONE, 10, 5)
 	match str(look.get("marks", "blaze")):
 		"blaze":
-			MeshKit.sphere(root, 0.03, Vector3(0, 0.29, -0.225), light, Vector3(0.8, 1.6, 0.5), 6, 3)
+			MeshKit.sphere(root, 0.03, Vector3(0, 0.29, -0.235), light, Vector3(0.8, 1.6, 0.5), 6, 3)
 		"band":
-			MeshKit.sphere(root, 0.152, Vector3(0, 0.15, -0.02), light, Vector3(1.02, 0.97, 0.35), 8, 4)
+			MeshKit.sphere(root, 0.152, Vector3(0, 0.15, -0.02), light, Vector3(1.02, 0.97, 0.35), 14, 7)
 		"spots":
 			for p: Vector3 in [Vector3(0.1, 0.22, 0.05), Vector3(-0.09, 0.2, 0.1), Vector3(0.02, 0.28, 0.08)]:
 				MeshKit.sphere(root, 0.04, p, light, Vector3(1, 0.6, 1), 6, 3)
 	var bow := str(look.get("extra", ""))
 	if not bow.is_empty():
 		for side: float in [-1.0, 1.0]:
-			MeshKit.sphere(root, 0.03, Vector3(side * 0.035, 0.18, -0.21), bow, Vector3(1.3, 0.9, 0.6), 6, 3)
-		MeshKit.sphere(root, 0.016, Vector3(0, 0.18, -0.215), bow, Vector3.ONE, 5, 3)
+			MeshKit.sphere(root, 0.026, Vector3(0.052 + side * 0.028, 0.363, -0.15), bow, Vector3(1.22, 0.82, 0.6), 10, 5).rotation.z = side * 0.38
+		MeshKit.sphere(root, 0.015, Vector3(0.052, 0.363, -0.158), "gold", Vector3.ONE, 8, 4)
 	return root
 
 
@@ -208,15 +201,15 @@ static func _bird(look: Dictionary) -> Node3D:
 	var coat := str(look.get("coat", "bluebird"))
 	var feathers := coat_color("bird", look)
 	var breast: String = {"bluebird": "hair_red", "robin": "cloth_red", "canary": "flower_yellow", "dove": "flour"}.get(coat, feathers)
-	MeshKit.sphere(root, 0.07, Vector3(0, 0.08, 0), feathers, Vector3(0.9, 0.9, 1.3), 6, 3)
-	MeshKit.sphere(root, 0.05, Vector3(0, 0.075, -0.05), breast, Vector3(0.95, 0.9, 0.8), 6, 3)
+	MeshKit.sphere(root, 0.07, Vector3(0, 0.08, 0), feathers, Vector3(0.9, 0.9, 1.3), 12, 6)
+	MeshKit.sphere(root, 0.05, Vector3(0, 0.075, -0.05), breast, Vector3(0.95, 0.9, 0.8), 10, 5)
 	# The pieces that move are marked with their joint (lives/joints.gd).
 	MeshKit.sphere(root, 0.051, Vector3(0, 0.14, -0.06), feathers, Vector3.ONE, 10, 5).set_meta(&"joint", &"head")
 	for side: float in [-1.0, 1.0]:
 		var eye := Vector3(side * 0.033, 0.15, -0.094)
 		MeshKit.sphere(root, 0.011, eye, "hair_black", Vector3.ONE, 8, 4).set_meta(&"joint", &"head")
 		MeshKit.sphere(root, 0.004, eye + Vector3(0, 0.004, -0.009), "eye_white", Vector3.ONE, 5, 3).set_meta(&"joint", &"head")
-		var wing := MeshKit.sphere(root, 0.044, Vector3(side * 0.046, 0.083, 0.01), "bird_wing" if coat == "bluebird" else feathers, Vector3(0.57, 0.86, 1.6), 8, 4)
+		var wing := MeshKit.sphere(root, 0.044, Vector3(side * 0.046, 0.083, 0.01), "bird_wing" if coat == "bluebird" else feathers, Vector3(0.57, 0.86, 1.6), 10, 5)
 		wing.rotation.x = -0.12
 		wing.set_meta(&"joint", &"wing_l" if side < 0.0 else &"wing_r")
 		var tail := MeshKit.sphere(root, 0.025, Vector3(side * 0.012, 0.091, 0.096), feathers, Vector3(0.73, 0.45, 2.12), 8, 4)
@@ -232,32 +225,3 @@ static func _bird(look: Dictionary) -> Node3D:
 			var crest := MeshKit.cone(root, 0.022, 0.06, Vector3(0, 0.19, -0.04), feathers, 4)
 			crest.rotation.x = 0.5
 	return root
-
-
-## The farm models' necks, on the animal's own scale: the middle, how wide, how
-## far the ring leans (a pig carries its head low) and how big a bow suits it.
-const NECKS := {
-	"lamb": [Vector3(0, 0.42, -0.2), 0.12, -0.6, 1.25],
-	"puppy": [Vector3(0, 0.333, -0.208), 0.108, -1.0, 1.0],
-	"piglet": [Vector3(0, 0.45, -0.44), 0.215, -1.25, 1.9]}
-
-
-## A small ring at the neck. The farm models are not recoloured, so a collar
-## is all that changes.
-static func _farm_collar(animal: FarmAnimal, kind: String, color: String, ribbon := "") -> void:
-	if color.is_empty() and ribbon.is_empty():
-		return
-	var neck: Array = NECKS.get(kind, NECKS.lamb)
-	var at: Vector3 = neck[0]
-	var wide: float = neck[1]
-	var holder := Node3D.new()
-	holder.name = "Collar"
-	animal.add_child(holder)
-	var band := MeshKit.cylinder(holder, wide - 0.01, wide, 0.05, at, color if not color.is_empty() else ribbon, 10 if wide < 0.2 else 14)
-	band.rotation.x = neck[2]
-	MeshKit.sphere(holder, 0.03, at + Vector3(0, -0.08 if wide < 0.2 else -wide - 0.01, -0.06), "gold", Vector3.ONE, 6, 3)
-	if not ribbon.is_empty():
-		_ribbon(holder, at + Vector3(0, wide - 0.005, 0.05), neck[3], ribbon)
-	Style.no_snow(holder, true)
-	_one_finish(holder)
-	StaticBatch.merge(holder, INF)
