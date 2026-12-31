@@ -16,6 +16,7 @@ uniform float root_shade = 1.0;
 // A tree: its crown's radius, in the model's own units (0: not a tree).
 uniform float crown_reach = 0.0;
 #include "res://shaders/daylight.gdshaderinc"
+#include "res://shaders/breeze.gdshaderinc"
 
 varying float height_frac;
 varying vec3 world_pos;
@@ -30,17 +31,29 @@ void vertex() {
 	float h = clamp((world.y - MODEL_MATRIX[3].y) / 4.0, 0.0, 1.0);
 	height_frac = clamp((world.y - MODEL_MATRIX[3].y) / 0.45, 0.0, 1.0);
 	aside = crown_reach > 0.0 ? steps_aside(MODEL_MATRIX[3].xyz, crown_reach * length(MODEL_MATRIX[0].xyz)) : 0.0;
-	float t = TIME * 1.2 + world.x * 0.35 + world.z * 0.27;
-	vec3 push = vec3(sin(t) + 0.4 * sin(t * 2.3), 0.0, 0.6 * cos(t * 0.8)) * sway * gg_wind * h * h * 0.12;
-	if (up_normals && gg_wind > 0.0) {
-		// Brush blades apart around the child's ankles, keeping their
-		// roots planted. The cards can face any direction in a MultiMesh.
-		vec2 away = world.xz - gg_child.xz;
-		float brush = (1.0 - smoothstep(0.025, 0.56, dot(away, away))) * height_frac;
-		brush *= 1.0 - smoothstep(0.32, 1.0, abs(MODEL_MATRIX[3].y - gg_child.y));
-		float ripple = sin(t * 2.2 + 0.5 * sin(world.x - t));
-		push += vec3(0.032, 0.0, 0.014) * ripple * height_frac * height_frac * gg_detail;
-		push += vec3(away.x, -0.26 * brush, away.y) * brush * 0.65;
+	vec3 push = vec3(0.);
+	if (gg_wind > 0.0) {
+		// Short blades bend from the root. The second, crosswise ripple
+		// turns the tips a little later than the shared gust.
+		float crest = breeze_crest(world.xz, TIME);
+		float lean = .26 - 1.26 * crest;
+		float twist = gg_detail > 0. ? sin(dot(world.xz, vec2(1.1,-1.38)) + TIME*3.12) * gg_detail : 0.;
+		vec2 wind = vec2(lean - .13*twist, .43*lean + .31*twist);
+		if (up_normals) {
+			// The shortest tufts are only 7 cm high. Keep even the tallest
+			// flower inside its picking radius. Retain the ankle brush on Light.
+			float tip = min(height_frac * 1.68, 1.);
+			push.xz = wind * (.074 * tip * sway * gg_detail);
+			push.y = -.009 * tip * crest * gg_detail;
+			vec2 away = world.xz - gg_child.xz;
+			float brush = (1.0 - smoothstep(0.025, 0.56, dot(away, away))) * height_frac;
+			brush *= 1.0 - smoothstep(0.32, 1.0, abs(MODEL_MATRIX[3].y - gg_child.y));
+			push += vec3(away.x, -0.26 * brush, away.y) * brush * 0.65;
+		} else {
+			// Trunks stay put. The little hedge tops can just nod.
+			float bend = hedge_leaves ? height_frac*.046*gg_detail : h*h*(.085 + .105*gg_detail);
+			push.xz = wind * sway * bend;
+		}
 	}
 	// Transform a world-space offset to the local axes (including scale).
 	mat3 basis = mat3(MODEL_MATRIX);

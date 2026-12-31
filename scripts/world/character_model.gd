@@ -55,6 +55,7 @@ var _expr := {"curve": 1.0, "open": 0.0, "lift": 0.0, "tilt": 0.0, "squint": 0.0
 var _expr_target := _expr.duplicate()
 var _phase := 0.0
 var _time := 0.0
+var _quiet_time := 0.0
 var _blink := 2.0
 var _talk := 0.0
 var _gesture := 0.0
@@ -528,7 +529,7 @@ func out_of_view() -> bool:
 
 
 ## Call every frame with the current ground speed (m/s). Drives the skeleton.
-func animate(delta: float, speed: float, reduced_motion := false) -> void:
+func animate(delta: float, speed: float, reduced_motion := false, quiet_outdoors := false) -> void:
 	_time += delta
 	if _echo and (reduced_motion or speed > 0.1 or _seat > 0 or _flowers or _held or _gesture > 0.0 or not GameState.is_exploring()):
 		_echo = null
@@ -543,6 +544,16 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	elif _echo and not _echo.answer(delta):
 		_echo = null
 	var manner := personality if personality else _echo
+	# Once per quiet pause, tip the chin into the breeze. A glance,
+	# an invitation or a job gets the pose back on the very next tick.
+	var chin := 0.0
+	if quiet_outdoors and not reduced_motion and not occupied and not manner and speed < .1 \
+			and _seat <= 0. and _glance_left <= 0. and _look_target == null \
+			and _gesture <= 0. and _talk <= 0. and _conversation_turn == 0.:
+		_quiet_time = minf(6., _quiet_time + delta)
+		chin = smoothstep(3.8, 4.7, _quiet_time) * (1. - smoothstep(5., 6., _quiet_time))
+	else:
+		_quiet_time = 0.
 	if walk > 0.05:
 		_phase += delta * (5.0 + speed * 2.2) / stride * (1.1 if _height < 0.92 else 1.0)
 	_blink -= delta
@@ -617,7 +628,7 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 		_held.global_transform = Transform3D(global_transform.basis * Basis.from_euler(Vector3(0.38, 0, 0)), _r_hand.global_position)
 	# Head: gentle idle look-around, or toward a target.
 	var yaw := sin(_time * 0.55 * tempo) * 0.2 * (1.0 - walk) * motion
-	var pitch := 0.0
+	var pitch := .17 * chin
 	var target: Variant = _look_target
 	if _glance_left > 0.0:
 		_glance_left -= delta
@@ -637,7 +648,7 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	_head_yaw = lerp_angle(_head_yaw, yaw, minf(delta * 4.0, 1.0))
 	_head_pitch = lerpf(_head_pitch, pitch, minf(delta * 4.0, 1.0))
 	_pose(B.NECK, Vector3(_head_pitch * 0.4, _head_yaw * 0.4, 0))
-	var tilt := (float(_expr["tilt"]) * 0.32 + 0.035 * breath + 0.065 * _conversation_turn * (1.0 - _talk)) * motion
+	var tilt := (float(_expr["tilt"]) * 0.32 + 0.035 * breath + .06 * chin + 0.065 * _conversation_turn * (1.0 - _talk)) * motion
 	if manner:
 		tilt += manner.tilt
 	_pose(B.HEAD, Vector3(_head_pitch * 0.6, _head_yaw * 0.6, tilt))
@@ -649,6 +660,9 @@ func animate(delta: float, speed: float, reduced_motion := false) -> void:
 	var mouth := Vector4(_expr["curve"], opening, _expr["lift"] * 1000.0, _expr["tilt"])
 	var glance := clampf((_head_yaw - yaw) * 10.0 + _conversation_turn * 7.0, -6.0, 6.0)
 	var eyes := Vector4(_expr["squint"], _expr["narrow"], blink, glance)
+	if chin > 0.:
+		eyes.x += .15 * chin
+		mouth.x = minf(1.6, mouth.x + .28 * chin)
 	if manner:
 		mouth.x = minf(1.6, mouth.x + manner.smile)
 		mouth.z += manner.brow

@@ -92,6 +92,11 @@ static func _same_light(suite: Node, world: World) -> void:
 	var evening := world.evening
 	var worst := 0.0
 	var shadow_error := 0.0
+	suite.check(not world.player._quiet_outdoors(true), "the floor piano keeps the player's attention")
+	var was_parading := world.player.on_parade
+	world.player.on_parade = true
+	suite.check(not world.player._quiet_outdoors(false), "the parade owns the pose even when standing still")
+	world.player.on_parade = was_parading
 	var contact := world.get_node_or_null("ContactShade") as MeshInstance3D
 	for dusk: float in [0.0, 0.5, 1.0]:
 		world._budget.level = 0
@@ -111,6 +116,13 @@ static func _same_light(suite: Node, world: World) -> void:
 		and contact.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 		"contact shading remains a single non-shadow-casting surface without the shadow map")
 	suite.check(not world.sun.shadow_enabled and worst < 0.15, "a struggling tablet keeps its daylight when the shadows go (%.1f%% off at most)" % (worst * 100.0))
+	if contact:
+		var tags: PackedVector2Array = contact.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+		var leaves := 0
+		for tag in tags:
+			if tag.x < 0. and tag.y < 0.:
+				leaves += 1
+		suite.check(leaves >= 6 and leaves < tags.size() and leaves % 6 == 0, "only the tree footprints carry canopy marks")
 	world._budget.level = 1
 	world._shadow_quality()
 	world.set_evening(0.0)

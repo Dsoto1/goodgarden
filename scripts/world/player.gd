@@ -504,7 +504,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			model.gesture(smoothstep(0.22, 0.7, _giving) * 0.6)
 	_check_stuck(delta, desired)
-	model.animate(delta, Vector3(velocity.x, 0, velocity.z).length(), Settings.get_value("reduced_motion"))
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var quiet := speed < .1 and desired.is_zero_approx() and _quiet_outdoors(on_keys)
+	model.animate(delta, speed, Settings.get_value("reduced_motion"), quiet)
 	if _greeting >= 0.0:
 		_greeting += delta
 		if _greeting > 2.07 or _giving > 0 or not GameState.is_exploring() or Settings.get_value("reduced_motion"):
@@ -517,6 +519,16 @@ func _physics_process(delta: float) -> void:
 		Interaction.update_focus(global_position, facing())
 	elif Interaction.focused:
 		Interaction.clear_focus()
+
+
+## Leave the child's hands, attention and turn entirely to the activity.
+func _quiet_outdoors(on_keys: bool) -> bool:
+	if on_keys or not GameState.is_exploring() or _pointer_held or _walk_target != null or _pending_use:
+		return false
+	if on_parade or _rest > 0. or _greeting >= 0. or _giving > 0. or in_hand.is_valid():
+		return false
+	var world := get_parent() as World
+	return world != null and world.mood == "outdoor" and not world.raining
 
 
 ## With `nearby`, a spot close to `point` is as good (see _this_side).

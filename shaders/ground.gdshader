@@ -6,6 +6,7 @@ render_mode specular_disabled;
 
 #include "res://shaders/storybook_common.gdshaderinc"
 #include "res://shaders/daylight.gdshaderinc"
+#include "res://shaders/breeze.gdshaderinc"
 uniform sampler2D pigment : filter_linear_mipmap, repeat_enable;
 
 uniform vec3 grass_light : source_color = vec3(0.38, 0.62, 0.22);
@@ -26,6 +27,7 @@ varying float wheel_side;
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying float road_distance;
+varying float meadow_sheen;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -83,6 +85,14 @@ void vertex() {
 	vec2 road = nearest_road(world_pos.xz);
 	road_distance = road.x;
 	wheel_side = road.y;
+	// A single vertex wave catches on the existing brush marks, between
+	// tufts. Keep wheel tracks, the distant hills and snow quiet.
+	meadow_sheen = 0.;
+	if (gg_detail > 0. && gg_wind > 0.) {
+		float field = smoothstep(1.6, 2.8, road.x) * (1. - smoothstep(14., 27., length(VERTEX - CAMERA_POSITION_WORLD)));
+		float sun = (1. - gg_snow) * (1. - gg_rain) * (1. - gg_dusk);
+		meadow_sheen = breeze_crest(world_pos.xz, TIME) * field * sun * gg_detail;
+	}
 }
 
 void fragment() {
@@ -106,6 +116,7 @@ void fragment() {
 	// A stipple of tiny clover tips, already filtered by the mip chain.
 	float clover = smoothstep(.24,.40,marks.b)*smoothstep(.02,.19,marks.r);
 	c = mix(c,vec3(.96,.87,.47),clover*.77);
+	c *= vec3(1.) + vec3(.39,.19,.035)*meadow_sheen*clamp(.48 + tufts + marks.b, 0., 1.);
 	c = mix(c, vec3(0.72,0.55,0.22), gg_autumn * smoothstep(0.3,0.84,n) * 0.44);
 	// Slow strokes down the slope show shelves of light beyond the valley.
 	if (h > .6) {

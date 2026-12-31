@@ -24,6 +24,7 @@ var sun: DirectionalLight3D
 var environment: Environment
 var npcs: Dictionary = {} # id -> NPC
 var mood := "outdoor"
+var raining := false # Same weather state as the landscape, refreshed when the day changes.
 var _budget := preload("res://scripts/world/frame_budget.gd").new()
 var _light_transition: Tween
 var sounds := preload("res://scripts/world/valley_sounds.gd").new()
@@ -684,7 +685,8 @@ func _apply_snow(blend := false) -> void:
 	RenderingServer.global_shader_parameter_set(&"gg_snow", snow)
 	RenderingServer.global_shader_parameter_set(&"gg_christmas", 1.0 if Christmas.on() else 0.0)
 	RenderingServer.global_shader_parameter_set(&"gg_autumn", 1.0 if Days.season() == "Autumn" and not Christmas.on() else 0.0)
-	RenderingServer.global_shader_parameter_set(&"gg_rain", 1.0 if Days.raining() else 0.0)
+	raining = Days.raining()
+	RenderingServer.global_shader_parameter_set(&"gg_rain", 1.0 if raining else 0.0)
 	# The land below the horizon, beyond the edge of the world, is snowy too.
 	var sky_mat := environment.sky.sky_material as ShaderMaterial
 	sky_mat.set_shader_parameter("ground_color", GROUND_BELOW.lerp(Color("cfd6e2"), snow))

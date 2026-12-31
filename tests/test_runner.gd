@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10580 # excludes the check of this count itself
+const MIN_CHECKS := 10592 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1378,6 +1378,7 @@ func test_character_poses() -> void:
 	add_child(child)
 	add_child(guide)
 	check(child.eye_height() < guide.eye_height(), "the child looks up to the guide")
+	_breeze_poses(child)
 	child.set_expression("joy")
 	guide.set_expression("concern")
 	child.animate(0.3, 0.0)
@@ -1398,6 +1399,33 @@ func test_character_poses() -> void:
 	child.free()
 	guide.free()
 	preload("res://tests/friendship_gestures.gd").run(self)
+
+
+func _breeze_poses(child: CharacterModel) -> void:
+	child.animate(3., 0., false, true)
+	check(is_zero_approx(child._head_pitch), "the new arrival has time to look around")
+	child.animate(1.8, 0., false, true)
+	check(child._head_pitch > .12, "a quiet child lifts their chin into the breeze")
+	child.animate(9., 0., false, true)
+	check(is_zero_approx(child._head_pitch), "a long wait does not loop the gesture")
+	child.animate(.3, 1., false, true)
+	eq(child._quiet_time, 0., "walking clears the quiet pause")
+	child.animate(4.8, 0., true, true)
+	check(is_zero_approx(child._head_pitch) and child._quiet_time == 0., "Less motion skips the gesture")
+	child.animate(4.8, 0.)
+	eq(child._quiet_time, 0., "portraits and indoor poses stay out of the wind")
+	child.sit(.31)
+	child.animate(4.8, 0., false, true)
+	eq(child._quiet_time, 0., "the seated pose keeps the child's attention")
+	child.sit(0.)
+	child.set_talking(1.)
+	child.animate(4.8, 0., false, true)
+	eq(child._quiet_time, 0., "talking takes precedence")
+	child.set_talking(0.)
+	child.glance_at(Vector3.RIGHT, .5)
+	child.animate(.1, 0., false, true)
+	eq(child._quiet_time, 0., "the child can notice a discovery during a pause")
+	child.animate(.6, 0.)
 
 
 func test_interaction_review() -> void:

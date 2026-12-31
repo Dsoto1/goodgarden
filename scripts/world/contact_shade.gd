@@ -25,10 +25,13 @@ static func build(world: World) -> void:
 				var p := Vector2(pos.x, pos.z)
 				if not Terrain.FLOOR.has_point(p) or absf(pos.y - size.y * 0.5) > 0.18:
 					continue
-				if size.y < 0.32 or maxf(size.x, size.z) > 12.0 or Terrain.river_bank_distance(pos.x, pos.z) < 0.35:
+				var bank := Terrain.river_bank_distance(pos.x, pos.z)
+				if size.y < 0.32 or maxf(size.x, size.z) > 12.0 or bank < 0.35:
 					continue
 				pos.y = 0.065 # just above the village paving, below indoor floors
-				_patch(st, pos, collider.global_rotation.y, Vector2(size.x, size.z) * 0.5)
+				var half_size := Vector2(size.x, size.z) * 0.5
+				var radius := _canopy(obj.get_parent(), half_size, bank)
+				_patch(st, pos, collider.global_rotation.y, half_size, radius)
 				count += 1
 	if count > 0:
 		var shade := MeshInstance3D.new()
@@ -37,6 +40,7 @@ static func build(world: World) -> void:
 		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/contact_shade.gdshader")
+		mat.set_shader_parameter(&"pigment", load("res://assets/pigment.png"))
 		shade.material_override = mat
 		world.add_child(shade)
 
@@ -51,8 +55,27 @@ static func _permanent(obj: Node, region: Region) -> bool:
 	return true
 
 
-static func _patch(st: SurfaceTool, at: Vector3, yaw: float, half_size: Vector2) -> void:
+## Props.place sizes a tree's obstacle from its crown. Reuse that same
+## footprint, including any scale, and leave a dry border by the river.
+static func _canopy(root: Node, half_size: Vector2, bank: float) -> float:
+	var id: String = root.get_meta(&"prop", "")
+	if id not in Region.TREES:
+		return 0.
+	var ratio := float(Props.catalog().props[id].get("footprint", 1.))
+	if ratio <= 0.:
+		return 0.
+	var outer := maxf(half_size.x, half_size.y)
+	var radius := minf(outer / ratio, minf(2.65, bank - .22))
+	return radius if radius > outer + .64 else 0.
+
+
+static func _patch(st: SurfaceTool, at: Vector3, yaw: float, half_size: Vector2, radius: float) -> void:
 	var span := half_size + Vector2.ONE * 0.64
+	# Negative UV2 tags this same quad as a tree. Its corners encode
+	# the canopy radius while abs(UV2) still describes the trunk.
+	if radius > 0.:
+		span = Vector2.ONE * radius
+		half_size = -half_size
 	for corner: Vector2 in [Vector2.ONE, Vector2(-1,1), -Vector2.ONE, -Vector2.ONE, Vector2(1,-1), Vector2.ONE]:
 		var v := corner * span
 		st.set_uv(v)
