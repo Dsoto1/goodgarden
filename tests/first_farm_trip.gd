@@ -21,6 +21,8 @@ static func run(suite: Node, main: Main) -> void:
 	await suite.frames(3)
 	suite.check(Discovery.map_unlocked() and farm.visible and Roads.place_open("farmhouse"), "Monday opens the farm, the kitchen and a way back even after a quiet week")
 	suite.check(nest.is_visible_in_tree() and feed.is_visible_in_tree() and not wheat.is_visible_in_tree(), "a hen and the cows come first")
+	var path := NavigationServer3D.map_get_path(world.get_world_3d().navigation_map, world.anchor("home_door").global_position, entry, true)
+	suite.check(path.size() > 1 and path[-1].distance_to(entry) < 1.0, "Farm Road connects the home doorstep to the farm on the first morning")
 	var arr := main.world.player.global_position
 	var letter := InvitationCard.new()
 	main._overlay_root.add_child(letter)
