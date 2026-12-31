@@ -2,8 +2,8 @@ class_name DoneSeal
 extends Control
 ## A warm, clear sign that a piece of work is finished. A small card names
 ## what the child did ("Your beans are planted!"), shows the stamp the work
-## leaves on today's journal page, and says gently what comes next on the
-## day's letter. A cheerful little chime and a puff of petals greet it.
+## leaves on today's journal page, and greets the child by name. The next
+## job belongs on the letter. A chime and a puff of petals greet the stamp.
 ##
 ## It acknowledges the work rather than rewarding it: no stars, no score,
 ## no praise for the child's cleverness, only the work named. It is only
@@ -25,8 +25,6 @@ const PETALS := [Color("f4a6b8"), Color("fbe3ea"), Color("f6d36b"), Color("bcd9a
 var title := ""
 ## What the child did, in a sentence ("Your beans are planted!").
 var achievement := ""
-## The next job on today's letter: {"text", "icon", "day_done"?}, or empty.
-var next := {}
 ## The picture on the stamp this work left in the journal.
 var stamp := "heart"
 var in_journal := true
@@ -53,9 +51,7 @@ static func show_for(parent: Control, work_title: String, practised: ActivityDef
 		seal.achievement = achievement_for(def)
 		seal.stamp = stamp_icon(def)
 	if seal.achievement.is_empty():
-		seal.achievement = TranslationServer.translate("You finished %s.") % work_title
-	if practised == null:
-		seal.next = next_job()
+		seal.achievement = work_title if practised else TranslationServer.translate("You finished %s.") % work_title
 	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(seal)
 	return seal
@@ -113,21 +109,6 @@ static func to_you(text: String) -> String:
 	return out.left(1).to_upper() + out.substr(1) if not out.is_empty() else out
 
 
-## What comes next on today's letter, or that the day's work is done.
-## Empty on a free day, or before the letter has been read.
-static func next_job() -> Dictionary:
-	var list := TodaysWork.today()
-	if list.is_empty():
-		return {}
-	var job := TodaysWork.next_in(list)
-	if job.is_empty():
-		return {"text": TranslationServer.translate("Today's work is done — time to play!"), "icon": "sun", "day_done": true}
-	var words := TranslationServer.translate(str(job["text"]))
-	if not str(job.get("where", "")).is_empty():
-		words += ", " + TranslationServer.translate(str(job["where"]))
-	return {"text": TranslationServer.translate("Next: %s") % words, "icon": str(job.get("icon", "seedling"))}
-
-
 ## The picture on the work's journal stamp: the letter's own picture for it
 ## when it was one of today's jobs, otherwise one chosen from its words.
 static func stamp_icon(def: ActivityDefinition) -> String:
@@ -146,13 +127,9 @@ static func stamp_icon(def: ActivityDefinition) -> String:
 	return "heart" if kind == "hand" else kind
 
 
-## Everything the card says, for reading aloud. The day's end is said by
-## the HUD a moment later, so it is not read twice.
+## Keep nicknames on this device, out of speech.
 func spoken() -> String:
-	var words := achievement
-	if not next.is_empty() and not next.get("day_done", false):
-		words += " " + str(next["text"])
-	return words
+	return achievement
 
 
 # --- The card ----------------------------------------------------------------
@@ -181,23 +158,36 @@ func _build() -> void:
 	var screen := get_viewport_rect().size
 	_card = PanelContainer.new()
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box := UiStyle.card(Color("fffaf0"), 18)
-	box.border_color = Color("8db66f")
-	box.set_border_width_all(3)
-	box.shadow_color = Color(0, 0, 0, 0.18)
-	box.shadow_size = 8
-	box.shadow_offset = Vector2(0, 4)
-	box.set_content_margin_all(14)
-	box.content_margin_left = 16
-	box.content_margin_right = 22
+	# The paper has a stitched hem at the top and strawberries below.
+	# Keep their natural depth as the text wraps or grows on a tablet.
+	var box := StyleBoxEmpty.new()
+	box.set_content_margin_all(40)
+	box.content_margin_top = 49
+	box.content_margin_bottom = 62
 	_card.add_theme_stylebox_override("panel", box)
 	add_child(_card)
+	var paper := NinePatchRect.new()
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.texture = preload("res://scripts/ui/storybook.gd").art("paper")
+	paper.patch_margin_top = 80
+	paper.patch_margin_bottom = 100
+	paper.patch_margin_left = 84
+	paper.patch_margin_right = 84
+	# A plain wrapper lets the container size the card by its words.
+	var backing := Control.new()
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(backing)
+	backing.add_child(paper)
+	paper.scale = Vector2.ONE * .6
+	paper.position = Vector2(-40, -49)
+	_card.resized.connect(func() -> void: paper.size = _card.size / paper.scale)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.add_child(row)
-	var edge := clampf(84.0 * s, 84.0, 120.0)
+	var edge := clampf(106.0 * s, 106.0, 136.0)
 	_sticker = Sticker.new(stamp, edge, true)
+	_sticker.fresh = true
 	_sticker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_sticker)
 	var words := VBoxContainer.new()
@@ -205,31 +195,20 @@ func _build() -> void:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(words)
-	var width := clampf(640.0 * minf(s, 1.3), 420.0, screen.x - 32.0)
-	var text_width := width - edge - 16 - 38
-	var line := UiStyle.label(achievement, "PromptLabel")
-	line.add_theme_color_override("font_color", Color("3f5a2c"))
+	var width := clampf(730.0 * minf(s, 1.3), 420.0, screen.x - 32.0)
+	var text_width := width - edge - 16 - 80
+	var child := preload("res://scripts/child_profile.gd").nickname()
+	var greeting := tr("You did it!") if child.is_empty() else tr("You did it, %s!") % child
+	var heading := UiStyle.label(greeting, "HeadingLabel")
+	heading.custom_minimum_size.x = text_width
+	heading.add_theme_color_override("font_color", Color("20594e"))
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_child(heading)
+	var line := UiStyle.label(achievement, "Label")
+	line.add_theme_color_override("font_color", Color("5b3927"))
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.custom_minimum_size.x = text_width
 	words.add_child(line)
-	if not next.is_empty():
-		words.add_child(_small_row(str(next["icon"]), str(next["text"]), Color("5a4636"), text_width, s))
-	if in_journal:
-		words.add_child(_small_row("book", tr("A new stamp is on today's journal page."), Color("7a6a55"), text_width, s))
-
-
-func _small_row(icon: String, text: String, colour: Color, width: float, s: float) -> HBoxContainer:
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 8)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pic := Icon.Glyph.new(icon, 28.0 * s)
-	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	r.add_child(pic)
-	var l := UiStyle.label(text, "SmallLabel")
-	l.add_theme_color_override("font_color", colour)
-	l.custom_minimum_size.x = width - 28.0 * s - 8
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	r.add_child(l)
-	return r
 
 
 ## Centred low on the screen, above the corner buttons, and lifted clear of

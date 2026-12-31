@@ -990,12 +990,12 @@ func _on_activity_finished(def: ActivityDefinition, completed: bool) -> void:
 	# prayers are not "done").
 	if completed and not def.ends_quietly():
 		DoneSeal.show_for(_overlay_root, tr(def.title))
-	if completed and _activity_focus != null:
-		# Linger on the changed world for a moment before handing control back.
+	if completed and _activity_focus != null and not Settings.get_value("reduced_motion"):
+		# Briefly reveal the child's work. The seal stays as they walk away.
 		GameState.push_mode(GameState.Mode.TRANSITION)
 		world.rig.focus_on(_activity_focus, 6.0, 48.0, _activity_yaw)
 		var original := world
-		await get_tree().create_timer(2.2).timeout
+		await get_tree().create_timer(2.2 if def.is_reflection() else 1.0).timeout
 		if not is_instance_valid(original) or world != original:
 			return
 		GameState.pop_mode(GameState.Mode.TRANSITION)

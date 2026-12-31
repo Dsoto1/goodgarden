@@ -275,12 +275,16 @@ func _next_step() -> void:
 	if is_instance_valid(_cover):
 		_cover.queue_free()
 		_cover = null
-	if is_instance_valid(step) and step_index + 1 >= definition.steps.size():
-		# The last step stays on the board for the closing words.
-		step.freeze()
+	if step_index + 1 >= definition.steps.size():
+		# A story keeps its own ending and the choice to stand up.
+		if is_instance_valid(step) and definition.is_reflection():
+			step.freeze()
 		step_index += 1
 		_update_controls()
-		_play_lines(definition.outro, func() -> void: finished.emit(results))
+		if definition.is_reflection():
+			_play_lines(definition.outro, func() -> void: finished.emit(results))
+		else:
+			finished.emit(results)
 		return
 	if is_instance_valid(step):
 		_handed = step.handoff()
@@ -289,10 +293,6 @@ func _next_step() -> void:
 		step.queue_free()
 		step = null
 	step_index += 1
-	if step_index >= definition.steps.size():
-		_update_controls()
-		_play_lines(definition.outro, func() -> void: finished.emit(results))
-		return
 	var cfg: Dictionary = definition.steps[step_index]
 	step = PrimitiveRegistry.create(str(cfg["primitive"]))
 	step.reduced_motion = Settings.get_value("reduced_motion")
@@ -326,6 +326,13 @@ func _on_step_completed(result: Dictionary) -> void:
 	if step_index + 1 == definition.steps.size():
 		_leave_button.hide()
 		work_completed.emit(results)
+		if not definition.is_reflection():
+			# Keep the child's finished work in view for the last feedback.
+			# Sown seeds still disappear beneath the soil during that moment.
+			step.freeze()
+			_set_prompt_buttons([])
+			if definition.outro.any(func(line: Dictionary) -> bool: return line.get("board") == "tuck_in"):
+				step.tuck_in()
 	_update_controls()
 	await get_tree().create_timer(1.4).timeout
 	# Let the "well done" words finish before the next step speaks over them.
@@ -415,11 +422,14 @@ func _open_verse() -> void:
 
 func _set_prompt_buttons(actions: Array) -> void:
 	for c in _prompt_buttons.get_children():
-		_prompt_buttons.remove_child(c)
+		# A touch can replace these buttons from inside their own pressed
+		# signal. The viewport still checks can_process() on the receiver
+		# until input dispatch returns. Retire it in place until frame end.
+		c.hide()
 		c.queue_free()
 	# Place one action beside the instruction, under the speaker. Keep
 	# several answers together across the full width below the words.
-	if _guide:
+	if _guide and not actions.is_empty():
 		var destination: Container = _guide if actions.size() == 1 else _answers
 		if _prompt_buttons.get_parent() != destination:
 			_prompt_buttons.reparent(destination, false)

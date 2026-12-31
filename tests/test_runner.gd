@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10478 # excludes the check of this count itself
+const MIN_CHECKS := 10489 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1718,8 +1718,10 @@ func test_vertical_slice_end_to_end() -> void:
 			_drop(sowing.pieces[k], hole.center())
 			k += 1
 	check(sowing.is_done, "every hole has three seeds")
-	await wait(1.6)
-	await _play_outro(ws)
+	await wait(1.3)
+	check(sowing._cover >= .99, "soil covers the beans in the closing moment")
+	await wait(.3)
+	check(not ActivityRunner.is_running(), "the planted row returns to the garden without a press")
 	await wait(0.2)
 	check(not ActivityRunner.is_running(), "activity finished")
 	check(_find(main, DoneSeal) != null, "a clear Done seal shows the work is finished")
@@ -1760,7 +1762,6 @@ func test_vertical_slice_end_to_end() -> void:
 				break
 	check(matching.is_done, "table set")
 	await wait(1.6)
-	await _play_outro(ws)
 	await wait(2.8)
 	check(world.regions["home"]._table_settings.visible, "table stays set in the world")
 	check(not table.is_available(), "table cannot be set twice in a day")
@@ -1962,7 +1963,6 @@ func test_vertical_slice_end_to_end() -> void:
 				check(fill.pieces[roll].placed_in == null, "a full basket refuses an extra roll")
 		check(fill.is_done, "every basket has its number of rolls")
 		await wait(1.6)
-		await _play_outro(ws)
 		await wait(0.2)
 	check(not ActivityRunner.is_running(), "bread activity finished")
 	eq(int(WorldState.get_fact("village.bread_day", 0)), 3, "the bread was delivered today")
@@ -2911,9 +2911,8 @@ func _start_by_talking(dialogue_id: String) -> bool:
 	return ActivityRunner.workspace.current_step() != null
 
 
-func _finish_activity(ws: ActivityWorkspace) -> void:
+func _finish_activity(_ws: ActivityWorkspace) -> void:
 	await wait(1.8)
-	await _play_outro(ws)
 	await wait(0.2)
 	check(not ActivityRunner.is_running(), "the work is finished")
 

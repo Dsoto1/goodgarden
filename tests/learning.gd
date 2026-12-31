@@ -337,8 +337,8 @@ static func in_game(suite: Node, main: Main) -> void:
 	var cards := main.find_children("*", "DoneSeal", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
 	suite.eq(cards.size(), 1, "a card says it is done")
 	for seal in cards:
-		suite.check(seal.next.is_empty() and seal.achievement.contains(TranslationServer.translate(Content.get_activity(far).title)), "the card names the lesson and claims no work")
-		suite.eq(seal.find_children("*", "Label", true, false).size(), 1, "and no stamp in the journal")
+		suite.check(not seal.in_journal and seal.achievement.contains(TranslationServer.translate(Content.get_activity(far).title)), "the card names the lesson and claims no work")
+		suite.eq(seal.find_children("*", "Label", true, false).size(), 2, "a greeting and the lesson title, no journal claim")
 		seal.queue_free()
 	# Only the part number distinguishes help on a sequence from help with
 	# the clock. No answer or step name travels in the garden.
@@ -443,6 +443,25 @@ static func in_game(suite: Node, main: Main) -> void:
 		ActivityRunner._on_workspace_finished({}, ActivityRunner.workspace)
 		await suite.frames(2)
 		suite.check(_get_item("i3").state == "done" and village.count(LESSON) == 2 and LearningRecord.of(LESSON).times == 2, "done in the village is done")
+	# The actual Done button used to remove its own receiver mid-touch and
+	# show two closing pages about a week the child had never played.
+	_put([_item("i4", "city_share_bread")])
+	suite.check(ActivityRunner.practise("city_share_bread", "younger"), "a planned bread lesson can start on any day")
+	var bread := ActivityRunner.workspace
+	await suite.frames(3)
+	var board := bread.current_step()
+	var done := bread._prompt_buttons.get_child(-1) as Button
+	done.pressed.emit()
+	suite.check(not board.is_done and done.is_visible_in_tree() and _get_item("i4").state == "planned", "pressing Done early lets the child keep sharing")
+	for i in board.pieces.size():
+		suite._drop(board.pieces[i], board.plates[i % board.plates.size()].center())
+	suite.check(not board.is_done and _get_item("i4").state == "planned", "the child chooses when to check a fair share")
+	done.pressed.emit()
+	suite.check(done.is_inside_tree() and done.is_queued_for_deletion() and not done.visible, "a spent button stays attached through its touch")
+	suite.check(board.is_done and not bread.press_primary() and _get_item("i4").state == "done", "the last action commits the plan without another tap")
+	await suite.wait(1.7)
+	suite.check(not ActivityRunner.is_running() and GameState.is_exploring(), "practice returns without an out-of-season closing conversation")
+	suite.check(not WorldState.has_fact("season2.city_share_bread_day") and LearningRecord.of("city_share_bread").times == 1, "one lesson without an early Bellhaven visit")
 	for seal in main.find_children("*", "DoneSeal", true, false):
 		seal.queue_free()
 	ActivityRunner.activity_committed.disconnect(heard)

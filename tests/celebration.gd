@@ -41,10 +41,10 @@ static func _words(suite: Node) -> void:
 
 
 static func _finishing(suite: Node) -> void:
-	suite.eq(DoneSeal.next_job(), {}, "before the letter is read there is no next job to show")
+	suite.eq(TodaysWork.next_in(TodaysWork.today()), {}, "before the letter is read there is no next job to show")
 	Invitations.open("inv_day_001")
-	var first := DoneSeal.next_job()
-	suite.check(str(first.get("text", "")).begins_with("Next: "), "after the letter the card can say what comes next")
+	var first := TodaysWork.next_in(TodaysWork.today())
+	suite.check(not first.is_empty(), "the HUD holds the current job")
 	suite.eq(DoneSeal.stamp_icon(Content.get_activity("home_set_table")), "table", "a job's stamp uses the letter's own picture, even when the job waits for a fact")
 	suite.check(ActivityRunner.start("garden_bean_row"), "the bean row starts")
 	await suite.frames(2)
@@ -54,8 +54,8 @@ static func _finishing(suite: Node) -> void:
 	var entry := Journal.find_entry("work", "garden_bean_row", Days.current_day)
 	var details: Variant = entry.get("details")
 	suite.check(details is Dictionary and details.get("stamp") == "seedling" and details.get("new") == true, "the work leaves a new seedling stamp on today's page")
-	var next := DoneSeal.next_job()
-	suite.eq(next.get("text"), "Next: Set the table, at home", "then the card points to the next job and where it is")
+	var next := TodaysWork.next_in(TodaysWork.today())
+	suite.check(next.text == "Set the table" and next.where == "at home", "the next job and its location stay on the HUD")
 	suite.eq(next.get("icon"), "table", "with the job's picture")
 
 
@@ -67,16 +67,23 @@ static func _card(suite: Node) -> void:
 	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	suite.add_child(stage)
 	# Less motion (the suite's setting): a still card, no petals, no bounce.
+	var old_name: Variant = WorldState.get_fact("player.name", null)
+	WorldState.set_fact("player.name", "Anna")
 	var seal := DoneSeal.show_for(stage, TranslationServer.translate("Planting the Bean Row"))
 	await suite.frames(3)
 	suite.eq(seal.achievement, "Your beans are planted! Miss Miriam's row is ready to grow.", "the card says what the child did")
 	suite.check(seal.is_in_group("celebration"), "the HUD can tell a card is showing")
-	suite.eq(seal.spoken(), "Your beans are planted! Miss Miriam's row is ready to grow. Next: Set the table, at home", "read aloud: the work and what comes next")
+	suite.eq(seal.spoken(), "Your beans are planted! Miss Miriam's row is ready to grow.", "read aloud names just the work without the nickname")
 	suite.eq(seal.mouse_filter, Control.MOUSE_FILTER_IGNORE, "the card never catches a tap meant for the world")
 	suite.eq(seal.find_children("*", "CPUParticles2D", true, false).size(), 0, "with Less motion there are no petals")
 	suite.eq(seal.find_children("*", "Button", true, false).size(), 0, "there is nothing to press")
 	var labels := seal.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-	suite.check(labels.has("Next: Set the table, at home") and labels.has("A new stamp is on today's journal page."), "the next job and the stamp are shown")
+	suite.check(labels == ["You did it, Anna!", seal.achievement], "the child's greeting and work have the moment to themselves")
+	suite.check(seal._sticker.fresh and seal._sticker.kind == "seedling", "a golden ribbon matches the journal stamp")
+	if old_name == null:
+		WorldState.clear_fact("player.name")
+	else:
+		WorldState.set_fact("player.name", old_name)
 	var card := seal.get_child(0) as Control
 	var screen := stage.get_viewport_rect()
 	suite.check(screen.encloses(card.get_global_rect()), "the card fits on the screen")

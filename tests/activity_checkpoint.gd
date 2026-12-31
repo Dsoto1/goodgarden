@@ -29,13 +29,13 @@ static func run(suite: Node) -> void:
 					suite.check(saves.is_empty() and not WorldState.has_fact("home.table_set_day"), "an incomplete board earns no completion")
 				suite._drop(p, slot.center())
 				break
-	suite.check(ActivityRunner.is_running() and board.is_done and not ws._leave_button.visible, "closing words remain available without a misleading Finish later choice")
+	suite.check(ActivityRunner.is_running() and board.is_done and not ws._leave_button.visible, "the completed board stays briefly without a misleading Finish later choice")
+	suite.check(not ws.press_primary(), "no more buttons after the last piece")
 	suite.eq(saves.size(), 1, "the final piece immediately saves supper")
 	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveService.path))
 	suite.check(snapshot.world.get("home.table_set_day") == 2 and not snapshot.world.has("home.guest_day"), "the table saves immediately without inviting a visitor")
 	suite.check(snapshot.journal.any(func(e: Dictionary) -> bool: return e.ref == "home_set_table" and e.kind == "work"), "the child keeps the journal page on immediate close")
 	await suite.wait(1.6)
-	await suite._play_outro(ws)
 	suite.check(not ActivityRunner.is_running() and saves.size() == 1, "closing the board does not save again")
 	suite.eq(WorldState.get_fact("activity.home_set_table.completed"), 1, "the child receives credit once")
 	SaveService.saved.disconnect(count_save)
@@ -55,9 +55,8 @@ static func run(suite: Node) -> void:
 		if not board.is_done:
 			await suite.wait(1.8)
 	snapshot = JSON.parse_string(FileAccess.get_file_as_string(SaveService.path))
-	suite.check(snapshot.world.get("garden.looked_closely_day") == 6, "the last count reaches the garden file before Miriam speaks")
+	suite.check(snapshot.world.get("garden.looked_closely_day") == 6, "the last count reaches the garden file before returning to the village")
 	await suite.wait(1.6)
-	await suite._play_outro(ws)
 	suite.check(not ActivityRunner.is_running() and not ActivityRunner.can_start(leaves), "the visit is over for today")
 	Days.current_day += 1
 	suite.check(ActivityRunner.can_start(leaves), "the notebook comes back the next day")
