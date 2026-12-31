@@ -47,6 +47,8 @@ static func make(k: String) -> FarmAnimal:
 	model.rotation.y = PI # the models face +Z
 	a.add_child(model)
 	Style.apply(model, {"saturation": 0.95, "wrap": 0.4}, 0.0, "farm_" + str(spec["file"]))
+	if k in ["cow", "horse", "pig", "sheep", "lamb"]:
+		preload("res://scripts/world/farm_faces.gd").fit(model, k)
 	a.anim = model.find_children("*", "AnimationPlayer", true, false)[0]
 	if not a.anim.has_animation(WALK):
 		a.anim.get_animation_library("").add_animation(WALK, _walk())

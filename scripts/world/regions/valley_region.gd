@@ -5,6 +5,7 @@ extends Region
 
 ## Where stepping stones cross the river, between the mill and the bridge.
 const FruitTrees := preload("res://scripts/world/fruit_trees.gd")
+const Snack := preload("res://scripts/world/farm_snack.gd")
 const Treehouse := preload("res://scripts/world/soul/amos_treehouse.gd")
 const FORD_X := -12.5
 const GARDEN_POST := Vector3(6.99, 0, 1.14)
@@ -286,11 +287,14 @@ func sync_with_world() -> void:
 
 ## A wooden fence around `r` (x, z, width, depth) with an open gate in the
 ## middle of one side: "n", "s", "e" or "w".
-func _paddock(r: Rect2, gate: String) -> void:
+func _paddock(r: Rect2, gate: String, share_south := false) -> void:
 	var corners := [Vector3(r.position.x, 0, r.position.y), Vector3(r.end.x, 0, r.position.y), Vector3(r.end.x, 0, r.end.y), Vector3(r.position.x, 0, r.end.y)]
 	for i in 4:
 		var a: Vector3 = corners[i]
 		var b: Vector3 = corners[(i + 1) % 4]
+		if i == 2 and share_south:
+			# The sty shares the long north rail of the sheepfold.
+			continue
 		if "nesw"[i] != gate:
 			Props.fence(self, "fence_wood", a, b)
 			continue
@@ -302,49 +306,58 @@ func _paddock(r: Rect2, gate: String) -> void:
 		CraftedProps.fold_gate(self, mid, {"n": PI, "e": -PI / 2.0, "s": 0.0, "w": PI / 2.0}[gate], true)
 
 
-## Cows in a pasture by the windmill, the horse in a paddock west of the
-## mill, and pigs in their sty beside it. Each can be petted.
+## Village Farm starts at the sheepfold and follows a short lane east of
+## Amos's oak. The lane bends round to each open gate. Children can
+## feed and pet the animals from the first morning, even before harvest.
 func _farm_animals() -> void:
+	path([Vector3(21.6, 0, -23.25), Vector3(22.88, 0, -26.2), Vector3(22.95, 0, -29.08), Vector3(23.35, 0, -30.31), Vector3(25.4, 0, -30.5), Vector3(28.05, 0, -30.02)], 1.14)
+	path([Vector3(28.05, 0, -30.02), Vector3(28.56, 0, -32.75), Vector3(29.94, 0, -33.25)], 1.12)
+	_paddock(Rect2(24.0, -29.56, 3.46, 3.36), "w", true)
 	_paddock(Rect2(26.5, -38.6, 7.0, 5.0), "s")
+	_paddock(Rect2(28.86, -31.94, 4.64, 4.56), "w")
+	# A low wallow in the shade at the back, away from the open gate.
+	MeshKit.sphere(self, 1.0, Vector3(26.19, 0, -28.3), "soil_dark", Vector3(.89, 0.07, .64), 10, 3)
+	var pigs: Array[Wanderer] = []
+	for i in 2:
+		var pig := Wanderer.new().setup(AnimalModel.make("pig"), 130 + i)
+		pig.position = Vector3(25.26 + i * 1.13, 0, -27.64 - i * .57)
+		pig.radius = .46
+		pig.speed = .3
+		pig.pause_range = Vector2(3, 9)
+		add_child(pig)
+		pigs.append(pig)
+		AnimalMoments.pettable(pig, "Pet the pig", ["The pig gives a happy grunt and leans on you."], "pig")
+	SoundSpot.calling(self, "pig", Vector3(25.4, .6, -28.1), 16.0, Vector2(12, 28), -8.0)
+	var cows: Array[Wanderer] = []
 	for i in 2:
 		var cow := Wanderer.new().setup(AnimalModel.make("cow"), 110 + i)
-		cow.position = Vector3(28.4 + i * 2.8, 0, -36.8 + i * 1.4)
-		cow.radius = 1.5
+		cow.position = Vector3(29.1 + i * 2.45, 0, -36.5 + i * 1.1)
+		cow.radius = .84
 		cow.speed = 0.35
 		cow.pause_range = Vector2(6, 14)
 		add_child(cow)
+		cows.append(cow)
 		AnimalMoments.pettable(cow, "Pet the cow", ["The cow is warm and calm. She turns her big eyes to you."], "cow")
 	CraftedProps.hay_bale(self, Vector3(32.4, 0, -37.6), 0.4)
-	CraftedProps.water_trough(self, Vector3(27.6, 0, -37.9))
-	SoundSpot.calling(self, "cow", Vector3(30.0, 1.0, -36.0), 30.0, Vector2(18, 40), -8.0)
-
-	_paddock(Rect2(-32.0, -8.6, 6.0, 4.8), "e")
+	CraftedProps.water_trough(self, Vector3(30.65, 0, -38.02))
+	SoundSpot.calling(self, "cow", Vector3(30.0, 1.0, -36.0), 18.0, Vector2(18, 40), -8.0)
 	var horse := Wanderer.new().setup(AnimalModel.make("horse"), 120)
-	horse.position = Vector3(-29.0, 0, -6.2)
-	horse.radius = 1.6
+	horse.position = Vector3(31.12, 0, -29.64)
+	horse.radius = .7
 	horse.speed = 0.5
 	horse.pause_range = Vector2(5, 12)
 	add_child(horse)
 	AnimalMoments.pettable(horse, "Pet the horse", ["The horse lowers its head so you can pet its soft nose."], "horse")
-	CraftedProps.hay_bale(self, Vector3(-31.0, 0, -7.6), 0.2)
-
-	_paddock(Rect2(-32.0, -1.4, 4.4, 3.6), "e")
-	# A wallow of mud, which pigs love: it keeps them cool.
-	MeshKit.sphere(self, 1.0, Vector3(-30.6, 0.0, 0.6), "soil_dark", Vector3(1.2, 0.08, 0.8), 10, 3)
-	for i in 2:
-		var pig := Wanderer.new().setup(AnimalModel.make("pig"), 130 + i)
-		pig.position = Vector3(-30.8 + i * 1.4, 0, 0.0 + i * 0.8)
-		pig.radius = 1.0
-		pig.speed = 0.3
-		pig.pause_range = Vector2(3, 9)
-		add_child(pig)
-		AnimalMoments.pettable(pig, "Pet the pig", ["The pig gives a happy grunt and leans on you."], "pig")
-	SoundSpot.calling(self, "pig", Vector3(-30.0, 0.6, 0.4), 22.0, Vector2(12, 28), -8.0)
-	# Each pen's sign, where nothing worth seeing is just north of it: from the
-	# play camera it would hide whoever stood there.
+	CraftedProps.hay_bale(self, Vector3(32.61, 0, -31.44), 0.2)
+	CraftedProps.water_trough(self, Vector3(31.38, 0, -27.7))
+	# The mending sign and snack basket flank each gate. No animal stands
+	# behind a sign or has to cross a fence to reach its visitor.
+	PenSign.make(self, "pig", Vector3(23.44, 0, -29.19), -.2, Vector3(25.57, 0, -28.32))
 	PenSign.make(self, "cow", Vector3(32.75, 0, -33.25), 0.0, Vector3(31.8, 0, -34.7))
-	PenSign.make(self, "horse", Vector3(-25.3, 0, -8.25), 0.2, Vector3(-28.1, 0, -6.5))
-	PenSign.make(self, "pig", Vector3(-26.95, 0, -1.2), 0.2, Vector3(-28.6, 0, 0.4))
+	PenSign.make(self, "horse", Vector3(28.24, 0, -28.00), -.2, Vector3(30.9, 0, -30.18))
+	Snack.place(self, Vector3(23.93, 0, -26.68), "pig", pigs)
+	Snack.place(self, Vector3(28.46, 0, -33.53), "cow", cows, PI / 2.0)
+	Snack.place(self, Vector3(28.79, 0, -31.24), "horse", [horse])
 
 
 func _trees() -> void:

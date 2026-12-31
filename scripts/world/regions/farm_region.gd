@@ -70,6 +70,7 @@ func build() -> void:
 		hen.radius = 1.6
 		hen.set_meta(&"animal_kind", "hen")
 		add_child(hen)
+		AnimalMoments.pettable(hen, "Pet the hen", ["A little cluck. She fluffs up her feathers."], "hens", -7.0)
 	# Both on the north side of their fence, the side the farm is seen from.
 	PenSign.make(self, "farm_hens", Vector3(7.45, 0, -9.95), 0.0, Vector3(7.9, 0, -8.6))
 	PenSign.make(self, "farm_cows", Vector3(6.8, 0, 2.55), 0.0, Vector3(8.6, 0, 4.2))

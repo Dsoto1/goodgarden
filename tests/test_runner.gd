@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10515 # excludes the check of this count itself
+const MIN_CHECKS := 10519 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1595,6 +1595,7 @@ func test_vertical_slice_end_to_end() -> void:
 	var sound_spots := world.find_children("*", "SoundSpot", true, false)
 	check(sound_spots.size() >= 12, "the river, waterfall, fountain, sheep and hens can be heard (%d sound spots)" % sound_spots.size())
 	check(sound_spots.any(func(sp: SoundSpot) -> bool: return sp.sound == "waterfall") and sound_spots.any(func(sp: SoundSpot) -> bool: return sp.sound == "hens"), "the waterfall and the hens have sounds")
+	preload("res://tests/village_farm.gd").run(self, world)
 	var kinds := {}
 	for a in world.find_children("*", "FarmAnimal", true, false):
 		kinds[(a as FarmAnimal).kind] = true

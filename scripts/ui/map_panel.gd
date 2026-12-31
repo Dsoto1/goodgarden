@@ -7,7 +7,7 @@ const VIEW := Vector2(880, 480)
 static var VALLEY := Transform3D(Basis.IDENTITY, Vector3(0, 74, 40)).looking_at(Vector3(0, 0, -19)) # where the picture is taken from
 ## Where each place's card stands in the world (the region's own spot).
 const PLACE_ICONS := {"home": "home", "garden": "seedling", "village": "village", "chapel": "chapel", "bellhaven": "chapel"}
-const LANDMARKS := {"mill": "The Mill", "sheep": "The Sheepfold", "fish": "The Fishing Spot", "bridge": "The Bridge"}
+const LANDMARKS := {"mill": "The Mill", "sheep": "The Village Farm", "fish": "The Fishing Spot", "bridge": "The Bridge"}
 const Ribbon := preload("res://scripts/world/guide_ribbon.gd")
 
 var _badges := {}
