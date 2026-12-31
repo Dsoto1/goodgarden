@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**A breeze in the valley, 31 December** — [Motion study and measurements](docs/review/STORYBOOK_BREEZE.md). The player alone can look up once after a few quiet seconds outdoors. Let every invitation, key, gesture, seat and change of focus have priority. Preserve the wind switch and the second step of the adaptive detail budget when tuning performance.
+
 **Light in the valley, 31 December** — [Ten matched views, the lower graphics setting and measurements](docs/review/STORYBOOK_LIGHT.md). Keep the farm approach in sunlight. The shader and the tablet fallback share the same linear shade color. For the next art pass, run the study again and compare the same places. A real tablet check is still open.
 
 **The touch walk up Farm Road, 31 December** — [Pictures, sample garden and checks](docs/review/FARM_ROAD.md). Tap **Walk there** in Hannah’s first letter or the red barn beside the porch. Tap the blue cottage in the farm lane to walk home. Any ground tap takes over. Keep both verges clear for the ewe and drover, and leave room at the bottom of the view to walk downhill. Keep the map option for short sessions. Run `tools/farm_walk.tscn` for touch tests on the road, signs, letter and sheep. The suite minimum is 10,578 before the count guard. Game revision `144f6c5`.
@@ -50,7 +52,9 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **The Parent Academy is one workspace, 26 December** — [Where things are, the rules, every page](docs/design/PARENT_ACADEMY.md). The owner: “more professional and easy to navigate for the parents … menus have true purpose”. The old Parent Garden page with its tabs and the Academy behind it are one place: a side menu with Overview, Schedule, Lessons, Progress, Family and Settings, the child's name above it and plain words. Its shared style is in `scripts/ui/academy/look.gd`. `SECTIONS` in `academy_panel.gd` is the menu. `ParentPanel` is only the gate now and still the one door for anything behind it. What the child sees keeps the storybook look (`AcademyPanel.storybook()`). In tests, `tests/grown_ups.gd` opens any of its pages on the running garden. Run groups that share a setting in one piece before pushing: GitHub runs the whole suite in one go, and what one group leaves behind meets the next. Notes further down that speak of the Parent Garden's tabs describe earlier builds.
 
-**Live on 31 December (UTC) as `3ac271f`** with 10,581 checks including the count guard and zero failures. [Phase one lighting](docs/review/STORYBOOK_LIGHT.md) uses the existing painting textures, contact mesh, lights and render passes.
+**Live on 31 December (UTC) as `ee6cc1b`** with 10,593 checks including the count guard and zero failures. [The second art pass](docs/review/STORYBOOK_BREEZE.md) moves grass and canopies with one traveling breeze and lets sunlight through near permanent trees.
+
+**Earlier on 31 December (UTC) as `3ac271f`** with 10,581 checks including the count guard and zero failures. [Phase one lighting](docs/review/STORYBOOK_LIGHT.md) uses the existing painting textures, contact mesh, lights and render passes.
 
 **Earlier on 31 December (UTC) as `144f6c5`** with 10,579 checks including the count guard and zero failures. [The walk to the farm and home](docs/review/FARM_ROAD.md) follows wagon tracks on both trips. [Miriam’s cottage and Hannah’s farm](docs/review/MONDAY_FARM.md) open on days 1 and 8 respectively.
 

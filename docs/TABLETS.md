@@ -4,6 +4,10 @@ Three ways to get The Good Garden onto a tablet for playtesting. All of them
 play the same game as the desktop builds; touch works everywhere (tap to walk
 and use, drag pieces, hold a button to hear it).
 
+## A breeze in the valley (`ee6cc1b`)
+
+[Motion checks and rendering costs](review/STORYBOOK_BREEZE.md) repeat the ten lighting views. Try a still moment by the river under a tree, the short grass by the child's garden and the farm entrance. On Light, moving patches of sunlight and the traveling glimmer across the grass switch off. With Less Motion, the new movement stops at every quality setting. Check for a visible hitch when leaving a room, then repeat the walk below on the same device.
+
 ## Light in the valley (`3ac271f`)
 
 [Matched views and measurements](review/STORYBOOK_LIGHT.md) cover Balanced at the garden, the cottage, the square, the chapel and the farm. The same study can force the shadow map off. It records the work submitted to the renderer and software frame times.
