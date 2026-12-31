@@ -115,6 +115,15 @@ func summarize() -> PackedStringArray:
 	return lines
 
 
+## For a demonstration on a longer lesson, keep only the numbered part.
+## Read saved and open gardens equally cautiously.
+static func help_part(data: Variant) -> int:
+	var part: Variant = data.get("part") if data is Dictionary else null
+	if (part is int or part is float) and part >= 1 and part <= 64 and part == int(part):
+		return int(part)
+	return 0
+
+
 ## The minutes spent retelling, and which board was finished: its work level,
 ## whether a grown-up opened it for practice and, where the child was asked to
 ## read, whether the voice read any of those words out. Yes or no, never which
@@ -123,11 +132,8 @@ static func _kept_data(kind: String, data: Dictionary) -> Dictionary:
 	if kind == "retold":
 		return {"seconds": int(data.get("seconds", 0))}
 	if kind == "help_requested":
-		# The numbered part displayed alongside a practice suggestion.
-		var part: Variant = data.get("part")
-		if (part is int or part is float) and part >= 1 and part <= 64 and part == int(part):
-			return {"part": int(part)}
-		return {}
+		var part := help_part(data)
+		return {"part": part} if part else {}
 	var out := {}
 	if kind == "activity_completed":
 		if data.get("level") in LearningRecord.LEVELS:

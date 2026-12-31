@@ -122,6 +122,8 @@ static func _parts(suite: Node) -> void:
 	var got := Suggestions.review(_child(one + two), Plan.new())
 	suite.check(got.keys() == ["math"] and got.math.skill == "math.time.clock_hours", "help with both clocks never labels reading")
 	suite.check(got.get("math", {}).get("examples", []).size() == 2 and got.math.examples[0].part == 2, "parents can see which part was shown")
+	two[1].data.part = 2.5
+	suite.check(_quiet(one + two), "a malformed note in a closed garden cannot be rounded to a different part")
 	two[1].data.part = 15
 	suite.check(_quiet(one + two), "a missing part cannot establish difficulty")
 	var notes := _visit("share_rolls", 49) + _visit("share_seeds", 50)

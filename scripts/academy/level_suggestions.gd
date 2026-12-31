@@ -42,8 +42,7 @@ static func review(child: Dictionary, plan: Plan) -> Dictionary:
 				"self_correction": helped = true
 				"help_requested":
 					helped = true
-					var data: Variant = entry.get("data")
-					var part := int(data.get("part", 0)) if data is Dictionary else 0
+					var part := Observations.help_part(entry.get("data"))
 					if part not in parts:
 						parts.append(part)
 				"activity_set_aside": start = ""
