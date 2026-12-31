@@ -29,10 +29,16 @@ static func _offered(item: Dictionary, mode: String) -> bool:
 
 ## Exactly what the parent wrote, or the letter's own plain line.
 static func words(item: Dictionary) -> String:
-	if not item.words.is_empty():
-		return item.words
-	var tr_line := TranslationServer.translate("Come find me when you’re ready: %s" if item.how == "guided" else "If you’d like to: %s")
-	return str(tr_line) % (TranslationServer.translate(item.title) if Content.get_activity(item.lesson) else item.title)
+	var line := str(item.get("words", ""))
+	if not line.is_empty():
+		return line
+	var def := Content.get_activity(str(item.get("lesson", "")))
+	var title: String = TranslationServer.translate(def.title) if def else str(item.get("title", ""))
+	if title.is_empty():
+		return ""
+	if item.get("how") == "guided":
+		return TranslationServer.translate("Come find me when you’re ready: %s") % title
+	return title if def else TranslationServer.translate("If you’d like to: %s") % title
 
 
 ## The letter this child opens on that garden day, or the next one to come.

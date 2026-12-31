@@ -62,7 +62,7 @@
 		},
 		"hello": {
 			"mood": "joy",
-			"text": "Welcome to the farm! I'm Mrs. Hannah. The wheat that makes Mr. Tobias's bread grows right here.",
+			"text": "Welcome to the farm!",
 			"next": "offer",
 			"actions": [
 				{
@@ -74,11 +74,11 @@
 		},
 		"offer": {
 			"mood": "gentle",
-			"text": "Would you like to help with the sheaves, or feed the cows?",
+			"text": "Shall we gather wheat or feed the cows?",
 			"choices": [
 				{
-					"text": "Stand up the sheaves",
-					"next": "go",
+					"text": "Gather wheat",
+					"icon": "wheat",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -88,7 +88,7 @@
 				},
 				{
 					"text": "Feed the cows",
-					"next": "go",
+					"icon": "cow",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -97,7 +97,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -107,8 +107,8 @@
 			"text": "Hello again! Mind the hens, they're everywhere.",
 			"choices": [
 				{
-					"text": "Stand up the sheaves",
-					"next": "go",
+					"text": "Gather wheat",
+					"icon": "wheat",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -117,7 +117,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -128,7 +128,7 @@
 			"choices": [
 				{
 					"text": "Feed the cows",
-					"next": "go",
+					"icon": "cow",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -137,14 +137,10 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
-		},
-		"go": {
-			"mood": "joy",
-			"text": "Wonderful. Let's begin!"
 		},
 		"later": {
 			"mood": "gentle",

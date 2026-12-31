@@ -107,7 +107,7 @@
 		"again": {"mood": "gentle", "text": "Hello again! The bread is rising. Good things take a little time, don't they?"},
 		"hello_bread": {
 			"mood": "joy",
-			"text": "You came! I'm Mr. Tobias, the baker. Thank you for reading my letter.",
+			"text": "You came! I'm Mr. Tobias, the baker.",
 			"next": "bread_offer",
 			"actions": [
 				{"op": "set_fact", "fact": "npc.tobias.met", "value": true}
@@ -115,19 +115,18 @@
 		},
 		"bread_offer": {
 			"mood": "gentle",
-			"text": "The rolls are still warm. Will you help me fill the neighbours' baskets?",
+			"text": "Will you help me share these warm rolls?",
 			"choices": [
 				{
-					"text": "Yes, I'd be glad to help!",
-					"next": "bread_go",
+					"text": "Yes, please!",
+					"icon": "bun",
 					"actions": [
 						{"op": "start_activity", "id": "bakery_baskets"}
 					]
 				},
-				{"text": "Maybe later, thank you.", "next": "bread_later"}
+				{"text": "Not yet, thank you.", "next": "bread_later"}
 			]
 		},
-		"bread_go": {"mood": "joy", "text": "Thank you kindly! Come and stand by the table with me."},
 		"bread_later": {"mood": "gentle", "text": "That's all right. The baskets will wait here by the bakery."},
 		"bread_thanks": {
 			"reply": "You're welcome, Mr. Tobias!",
@@ -160,11 +159,11 @@
 		},
 		"mill_offer": {
 			"mood": "joy",
-			"text": "Good morning! Thank you for meeting me at the mill. Would you please help me clean the grain and weigh the flour?",
+			"text": "Good morning! Shall we make flour at the mill?",
 			"choices": [
 				{
-					"text": "Yes, please! I'd be glad to help.",
-					"next": "mill_go",
+					"text": "Yes, please!",
+					"icon": "mill",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -178,21 +177,17 @@
 				}
 			]
 		},
-		"mill_go": {
-			"mood": "joy",
-			"text": "Good! Come, the grain is just inside."
-		},
 		"mill_later": {
 			"mood": "gentle",
 			"text": "That's all right. I'll be here by the mill."
 		},
 		"bake_offer": {
 			"mood": "joy",
-			"text": "The oven is hot and the dough has risen. Would you like to help me put the loaves in?",
+			"text": "The dough has risen! Will you help me bake the bread?",
 			"choices": [
 				{
-					"text": "Yes, please, Mr. Tobias!",
-					"next": "bake_go",
+					"text": "Yes, please!",
+					"icon": "bread",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -205,10 +200,6 @@
 					"next": "bake_later"
 				}
 			]
-		},
-		"bake_go": {
-			"mood": "joy",
-			"text": "Wonderful. Mind the heat, now. Come and stand beside me."
 		},
 		"bake_later": {
 			"mood": "gentle",

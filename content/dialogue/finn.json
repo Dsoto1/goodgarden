@@ -62,7 +62,7 @@
 		},
 		"hello": {
 			"mood": "joy",
-			"text": "Hello there! I'm Mr. Finn. I've fished this lake since I was smaller than you.",
+			"text": "Hello there! The fish are jumping.",
 			"next": "offer",
 			"actions": [
 				{
@@ -73,11 +73,11 @@
 			]
 		},
 		"offer": {
-			"text": "Would you like to help with the catch, or see who lives in the lake?",
+			"text": "Will you help with the catch or explore the lake?",
 			"choices": [
 				{
 					"text": "Help with the catch",
-					"next": "go",
+					"icon": "fish",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -86,8 +86,8 @@
 					]
 				},
 				{
-					"text": "See who lives here",
-					"next": "go",
+					"text": "Explore the lake",
+					"icon": "lens",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -96,7 +96,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -107,7 +107,7 @@
 			"choices": [
 				{
 					"text": "Help with the catch",
-					"next": "go",
+					"icon": "fish",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -116,7 +116,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -126,8 +126,8 @@
 			"text": "Back again! The fish are jumping today.",
 			"choices": [
 				{
-					"text": "See who lives here",
-					"next": "go",
+					"text": "Explore the lake",
+					"icon": "lens",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -136,14 +136,10 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
-		},
-		"go": {
-			"mood": "joy",
-			"text": "Wonderful. Let's begin!"
 		},
 		"later": {
 			"mood": "gentle",

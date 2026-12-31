@@ -62,7 +62,7 @@
 		},
 		"hello": {
 			"mood": "joy",
-			"text": "Well, a visitor! I'm Mr. Silas. I keep the sheep up here, where the grass is sweet.",
+			"text": "Hello there! Look at that view.",
 			"next": "offer",
 			"actions": [
 				{
@@ -74,11 +74,11 @@
 		},
 		"offer": {
 			"mood": "thinking",
-			"text": "Shall we mark the trail with stones, or climb to the top?",
+			"text": "Shall we mark the trail or climb to the top?",
 			"choices": [
 				{
 					"text": "Mark the trail",
-					"next": "go",
+					"icon": "stone",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -88,7 +88,7 @@
 				},
 				{
 					"text": "Climb to the top",
-					"next": "go",
+					"icon": "mountain",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -97,7 +97,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -108,7 +108,7 @@
 			"choices": [
 				{
 					"text": "Mark the trail",
-					"next": "go",
+					"icon": "stone",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -117,7 +117,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -128,7 +128,7 @@
 			"choices": [
 				{
 					"text": "Climb to the top",
-					"next": "go",
+					"icon": "mountain",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -137,14 +137,10 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
-		},
-		"go": {
-			"mood": "joy",
-			"text": "Wonderful. Let's begin!"
 		},
 		"later": {
 			"mood": "gentle",

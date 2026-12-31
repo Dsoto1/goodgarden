@@ -120,12 +120,15 @@ func _on_line(line: Dictionary) -> void:
 		_focus.call_deferred(next)
 	else:
 		for i in choices.size():
-			# Two answers are always "yes" then "not yet"; their pictures say so.
+			# Plain replies use yes and later. Work choices have their own pictures.
 			var icon := "talk"
 			if choices.size() == 2:
 				icon = "yes" if i == 0 else "back"
 			elif choices.size() > 2 and i == choices.size() - 1:
 				icon = "back"
+			var icons: Array = line.get("icons", [])
+			if i < icons.size() and not icons[i].is_empty():
+				icon = icons[i]
 			var b := UiStyle.story_button(choices[i], i == 0, icon)
 			b.pressed.connect(Dialogue.choose.bind(i))
 			_choices.add_child(b)

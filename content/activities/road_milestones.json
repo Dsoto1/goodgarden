@@ -42,7 +42,7 @@
 			"id": "stones",
 			"primitive": "space_along_line",
 			"speaker": "amos",
-			"prompt": "Put a stone one stick away from the signpost. Then one stick away from that stone, and so on. Lay the stick down to measure.",
+			"prompt": "Tap the stick. Put a stone at its tip. Tap the stick again for the next spot.",
 			"hint": "Lay the stick next to the signpost. Where does the other end reach? Put a stone there.",
 			"markers": 4,
 			"stick_length": 170,

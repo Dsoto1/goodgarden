@@ -50,8 +50,6 @@ static func run(suite: Node) -> void:
 		suite.add_child(workspace)
 		var activity := Content.get_activity(id)
 		workspace.run(activity)
-		for line in activity.intro:
-			workspace.press_primary()
 		var board := workspace.current_step()
 		var picture: Control = board._picture if id == "home_animal_signs" else board._pictures[0]
 		var word: String = board.current_word() if id == "home_animal_signs" else board.items[0]

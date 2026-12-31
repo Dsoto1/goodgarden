@@ -344,7 +344,11 @@ static func _practice(suite: Node) -> void:
 		await suite.frames(2)
 		suite.check(ActivityRunner.workspace == null, "%s: practice stays out of the game's own work" % id)
 		suite.check(session.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return b.text != "Pause" or not b.visible), "%s: no way into the game's menu" % id)
-		session.press_primary()
+		if id == "good_samaritan":
+			suite.check(session.step_index < 0, "a story still has its cover")
+			session.press_primary()
+		else:
+			suite.check(session.step_index == 0, "a practical preview is playable at once")
 		await suite.frames(1)
 		WorldState.set_fact("guidance.gestures.drag", true)
 		WorldState.set_fact("player.name", "Somebody")

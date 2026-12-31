@@ -36,7 +36,7 @@
 			"older": {"tolerance": 18},
 			"primitive": "space_along_line",
 			"speaker": "miriam",
-			"prompt": "Put a peg one stick away from the stone. Then one stick away from that peg, and so on. Lay the stick down to measure.",
+			"prompt": "Tap the stick. Put a peg at its tip. Tap the stick again for the next spot.",
 			"hint": "Lay the stick next to the stone. Where does the other end reach? Put a peg there.",
 			"markers": 4,
 			"stick_length": 170,

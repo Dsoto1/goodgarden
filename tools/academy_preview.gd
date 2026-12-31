@@ -160,7 +160,6 @@ func _ready() -> void:
 	desk.go("lesson", {"id": "mill_flour"})
 	var session: Control = desk.practise("mill_flour", "younger", false)
 	await _frames(40)
-	session.press_primary()
 	await _frames(20)
 	await shot("20_practice")
 	session._leave()

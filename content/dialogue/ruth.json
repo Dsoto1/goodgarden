@@ -103,11 +103,11 @@
 		},
 		"lambs_offer": {
 			"mood": "gentle",
-			"text": "You came! Thank you for reading my letter. The lambs are so hungry. Would you please help me share out their hay?",
+			"text": "You came! Will you help me share this hay among the lambs?",
 			"choices": [
 				{
-					"text": "Yes, please! I'd be glad to.",
-					"next": "lambs_go",
+					"text": "Feed the lambs",
+					"icon": "sheep",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -116,14 +116,10 @@
 					]
 				},
 				{
-					"text": "Not yet, thank you.",
+					"text": "Not yet, thanks",
 					"next": "lambs_later"
 				}
 			]
-		},
-		"lambs_go": {
-			"mood": "joy",
-			"text": "Oh, thank you, dear. Come and stand by the troughs with me."
 		},
 		"lambs_later": {
 			"mood": "gentle",
@@ -150,11 +146,11 @@
 		},
 		"pond_offer": {
 			"mood": "joy",
-			"text": "Good morning, little one! Look, the dipping net is full. Would you like to help me sort what we've found?",
+			"text": "Look at our net! Shall we sort what we found in the pond?",
 			"choices": [
 				{
-					"text": "Yes, please, Mrs. Ruth!",
-					"next": "pond_go",
+					"text": "Sort the pond life",
+					"icon": "lens",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -163,14 +159,10 @@
 					]
 				},
 				{
-					"text": "Not yet, thank you.",
+					"text": "Not yet, thanks",
 					"next": "pond_later"
 				}
 			]
-		},
-		"pond_go": {
-			"mood": "joy",
-			"text": "Gently, now. They're small, and they're God's creatures too."
 		},
 		"pond_later": {
 			"mood": "gentle",

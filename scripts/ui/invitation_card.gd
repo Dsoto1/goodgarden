@@ -4,6 +4,7 @@ extends ModalPanel
 
 
 var _preview := {}
+var _start: Button
 
 
 ## For a grown-up's page: how a letter will look with this planned lesson.
@@ -64,7 +65,8 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 		spoken += _offer(LearningPlan.offer(Days.current_day, step.is_empty()))
 	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
-	var keep := UiStyle.story_button(tr("Keep it in my journal") if mark_read else tr("Close"), true, "journal" if mark_read else "yes")
+	var save_words := tr("Keep it in my journal") if mark_read else tr("Close")
+	var keep := UiStyle.story_button(tr("Later") if _start and _preview.is_empty() else save_words, not _start, "journal" if mark_read else "yes")
 	keep.pressed.connect(close)
 	var buttons := [hear, keep]
 	if not mark_read and _preview.is_empty() and Settings.get_value("guide_bird") and not step.is_empty():
@@ -77,6 +79,8 @@ func show_invitation(invitation_id: String, mark_read := true) -> void:
 	for button: Button in buttons:
 		button.add_theme_font_size_override("font_size", mini(31, button.get_theme_font_size("font_size")))
 	if _preview.is_empty():
+		if _start:
+			_focus_button.call_deferred(_start)
 		AudioService.narrate(spoken)
 
 
@@ -88,10 +92,12 @@ func show_note(item: Dictionary) -> void:
 	var spoken := title.text + "." + _offer(item, "LetterLabel")
 	var hear := UiStyle.read_button(tr("Hear it"))
 	hear.pressed.connect(func() -> void: AudioService.narrate(spoken, true))
-	var play := UiStyle.story_button(tr("Go and play"), true, "sun")
+	var play := UiStyle.story_button(tr("Later") if _start else tr("Go and play"), not _start, "back" if _start else "sun")
 	play.name = "Play"
 	play.pressed.connect(close)
 	add_buttons([hear, play]).alignment = BoxContainer.ALIGNMENT_CENTER
+	if _start:
+		_focus_button.call_deferred(_start)
 	AudioService.narrate(spoken)
 
 
@@ -100,12 +106,9 @@ func show_note(item: Dictionary) -> void:
 ## find me, we're baking bread") has nothing to open. Returns the words to read.
 func _offer(item: Dictionary, size_of := "SmallLabel") -> String:
 	var def := Content.get_activity(str(item.get("lesson", "")))
-	var line := str(item.get("words", ""))
+	var line := preload("res://scripts/academy/morning_invitation.gd").words(item)
 	if line.is_empty():
-		var title: String = tr(def.title) if def else str(item.get("title", ""))
-		if title.is_empty():
-			return ""
-		line = (tr("Come find me when you’re ready: %s") if item.get("how") == "guided" else tr("If you’d like to: %s")) % title
+		return ""
 	var row := HBoxContainer.new()
 	row.name = "Planned"
 	row.add_theme_constant_override("separation", 10)
@@ -117,12 +120,15 @@ func _offer(item: Dictionary, size_of := "SmallLabel") -> String:
 	row.add_child(words)
 	content.add_child(row)
 	if def:
-		var open := UiStyle.story_button(tr("Open"), false, "yes")
-		open.name = "OpenPlanned"
-		open.pressed.connect(func() -> void:
-			if not _preview.is_empty():
+		# Even a long family letter keeps the name and launch button together
+		# in reach. A note with only a family message has no launch button.
+		_button_rows.append(row)
+		_start = UiStyle.story_button(tr("Start"), true, "next")
+		_start.name = "OpenPlanned"
+		_start.pressed.connect(func() -> void:
+			if not _preview.is_empty() or is_queued_for_deletion():
 				return
 			close()
 			ActivityRunner.practise.call_deferred(def.id, str(item.get("level", ""))))
-		row.add_child(open)
+		row.add_child(_start)
 	return "\n" + line

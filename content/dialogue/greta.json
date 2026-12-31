@@ -62,7 +62,7 @@
 		},
 		"hello": {
 			"mood": "joy",
-			"text": "Welcome to Bellhaven! I'm Mrs. Greta. I sell spices, honey and ribbons from all over the land.",
+			"text": "Welcome to Bellhaven!",
 			"next": "offer",
 			"actions": [
 				{
@@ -74,11 +74,11 @@
 		},
 		"offer": {
 			"mood": "thinking",
-			"text": "Would you like to help me count my coins, or mind my stall?",
+			"text": "Want to count coins or give change at my stall?",
 			"choices": [
 				{
-					"text": "Count the coins",
-					"next": "go",
+					"text": "Count coins",
+					"icon": "coin",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -87,8 +87,8 @@
 					]
 				},
 				{
-					"text": "Mind the stall",
-					"next": "go",
+					"text": "Give change",
+					"icon": "scales",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -97,7 +97,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -107,8 +107,8 @@
 			"text": "Hello again, my dear! Bellhaven is busy today.",
 			"choices": [
 				{
-					"text": "Count the coins",
-					"next": "go",
+					"text": "Count coins",
+					"icon": "coin",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -117,7 +117,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -127,8 +127,8 @@
 			"text": "Hello again, my dear! Bellhaven is busy today.",
 			"choices": [
 				{
-					"text": "Mind the stall",
-					"next": "go",
+					"text": "Give change",
+					"icon": "scales",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -137,14 +137,10 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
-		},
-		"go": {
-			"mood": "joy",
-			"text": "Wonderful. Let's begin!"
 		},
 		"later": {
 			"mood": "gentle",

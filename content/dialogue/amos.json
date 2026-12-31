@@ -154,8 +154,8 @@
 			"text": "My offcut box is a muddle! Would you help me sort the wooden shapes?",
 			"choices": [
 				{
-					"text": "Yes, I'd love to help!",
-					"next": "go",
+					"text": "Sort the shapes",
+					"icon": "shapes",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -164,7 +164,7 @@
 					]
 				},
 				{
-					"text": "Not yet, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -174,8 +174,8 @@
 			"text": "Mrs. Ruth's window needs new panes. Shall we fit them together?",
 			"choices": [
 				{
-					"text": "Yes, I'd love to help!",
-					"next": "go",
+					"text": "Fit the glass",
+					"icon": "window",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -184,7 +184,7 @@
 					]
 				},
 				{
-					"text": "Not yet, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -194,8 +194,8 @@
 			"text": "My hands are all gluey. Would you read my note and fetch what I need?",
 			"choices": [
 				{
-					"text": "Yes, I'd love to help!",
-					"next": "go",
+					"text": "Fetch supplies",
+					"icon": "box",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -204,7 +204,7 @@
 					]
 				},
 				{
-					"text": "Not yet, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -214,8 +214,8 @@
 			"text": "These planks are all jumbled. Can you line them up, shortest to longest?",
 			"choices": [
 				{
-					"text": "Yes, I'd love to help!",
-					"next": "go",
+					"text": "Sort the planks",
+					"icon": "measure",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -224,7 +224,7 @@
 					]
 				},
 				{
-					"text": "Not yet, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -234,8 +234,8 @@
 			"text": "The pieces for the birdhouse are ready. Shall we build it?",
 			"choices": [
 				{
-					"text": "Yes, I'd love to help!",
-					"next": "go",
+					"text": "Build a birdhouse",
+					"icon": "bird",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -244,14 +244,10 @@
 					]
 				},
 				{
-					"text": "Not yet, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
-		},
-		"go": {
-			"mood": "joy",
-			"text": "Splendid! Roll up your sleeves."
 		},
 		"later": {
 			"mood": "gentle",

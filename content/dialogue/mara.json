@@ -62,7 +62,7 @@
 		},
 		"hello": {
 			"mood": "joy",
-			"text": "Ahoy there! I'm Captain Mara, and that's my ship, the Dove. We sail to the islands and back.",
+			"text": "Ahoy, shipmate! Welcome aboard the Dove.",
 			"next": "offer",
 			"actions": [
 				{
@@ -73,11 +73,11 @@
 			]
 		},
 		"offer": {
-			"text": "Will you help me load the ship's stores, or sort the fishing boats' catch?",
+			"text": "Shall we load the ship or sort the catch?",
 			"choices": [
 				{
-					"text": "Load the stores",
-					"next": "go",
+					"text": "Load the ship",
+					"icon": "boat",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -87,7 +87,7 @@
 				},
 				{
 					"text": "Sort the catch",
-					"next": "go",
+					"icon": "fish",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -96,7 +96,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -106,8 +106,8 @@
 			"text": "Ahoy, shipmate! Fair winds today.",
 			"choices": [
 				{
-					"text": "Load the stores",
-					"next": "go",
+					"text": "Load the ship",
+					"icon": "boat",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -116,7 +116,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -127,7 +127,7 @@
 			"choices": [
 				{
 					"text": "Sort the catch",
-					"next": "go",
+					"icon": "fish",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -136,14 +136,10 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
-		},
-		"go": {
-			"mood": "joy",
-			"text": "Wonderful. Let's begin!"
 		},
 		"later": {
 			"mood": "gentle",

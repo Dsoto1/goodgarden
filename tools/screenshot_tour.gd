@@ -41,17 +41,11 @@ func _ready() -> void:
 	main.world.rig.release_focus()
 	await _at("garden_miriam", Vector3(-2.2, 0, 0.2))
 	Interaction.interact(miriam.talk)
-	Dialogue.advance()
 	await _settle(30)
 	await shot("05_dialogue")
 	Dialogue.choose(0)
-	Dialogue.advance()
 	await _settle(40)
 	var ws := ActivityRunner.workspace
-	ws.press_primary()
-	await _settle(5)
-	ws.press_primary()
-	await _settle(10)
 	var spacing := ws.current_step()
 	var t: Array[float] = spacing.required_positions()
 	for i in spacing.markers.size():
@@ -78,8 +72,6 @@ func _ready() -> void:
 	main.start_activity_here("home_set_table", Vector3(1.6, 0.8, -1.2))
 	await _settle(30)
 	ws = ActivityRunner.workspace
-	ws.press_primary()
-	await _settle(10)
 	var m := ws.current_step()
 	for i in 4:
 		var slot: DropSlot = m.slots[i]

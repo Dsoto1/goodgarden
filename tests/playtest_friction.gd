@@ -107,15 +107,35 @@ static func run(suite: Node) -> void:
 	room.queue_free()
 	await suite.frames()
 
-	# --- Coming back to work is one tap --------------------------------------
+	# Every pictured invitation has one real choice. No hidden "next"
+	# directing a child to a thank-you screen after already accepting.
+	var detours: Array[String] = []
+	for who: String in Content.dialogue:
+		var nodes: Dictionary = Content.dialogue[who].nodes
+		for id: String in nodes:
+			var node: Dictionary = nodes[id]
+			for reply: Dictionary in node.get("choices", []):
+				for action: Dictionary in reply.get("actions", []):
+					if action.op == "start_activity" and (reply.has("next") or str(reply.get("icon", "")).is_empty()):
+						detours.append(who + "/" + id)
+	suite.eq(detours, [], "pictured job choices start the work")
+	# The very first touch can be on the measuring stick. Returning to the
+	# lesson works the same way, with no synthetic completion or hint.
 	var def := Content.get_activity("garden_bean_row")
 	var key := "activity.garden_bean_row.last_day"
 	var had: Variant = WorldState.get_fact(key, null)
 	WorldState.clear_fact(key)
-	suite.eq(ActivityWorkspace.intro_lines(def).size(), def.intro.size(), "the first time, every opening line is shown")
-	WorldState.set_fact(key, 1)
-	var again := ActivityWorkspace.intro_lines(def)
-	suite.check(def.intro.size() > 1 and again.size() < def.intro.size() and again.back() == def.intro.back(), "coming back skips to the last opening line")
+	for visit in 2:
+		if visit:
+			WorldState.set_fact(key, 1)
+		var board := ActivityWorkspace.new()
+		suite.add_child(board)
+		board.run(def)
+		suite.check(board.step_index == 0 and board.current_step() != null, "the bean row opens ready on visit %d" % (visit + 1))
+		suite.check(board.prompt_text() == TranslationServer.translate(def.steps[0].prompt) and board._hint_button.visible, "instruction and Show me are already available")
+		suite.check(board.results.is_empty() and not board.current_step().is_done, "the child still does the work")
+		board.queue_free()
+		await suite.frames()
 	if had == null:
 		WorldState.clear_fact(key)
 	else:

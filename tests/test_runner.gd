@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10465 # excludes the check of this count itself
+const MIN_CHECKS := 10478 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1691,12 +1691,10 @@ func test_vertical_slice_end_to_end() -> void:
 	check(Discovery.is_discovered("garden"), "garden discovered by walking there")
 	check(Dialogue.is_active(), "conversation started")
 	check(world.player.model._look_target != null and world.rig._focus.distance < 4.0, "the child looks up at Miriam in the close view")
-	Dialogue.advance() # "You found my letter."
 	check(Dialogue.current_line()["choices"].size() == 2, "Miriam offers a choice")
 	Dialogue.choose(0)
-	Dialogue.advance()
 	await frames(3)
-	check(ActivityRunner.is_running(), "planting activity started from conversation")
+	check(ActivityRunner.is_running() and ActivityRunner.workspace.step_index == 0, "planting is playable right after yes")
 	check(world.player.model._look_target == null and miriam.model._conversation_turn == 0, "the conversation releases both poses")
 	eq(GameState.mode(), GameState.Mode.ACTIVITY, "activity mode")
 
@@ -1943,14 +1941,13 @@ func test_vertical_slice_end_to_end() -> void:
 		Dialogue.advance()
 	eq(Dialogue.current_line()["choices"].size(), 2, "Tobias asks for help with the bread")
 	Dialogue.choose(0)
-	Dialogue.advance()
 	await frames(3)
 	check(ActivityRunner.is_running(), "bread activity started from conversation")
 	if ActivityRunner.is_running():
 		ws = ActivityRunner.workspace
 		await _play_intro(ws)
 		var fill := ws.current_step()
-		check(fill != null, "basket step begins after Tobias's introduction")
+		check(fill != null, "Tobias has the baskets ready")
 		if fill == null:
 			return
 		var baskets: Array[DropSlot] = fill.holes
@@ -2903,11 +2900,9 @@ func _start_by_talking(dialogue_id: String) -> bool:
 		guard += 1
 	check(Dialogue.is_active() and Dialogue.current_line()["choices"].size() == 2, "%s politely asks for help" % dialogue_id)
 	if guard == 0:
-		check(str(Dialogue.current_line()["choices"][0]).begins_with("Hello!"), "the child greets %s before answering" % dialogue_id)
+		check(Dialogue.current_line().greeting and not Dialogue.current_line().icons[0].is_empty(), "%s greets the child and offers pictured work" % dialogue_id)
 	Dialogue.choose(0)
-	if Dialogue.is_active():
-		eq(Dialogue.current_line()["reply"], "Let's begin!", "no goodbye when work together follows")
-	Dialogue.advance()
+	check(not Dialogue.is_active() and ActivityRunner.workspace != null and ActivityRunner.workspace.step_index == 0, "one yes opens the first board without a confirmation")
 	await frames(3)
 	check(ActivityRunner.is_running(), "the work starts after saying yes")
 	if not ActivityRunner.is_running():

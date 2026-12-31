@@ -12,8 +12,8 @@ signal conversation_started(dialogue_id: String)
 ##  "greeting": bool, "reply": String}. "reply" is what the child says to move on (the Next
 ## button): a greeting the first time they meet a grown-up each day, a goodbye
 ## on the last line ("Let's begin!" when work together follows), or a node's
-## own "reply" ("You're welcome, Ruth!"). Choices on a first meeting begin
-## with "Hello!".
+## own "reply" ("You're welcome, Ruth!"). Job choices carry their own
+## pictures and short verbs. The neighbour greets the child above them.
 signal line_shown(line: Dictionary)
 signal conversation_ended(dialogue_id: String)
 ## A grown-up the child already heard out today waves instead of talking.
@@ -127,9 +127,29 @@ func _show(node_id: String) -> void:
 		push_warning("Dialogue: '%s' has no node '%s'" % [active_id, node_id])
 		end()
 		return
-	_node = nodes[node_id]
+	_node = opening(nodes, node_id) if _first_line else nodes[node_id]
 	_run_actions(_node.get("actions", []))
 	line_shown.emit(_line_for(_node))
+
+
+## Let a neighbour greet the child and offer a job on the same page.
+## Join only a plain question from the same speaker. Keep the greeting's
+## own actions (e.g. first meeting) and never change the shared dialogue.
+static func opening(nodes: Dictionary, id: String) -> Dictionary:
+	var first: Dictionary = nodes[id]
+	if not first.has("next") or first.has("choices") or first.has("reply") or first.has("speaker"):
+		return first
+	var offer: Dictionary = nodes.get(first.next, {})
+	if not offer.has("choices") or not offer.keys().all(func(k: String) -> bool: return k in ["text", "mood", "choices"]):
+		return first
+	for choice: Dictionary in offer.choices:
+		if choice.get("actions", []).any(func(a: Dictionary) -> bool: return a.get("op") == "start_activity"):
+			var joined := first.duplicate()
+			joined.erase("next")
+			joined["question"] = offer.text
+			joined["choices"] = offer.choices
+			return joined
+	return first
 
 
 ## Manners are part of every conversation: the child greets each grown-up the
@@ -163,14 +183,23 @@ func _mark_greeted() -> void:
 func _line_for(node: Dictionary) -> Dictionary:
 	var speaker := str(node.get("speaker", _data.get("speaker", "")))
 	var choices: Array[String] = []
-	# A grown-up who opens with a question still gets a greeting first.
+	var icons: Array[String] = []
+	var words := tr(str(node.get("text", "")))
+	if node.has("question"):
+		words += " " + tr(str(node.question))
+	# Keep the greeting above a pictured choice instead of repeating it
+	# inside every button. Plain conversation still uses a spoken reply.
 	var greet := _first_line and speaker != "narrator" and not speaker.is_empty() and not _greeted_today(speaker)
-	for c: Dictionary in node.get("choices", []):
-		choices.append((tr("Hello!") + " " if greet else "") + tr(str(c.get("text", ""))))
+	var replies: Array = node.get("choices", [])
+	var hello := greet and not replies.any(func(c: Dictionary) -> bool: return c.has("icon"))
+	for c: Dictionary in replies:
+		icons.append(str(c.get("icon", "")))
+		choices.append((tr("Hello!") + " " if hello else "") + tr(str(c.get("text", ""))))
 	return {
 		"speaker": speaker,
 		"name": character_name(speaker),
-		"text": tr(str(node.get("text", ""))),
+		"text": words,
+		"icons": icons,
 		"greeting": greet,
 		"mood": str(node.get("mood", "smile")),
 		"choices": choices,

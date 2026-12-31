@@ -49,12 +49,14 @@ func _dialogue() -> void:
 	for speaker: String in Content.dialogue:
 		var nodes: Dictionary = Content.dialogue[speaker].nodes
 		for key: String in nodes:
-			var line: Dictionary = nodes[key]
+			var line := Dialogue.opening(nodes, key)
 			var choices := []
+			var icons := []
 			for reply: Dictionary in line.get("choices", []):
+				icons.append(reply.get("icon", ""))
 				choices.append("Hello! " + str(reply.text))
 			box._on_line({"speaker": speaker, "name": Dialogue.character_name(speaker),
-				"text": line.get("text", ""), "choices": choices, "reply": Dialogue._reply_for(line, speaker)})
+				"text": (str(line.get("text", "")) + " " + str(line.get("question", ""))).strip_edges(), "icons": icons, "choices": choices, "reply": Dialogue._reply_for(line, speaker)})
 			await _settle()
 			_lines += 1
 			if not _page.get_global_rect().grow(1).encloses(box._panel.get_global_rect()):
@@ -67,6 +69,8 @@ func _activity(work: ActivityDefinition, key: String) -> void:
 	var workspace := ActivityWorkspace.new()
 	_page.add_child(workspace)
 	workspace.run(work)
+	if not work.is_reflection() and (workspace.step_index != 0 or not workspace.step or workspace.prompt_text().is_empty()):
+		_fail(key, "must open directly on the first instruction and board")
 	var intro := 0
 	while workspace.step_index < 0:
 		if intro >= 20:

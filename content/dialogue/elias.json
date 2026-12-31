@@ -62,7 +62,7 @@
 		},
 		"hello": {
 			"mood": "joy",
-			"text": "Peace be with you, young traveller. I am Brother Elias. Welcome to our home.",
+			"text": "Peace be with you, young traveller.",
 			"next": "offer",
 			"actions": [
 				{
@@ -74,11 +74,11 @@
 		},
 		"offer": {
 			"mood": "gentle",
-			"text": "Would you like to help copy a page, or learn about the old maps today?",
+			"text": "Shall we copy a page or read a map?",
 			"choices": [
 				{
-					"text": "Help with the manuscript.",
-					"next": "go",
+					"text": "Copy a page",
+					"icon": "book",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -87,8 +87,8 @@
 					]
 				},
 				{
-					"text": "Tell me about the maps.",
-					"next": "go",
+					"text": "Read a map",
+					"icon": "map",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -97,7 +97,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -107,8 +107,8 @@
 			"text": "Welcome back, my friend. The garden is lovely today, isn't it?",
 			"choices": [
 				{
-					"text": "Help with the manuscript.",
-					"next": "go",
+					"text": "Copy a page",
+					"icon": "book",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -117,7 +117,7 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
@@ -127,8 +127,8 @@
 			"text": "Welcome back, my friend. The garden is lovely today, isn't it?",
 			"choices": [
 				{
-					"text": "Tell me about the maps.",
-					"next": "go",
+					"text": "Read a map",
+					"icon": "map",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -137,14 +137,10 @@
 					]
 				},
 				{
-					"text": "Not now, thank you.",
+					"text": "Not yet, thanks",
 					"next": "later"
 				}
 			]
-		},
-		"go": {
-			"mood": "joy",
-			"text": "Wonderful. Let's begin!"
 		},
 		"later": {
 			"mood": "gentle",

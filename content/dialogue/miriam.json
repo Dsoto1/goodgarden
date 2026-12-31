@@ -133,17 +133,17 @@
 		},
 		"no_letter": {
 			"mood": "joy",
-			"text": "Oh! Good morning! I left a letter for you at your house, but here you are anyway.",
+			"text": "Oh! Good morning! I saved you some seeds.",
 			"next": "plant_offer"
 		},
 		"greet": {"mood": "joy", "text": "Good morning, my friend! You found my letter.", "next": "plant_offer"},
 		"plant_offer": {
 			"mood": "gentle",
-			"text": "The soil is warm, and these bean seeds are waiting for a home. Will you plant the row with me?",
+			"text": "Shall we plant these beans together?",
 			"choices": [
 				{
-					"text": "Yes, please! Let's plant.",
-					"next": "plant_go",
+					"text": "Yes, please!",
+					"icon": "seedling",
 					"actions": [
 						{"op": "start_activity", "id": "garden_bean_row"}
 					]
@@ -151,7 +151,6 @@
 				{"text": "Not yet, thank you.", "next": "later"}
 			]
 		},
-		"plant_go": {"mood": "joy", "text": "Wonderful. Come, kneel down here beside me."},
 		"later": {"mood": "gentle", "text": "That's all right. The seeds will wait. Come back whenever you're ready."},
 		"after_planting": {"mood": "joy", "text": "Look at our neat row! Now the beans need sun, rain, and time.", "next": "after_planting_2"},
 		"after_planting_2": {"mood": "gentle", "text": "If you'd like a quiet place, the chapel is just over the bridge, beside the village."},
@@ -211,11 +210,11 @@
 		},
 		"orchard_offer": {
 			"mood": "joy",
-			"text": "There you are! Here are our three little apple trees. Would you please help me plant them in a row?",
+			"text": "Three little apple trees! Will you help me plant them?",
 			"choices": [
 				{
-					"text": "Yes, please, Miss Miriam!",
-					"next": "orchard_go",
+					"text": "Yes, please!",
+					"icon": "tree",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -229,21 +228,17 @@
 				}
 			]
 		},
-		"orchard_go": {
-			"mood": "joy",
-			"text": "Thank you! Bring the long stick, and we'll start."
-		},
 		"orchard_later": {
 			"mood": "gentle",
 			"text": "That's all right. The trees will wait here in their bundle."
 		},
 		"card_offer": {
 			"mood": "gentle",
-			"text": "Mrs. Ruth has been so kind to us. Shall we make her a thank-you card, with the flowers I pressed?",
+			"text": "Shall we make Mrs. Ruth a card with my pressed flowers?",
 			"choices": [
 				{
-					"text": "Yes, please! Let's make one.",
-					"next": "card_go",
+					"text": "Yes, please!",
+					"icon": "card",
 					"actions": [
 						{
 							"op": "start_activity",
@@ -256,10 +251,6 @@
 					"next": "card_later"
 				}
 			]
-		},
-		"card_go": {
-			"mood": "joy",
-			"text": "Lovely. Gentle fingers, now. Pressed flowers are delicate."
 		},
 		"card_later": {
 			"mood": "gentle",
