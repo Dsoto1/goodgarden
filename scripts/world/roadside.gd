@@ -272,14 +272,17 @@ func _traveller(t: Array) -> void:
 	var pet := Wanderer.new().setup(AnimalModel.make(kind), int(t[1] * 7) + 3)
 	pet.position = s["pos"] + Vector3(s["dir"].x, 0, s["dir"].y) * 1.4
 	if road == FARM:
-		pet.position.y = Terrain.height(pet.position.x, pet.position.z)
+		# Across the lane she has a silhouette of her own even when
+		# we are looking up the hill from just behind the drover.
+		pet.position = spot(FARM, t[1] + 1.4, 2.42).pos
 	pet.radius = 0.42 if road == FARM else 0.8
 	pet.speed = 0.3
 	pet.pause_range = Vector2(4, 10)
 	add_child(pet)
 	_along.append([pet, t[0], t[1]])
 	if kind == "sheep":
-		AnimalMoments.pettable(pet, "Pet the sheep", ["The old ewe leans into your hand. Baa!", "Her wool is thick and soft and warm."], "sheep")
+		var ewe := AnimalMoments.pettable(pet, "Pet the sheep", ["The old ewe leans into your hand. Baa!", "Her wool is thick and soft and warm."], "sheep")
+		ewe.leaves_room = road == FARM
 	else:
 		AnimalMoments.pettable(pet, "Pet the dog", ["The sheepdog sits and offers a paw!", "She wags her whole body. What a good dog."], "dog", -10.0)
 

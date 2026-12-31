@@ -1,7 +1,7 @@
 extends Node
 ## Farm Road with real screen-touch events. Use a disposable XDG_DATA_HOME.
 ## godot --fixed-fps 30 --resolution 960x720 res://tools/farm_walk.tscn \
-##   -- --out=/tmp/farm [--signs | --letter] [--still] [--winter] [--no-pictures]
+##   -- --out=/tmp/farm [--signs | --letter | --detour] [--still] [--winter] [--no-pictures]
 
 var world: World
 var out := "user://road"
@@ -38,7 +38,7 @@ func _ready() -> void:
 	await _wait(65)
 	for c in main.find_children("*", "ModalPanel", true, false):
 		c.close()
-	if "--letter" in args:
+	if "--letter" in args or "--detour" in args:
 		var letter := InvitationCard.new()
 		main._overlay_root.add_child(letter)
 		letter.show_invitation(Invitations.pending_id)
@@ -46,6 +46,11 @@ func _ready() -> void:
 		await _shot("letter")
 		var walk := letter.find_child("WalkFarm", true, false) as Button
 		await _touch(walk.get_global_rect().get_center())
+		if "--detour" in args:
+			await _detour()
+			print("DETOUR ", "FAIL" if failed else "PASS")
+			get_tree().quit(int(failed))
+			return
 		for i in 900:
 			if world.player.walk_goal() == null:
 				break
@@ -104,6 +109,43 @@ func _ready() -> void:
 		await _shot("fail")
 	print("WALK ", "FAIL" if failed else "PASS", " ", taps, " touches at ", world.player.global_position, " max turn ", fastest)
 	get_tree().quit(int(failed))
+
+
+## Choose the ewe halfway through Hannah's walk. Her patch and the
+## drover's used to overlap when the child came up the hill.
+func _detour() -> void:
+	for frame in 800:
+		if world.player.global_position.z > 41.0:
+			break
+		await _wait(1)
+	await _shot("verges")
+	var road: Roadside = world.get_node("Roadside")
+	var ewe: Interactable
+	for it: Interactable in road.find_children("*", "Interactable", true, false):
+		if "animals.sheep.petted_day" in it.guide_jobs:
+			ewe = it
+			break
+	if not ewe or world.player.walk_goal() == null:
+		failed = true
+		return
+	for it: Interactable in [ewe, road._talk[Roadside.FARM]]:
+		var aim := it.global_position + Vector3.UP * (.46 if it == ewe else 1.0)
+		var pos := world.rig.camera.unproject_position(aim)
+		if world.player._thing_at(pos) != it or not get_viewport().get_visible_rect().has_point(pos):
+			print("Cannot reach ", it.prompt)
+			failed = true
+			return
+		await _touch(pos)
+		for frame in 160:
+			if world.player.walk_goal() == null:
+				break
+			await _wait(1)
+		await _wait(16)
+		await _shot("pet" if it == ewe else "hello")
+		if world.player.walk_goal() != null or world.player.global_position.distance_to(it.global_position) > it.reach + .35:
+			failed = true
+	if WorldState.get_fact("animals.sheep.petted_day", -1) != Days.current_day:
+		failed = true
 
 
 func _go(point: Vector3) -> void:

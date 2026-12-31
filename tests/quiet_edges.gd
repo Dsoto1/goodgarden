@@ -85,7 +85,11 @@ static func run(suite: Node, main: Main) -> void:
 	var full := true
 	for i in Terrain.ROADS.size():
 		full = full and is_equal_approx(roads.painted()[i], Roads.road_length(i))
-	suite.check(full and Roads.segments(roads.painted()).size() == Terrain.road_segments().size(), "in the end every road is there")
+	# The paint adds the cottage turn ahead of the first farm segment.
+	# Every road still fits in the terrain shader's roads[48].
+	var painted := Roads.segments(roads.painted())
+	var expected := Terrain.road_segments().size() + Roads.CART_TURN.size()
+	suite.check(full and painted.size() == expected and painted.size() <= 48, "in the end every road and the cottage turn are there")
 	suite.check(roadside.get_node("Signpost_coast").visible and not roadside.get_node("FirstSign").visible, "and every sign")
 
 	# A parade that opens Bellhaven early: the mist rolls close, then lifts.
