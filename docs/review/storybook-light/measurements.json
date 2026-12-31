@@ -1,0 +1,457 @@
+{
+  "before": {
+    "commit": "144f6c5867b6f7f97671a477bb626e490f9d90cb",
+    "views": {
+      "porch": {
+        "draws": 816,
+        "frame_ms": [
+          873.505,
+          1288.705,
+          1835.057,
+          1253.384,
+          1719.315,
+          2167.186,
+          2347.346,
+          1754.138,
+          1477.039
+        ],
+        "mood": "outdoor",
+        "primitives": 869006,
+        "shadows": 0,
+        "view": "porch"
+      },
+      "garden": {
+        "draws": 793,
+        "frame_ms": [
+          992.503,
+          1034.221,
+          829.597,
+          900.245,
+          856.74,
+          838.341,
+          824.476,
+          930.134,
+          834.674
+        ],
+        "mood": "outdoor",
+        "primitives": 839199,
+        "shadows": 0,
+        "view": "garden"
+      },
+      "square": {
+        "draws": 476,
+        "frame_ms": [
+          2295.085,
+          1612.651,
+          1064.393,
+          1170.993,
+          1222.065,
+          1124.725,
+          1524.681,
+          1325.812,
+          1339.372
+        ],
+        "mood": "outdoor",
+        "primitives": 716844,
+        "shadows": 0,
+        "view": "square"
+      },
+      "chapel": {
+        "draws": 222,
+        "frame_ms": [
+          730.064,
+          690.926,
+          636.214,
+          710.324,
+          571.954,
+          541.491,
+          569.113,
+          607.072,
+          530.725
+        ],
+        "mood": "chapel",
+        "primitives": 241138,
+        "shadows": 0,
+        "view": "chapel"
+      },
+      "farm": {
+        "draws": 260,
+        "frame_ms": [
+          567.763,
+          609.288,
+          538.766,
+          550.048,
+          543.584,
+          674.138,
+          648.254,
+          780.146,
+          853.335
+        ],
+        "mood": "outdoor",
+        "primitives": 317628,
+        "shadows": 0,
+        "view": "farm"
+      },
+      "kitchen": {
+        "draws": 344,
+        "frame_ms": [
+          621.299,
+          590.186,
+          641.705,
+          794.821,
+          714.364,
+          757.376,
+          1217.529,
+          718.899,
+          710.343
+        ],
+        "mood": "home",
+        "primitives": 364402,
+        "shadows": 0,
+        "view": "kitchen"
+      },
+      "golden": {
+        "draws": 787,
+        "frame_ms": [
+          982.602,
+          1350.815,
+          1249.628,
+          1317.051,
+          909.748,
+          1306.623,
+          939.746,
+          1009.567,
+          843.72
+        ],
+        "mood": "outdoor",
+        "primitives": 802533,
+        "shadows": 0,
+        "view": "golden"
+      },
+      "dusk": {
+        "draws": 443,
+        "frame_ms": [
+          1150.086,
+          1151.556,
+          1181.241,
+          1227.287,
+          1585.789,
+          1327.808,
+          1329.466,
+          1143.477,
+          1197.48
+        ],
+        "mood": "outdoor",
+        "primitives": 700823,
+        "shadows": 0,
+        "view": "dusk"
+      },
+      "night": {
+        "draws": 444,
+        "frame_ms": [
+          2269.44,
+          1889.295,
+          1240.164,
+          1080.044,
+          972.314,
+          1014.895,
+          1057.716,
+          1152.312,
+          1144.618
+        ],
+        "mood": "outdoor",
+        "primitives": 705216,
+        "shadows": 0,
+        "view": "night"
+      },
+      "snow": {
+        "draws": 531,
+        "frame_ms": [
+          1331.008,
+          1593.303,
+          1333.243,
+          1311.424,
+          1490.843,
+          1650.598,
+          1507.344,
+          1600.2,
+          1592.91
+        ],
+        "mood": "outdoor",
+        "primitives": 793599,
+        "shadows": 0,
+        "view": "snow"
+      }
+    }
+  },
+  "after": {
+    "commit": "3ac271f221780ee15e1cc0698de1fca39d1d6a76",
+    "views": {
+      "porch": {
+        "draws": 816,
+        "frame_ms": [
+          1411.412,
+          1408.552,
+          1810.66,
+          1311.946,
+          1884.903,
+          1208.975,
+          1645.851,
+          1042.247,
+          951.048
+        ],
+        "mood": "outdoor",
+        "primitives": 869006,
+        "shadows": 0,
+        "view": "porch"
+      },
+      "garden": {
+        "draws": 793,
+        "frame_ms": [
+          803.323,
+          911.775,
+          905.714,
+          871.851,
+          932.912,
+          1238.622,
+          1011.069,
+          1452.358,
+          1225.619
+        ],
+        "mood": "outdoor",
+        "primitives": 839199,
+        "shadows": 0,
+        "view": "garden"
+      },
+      "square": {
+        "draws": 476,
+        "frame_ms": [
+          1923.138,
+          1603.847,
+          1470.133,
+          1497.809,
+          1484.469,
+          1724.693,
+          1700.297,
+          1552.142,
+          1695.194
+        ],
+        "mood": "outdoor",
+        "primitives": 716844,
+        "shadows": 0,
+        "view": "square"
+      },
+      "chapel": {
+        "draws": 222,
+        "frame_ms": [
+          609.17,
+          539.164,
+          438.224,
+          431.085,
+          482.367,
+          889.02,
+          659.522,
+          892.494,
+          577.005
+        ],
+        "mood": "chapel",
+        "primitives": 241138,
+        "shadows": 0,
+        "view": "chapel"
+      },
+      "farm": {
+        "draws": 260,
+        "frame_ms": [
+          1187.465,
+          869.002,
+          1126.625,
+          1269.805,
+          606.739,
+          801.675,
+          569.252,
+          551.959,
+          569.149
+        ],
+        "mood": "outdoor",
+        "primitives": 317628,
+        "shadows": 0,
+        "view": "farm"
+      },
+      "kitchen": {
+        "draws": 344,
+        "frame_ms": [
+          927.392,
+          880.818,
+          1057.317,
+          898.766,
+          602.602,
+          529.457,
+          542.497,
+          556.58,
+          659.268
+        ],
+        "mood": "home",
+        "primitives": 364402,
+        "shadows": 0,
+        "view": "kitchen"
+      },
+      "golden": {
+        "draws": 787,
+        "frame_ms": [
+          1177.519,
+          1329.393,
+          1019.372,
+          1077.345,
+          1048.198,
+          1125.475,
+          1427.55,
+          1424.075,
+          1434.915
+        ],
+        "mood": "outdoor",
+        "primitives": 802533,
+        "shadows": 0,
+        "view": "golden"
+      },
+      "dusk": {
+        "draws": 443,
+        "frame_ms": [
+          2135.726,
+          2552.747,
+          2221.401,
+          1752.782,
+          1478.011,
+          1079.303,
+          1308.174,
+          1387.638,
+          1454.425
+        ],
+        "mood": "outdoor",
+        "primitives": 700823,
+        "shadows": 0,
+        "view": "dusk"
+      },
+      "night": {
+        "draws": 444,
+        "frame_ms": [
+          1172.243,
+          1105.626,
+          1298.163,
+          1897.226,
+          1213.056,
+          1138.159,
+          1467.222,
+          1230.736,
+          1323.515
+        ],
+        "mood": "outdoor",
+        "primitives": 705216,
+        "shadows": 0,
+        "view": "night"
+      },
+      "snow": {
+        "draws": 531,
+        "frame_ms": [
+          1405.374,
+          1061.775,
+          1114.894,
+          1367.15,
+          1651.199,
+          1763.948,
+          1726.09,
+          1381.222,
+          2052.566
+        ],
+        "mood": "outdoor",
+        "primitives": 793599,
+        "shadows": 0,
+        "view": "snow"
+      }
+    }
+  },
+  "fallback": {
+    "commit": "3ac271f221780ee15e1cc0698de1fca39d1d6a76",
+    "views": {
+      "porch": {
+        "draws": 536,
+        "frame_ms": [],
+        "mood": "outdoor",
+        "primitives": 519980,
+        "shadows": 0,
+        "view": "porch"
+      },
+      "garden": {
+        "draws": 535,
+        "frame_ms": [],
+        "mood": "outdoor",
+        "primitives": 532984,
+        "shadows": 0,
+        "view": "garden"
+      },
+      "square": {
+        "draws": 303,
+        "frame_ms": [],
+        "mood": "outdoor",
+        "primitives": 439975,
+        "shadows": 0,
+        "view": "square"
+      },
+      "chapel": {
+        "draws": 87,
+        "frame_ms": [],
+        "mood": "chapel",
+        "primitives": 89932,
+        "shadows": 0,
+        "view": "chapel"
+      },
+      "farm": {
+        "draws": 173,
+        "frame_ms": [],
+        "mood": "outdoor",
+        "primitives": 194663,
+        "shadows": 0,
+        "view": "farm"
+      },
+      "kitchen": {
+        "draws": 156,
+        "frame_ms": [],
+        "mood": "home",
+        "primitives": 142872,
+        "shadows": 0,
+        "view": "kitchen"
+      },
+      "golden": {
+        "draws": 557,
+        "frame_ms": [],
+        "mood": "outdoor",
+        "primitives": 565010,
+        "shadows": 0,
+        "view": "golden"
+      },
+      "dusk": {
+        "draws": 301,
+        "frame_ms": [],
+        "mood": "outdoor",
+        "primitives": 438839,
+        "shadows": 0,
+        "view": "dusk"
+      },
+      "night": {
+        "draws": 300,
+        "frame_ms": [],
+        "mood": "outdoor",
+        "primitives": 438695,
+        "shadows": 0,
+        "view": "night"
+      },
+      "snow": {
+        "draws": 352,
+        "frame_ms": [],
+        "mood": "outdoor",
+        "primitives": 490307,
+        "shadows": 0,
+        "view": "snow"
+      }
+    }
+  }
+}

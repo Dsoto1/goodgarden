@@ -4,6 +4,12 @@ Three ways to get The Good Garden onto a tablet for playtesting. All of them
 play the same game as the desktop builds; touch works everywhere (tap to walk
 and use, drag pieces, hold a button to hear it).
 
+## Light in the valley (`3ac271f`)
+
+[Matched views and measurements](review/STORYBOOK_LIGHT.md) cover Balanced at the garden, the cottage, the square, the chapel and the farm. The same study can force the shadow map off. It records the work submitted to the renderer and software frame times.
+
+For the next physical check, use the same tablet and Safari version for both builds. Use a disposable garden and keep the screen orientation, Auto setting and weather the same. After one warm-up walk, time three trips from the cottage past the planted beds and through the square, then into the chapel and out to the farm. Record median and slowest 5% frame times, detail changes and any visible hitch at a doorway. Check the child’s face in passing shade, the path around the stalls, and the Home arrow at the farm.
+
 ## The scrapbook and the pause menu
 
 Tap **Backpack → Scrapbook**. Choose a picture. If the book is empty, pick a picture to start it. With one memory the page opens directly. Pause shows the newest picture. Tap it there to open the same page. **My daily journal** goes to the original letters and activities.
