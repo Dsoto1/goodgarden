@@ -2,6 +2,8 @@
 
 [Play The Good Garden](https://toshiroplay.com/play/the-good-garden/) · [How a lesson begins](ACTIVITY_STARTS.md)
 
+**The farm has moved.** The rest of this page describes the original release. [The second Monday](MONDAY_FARM.md) shows where to find the three baskets and how to get back.
+
 ## One last move
 
 In **Bread for Every Family**, try **Done** while a loaf is still on the tray. The child can keep playing. Once the five baskets each have three loaves, **Done** records the lesson immediately. The board stays just long enough to see the result. No closing pages, no unrelated invitation to Lantern Night and no button to dismiss.

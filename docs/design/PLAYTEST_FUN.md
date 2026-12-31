@@ -31,7 +31,7 @@ Less motion version; read-aloud never speaks a name the child typed.
 
 ## 1. My pets
 
-[31 December update with screenshots](../review/RIVER_FARM.md). The Village Farm follows the lane beyond the sheepfold. Tap a basket to offer an apple to a pig, hay to a cow or a carrot to the horse. A pat can bring home a little companion. **Looks** lets the child turn the model by dragging, even with less motion. The larger Farmlands are still a separate later destination.
+[The second Monday in pictures](../review/MONDAY_FARM.md). From day 8 use Farm on the map or follow the road south from the valley and around to the west. The animals from the original [village pens](../review/RIVER_FARM.md) live on Hannah’s farm. Tap a basket to offer an apple to a pig, hay to a cow or a carrot to the horse. A pat can bring home a little companion. **Looks** lets the child turn the model by dragging, even with less motion. The lambs stay with Ruth. The hens by the cottage and the pets the child has brought home stay there.
 
 ### Built so far (branch `claude/pets`)
 
@@ -130,11 +130,11 @@ mended) and `pens.<id>.sign_color`.
 *The day 2 letter* asks for new boards for signs that are falling apart. Its
 job at the bench (`home_animal_signs`) also sets `home.signs_day`; from then
 on the hens' and pigs' signs (and an older child's cow) count as mended. A
-tap on one of those two from day 2 starts the same job. A garden from before
+tap on the home hen sign from day 2 starts the same job. The pig sign is delivered to Hannah’s farm. A garden from before
 has `home.signs` without the day: there every sign is mended at its pen.
 
 *Things I've Found* lists the signs mended and where the others are. The last
-one earns a star; the farm's two join the list when its road is open.
+one earns a star. Pig, horse, cow, eggs and milk join the list when Farm Road opens.
 
 *Another pen* needs a line in `PENS`, a cut-out in `SignShapes`, a copy of
 `content/activities/pen_sign_sheep.json` with its id, word and picture, and

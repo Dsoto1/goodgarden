@@ -4,7 +4,7 @@ This is the master work list. Update the active queue and the handoff after each
 
 ## Active queue for Claude
 
-**State on 31 December (UTC).** [Live](https://toshiroplay.com/play/the-good-garden/current.json) is `6aa53ac` (10,519 checks and the count guard, 0 failures), published on 31 December (UTC) with everything marked "In `main`" below. Later commits on `main` are notes. "In `main`" and "live" are tracked separately, and the lead updates this table with each merge. Since 26 December three sessions go on: the lead, environmental discoveries, and Easter. Only the lead merges and publishes.
+**State on 31 December (UTC).** [Live](https://toshiroplay.com/play/the-good-garden/current.json) is `adfa776` (10,568 checks and the count guard, 0 failures), published on 31 December (UTC) with everything marked "In `main`" below. Later commits on `main` are notes. "In `main`" and "live" are tracked separately, and the lead updates this table with each merge. Since 26 December three sessions go on: the lead, environmental discoveries, and Easter. Only the lead merges and publishes.
 
 **The owner's direction for all of it:** a children's storybook world for ages five to eight. Charm, warmth, expressive faces and playful proportions before realism. Every plant has a reason to grow where it does; lawns stay open, paths readable, touch targets clear ([the principle](design/ART_DIRECTION.md#landscape-with-purpose)).
 
@@ -12,6 +12,7 @@ This is the master work list. Update the active queue and the handoff after each
 |---|---|---|---|
 | Claude lead | `claude/nifty-brown-a73kyb` | Three learning levels (roughly 5–6, 7–8, 9–10), seasonal math, free play and gradual evenings. Own save migration, backups, daily scheduling, activity launch and letter delivery. | **In `main`:** three levels with seven new boards ([what each asks](design/AGES.md)), the gentle evening and free time ([pictures](review/EVENING.md)), the record, plan, practice and letter line for 6 and 7 ([contract](design/LEARNING_CONTRACT.md)). 8,640 checks, 0 failures on `916df8a`; a new and a saved garden in Chromium; [measured against the live version](TABLETS.md#the-levels-the-learning-map-and-the-parent-academy-2026-12-25-against-the-live-417b654). No child has tried the new boards yet. |
 | Claude lead, this round | `claude/nifty-brown-a73kyb` | The Learning Orchard a child can walk, the first celebration, one scrapbook, a clear summary for parents, tablet speed. | [The learning book](design/ORCHARD_PROTOTYPE.md) now groups the Orchard under six pictures in the sample garden. **[Milestones](design/MILESTONES.md):** a finished unit brings a present, a ribbon, a keepsake over the bed and a page in the scrapbook; trial garden only as well. **Scrapbook:** one place to look back, in five parts, in the trial garden for now. **Academy:** one illustrated workspace ([where things are](design/PARENT_ACADEMY.md#where-things-are)), now with a [summary](design/PARENT_ACADEMY.md#what-a-parent-can-see-at-a-glance). **Speed:** [orchard, touch, sunset, piano, memory, simulated](TABLETS.md#the-learning-orchard-and-the-parents-summary-2026-12-26-9e16b7c). Open: a real tablet, and [Astra's answers](review/ASTRA_RETURN.md#decisions-that-need-you). |
+| Astra | `codex/monday-farm` | [Miriam’s cottage, a local first week and Hannah’s farm](review/MONDAY_FARM.md) | **In `main` and live** as `adfa776` on 31 December. Try day 8 in a sample garden. Check the trip without a reader on a real tablet. |
 | Astra | `codex/celebrate-farm` | [Finish with a ribbon, fish from the jetty, visit the farm and bring home a foal or calf](review/RIVER_FARM.md) | **In `main` and live** as `6aa53ac` on 31 December. 209 hands-on activities close without extra taps. The bread lesson closes cleanly in Chromium. Try the three baskets, river and pet preview on a real tablet. |
 | Astra | `codex/play-right-away` | [Start an activity in one choice](review/ACTIVITY_STARTS.md) from a job offer or planned lesson | **In `main` and live** as `caafc7c` on 31 December. 209 activities open on their first action. All 16 illustrated stories keep their cover. Check the first tap on iPad. |
 | Astra | `codex/subject-practice` | [Practice together](review/PRACTICE_IDEAS.md) after requests for help with the same skill | **In `main` and live** as `87b4f7a`. Suggestions include an activity preview, scheduling and a game at home. Check comfort on a physical tablet. |
@@ -333,12 +334,12 @@ so new days need no code.
 The places on the concept map beyond the valley, each built on a level site
 cut into the real landscape where the map puts it, and reached from the
 map's new **wider world** view once it opens (`regions.json` `open_when`).
-Each has someone to meet and two jobs (free work, any day after it opens):
+Each has someone to meet and work to discover. The first trip is an invitation on the second Monday. The letter and the map offer a shortcut to the same lane a child can reach on foot. The farm opens even after a quiet first week.
 
 | Place | Opens | Who | Work |
 |---|---|---|---|
 | The Wilderness (by the great waterfall, west) | day 22 | (deer) | sort leaves by shape; follow the trail map to the waterfall |
-| The Farmlands (south) | day 36 | Mrs. Hannah | stand sheaves in stooks (groups of); share hay among the cows |
+| The Farmlands (southwest) | day 8 | Mrs. Hannah | Share hay, sequence egg to hen and visit the animals. Group wheat starting on day 9. |
 | The Lake (south-east hills) | day 43 | Mr. Finn | count the catch into baskets; who lives in the lake |
 | Bellhaven (the city, north) | day 50 | Mrs. Greta | count coins in fives; mind her stall, giving change |
 | The Monastery (east hill) | day 57 | Brother Elias | copy a page; follow the oldest map across the land |
