@@ -1,5 +1,7 @@
 # The first trip up Farm Road
 
+**Updated in [Follow the wagon tracks](FARM_ROAD.md).** The screenshots below show the earlier release. In the current letter choose **Walk there** to follow the lane, or **Go by map** for the original quick trip. The Farm and Home signs work by touch.
+
 [Play The Good Garden](https://toshiroplay.com/play/the-good-garden/) · [Game revision `adfa776`](https://github.com/Dsoto1/goodgarden/commit/adfa77664f3e91470fe927b189c2b59e8f371d1b) · [Previous farm layout](RIVER_FARM.md)
 
 **Try it today.** In Parent Academy choose **Try a day → Creation & Home → Mon 8 → Morning → Open day 8**. Open the letter by the door. This uses the sample garden and leaves the child’s own days alone. Starting a new sample replaces the previous sample.
