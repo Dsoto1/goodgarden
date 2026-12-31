@@ -6,9 +6,9 @@ extends Node3D
 
 const DayLight := preload("res://scripts/world/day_light.gd")
 const MOODS := {
-	"outdoor": {"sun": 0.76, "ambient": 0.28, "ambient_color": Color("c9ddfc"), "chapel_light": 0.0},
-	"home": {"sun": 0.43, "ambient": 0.36, "ambient_color": Color("ffeece"), "chapel_light": 0.0},
-	"chapel": {"sun": 0.25, "ambient": 0.25, "ambient_color": Color("e8cfa8"), "chapel_light": 1.6},
+	"outdoor": {"sun": 0.81, "ambient": 0.245, "ambient_color": Color("bfddff"), "chapel_light": 0.0},
+	"home": {"sun": 0.42, "ambient": 0.31, "ambient_color": Color("ffeaca"), "chapel_light": 0.0},
+	"chapel": {"sun": 0.27, "ambient": 0.24, "ambient_color": Color("f4d7ae"), "chapel_light": 1.6},
 }
 
 ## Each finished step of the build in `_ready`, as a fraction of the whole
@@ -327,8 +327,8 @@ func _build_environment() -> void:
 	environment.ambient_light_energy = MOODS["outdoor"]["ambient"]
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.07
-	environment.adjustment_saturation = 1.08
+	environment.adjustment_contrast = 1.115
+	environment.adjustment_saturation = 1.105
 	environment.fog_enabled = true
 	environment.fog_aerial_perspective = 0.24
 	environment.fog_sky_affect = 0.08
@@ -719,12 +719,12 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 		# A snowfield reflects the remaining light back into the shade.
 		# Ease out of winter's noon sun reduction as the sun sets.
 		bounce += .087 * snow_dusk
-		sky_fill = sky_fill.lerp(Color("aaacf6"), evening).lerp(Color("dae5ff"), snow_dusk)
+		sky_fill = sky_fill.lerp(Color("b9b7ff"), evening).lerp(Color("dae5ff"), snow_dusk)
 		if night > 0.0:
 			# The last of the sun goes first, then the moon comes out.
 			direct = lerpf(direct * (1.0 - smoothstep(0.0, 0.45, night)), m.sun * 0.30 * Weather.sun_factor(), moon)
-			bounce = lerpf(bounce, bounce * 0.74, night)
-			sky_fill = sky_fill.lerp(Color("8092e6"), night)
+			bounce = lerpf(bounce, bounce * 0.86, night)
+			sky_fill = sky_fill.lerp(Color("92a9ef"), night)
 	elif mood == "home" and night > 0.0:
 		# Indoors the lamps are lit; what one sees of the garden lies in the dark.
 		direct *= 1.0 - 0.62 * night
@@ -734,14 +734,16 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 	RenderingServer.global_shader_parameter_set(&"gg_night", night)
 	RenderingServer.global_shader_parameter_set(&"gg_lamps", lamps)
 	var sunlight := SUN_DAY.lerp(SUN_EVENING, evening).lerp(MOONLIGHT, smoothstep(0.38, 0.5, night))
+	var shade := _shade_color()
+	RenderingServer.global_shader_parameter_set(&"gg_shadow_tint", shade)
 	if not sun.shadow_enabled:
-		var same := _without_shadow_pass(sunlight.srgb_to_linear() * direct, sky_fill.srgb_to_linear() * bounce)
+		var same := _without_shadow_pass(sunlight.srgb_to_linear() * direct, sky_fill.srgb_to_linear() * bounce, shade)
 		direct = maxf(0.001, maxf(same[0].r, maxf(same[0].g, same[0].b)))
 		bounce = maxf(0.001, maxf(same[1].r, maxf(same[1].g, same[1].b)))
 		sunlight = (same[0] / direct).linear_to_srgb()
 		sky_fill = (same[1] / bounce).linear_to_srgb()
-	environment.fog_density = 0.008 if rain else lerpf(0.0042, 0.0051, evening)
-	environment.fog_light_color = Color("a5c3d4") if rain else Color("a2c6e5").lerp(Color("c79dcc"), evening)
+	environment.fog_density = 0.008 if rain else lerpf(0.0033, 0.0044, evening)
+	environment.fog_light_color = Color("a5c3d4") if rain else Color("a0cce5").lerp(Color("ecada7"), evening)
 	environment.fog_light_color = environment.fog_light_color.lerp(Color("4a5796"), night)
 	if snow_dusk > 0.0:
 		environment.fog_light_color = environment.fog_light_color.lerp(Color("ffd5bb"), .48 * snow_dusk)
@@ -769,13 +771,23 @@ func _refresh_light(blend: bool, keep_transition := false) -> void:
 			lamp.light_energy = m.chapel_light
 
 
+## Linear light in the folds of the scenery. Mix the pigments once when
+## the light changes, so both rendering tiers use exactly the same fill.
+func _shade_color() -> Vector3:
+	if mood == "chapel":
+		return Vector3(.092, .082, .139)
+	if mood == "home":
+		return Vector3(.097, .083, .116).lerp(Vector3(.067, .085, .155), night)
+	var violet := Vector3(.059, .078, .134).lerp(Vector3(.103, .086, .149), evening)
+	return violet.lerp(Vector3(.078, .105, .183), night)
+
+
 ## The sun and sky that look the same without real-time shadows. With them
 ## the engine draws the sunlight as a layer of its own, added to the finished
 ## picture, and that comes out far brighter than sun and sky mixed in one go:
 ## on a slow tablet summer went dull and the snow turned grey.
-static func _without_shadow_pass(sunlight: Color, sky: Color) -> Array[Color]:
+static func _without_shadow_pass(sunlight: Color, sky: Color, shade: Vector3) -> Array[Color]:
 	const LIT := 0.8 # how much of the sun the open ground gets (storybook light())
-	var shade: Vector3 = Vector3(0.55, 0.62, 0.9) * 0.17 # gg_shadow_tint, where the sun isn't
 	var out: Array[Color] = [Color.BLACK, Color.BLACK]
 	for i in 3:
 		var dark := _layered(sky[i], shade[i]) - shade[i]
@@ -903,7 +915,7 @@ var lamps := 0.0
 ## Seconds of play since the day's work was done, or -1 while there is some left.
 var free_play := -1.0
 var _light_in := 0.0
-const SUN_DAY := Color("ffe7c6")
+const SUN_DAY := Color("ffe1b5")
 const SUN_EVENING := Color("ffab60")
 const MOONLIGHT := Color("a9c1ff")
 var _snowfall: CPUParticles3D

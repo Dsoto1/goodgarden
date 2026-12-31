@@ -70,10 +70,11 @@ void light() {
 	// Keep a soft edge, then model the form. The old near-binary ramp
 	// flattened two adjacent sunlit walls into a single patch of colour.
 	float lit = smoothstep(0.0, 0.36, diffuse) * (0.41 + 0.52 * diffuse) * ATTENUATION;
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * rim_strength * lit;
+	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float rim = edge * edge * edge * rim_strength * lit;
 	DIFFUSE_LIGHT += LIGHT_COLOR * (lit + vec3(1.28,1.1,.85)*rim) * gg_light_scale;
 	if (LIGHT_IS_DIRECTIONAL) {
 		// Sky fill stays cool as the direct light warms at dusk.
-		DIFFUSE_LIGHT += gg_shadow_tint * clamp(1.0 - lit, 0.0, 1.0) * vec3(.145,.155,.197);
+		DIFFUSE_LIGHT += gg_shadow_tint * clamp(1.0 - lit, 0.0, 1.0);
 	}
 }

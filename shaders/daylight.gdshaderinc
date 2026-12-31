@@ -72,9 +72,9 @@ vec3 outdoor_light(vec3 p, float time) {
 	float cloud = sin(v.x + sin(v.y * 1.6)) + sin(v.y - v.x * 0.63) + 0.35 * sin(v.y * 3.6 + v.x);
 	// A soft, lobed edge with a sliver of warmer light on the sunny side.
 	cloud += 0.14 * sin(v.x * 4.2 - v.y * 3.5) * sin(v.y * 5.1 + v.x);
-	float shade = smoothstep(0.42, 1.71, cloud);
+	float shade = smoothstep(0.34, 1.54, cloud);
 	float bright = 1.0 - smoothstep(0.0, 0.65, abs(cloud - 0.43));
-	vec3 light = mix(vec3(1.0), vec3(0.68,0.79,0.94), shade) + vec3(0.058,0.034,0.007) * bright;
+	vec3 light = mix(vec3(1.0), vec3(0.49,0.64,0.86), shade) + vec3(0.19,0.113,0.028) * bright;
 	return mix(vec3(1.0), light, (1.0 - gg_rain) * gg_detail * (1.0 - 0.54 * gg_dusk));
 }
 

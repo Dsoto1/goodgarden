@@ -111,7 +111,7 @@ gg_wind={
 }
 gg_shadow_tint={
 "type": "vec3",
-"value": Vector3(0.55, 0.62, 0.9)
+"value": Vector3(0.07975, 0.0961, 0.1773)
 }
 gg_light_scale={
 "type": "float",

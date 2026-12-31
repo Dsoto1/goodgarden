@@ -70,7 +70,10 @@ void fragment() {
 		vec2 dab = texture(pigment, uv * 1.68).rg - vec2(.5);
 		float edge = 1. - clamp(dot(NORMAL, VIEW),0.,1.);
 		float cream = smoothstep(.66,.94,min(c.r,c.g));
-		c.rgb *= 1.0 + 0.22*dab.r + 0.18*dab.g - .23*edge*edge;
+		// Catch a thin stroke of honey on upward-facing curls and hems.
+		// Lift dark silhouettes without lighting the underside of a hat.
+		c.rgb *= 1.0 + 0.22*dab.r + 0.18*dab.g - .16*edge*edge;
+		c.rgb += vec3(.12,.065,.026)*edge*edge*max(0.,world_normal.y);
 		c.rgb *= mix(vec3(1.), vec3(.91,.865,.83), cream);
 	} else if (pat > 0 && pat < 10) {
 		float near = 1.0 - smoothstep(14.0, 46.0, length(VERTEX));
@@ -82,7 +85,7 @@ void fragment() {
 			detail = mix(1.0, pattern_value(pat, world_pos, world_normal, footprint, pool), strength);
 			// Ochre highlights and violet edges in the same stroke, carried
 			// across the masonry and timber of each facade.
-			vec3 wash = vec3(.96,.94,.95) + (pool-.5) * vec3(.38,.26,.09);
+			vec3 wash = vec3(.935,.92,.96) + (pool-.5) * vec3(.56,.39,.12);
 			if (pat == 3) {
 				wash *= vec3(1.,.93,.91) + vec3(.04,.13,.19)*(paint.g-.5);
 			}

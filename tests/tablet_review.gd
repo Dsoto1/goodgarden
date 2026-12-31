@@ -91,16 +91,25 @@ static func _same_light(suite: Node, world: World) -> void:
 	var level: int = world._budget.level
 	var evening := world.evening
 	var worst := 0.0
+	var shadow_error := 0.0
+	var contact := world.get_node_or_null("ContactShade") as MeshInstance3D
 	for dusk: float in [0.0, 0.5, 1.0]:
 		world._budget.level = 0
 		world._shadow_quality()
 		world.set_evening(dusk)
-		var with := _on_the_ground(world)
+		var with := _on_the_ground(world, 0.8)
+		var dark := _on_the_ground(world, 0.0)
 		world._budget.level = 2
 		world._shadow_quality()
-		var without := _on_the_ground(world)
+		var without := _on_the_ground(world, 0.8)
+		var shaded := _on_the_ground(world, 0.0)
 		for i in 3:
 			worst = maxf(worst, absf(without[i] / with[i] - 1.0))
+			shadow_error = maxf(shadow_error, absf(shaded[i] / dark[i] - 1.0))
+	suite.check(shadow_error < 0.01, "the tablet fallback preserves the sky fill on surfaces facing away from the sun")
+	suite.check(contact != null and contact.is_visible_in_tree() and contact.mesh.get_surface_count() == 1
+		and contact.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"contact shading remains a single non-shadow-casting surface without the shadow map")
 	suite.check(not world.sun.shadow_enabled and worst < 0.15, "a struggling tablet keeps its daylight when the shadows go (%.1f%% off at most)" % (worst * 100.0))
 	world._budget.level = 1
 	world._shadow_quality()
@@ -111,13 +120,14 @@ static func _same_light(suite: Node, world: World) -> void:
 	world.set_evening(evening)
 
 
-## What the open ground gets, as bright as it comes out on the screen.
-static func _on_the_ground(world: World) -> Color:
-	var sun := world.sun.light_color.srgb_to_linear() * world.sun.light_energy * 0.8
+## Model the two rendering paths in screen space, at either end of the light ramp.
+static func _on_the_ground(world: World, lit: float) -> Color:
+	var sun := world.sun.light_color.srgb_to_linear() * world.sun.light_energy * lit
+	var fill := world._shade_color() * (1.0 - lit)
 	var sky := world.environment.ambient_light_color.srgb_to_linear() * world.environment.ambient_light_energy
 	var out := Color.BLACK
 	for i in 3:
-		var shade := [0.55, 0.62, 0.9][i] * 0.17 * 0.2 as float
+		var shade := fill[i]
 		if world.sun.shadow_enabled: # two layers, one added over the other
 			out[i] = pow(sky[i], 1.0 / 2.2) + pow(sun[i] + shade, 1.0 / 2.2)
 		else:

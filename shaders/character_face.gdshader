@@ -177,5 +177,7 @@ void fragment() {
 		float paper = texture(pigment, local.xy * .0022).g;
 		paint *= 0.974 + 0.052 * paper;
 	}
-	ALBEDO = paint * outdoor_light(world_pos,TIME) * vec3(.97,.96,.93);
+	// Let passing clouds tint the cheeks without hiding an expression.
+	vec3 daylight = mix(vec3(1.), outdoor_light(world_pos,TIME), .58);
+	ALBEDO = paint * daylight * vec3(.97,.96,.93);
 }

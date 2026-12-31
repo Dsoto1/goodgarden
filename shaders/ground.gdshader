@@ -101,7 +101,7 @@ void fragment() {
 	// layers of procedural noise and softens into the distant hillside.
 	vec3 marks = texture(pigment, brush * .137).rgb - vec3(.5);
 	float tufts = marks.r*.68 + marks.g*.48;
-	c *= mix(vec3(.67,.74,.95), vec3(1.12,1.035,.88), smoothstep(-.34,.34,tufts));
+	c *= mix(vec3(.51,.67,.93), vec3(1.31,1.12,.83), smoothstep(-.34,.34,tufts));
 	c *= vec3(.92,.96,1.07) + vec3(.54,.41,.16)*marks.b;
 	// A stipple of tiny clover tips, already filtered by the mip chain.
 	float clover = smoothstep(.24,.40,marks.b)*smoothstep(.02,.19,marks.r);
