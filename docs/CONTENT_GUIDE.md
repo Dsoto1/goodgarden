@@ -85,11 +85,11 @@ A day's `"npcs"` can send a neighbour somewhere for the day (`"ruth": "sheepfold
 | `surface` | `soil_bed`, `wood_table` or `atrium_felt` |
 | `readiness`, `concepts`, `formation_themes` | learning metadata for adults and future readiness tuning |
 | `prerequisites` | conditions for the activity to be offered |
-| `intro`, `outro` | lines `{"speaker"?, "text", "button"?}` shown on the prompt card |
+| `intro`, `outro` | story lines `{"speaker"?, "text", "button"?}`. Hands-on boards open on their first step and close automatically. Put directions in the step prompt and its feedback. An outro with `"board": "tuck_in"` still covers seeds |
 | `steps` | ordered steps, each `{"id", "primitive", "prompt", "hint"?, "feedback"?, ...config}` |
 | `world_effects` | `{"op": "set"/"increment"/"clear", "fact", "value"}`; values may use `$day` and `$<step_id>.<result key>` |
 | `replay` | `"free"` (repeat by choice, as far as the `prerequisites` allow) or `"once"` |
-| `again` | optional `intro`, `outro` and `journal_line` for when the child has done this work before, at every level. For words that only fit the first time ("Tomorrow's the fair!") |
+| `again` | optional first and last story lines and `journal_line` when a child repeats an activity. Practical boards use the repeat journal and achievement copy |
 | `real_world_invitation` | id from `content/real_world` |
 | `journal_line` | child-voice sentence added to the Journal |
 | `achievement` | optional: what the finishing card says to the child, naming the work ("Your beans are planted! Miss Miriam's row is ready to grow."). One or two short sentences (110 characters at most), about the work, never praise or a score. Without it, the card tells back the first sentence of `journal_line` ("I planted…" becomes "You planted…!"). A date's `variations` entry or `older` may carry its own; a variation with its own `journal_line` and no `achievement` uses its journal line |

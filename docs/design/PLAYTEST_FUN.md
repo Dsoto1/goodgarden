@@ -31,6 +31,8 @@ Less motion version; read-aloud never speaks a name the child typed.
 
 ## 1. My pets
 
+[31 December update with screenshots](../review/RIVER_FARM.md). The Village Farm follows the lane beyond the sheepfold. Tap a basket to offer an apple to a pig, hay to a cow or a carrot to the horse. A pat can bring home a little companion. **Looks** lets the child turn the model by dragging, even with less motion. The larger Farmlands are still a separate later destination.
+
 ### Built so far (branch `claude/pets`)
 
 **Step 1, the cat is hers.** The yard cat is the child's from the start
@@ -47,11 +49,11 @@ beside her seat (moment 4) and, after a night's rest, stretches by the bed and
 waits on the doorstep until she steps out (moment 5). Parent Garden → Settings
 → Play has **Pets may walk with my child** (per child, on by default; off
 sends the pet home, hides the button and keeps the choice). Answers used: 1.1
-six kinds, no cows or horse; 1.2 a neighbour's young one comes with a blessing
+now eight kinds including the calf and foal; 1.2 a neighbour's young one comes with a blessing
 in one caption; 1.4 yes, with the hold; 1.5 the eight names.
 
 **The pets page** (since 2026-12-22, in place of the two-page card).
-The backpack's **Pets** opens **My pets**: six picture cards, three across. A
+The backpack's **Pets** opens **My pets**: eight picture cards, four across. A
 pet at home shows in its own looks with its name, and the one that walks along
 has green footprints. A kind still to meet is a soft grey shape with a
 question mark; a tap says where to meet it, in pictures, in words and aloud,
@@ -77,7 +79,7 @@ the sapling crate and the woodpile, checked in screenshots from the path
 put the pen's gate on the fig tree story spot (Zacchaeus, (−9.2, 0, 2.7),
 which only appears after that story), so the pen moved north. It is there from the first day, empty,
 so the navigation map never changes: low post-and-rail fences with a gap for
-a gate, a trough, straw and wildflowers. After a pat, a lamb, a dog or a pig
+a gate, a trough, straw and wildflowers. After a pat, a lamb, a dog, a cow, a horse or a pig
 in the world (and the meadow rabbit once it knows her, and the bluebirds once
 the chicks have hatched) shows a small bubble with the cottage and a heart for
 eight seconds, and the same tap says **Come home with me** with that picture
@@ -146,7 +148,7 @@ mended or painted below), `signs_letters.jpg`, `signs_mended.jpg`,
 
 ### What the child sees and does
 
-**Which animals can come home.** One of each kind, six kinds in all:
+**Which animals can come home.** One of each kind, eight kinds in all:
 
 | Kind | Where she meets it today | When it can come home | Lives at home in |
 |---|---|---|---|
@@ -155,9 +157,11 @@ mended or painted below), `signs_letters.jpg`, `signs_mended.jpg`,
 | Bird | The little bird by the fields (`discoveries/fields.gd`) or the bluebird chicks (`nesting_birds.gd`) | After she has fed it or the chicks have hatched | The bird house on the pen's tall post |
 | Lamb | Valley and mountain lambs (`valley_region.gd`) | After petting a lamb | The straw shelter in the pen |
 | Puppy | The village pug and the sheepdog | After petting either dog. A puppy comes home, not the neighbour's own dog | The kennel in the pen |
-| Piglet | The pigs west of the pond | After petting a pig. A piglet comes home | The straw shelter in the pen |
+| Piglet | The pigs on the farm lane | After petting a pig. A piglet comes home | The straw shelter in the pen |
+| Calf | The cows on the farm lane | After petting a cow | The little stall in the home pen |
+| Foal | The horse on the farm lane | After petting the horse | The little stall in the home pen |
 
-Cows, the horse, adult sheep and hens stay where they are. They are big
+Adult cows, the horse, adult sheep and hens stay where they are. They are big
 working animals with their own people (the hens already live at home and keep
 their names Hetty, Dot and Pearl).
 
@@ -224,12 +228,11 @@ at once on the big picture and on the animal itself, like the dress-up peg:
 | Cat (`AnimalModel` "cat") | ginger (today's), grey, black, cream | none, white socks, white bib, tabby stripes | collar in 5 colours with a gold bell |
 | Bunny (`meadow_rabbit.gd`) | brown (today's), grey, white, black | white blaze (today's), band, spots | ribbon bow in 5 colours |
 | Bird (`AnimalModel` "bird") | bluebird, robin, canary, dove | none, wing bars, little crest | rides on top of the hair or the hat |
-| Lamb, puppy, piglet (Quaternius CC0 models) | as they are | – | ribbon or collar in 5 colours |
+| Lamb, puppy, piglet, calf and foal | four coats each | plain, socks, blaze or patches | five collar colours or none |
 
 Colours come from `Palette` names, with a few added if needed. Markings are a
 few more primitives baked into the same joint meshes (`StaticBatch.bake_accessories`),
-so the draw count does not grow. The farm models are not recoloured; changing
-their textures risks breaking the shared, imported style.
+so the draw count does not grow. Young pets have their own mesh and rig in `young_pet.gd`. The large animals share one head detail mesh per species in `farm_faces.gd`.
 
 **Walk with me.** The widest button on the pet's own page: the child and the pet
 walking. One tap turns it on (green, with a tick: "Walking with me"); another
@@ -282,7 +285,7 @@ Flat WorldState facts, so letters and conditions can use them
 | `pets.<kind>.coat`, `.marks`, `.extra` | Ids from fixed lists; unknown values fall back to defaults |
 | `pets.walking` | The kind walking with her, or `""` |
 
-`<kind>` is one of `cat`, `bunny`, `bird`, `lamb`, `puppy`, `piglet`.
+`<kind>` is one of `cat`, `bunny`, `bird`, `lamb`, `puppy`, `piglet`, `calf`, `foal`.
 
 **Old saves.** Nothing is moved in for them. Animals she has already petted
 (`animals.<kind>.petted_day`) offer the bubble the next time she pets them.
@@ -296,9 +299,9 @@ pen rebuilds.
 Today's home view is about 258 draw calls on Low and 272 on Medium
 (`docs/TABLETS.md`); the garden view is the heaviest at 789–912.
 
-- At most six pets (cat plus five in the pen) and one follower.
+- At most eight pets (cat plus seven in the pen) and one follower.
 - The bunny and the bird are baked per joint (a handful of draws each). The
-  three farm models are skinned, and their bones already sleep off screen
+  five little farm companions are skinned, and their bones already sleep off screen
   (`FarmAnimal` uses `VisibleOnScreenEnabler3D`).
 - The pen's fence and houses are merged with `StaticBatch.merge`; pen animals
   stop drawing beyond 30 m, like the signs (`World.LABEL_RANGE`).
@@ -345,7 +348,7 @@ five kinds **M**; follower pathing and room/travel cases **M**.
 
 ### Open questions for the owner
 
-1.1 Is the list of six kinds right? Should cows or the horse ever visit?
+1.1 Answered on 31 December. Calves and foals may come home, their grown animals stay at the farm.
 1.2 For neighbours' animals, is "a young one comes home, with the owner's
 blessing in one caption" right, or should the very animal she petted come?
 1.3 Is the west yard the right place for the pen, or would you prefer it

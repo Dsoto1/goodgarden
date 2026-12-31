@@ -7,7 +7,9 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
-**Straight to play, 31 December** — [Examples and checks](docs/review/ACTIVITY_STARTS.md). One pictured yes brings up the work. Keep the first instruction on the board with the pieces. Reserve opening pages for the illustrated stories. A planned lesson has **Start** beside the title and **Later** below. A note from home can still be just a note. Keep the tablet checks on the first playable step with both text sizes. The suite minimum is 10,478 before the count guard.
+**A ribbon, the river and Village Farm, 31 December** — [Pictures and checks](docs/review/RIVER_FARM.md). The last successful move saves at once. Let the child see the result and then move freely while the ribbon fades. Keep a quiet ending for prayers and the closing choice for chapel stories. A fish waits between the two turns of the reel. The sheep on the map lead to the three snack baskets and the little friends a child can bring home. Check the gate, treehouse ladder and sign together after moving a pen. The suite minimum is 10,519 before the count guard.
+
+**Straight to play, 31 December** — [Examples and checks](docs/review/ACTIVITY_STARTS.md). One pictured yes brings up the work. Keep the first instruction on the board with the pieces. Reserve opening pages for the illustrated stories. A planned lesson has **Start** beside the title and **Later** below. A note from home can still be just a note. Keep the tablet checks on the first playable step with both text sizes. That build ran 10,478 checks before the count guard.
 
 **Practice together, 31 December** — [Pictures, the rule and checks](docs/review/PRACTICE_IDEAS.md). Two garden days with a requested demonstration on the same skill can prompt a parent review. Keep this in the Academy, with no child-facing assessment or automatic assignment. `practice_suggestions.gd` uses the existing curriculum and only the part number of a multi-part demonstration. Keep `tools/parent_walk.tscn` in both shapes and with large text. That branch added 89 checks.
 
@@ -42,7 +44,7 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **The Parent Academy is one workspace, 26 December** — [Where things are, the rules, every page](docs/design/PARENT_ACADEMY.md). The owner: “more professional and easy to navigate for the parents … menus have true purpose”. The old Parent Garden page with its tabs and the Academy behind it are one place: a side menu with Overview, Schedule, Lessons, Progress, Family and Settings, the child's name above it and plain words. Its shared style is in `scripts/ui/academy/look.gd`. `SECTIONS` in `academy_panel.gd` is the menu. `ParentPanel` is only the gate now and still the one door for anything behind it. What the child sees keeps the storybook look (`AcademyPanel.storybook()`). In tests, `tests/grown_ups.gd` opens any of its pages on the running garden. Run groups that share a setting in one piece before pushing: GitHub runs the whole suite in one go, and what one group leaves behind meets the next. Notes further down that speak of the Parent Garden's tabs describe earlier builds.
 
-**Live since 31 December (UTC) as `caafc7c`** with 10,479 checks including the count guard and zero failures. Children can go straight from a job choice or a planned lesson to the pieces. Parent Academy offers practice ideas as well as the earlier suggestions for trying a higher level.
+**Live since 31 December (UTC) as `6aa53ac`** with 10,520 checks including the count guard and zero failures. The ribbon, river, Village Farm and eight companions are in this release. Children can go straight from a job choice or a planned lesson to the pieces. Parent Academy offers practice ideas as well as the earlier suggestions for trying a higher level.
 
 **Earlier on 30 December, `7e099d2`** with 10,315 checks. Garden levels are available to all families.
 

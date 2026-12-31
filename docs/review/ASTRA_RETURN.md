@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 31 December 2026 (UTC) by Astra after publishing the shorter activity openings. Everything below is code-made and uses artwork that was already here. No picture was generated.
+Updated on 31 December 2026 (UTC) by Astra after publishing the ribbon, the river and Village Farm. Everything below is code-made and uses artwork that was already here. No picture was generated.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `caafc7c` (10,479 checks including the guard, 0 failures), since 31 December (UTC). [Straight to play](ACTIVITY_STARTS.md). [Practice together](PRACTICE_IDEAS.md). [Suggestions with a preview and a parent decision](SUBJECT_LEVELS.md). [Garden level choices](GARDEN_LEVELS.md) are available to all families. [The learning book](LEARNING_BOOK.md) is available in the sample garden. Prior builds `7e099d2`, `0ac98f7` and `f58deea`. New for every family: [your illustrated Parent Academy](PARENT_STORYBOOK.md), first as `5be14b9`. Before it: `f839019` ([the map from inside a house](PICTURE_PATHS.md#the-map-from-inside-a-house)), `348fc1a` ([your map walks, picture Saturday, chapel bookmarks and parent previews](PICTURE_PATHS.md)), `854d59f` ([your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md)), `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `6aa53ac` (10,520 checks including the guard, 0 failures), since 31 December (UTC). [Ribbons, fishing and pets](RIVER_FARM.md). [Straight to play](ACTIVITY_STARTS.md). [Practice together](PRACTICE_IDEAS.md). [Suggestions with a preview and a parent decision](SUBJECT_LEVELS.md). [Garden level choices](GARDEN_LEVELS.md) are available to all families. [The learning book](LEARNING_BOOK.md) is available in the sample garden. Prior builds `7e099d2`, `0ac98f7` and `f58deea`. New for every family: [your illustrated Parent Academy](PARENT_STORYBOOK.md), first as `5be14b9`. Before it: `f839019` ([the map from inside a house](PICTURE_PATHS.md#the-map-from-inside-a-house)), `348fc1a` ([your map walks, picture Saturday, chapel bookmarks and parent previews](PICTURE_PATHS.md)), `854d59f` ([your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md)), `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A first try on a real tablet, and your answers below. |
 
@@ -15,6 +15,10 @@ Three sessions worked on this: the lead (this page), environmental discoveries (
 **The owner's direction from here on:** a children's storybook world for ages five to eight. Charm, warmth, expressive faces and playful proportions before realism.
 
 ## New in this round
+
+### A quiet moment at the end
+
+[Try the ribbon, the three ripples and a visit to the farm](RIVER_FARM.md). Children can leave their work without another tap. On a real tablet, try pausing with the fishing line in the water and taking as long as you like between turns. Follow the sheep on the map and try sharing an apple. Does a child spot the basket and the way back?
 
 ### Your parent journal is live
 
