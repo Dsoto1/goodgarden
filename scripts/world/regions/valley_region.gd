@@ -350,9 +350,9 @@ func _farm_animals() -> void:
 	AnimalMoments.pettable(horse, "Pet the horse", ["The horse lowers its head so you can pet its soft nose."], "horse")
 	CraftedProps.hay_bale(self, Vector3(32.61, 0, -31.44), 0.2)
 	CraftedProps.water_trough(self, Vector3(31.38, 0, -27.7))
-	# The mending sign and snack basket flank each gate. No animal stands
+	# The pig sign hangs on the back rail, clear of the ladder. No animal stands
 	# behind a sign or has to cross a fence to reach its visitor.
-	PenSign.make(self, "pig", Vector3(23.44, 0, -29.19), -.2, Vector3(25.57, 0, -28.32))
+	PenSign.make(self, "pig", Vector3(26.51, 0, -29.42), 0.0, Vector3(25.57, 0, -28.32))
 	PenSign.make(self, "cow", Vector3(32.75, 0, -33.25), 0.0, Vector3(31.8, 0, -34.7))
 	PenSign.make(self, "horse", Vector3(28.24, 0, -28.00), -.2, Vector3(30.9, 0, -30.18))
 	Snack.place(self, Vector3(23.93, 0, -26.68), "pig", pigs)
