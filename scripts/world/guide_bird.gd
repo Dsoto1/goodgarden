@@ -936,6 +936,11 @@ func _watch_child(p: Node3D, delta: float) -> void:
 	if visible:
 		_idle = 0.0
 		return
+	# A parent lesson can end before the day's first trail. Give the
+	# ribbon its own quiet moment. An explicit call still works at once.
+	if _check >= 0.5 and get_tree().has_group("celebration"):
+		_idle = 0.0
+		return
 	if _jobs_seen_day != Days.current_day and _check >= 0.5 and not TodaysWork.today().is_empty():
 		_jobs_seen_day = Days.current_day
 		_idle = 0.0
