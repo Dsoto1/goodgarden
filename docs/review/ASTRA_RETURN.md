@@ -1,14 +1,14 @@
 # Welcome back, Astra
 
-Updated on 31 December 2026 (UTC) by Astra after publishing the breeze and dappled shade. Everything below is code-made and uses artwork that was already here. No picture was generated.
+Updated on 1 January 2027 (UTC) after the tablet playtest. This pass reuses existing artwork.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `ee6cc1b` (10,593 checks including the guard, 0 failures), since 31 December (UTC). [The breeze in motion](STORYBOOK_BREEZE.md). Earlier in `3ac271f`, [Ten matched views and the rendering baseline](STORYBOOK_LIGHT.md). Earlier in `144f6c5`, [Wagon tracks to the farm and back](FARM_ROAD.md). Earlier in `adfa776`, [Miriam and Farm Road](MONDAY_FARM.md). Earlier in `6aa53ac`, [ribbons, fishing and pets](RIVER_FARM.md). [Straight to play](ACTIVITY_STARTS.md). [Practice together](PRACTICE_IDEAS.md). [Suggestions with a preview and a parent decision](SUBJECT_LEVELS.md). [Garden level choices](GARDEN_LEVELS.md) are available to all families. [The learning book](LEARNING_BOOK.md) is available in the sample garden. Prior builds `7e099d2`, `0ac98f7` and `f58deea`. New for every family: [your illustrated Parent Academy](PARENT_STORYBOOK.md), first as `5be14b9`. Before it: `f839019` ([the map from inside a house](PICTURE_PATHS.md#the-map-from-inside-a-house)), `348fc1a` ([your map walks, picture Saturday, chapel bookmarks and parent previews](PICTURE_PATHS.md)), `854d59f` ([your scrapbook groups, one game at a time and the Christmas ties](FOCUSED_PLAY.md)), `918d35c` ([your market square](MARKET_SQUARE.md)), `49592f3` ([your paths](VILLAGE_WALK.md), [your planting](VILLAGE_PLANTING.md) and, **in the trial garden only**, [every subject's painted tree and the bluebird's house](ORCHARD_TREES.md)), `0f195a8` ([your storybook cast](STORYBOOK_CAST.md)), `796aeea` ([a village with a soul](LIVING_VILLAGE.md)), `a062f12`. [current.json](https://toshiroplay.com/play/the-good-garden/current.json) has the last word. |
+| Live on ToshiroPlay | `2fa1a12` (10,619 checks including the guard, 0 failures). [Tablet play](TABLET_PLAY.md) follows [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
 | Game code on `main` | The same as live. Later commits are notes. |
-| Waiting for | A first try on a real tablet, and your answers below. |
+| Waiting for | A repeat on a physical iPad in Safari with Apple Pencil. See [the short test](TABLET_PLAY.md). |
 
 Three sessions worked on this: the lead (this page), environmental discoveries (finished, live), and Easter (goes on, preview only). Only the lead merges and publishes.
 

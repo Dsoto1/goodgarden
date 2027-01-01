@@ -4,6 +4,10 @@ Three ways to get The Good Garden onto a tablet for playtesting. All of them
 play the same game as the desktop builds; touch works everywhere (tap to walk
 and use, drag pieces, hold a button to hear it).
 
+## Pencil and touch (`2fa1a12`)
+
+[Pictures, automated checks and an iPad retest](review/TABLET_PLAY.md). A completed glass stays at the line. A correctly matched or sorted piece stays where the child put it. Try switching apps during a pour, then immediately using the jug again. On iPad, compare the [two screen options](#on-an-ipad-from-toshiroplaycom).
+
 ## A breeze in the valley (`ee6cc1b`)
 
 [Motion checks and rendering costs](review/STORYBOOK_BREEZE.md) repeat the ten lighting views. Try a still moment by the river under a tree, the short grass by the child's garden and the farm entrance. On Light, moving patches of sunlight and the traveling glimmer across the grass switch off. With Less Motion, the new movement stops at every quality setting. Check for a visible hitch when leaving a room, then repeat the walk below on the same device.
@@ -632,17 +636,16 @@ that site; clearing Safari's website data clears the garden.
 
 ### On an iPad, from toshiroplay.com
 
-This is how the owner's family plays. What Safari does there, and what the
-game and its page on the website do about it (2026-12-22; from Apple's forums
-and other games' notes, not yet tried on a real iPad):
+The owner reported missed Apple Pencil drags and browser bars during play. The
+website now offers two choices for The Good Garden on iPad.
 
-- **Safari's own full screen can't be kept.** A finger that rests on the page
-  and slides down leaves it, and a run of taps brings up a message that it
-  "looks like you are typing". A page can switch off neither
-  ([Apple forum](https://developer.apple.com/forums/thread/133248?page=2),
-  [itch.io thread](https://itch.io/t/4160298/ipad-touch-gesture-challenges-preventing-the-dreaded-fullscreen-swipe-down)).
-  So on an iPad **Full screen** on the website no longer asks for it. The game
-  fills the window instead.
+- **Fill window** uses the space Safari makes available. Its bars can stay
+  visible. Start here for pouring, sorting and repeated drags.
+- **Full screen** appears where Safari supports a request to hide browser
+  controls. Safari has the final say. A downwards drag can exit native
+  fullscreen and rapid taps may trigger a warning. If Safari exits or
+  declines, the page keeps the same game running at window size.
+  **Back to page** returns to the guide.
 - **From the Home Screen** (Share → Add to Home Screen) the game opens without
   any of Safari's bars. It has its own storage there, apart from Safari's
   ([WebKit](https://bugs.webkit.org/show_bug.cgi?id=181849)), so the garden
