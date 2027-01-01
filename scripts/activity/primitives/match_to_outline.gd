@@ -98,6 +98,7 @@ func reset_step() -> void:
 		slot.contents.clear()
 		slot.queue_redraw()
 	for p in pieces:
+		p.draggable = true
 		p.placed_in = null
 		tween_to(p, p.home)
 	prompt_changed.emit(tr(str(config.get("prompt", ""))))
@@ -137,13 +138,12 @@ func _on_dropped(p: DragPiece) -> void:
 
 func _place(p: DragPiece, slot: DropSlot) -> void:
 	slot.put(p)
+	p.draggable = false
 	tween_to(p, slot.position, 0.15)
 	AudioService.play("place")
 	for s in slots:
 		if s.contents.is_empty():
 			return
-	for piece in pieces:
-		piece.draggable = false
 	say("all_good", "Everything is in its place.")
 	AudioService.play("step")
 	finish({"placed": slots.size()})

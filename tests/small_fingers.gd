@@ -9,6 +9,7 @@ static func run(suite: Node) -> void:
 	AudioService._pointer_is_mouse = false
 	await _catching(suite)
 	await _placing(suite)
+	await _swift_strokes(suite)
 	await _holding(suite)
 	await _notes(suite)
 	await _squares(suite)
@@ -68,6 +69,58 @@ static func _catching(suite: Node) -> void:
 	piece._gui_input(move)
 	suite.check(piece.center().distance_to(move.position) <= piece.size.length() / 2.0 + 0.1, "a piece caught from beside comes under the finger")
 	piece._gui_input(_click(move.position, false))
+	step.queue_free()
+	await suite.frames()
+
+
+## The last position may arrive only with the lift. The missing motion should
+## have the same result on a scaled board as it would on the full table.
+static func _swift_strokes(suite: Node) -> void:
+	var step := _bins(suite)
+	step.position = Vector2(83, 49)
+	step.scale = Vector2(.65, .65)
+	await suite.frames()
+	var piece: DragPiece = step.pieces[0]
+	var basket: DropSlot = step.bins[0] if step.bins[0].accepts == piece.kind else step.bins[1]
+	var view := step.get_global_transform_with_canvas()
+	var start: Vector2 = view * piece.center()
+	var end: Vector2 = view * basket.center()
+	var events: Array[String] = []
+	piece.tapped.connect(func(_p: DragPiece) -> void: events.append("tap"))
+	piece.dropped.connect(func(_p: DragPiece) -> void: events.append("drop"))
+	piece._gui_input(_click(start))
+	var motion := InputEventMouseMotion.new()
+	motion.global_position = start.lerp(end, .4)
+	piece._gui_input(motion)
+	piece.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	piece._gui_input(_click(end, false))
+	suite.check(not piece.dragging and events.is_empty(), "an interrupted stroke can't drop when the child returns")
+	piece._gui_input(_click(start))
+	motion.global_position = Vector2(-10000, 0)
+	piece._gui_input(motion)
+	piece._gui_input(_click(motion.global_position, false))
+	suite.check(not piece.dragging and events.is_empty(), "Safari taking a finger away makes neither a tap nor a drop")
+	piece._gui_input(_click(start))
+	var canceled := _click(end, false)
+	canceled.canceled = true
+	piece._gui_input(canceled)
+	suite.check(events.is_empty() and not piece.dragging, "a canceled pen lift is never a placement")
+	piece._gui_input(_click(start))
+	piece._gui_input(_click(end, false))
+	suite.check(events == ["drop"] and piece.placed_in == basket, "a swift press and lift still lands once in the right basket")
+	piece._gui_input(_click(end))
+	suite.check(not piece.dragging and piece.mouse_filter == Control.MOUSE_FILTER_IGNORE, "a sorted object leaves the basket available")
+	step.reset_step()
+	suite.check(piece.draggable and piece.mouse_filter == Control.MOUSE_FILTER_STOP and piece.placed_in == null, "starting over releases the sorted pieces")
+	piece._gui_input(_click(start))
+	motion.global_position = start.lerp(end, .3)
+	piece._gui_input(motion)
+	piece._gui_input(_click(end, false))
+	suite.check(piece.placed_in == basket and events.count("drop") == 2, "a sparse drag uses the lift and not the stale sample")
+	step.finish()
+	var other: DragPiece = step.pieces[1]
+	other._gui_input(_click(view * other.center()))
+	suite.check(not other.dragging, "finished work stays still during the celebration")
 	step.queue_free()
 	await suite.frames()
 

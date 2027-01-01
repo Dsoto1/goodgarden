@@ -2,12 +2,11 @@ extends ActivityStep
 ## Pouring primitive, after Montessori practical-life pouring: a jug and a
 ## row of glasses (or dishes), each with a line to fill to. Holding the jug
 ## over a glass tips it and pours; letting go stops. The child watches the
-## water rise and stops at the line: control of movement, and judging an
-## amount by eye.
+## water rise. A tick closes that glass for both dragging and holding, even
+## if a slow frame would have taken the liquid above its line.
 ##
-## Control of error: the line is on the glass. Pour past it and the glass is
-## too full (the extra shows above the line); tap the glass to pour it back
-## into the jug and try again. Nothing is marked wrong.
+## Some lessons begin with a glass already too full. Tap it to empty it
+## and try again. A glass already at the line is safe from the first touch.
 ##
 ## Config:
 ##   lines: [float]     fill line for each glass, 0..1 of its height (a glass
@@ -56,12 +55,13 @@ func _build() -> void:
 	jug.position = jug.home
 	jug.pivot_offset = Vector2(60, 75)
 	jug.dropped.connect(func(_p: DragPiece) -> void: _stop_pouring())
+	jug.drag_canceled.connect(_stop_pouring)
 	jug.tapped.connect(func(_p: DragPiece) -> void:
 		if is_done:
 			return
 		_pick(jug)
 		if _picked:
-			prompt_changed.emit(tr("Hold a glass to pour. Lift your finger at the line."))
+			prompt_changed.emit(tr("Hold a glass to pour. Watch for the tick!"))
 		else:
 			prompt_changed.emit(_initial_prompt()))
 	jug.grabbed.connect(_cancel_pick)
@@ -74,6 +74,8 @@ func _glass_press(index: int, down: bool) -> void:
 	if is_done:
 		return
 	if down:
+		if is_right(index):
+			return # keep the jug picked up for the next glass
 		if _picked == jug and levels[index] < lines[index] - _tol():
 			clear_pick()
 			jug.stop_move()
@@ -115,6 +117,8 @@ func _process(delta: float) -> void:
 			if spout.x > g.position.x - 20 and spout.x < g.position.x + g.size.x + 20 and spout.y < g.position.y + 30 and spout.y > g.position.y - 160:
 				over = i
 				break
+	if over >= 0 and (is_right(over) or levels[over] > lines[over]):
+		over = -1
 	if over != _pouring_into:
 		_pouring_into = over
 		jug.rotation = -0.7 if over >= 0 and not reduced_motion else 0.0
@@ -122,7 +126,11 @@ func _process(delta: float) -> void:
 		if over >= 0:
 			AudioService.play("place")
 	if over >= 0:
-		levels[over] = minf(levels[over] + float(config.get("rate", 0.35)) * delta, 1.0)
+		levels[over] = minf(levels[over] + float(config.get("rate", 0.35)) * delta, lines[over])
+		if is_right(over):
+			levels[over] = lines[over]
+			_pouring_into = -1
+			jug.rotation = 0.0
 		queue_redraw()
 
 
@@ -147,7 +155,7 @@ func _stop_pouring() -> void:
 func pour_back(i: int) -> void:
 	if is_done or levels[i] <= 0.0:
 		return
-	if absf(levels[i] - lines[i]) <= _tol():
+	if is_right(i):
 		return # just right: leave it
 	pour_backs += 1
 	observed.emit("self_correction", {"step": config.get("id", "")})
@@ -189,6 +197,7 @@ func _start_level(i: int) -> float:
 
 
 func reset_step() -> void:
+	jug.cancel_drag()
 	clear_pick()
 	_held_glass = -1
 	_pouring_into = -1
@@ -207,7 +216,7 @@ func show_hint() -> void:
 			if levels[i] > lines[i]:
 				prompt_changed.emit(tr("This glass is too full. Tap it to pour it back."))
 			else:
-				prompt_changed.emit(tr("Tap the jug, then hold this glass. Let go at the line."))
+				prompt_changed.emit(tr("Tap the jug, then hold this glass. Watch for the tick!"))
 			Sparkle.burst(self, glasses[i].position + Vector2(GLASS.x / 2.0, GLASS.y * (1.0 - lines[i])))
 			return
 

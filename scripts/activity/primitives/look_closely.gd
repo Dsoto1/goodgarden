@@ -130,6 +130,8 @@ func _process(delta: float) -> void:
 	super(delta)
 	# The view follows the glass: it shows the picture magnified about its centre.
 	var centre := lens.position + Vector2(LENS_R + 10, LENS_R + 10)
+	if _zoom.get_meta(&"centre", Vector2.INF) == centre:
+		return
 	_view.position = centre - Vector2(LENS_R, LENS_R)
 	_zoom.position = Vector2.ZERO
 	_zoom.size = _view.size

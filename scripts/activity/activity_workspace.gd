@@ -54,8 +54,24 @@ func _ready() -> void:
 	resized.connect(_fit_board)
 
 
+## Only the active work board needs a pen to take over from a resting hand.
+## A pause or music panel above it still gets every finger. See tools/web_sound.gd.
+func _web_touch_mode(mode: GameState.Mode) -> void:
+	if ActivityRunner.workspace == self or ActivityRunner.workspace == null:
+		var active := mode == GameState.Mode.ACTIVITY and ActivityRunner.workspace == self
+		JavaScriptBridge.get_interface("window").ggDragBoard = active
+
+
+func _exit_tree() -> void:
+	if OS.has_feature("web") and ActivityRunner.workspace == self:
+		JavaScriptBridge.get_interface("window").ggDragBoard = false
+
+
 func run(def: ActivityDefinition) -> void:
 	definition = def
+	if OS.has_feature("web") and ActivityRunner.workspace == self and not def.is_reflection():
+		GameState.mode_changed.connect(_web_touch_mode)
+		_web_touch_mode(GameState.mode())
 	_build_layout()
 	_fit_board()
 	if not Settings.get_value("reduced_motion"):

@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10592 # excludes the check of this count itself
+const MIN_CHECKS := 10616 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -263,6 +263,7 @@ func test_match_to_outline_self_correction() -> void:
 	check(events.has("mismatch"), "mismatch observed")
 	_drop(fork, step.slots[1].center())
 	check(events.has("self_correction"), "placing it correctly afterwards is a self-correction")
+	check(not fork.draggable and plate.draggable, "only the fitted piece is safe from another drag")
 	_drop(plate, step.slots[0].center())
 	eq(done.size(), 1, "all pieces placed completes")
 	step.queue_free()
@@ -276,6 +277,8 @@ func test_match_to_outline_self_correction() -> void:
 	piece.tapped.emit(piece)
 	tapped._place_at(slot.center() + Vector2(4, 3))
 	check(piece.placed_in == slot and not piece.selected, "a second tap places a piece using ordinary validation")
+	tapped.reset_step()
+	check(piece.draggable and piece.placed_in == null, "resetting the table frees each matching piece")
 	piece.tapped.emit(piece)
 	piece.grabbed.emit(piece)
 	check(not piece.selected, "drag clears tap selection")
@@ -775,7 +778,29 @@ func test_pour_to_line() -> void:
 	await wait(0.6)
 	step.jug.dragging = false
 	step.jug.dropped.emit(step.jug)
-	check(step.levels[0] > 0.56 and not step.is_done, "poured past the line: too full")
+	check(step.levels[0] == .5 and not step.is_done, "a long pour stops at the line")
+	step.jug.dragging = true
+	step.jug.position = step.glasses[0].position + Vector2(-5, -100)
+	step._process(1.5)
+	check(step.levels[0] == .5 and step._pouring_into == -1 and step.jug.rotation == 0, "dragging back across a tick never reopens a glass")
+	step.jug.position = step.glasses[1].position + Vector2(-5, -100)
+	step._process(.15)
+	step.jug.cancel_drag()
+	step._process(.5)
+	check(is_equal_approx(step.levels[1], .15) and step._pouring_into == -1, "a slide reaches the next glass and a canceled drag ends the stream")
+	step.jug.tapped.emit(step.jug)
+	step._glass_press(0, true)
+	step._glass_press(0, false)
+	check(step._picked == step.jug and step.pour_backs == 0, "tapping a tick keeps the jug ready")
+	step._glass_press(1, true)
+	step._process(1.2)
+	step._process(.3)
+	step._glass_press(1, false)
+	check(step.is_done and step.levels == [.5, .5], "holding through a slow frame fills the last glass once")
+	step.queue_free()
+	step = _make_step("pour_to_line", {"lines": [.5, .5], "starts": [.8, .5]})
+	step.pour_back(1)
+	check(step.levels[1] == .5 and step.pour_backs == 0, "a glass given with a tick stays filled")
 	step.pour_back(0)
 	eq(step.levels[0], 0.0, "tapping a too-full glass pours it back")
 	step.levels[0] = 0.5

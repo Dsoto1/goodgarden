@@ -68,6 +68,8 @@ func reset_step() -> void:
 	for b in bins:
 		b.contents.clear()
 	for p in pieces:
+		p.draggable = true
+		p.mouse_filter = MOUSE_FILTER_STOP
 		p.placed_in = null
 		tween_to(p, p.home)
 	_rejected.clear()
@@ -105,6 +107,9 @@ func _on_dropped(p: DragPiece) -> void:
 		_rejected.erase(p)
 		observed.emit("self_correction", {"step": config.get("id", ""), "piece": p.kind})
 	target.put(p)
+	p.draggable = false
+	# A tap on a sorted apple still reaches the basket underneath.
+	p.mouse_filter = MOUSE_FILTER_IGNORE
 	AudioService.play("place")
 	if p == _hint_piece:
 		_hint_piece = null
@@ -139,8 +144,6 @@ func _check() -> void:
 	for p in pieces:
 		if p.placed_in == null:
 			return
-	for p in pieces:
-		p.draggable = false
 	say("all_good", "Everything is sorted.")
 	AudioService.play("step")
 	finish({"sorted": pieces.size()})

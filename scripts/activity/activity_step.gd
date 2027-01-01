@@ -53,13 +53,14 @@ func _init() -> void:
 ## Lights the place a held piece would land in. Steps that override
 ## _process call super(delta).
 func _process(_delta: float) -> void:
+	var children := get_children()
 	var held: DragPiece = null
-	for c in get_children():
+	for c in children:
 		if c is DragPiece and (c as DragPiece).dragging:
 			held = c
 			break
 	var under := _meant(held.center(), held, DROP_REACH) if held else null
-	for c in get_children():
+	for c in children:
 		if c is DropSlot:
 			var slot: DropSlot = c
 			# After a tap, outline the possible destinations without giving
@@ -174,10 +175,11 @@ func _place_at(point: Vector2) -> void:
 ## The place a finger or a dropped piece means: the one it is well on, or the
 ## nearest around. Between two, it is the one where the piece belongs.
 func _meant(point: Vector2, piece: DragPiece, reach := TAP_REACH) -> DropSlot:
+	var children := get_children()
 	for tolerance: float in reach:
 		var best: DropSlot
 		var distance := INF
-		for child in get_children():
+		for child in children:
 			var slot := child as DropSlot
 			if slot == null or not slot.visible or not _can_place(slot) or not (slot.well_on(point) if tolerance == 0.0 else slot.near(point, snap_tolerance * tolerance)):
 				continue
