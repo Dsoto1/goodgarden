@@ -1,6 +1,6 @@
 class_name FarmAnimal
 extends Node3D
-## A farm animal from Quaternius's LowPoly Animated Animals (CC0): sheep and
+## A painted body on Quaternius’s LowPoly Animated Animals rigs (CC0): sheep and
 ## lambs, cows, the horse, pigs and the village pug. It stands and breathes,
 ## walks when its Wanderer moves it, and hops for joy when petted. Faces -Z
 ## like the procedural animals in AnimalModel.
@@ -28,6 +28,8 @@ var kind := ""
 var anim: AnimationPlayer
 var _moving := false
 var _hopping := 0.0
+var _cheeks: MeshInstance3D
+var _grin: Tween
 
 
 static func is_kind(k: String) -> bool:
@@ -46,9 +48,7 @@ static func make(k: String) -> FarmAnimal:
 	model.scale = Vector3.ONE * float(spec["scale"])
 	model.rotation.y = PI # the models face +Z
 	a.add_child(model)
-	Style.apply(model, {"saturation": 0.95, "wrap": 0.4}, 0.0, "farm_" + str(spec["file"]))
-	if k in ["cow", "horse", "pig", "sheep", "lamb"]:
-		preload("res://scripts/world/farm_faces.gd").fit(model, k)
+	a._cheeks = preload("res://scripts/world/farm_faces.gd").fit(model, k)
 	a.anim = model.find_children("*", "AnimationPlayer", true, false)[0]
 	if not a.anim.has_animation(WALK):
 		a.anim.get_animation_library("").add_animation(WALK, _walk())
@@ -100,6 +100,20 @@ func set_moving(on: bool, speed := 0.0) -> void:
 		anim.speed_scale = clampf(speed / float(KINDS[kind]["walk_speed"]), 0.4, 1.6)
 	else:
 		anim.speed_scale = 1.0
+
+
+## A smile belongs only to the animal that was patted. Make its own copy
+## of the finish on the first pat. The geometry is always shared.
+func grin() -> void:
+	if not _cheeks or Settings.get_value("reduced_motion"):
+		return
+	if not _grin:
+		_cheeks.material_override = _cheeks.material_override.duplicate()
+	elif _grin.is_valid():
+		_grin.kill()
+	_grin = create_tween()
+	_grin.tween_property(_cheeks.material_override, "shader_parameter/smile", 1.0, .13)
+	_grin.tween_property(_cheeks.material_override, "shader_parameter/smile", 0.0, .19).set_delay(.24)
 
 
 ## A happy little jump, then back to standing.

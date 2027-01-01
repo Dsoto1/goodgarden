@@ -692,6 +692,10 @@ func _process(delta: float) -> void:
 	var reach := target.reach if target else LANDMARK_REACH
 	var goal := target.global_position if target else _destination
 	if path.get_baked_length() - _along <= reach and _flat(goal - here).length() <= reach:
+		if _along > 1.0:
+			const Bond := preload("res://scripts/world/pet_bond.gd")
+			if Bond.share(Pets.GUIDE, "guide") and Bond.familiar(Pets.GUIDE) and not Settings.get_value("reduced_motion"):
+				Bond.expression(_model.get_node("Body"), false, 0.23)
 		_fly_off()
 		return
 	# Keep helping on long walks so the route doesn't vanish mid-journey.

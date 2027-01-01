@@ -9,6 +9,8 @@ extends Node3D
 ## coming home after being away, the pets and the hens trot to the fence and
 ## the cat comes to the door.
 
+const Comforts := preload("res://scripts/world/pet_comforts.gd")
+
 ## Big enough that each animal shows clearly from the play camera while the
 ## child stands at the gate (the camera follows from the south, so the
 ## houses stand along the back and the sides, and the middle stays open).
@@ -51,6 +53,8 @@ var _houses := {} # kind -> Node3D (holds the name; the meshes are in _built)
 var _signs := {} # kind -> Label3D: the words on the boards
 var _built: Node3D # the houses at home and their boards, as one merged mesh
 var _built_for := ""
+var _threads := {}
+var _bedding: MeshInstance3D
 var _home: Region
 var _away := false
 var _tick := 0.0
@@ -132,16 +136,18 @@ func _low_fence(parent: Node3D, a: Vector3, b: Vector3) -> void:
 
 func _build_house(house: Node3D, kind: String) -> void:
 	match kind:
-		"bunny": # a hutch on legs with a wire front
+		"bunny": # a raised hutch with a step
 			MeshKit.box(house, Vector3(0.7, 0.4, 0.45), Vector3(0, 0.45, 0), "wood")
-			MeshKit.roof(house, 0.8, 0.18, 0.55, Vector3(0, 0.74, 0), "roof_red", PI / 2.0)
-			MeshKit.box(house, Vector3(0.3, 0.3, 0.02), Vector3(-0.15, 0.45, 0.235), "dark")
+			MeshKit.roof(house, 0.8, 0.21, 0.6, Vector3(0, 0.75, 0), "roof_red", 0.0)
+			MeshKit.box(house, Vector3(0.33, 0.29, 0.02), Vector3(0, 0.404, 0.231), "dark")
+			MeshKit.box(house, Vector3(0.67, 0.048, 0.176), Vector3(0, 0.247, 0.26), "wood_light")
 			for x: float in [-0.3, 0.3]:
 				MeshKit.box(house, Vector3(0.05, 0.25, 0.05), Vector3(x, 0.12, 0), "wood_dark")
 		"puppy": # a kennel with a round door
 			MeshKit.box(house, Vector3(0.62, 0.48, 0.6), Vector3(0, 0.24, 0), "wood_light")
-			MeshKit.roof(house, 0.74, 0.3, 0.72, Vector3(0, 0.48, 0), "roof_blue", 0.0)
-			var door := MeshKit.cylinder(house, 0.14, 0.14, 0.02, Vector3(0, 0.2, 0.305), "dark", 12)
+			MeshKit.roof(house, 0.74, 0.3, 0.72, Vector3(0, 0.628, 0), "roof_blue", 0.0)
+			MeshKit.box(house, Vector3(.28, .21, .016), Vector3(0, .103, .305), "dark")
+			var door := MeshKit.cylinder(house, 0.14, 0.14, 0.02, Vector3(0, 0.2, 0.31), "dark", 12)
 			door.rotation.x = PI / 2.0
 		"calf", "foal": # open stalls, with a low manger at the back
 			var color := "roof_blue" if kind == "foal" else "roof_red"
@@ -161,19 +167,24 @@ func _build_house(house: Node3D, kind: String) -> void:
 		"bird": # a bird house on a tall post (plaster, not cloth: one merged draw)
 			MeshKit.box(house, Vector3(0.07, 1.4, 0.07), Vector3(0, 0.7, 0), "wood_dark")
 			MeshKit.box(house, Vector3(0.28, 0.26, 0.26), Vector3(0, 1.5, 0), "plaster")
-			MeshKit.roof(house, 0.34, 0.14, 0.32, Vector3(0, 1.63, 0), "roof_red", PI / 2.0)
+			MeshKit.roof(house, 0.34, 0.14, 0.32, Vector3(0, 1.693, 0), "roof_red", 0.0)
 			var hole := MeshKit.cylinder(house, 0.04, 0.04, 0.02, Vector3(0, 1.52, 0.135), "dark", 8)
 			hole.rotation.x = PI / 2.0
 			MeshKit.box(house, Vector3(0.22, 0.02, 0.06), Vector3(0, 1.4, 0.16), "wood")
 
 
-## Where a house's name board stands (house-local).
+## Name plates sit under the eaves, clearing the view of the doors, pets
+## and the little things they keep there.
 static func _board_at(kind: String) -> Vector3:
-	return Vector3(0, 0, 0.42) if kind != "bird" else Vector3(0, 0, 0.15)
+	match kind:
+		"bird": return Vector3(0, 1.16, .09)
+		"bunny": return Vector3(0, .61, .311)
+		"puppy": return Vector3(0, .5, .374)
+		"calf", "foal": return Vector3(0, .645, .407)
+		_: return Vector3(0, .459, .372)
 
 
-## The words on the small board by each house (its post and plank are built
-## with the house): the name, or the kind until it has one. A label rather
+## The words on the small board on each house, the name, or the kind until it has one. A label rather
 ## than a TextMesh, which leaves out the W and the g of this font (their
 ## strokes overlap), so Maggie read "Ma ie". A typed name is display only (no
 ## translation, never spoken).
@@ -185,7 +196,7 @@ func _name_label(house: Node3D, kind: String) -> Label3D:
 	l.outline_size = 0
 	l.modulate = Color("8a2f26")
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	l.position = _board_at(kind) + Vector3(0, 0.44, 0.02)
+	l.position = _board_at(kind) + Vector3(0, 0, 0.025)
 	l.visibility_range_end = FAR
 	house.add_child(l)
 	return l
@@ -195,7 +206,7 @@ func _name_label(house: Node3D, kind: String) -> Label3D:
 static func _write(l: Label3D, text: String) -> void:
 	l.text = text
 	var width := l.font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size).x
-	l.pixel_size = minf(0.0028, 0.38 / maxf(width, 1.0))
+	l.pixel_size = minf(0.0024, 0.399 / maxf(width, 1.0))
 
 
 ## Rebuilds the houses at home as one merged mesh (a few draw calls for the
@@ -217,8 +228,9 @@ func _build_houses(kinds: Array) -> void:
 		_built.add_child(house)
 		_build_house(house, kind)
 		var at := _board_at(kind)
-		MeshKit.box(house, Vector3(0.05, 0.42, 0.05), at + Vector3(0, 0.21, -0.03), "wood_dark") # behind the plank, clear of the name
-		MeshKit.box(house, Vector3(0.44, 0.15, 0.03), at + Vector3(0, 0.44, 0), "wood_light")
+		var span := .54 if kind == "bird" else .76
+		MeshKit.box(house, Vector3(span, .17, .126), at + Vector3(0, 0, -.068), "wood_dark")
+		MeshKit.box(house, Vector3(.486, .147, .028), at, "plaster")
 	StaticBatch.merge(_built, INF)
 	_fade_out(_built, HOUSES_FAR)
 
@@ -231,6 +243,31 @@ static func _fade_out(root: Node3D, far: float) -> void:
 			gi.visibility_range_end_margin = 2.0
 
 
+## New arrivals and wardrobe changes only. A new name, pat or walk
+## leaves the mesh alone, and the details fade with the pets.
+func _furnish(kinds: Array) -> void:
+	var threads := {}
+	for kind: String in kinds:
+		threads[kind] = Comforts.thread(kind)
+	if threads == _threads:
+		return
+	_threads = threads
+	if is_instance_valid(_bedding):
+		_bedding.free()
+		_bedding = null
+	if kinds.is_empty():
+		return
+	var batch := Trimmings.new()
+	for kind: String in kinds:
+		var sewing := Comforts.new()
+		sewing.furnish(kind, threads[kind])
+		sewing.sew_into(batch, (_houses[kind] as Node3D).transform)
+	_bedding = batch.finish(_built, "Bedding")
+	_bedding.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_bedding.visibility_range_end = FAR
+	_bedding.visibility_range_end_margin = 2.
+
+
 ## Houses, signs and pets match the facts.
 func sync() -> void:
 	var at_home: Array = []
@@ -238,6 +275,7 @@ func sync() -> void:
 		if Pets.is_home(kind):
 			at_home.append(kind)
 	_build_houses(at_home)
+	_furnish(at_home)
 	for kind: String in HOUSES:
 		var home := Pets.is_home(kind)
 		(_houses[kind] as Node3D).visible = home

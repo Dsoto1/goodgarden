@@ -40,6 +40,7 @@ var _picture := TextureRect.new()
 var _corner: Control
 var _model: Node3D
 var _kind := ""
+var _habit := ""
 var _look := {}
 var _rest := 0.0
 var _elapsed := 0.0
@@ -111,6 +112,7 @@ static func sharpness(on: CanvasItem) -> float:
 
 
 func show_pet(kind: String) -> void:
+	_habit = preload("res://scripts/world/pet_bond.gd").favorite(kind)
 	var look := Pets.look(kind)
 	if kind == _kind and look == _look and is_instance_valid(_model):
 		return
@@ -204,6 +206,14 @@ func _process(delta: float) -> void:
 		_face.set_shader_parameter("smile", smoothstep(0.48, 0.93, lift))
 		_stage.position.y = lift * (0.085 if _kind in ["bunny", "bird", "puppy", "guide"] else 0.055)
 		_stage.rotation.x = (t - 0.5) * lift * 0.22
+		match _habit:
+			"rest": # a sleepy bow
+				_stage.position.y *= 0.27
+				_stage.rotation.x = -0.12 * lift
+			"pat": # lean into a scratch
+				_stage.rotation.z = lift * 0.14
+			"walk", "guide": # eager to be off
+				_stage.rotation.y = sin(t * TAU) * 0.15 * lift
 	elif _hop_left > 0.0:
 		_land()
 		return

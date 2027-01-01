@@ -4,6 +4,7 @@ extends RefCounted
 ## and passive moments 1, 4 and 5). No buttons and no captions beyond the
 ## one line a pat already says; each has a Less motion version.
 
+const Bond := preload("res://scripts/world/pet_bond.gd")
 const SOUNDS := {"cat": "purr", "puppy": "dog", "lamb": "sheep", "piglet": "pig", "foal": "horse", "calf": "cow", "bunny": "", "bird": ""}
 const LINES := {
 	"cat": ["The cat purrs and rubs against your hand.", "Purr, purr. The cat stays to be petted."],
@@ -26,6 +27,10 @@ static func pettable(w: Wanderer, kind: String) -> Interactable:
 	var pat := it.action
 	it.action = func() -> void:
 		pat.call()
+		# The cottage kitten has a dedicated eyelid rig.
+		if not Settings.get_value("reduced_motion") and (kind != "cat" or w is PetFollower):
+			var blink := 0.44 if Bond.familiar(kind) else 0.15
+			Bond.expression(w.model, w is PetFollower and w._curled, 0.82 if Bond.favorite(kind) == "pat" else blink)
 		if not Pets.has_met(kind) and Pets.is_home(kind):
 			Pets.mark_met(kind)
 			w.get_tree().create_timer(1.1).timeout.connect(func() -> void:

@@ -19,6 +19,17 @@ var way_to_bed: Array[Vector3] = []
 var _met := false # it has said hello, until the child has been away
 var _down := 0.0
 var _stage := 0
+var _ewe: Wanderer
+var _trailing := false
+
+
+func take_up() -> void:
+	if pen.size != Vector2.ZERO:
+		var ewes: Array = lives._of("valley", "sheep")
+		if not ewes.is_empty():
+			# The lambs keep the same mothers, whoever was petted first.
+			var first := str(who.get_meta(&"friend_id", "")) == "lamb_0"
+			_ewe = ewes.front().who if first else ewes.back().who
 
 
 func put_down() -> void:
@@ -35,7 +46,9 @@ func live(delta: float) -> bool:
 	elif doing == "bed":
 		stop()
 	elif pen.size != Vector2.ZERO:
-		mine = _meet(delta)
+		mine = _meet(delta) or _catch_up(delta)
+	if _trailing and (doing != "" or called()):
+		_trailing = false
 	_down = move_toward(_down, 1.0 if doing == "bed" else 0.0, delta * (0.8 if not still else 99.0))
 	who.model.position.y = float(LIES.get(_kind(), 0.0)) * smoothstep(0.0, 1.0, _down)
 	return mine
@@ -43,6 +56,25 @@ func live(delta: float) -> bool:
 
 func _kind() -> String:
 	return (who.model as FarmAnimal).kind
+
+
+## A few steps after its mother, then back to grazing beside her.
+## The greeting above, a pat and the call to the sign always come first.
+func _catch_up(delta: float) -> bool:
+	if still or not seen or not is_instance_valid(_ewe) or _ewe.is_visiting() or not GameState.is_exploring():
+		_trailing = false
+		return false
+	var gap := who.position.distance_to(_ewe.position)
+	if not _trailing and gap < 2.05:
+		return false
+	var goal := _ewe.position + _ewe.position.direction_to(who.position) * 1.12
+	goal.x = clampf(goal.x, pen.position.x, pen.end.x)
+	goal.z = clampf(goal.z, pen.position.y, pen.end.y)
+	_trailing = gap > 1.2 and not walk(goal, .47, delta)
+	if not _trailing:
+		_stand_here()
+		(who.model as FarmAnimal).set_moving(false)
+	return true
 
 
 # --- A friend -------------------------------------------------------------------

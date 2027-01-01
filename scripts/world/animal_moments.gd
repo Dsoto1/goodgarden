@@ -6,6 +6,7 @@ extends RefCounted
 ## look. Each moment says one short line, so a non-reader knows what happened.
 
 # A single page per kind, even when the same friend is visited every day.
+const Bond := preload("res://scripts/world/pet_bond.gd")
 const KEEPSAKES := {
 	"cat": "I stroked a cat. I could feel the purr in my fingers!",
 	"dog": "I patted a little dog. What a waggy tail!",
@@ -48,6 +49,8 @@ static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", lev
 		remember(kind_of(w))
 		AnimalLives.befriend(w)
 		if not Settings.get_value("reduced_motion"):
+			if w.model is FarmAnimal and not w.has_meta(&"pet_kind"):
+				(w.model as FarmAnimal).grin()
 			if w.model is FarmAnimal and (w.model as FarmAnimal).kind in ["lamb", "dog", "pig"]:
 				(w.model as FarmAnimal).hop()
 			else:
@@ -58,7 +61,7 @@ static func pettable(w: Wanderer, prompt: String, lines: Array, sound := "", lev
 		hearts(w, Vector3(0, _marker_height(w) - 0.4, 0))
 		if not sound.is_empty():
 			w.create_tween().tween_callback(SoundSpot.once.bind(w, sound, Vector3(0, 0.6, 0), 14.0, level_db)).set_delay(0.35)
-		w.get_tree().call_group("main", "show_caption", tr_line(lines.pick_random()), 3.0)
+		w.get_tree().call_group("main", "show_caption", tr_line(Bond.answer(w, lines)), 3.0)
 		# A young one of a pen kind may then be invited home (see PetInvite).
 		if not w.is_in_group("home_pets") and not w is PetFollower:
 			PetInvite.offer(Pets.kind_for_animal(kind_of(w)), w, _marker_height(w), it)
@@ -86,14 +89,17 @@ static func grain_bin(parent: Node3D, pos: Vector3, scatter_at: Vector3, hens: A
 	meal.timeout.connect(grain.hide)
 	parent.add_child(meal)
 	it.action = func() -> void:
-		for c in grain.get_children():
-			c.queue_free()
-		var rng := RandomNumberGenerator.new()
-		for k in 26:
-			var a := rng.randf() * TAU
-			var r := sqrt(rng.randf()) * 0.75
-			var g := MeshKit.box(grain, Vector3(0.035, 0.012, 0.025), Vector3(cos(a) * r, 0.02, sin(a) * r), "gold", false, rng.randf() * PI)
-			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Scatter again by rotating the same batch of 26 grains.
+		if grain.get_child_count() == 0:
+			var rng := RandomNumberGenerator.new()
+			for k in 26:
+				var a := rng.randf() * TAU
+				var r := sqrt(rng.randf()) * 0.75
+				var g := MeshKit.box(grain, Vector3(0.035, 0.012, 0.025), Vector3(cos(a) * r, 0.02, sin(a) * r), "gold", false, rng.randf() * PI)
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			StaticBatch.bake_accessories(grain)
+			(grain.get_child(0) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		grain.rotation.y = randf() * TAU
 		grain.visible = true
 		for h in hens:
 			if is_instance_valid(h):

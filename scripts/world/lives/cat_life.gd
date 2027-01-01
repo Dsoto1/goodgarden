@@ -5,6 +5,7 @@ extends "res://scripts/world/lives/life.gd"
 ## down on the end of her nose. To somebody she knows a cat shuts her eyes
 ## slowly: that is how cats say they trust you.
 
+const Bond := preload("res://scripts/world/pet_bond.gd")
 const Joints := preload("res://scripts/world/kitten_joints.gd")
 const Wings := preload("res://scripts/world/bloom_wings.gd")
 const NEAR := 4.2 # a child this near wakes a sleeper
@@ -190,6 +191,14 @@ func _greet(delta: float) -> void:
 		face(way, delta, 7.0)
 		_pose("sit")
 		joints._face.to.x = 0.0 if left < 1.6 and left > 0.5 else 1.0
+		# The family's kitten turns a cheek for a rub during the slow blink.
+		# Keep her paws planted. The village tabby has her own friendships.
+		var lean := 0.0
+		if not still and way.length() < 1.2 and left > .5 and left < 1.6 \
+				and who.get_meta(&"pet_kind", "") == "cat" and Bond.familiar("cat"):
+			lean = sin(PI * (left - .5) / 1.1)
+		joints._gaze.z = .41 * lean
+		joints._head.to.x = -.039 * lean
 	if left <= 0.0:
 		_said = ""
 		stop()

@@ -10,6 +10,7 @@ extends Wanderer
 ## the same pet at home is hidden. With Less motion it glides at a steady
 ## pace and simply appears behind her.
 
+const Bond := preload("res://scripts/world/pet_bond.gd")
 const BEHIND := 1.4
 const CLOSE := 1.7
 const LOST := 18.0
@@ -21,11 +22,14 @@ const PAST_DESK := Vector3(-1.3, 0.12, -2.19) # from there: the way round the le
 const STRETCH := 4.0 # seconds after the letter before the cat stretches, one ear on the light
 const GLANCE := 0.25 # how often it looks whether the child has gone out
 
+var _outing := preload("res://scripts/world/pet_outing.gd").new()
 var kind := ""
 var _look := {}
 var _world: World
 var _use: Interactable
 var _path := PackedVector3Array()
+var _sample := Vector3.INF
+var _floor_y := 0.0
 var _repath := 0.0
 var _path_for := Vector3.INF
 var _curled := false
@@ -54,6 +58,7 @@ func _ready() -> void:
 			sync())
 	Days.day_started.connect(func(_d: int) -> void:
 		_abed = false
+		_outing.reset(self)
 		_morning_pending = 12.0)
 	sync.call_deferred()
 
@@ -88,6 +93,7 @@ func sync() -> void:
 
 
 func _rebuild() -> void:
+	_outing.reset(self)
 	if is_instance_valid(model):
 		model.queue_free()
 		model = null
@@ -119,6 +125,7 @@ func is_walking() -> bool:
 
 ## Pops in just behind the child (no pop with Less motion).
 func appear_behind(quiet := false) -> void:
+	_outing.reset(self)
 	var player := _world.player
 	var back := -player.facing()
 	back.y = 0.0
@@ -134,6 +141,8 @@ func appear_behind(quiet := false) -> void:
 			if _flat(near).distance_to(_flat(want)) < 0.4 and absf(near.y - player.global_position.y) < 0.3:
 				spot = near
 				break
+	_sample = Vector3.INF
+	spot.y = _paws(spot)
 	global_position = spot
 	rotation.y = player.global_rotation.y
 	_path.clear()
@@ -155,6 +164,8 @@ func _process(delta: float) -> void:
 	if kind.is_empty() or is_instance_valid(_morning) and _morning.is_running():
 		return
 	var player := _world.player
+	if not _waiting_at_door:
+		_outing.follow(self, kind, _world, delta)
 	if _face_player > 0.0:
 		_face_player = maxf(0.0, _face_player - delta)
 		_turn_to_player(delta)
@@ -180,6 +191,7 @@ func _process(delta: float) -> void:
 	if _curled:
 		_curled = false
 		PetMoments.stand_up(model)
+		Bond.expression(model, false)
 	if not GameState.is_exploring():
 		_settle(delta)
 		return
@@ -190,6 +202,11 @@ func _process(delta: float) -> void:
 ## can't be tapped, so it never steals a tap meant for something else.
 func _ride(player: Player) -> void:
 	_set_riding(true)
+	if player.is_sitting() != _curled:
+		_curled = player.is_sitting()
+		if _curled:
+			Bond.share(kind, "rest")
+		Bond.expression(model, _curled and Bond.familiar(kind))
 	global_position = player.model.perch_position()
 	rotation.y = player.model.global_rotation.y
 	if Settings.get_value("reduced_motion"):
@@ -220,6 +237,19 @@ func in_room(at: Vector3) -> bool:
 			if a.has_point(Vector2(at.x - r.global_position.x, at.z - r.global_position.z)):
 				return true
 	return false
+
+
+## Navigation bakes a cell above the soil. Sample the actual path at
+## most once a stride. Don't project through a bridge or a room floor.
+func _paws(at: Vector3) -> float:
+	if _world.mood != "outdoor" or at.x > 900.0 or kind == "bird":
+		return at.y
+	if _sample.distance_squared_to(at) > 0.09:
+		_sample = at
+		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.29, at - Vector3.UP * 0.34, MeshKit.LAYER_GROUND)
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		_floor_y = at.y if hit.is_empty() else hit.position.y
+	return _floor_y
 
 
 func _walk_after(player: Player, delta: float) -> void:
@@ -256,7 +286,9 @@ func _walk_after(player: Player, delta: float) -> void:
 		global_position += Vector3(d.x, 0, d.y)
 		# Keep to the ground near her level (a path can cross a bench top).
 		var ground := _path[0].y if absf(_path[0].y - player.global_position.y) < 0.35 else player.global_position.y
-		global_position.y = lerpf(global_position.y, ground, clampf(step / maxf(flat.length(), 0.01), 0.0, 1.0))
+		var at := global_position
+		at.y = ground
+		global_position.y = lerpf(global_position.y, _paws(at), minf(1.0, step * 8.0))
 		rotation.y = lerp_angle(rotation.y, atan2(-flat.x, -flat.y), minf(delta * 8.0, 1.0))
 	if model is FarmAnimal:
 		(model as FarmAnimal).set_moving(true, pace)
@@ -299,6 +331,9 @@ func _rest_beside(player: Player, delta: float) -> void:
 		return
 	var first := not _curled
 	if first:
+		Bond.share(kind, "rest")
+		if Bond.familiar(kind) and (kind == "lamb" or Bond.favorite(kind) == "rest"):
+			Bond.expression(model, true, 0.0 if Settings.get_value("reduced_motion") else 0.24)
 		rotation.y = player.model.global_rotation.y
 	_curled = true
 	PetMoments.curl_up(model, kind, _t, first, self)

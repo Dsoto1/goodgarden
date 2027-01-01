@@ -3,6 +3,8 @@ extends MultiMeshInstance3D
 ## prints a little. Standing still costs no updates and leaves the trail intact.
 
 const COUNT := 16
+enum Shape { BOOT, PAW, HOOF, HORSE }
+var shape := Shape.BOOT
 var _next := 0
 
 
@@ -56,13 +58,15 @@ func step(at: Vector3, motion: Vector3, normal: Vector3) -> void:
 	var axes := Basis.looking_at(forward, normal)
 	# Sit on the snow but below the raised soil and cobbles. A trail
 	# crossing a swept path then stops and resumes exactly at its edges.
-	var center := at + axes.x * side * 0.092 + normal * 0.024
+	var center := at + axes.x * side * (0.092 if shape == Shape.BOOT else 0.071) + normal * 0.024
 	var boot := Transform3D(axes.rotated(normal, -side * 0.09), center)
+	if shape != Shape.BOOT:
+		boot.basis = boot.basis.scaled(Vector3.ONE * 0.82)
 	multimesh.set_instance_transform(_next, boot)
 	var count := mini(COUNT, multimesh.visible_instance_count + 1)
 	for age in count:
 		var weight := 1.0 - smoothstep(4.0, float(COUNT), age)
-		multimesh.set_instance_custom_data((_next - age + COUNT) % COUNT, Color(weight, side * 0.5 + 0.5, 0, 1))
+		multimesh.set_instance_custom_data((_next - age + COUNT) % COUNT, Color(weight, side * 0.5 + 0.5, shape / 3.0, 1))
 		side = -side
 	multimesh.visible_instance_count = count
 	_next = (_next + 1) % COUNT

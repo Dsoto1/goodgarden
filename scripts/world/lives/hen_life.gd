@@ -27,6 +27,7 @@ var _nod := 0.0 # the head, down to the ground: 0 to 1
 var _look := 0.0
 var _look_to := 0.0
 var _look_in := 0.0
+var _blinking := false
 var _asleep := 0.0 # the head under a wing: 0 to 1
 
 
@@ -43,6 +44,9 @@ func put_down() -> void:
 	who.posed = false
 	who.model.position.y = 0.0
 	who.model.rotation = Vector3.ZERO
+	if _blinking:
+		preload("res://scripts/world/pet_bond.gd").expression(who.model, false)
+		_blinking = false
 	joints.let_go()
 
 
@@ -154,6 +158,10 @@ func _pose(delta: float) -> void:
 	elif doing == "peck" or who.is_visiting() and _going < 0.05 and not still:
 		nod = maxf(0.0, sin(t * 7.5 + who.get_index())) if fposmod(t, 2.3) < 1.5 else 0.12
 		lean = 0.22 * nod
+	var shut := _asleep > 0.5 or (not still and nod > 0.91)
+	if shut != _blinking:
+		_blinking = shut
+		preload("res://scripts/world/pet_bond.gd").expression(who.model, shut)
 	_nod = lerpf(_nod, nod, minf(delta * 26.0, 1.0))
 	_look_in -= delta
 	if _look_in <= 0.0:

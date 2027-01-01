@@ -5,15 +5,17 @@ render_mode cull_back, specular_disabled;
 // Every pet, including the animated kitten, keeps one opaque surface.
 // UV2 carries the brush and pressure from PetPaint via StaticBatch.
 uniform bool stays_whole = true;
-// A brief, closed-eye smile only while a pet greets a tap in the book.
+// A closed-eye smile for a pat, a blink while pecking or a nap.
 // No TIME dependency, idle updates or new bone animation for the herd.
 uniform float smile = 0.0;
 uniform sampler2D fleece : filter_linear_mipmap, repeat_disable;
 
 varying float up;
+varying vec3 world_at;
 
 void vertex() {
-	up = (MODEL_NORMAL_MATRIX * NORMAL).y;
+	world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	up = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;
 	if (smile > 0.0 && UV2.x >= 14.5 && UV2.x < 16.5) {
 		float arch = 0.09 - 0.48 * UV.x * UV.x;
 		VERTEX.y += abs(UV2.y) * smile * (arch - 0.865 * UV.y);
@@ -24,6 +26,10 @@ void vertex() {
 }
 
 void fragment() {
+	// Only the tall adults can get between the child and the camera.
+	if (!stays_whole && see_through_cut(world_at, FRAGCOORD.xy)) {
+		discard;
+	}
 	int brush = int(UV2.x + 0.5);
 	vec3 paint = COLOR.rgb;
 	vec3 shine = vec3(0.0);

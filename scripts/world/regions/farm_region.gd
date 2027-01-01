@@ -6,6 +6,7 @@ extends FarRegion
 
 
 const Snack := preload("res://scripts/world/farm_snack.gd")
+const Young := preload("res://scripts/world/pasture_young.gd")
 const FarmArt := preload("res://scripts/world/farm_art.gd")
 const Fronts := preload("res://scripts/world/doorfronts.gd")
 
@@ -118,6 +119,7 @@ func _cows() -> void:
 		add_child(cow)
 		cows.append(cow)
 		AnimalMoments.pettable(cow, "Pet the cow", ["The cow lowers her big head for a scratch.", "Moo! The cow seems to like you."], "cow")
+	Young.new().place(cows[2], "calf", Rect2(12.2, 4.7, 6.65, 4.75), Vector3(1.15, 0, 1.55))
 	PenSign.make(self, "farm_cows", Vector3(6.8, 0, 2.55), 0.0, Vector3(10, 0, 5.1))
 	PenSign.make(self, "cow", Vector3(15.42, 0, 2.62), 0.0, Vector3(14.5, 0, 5.2))
 	Snack.place(self, Vector3(10.55, 0, 2.95), "cow", cows, -PI / 2.0)
@@ -137,6 +139,7 @@ func _horse() -> void:
 	horse.pause_range = Vector2(5, 12)
 	add_child(horse)
 	AnimalMoments.pettable(horse, "Pet the horse", ["The horse lowers its head so you can pet its soft nose."], "horse")
+	Young.new().place(horse, "foal", Rect2(-12.3, 5.2, 5.1, 5.2), Vector3(1.64, 0, 1.38))
 	PenSign.make(self, "horse", Vector3(-8.31, 0, 3.04), 0.0, Vector3(-9.7, 0, 5.72))
 	Snack.place(self, Vector3(-13.1, 0, 3.35), "horse", [horse], -PI / 2.0)
 
@@ -156,6 +159,7 @@ func _pigs() -> void:
 		add_child(pig)
 		pigs.append(pig)
 		AnimalMoments.pettable(pig, "Pet the pig", ["The pig gives a happy grunt and leans on you."], "pig")
+	Young.new().place(pigs[1], "piglet", Rect2(9.3, 16.2, 4.2, 4.05), Vector3(1.07, 0, .88))
 	PenSign.make(self, "pig", Vector3(12, 0, 14.33), 0.0, Vector3(11, 0, 16.5))
 	Snack.place(self, Vector3(7.5, 0, 14.6), "pig", pigs, -PI / 2.0)
 	SoundSpot.calling(self, "pig", Vector3(10.6, .6, 18), 16.0, Vector2(12, 28), -8.0)

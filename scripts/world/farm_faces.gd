@@ -1,31 +1,38 @@
 extends RefCounted
-## One sculpted head per species. The original rig supplies every movement.
-## Keep these additions together, under the head joint, even in a jump.
+## Cheeks sit on the moving head joint. Each species has a single shared
+## sculpt with its own silhouette, but the same paint as the child's pets.
 
+const Paint := preload("res://scripts/world/pet_paint.gd")
+const Coats := preload("res://scripts/world/farm_coats.gd")
+# The fold's two scales use one set of pieces in ewe coordinates.
+# Head centre in metres, radius, angle of curiosity.
+const FACES := {
+	"sheep": [Vector3(0, .713, -.534), .208, -.1],
+	"pig": [Vector3(0, .492, -.599), .247, .11],
+	"cow": [Vector3(0, 1.082, -.962), .294, -.09],
+	"horse": [Vector3(0, 1.514, -.956), .298, .061],
+	"dog": [Vector3(0, .374, -.269), .162, .143],
+}
 static var _faces := {}
 
 
-static func fit(model: Node3D, kind: String) -> void:
+static func fit(model: Node3D, kind: String) -> MeshInstance3D:
 	var rig := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var index := rig.find_bone("Head")
-	if index < 0:
-		return
-	var link := BoneAttachment3D.new()
-	link.name = "Face"
-	rig.add_child(link)
-	link.bone_name = "Head"
-	# Build upright in animal space, in metres. A lamb wears the same face
-	# as a sheep, scaled down by the model with the rest of its fleece.
-	var basis := rig.get_bone_global_rest(index)
+	var pose := Transform3D.IDENTITY
 	var parent: Node = rig
 	while parent is Node3D:
-		basis = (parent as Node3D).transform * basis
+		pose = (parent as Node3D).transform * pose
 		if parent == model:
 			break
 		parent = parent.get_parent()
 	if kind == "lamb":
 		kind = "sheep"
-		basis = basis.scaled(Vector3.ONE * (.19 / .12))
+		pose = pose.scaled(Vector3.ONE * (.19 / .12))
+	Coats.wear(model, rig, pose, kind)
+	var link := BoneAttachment3D.new()
+	link.name = "Face"
+	rig.add_child(link)
+	link.bone_name = "Head"
 	if not _faces.has(kind):
 		var art := Node3D.new()
 		_sculpt(art, kind)
@@ -35,60 +42,101 @@ static func fit(model: Node3D, kind: String) -> void:
 	var head := MeshInstance3D.new()
 	head.name = "Cheeks"
 	head.mesh = _faces[kind]
-	head.material_override = StaticBatch.baked_material()
-	head.transform = basis.affine_inverse()
+	head.material_override = Coats.material(kind)
+	var body := pose * rig.get_bone_global_rest(rig.find_bone("Head"))
+	var face: Array = FACES[kind]
+	var tilt := Vector3(.04 if kind == "horse" else .135, 0, face[2])
+	head.transform = body.affine_inverse() * Transform3D(Basis.from_euler(tilt).scaled(Vector3.ONE * float(face[1])), face[0])
 	link.add_child(head)
+	return head
 
 
-## The wide end of each muzzle overlaps the original angular nose.
 static func _sculpt(root: Node3D, kind: String) -> void:
-	var pig := kind == "pig"
-	var horse := kind == "horse"
-	var cow := kind == "cow"
 	var wool := kind == "sheep"
-	var coat := "cheek" if pig else ("white" if cow else ("monk_brown" if horse else "hair_dark"))
-	var ear := "hair_dark" if cow else coat
-	var muzzle := "flower_pink" if pig else ("cheek" if cow else ("trunk" if horse else "leather"))
-	var height: float = {"cow": 1.06, "horse": 1.53, "pig": .459, "sheep": .715}[kind]
-	var front: float = {"cow": 1.02, "horse": 1.01, "pig": .65, "sheep": .545}[kind]
-	var size: float = {"cow": .232, "horse": .225, "pig": .168, "sheep": .142}[kind]
-	var c := Vector3(0, height, -front)
-	var add := func(p: Vector3, r: Vector3, color: String, tilt := 0.0, sides := 8) -> MeshInstance3D:
-		var piece := MeshKit.sphere(root, size, c + p * size, color, r, sides, 3)
-		piece.rotation.z = tilt
-		return piece
-	add.call(Vector3.ZERO, Vector3(1, .98, 1.06), coat, 0, 12)
-	var nose_y := -.36 if pig else -.59
-	var nose_z := -.93 if pig else -1.04
-	var nose := Vector3(0, nose_y, nose_z)
-	if horse or cow:
-		add.call(nose * .69, Vector3(.73,.70,.80), coat, 0, 10)
-	add.call(nose, Vector3(.64, .46, .41), muzzle, 0, 12)
-	for side: float in [-1, 1]:
-		var tip := Vector3(side * .88, .60 if pig or horse else .46, .02)
-		var curl := side * (-.4 if horse else (-.83 if pig else -1.67))
-		var length := .71 if horse else .60
-		add.call(tip, Vector3(.26, length, .23), ear, curl)
-		add.call(tip + Vector3(0, 0, -.10), Vector3(.18, length * .75, .18), "cloth_red" if pig else "cheek", curl)
-		if cow:
-			add.call(Vector3(side * .42,.90,.03), Vector3(.13,.33,.14), "plaster_warm", -side * .43)
-			if side > 0:
-				add.call(Vector3(.63,.25,-.5), Vector3(.49,.60,.43), ear, -.23)
-		if wool:
-			add.call(Vector3(side * .46,.72,-.33), Vector3(.47,.42,.52), "white")
-		var eye := Vector3(side * .56, .12, -.728)
-		var normal := Vector3(side * .44, 0, -.90)
-		add.call(eye, Vector3(.234, .27, .22), "hair_black")
-		add.call(eye + normal * .055, Vector3(.205, .232, .196), "iris_brown")
-		add.call(eye + normal * .11, Vector3(.175, .203, .16), "hair_black")
-		add.call(eye + normal * .24 + Vector3(-.023,.084,0), Vector3.ONE * .074, "eye_white", 0, 6)
-		add.call(Vector3(side * .762,-.19,-.595), Vector3(.16,.081,.10), "flower_pink" if pig else "cheek", 0, 7)
-		if not wool:
-			add.call(nose + Vector3(side * .264,.035,-.36), Vector3(.075,.105,.062), "lips" if pig or cow else "hair_dark", -side * .24)
+	var cow := kind == "cow"
+	var dog := kind == "dog"
+	var horse := kind == "horse"
+	var base: Color = Color("ffe0ac") if wool else Coats.HAIR[kind]
+	var shape := Vector3(.849, 1.04, .941) if horse else Vector3(1.04, .939, .951)
+	Paint.puff(root, Vector3.ZERO, shape, base, Paint.SHORT, 12, 6, .66)
+	for s: float in [-1, 1]:
+		var eye := Vector3(s * .457, .018, -.837)
+		if horse:
+			eye = Vector3(s * .492, .067, -.745)
+		if cow and s == 1:
+			Paint.puff(root, eye + Vector3(.045, .111, .092), Vector3(.413, .54, .111), Coats.INK, Paint.SHORT, 7, 3).rotation = Vector3(.133, -.465, -.37)
+		if dog:
+			Paint.puff(root, Vector3(s * .444, .036, -.764), Vector3(.306, .318, .103), Color("975835"), Paint.SHORT, 8, 3).rotation.y = -s * .432
+			Paint.puff(root, Vector3(s * .461, .357, -.741), Vector3(.156, .069, .048), Paint.CREAM, Paint.SHORT, 7, 2).rotation = Vector3(.34, -s * .42, -s * .211)
+		Paint.eye(root, eye, .186 if cow else .213, s, .48 if horse else .375)
+		_ear(root, kind, s, base)
+		if not horse:
+			Paint.puff(root, Vector3(s * .61, -.234, -.717), Vector3(.165, .073, .055), Paint.ROSE, 0, 6, 2).rotation = Vector3(-.261, -s * .61, 0)
 	if wool:
-		add.call(Vector3(0,.75,-.55), Vector3(.46,.44,.5), "eye_white")
-		add.call(nose + Vector3(0,.09,-.35), Vector3(.21,.12,.15), "hair_black")
+		for i in 5:
+			var a := TAU * i / 5
+			Paint.puff(root, Vector3(.628 * sin(a), .734 + .069 * sin(a), .462 * cos(a)), Vector3(.43, .399, .48), Coats.FLEECE, Paint.WOOL, 6, 3)
+		Paint.puff(root, Vector3(.012, .669, -.625), Vector3(.394, .284, .298), Coats.FLEECE, Paint.WOOL, 8, 3)
 	elif horse:
-		add.call(Vector3(0,.165,-.955), Vector3(.17,.49,.165), "cloth_cream", .06)
+		Paint.puff(root, Vector3(.006, .29, -.865), Vector3(.195, .508, .136), Paint.CREAM, Paint.SHORT, 7, 3).rotation.x = .254
 		for i in 3:
-			add.call(Vector3(-.24 + i * .23,.76,-.53), Vector3(.24,.48,.31), "hair_dark", -.42)
+			Paint.lock(root, Vector3((i - 1) * .233, .826, -.468), Vector3(.284, .582 - i * .042, .279), Vector3(.667, -.032, .494), Coats.MANE.lightened(.052 * i))
+	elif cow or dog:
+		Paint.lock(root, Vector3(.052, .85, -.243), Vector3(.233, .363, .19), Vector3(.652, 0, 2.1), base.lightened(.129))
+	if dog or wool:
+		_smile(root, dog)
+	else:
+		_snout(root, kind)
+
+
+static func _ear(root: Node3D, kind: String, s: float, tint: Color) -> void:
+	var at := Vector3(s * 1.03, .434, 0)
+	var shape := Vector3(.566, .27, .233)
+	var tilt := -.346
+	if kind == "dog":
+		var cocoa := Color("774634")
+		Paint.puff(root, Vector3(s * .949, .383, -.148), Vector3(.321, .574, .331), cocoa, Paint.SILK, 7, 3).rotation.z = s * .436
+		return
+	match kind:
+		"cow":
+			tint = Coats.INK
+			tilt = .313
+			Paint.puff(root, Vector3(s * .552, .907, .025), Vector3(.135, .291, .132), Color("e9c392"), Paint.SHORT, 7, 3).rotation.z = -s * .5
+		"horse":
+			at = Vector3(s * .563, .986, .014)
+			shape = Vector3(.213, .488, .161)
+			tilt = -.327
+		"pig":
+			at = Vector3(s * .874, .679, 0)
+			shape = Vector3(.383, .459, .186)
+			tilt = -.77
+			Paint.lock(root, Vector3(s * 1.149, .727, -.082), Vector3(.204, .302, .172), Vector3(0, 0, s * .627), tint)
+	Paint.puff(root, at, shape, tint, Paint.SHORT, 6, 3).rotation.z = tilt * s
+	var inner := Color("b35839") if kind == "horse" else Paint.ROSE
+	Paint.puff(root, at + Vector3(0, 0, -shape.z * .644), shape * Vector3(.691, .708, .492), inner, Paint.SHORT, 6, 3).rotation.z = tilt * s
+
+
+static func _smile(root: Node3D, dog: bool) -> void:
+	var mask := Color("774638") if dog else Paint.CREAM
+	Paint.puff(root, Vector3(0, -.464, -.881), Vector3(.246, .198, .119), Paint.MOUTH, 0, 7, 2)
+	Paint.puff(root, Vector3(0, -.566, -.968), Vector3(.136, .178 if dog else .078, .076), Paint.ROSE, 0, 6, 2)
+	for s: float in [-1, 1]:
+		Paint.puff(root, Vector3(s * .179, -.274, -.889), Vector3(.297, .236, .215), mask, Paint.SHORT, 7, 3)
+	var nose := Vector3(.227, .149, .136) if dog else Vector3(.135, .093, .087)
+	Paint.puff(root, Vector3(0, -.162, -1.066), nose, Color("392534") if dog else Color("c5726b"), Paint.NOSE, 8, 3)
+
+
+static func _snout(root: Node3D, kind: String) -> void:
+	var horse := kind == "horse"
+	var pig := kind == "pig"
+	var center := Vector3(0, -.532 if horse else -.301, -1.209 if horse else -.96)
+	var tone := Color("f88c82") if pig else Color("bd8056") if horse else Color("fbb19c")
+	var r := Vector3(.466, .313, .254) if pig else Vector3(.485 if horse else .595, .351, .363)
+	if horse:
+		Paint.puff(root, Vector3(0, -.289, -.914), Vector3(.491, .43, .614), Coats.CHESTNUT, Paint.SHORT, 8, 4).rotation.x = -.427
+	Paint.puff(root, center + Vector3(0, -.277, -.044), Vector3(.292, .173, .152), Paint.MOUTH, 0, 7, 2)
+	Paint.puff(root, center + Vector3(0, -.363, -.139), Vector3(.157, .066, .071), Paint.ROSE, 0, 6, 2)
+	Paint.puff(root, center, r, tone, Paint.NOSE, 10, 4)
+	for s: float in [-1, 1]:
+		var at := center + Vector3(s * r.x * .432, .042, -r.z * .874)
+		Paint.puff(root, at, Vector3(.082, .109, .043), Color("984b43") if not horse else Color("6d3c2a"), 0, 6, 2).rotation = Vector3(.191, -s * .43, s * .172)

@@ -123,6 +123,7 @@ static func send_back(kind: String) -> void:
 		return
 	if str(WorldState.get_fact("pets.walking", "")) == kind:
 		set_walking("")
+	WorldState.clear_fact("bond." + kind)
 	for part: String in ["name", "coat", "marks", "extra", "met", "since"]:
 		WorldState.clear_fact("pets.%s.%s" % [kind, part])
 

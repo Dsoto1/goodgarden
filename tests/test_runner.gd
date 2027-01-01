@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10683 # excludes the check of this count itself
+const MIN_CHECKS := 10757 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -29,7 +29,7 @@ func _ready() -> void:
 		test_content_is_valid, test_validator_catches_errors, test_conditions_and_tokens,
 		test_save_round_trip_and_migration, test_space_along_line, test_count_into_slots,
 		test_match_to_outline_self_correction, test_story_handoff_and_put_away, test_parable_growth_and_put_away, test_chapel_library_books, test_storybook_paint, test_scripture_review, test_story_moments, test_atrium_stories, test_calling_of_the_fishermen, test_sit_and_hold_rod, test_build_word, test_label_pictures, test_measure_with_units, test_pour_to_line, test_pay_with_coins, test_look_closely, test_young_child_access, test_older_work_level, test_sequence_cards,
-		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_large_text_fits, test_lettering, test_free_time, test_gentle_evening, test_small_finds,
+		test_observations_never_score_reflection, test_keeps_only_what_it_shows, test_pointer_events_drag_pieces, test_props_catalog, test_recorded_sounds, test_animal_moments, test_animal_friends, test_large_text_fits, test_lettering, test_free_time, test_gentle_evening, test_small_finds,
 		test_continue_pattern, test_world_remembers, test_learning_contract, test_reaching_boards, test_year_of_work, test_fit_shapes, test_give_change, test_fill_order, test_compose_letter, test_follow_directions, test_words_heard, test_share_equally,
 		test_weeks_3_to_12_activities_build, test_wider_world_opens_in_time,
 		test_board_review, test_chores_review, test_activity_checkpoint, test_character_poses, test_personal_greetings, test_interaction_review, test_scenery_quality_and_batching, test_family_gardens, test_garden_safety, test_family_controls, test_parent_academy, test_camera_glide, test_loading_screen, test_songbook, test_celebration, test_scrapbook, test_calendar, test_valley_wonders, test_seats, test_curriculum, test_orchard, test_milestones, test_first_farm_trip, test_vertical_slice_end_to_end,
@@ -1347,7 +1347,11 @@ func test_animal_moments() -> void:
 	bin.trigger()
 	await frames(2)
 	var grain := parent.get_node("Grain") as Node3D
-	check(grain.visible and grain.get_child_count() > 10, "grain lies on the ground")
+	var scatter := grain.get_node("Batched") as MeshInstance3D
+	check(grain.visible and grain.get_child_count() == 1 and scatter.mesh.surface_get_array_len(0) >= 26 * 8, "all 26 grains lie on the ground in one draw")
+	bin.action.call()
+	check(grain.get_child_count() == 1 and grain.get_child(0) == scatter, "feeding the hens again reuses the scatter")
+	check(hens[0].model.get_child(0).mesh == hens[1].model.get_child(0).mesh, "the hens share their painted mesh")
 	check(hens.all(func(h: Wanderer) -> bool: return h.is_visiting() and h.home.distance_to(grain.position) < 0.01), "the hens come to the grain")
 	var gap: float = hens[0].position.distance_to(grain.position)
 	for i in 30:
@@ -1355,6 +1359,14 @@ func test_animal_moments() -> void:
 	check(gap - hens[0].position.distance_to(grain.position) > 2.5, "and they come running")
 	check(AudioService.world_stream("purr") != null, "the cat can purr")
 	parent.queue_free()
+
+
+func test_animal_friends() -> void:
+	var still: bool = Settings.get_value("reduced_motion")
+	Settings.set_value("reduced_motion", true)
+	for book in ["pet_kindness", "cozy_kin", "farm_kin", "wild_kin"]:
+		await _in_a_garden("res://tests/%s.gd" % book)
+	Settings.set_value("reduced_motion", still)
 
 
 func test_large_text_fits() -> void:
