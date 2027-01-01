@@ -176,6 +176,7 @@ static func run(suite: Node, main: Main) -> void:
 		w.position = original
 	suite.check(clear, "all three friends can return from the far side without stepping through the fountain")
 	game.square.start()
+	suite.check(game.square._stars.size() == 3 and game.square._stars.all(func(star: Sprite3D) -> bool: return star.is_visible_in_tree()), "only the three playmates wear gold stars before counting")
 	var wait := game.square._count_in
 	GameState.push_mode(GameState.Mode.MENU)
 	await _settle(suite)
@@ -183,9 +184,31 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(game.square.playing and game.square._count_in == wait and not Interaction.can_choose(game.steps[0]), "Rosie's count waits for an open menu and excludes chalk")
 	Interaction.leave_play()
 	suite.check(not game.square.playing and not Interaction.playing() and game.square._count_in == 0.0, "leaving before counting cancels the pending count")
+	suite.check(not game.square._stars.any(func(star: Sprite3D) -> bool: return star.visible), "no stars stay on villagers after cancelling the count")
+	_check_seeking(suite, main, game.square)
 	player.teleport(before.origin, before.basis.get_euler().y)
 	Days.start_day(day)
 	await suite.get_tree().physics_frame
+
+
+static func _check_seeking(suite: Node, main: Main, seek: HideAndSeek) -> void:
+	var player := main.world.player
+	seek.start()
+	seek.hide_all([7, 4, 5])
+	var pip := seek._found_prompts[0]
+	player.teleport(pip.global_position + Vector3.BACK * 4.0, 0)
+	main.world.rig.snap()
+	seek._process(0.0)
+	suite.check(seek._stars[0].is_visible_in_tree() and not seek._stars[1].visible and not seek._stars[2].visible, "a star identifies just the nearby hider")
+	var star_at := player.camera.unproject_position(seek._stars[0].global_position)
+	player._pointer_at(star_at)
+	suite.check(player.approaching() and player._pending_use == pip and pip.icon == "star", "tapping the star itself walks to Pip")
+	player.teleport(pip.global_position + Vector3.BACK, 0)
+	main.world.rig.snap()
+	player._pointer_at(player.camera.unproject_position(seek._stars[0].global_position))
+	suite.check(not seek._stars[0].visible and seek.hidden.size() == 2 and not seek.hidden.has(0), "a tap in reach finds Pip and retires his star")
+	Interaction.leave_play()
+	suite.check(not seek._stars.any(func(star: Sprite3D) -> bool: return star.visible) and not Interaction.playing(), "leaving the search clears the stars and restores village invitations")
 
 
 ## The pictures stand round the fountain, evenly apart, wherever they are.

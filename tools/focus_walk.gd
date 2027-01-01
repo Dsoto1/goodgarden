@@ -134,6 +134,8 @@ func _seek() -> void:
 	await _tap(rosie.middle())
 	await _wait(55)
 	_check(square.playing and square.hidden.is_empty(), "Tap Rosie and approach to play")
+	if square.playing:
+		await _shot("playmates")
 	if not square.playing:
 		await _shot("miss-rosie")
 		return
@@ -155,6 +157,10 @@ func _seek() -> void:
 	# The three spots vary. Bring the camera to each, then use touch only.
 	for friend in 3:
 		var at := square._found_prompts[friend].global_position
+		if friend == 0:
+			await _stand(at.x, at.z + 4.0)
+			await _wait(8)
+			await _shot("nearby")
 		await _stand(at.x, at.z + 1.4)
 		await _wait(8)
 		if friend == 0:

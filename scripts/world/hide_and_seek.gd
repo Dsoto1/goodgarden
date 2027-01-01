@@ -37,6 +37,9 @@ const SPOTS := [
 	[Vector3(14.0, 0, 10.0), "the bush by the hens"],
 ]
 const HINT_SECONDS := 22.0
+## Recognise a playmate in a crowd, without giving away distant hiding places.
+const STAR_RANGE := 8.0
+const STAR_HEIGHT := 1.5
 ## Seconds between Rosie's "you count" and the counting.
 const COUNT_DELAY := 2.5
 ## Further than this from the square and the game is over.
@@ -49,6 +52,7 @@ var playing := false
 var _ask: Interactable
 var _found_prompts: Array[Interactable] = []
 var _hellos: Array[Interactable] = []
+var _stars: Array[Sprite3D] = []
 ## What Pip and Tom say when the child says hello.
 const HELLOS := {
 	"Pip": ["Hello! Have you tried skipping stones by the river? I can do five!", "Hi! Rosie's the best at hiding. Ask her for a game!"],
@@ -81,7 +85,10 @@ func build() -> void:
 		add_child(w)
 		friends.append(w)
 		MeshKit.solid(w, Vector3(0.4, 1.2, 0.4), Vector3(0, 0.6, 0), 0.0, MeshKit.LAYER_CHARACTER)
-		var found := Interactable.create(w, Vector3.ZERO, "Found you!", _found.bind(i), 0.6, 1.0)
+		var found := Interactable.create(w, Vector3.ZERO, "Found you!", _found.bind(i), 0.6, STAR_HEIGHT - FocusBadge.RISE)
+		found.icon = "star"
+		# A small finger can aim for the picture or the child underneath it.
+		found.tap_box(Vector3(0, 0.9, 0), Vector3(0.8, 1.8, 0.8))
 		found.reach = 2.3
 		found.from_afar = false
 		found.visible = false
@@ -119,6 +126,8 @@ func _process(delta: float) -> void:
 				spots.shuffle()
 				get_tree().call_group("main", "count_to_ten", hide_all.bind(spots))
 		return
+	if player:
+		_show_nearby_stars(player.global_position)
 	if player is Player and player.approaching():
 		return
 	_hint -= delta
@@ -151,8 +160,38 @@ func start() -> void:
 	friends[1].model.greet()
 	_ask.visible = false
 	_show_hellos(false)
-	_say(tr("Rosie: Yes! You count to ten, and we'll all hide. No peeking!"), 3.0)
+	if _stars.is_empty():
+		_make_stars()
+	for star in _stars:
+		star.show()
+	_say(tr("Rosie: Count to ten! Look for our gold stars."), 3.0)
 	_count_in = COUNT_DELAY
+
+
+## Show the same picture above all three playmates before they hide. Reuse
+## one village stamp, with depth testing so stars never shine through houses.
+func _make_stars() -> void:
+	var stamp := Icon.stamp("star") as AtlasTexture
+	for friend in friends:
+		var star := Sprite3D.new()
+		star.texture = stamp.atlas
+		star.region_enabled = true
+		star.region_rect = stamp.region
+		star.pixel_size = 0.62 / stamp.region.size.x
+		star.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		star.position.y = STAR_HEIGHT
+		friend.add_child(star)
+		_stars.append(star)
+
+
+func _show_nearby_stars(at: Vector3) -> void:
+	for i: int in hidden:
+		var friend := _found_prompts[i]
+		# The usual in-reach badge takes over, except on a repeat game
+		# when today's used prompts no longer have a badge.
+		var has_badge := Interaction.focused == friend and not friend.done_today()
+		_stars[i].visible = not has_badge and at.distance_squared_to(friend.global_position) <= STAR_RANGE * STAR_RANGE
 
 
 func _leave() -> void:
@@ -170,7 +209,10 @@ func hide_all(spots: Array) -> void:
 	for i in friends.size():
 		_hide(i, spots[i])
 	_hint = HINT_SECONDS
-	_say(tr("Ready or not, here I come! Find Pip, Rosie and Tom."), 4.0)
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player:
+		_show_nearby_stars(player.global_position)
+	_say(tr("Tap a gold star to find Pip, Rosie or Tom!"), 4.0)
 
 
 func _hide(i: int, spot: int) -> void:
@@ -180,6 +222,7 @@ func _hide(i: int, spot: int) -> void:
 	w.relocate(to_global(at), 0.0, atan2(-at.x, -at.z))
 	(w.model as CharacterModel).sit(0.12)
 	hidden[i] = spot
+	_stars[i].hide()
 	_found_prompts[i].visible = true
 
 
@@ -188,6 +231,7 @@ func _found(i: int) -> void:
 	if not hidden.has(i):
 		return
 	hidden.erase(i)
+	_stars[i].hide()
 	_hint = HINT_SECONDS
 	_found_prompts[i].visible = false
 	var w := friends[i]
@@ -240,6 +284,8 @@ func stop() -> void:
 			(friends[i].model as CharacterModel).sit(0.0)
 			friends[i].relocate(to_global(FRIENDS[i][2]), HOME_RADIUS)
 		_found_prompts[i].visible = false
+	for star in _stars:
+		star.hide()
 	hidden.clear()
 	_count_in = 0.0
 	playing = false
