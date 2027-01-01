@@ -52,25 +52,23 @@ sends the pet home, hides the button and keeps the choice). Answers used: 1.1
 now eight kinds including the calf and foal; 1.2 a neighbour's young one comes with a blessing
 in one caption; 1.4 yes, with the hold; 1.5 the eight names.
 
-**The pets page** (since 2026-12-22, in place of the two-page card).
-The backpack's **Pets** opens **My pets**: eight picture cards, four across. A
-pet at home shows in its own looks with its name, and the one that walks along
-has green footprints. A kind still to meet is a soft grey shape with a
-question mark; a tap says where to meet it, in pictures, in words and aloud,
-and changes nothing (`MEET` in `pet_card.gd`; a test compares it with the real
-places). A tap on a pet opens its own page: the big live picture with the name
-under it on the left, and on the right three big picture buttons, **Walk with
-me**, **Name** and **Looks**. Name has the eight picture names and **My own
-name**, which opens the letters (A–Z in rows of seven, or any keyboard). Looks
-has a little picture of the pet for every coat and marking, and the collars.
-**My pets** is always at the top left and **All done** at the bottom right;
-only the right side changes from page to page. Esc (B on a gamepad) goes one
-step up, then closes. Nothing scrolls, up to the largest text, and every
-target is at least 64 canvas units. The pictures are drawn in code
-(`pet_figures.gd`, `pet_icons.gd`) or taken once from the pet models, one
-model a frame (`pet_pictures.gd`), and dropped when the page closes; there is
-one live view at most. The facts are the same, so old gardens open as they
-were. Tests: `tests/pets_page.gd`.
+**[The pets page](../review/PET_PORTRAITS.md)** (updated 1 January 2027).
+The backpack opens **My pets**, eight painted faces in two rows. Teal
+frames show friends at home in the child's chosen coat. Paw prints mark the
+walking pet. A tap on a friend with a question mark highlights its picture
+and gives a spoken and illustrated clue. The garden stays unchanged.
+A tap on a pet at home opens a live picture with its name underneath.
+The boots control walking. The tag opens eight picture names and **My own
+name** for letters. The paint box opens coats, markings and accessories.
+Drag to turn the model and tap to bring its face back. The model shows the
+whole look, and a pin shows the picture name when there is one.
+
+**My pets** stays at the top left and **All done** at the bottom right.
+Esc or gamepad B goes back, then closes. Every target is at least 64
+canvas units and the largest text fits without scrolling. `pet_pictures.gd`
+shares four sheets while the book is open. Only the pet being dressed
+needs a live scene. Existing gardens keep their facts.
+See `tests/pets_page.gd`, `tests/pets.gd` and `tests/pets_pen.gd`.
 
 **Step 3, the pen and the invite.** The pen (`scripts/world/pet_pen.gd`) is in
 the west yard at home-local (−9.8, 0, −1.3), west of the big tree and north of
@@ -234,9 +232,9 @@ Colours come from `Palette` names, with a few added if needed. Markings are a
 few more primitives baked into the same joint meshes (`StaticBatch.bake_accessories`),
 so the draw count does not grow. Young pets have their own mesh and rig in `young_pet.gd`. The large animals share one head detail mesh per species in `farm_faces.gd`.
 
-**Walk with me.** The widest button on the pet's own page: the child and the pet
-walking. One tap turns it on (green, with a tick: "Walking with me"); another
-tap, and the pet stays home. It closes nothing.
+**Walk with me.** Tap the boots and the patch turns teal with a tick.
+It says “Walking with me” and “Tap to stay home”. A second tap has
+the pet stay home. The page stays open.
 
 - **One pet at a time.** Choosing another sends the first one home.
 - **Pathing.** The pet asks the navigation map (`NavigationServer3D.map_get_path`,

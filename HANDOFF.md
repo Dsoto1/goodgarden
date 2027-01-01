@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Pet album, 1 January 2027** — [Painted faces, companion buttons and live coats](docs/review/PET_PORTRAITS.md). The gallery needs no 3D stage. Keep the pet sheets local to the menu, the one live preview responsive to a drag and typed names display-only.
+
 **Tablet play, 1 January 2027** — [Pencil, pouring, Farm Road and Rosie's stars](docs/review/TABLET_PLAY.md). Preserve the final lift coordinate and the cancel path in DragPiece. Keep Pencil priority scoped to active work boards and ordinary multitouch on the piano. A tick protects a glass even while the jug is moving. The iPad website offers **Fill window** and, where supported, **Full screen**. Ask the family to try both with a Pencil and a resting hand. A physical iPad retest is still due.
 
 **A breeze in the valley, 31 December** — [Motion study and measurements](docs/review/STORYBOOK_BREEZE.md). The player alone can look up once after a few quiet seconds outdoors. Let every invitation, key, gesture, seat and change of focus have priority. Preserve the wind switch and the second step of the adaptive detail budget when tuning performance.
@@ -54,7 +56,9 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 **The Parent Academy is one workspace, 26 December** — [Where things are, the rules, every page](docs/design/PARENT_ACADEMY.md). The owner: “more professional and easy to navigate for the parents … menus have true purpose”. The old Parent Garden page with its tabs and the Academy behind it are one place: a side menu with Overview, Schedule, Lessons, Progress, Family and Settings, the child's name above it and plain words. Its shared style is in `scripts/ui/academy/look.gd`. `SECTIONS` in `academy_panel.gd` is the menu. `ParentPanel` is only the gate now and still the one door for anything behind it. What the child sees keeps the storybook look (`AcademyPanel.storybook()`). In tests, `tests/grown_ups.gd` opens any of its pages on the running garden. Run groups that share a setting in one piece before pushing: GitHub runs the whole suite in one go, and what one group leaves behind meets the next. Notes further down that speak of the Parent Garden's tabs describe earlier builds.
 
-**Live on 1 January 2027 (UTC) as `2fa1a12`** with 10,619 checks including the guard and zero failures. [Tablet play](docs/review/TABLET_PLAY.md) and [ToshiroPlay’s iPad options](https://github.com/Dsoto1/toshiroplay/commit/ebcd549e495f0b5807a7c4bf867abe3006749580).
+**Live on 1 January 2027 (UTC) as `58787aa`** with 10,633 checks including the guard and zero failures. [My pets](docs/review/PET_PORTRAITS.md) includes the review pictures and iPad follow-up.
+
+**Earlier on 1 January 2027 (UTC) as `2fa1a12`** with 10,619 checks including the guard and zero failures. [Tablet play](docs/review/TABLET_PLAY.md) and [ToshiroPlay’s iPad options](https://github.com/Dsoto1/toshiroplay/commit/ebcd549e495f0b5807a7c4bf867abe3006749580).
 
 **Live on 31 December (UTC) as `ee6cc1b`** with 10,593 checks including the count guard and zero failures. [The second art pass](docs/review/STORYBOOK_BREEZE.md) moves grass and canopies with one traveling breeze and lets sunlight through near permanent trees.
 
