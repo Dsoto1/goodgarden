@@ -19,6 +19,7 @@ static func run(suite: Node, main: Main) -> void:
 	var listen := func(line: String) -> void: heard.append(line)
 	AudioService.asked_to_narrate.connect(listen)
 	_clear()
+	_live_portraits(suite)
 	await _overview(suite, main, heard)
 	_hints_are_true(suite, main.world)
 	await _turns(suite, main)
@@ -47,6 +48,48 @@ static func _facts() -> Dictionary:
 			var id := "pets.%s.%s" % [kind, part]
 			out[id] = WorldState.get_fact(id)
 	return out
+
+
+## Compare the nine default models with the geometry cost before the art pass.
+## The guide bird alone keeps its wings separate so they can flap.
+static func _live_portraits(suite: Node) -> void:
+	var triangles := 0
+	for kind: String in Pets.KINDS + [Pets.GUIDE]:
+		var look := Pets.look(kind)
+		look.erase("ribbon") # the budget is for an ordinary day
+		if kind == Pets.GUIDE: # the guide's choices survive clearing the pen
+			for part: String in look:
+				look[part] = Pets.choices(kind, part)[0][0]
+		var pet := PetModel.make(kind, look, true)
+		var surfaces := 0
+		var painted := true
+		var eyes := false
+		var coat := false
+		for piece: MeshInstance3D in pet.find_children("*", "MeshInstance3D", true, false):
+			if not piece.visible or piece.mesh == null:
+				continue
+			for surface in piece.mesh.get_surface_count():
+				surfaces += 1
+				var mat := piece.get_active_material(surface) as ShaderMaterial
+				if mat == null or mat.shader == null or mat.shader.resource_path != "res://shaders/pet_coat.gdshader" \
+						or not mat.get_shader_parameter("fleece") is Texture2D or mat.get_shader_parameter("stays_whole") != true:
+					painted = false
+				var arrays := piece.mesh.surface_get_arrays(surface)
+				var indices: Variant = arrays[Mesh.ARRAY_INDEX]
+				var corners: int = arrays[Mesh.ARRAY_VERTEX].size() if indices == null else indices.size()
+				triangles += corners / 3
+				if arrays[Mesh.ARRAY_TEX_UV2] != null:
+					for tag: Vector2 in arrays[Mesh.ARRAY_TEX_UV2]:
+						eyes = eyes or tag.x == 15.0
+						coat = coat or (tag.x >= 11.0 and tag.x <= 14.0)
+						if eyes and coat:
+							break
+		suite.eq(surfaces, 3 if kind == Pets.GUIDE else 1, "%s stays within its surface budget" % kind)
+		suite.check(painted and surfaces > 0, "%s wears the coat shader and fleece texture and stays whole" % kind)
+		suite.check(eyes, "%s has eyes marked in the merged mesh" % kind)
+		suite.check(coat, "%s has coat or feather markings in the merged mesh" % kind)
+		pet.free()
+	suite.check(triangles <= 31430, "nine default pets fit the original 31,430 triangles (%d)" % triangles)
 
 
 ## Opens it as the backpack does (or as a first pat does, with a kind).
@@ -202,6 +245,21 @@ static func _walk(suite: Node, main: Main) -> void:
 	await suite.frames(2)
 	suite.check(Pets.walking() == "cat" and walk.words() == "Walking with me" and card._preview._corner.visible, "one tap, and it walks along: footprints on its picture")
 	suite.check(card._preview._viewport.render_target_update_mode in [SubViewport.UPDATE_DISABLED, SubViewport.UPDATE_ONCE], "a still pet does not need continuous redraws")
+	var portrait := card._preview
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	for still in [true, false]:
+		Settings.set_value("reduced_motion", still)
+		tap.pressed = true
+		portrait._gui_input(tap)
+		tap.pressed = false
+		portrait._gui_input(tap)
+		portrait._process(0.2)
+		var smiling := bool(portrait._face.get_shader_parameter("smile"))
+		suite.check(smiling != still and (portrait._stage.position.y > 0) != still, "only a moving portrait hops and smiles")
+		portrait._process(0.3)
+		suite.check(portrait._stage.transform == Transform3D.IDENTITY and not portrait._face.get_shader_parameter("smile"), "the tap leaves no pose behind")
+	Settings.set_value("reduced_motion", true)
 	card.go("all")
 	suite.check((card._tiles["cat"] as PetTiles.PetTile).walking, "and on its card in 'My pets'")
 	card.go("pet", "cat")

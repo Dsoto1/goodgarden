@@ -121,7 +121,7 @@ const COATS := {
 	"rose": {"blue": Color("e98ba0"), "breast": Color("f9c1b4"), "belly": Color("fcf0e8"), "wing": Color("c4637f"), "tip": Color("fbd9dc")},
 	"violet": {"blue": Color("9674c8"), "breast": Color("d0aee2"), "belly": Color("f3ebf8"), "wing": Color("6f519f"), "tip": Color("dccbf0")},
 }
-static var _dyes := {}
+const Paint := preload("res://scripts/world/pet_paint.gd")
 
 
 static func feathers(look: Dictionary) -> Dictionary:
@@ -150,20 +150,14 @@ static func shape(look: Dictionary) -> Node3D:
 	var body := Node3D.new()
 	body.name = "Body"
 	bird.add_child(body)
-	MeshKit.sphere(body, 0.07, Vector3(0, 0.08, 0.004), "bird_blue", Vector3(0.96, 0.93, 1.26), 16, 9)
-	MeshKit.sphere(body, 0.056, Vector3(0, 0.142, -0.05), "bird_blue", Vector3.ONE, 16, 9)
-	MeshKit.sphere(body, 0.057, Vector3(0, 0.072, -0.036), "bird_breast", Vector3(0.95, 0.97, 1.02), 14, 8)
-	MeshKit.sphere(body, 0.04, Vector3(0, 0.056, 0.022), "bird_belly", Vector3(1.12, 0.94, 1.3), 12, 7)
-	var beak := MeshKit.cone(body, 0.013, 0.032, Vector3(0, 0.137, -0.114), "gold", 8)
-	beak.rotation.x = -PI / 2.0
-	for side: float in [-1.0, 1.0]:
-		var eye := Vector3(side * 0.031, 0.152, -0.09)
-		MeshKit.sphere(body, 0.0105, eye, "hair_black", Vector3.ONE, 8, 5)
-		MeshKit.sphere(body, 0.0036, eye + Vector3(0.002 * side, 0.0045, -0.0085), "white", Vector3.ONE, 6, 4)
-		MeshKit.sphere(body, 0.012, Vector3(side * 0.041, 0.133, -0.083), "cheek", Vector3(0.7, 0.62, 0.8), 8, 4)
+	var colors := feathers(look)
+	Paint.puff(body, Vector3(0, 0.08, 0.004), Vector3(0.067, 0.066, 0.089), colors.blue, Paint.DOWN, 12, 6)
+	Paint.puff(body, Vector3(0, 0.072, -0.036), Vector3(0.054, 0.055, 0.058), colors.breast, Paint.DOWN, 12, 6)
+	Paint.puff(body, Vector3(0, 0.056, 0.022), Vector3(0.045, 0.038, 0.052), colors.belly, Paint.DOWN)
+	Paint.songbird(body, Vector3(0, 0.147, -0.05), colors.blue)
 	# A fan of three tail feathers.
 	for k: float in [-1.0, 0.0, 1.0]:
-		var feather := MeshKit.sphere(body, 0.026, Vector3(k * 0.018, 0.088 - absf(k) * 0.002, 0.104), "bird_wing" if k != 0.0 else "bird_blue", Vector3(0.62, 0.2, 1.75), 10, 5)
+		var feather := MeshKit.sphere(body, 0.026, Vector3(k * 0.018, 0.088 - absf(k) * 0.002, 0.104), "bird_wing" if k != 0.0 else "bird_blue", Vector3(0.62, 0.2, 1.75), 8, 4)
 		feather.rotation = Vector3(-0.3, k * 0.34, 0)
 	var cloth := str(look.get("extra", ""))
 	if cloth.is_empty():
@@ -173,8 +167,8 @@ static func shape(look: Dictionary) -> Node3D:
 		var roll := TorusMesh.new()
 		roll.inner_radius = 0.037
 		roll.outer_radius = 0.067
-		roll.rings = 20
-		roll.ring_segments = 8
+		roll.rings = 14
+		roll.ring_segments = 6
 		var wound := MeshInstance3D.new()
 		wound.mesh = roll
 		wound.material_override = Palette.mat(cloth)
@@ -184,9 +178,7 @@ static func shape(look: Dictionary) -> Node3D:
 		for k in 4:
 			var end := MeshKit.box(body, Vector3(0.026, 0.007, 0.031), Vector3(0.012 + k * 0.007, 0.152 + k * 0.0045 - k * k * 0.0012, 0.022 + k * 0.027), "cloth_cream" if k == 2 else cloth)
 			end.rotation = Vector3(-0.16 + k * 0.1, 0.24, 0.12)
-	_dye(body, look)
-	PetModel._one_finish(body)
-	StaticBatch.merge(body, INF)
+	_fold(body, colors)
 	for side: float in [-1.0, 1.0]:
 		var pivot := Node3D.new()
 		pivot.name = "WingL" if side < 0 else "WingR"
@@ -195,33 +187,23 @@ static func shape(look: Dictionary) -> Node3D:
 		bird.add_child(pivot)
 		# Three feathers, the longest in front, paler at the tips.
 		for f: Array in [[0.052, 0.0, 1.0, "bird_wing"], [0.046, 0.021, 0.86, "bird_blue"], [0.036, 0.038, 0.68, "bird_wing"]]:
-			var feather := MeshKit.sphere(pivot, 0.03, Vector3(side * float(f[0]), 0, f[1]), f[3], Vector3(1.95 * float(f[2]), 0.2, 0.72), 12, 5)
+			var feather := MeshKit.sphere(pivot, 0.03, Vector3(side * float(f[0]), 0, f[1]), f[3], Vector3(1.95 * float(f[2]), 0.2, 0.72), 9, 4)
 			feather.rotation.y = -side * (0.16 + float(f[1]) * 9.0)
-		var tip := MeshKit.sphere(pivot, 0.016, Vector3(side * 0.099, 0.001, 0.014), "bird_tip", Vector3(1.5, 0.3, 0.86), 10, 5)
+		var tip := MeshKit.sphere(pivot, 0.016, Vector3(side * 0.099, 0.001, 0.014), "bird_tip", Vector3(1.5, 0.3, 0.86), 8, 4)
 		tip.rotation.y = -side * 0.2
-		_dye(pivot, look)
-		PetModel._one_finish(pivot)
-		StaticBatch.merge(pivot, INF)
-	Style.no_snow(bird, true)
+		_fold(pivot, colors)
 	for mi: MeshInstance3D in bird.find_children("*", "MeshInstance3D", true, false):
 		if mi.get_parent() != body:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return bird
 
 
-## Every blue feather in the colour of its coat.
-static func _dye(part: Node3D, look: Dictionary) -> void:
-	var coat := str(look.get("coat", ""))
-	if not COATS.has(coat):
-		return
-	for name_of: String in COATS[coat]:
-		var plain := Palette.mat("bird_" + name_of)
-		var key := coat + name_of
-		if not _dyes.has(key):
-			_dyes[key] = Style.flat(COATS[coat][name_of])
-		for mi: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
-			if mi.material_override == plain:
-				mi.material_override = _dyes[key]
+## Each flapping wing remains one piece, as does the body.
+static func _fold(part: Node3D, colors: Dictionary) -> void:
+	for feather: String in ["blue", "wing", "tip"]:
+		Paint.dye(part, "bird_" + feather, colors[feather], Paint.DOWN)
+	StaticBatch.bake_accessories(part)
+	(part.get_child(0) as MeshInstance3D).material_override = Paint.finish()
 
 
 ## A few soft specks of light left behind in the air.

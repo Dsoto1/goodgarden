@@ -13,7 +13,7 @@ enum { HIPS, CHEST, NECK, HEAD, EAR_L, EAR_R, EYE_L, EYE_R, PUPIL_L, PUPIL_R, LI
 
 const LINKS := 6 # of the tail
 const SWAY := Vector3(0, 0.6, 0.8) # it swings about a line between up and back
-const FACE := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.98384, 0.17903), Vector3(0, -0.17903, 0.98384)), Vector3(0, 0.32, -0.203))
+static var FACE := Transform3D(Basis.from_euler(Vector3(0.2, 0, -0.09)), Vector3(0, 0.32, -0.203))
 const HIPS_AT := Vector3(0, 0.165, 0.12)
 const CHEST_AT := Vector3(0, 0.19, -0.09)
 const NECK_AT := Vector3(0, 0.244, -0.141)

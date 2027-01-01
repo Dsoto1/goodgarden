@@ -27,6 +27,14 @@ const HOUSES := {
 	"foal": Vector3(2.03, 0, 0.7),
 }
 const TURNS := {"piglet": 0.35, "bunny": 0.1, "puppy": -0.1, "lamb": -0.35, "calf": 1.28, "foal": -1.28}
+## Stagger the welcome in the same left-to-right order as the houses.
+## The little bird gets the front, the big friends flank the gate and
+## the east trough stays clear. Nobody aims at the child's feet.
+const HELLO := {
+	"piglet": Vector3(-1.53, 0, 0.35), "bunny": Vector3(-0.54, 0, 0.19),
+	"puppy": Vector3(0.54, 0, 0.19), "lamb": Vector3(1.53, 0, 0.35),
+	"calf": Vector3(-0.96, 0, 1.31), "bird": Vector3(0, 0, 1.29), "foal": Vector3(0.93, 0, 1.24),
+}
 const AWAY := 22.0
 ## Hetty and Dot live west of the ramp, Pearl east. They walk straight
 ## to their greeting spots, so a shared spot sent Dot through the coop
@@ -245,8 +253,7 @@ func sync() -> void:
 		elif have and have.get_meta(&"at_gate", false) and Pets.has_met(kind):
 			# Named at the gate: it trots over to its own house.
 			have.set_meta(&"at_gate", false)
-			have.home = door(kind)
-			have.radius = 0.25
+			have.go_home_to(door(kind), 0.19)
 
 
 ## Where a pet potters (pen-local): just in front of its house, inside the fence.
@@ -271,9 +278,9 @@ func _add_pet(kind: String) -> void:
 	if not Pets.has_met(kind):
 		# Three welcome spots. Reuse a gap when a friend has gone back
 		# to its house. Further arrivals wait by their own name boards.
-		for x: float in [0.0, 0.66, -0.66]:
+		for x: float in [0.0, 0.78, -0.78]:
 			var at := Vector3(x, 0, SIZE.y / 2.0 - 0.55)
-			if not pets.values().any(func(p: Wanderer) -> bool: return p != old and p.home.distance_to(at) < 0.59):
+			if not pets.values().any(func(p: Wanderer) -> bool: return p != old and (p.home.distance_to(at) < 0.67 or p.position.distance_to(at) < 0.67)):
 				spot = at
 				break
 	w.rotation.y = PI + 0.35 * (Pets.KINDS.find(kind) % 3 - 1) # looking out towards the gate
@@ -283,7 +290,7 @@ func _add_pet(kind: String) -> void:
 		pets.erase(kind)
 		old.queue_free()
 	w.position = spot
-	w.radius = 0.14 if not Pets.has_met(kind) else 0.25
+	w.radius = 0.09 if not Pets.has_met(kind) else 0.19
 	w.speed = 0.3
 	w.pause_range = Vector2(4, 10)
 	w.gait = "hop" if kind in ["bunny", "bird"] else "walk"
@@ -319,14 +326,10 @@ func _process(delta: float) -> void:
 		welcome_home()
 
 
-## Moment 1: the pets and the hens trot to the nearest fence; the cat comes
+## Moment 1: the pets and hens trot to their own fence spots; the cat comes
 ## to the door. With Less motion they stay put and just say hello.
 func welcome_home() -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var still: bool = Settings.get_value("reduced_motion")
-	var h := SIZE / 2.0
-	var near := to_local(player.global_position)
-	var rail := Vector3(clampf(near.x, -h.x + 0.35, h.x - 0.35), 0, clampf(near.z, -h.y + 0.35, h.y - 0.35))
 	var follower := get_tree().get_first_node_in_group("pet_follower") as PetFollower
 	for kind: String in pets:
 		var w: Wanderer = pets[kind]
@@ -335,7 +338,7 @@ func welcome_home() -> void:
 		if still:
 			AnimalMoments.wiggle(w.model)
 		else:
-			w.visit(to_global(rail + Vector3(randf_range(-0.4, 0.4), 0, 0)), 7.0, 0.25)
+			w.visit(to_global(HELLO[kind]), 7.0, 0.075, 1.45)
 	for i in HomeSurprises.HENS.size():
 		var hen := _home.get_node_or_null(str(HomeSurprises.HENS[i])) as Wanderer
 		if hen and not still and not hen.is_visiting():

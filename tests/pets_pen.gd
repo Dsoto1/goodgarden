@@ -265,6 +265,16 @@ static func _welcome(suite: Node, main: Main, pen: PetPen) -> void:
 	world.player.teleport(home.to_global(Vector3(-3, 0, 6)), 0.0)
 	await suite.wait(0.7)
 	suite.check(pen.pets.values().any(func(w: Wanderer) -> bool: return w.is_visiting()), "coming home, the pets trot to the fence")
+	var spaced := true
+	for kind: String in Pets.PEN_KINDS:
+		var here: Vector3 = PetPen.HELLO[kind]
+		for other: String in Pets.PEN_KINDS:
+			if kind != other and here.distance_to(PetPen.HELLO[other]) < 0.91:
+				spaced = false
+		if pen.pets.has(kind) and pen.pets[kind].visible:
+			var friend := pen.pets[kind] as Wanderer
+			spaced = spaced and friend.home.is_equal_approx(here) and friend._somewhere().distance_to(here) <= 0.08
+	suite.check(spaced, "seven greetings with room to see each friend, even as they potter")
 	var hen := home.get_node_or_null(str(HomeSurprises.HENS[0])) as Wanderer
 	suite.check(hen != null and hen.is_visiting(), "and the hens come too")
 	var clear := true

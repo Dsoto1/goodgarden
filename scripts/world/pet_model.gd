@@ -4,6 +4,7 @@ extends RefCounted
 ## AnimalModel. The shape on a card and the one walking beside the child
 ## use the same geometry. Each has one surface, including its accessories.
 
+const Paint := preload("res://scripts/world/pet_paint.gd")
 const Young := preload("res://scripts/world/young_pet.gd")
 
 static var _shapes := {} # kind and look -> its mesh
@@ -25,8 +26,9 @@ static func make(kind: String, look := {}, picture := false) -> Node3D:
 	var body := MeshInstance3D.new()
 	body.name = "Batched"
 	body.mesh = _shapes[key]
-	body.material_override = StaticBatch.baked_material()
-	(body.material_override as ShaderMaterial).set_shader_parameter("stays_whole", true)
+	body.material_override = Paint.finish()
+	if kind == "cat":
+		body.add_to_group(DrawAhead.BY_LAMP)
 	root.add_child(body)
 	return root
 
@@ -50,24 +52,6 @@ static func parts(kind: String, look: Dictionary) -> Node3D:
 	return root
 
 
-static var _soft := {} # material instance id -> the same colour with a soft finish
-
-
-## Fur, cloth, eyes and beak with one soft finish (the light wrap of cloth),
-## so the merge draws a pet in one call instead of one per finish.
-static func _one_finish(root: Node3D) -> void:
-	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		var m := mi.material_override as ShaderMaterial
-		if m == null or m.get_shader_parameter("wrap") == 0.5:
-			continue
-		var id := m.get_instance_id()
-		if not _soft.has(id):
-			var soft := m.duplicate() as ShaderMaterial
-			soft.set_shader_parameter("wrap", 0.5)
-			_soft[id] = soft
-		mi.material_override = _soft[id]
-
-
 static func coat_color(kind: String, look: Dictionary) -> String:
 	var options := Pets.choices(kind, "coat")
 	var default := str(options[0][0]) if not options.is_empty() else ""
@@ -84,6 +68,7 @@ const CAT_TAIL := [Vector3(0, 0.196, 0.186), Vector3(0.014, 0.226, 0.254), Vecto
 static func _cat(look: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	var fur := coat_color("cat", look)
+	var tint := Paint.coat("cat", look)
 	var marks := str(look.get("marks", "none"))
 	var cream := "flour" if fur == "cloth_cream" else "cloth_cream"
 	var stripe: String = {"ginger": "hair_red", "cream": "cloth_tan", "black": "hair_brown"}.get(look.get("coat", "ginger"), "hair_dark")
@@ -106,11 +91,11 @@ static func _cat(look: Dictionary) -> Node3D:
 	for i in CAT_TAIL.size() - 1:
 		var start: Vector3 = CAT_TAIL[i]
 		var end: Vector3 = CAT_TAIL[i + 1]
-		var tint := stripe if marks == "tabby" and i % 2 else fur
+		var ring := stripe if marks == "tabby" and i % 2 else fur
 		var radius := 0.034 + 0.008 * sin(i * 0.56)
-		var link := MeshKit.cylinder(root, radius, radius, start.distance_to(end), (end + start) * 0.5, tint, 9)
+		var link := MeshKit.cylinder(root, radius, radius, start.distance_to(end), (end + start) * 0.5, ring, 7)
 		link.quaternion = Quaternion(Vector3.UP, start.direction_to(end))
-		MeshKit.sphere(root, radius, end, tint, Vector3.ONE, 9, 4)
+		MeshKit.sphere(root, radius, end, ring, Vector3.ONE, 7, 3)
 	var neck := str(look.get("extra", ""))
 	if not neck.is_empty():
 		var band := MeshKit.cylinder(root, 0.137, 0.132, 0.044, Vector3(0, 0.232, -0.143), neck, 16)
@@ -121,7 +106,9 @@ static func _cat(look: Dictionary) -> Node3D:
 	root.add_child(head)
 	head.position = Vector3(0, 0.32, -0.203)
 	head.rotation = Vector3(0.2, 0.0, -0.09)
-	MeshKit.sphere(head, 0.15, Vector3.ZERO, fur, Vector3(1.12, 0.96, 0.94), 18, 10)
+	MeshKit.sphere(head, 0.15, Vector3.ZERO, fur, Vector3(1.12, 0.96, 0.94), 18, 9)
+	Paint.lock(head, Vector3(0.019, 0.122, -0.046), Vector3(0.03, 0.039, 0.026), Vector3(0.58, 0, 1.94), tint)
+	Paint.lock(head, Vector3(-0.013, 0.13, -0.031), Vector3(0.027, 0.031, 0.026), Vector3(0.65, 0, 2.19), tint.lightened(0.06))
 	for side: float in [-1.0, 1.0]:
 		var ear := MeshKit.cylinder(head, 0.009, 0.079, 0.145, Vector3(side * 0.104, 0.116, 0), fur, 9)
 		ear.scale.z = 0.68
@@ -129,57 +116,64 @@ static func _cat(look: Dictionary) -> Node3D:
 		var inner := MeshKit.cone(head, 0.047, 0.102, Vector3(side * 0.106, 0.118, -0.03), "cheek", 8)
 		inner.scale.z = 0.55
 		inner.rotation = Vector3(0.17, 0, -side * 0.29)
-		var eye := Vector3(side * 0.068, 0.008, -0.123)
-		MeshKit.sphere(head, 0.036, eye, "hair_black", Vector3(1, 1.12, 0.57), 12, 6)
-		MeshKit.sphere(head, 0.031, eye + Vector3(0, -0.003, -0.008), "iris_green", Vector3(1, 1.06, 0.53), 12, 6)
-		MeshKit.sphere(head, 0.025, eye + Vector3(-side * 0.002, 0.004, -0.015), "hair_black", Vector3(1, 1.11, 0.56), 10, 5)
-		MeshKit.sphere(head, 0.01, eye + Vector3(0.008, 0.015, -0.028), "eye_white", Vector3.ONE, 7, 4)
-		MeshKit.sphere(head, 0.0045, eye + Vector3(-0.009, -0.006, -0.028), "eye_white", Vector3.ONE, 5, 3)
-		MeshKit.sphere(head, 0.033, Vector3(side * 0.026, -0.041, -0.133), cream, Vector3(1.23, 0.92, 0.77), 10, 5)
+		Paint.eye(head, Vector3(side * 0.068, 0.008, -0.123), 0.039, side, 0.32, true)
+		Paint.lock(head, Vector3(side * 0.128, -0.036, -0.045), Vector3(0.036, 0.046, 0.051), Vector3(0, 0, side * 0.68), tint.lightened(0.11), Paint.SHORT)
+		Paint.lock(head, Vector3(side * 0.108, -0.066, -0.046), Vector3(0.039, 0.04, 0.046), Vector3(0, 0, side * 0.78), tint.lightened(0.14), Paint.SHORT)
+		Paint.puff(head, Vector3(side * 0.026, -0.041, -0.133), Vector3(0.042, 0.031, 0.028), Paint.CREAM)
 		for k in 2:
 			var whisker := MeshKit.cylinder(head, 0.0008, 0.0026, 0.093, Vector3(side * 0.093, -0.045 - k * 0.015, -0.145), cream, 4)
 			whisker.rotation.z = side * (1.47 + k * 0.23)
 	MeshKit.sphere(head, 0.024, Vector3(0, -0.066, -0.119), cream, Vector3(1.32, 0.83, 1.08), 9, 5)
 	MeshKit.sphere(head, 0.019, Vector3(0, -0.061, -0.142), "hair_brown", Vector3(1.08, 1.02, 0.44), 9, 5)
 	MeshKit.sphere(head, 0.014, Vector3(0, -0.072, -0.147), "cheek", Vector3(1, 0.65, 0.42), 8, 5)
-	MeshKit.sphere(head, 0.016, Vector3(0, -0.025, -0.159), "lips", Vector3(1.13, 0.8, 0.57), 8, 5)
+	Paint.puff(head, Vector3(0, -0.025, -0.159), Vector3(0.019, 0.013, 0.012), Color("cb6960"), Paint.NOSE)
 	if marks == "tabby":
 		for i in [-1, 0, 1]:
-			var blaze := MeshKit.sphere(head, 0.015, Vector3(i * 0.039, 0.101, -0.086), stripe, Vector3(0.88, 3.24, 0.77), 8, 4)
+			var blaze := MeshKit.sphere(head, 0.014, Vector3(i * 0.036, 0.093, -0.095), stripe, Vector3(0.88, 3.07, 0.62), 8, 4)
 			blaze.rotation = Vector3(0.76, 0, -0.31 * i)
+	Paint.dye(root, fur, tint, Paint.SHORT)
 	return root
 
 
 static func _bunny(look: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	var fur := coat_color("bunny", look)
+	var tint := Paint.coat("bunny", look)
 	var light := "white" if fur != "white" else "flour"
 	MeshKit.sphere(root, 0.15, Vector3(0, 0.15, 0.03), fur, Vector3(1, 0.95, 1.2), 14, 7)
-	MeshKit.sphere(root, 0.112, Vector3(0, 0.25, -0.14), fur, Vector3(1.10, 1.0, 0.95), 14, 8)
+	var head := Node3D.new()
+	root.add_child(head)
+	head.position = Vector3(0, 0.255, -0.143)
+	head.rotation = Vector3(0.18, 0, 0.14)
+	MeshKit.sphere(head, 0.12, Vector3.ZERO, fur, Vector3(1.1, 0.99, 0.97), 16, 8)
 	for side: float in [-1.0, 1.0]:
-		var ear := MeshKit.sphere(root, 0.04, Vector3(side * 0.04, 0.39, -0.12), fur, Vector3(0.76, 2.46, 0.47), 10, 6)
-		ear.rotation.z = -side * 0.18
-		var inner := MeshKit.sphere(root, 0.026, ear.position + Vector3(0, 0.004, -0.012), "cheek", Vector3(0.6, 2.58, 0.34), 8, 5)
-		inner.rotation.z = ear.rotation.z
-		MeshKit.sphere(root, 0.022, Vector3(side * 0.054, 0.263, -0.234), "hair_black", Vector3.ONE, 8, 4)
-		MeshKit.sphere(root, 0.007, Vector3(side * 0.058, 0.272, -0.253), "eye_white", Vector3.ONE, 6, 3)
-		MeshKit.sphere(root, 0.027, Vector3(side * 0.024, 0.222, -0.239), light, Vector3(1.2, 0.92, 0.83), 8, 5)
-		MeshKit.sphere(root, 0.045, Vector3(side * 0.069, 0.036, -0.089), light, Vector3(1, 0.77, 1.65), 10, 5)
-	MeshKit.sphere(root, 0.014, Vector3(0, 0.235, -0.263), "lips", Vector3.ONE, 7, 4)
-	MeshKit.sphere(root, 0.058, Vector3(0, 0.18, 0.2), "white", Vector3.ONE, 10, 5)
+		var ear := Paint.puff(head, Vector3(side * 0.058, 0.151, 0.018), Vector3(0.043, 0.12, 0.029), tint, Paint.SHORT, 10, 6)
+		ear.rotation = Vector3(0.13, 0, -side * (0.48 if side < 0 else 0.21))
+		var inner := Paint.puff(head, ear.position + Vector3(0, 0.005, -0.017), Vector3(0.027, 0.096, 0.016), Paint.ROSE)
+		inner.rotation = ear.rotation
+		Paint.eye(head, Vector3(side * 0.061, 0.006, -0.101), 0.027, side)
+		Paint.puff(head, Vector3(side * 0.027, -0.035, -0.102), Vector3(0.043, 0.034, 0.029), Paint.CREAM)
+		Paint.puff(head, Vector3(side * 0.081, -0.038, -0.076), Vector3(0.023, 0.011, 0.011), Paint.ROSE, Paint.SHORT, 7, 3).rotation.y = -side * 0.55
+		Paint.puff(root, Vector3(side * 0.093, 0.113, -0.068), Vector3(0.055, 0.093, 0.074), tint).rotation.x = 0.45
+		MeshKit.sphere(root, 0.045, Vector3(side * 0.069, 0.036, -0.101), light, Vector3(1, 0.77, 1.65), 9, 4)
+	Paint.puff(head, Vector3(0, -0.021, -0.129), Vector3(0.016, 0.011, 0.009), Color("cc7168"), Paint.NOSE)
+	Paint.puff(head, Vector3(0, -0.061, -0.105), Vector3(0.021, 0.019, 0.013), Paint.MOUTH, 0)
+	Paint.puff(head, Vector3(0, -0.069, -0.113), Vector3(0.014, 0.01, 0.007), Paint.ROSE, 0, 7, 3)
+	Paint.puff(root, Vector3(0, 0.18, 0.2), Vector3.ONE * 0.058, Paint.CREAM, Paint.WOOL)
 	match str(look.get("marks", "blaze")):
 		"blaze":
-			MeshKit.sphere(root, 0.03, Vector3(0, 0.29, -0.235), light, Vector3(0.8, 1.6, 0.5), 6, 3)
+			MeshKit.sphere(head, 0.03, Vector3(0, 0.039, -0.099), light, Vector3(0.75, 1.83, 0.54), 9, 4).rotation.x = 0.38
 		"band":
 			MeshKit.sphere(root, 0.152, Vector3(0, 0.15, -0.02), light, Vector3(1.02, 0.97, 0.35), 14, 7)
 		"spots":
 			for p: Vector3 in [Vector3(0.1, 0.22, 0.05), Vector3(-0.09, 0.2, 0.1), Vector3(0.02, 0.28, 0.08)]:
 				MeshKit.sphere(root, 0.04, p, light, Vector3(1, 0.6, 1), 6, 3)
+	Paint.dye(root, fur, tint, Paint.SHORT)
 	var bow := str(look.get("extra", ""))
 	if not bow.is_empty():
 		for side: float in [-1.0, 1.0]:
-			MeshKit.sphere(root, 0.026, Vector3(0.052 + side * 0.028, 0.363, -0.15), bow, Vector3(1.22, 0.82, 0.6), 10, 5).rotation.z = side * 0.38
-		MeshKit.sphere(root, 0.015, Vector3(0.052, 0.363, -0.158), "gold", Vector3.ONE, 8, 4)
+			MeshKit.sphere(head, 0.026, Vector3(0.061 + side * 0.028, 0.111, -0.032), bow, Vector3(1.22, 0.82, 0.6), 10, 5).rotation.z = side * 0.38
+		MeshKit.sphere(head, 0.015, Vector3(0.061, 0.111, -0.05), "gold", Vector3.ONE, 8, 4)
 	return root
 
 
@@ -202,29 +196,23 @@ static func _ribbon(root: Node3D, at: Vector3, size: float, cloth: String) -> vo
 static func _bird(look: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	var coat := str(look.get("coat", "bluebird"))
-	var feathers := coat_color("bird", look)
-	var breast: String = {"bluebird": "hair_red", "robin": "cloth_red", "canary": "flower_yellow", "dove": "flour"}.get(coat, feathers)
-	MeshKit.sphere(root, 0.07, Vector3(0, 0.08, 0), feathers, Vector3(0.9, 0.9, 1.3), 12, 6)
-	MeshKit.sphere(root, 0.05, Vector3(0, 0.075, -0.062), breast, Vector3(0.95, 0.9, 0.8), 10, 5)
-	# The pieces that move are marked with their joint (lives/joints.gd).
-	MeshKit.sphere(root, 0.051, Vector3(0, 0.14, -0.06), feathers, Vector3.ONE, 10, 5).set_meta(&"joint", &"head")
+	var feathers := Paint.coat("bird", look)
+	var marks := str(look.get("marks", "none"))
+	var breast: Color = {"bluebird": Color("f7ae68"), "robin": Color("ef6639"), "canary": Color("ffe489"), "dove": Paint.CREAM}[coat]
+	Paint.puff(root, Vector3(0, 0.08, 0), Vector3(0.066, 0.065, 0.096), feathers, Paint.DOWN, 12, 6)
+	Paint.puff(root, Vector3(0, 0.079, -0.054), Vector3(0.06, 0.059, 0.059), breast, Paint.DOWN, 10, 5)
+	Paint.puff(root, Vector3(0, 0.043, -0.036), Vector3(0.056, 0.029, 0.063), Paint.CREAM, Paint.DOWN)
+	Paint.songbird(root, Vector3(0, 0.147, -0.059), feathers, marks == "crest")
 	for side: float in [-1.0, 1.0]:
-		var eye := Vector3(side * 0.033, 0.15, -0.094)
-		MeshKit.sphere(root, 0.011, eye, "hair_black", Vector3.ONE, 8, 4).set_meta(&"joint", &"head")
-		MeshKit.sphere(root, 0.004, eye + Vector3(0, 0.004, -0.009), "eye_white", Vector3.ONE, 5, 3).set_meta(&"joint", &"head")
-		var wing := MeshKit.sphere(root, 0.044, Vector3(side * 0.046, 0.083, 0.01), "bird_wing" if coat == "bluebird" else feathers, Vector3(0.57, 0.86, 1.6), 10, 5)
-		wing.rotation.x = -0.12
-		wing.set_meta(&"joint", &"wing_l" if side < 0.0 else &"wing_r")
-		var tail := MeshKit.sphere(root, 0.025, Vector3(side * 0.012, 0.091, 0.096), feathers, Vector3(0.73, 0.45, 2.12), 8, 4)
+		var tail := Paint.puff(root, Vector3(side * 0.012, 0.091, 0.096), Vector3(0.018, 0.011, 0.056), feathers, Paint.DOWN, 7, 3)
 		tail.rotation = Vector3(-0.31, side * 0.2, 0)
-	var b := MeshKit.cone(root, 0.015, 0.04, Vector3(0, 0.14, -0.11), "gold", 4)
-	b.rotation.x = -PI / 2
-	b.set_meta(&"joint", &"head")
-	match str(look.get("marks", "none")):
-		"bars":
-			for side: float in [-1.0, 1.0]:
-				MeshKit.box(root, Vector3(0.012, 0.012, 0.07), Vector3(side * 0.064, 0.1, 0.019), "white")
-		"crest":
-			var crest := MeshKit.cone(root, 0.022, 0.06, Vector3(0, 0.19, -0.04), feathers, 4)
-			crest.rotation.x = 0.5
+		var joint := &"wing_l" if side < 0.0 else &"wing_r"
+		for j in 2:
+			var wing := Paint.puff(root, Vector3(side * (0.052 + 0.004 * j), 0.085 + j * 0.012, 0.011 + 0.008 * j), Vector3(0.026 - j * 0.005, 0.038 - 0.012 * j, 0.076 - 0.008 * j), feathers.darkened(0.2 - 0.14 * j), Paint.DOWN, 8, 3)
+			wing.rotation.x = -0.18
+			wing.set_meta(&"joint", joint)
+		if marks == "bars":
+			var bar := Paint.puff(root, Vector3(side * 0.076, 0.091, 0.009), Vector3(0.005, 0.007, 0.049), Paint.CREAM, Paint.DOWN, 7, 3)
+			bar.rotation.x = -0.18
+			bar.set_meta(&"joint", joint)
 	return root

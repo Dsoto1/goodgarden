@@ -65,6 +65,17 @@ func relocate(world_pos: Vector3, r: float, facing_y := 0.0) -> void:
 	rotation.y = facing_y
 
 
+## A newly named pet leaves the gate, even if it is in the middle of
+## greeting the child. Retire the old visit so it cannot undo the move.
+func go_home_to(spot: Vector3, r: float) -> void:
+	_visit_until = -1.0
+	_hurry = 1.0
+	home = spot
+	radius = r
+	_target = home
+	_wait = 0.0
+
+
 ## Stands still for `seconds`, turned toward the child (while being petted).
 func pause_for(seconds: float) -> void:
 	_face_player = seconds
@@ -213,7 +224,7 @@ func _somewhere() -> Vector3:
 	var at := home
 	for tries in 6:
 		var ang := _rng.randf() * TAU
-		at = home + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(0.3, radius)
+		at = home + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(radius * 0.6 if radius < 0.3 else 0.3, radius)
 		if keep_clear.is_empty():
 			break
 		var spot := global_position + (at - position) # regions are never turned
