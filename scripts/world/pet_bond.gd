@@ -2,7 +2,7 @@ extends RefCounted
 ## Each garden remembers shared experiences, never time spent away.
 ## A second kind of kindness or a return on another day builds trust.
 ## A habit is the first thing the two choose to do together again.
-const ACTIONS := ["pat", "walk", "rest", "guide"]
+const ACTIONS := ["pat", "walk", "rest", "guide", "play"]
 const LINES := {
 	"cat": "A soft cheek rubs your hand. Then comes the purr.",
 	"bunny": "Whiskers tickle your fingers. The bunny knows your hand.",
@@ -77,6 +77,7 @@ static func answer(who: Wanderer, lines: Array) -> String:
 		# Let the same daily hello tell the child what their pet loves.
 		# No friendship meter, new dialogue or spoken names.
 		match favorite(kind):
+			"play": return "That little wiggle! Your friend remembers playing together."
 			"rest": return "One little yawn. Your friend loves a nap beside you."
 			"walk": return "Your friend knows those shoes. You’ve had some good walks!"
 			"pat": return "Eyes closed, leaning in. You know just where to scratch!"

@@ -54,8 +54,8 @@ func build() -> void:
 	# Each thing to do has a part of the room to itself. The calendar hangs in
 	# the middle of the back wall, straight ahead on waking and from the door.
 	WallCalendar.make(self, Room.CALENDAR)
-	# The mirror stands by the hat pegs, for a look before going out.
-	BedroomMirror.build(self, Room.MIRROR, -0.36)
+	# Face the rug, leaving a little of the oval turned toward the doorway.
+	BedroomMirror.build(self, Room.MIRROR, deg_to_rad(-72.0))
 
 	# Supper table (practical life) with two stools.
 	Props.place(self, "table", Room.TABLE)

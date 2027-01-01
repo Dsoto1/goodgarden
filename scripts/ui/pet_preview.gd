@@ -212,7 +212,7 @@ func _process(delta: float) -> void:
 				_stage.rotation.x = -0.12 * lift
 			"pat": # lean into a scratch
 				_stage.rotation.z = lift * 0.14
-			"walk", "guide": # eager to be off
+			"walk", "guide", "play": # eager to be off
 				_stage.rotation.y = sin(t * TAU) * 0.15 * lift
 	elif _hop_left > 0.0:
 		_land()

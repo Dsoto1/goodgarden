@@ -22,6 +22,10 @@ const PAST_DESK := Vector3(-1.3, 0.12, -2.19) # from there: the way round the le
 const STRETCH := 4.0 # seconds after the letter before the cat stretches, one ear on the light
 const GLANCE := 0.25 # how often it looks whether the child has gone out
 
+const Play := preload("res://scripts/world/pet_play.gd")
+var _play: Play
+var _guest := ""
+var _fetch := false
 var _outing := preload("res://scripts/world/pet_outing.gd").new()
 var kind := ""
 var _look := {}
@@ -57,6 +61,7 @@ func _ready() -> void:
 		if key in ["pets_follow", Christmas.KEY]:
 			sync())
 	Days.day_started.connect(func(_d: int) -> void:
+		stop_play()
 		_abed = false
 		_outing.reset(self)
 		_morning_pending = 12.0)
@@ -70,7 +75,10 @@ func _on_fact_changed(key: String, _value: Variant) -> void:
 
 ## Matches the walking pet and its look to the facts.
 func sync() -> void:
-	var want := Pets.walking()
+	if _play and (not Pets.may_walk() or not Pets.is_home(kind) or Pets.look(kind) != _look):
+		stop_play()
+		return
+	var want := _guest if not _guest.is_empty() else Pets.walking()
 	var look := Pets.look(want) if not want.is_empty() else {}
 	if want != kind or look != _look:
 		var was := kind
@@ -94,6 +102,8 @@ func sync() -> void:
 
 func _rebuild() -> void:
 	_outing.reset(self)
+	_fetch = false
+	_face_player = 0.0
 	if is_instance_valid(model):
 		model.queue_free()
 		model = null
@@ -111,6 +121,13 @@ func _rebuild() -> void:
 	set_meta(&"pet_kind", kind)
 	set_meta(&"animal_kind", {"bunny": "rabbit", "bird": "bird"}.get(kind, "cat") if not model is FarmAnimal else (model as FarmAnimal).kind)
 	_use = PetMoments.pettable(self, kind)
+	if kind == "puppy":
+		var pat := _use.action
+		_use.action = func() -> void:
+			if _fetch and play_hint().is_empty():
+				play_with("puppy")
+			else:
+				pat.call()
 	# Always a step behind her: no marker over it, and the action button
 	# offers a pat only when she is right beside it.
 	_use.reach = 1.0
@@ -153,9 +170,84 @@ func appear_behind(quiet := false) -> void:
 		model.create_tween().tween_property(model, "scale", full, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## A Play visit borrows the single walker. It never changes the child's
+## choice of walking companion or makes a second copy in the pen.
+func play_hint() -> String:
+	if not Pets.may_walk() or not _world or not _world.player:
+		return tr("Let's play later.")
+	if _world.mood != "outdoor" or waits_outside(_world.player):
+		return tr("Step outside to play.")
+	if _world.player.is_sitting():
+		return tr("Stand up to play.")
+	if Interaction.playing() or _world.player.on_parade or _world.player.in_hand.is_valid():
+		return tr("Finish this game first.")
+	if _morning and _morning.is_running():
+		return tr("Give your friend a moment.")
+	return ""
+
+
+func play_with(friend: String) -> void:
+	if not GameState.is_exploring() or not friend in Pets.KINDS or not Pets.is_home(friend) or not play_hint().is_empty():
+		return
+	var player := _world.player
+	player.stop()
+	var swap := friend != kind
+	_guest = friend
+	sync()
+	if friend == "bird":
+		_ride(player)
+	elif swap or _waiting_at_door or global_position.distance_to(player.global_position) > 2.4:
+		_waiting_at_door = false
+		appear_behind(true)
+	_play = Play.new()
+	add_child(_play)
+	if not _play.begin(self, _world, kind):
+		stop_play()
+		get_tree().call_group("main", "show_caption", tr("Let's try a more open patch of ground!"), 3.0)
+		return
+	_path.clear()
+	_face_player = 0.0
+	_outing.reset(self)
+	_offer_fetch(false)
+
+
+func stop_play() -> void:
+	if not _play:
+		return
+	var visit := _play
+	var visitor := kind
+	_play = null
+	_guest = ""
+	visit.finish()
+	visit.queue_free()
+	_outing.reset(self)
+	sync()
+	if kind == "bird":
+		_ride(_world.player)
+	elif kind != visitor and not kind.is_empty():
+		appear_behind(true)
+
+
+## A puppy holding a stick can be asked directly, without the book.
+func _offer_fetch(on: bool) -> void:
+	if _fetch == on:
+		return
+	_fetch = on
+	_use.prompt = "Play fetch" if on else "Pet the puppy"
+	_use.icon = "dog" if on else ""
+	_use.reach = 1.95 if on else 1.0
+	if Interaction.focused == _use:
+		Interaction.focus_changed.emit(_use)
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if not is_instance_valid(_world) or _world.player == null:
+		return
+	if _play:
+		_play.step(delta)
+		if _play and kind != "bird" and _play.phase in [Play.Phase.GO, Play.Phase.HOME]:
+			_outing._step(self, kind, _play._still)
 		return
 	if _morning_pending > 0.0:
 		_morning_pending -= delta
@@ -166,6 +258,8 @@ func _process(delta: float) -> void:
 	var player := _world.player
 	if not _waiting_at_door:
 		_outing.follow(self, kind, _world, delta)
+		if kind == "puppy":
+			_offer_fetch(model.get_meta(&"offering", "") == "gift")
 	if _face_player > 0.0:
 		_face_player = maxf(0.0, _face_player - delta)
 		_turn_to_player(delta)

@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10757 # excludes the check of this count itself
+const MIN_CHECKS := 10866 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1364,7 +1364,8 @@ func test_animal_moments() -> void:
 func test_animal_friends() -> void:
 	var still: bool = Settings.get_value("reduced_motion")
 	Settings.set_value("reduced_motion", true)
-	for book in ["pet_kindness", "cozy_kin", "farm_kin", "wild_kin"]:
+	for book in ["pet_kindness", "cozy_kin", "farm_kin", "wild_kin",
+			"pet_play", "pet_toys", "mirror_inward", "pet_play_card"]:
 		await _in_a_garden("res://tests/%s.gd" % book)
 	Settings.set_value("reduced_motion", still)
 

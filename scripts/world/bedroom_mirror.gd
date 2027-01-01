@@ -27,9 +27,12 @@ static func build(home: Node3D, at: Vector3, turn: float) -> void:
 	_glass(mirror)
 	# The child walks to the open space in front. A tap on the oval itself
 	# should work even from the higher, cutaway view of the whole room.
-	var spot := Interactable.create(mirror, Vector3(-.1, 0, .5), "Look in the mirror", func() -> void:
+	var spot := Interactable.create(mirror, Vector3(0, 0, .56), "Look in the mirror", func() -> void:
 		home.get_tree().call_group("main", "open_mirror"), 0.3, 1.5)
-	spot.tap_box(Vector3(0, 1.0, 0), Vector3(1.0, 1.6, .2))
+	spot.tap_box(Vector3(0, .94, .09), Vector3(1.02, 1.4, .4))
+	# The daisy projects over the pegs from the door. Give that small,
+	# receding end of the oval a patch of its own, even after today's look.
+	spot.tap_box(Vector3(0, 1.72, -.05), Vector3(.43, .44, .18))
 	spot.reach = 1.65
 	spot.icon = "child"
 	spot.add_to_group("bedroom_mirror")
@@ -38,7 +41,7 @@ static func build(home: Node3D, at: Vector3, turn: float) -> void:
 static func _glass(mirror: Node3D) -> void:
 	var frame := Node3D.new()
 	frame.position.y = 1.05
-	frame.rotation.x = -0.18
+	frame.rotation.x = -0.23
 	mirror.add_child(frame)
 	# Concentric ovals form the wood, gilt bevel and silvered edge.
 	var depth := 0.0

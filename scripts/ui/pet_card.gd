@@ -344,8 +344,14 @@ func _pet_page(from: String) -> void:
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_right.add_child(box)
 	if Pets.may_walk() and kind != Pets.GUIDE:
+		var together := HBoxContainer.new()
+		together.add_theme_constant_override("separation", 16)
+		together.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		box.add_child(together)
+		var play := Tiles.PlayButton.new(kind)
+		play.pressed.connect(_play.bind(play), CONNECT_DEFERRED)
+		together.add_child(play)
 		var walk := Tiles.WalkButton.new(Pets.walking() == kind, _pictures.stamp("boots"))
-		walk.size_flags_stretch_ratio = 0.8
 		walk.set_meta(&"spoken", walk.words())
 		walk.pressed.connect(func() -> void:
 			Pets.set_walking(kind if walk.button_pressed else "")
@@ -353,7 +359,7 @@ func _pet_page(from: String) -> void:
 			AudioService.play("place")
 			AudioService.narrate((tr("%s walks with you.") if walk.button_pressed else tr("%s stays home.")) % Pets.spoken_name(kind))
 			_sync())
-		box.add_child(walk)
+		together.add_child(walk)
 		_start = walk
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
@@ -378,6 +384,26 @@ func _pet_page(from: String) -> void:
 			_strip(["come_home"], tr("It went back to its first home. You can meet it there again.")))
 		_aside.add_child(home)
 	AudioService.narrate(tr("This is %s.") % Pets.spoken_name(kind))
+
+
+## The backpack has already put itself away. Leave the book open until
+## we know there's room to play. A hint fits on the same illustrated tile,
+## so the other choices and the grown-up's hold stay where they were.
+func _play(button: Tiles.PlayButton) -> void:
+	if is_queued_for_deletion() or not is_instance_valid(button) or not button.is_inside_tree():
+		return
+	if not Pets.may_walk() or not Pets.is_home(kind) or button.kind != kind:
+		return
+	var follower := get_tree().get_first_node_in_group("pet_follower") as PetFollower
+	var hint := follower.play_hint() if follower else tr("Let's go outside to play.")
+	if not hint.is_empty():
+		button.hint = hint
+		button.set_meta(&"spoken", hint)
+		button.queue_redraw()
+		AudioService.narrate(hint)
+		return
+	close()
+	follower.play_with.call_deferred(kind)
 
 
 # --- Its name ----------------------------------------------------------------

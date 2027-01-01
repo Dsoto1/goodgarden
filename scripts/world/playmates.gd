@@ -125,7 +125,7 @@ func _morning(day: int) -> void:
 func _free() -> bool:
 	if touring:
 		return true
-	if not square.is_out() or square.playing or square.at_lunch:
+	if not square.is_out() or square.playing or square.at_lunch or (Interaction.playing() and not leading):
 		return false
 	# Gathering at the sun is an entry condition only. Children following
 	# the far side of the fountain can be over seven metres from it.

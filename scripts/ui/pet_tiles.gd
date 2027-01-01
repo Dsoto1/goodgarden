@@ -210,6 +210,34 @@ class Doorway:
 		Paper.write(self, caption, Rect2(20, top + edge + 4.0, size.x - 40.0, foot), px)
 
 
+## The toy is a single painted patch. No extra 3D stage or animated
+## surface in the book. A hint replaces the word when the child is indoors.
+class PlayButton:
+	extends Button
+	const Toys := preload("res://scripts/ui/pet_play_icons.gd")
+	var kind := ""
+	var hint := ""
+
+	func _init(for_pet: String) -> void:
+		kind = for_pet
+		set_meta(&"spoken", tr("Play"))
+		custom_minimum_size = Vector2(160, 130)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
+		theme_type_variation = "StoryButton"
+
+	func _ready() -> void:
+		Paper.stitch(self)
+
+	func _draw() -> void:
+		var px := Paper.letters(self, "PromptLabel" if hint.is_empty() else "SmallLabel")
+		var foot := minf(size.y * 0.44, get_theme_font("font", "Label").get_height(px) * (1.0 if hint.is_empty() else 2.0) + 8.0)
+		var edge := minf(size.x - 42.0, size.y - foot - 32.0)
+		Toys.paint(self, kind, Vector2(size.x * 0.5, (size.y - foot) * 0.5), edge)
+		var label := Rect2(18, size.y - foot - 12, size.x - 36.0, foot)
+		Paper.write(self, tr("Play") if hint.is_empty() else hint, label, px, UiStyle.INK, true)
+
+
 ## One pair of boots for going out. When the pet is already walking along,
 ## show both the current state and what a second tap will do.
 class WalkButton:
@@ -220,7 +248,7 @@ class WalkButton:
 		picture = boots
 		toggle_mode = true
 		button_pressed = walks
-		custom_minimum_size = Vector2(300, 130)
+		custom_minimum_size = Vector2(160, 130)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		size_flags_vertical = Control.SIZE_EXPAND_FILL
 		theme_type_variation = "StoryButton"
@@ -232,18 +260,16 @@ class WalkButton:
 		return tr("Walking with me") if button_pressed else tr("Walk with me")
 
 	func _draw() -> void:
-		var edge := minf(size.y - 36.0, size.x * 0.34)
-		draw_texture_rect(picture, Rect2(24, (size.y - edge) / 2.0, edge, edge), false)
 		var px := Paper.letters(self, "PromptLabel")
-		var left := edge + 34.0
-		var room := Rect2(left, 16, size.x - left - 26.0, size.y - 32.0)
-		if not button_pressed:
-			Paper.write(self, words(), room, px, UiStyle.INK, true)
-			return
-		Paper.badge(self, Vector2(44, 44), 25.0, "tick")
-		var help := room
-		room.size.y *= 0.64
-		help.position.y = room.end.y
-		help.size.y -= room.size.y
-		Paper.write(self, words(), room, px, Paper.CREAM, true)
-		Paper.write(self, tr("Tap to stay home"), help, Paper.letters(self, "SmallLabel"), Color("ffe398"))
+		var small := Paper.letters(self, "SmallLabel")
+		var font := get_theme_font("font", "Label")
+		var foot := minf(size.y * 0.3, font.get_height(px) + 8.0)
+		var help := minf(size.y * 0.19, font.get_height(small) + 4.0) if button_pressed else 0.0
+		var edge := minf(size.x - 42.0, size.y - foot - help - 32.0)
+		var art := Rect2((size.x - edge) * 0.5, (size.y - foot - help - edge) * 0.5, edge, edge)
+		draw_texture_rect(picture, art, false)
+		var label := Rect2(18, size.y - foot - help - 12, size.x - 36.0, foot)
+		Paper.write(self, words(), label, px, Paper.CREAM if button_pressed else UiStyle.INK)
+		if button_pressed:
+			Paper.badge(self, Vector2(44, 44), 23.0, "tick")
+			Paper.write(self, tr("Tap to stay home"), Rect2(label.position.x, label.end.y, label.size.x, help), small, Color("ffe398"))
