@@ -143,6 +143,19 @@ void fragment() {
 		road += (noise(p * 0.25) - 0.5) * 1.2;
 		road += .32*tufts + .15*marks.b;
 		vec3 clay = dirt * (vec3(.94,.90,.91) + vec3(.22,.26,.32)*tufts + .19*marks.b);
+		// Keep the wagon lane broad enough for both wheels. Let meadow
+		// colours come back along its crown in small, uneven brush strokes.
+		// All the detail comes from the same filtered pigment sample.
+		if (abs(wheel_side) < 3.0 && p.y > 5.1 && p.y < 69.68) {
+			float across = abs(wheel_side);
+			float track = smoothstep(5.1, 7., p.y) * (1. - smoothstep(69., 69.68, p.y));
+			road = mix(road, across + .53 * (road - road_distance), track);
+			float lane = smoothstep(7., 15., p.y) * (1. - smoothstep(62., 69., p.y));
+			float crown = (1. - smoothstep(.06, .44, across + .15 * marks.r))
+				* smoothstep(-.21, .24, tufts + .38 * marks.b);
+			clay = mix(clay, c, .58 * lane * crown);
+			clay *= 1. + .15 * smoothstep(.18, .39, marks.b) + .1 * smoothstep(62., 69., p.y);
+		}
 		c = mix(c, clay, 1.0 - smoothstep(1.0, 1.9, road));
 	}
 	// The wood between the village and the watchtower. Give the trees
@@ -170,12 +183,15 @@ void fragment() {
 	// Interpolating signed distance lets the two ruts cross metre-wide
 	// triangles without a seam down the middle. Reuse the painted flecks
 	// for a broken edge and catch a little sun on the raised inside lip.
-	if (road_distance < 1.5 && abs(wheel_side) < 1.3 && p.y > 5.1 && p.y < 67.) {
-		float rim = abs(wheel_side + .045 * marks.r) - .57;
-		float fade = smoothstep(5.1, 7.8, p.y) * (1.0 - smoothstep(63., 67., p.y));
-		float worn = 1.0 - smoothstep(.045, .128, abs(rim));
-		float lip = 1.0 - smoothstep(.0, .073, abs(rim + .119));
-		c *= 1.0 + (.18 * lip - .29 * worn) * fade * (.9 + .68 * marks.g);
+	if (road_distance < 1.5 && abs(wheel_side) < 1.3 && p.y > 5.1 && p.y < 69.) {
+		float rim = abs(wheel_side + .093 * marks.r) - .59;
+		float fade = smoothstep(5.1, 8.6, p.y) * (1.0 - smoothstep(64., 69., p.y));
+		// Broaden the dusty shoulders, breaking up the hard parallel lines
+		// without losing the paired grooves when snow covers the lane.
+		float worn = 1.0 - smoothstep(.013, .17 + .085 * marks.g, abs(rim));
+		float lip = 1.0 - smoothstep(.0, .116, abs(rim + .157));
+		float wear = mix(clamp(.76 + .96 * tufts, .23, 1.), .92, gg_snow);
+		c *= 1.0 + (.155 * lip - .27 * worn) * fade * wear;
 	}
 	if (h > 78.0 && steep < 0.75) {
 		float snowline = 78.0 + 18.0 * noise(p * 0.02);

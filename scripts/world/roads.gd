@@ -216,22 +216,36 @@ func _paint(lengths: Array[float], mist: float) -> void:
 const CART_TURN := [Vector2(5.6, 5.1), Vector2(6.28, 8.1), Vector2(6.25, 11.5), Vector2(4.4, 15.0)]
 
 
+# Ease the wheels around the orchard bend, then turn into Hannah's lane
+# before the cart reaches the yard. Trade the two nearly collinear stretches
+# on the upper slope for these two turns. Same shader budget, and the real
+# walking line, gate, camera and touch stops stay where they were.
+const CART_HILL := [Vector2(4, 18), Vector2(2.23, 32.16), Vector2(.85, 35.84), Vector2(-19.02, 66.23), Vector2(-20, 69.68)]
+
+
 ## The painted stretches for `lengths` metres of each road, as the ground
 ## shader wants them (a.xy, b.xy in world x/z).
 static func segments(lengths: Array[float], wheels: Array[int] = []) -> Array[Vector4]:
 	var out: Array[Vector4] = []
 	for i in Terrain.ROADS.size():
 		var left := lengths[i]
+		var line: Array = Terrain.ROADS[i]
 		if i == Roadside.FARM:
 			wheels.append(out.size())
+			line = CART_HILL
 			if left > .05:
-				var a: Vector2 = CART_TURN[0]
-				for b: Vector2 in CART_TURN.slice(1) + [Terrain.ROADS[i][0]]:
-					out.append(Vector4(a.x, a.y, b.x, b.y))
-					a = b
-		for k in range(1, Terrain.ROADS[i].size()):
-			var a: Vector2 = Terrain.ROADS[i][k - 1]
-			var b: Vector2 = Terrain.ROADS[i][k]
+				var start: Vector2 = CART_TURN[0]
+				for bend: Vector2 in CART_TURN.slice(1) + [line[0]]:
+					out.append(Vector4(start.x, start.y, bend.x, bend.y))
+					start = bend
+				# Match the length of the painted turn-in to the existing reveal.
+				var span := 0.0
+				for j in range(1, line.size()):
+					span += line[j - 1].distance_to(line[j])
+				left *= span / road_length(i)
+		for k in range(1, line.size()):
+			var a: Vector2 = line[k - 1]
+			var b: Vector2 = line[k]
 			var length := a.distance_to(b)
 			if left <= 0.05:
 				break

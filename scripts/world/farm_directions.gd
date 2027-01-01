@@ -54,17 +54,59 @@ static func route(world: World, to_farm: bool) -> PackedVector3Array:
 	return lane.slice(1)
 
 
-## A few loose clumps on the outside of the bends. Keep the drover, nest,
-## ladybird and little door markers free. One draw for all four groups.
+## Whitewashed pasture rails behind the haystack flowers and on the mill
+## bank, then two open wings framing the barn. Distances on the walking line,
+## side, bays. Leave the nest (20), cottage (24), drover and ewe (30),
+## mill (36) and ladybird (46) clear on both the outward and return trips.
+const RAILS := [[11., -1., 4], [38.5, 1., 3], [50., -1., 5], [54., 1., 4]]
+
+
+static func pastures(parent: Node3D) -> void:
+	var field := Node3D.new()
+	field.name = "PastureRails"
+	parent.add_child(field)
+	for row: Array in RAILS:
+		var bays: int = row[2]
+		var previous := Vector3.ZERO
+		for i in bays + 1:
+			var along: float = row[0] + 1.83 * i
+			# Pull the end posts back in a little towards the yard.
+			var offset := 3.95 - .68 * smoothstep(51., 61., along)
+			var site := Roadside.spot(Roadside.FARM, along, row[1] * offset)
+			var foot: Vector3 = site.pos
+			var end := i == 0 or i == bays
+			var width := .21 if end else .154
+			var top := .88 if end else .76
+			MeshKit.box(field, Vector3(width, top + .18, width), foot + Vector3.UP * (top - .18) * .5, "wood", false, site.yaw)
+			if end:
+				MeshKit.box(field, Vector3(.284, .073, .284), foot + Vector3.UP * top, "plaster_warm", false, site.yaw)
+				MeshKit.roof(field, .31, .16, .3, foot + Vector3.UP * (top + .103), "roof_red", site.yaw)
+				MeshKit.cylinder(field, .159, .213, .24, foot + Vector3.UP * .064, "stone_dark", 7)
+			if i > 0:
+				# Span the actual post heights on the hill. No colliders, scripts,
+				# or shadows. The entire verge becomes one static mesh.
+				var span := foot - previous
+				for h: float in [.29, .614]:
+					var rail := MeshKit.box(field, Vector3(.082, .129, span.length()), (foot + previous) * .5 + Vector3.UP * h, "plaster_warm")
+					rail.rotation = Vector3(-asin(span.y / span.length()), atan2(span.x, span.z), 0)
+			previous = foot
+	StaticBatch.bake_accessories(field, true)
+	var batch: MeshInstance3D = field.get_node("Batched")
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	batch.visibility_range_end = 44.
+
+
+## Loose drifts at the foot of the rails and on the ewe's bank. Keep the
+## total number of bunches and the warm-weather MultiMesh unchanged.
 static func flowers(parent: Node3D) -> void:
 	var bunches := MultiMesh.new()
 	bunches.transform_format = MultiMesh.TRANSFORM_3D
 	bunches.mesh = GroundCover.flower_drift("flower_a")
 	var roots: Array[Transform3D] = []
-	for bank: Vector2 in [Vector2(11,-1),Vector2(26,1),Vector2(39,-1),Vector2(52,1)]:
-		for i in 8:
+	for bank: Vector3 in [Vector3(11,-1,6), Vector3(26,1,7), Vector3(39,1,5), Vector3(51,-1,7), Vector3(55,1,7)]:
+		for i in int(bank.z):
 			var t := float(i) + bank.x
-			var at: Vector3 = Roadside.spot(Roadside.FARM, bank.x + .68*i, bank.y*(3.08+.46*sin(t*2.14))).pos
+			var at: Vector3 = Roadside.spot(Roadside.FARM, bank.x + .68*i, bank.y*(3.08+.41*sin(t*2.14))).pos
 			roots.append(Transform3D(Basis(Vector3.UP,t*2.47).scaled(Vector3.ONE*(1.23+.24*cos(t*2.27))),at))
 	bunches.instance_count = roots.size()
 	for i in roots.size():

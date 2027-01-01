@@ -84,6 +84,7 @@ func build() -> void:
 		elif l[4] == "lake":
 			y = Terrain.LAKE_LEVEL - 0.2 * float(l[3])
 		_landmark(str(l[1]), Vector3(at.x, y, at.y), l[2], l[3]).set_meta(&"place", l[5])
+	preload("res://scripts/world/farm_directions.gd").pastures(_group_for("farmlands"))
 	for road: String in _waiting:
 		StaticBatch.merge(_waiting[road], 40.0)
 	_bellflowers(_group_for("city"))

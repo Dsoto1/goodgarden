@@ -15,7 +15,10 @@ func build() -> void:
 	lay_ground(Vector3(0, 0, -21.0), PI)
 	# Arrive from the valley side (north) looking south over the fields. The
 	# farm lane runs south; a cross track leads to the meadow and the fields.
-	path([Vector3(0, 0, -24.0), Vector3(0.5, 0, -14.0), Vector3(-0.5, 0, -2.0), Vector3(0, 0, 9.2), Vector3(1.7, 0, 11.6), Vector3(5.6, 0, 12.6), Vector3(8, 0, 13.0), Vector3(9.6, 0, 14.4)], 2.4, "path")
+	add_clearing(Vector3(.53, 0, -22), Vector2(4.1, 4.6))
+	# Meet the road head-on at the yard sill instead of poking a round
+	# spur of path out into the grass on the inside of the last bend.
+	path([Vector3(0, 0, -19.76), Vector3(0.5, 0, -14.0), Vector3(-0.5, 0, -2.0), Vector3(0, 0, 9.2), Vector3(1.7, 0, 11.6), Vector3(5.6, 0, 12.6), Vector3(8, 0, 13.0), Vector3(9.6, 0, 14.4)], 2.4, "path")
 	path([Vector3(-18.0, 0, -2.6), Vector3(-11.0, 0, 0.0), Vector3(0, 0, 0), Vector3(12.5, 0, 0.0), Vector3(17.7, 0, -1.1), Vector3(17.4, 0, -7.2)], 2.0, "path")
 	# The branches end at a doorstep or an open gate. The broad central
 	# lane still carries the parade straight to the pastures.

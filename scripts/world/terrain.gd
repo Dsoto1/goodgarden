@@ -772,6 +772,11 @@ static func _is_fine(i: int, j: int, size: float, step: float) -> bool:
 	var cz := -half + (j + 0.5) * step
 	if absf(cx) < 80.0 and absf(cz - river_z(cx)) < RIVER_DETAIL_BAND:
 		return true
+	# The painted wheels begin on the flat cottage path before the hill.
+	# Continue the metre grid to the doorstep so the ruts can't fold over
+	# a four-metre triangle at the first bend.
+	if cx >= 0.0 and cx < 12.0 and cz >= 0.0 and cz < 12.0:
+		return true
 	if _road_cells.is_empty():
 		_road_cells[-1] = true
 		for road: Array in ROADS:

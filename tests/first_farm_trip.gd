@@ -21,6 +21,8 @@ static func run(suite: Node, main: Main) -> void:
 	var cottage: Node3D = road.get_node("WayHome")
 	var mill: Waysides = world.get_node("Waysides")
 	var land: ShaderMaterial = world.regions.valley.land_material
+	var rails: Node3D = mill.get_node("Waiting_farmlands/PastureRails")
+	suite.check(not rails.is_visible_in_tree(), "the pasture banks stay quiet while the road is closed")
 	suite.check(not barn.visible and not cottage.visible and not mill._sails.is_visible_in_tree() and land.get_shader_parameter("cart_lane") == Vector2i.ZERO, "the cart lane, signs and sails wait until Monday")
 	Discovery.from_save({"home": 1})
 	Days.start_day(8)
@@ -31,6 +33,18 @@ static func run(suite: Node, main: Main) -> void:
 	suite.check(path.size() > 1 and path[-1].distance_to(entry) < 1.0, "Farm Road connects the home doorstep to the farm on the first morning")
 	var wheels: Vector2i = land.get_shader_parameter("cart_lane")
 	suite.check(wheels.y - wheels.x == Roads.CART_TURN.size() + Terrain.ROADS[1].size() - 1, "paint both tracks from the cottage path to the farm")
+	suite.check(rails.is_visible_in_tree() and rails.get_child_count() == 1 and rails.get_child(0) is MeshInstance3D and rails.find_children("*", "CollisionObject3D", true, false).is_empty(), "four runs of pasture fence share one mesh and no touch blockers")
+	var roads: Roads = world.get_node("Roads")
+	var tracks := Roads.segments(roads.painted())
+	var drift := 0.0
+	for stop: Vector2 in Terrain.ROADS[Roadside.FARM]:
+		var offset := INF
+		for i in range(wheels.x, wheels.y):
+			var piece := tracks[i]
+			offset = minf(offset, stop.distance_to(Geometry2D.get_closest_point_to_segment(stop, Vector2(piece.x, piece.y), Vector2(piece.z, piece.w))))
+		drift = maxf(drift, offset)
+	var join := tracks[wheels.y - 1]
+	suite.check(drift < .55 and Vector2(join.z, join.w).distance_to(Vector2(entry.x, entry.z)) < .8, "the wheels surround each walking stop and reach the yard path")
 	suite.check(mill._sails.is_visible_in_tree() and not mill.is_processing(), "the mill opens with its road and stays still with less motion")
 	var arr := main.world.player.global_position
 	var letter := InvitationCard.new()
