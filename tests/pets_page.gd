@@ -21,6 +21,7 @@ static func run(suite: Node, main: Main) -> void:
 	_clear()
 	await _overview(suite, main, heard)
 	_hints_are_true(suite, main.world)
+	await _turns(suite, main)
 	await _way_out(suite, main)
 	await _walk(suite, main)
 	await _letters(suite, main)
@@ -127,6 +128,26 @@ static func _hints_are_true(suite: Node, world: World) -> void:
 
 static func _met_at(place: Node, prompt: String) -> Array:
 	return place.find_children("*", "Interactable", true, false).filter(func(it: Interactable) -> bool: return it.prompt == prompt).map(func(it: Interactable) -> Vector3: return it.global_position)
+
+
+## A press must leave its receiving button in the tree through the end of
+## dispatch. Check both transitions seen in the browser and the way back.
+static func _turns(suite: Node, main: Main) -> void:
+	var card := await _open(suite, main)
+	for target: String in ["pet", "looks", "pet"]:
+		var button: Button
+		for b in _buttons(card):
+			if (b is PetTiles.PetTile and b.kind == "cat") or (b is PetTiles.Doorway and b.caption == "Looks") or b is PetTiles.BackArrow:
+				button = b
+				break
+		var safe := false
+		if button:
+			button.pressed.emit()
+			safe = button.is_inside_tree()
+		await suite.frames(2)
+		suite.check(safe and card.page == target, "the button stays attached through the press that opens " + target)
+	card.close()
+	await suite.frames(2)
 
 
 static func _way_out(suite: Node, main: Main) -> void:

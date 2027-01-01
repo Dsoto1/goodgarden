@@ -79,6 +79,9 @@ func show_pet(pet_kind := "", start_page := "name") -> void:
 
 
 ## Turns to another page, of another pet if `to_kind` is given.
+## A button on the changing page connects with CONNECT_DEFERRED. Godot
+## still checks the button after its pressed signal during a touch release.
+## The permanent My pets button and in-place choices can act immediately.
 func go(to_page: String, to_kind := "") -> void:
 	var from := page
 	if Pets.is_kind(to_kind) and Pets.is_home(to_kind):
@@ -211,7 +214,7 @@ func _heading(text: String) -> void:
 	row.add_theme_constant_override("separation", 14)
 	var arrow := Tiles.BackArrow.new()
 	arrow.set_meta(&"spoken", tr("Back"))
-	arrow.pressed.connect(func() -> void: go(UP[page]))
+	arrow.pressed.connect(go.bind(UP[page]), CONNECT_DEFERRED)
 	row.add_child(arrow)
 	var words := UiStyle.label(text, "HeadingLabel")
 	words.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -263,7 +266,7 @@ func _all_page() -> void:
 		var feathers := str(Pets.look(Pets.GUIDE).coat)
 		guide.picture = _pictures.stamp("guide") if feathers == "bluebird" else _pictures.accessory(Pets.GUIDE, "coat", feathers)
 		guide.set_meta(&"spoken", Pets.spoken_name(Pets.GUIDE))
-		guide.pressed.connect(func() -> void: go("pet", Pets.GUIDE))
+		guide.pressed.connect(go.bind("pet", Pets.GUIDE), CONNECT_DEFERRED)
 		top.add_child(guide)
 	_right.add_child(top)
 	var grid := GridContainer.new()
@@ -281,11 +284,10 @@ func _all_page() -> void:
 		if not str(look.get("extra", "")).is_empty():
 			t.accessory = _pictures.accessory(k, "extra", look.extra)
 		t.set_meta(&"spoken", Pets.spoken_name(k) if home else shown)
-		t.pressed.connect(func() -> void:
-			if Pets.is_home(k):
-				go("pet", k)
-			else:
-				_say_where(k))
+		if home:
+			t.pressed.connect(go.bind("pet", k), CONNECT_DEFERRED)
+		else:
+			t.pressed.connect(_say_where.bind(k))
 		grid.add_child(t)
 		_tiles[k] = t
 	_start = _tiles[kind if _tiles.has(kind) and Pets.is_home(kind) else "cat"]
@@ -358,10 +360,10 @@ func _pet_page(from: String) -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(row)
 	var name_door := Tiles.Doorway.new(_pictures.stamp("name"), tr("Name"))
-	name_door.pressed.connect(func() -> void: go("name"))
+	name_door.pressed.connect(go.bind("name"), CONNECT_DEFERRED)
 	row.add_child(name_door)
 	var looks_door := Tiles.Doorway.new(_pictures.stamp("looks"), tr("Looks"))
-	looks_door.pressed.connect(func() -> void: go("looks"))
+	looks_door.pressed.connect(go.bind("looks"), CONNECT_DEFERRED)
 	row.add_child(looks_door)
 	if from == "looks":
 		_start = looks_door
@@ -402,7 +404,7 @@ func _name_page(from: String) -> void:
 			_start = t
 	var own := Tiles.Choice.new("letters", tr("My own name"), false)
 	own.chosen = not Pets.typed_name(kind).is_empty()
-	own.pressed.connect(func() -> void: go("letters"))
+	own.pressed.connect(go.bind("letters"), CONNECT_DEFERRED)
 	grid.add_child(own)
 	if from == "letters" or own.chosen:
 		_start = own
