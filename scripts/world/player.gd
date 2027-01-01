@@ -363,7 +363,23 @@ func _thing_at(screen_pos: Vector2) -> Interactable:
 func _ground_at(screen_pos: Vector2) -> Vector3:
 	var from := camera.project_ray_origin(screen_pos)
 	var ray := PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(screen_pos) * 200.0, MeshKit.LAYER_GROUND)
-	return get_world_3d().direct_space_state.intersect_ray(ray).get("position", Vector3.INF)
+	var hit: Vector3 = get_world_3d().direct_space_state.intersect_ray(ray).get("position", Vector3.INF)
+	if global_position.y > .15 and absf(hit.y) < .001:
+		return _check_road_surface(ray, hit)
+	return hit
+
+
+## On a hill a tap exactly on the seam between two triangles can miss
+## both and hit the valley floor far below the road. Check a few mm to
+## one side only on a hill-to-floor tap. Keep genuine downhill taps.
+func _check_road_surface(ray: PhysicsRayQueryParameters3D, floor_hit: Vector3) -> Vector3:
+	var shift := Vector3(.003, .002, .004)
+	ray.from += shift
+	ray.to += shift
+	var surface: Vector3 = get_world_3d().direct_space_state.intersect_ray(ray).get("position", Vector3.INF)
+	if surface.y > .01 and ray.from.distance_squared_to(surface) < ray.from.distance_squared_to(floor_hit):
+		return surface
+	return floor_hit
 
 
 ## A tap on a thing walks over and uses it. Any other tap walks there.

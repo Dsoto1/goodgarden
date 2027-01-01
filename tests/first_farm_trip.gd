@@ -46,6 +46,17 @@ static func run(suite: Node, main: Main) -> void:
 	var join := tracks[wheels.y - 1]
 	suite.check(drift < .55 and Vector2(join.z, join.w).distance_to(Vector2(entry.x, entry.z)) < .8, "the wheels surround each walking stop and reach the yard path")
 	suite.check(mill._sails.is_visible_in_tree() and not mill.is_processing(), "the mill opens with its road and stays still with less motion")
+	# A 4:3 Christmas walk in Less Motion hit the valley plane under this exact
+	# join in Farm Road. Exercise the recovery even on machines where the
+	# original ray rounds to the other side of the triangle.
+	var eye := Vector3(10.72956, 4.817807, 24.21392)
+	var seam := Vector3(2.125, 3.439958, 33.0)
+	var ray := PhysicsRayQueryParameters3D.create(eye, eye + (seam - eye).normalized() * 200.0, MeshKit.LAYER_GROUND)
+	var lane := world.player._check_road_surface(ray, Vector3(-19.35725, 0, 54.93543))
+	suite.check(lane.distance_to(seam) < .05, "a tap over a seam stays on the visible hill")
+	var flat := Vector3(0, 0, 5)
+	var down := PhysicsRayQueryParameters3D.create(flat + Vector3.UP * 4, flat + Vector3.DOWN, MeshKit.LAYER_GROUND)
+	suite.check(world.player._check_road_surface(down, flat) == flat, "plain ground keeps the original tap")
 	var arr := main.world.player.global_position
 	var letter := InvitationCard.new()
 	main._overlay_root.add_child(letter)
