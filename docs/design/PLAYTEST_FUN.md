@@ -60,7 +60,10 @@ and gives a spoken and illustrated clue. The garden stays unchanged.
 A tap on a pet at home opens a live picture with its name underneath.
 The boots control walking. The tag opens eight picture names and **My own
 name** for letters. The paint box opens coats, markings and accessories.
-Drag to turn the model and tap to bring its face back. The model shows the
+Drag to turn the model. A tap brings the face back with a short hop and
+a smiling blink. A drag takes over straight away. Less Motion brings the
+face back in one still picture. See [the models and their cost](../review/LIVING_PETS.md).
+The model shows the
 whole look, and a pin shows the picture name when there is one.
 
 **My pets** stays at the top left and **All done** at the bottom right.
@@ -89,9 +92,10 @@ shelter, bird house on a post) and a little board with its name; a new pet
 waits by the gate until its first pat opens its card. The animal she met
 stays where it was, still there to pet. A walking bird rides on top of her
 hair or hat (on her shoulder the hair hid it from every side).
-Moment 1: coming home after being more than 22 m away, the pets trot to the
-nearest rail, the hens come over and the cat comes to the door (with Less
-motion they stay put and wriggle).
+After the child has been more than 22 m away, the pets come to their own
+staggered places near the gate. The bird has a clear space at the front.
+The hens come over and the cat comes to the door. With Less Motion they
+stay put and wriggle.
 
 **The pen signs.** Every animal pen has a sign beside its gate
 (`scripts/world/pen_sign.gd`, the list `PENS`): two posts, a board of two

@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 1 January 2027 (UTC) after the illustrated pet album release.
+Updated on 1 January 2027 (UTC) after the 3D pet release.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `58787aa` (10,633 checks including the guard, 0 failures). [My pets](PET_PORTRAITS.md) follows [tablet play](TABLET_PLAY.md), [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
+| Live on ToshiroPlay | `e9f6ad3` (10,684 checks including the guard, 0 failures). [The 3D pets](LIVING_PETS.md) follow [the pet album](PET_PORTRAITS.md), [tablet play](TABLET_PLAY.md), [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A repeat on a physical iPad in Safari with Apple Pencil. See [the short test](TABLET_PLAY.md). |
 

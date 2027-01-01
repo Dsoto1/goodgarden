@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**A face to greet the child, 1 January 2027** — [Portraits, pen and checks](docs/review/LIVING_PETS.md). The painted gallery leads to a single live model. Keep the greeting on that card, leave the child's drag in charge and respect Less Motion. The gate has seven separate welcome spots. Use `tools/pet_study.tscn` to check size, eyes and the geometry budget after a change.
+
 **Pet album, 1 January 2027** — [Painted faces, companion buttons and live coats](docs/review/PET_PORTRAITS.md). The gallery needs no 3D stage. Keep the pet sheets local to the menu, the one live preview responsive to a drag and typed names display-only.
 
 **Tablet play, 1 January 2027** — [Pencil, pouring, Farm Road and Rosie's stars](docs/review/TABLET_PLAY.md). Preserve the final lift coordinate and the cancel path in DragPiece. Keep Pencil priority scoped to active work boards and ordinary multitouch on the piano. A tick protects a glass even while the jug is moving. The iPad website offers **Fill window** and, where supported, **Full screen**. Ask the family to try both with a Pencil and a resting hand. A physical iPad retest is still due.
