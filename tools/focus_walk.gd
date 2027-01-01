@@ -127,18 +127,28 @@ func _short_parade() -> void:
 	_check(not Interaction.playing() and Journal.has_entry("work", "parade_1"), "The picture button completes the short parade in reverse order")
 
 
+## Rosie can finish the parade across the fountain. Give the one tap
+## time to walk round it. Fail if the child stops or the tap picked a
+## different person, and still check before the first count ends.
+func _ask_rosie(rosie: Interactable) -> void:
+	await _tap(rosie.middle())
+	for i in 180:
+		if parade.square.playing or world.player._pending_use != rosie:
+			return
+		await _wait(1)
+
+
 func _seek() -> void:
 	await _square(1)
 	var square := parade.square
 	var rosie := square._ask
-	await _tap(rosie.middle())
-	await _wait(55)
+	await _ask_rosie(rosie)
 	_check(square.playing and square.hidden.is_empty(), "Tap Rosie and approach to play")
-	if square.playing:
-		await _shot("playmates")
 	if not square.playing:
 		await _shot("miss-rosie")
 		return
+	await _wait(6)
+	await _shot("playmates")
 	await _press(hud._leave_play)
 	await _wait(90)
 	_check(not square.playing and GameState.is_exploring(), "No late count after Stop")
@@ -146,8 +156,7 @@ func _seek() -> void:
 	var target := world.player._thing_at(pos)
 	print("ASK ", rosie.middle(), " ", pos, " under ", target.prompt if target else "ground")
 	await _shot("ask-again")
-	await _tap(rosie.middle())
-	await _wait(75)
+	await _ask_rosie(rosie)
 	print("COUNT ", square.playing, " ", GameState.mode(), " goal ", world.player.walk_goal(), " ", Interaction.focused)
 	await _wait(350)
 	_check(square.hidden.size() == 3, "Count together once")
