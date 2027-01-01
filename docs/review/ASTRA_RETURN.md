@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 1 January 2027 (UTC) after the animal friendship release.
+Updated on 1 January 2027 (UTC) after the pet play release.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `1dab688` (10,758 checks including the guard, 0 failures). [Animal friendships](KINDRED_ANIMALS.md) follow [the 3D pets](LIVING_PETS.md), [the pet album](PET_PORTRAITS.md), [tablet play](TABLET_PLAY.md), [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
+| Live on ToshiroPlay | `fffce33` (10,868 checks including the guard, 0 failures). [Pet games and the mirror](PLAY_WITH_ME.md) follow [animal friendships](KINDRED_ANIMALS.md), [the 3D pets](LIVING_PETS.md), [the pet album](PET_PORTRAITS.md), [tablet play](TABLET_PLAY.md), [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A repeat on a physical iPad in Safari with Apple Pencil. See [the short test](TABLET_PLAY.md). |
 

@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Play with me, 1 January 2027** — [Pet games and the cottage mirror](docs/review/PLAY_WITH_ME.md). Live game `fffce33`. Tap a familiar puppy when it brings a stick, or go outside and pick **Backpack → My pets → a friend → Play**. Keep Play separate from Walk. On Stop or walking away, return the original walker and both hands. Keep throws clear of scenery and the bedroom mirror facing the rug. The suite minimum is 10,867 before the guard. Check a quick double tap, a second throw and Stop on iPad Safari.
+
 **Little friends, 1 January 2027** — [Pictures, costs and checks](docs/review/KINDRED_ANIMALS.md). Live game `1dab688`. Try a pat, a walk, then a pause with the puppy. Each garden remembers one small `bond.<kind>` record per pet. Keep these private facts out of scenery and job refreshes. A friend never loses trust through time away. The farm babies use the existing invitation. They have no jobs or feed counters. The woodland animals stay clear of the path and cannot take a touch. Check the walk, pen and glade in Safari on a physical iPad next.
 
 **A face to greet the child, 1 January 2027** — [Portraits, pen and checks](docs/review/LIVING_PETS.md). The painted gallery leads to a single live model. Keep the greeting on that card, leave the child's drag in charge and respect Less Motion. The gate has seven separate welcome spots. Use `tools/pet_study.tscn` to check size, eyes and the geometry budget after a change.

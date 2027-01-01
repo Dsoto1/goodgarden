@@ -31,6 +31,19 @@ Less motion version; read-aloud never speaks a name the child typed.
 
 ## 1. My pets
 
+### A stick on the path
+
+The puppy trots up with a stick. Tap the puppy and look for the chalk paws.
+Either one is a good choice. The puppy brings the stick back and waits as
+long as the child likes. The next throw takes one tap. Stop or walk away
+whenever there is something else to see.
+
+[Each pet has a game](../review/PLAY_WITH_ME.md). The book lets the child
+invite a friend outdoors even before it learns a favorite. Walking with
+another pet afterwards stays a separate choice. Save the memory of a
+completed round once a day. Leave the toys and targets in the current
+visit. Reopening the garden always leaves the child free to move.
+
 ### How they get to know each other
 
 A kitten remembers the child's hand. A puppy finds a stick. A lamb dozes by a bench.
@@ -38,7 +51,7 @@ A kitten remembers the child's hand. A puppy finds a stick. A lamb dozes by a be
 animal's body and the single caption a pat already gives. The child owes a pet
 nothing. A day, a week or a season away never sets the friendship back.
 
-Each garden records the last day of a pat, outdoor walk or shared seat in a small
+Each garden records the last day of a pat, outdoor walk, shared seat or game in a small
 `bond.<kind>` dictionary. The guide remembers routes finished together. Two
 different experiences, or one repeated on another day, build trust. The first
 shared activity repeated on a later day becomes a favorite. It shapes the
@@ -48,8 +61,8 @@ that pet's entry. A change of coat, a different walking companion or a rest
 day leaves it alone.
 
 After five metres together outdoors, pause with the pet nearby. Small finds
-and visiting butterflies can happen here. They have no tap target, reward
-counter or follow-up task. They give way to games, guiding, travel and
+and visiting butterflies can happen here. The puppy can offer fetch when
+it carries a stick. Other finds have no extra tap target. They give way to games, guiding, travel and
 activities. A pat can name the find. Less Motion keeps the still gift
 and resting poses, leaves out flutter and tracks, and holds the woodland still.
 
