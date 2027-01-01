@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Little friends, 1 January 2027** — [Pictures, costs and checks](docs/review/KINDRED_ANIMALS.md). Live game `1dab688`. Try a pat, a walk, then a pause with the puppy. Each garden remembers one small `bond.<kind>` record per pet. Keep these private facts out of scenery and job refreshes. A friend never loses trust through time away. The farm babies use the existing invitation. They have no jobs or feed counters. The woodland animals stay clear of the path and cannot take a touch. Check the walk, pen and glade in Safari on a physical iPad next.
+
 **A face to greet the child, 1 January 2027** — [Portraits, pen and checks](docs/review/LIVING_PETS.md). The painted gallery leads to a single live model. Keep the greeting on that card, leave the child's drag in charge and respect Less Motion. The gate has seven separate welcome spots. Use `tools/pet_study.tscn` to check size, eyes and the geometry budget after a change.
 
 **Pet album, 1 January 2027** — [Painted faces, companion buttons and live coats](docs/review/PET_PORTRAITS.md). The gallery needs no 3D stage. Keep the pet sheets local to the menu, the one live preview responsive to a drag and typed names display-only.

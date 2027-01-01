@@ -31,6 +31,28 @@ Less motion version; read-aloud never speaks a name the child typed.
 
 ## 1. My pets
 
+### How they get to know each other
+
+A kitten remembers the child's hand. A puppy finds a stick. A lamb dozes by a bench.
+[Try it in the world](../review/KINDRED_ANIMALS.md). Keep the response in the
+animal's body and the single caption a pat already gives. The child owes a pet
+nothing. A day, a week or a season away never sets the friendship back.
+
+Each garden records the last day of a pat, outdoor walk or shared seat in a small
+`bond.<kind>` dictionary. The guide remembers routes finished together. Two
+different experiences, or one repeated on another day, build trust. The first
+shared activity repeated on a later day becomes a favorite. It shapes the
+greeting when the child taps the model in the book. No typed name goes into
+this memory. The existing grown-up action to send one friend home clears
+that pet's entry. A change of coat, a different walking companion or a rest
+day leaves it alone.
+
+After five metres together outdoors, pause with the pet nearby. Small finds
+and visiting butterflies can happen here. They have no tap target, reward
+counter or follow-up task. They give way to games, guiding, travel and
+activities. A pat can name the find. Less Motion keeps the still gift
+and resting poses, leaves out flutter and tracks, and holds the woodland still.
+
 [The second Monday in pictures](../review/MONDAY_FARM.md). From day 8 use Farm on the map or follow the road south from the valley and around to the west. The animals from the original [village pens](../review/RIVER_FARM.md) live on Hannah’s farm. Tap a basket to offer an apple to a pig, hay to a cow or a carrot to the horse. A pat can bring home a little companion. **Looks** lets the child turn the model by dragging, even with less motion. The lambs stay with Ruth. The hens by the cottage and the pets the child has brought home stay there.
 
 ### Built so far (branch `claude/pets`)
