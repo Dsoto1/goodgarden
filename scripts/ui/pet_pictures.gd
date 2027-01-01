@@ -1,95 +1,73 @@
-extends Node
-## The eight little pictures on "My pets", each drawn from the pet's own model
-## in its own coat. One small stage holds them in four columns and two rows
-## and is drawn only when a pet joins it or has changed, so a page that stays
-## open costs nothing. One pet is built per frame: all at once would stop the
-## game for a moment on a tablet. Freed with the page, pictures and all.
+extends RefCounted
+## One book per open pet menu. Only load the sheets a child actually sees,
+## keep them across page turns and release them with the menu. The gallery
+## needs no 3D world. Only the pet being dressed has a live model.
 
-signal placed(kind: String)
-
-const Preview := preload("res://scripts/ui/pet_preview.gd")
 const COLUMNS := 4
-const TALL := 1.02 # metres of the stage each pet gets, from top to bottom
+const ROWS := {
+	"cat": 0, "bunny": 1, "bird": 2, "lamb": 3,
+	"puppy": 4, "piglet": 5, "calf": 6, "foal": 7,
+}
+const KIT := {"name": 0, "looks": 1, "boots": 2, "guide": 3}
 
-var _view: SubViewport
-var _cell := Vector2(280, 170) # pixels
-var _models := {} # kind -> its model on the stage
-var _looks := {} # kind -> the look it was drawn in
-var _queue: Array[String] = []
-var _right := Vector3.RIGHT
-var _up := Vector3.UP
+var _sheets := {}
 
 
-func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_process(false)
+func portrait(kind: String, coat: String) -> AtlasTexture:
+	var row: int = ROWS[kind]
+	var column := 0
+	# The four paintings follow the coat choices in Pets.LOOKS.
+	var choices := Pets.choices(kind, "coat")
+	for i in choices.size():
+		if choices[i][0] == coat:
+			column = i
+			break
+	return _cell("pet_garden" if row < 4 else "pet_farm", column, row % 4, Vector2(4, 4))
 
 
-## Draws the pets of `kinds` that are missing or have changed, the first
-## first; `placed` says when each is there. `cell` is one picture's size.
-func ask(kinds: Array[String], cell: Vector2, sharp: float) -> void:
-	if _view == null:
-		_cell = (cell * sharp).max(Vector2(32, 32)).round()
-		_build()
-	for kind in kinds:
-		if _models.has(kind) and _looks.get(kind) == _look(kind):
-			placed.emit(kind)
-		elif not kind in _queue:
-			_queue.append(kind)
-	set_process(not _queue.is_empty())
+func stamp(item: String) -> AtlasTexture:
+	var index: int = KIT[item]
+	return _cell("pet_kit", index % 2, index / 2, Vector2(2, 2))
 
 
-## A kind still to meet shows its own shape, without a Christmas bow.
-func _look(kind: String) -> Dictionary:
-	return Pets.look(kind) if Pets.is_home(kind) else {}
+## Collars, bows, scarves and guide birds in the order of their choices.
+func accessory(kind: String, part: String, value: String) -> AtlasTexture:
+	var row := 3 if part == "coat" else int({"bunny": 1, Pets.GUIDE: 2}.get(kind, 0))
+	var options := Pets.choices(kind, part)
+	for i in options.size():
+		if options[i][0] == value:
+			return _cell("pet_ribbons", i, row, Vector2(6, 4))
+	return null
 
 
-## Leaves the rest for later, while another page is open.
-func wait() -> void:
-	set_process(false)
+func _cell(sheet: String, x: int, y: int, divisions: Vector2) -> AtlasTexture:
+	if not _sheets.has(sheet):
+		_sheets[sheet] = load("res://assets/storybook/%s.webp" % sheet)
+	var crop := AtlasTexture.new()
+	crop.atlas = _sheets[sheet]
+	var tile := crop.atlas.get_size() / divisions
+	crop.region = Rect2(Vector2(x, y) * tile, tile).grow(-2.0)
+	crop.filter_clip = true
+	return crop
 
 
-func texture() -> Texture2D:
-	return _view.get_texture()
-
-
-## The part of the texture that shows `kind`.
-func region(kind: String) -> Rect2:
-	var i := Pets.KINDS.find(kind)
-	return Rect2(Vector2(i % COLUMNS, i / COLUMNS) * _cell, _cell)
-
-
-func _build() -> void:
-	_view = SubViewport.new()
-	_view.size = Vector2i(_cell * Vector2(COLUMNS, 2))
-	Preview.set_up(_view)
-	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(_view)
-	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = TALL * 2.0
-	camera.near = 0.1
-	camera.far = 20.0
-	_view.add_child(camera)
-	camera.look_at_from_position(Vector3(0, 1.1, 5.0), Vector3.ZERO)
-	_right = camera.global_basis.x
-	_up = camera.global_basis.y
-
-
-func _process(_delta: float) -> void:
-	if _queue.is_empty():
-		set_process(false)
+## A rounded print with a fine gilt edge. Fill the opening from the centre
+## without stretching the animal or sampling the next painting on the sheet.
+static func paint(ci: Control, photo: AtlasTexture, r: Rect2) -> void:
+	if minf(r.size.x, r.size.y) < 8.0:
 		return
-	var kind: String = _queue.pop_front()
-	if _models.has(kind):
-		(_models[kind] as Node3D).queue_free()
-	var look := _look(kind)
-	var model := Preview.pose(kind, look)
-	var i := Pets.KINDS.find(kind)
-	var wide := TALL * _cell.x / _cell.y
-	model.position += _right * (i % COLUMNS - (COLUMNS - 1) * 0.5) * wide + _up * TALL * (0.5 - i / COLUMNS - 0.29)
-	_view.add_child(model)
-	_models[kind] = model
-	_looks[kind] = look
-	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	placed.emit(kind)
+	var region := photo.region
+	var scale := maxf(r.size.x / region.size.x, r.size.y / region.size.y)
+	var frame := PackedVector2Array()
+	var uv := PackedVector2Array()
+	var radius := minf(12.0, r.size.y * 0.18)
+	var atlas_size := photo.atlas.get_size()
+	for corner in 4:
+		var center := Vector2(r.end.x - radius if corner in [1, 2] else r.position.x + radius, r.end.y - radius if corner > 1 else r.position.y + radius)
+		for i in 7:
+			var point := center + Vector2.from_angle(PI + PI / 2.0 * (corner + i / 6.0)) * radius
+			frame.append(point)
+			uv.append((region.get_center() + (point - r.get_center()) / scale) / atlas_size)
+	ci.draw_colored_polygon(frame, Color.WHITE, uv, photo.atlas)
+	frame.append(frame[0])
+	ci.draw_polyline(frame, Color("e6b85e"), 2.0, true)

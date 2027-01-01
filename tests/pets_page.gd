@@ -76,7 +76,7 @@ static func _overview(suite: Node, main: Main, heard: Array[String]) -> void:
 	await suite.frames(10)
 	var tiles: Array = card._tiles.values()
 	suite.eq(tiles.map(func(t: PetTiles.PetTile) -> String: return t.caption), ["Your cat", "Meet a bunny", "Meet a bird", "Meet a lamb", "Meet a puppy", "Meet a piglet", "Meet a calf", "Meet a foal"], "an old garden: the cat at home, and seven friends to meet")
-	suite.check(tiles.all(func(t: PetTiles.PetTile) -> bool: return t.at_home == (t.kind == "cat") and t.shown == 1.0 and t.region.size.x > 0.0), "each with its picture, the ones to meet as grey shapes")
+	suite.check(tiles.all(func(t: PetTiles.PetTile) -> bool: return t.at_home == (t.kind == "cat") and t.picture != null and t.picture.region.size.x > 0.0), "all eight faces are visible, only the cat is at home")
 	var told := 0
 	for kind: String in Pets.PEN_KINDS:
 		heard.clear()
@@ -85,13 +85,24 @@ static func _overview(suite: Node, main: Main, heard: Array[String]) -> void:
 		var expected: String = "The farm road opens next Monday!" if before_monday else PetCard.MEET[kind][1]
 		if card._hint.text == expected and heard == [expected]:
 			told += 1
-	suite.eq(told, 7, "a tap on a grey one says where to meet it, on the page and aloud")
+	suite.eq(told, 7, "a tap on a question mark says where to meet that friend, on the page and aloud")
+	suite.eq(tiles.filter(func(t: PetTiles.PetTile) -> bool: return t.selected), [card._tiles["foal"]], "the last clue has the only highlighted picture")
 	suite.check(card.page == "all" and _facts() == facts, "and neither that nor opening the page changes the garden")
-	var pictures: Node = card._pictures
-	suite.check(pictures._view.render_target_update_mode != SubViewport.UPDATE_ALWAYS and not pictures.is_processing(), "the eight pictures are drawn once, not all the time")
+	var pictures: WeakRef = weakref(card._pictures)
+	suite.check(card.find_children("*", "SubViewport", true, false).is_empty(), "the gallery builds no live stage")
+	var faces := {}
+	var sheets := {}
+	for kind: String in Pets.KINDS:
+		for o: Array in Pets.choices(kind, "coat"):
+			var face := card._pictures.portrait(kind, o[0])
+			if Rect2(Vector2.ZERO, face.atlas.get_size()).encloses(face.region):
+				faces[[face.atlas, face.region]] = true
+				sheets[face.atlas] = true
+	suite.eq(faces.size(), 32, "one distinct in-bounds painting for every animal and coat")
+	suite.eq(sheets.size(), 2, "all 32 portraits share two textures")
 	card.close()
 	await suite.frames(2)
-	suite.check(not is_instance_valid(pictures) and GameState.is_exploring(), "closing it hands the garden back and drops the pictures")
+	suite.check(pictures.get_ref() == null and GameState.is_exploring(), "closing it hands the garden back and drops the pictures")
 
 
 ## The hints name real places: they are checked against where each kind is met.
@@ -169,6 +180,7 @@ static func _walk(suite: Node, main: Main) -> void:
 	walk.pressed.emit()
 	await suite.frames(2)
 	suite.check(Pets.walking() == "cat" and walk.words() == "Walking with me" and card._preview._corner.visible, "one tap, and it walks along: footprints on its picture")
+	suite.check(card._preview._viewport.render_target_update_mode in [SubViewport.UPDATE_DISABLED, SubViewport.UPDATE_ONCE], "a still pet does not need continuous redraws")
 	card.go("all")
 	suite.check((card._tiles["cat"] as PetTiles.PetTile).walking, "and on its card in 'My pets'")
 	card.go("pet", "cat")
@@ -269,6 +281,9 @@ static func _eight(suite: Node, main: Main, heard: Array[String]) -> void:
 	card.go("looks", "lamb")
 	var choices := _buttons(card).filter(func(b: Node) -> bool: return b is PetTiles.Choice)
 	suite.eq(choices.map(func(b: PetTiles.Choice) -> String: return b.caption), ["Snow", "Toffee", "Mist", "Cocoa", "Plain", "Socks", "Blaze", "Patches", "No collar", "Red", "Blue", "Green", "Purple", "Pink"], "four coats, four markings and the familiar collar row")
+	suite.eq(choices.filter(func(b: PetTiles.Choice) -> bool: return b.portrait != null).size(), 4, "the coat choices have painted previews")
+	suite.eq(choices.filter(func(b: PetTiles.Choice) -> bool: return b.picture != null).size(), 6, "every collar has its own stamp")
+	suite.eq(choices.filter(func(b: PetTiles.Choice) -> bool: return b.crossed_out).size(), 1, "only the no-collar picture is crossed out")
 	card.go("looks", "bunny")
 	suite.check(_buttons(card).any(func(b: Node) -> bool: return b is PetTiles.Choice and (b as PetTiles.Choice).caption == "No ribbon"), "the bunny's is a ribbon")
 	card.go("pet", "piglet")

@@ -98,6 +98,7 @@ static func _card(suite: Node, main: Main, heard: Array[String]) -> void:
 	(tiles[3] as Button).button_pressed = true
 	(tiles[3] as Button).pressed.emit()
 	suite.eq(Pets.picture_name("cat"), "pebble", "tapping a picture names the cat")
+	suite.check(card._preview.name_picture != null, "the picture name pins its own symbol to the portrait")
 	suite.eq(card._title.text, "Pebble", "and the card shows it at once")
 	suite.check(card._tray == null, "the letters wait until asked for")
 	card.go("letters")
@@ -110,6 +111,7 @@ static func _card(suite: Node, main: Main, heard: Array[String]) -> void:
 	suite.eq(Pets.typed_name("cat"), "Zuz", "rub-out takes off the last letter")
 	card._field.text = "Mittens"
 	card._typed("Mittens")
+	suite.check(card._preview.name_picture == null, "a typed name takes the picture pin away")
 	suite.eq(card._title.text, "Mittens", "the device keyboard works too")
 	card.go("name")
 	var named := card._right.find_children("*", "", true, false).filter(func(t: Node) -> bool: return t is PetTiles.Choice and not t.is_queued_for_deletion() and ((t as PetTiles.Choice).chosen or (t as PetTiles.Choice).button_pressed))
@@ -131,8 +133,13 @@ static func _card(suite: Node, main: Main, heard: Array[String]) -> void:
 	var drawn := cat.model.find_children("*", "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return (m as MeshInstance3D).mesh != null)
 	suite.check(drawn.size() <= 3, "the cat stays a few merged meshes in any look (%d)" % drawn.size())
 	suite.check(swatches.any(func(b: PetTiles.Choice) -> bool: return b.kind == "mark_cat_tabby_grey"), "and on the little pictures of its markings")
+	var grey_portrait := (grey[0] as PetTiles.Choice).portrait
+	Pets.set_look("cat", "extra", "cloth_blue")
 	card.go("all")
 	var on_page := card._tiles["cat"] as PetTiles.PetTile
+	suite.check(on_page.accessory != null and on_page.accessory.region.position.x > on_page.accessory.region.size.x, "the album has a pin for the cat's blue collar")
+	Pets.set_look("cat", "extra", "")
+	suite.check(on_page.picture.atlas == grey_portrait.atlas and on_page.picture.region == grey_portrait.region and on_page.picture.region.position.x > 0.0, "the grey coat follows the cat back into the album")
 	suite.check(on_page.caption == "Mittens" and SpokenButton.words(on_page) == "your cat", "the button that shows the typed name speaks another word")
 	card.close()
 	await suite.frames(2)

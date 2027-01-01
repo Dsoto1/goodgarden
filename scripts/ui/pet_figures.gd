@@ -1,6 +1,6 @@
 extends RefCounted
 ## The child's pets as little drawings, in any coat, marking and collar (the
-## choices on the pets page), and the child out for a walk with one. Drawn in
+## choices on the pets page), including guide birds. Drawn in
 ## code like the rest of Icon, so they stay crisp at any size. Looks use the
 ## ids of Pets.LOOKS and colours come from the Palette, as on the models.
 
@@ -214,49 +214,6 @@ static func bow(ci: CanvasItem, c: Vector2, s: float, cloth: String) -> void:
 ## The stroke across a picture that says "without".
 static func _no(ci: CanvasItem, c: Vector2, s: float) -> void:
 	ci.draw_line(c + Vector2(-0.3, 0.3) * s, c + Vector2(0.3, -0.36) * s, Color("a5674a"), 0.055 * s, true)
-
-
-## The child out walking with a pet, in their own hair, skin and shirt.
-static func walk(ci: CanvasItem, r: Rect2, kind: String, look: Dictionary, child: Dictionary) -> void:
-	var h := minf(r.size.y, r.size.x * 0.72)
-	if h < 12.0:
-		return
-	var c := r.get_center()
-	ci.draw_colored_polygon(oval(c + Vector2(0, 0.42) * h, Vector2(0.62, 0.075) * h), Color("e3cf9c"))
-	_child(ci, c + Vector2(-0.31, 0.0) * h, h, child)
-	pet(ci, kind, c + Vector2(0.27, 0.165) * h, h * 0.58, look)
-
-
-static func _child(ci: CanvasItem, c: Vector2, h: float, child: Dictionary) -> void:
-	var skin := Palette.color(str(child.get("skin", "skin_2")))
-	var hair := Palette.color(str(child.get("hair", "hair_dark")))
-	var shirt := Palette.color(str(child.get("shirt", "cloth_cream")))
-	var pants := Palette.color(str(child.get("pants", "cloth_brown")))
-	var style := str(child.get("hair_style", "tousled"))
-	for leg: Array in [[Vector2(-0.045, 0.2), Vector2(-0.1, 0.385)], [Vector2(0.05, 0.2), Vector2(0.115, 0.375)]]:
-		ci.draw_line(c + (leg[0] as Vector2) * h, c + (leg[1] as Vector2) * h, pants, 0.085 * h, true)
-		_shape(ci, oval(c + (leg[1] as Vector2) * h + Vector2(0.018, 0.026) * h, Vector2(0.062, 0.036) * h), Color("7b5338"), h)
-	ci.draw_line(c + Vector2(-0.09, -0.02) * h, c + Vector2(-0.17, 0.13) * h, shirt.darkened(0.12), 0.07 * h, true)
-	ci.draw_circle(c + Vector2(-0.175, 0.145) * h, 0.037 * h, skin)
-	if style in ["long", "braid", "pigtails", "bob"]:
-		_shape(ci, oval(c + Vector2(-0.03, -0.17) * h, Vector2(0.185, 0.2 if style == "bob" else 0.25) * h), hair, h)
-	_shape(ci, PackedVector2Array([c + Vector2(-0.1, -0.06) * h, c + Vector2(0.1, -0.06) * h, c + Vector2(0.15, 0.25) * h, c + Vector2(-0.14, 0.25) * h]), shirt, h)
-	ci.draw_line(c + Vector2(0.09, -0.01) * h, c + Vector2(0.18, 0.12) * h, shirt.darkened(0.06), 0.07 * h, true)
-	ci.draw_circle(c + Vector2(0.19, 0.133) * h, 0.037 * h, skin)
-	if style in ["bun", "puffs"]:
-		for x: float in ([0.0] if style == "bun" else [-0.13, 0.13]):
-			_shape(ci, oval(c + Vector2(x, -0.4) * h, Vector2(0.075, 0.07) * h), hair, h)
-	_shape(ci, oval(c + Vector2(0, -0.215) * h, Vector2(0.158, 0.155) * h), skin, h)
-	var cap := PackedVector2Array()
-	for i in 13:
-		var a := PI * 0.98 + PI * 1.04 * i / 12.0
-		cap.append(c + Vector2(0, -0.225) * h + Vector2(cos(a) * 0.178, sin(a) * 0.172) * h)
-	cap.append(c + Vector2(0.1, -0.265) * h)
-	cap.append(c + Vector2(-0.06, -0.285) * h)
-	_shape(ci, cap, hair, h)
-	for x: float in [-0.025, 0.085]:
-		ci.draw_circle(c + Vector2(x, -0.205) * h, 0.019 * h, EYES)
-	ci.draw_arc(c + Vector2(0.03, -0.165) * h, 0.045 * h, 0.35, PI - 0.35, 8, Color("a5533f"), maxf(1.0, 0.016 * h), true)
 
 
 ## The painting a pet's picture is set in: the meadow, or the wintry valley

@@ -6,11 +6,17 @@ extends Control
 const Figures := preload("res://scripts/ui/pet_figures.gd")
 const Paper := preload("res://scripts/ui/pet_paper.gd")
 ## How much larger than life each kind stands, so all eight fill their picture.
-const FIT := {"cat": 1.32, "bunny": 1.55, "bird": 3.2, "lamb": 1.28, "puppy": 1.46, "piglet": 1.48, "calf": 1.17, "foal": 1.02, "guide": 3.1}
+const FIT := {"cat": 1.32, "bunny": 1.55, "bird": 3.2, "lamb": 1.28, "puppy": 1.46, "piglet": 1.48, "calf": 1.17, "foal": 1.02, "guide": 2.77}
 ## The way each one faces at first: the child sees its face and its side.
-const TURN := {"cat": 2.66, "bunny": 2.66, "bird": 2.66, "lamb": 2.5, "puppy": 2.66, "piglet": 2.56, "calf": 2.56, "foal": 2.55, "guide": 2.66}
+const TURN := {"cat": 3.62, "bunny": 3.57, "bird": 3.67, "lamb": 3.56, "puppy": 3.50, "piglet": 3.54, "calf": 3.64, "foal": 3.74, "guide": 2.66}
 const LOW := {"bird": 0.017, "guide": 0.012} # no feet to stand on: how far it hangs above the ground
-const FEET := 0.86 # how far down the picture it stands, on the painted grass
+const FEET := 0.82 # how far down the picture it stands, on the painted grass
+
+## A picture name, such as Clover, stays visible while changing a coat.
+var name_picture: Texture2D:
+	set(value):
+		name_picture = value
+		queue_redraw()
 
 ## Shows the footprints on the picture's corner: this one walks along.
 var walking := false:
@@ -29,6 +35,7 @@ var _model: Node3D
 var _kind := ""
 var _look := {}
 var _rest := 0.0
+var _elapsed := 0.0
 var _dragging := false
 var _distance := 0.0
 
@@ -38,7 +45,7 @@ func _init() -> void:
 	mouse_default_cursor_shape = CURSOR_DRAG
 	_viewport.size = Vector2i(360, 400)
 	set_up(_viewport)
-	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(_viewport)
 	_viewport.add_child(_stage)
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -65,14 +72,14 @@ static func set_up(view: SubViewport) -> void:
 	if Quality.tier() != "low":
 		view.msaa_3d = Viewport.MSAA_2X
 	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(-0.9, 0.5, 0)
+	sun.rotation = Vector3(-0.76, 0.05, 0)
 	sun.light_energy = 0.82
 	view.add_child(sun)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.85, 0.82, 0.75)
-	env.environment.ambient_light_energy = 0.47
+	env.environment.ambient_light_energy = 0.54
 	view.add_child(env)
 
 
@@ -97,15 +104,25 @@ func show_pet(kind: String) -> void:
 	if kind == _kind and look == _look and is_instance_valid(_model):
 		return
 	if kind != _kind:
-		_rest = 0.0
+		_rest = 2.0 # let the child see its face before the first turn
 	var turn := _model.rotation.y if kind == _kind and is_instance_valid(_model) else float(TURN[kind])
 	_kind = kind
 	_look = look
 	if is_instance_valid(_model):
+		_stage.remove_child(_model)
 		_model.queue_free()
 	_model = pose(kind, look)
 	_model.rotation.y = turn # a new coat does not turn it round
 	_stage.add_child(_model)
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# Compatibility can draw the first still before the stage light is ready.
+	# Settle it once more after the first rendered frame, even in Less motion.
+	if not RenderingServer.frame_post_draw.is_connected(_relight):
+		RenderingServer.frame_post_draw.connect(_relight, CONNECT_ONE_SHOT)
+
+
+func _relight() -> void:
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _fit() -> void:
@@ -115,6 +132,7 @@ func _fit() -> void:
 	var feet := _camera.to_local(Vector3.ZERO)
 	_camera.v_offset = feet.y - feet.z * 2.0 * tan(deg_to_rad(_camera.fov) / 2.0) * (FEET - 0.5) * size.y / size.x
 	_corner.position = Vector2(size.x, 0)
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	queue_redraw()
 
 
@@ -128,12 +146,14 @@ func _gui_input(event: InputEvent) -> void:
 			_distance = 0.0
 		elif _dragging and _distance < 6.0:
 			_model.rotation.y = TURN[_kind]
+			_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 		_dragging = event.pressed
 		_rest = 3.5
 		accept_event()
 	elif event is InputEventMouseMotion and _dragging:
 		_distance += absf(event.relative.x)
 		_model.rotation.y += event.relative.x * TAU / maxf(size.x, 1.0)
+		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 		accept_event()
 
 
@@ -142,12 +162,18 @@ func _process(delta: float) -> void:
 		_rest = maxf(0.0, _rest - delta)
 		return
 	if is_visible_in_tree() and is_instance_valid(_model) and not Settings.get_value("reduced_motion"):
-		# A slow turn and a pause facing the child.
-		_model.rotation.y += delta * (0.65 + 0.44 * cos(_model.rotation.y))
+		# Only the idle turn is capped. A drag or a new look paints immediately.
+		_elapsed += delta
+		if _elapsed >= 1.0 / 30.0:
+			_model.rotation.y += _elapsed * (0.65 + 0.44 * cos(_model.rotation.y))
+			_elapsed = 0.0
+			_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _draw() -> void:
 	Figures.ground(self, Rect2(Vector2.ZERO, size), _scene, 16.0)
+	if name_picture:
+		Paper.pin(self, Vector2(38, 38), 30.0, name_picture)
 	if _camera.is_inside_tree() and _viewport.size.x > 0:
 		var feet := _camera.unproject_position(Vector3.ZERO) * size.x / _viewport.size.x
 		draw_colored_polygon(Figures.oval(feet, Vector2(size.x * 0.26, size.x * 0.075)), Color(0.16, 0.2, 0.08, 0.17))

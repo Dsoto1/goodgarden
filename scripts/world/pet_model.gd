@@ -113,14 +113,14 @@ static func _cat(look: Dictionary) -> Node3D:
 		MeshKit.sphere(root, radius, end, tint, Vector3.ONE, 9, 4)
 	var neck := str(look.get("extra", ""))
 	if not neck.is_empty():
-		var band := MeshKit.cylinder(root, 0.128, 0.123, 0.035, Vector3(0, 0.244, -0.141), neck, 16)
+		var band := MeshKit.cylinder(root, 0.137, 0.132, 0.044, Vector3(0, 0.232, -0.143), neck, 16)
 		band.rotation.x = -0.57
-		MeshKit.sphere(root, 0.029, Vector3(0, 0.154, -0.252), "gold", Vector3.ONE, 10, 5)
-		MeshKit.sphere(root, 0.006, Vector3(0, 0.146, -0.28), "hair_dark", Vector3.ONE, 6, 3)
+		MeshKit.sphere(root, 0.029, Vector3(0, 0.144, -0.256), "gold", Vector3.ONE, 10, 5)
+		MeshKit.sphere(root, 0.006, Vector3(0, 0.136, -0.284), "hair_dark", Vector3.ONE, 6, 3)
 	var head := Node3D.new()
 	root.add_child(head)
 	head.position = Vector3(0, 0.32, -0.203)
-	head.rotation.x = 0.18
+	head.rotation = Vector3(0.2, 0.0, -0.09)
 	MeshKit.sphere(head, 0.15, Vector3.ZERO, fur, Vector3(1.12, 0.96, 0.94), 18, 10)
 	for side: float in [-1.0, 1.0]:
 		var ear := MeshKit.cylinder(head, 0.009, 0.079, 0.145, Vector3(side * 0.104, 0.116, 0), fur, 9)
@@ -134,11 +134,14 @@ static func _cat(look: Dictionary) -> Node3D:
 		MeshKit.sphere(head, 0.031, eye + Vector3(0, -0.003, -0.008), "iris_green", Vector3(1, 1.06, 0.53), 12, 6)
 		MeshKit.sphere(head, 0.025, eye + Vector3(-side * 0.002, 0.004, -0.015), "hair_black", Vector3(1, 1.11, 0.56), 10, 5)
 		MeshKit.sphere(head, 0.01, eye + Vector3(0.008, 0.015, -0.028), "eye_white", Vector3.ONE, 7, 4)
+		MeshKit.sphere(head, 0.0045, eye + Vector3(-0.009, -0.006, -0.028), "eye_white", Vector3.ONE, 5, 3)
 		MeshKit.sphere(head, 0.033, Vector3(side * 0.026, -0.041, -0.133), cream, Vector3(1.23, 0.92, 0.77), 10, 5)
 		for k in 2:
 			var whisker := MeshKit.cylinder(head, 0.0008, 0.0026, 0.093, Vector3(side * 0.093, -0.045 - k * 0.015, -0.145), cream, 4)
 			whisker.rotation.z = side * (1.47 + k * 0.23)
 	MeshKit.sphere(head, 0.024, Vector3(0, -0.066, -0.119), cream, Vector3(1.32, 0.83, 1.08), 9, 5)
+	MeshKit.sphere(head, 0.019, Vector3(0, -0.061, -0.142), "hair_brown", Vector3(1.08, 1.02, 0.44), 9, 5)
+	MeshKit.sphere(head, 0.014, Vector3(0, -0.072, -0.147), "cheek", Vector3(1, 0.65, 0.42), 8, 5)
 	MeshKit.sphere(head, 0.016, Vector3(0, -0.025, -0.159), "lips", Vector3(1.13, 0.8, 0.57), 8, 5)
 	if marks == "tabby":
 		for i in [-1, 0, 1]:
@@ -202,7 +205,7 @@ static func _bird(look: Dictionary) -> Node3D:
 	var feathers := coat_color("bird", look)
 	var breast: String = {"bluebird": "hair_red", "robin": "cloth_red", "canary": "flower_yellow", "dove": "flour"}.get(coat, feathers)
 	MeshKit.sphere(root, 0.07, Vector3(0, 0.08, 0), feathers, Vector3(0.9, 0.9, 1.3), 12, 6)
-	MeshKit.sphere(root, 0.05, Vector3(0, 0.075, -0.05), breast, Vector3(0.95, 0.9, 0.8), 10, 5)
+	MeshKit.sphere(root, 0.05, Vector3(0, 0.075, -0.062), breast, Vector3(0.95, 0.9, 0.8), 10, 5)
 	# The pieces that move are marked with their joint (lives/joints.gd).
 	MeshKit.sphere(root, 0.051, Vector3(0, 0.14, -0.06), feathers, Vector3.ONE, 10, 5).set_meta(&"joint", &"head")
 	for side: float in [-1.0, 1.0]:

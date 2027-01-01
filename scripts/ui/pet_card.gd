@@ -1,8 +1,8 @@
 class_name PetCard
 extends ModalPanel
 ## "My pets" (docs/design/PLAYTEST_FUN.md, section 1). The backpack opens the
-## overview: eight picture cards, the pets at home in their own looks and the
-## kinds still to meet as soft grey shapes. Each pet has a page of its own
+## overview: eight picture cards, painted in the coat of each friend, with
+## a question mark for friends to meet. Each pet has a page of its own
 ## with three big buttons: walk with me, its name, its looks.
 ##
 ## Every page keeps one frame, so nothing has to be looked for: the big live
@@ -51,7 +51,7 @@ var _done: Button
 var _hint: Label
 var _title: Label
 var _preview: Preview
-var _pictures: Pictures
+var _pictures := Pictures.new()
 var _tiles := {} # kind -> its card on the overview
 var _field: LineEdit
 var _tray: Control
@@ -156,8 +156,6 @@ func _fill(from: String) -> void:
 		# Opening a pet's page is getting to know it (a new one leaves the gate).
 		Pets.mark_met(kind)
 		_pet_side()
-	if _pictures:
-		_pictures.wait()
 	match page:
 		"all":
 			_all_page()
@@ -203,6 +201,7 @@ func _sync() -> void:
 		px -= 2
 	_title.add_theme_font_size_override("font_size", px)
 	_preview.show_pet(kind)
+	_preview.name_picture = _name_picture(Pets.picture_name(kind))
 	_preview.walking = Pets.walking() == kind
 
 
@@ -261,6 +260,8 @@ func _all_page() -> void:
 		# The bird that shows the way is a friend too, though no pet of the pen.
 		var guide := Tiles.WideButton.new("guide_bird", Pets.display_name(Pets.GUIDE) if Pets.is_named(Pets.GUIDE) else tr("My guide bird"))
 		guide.name = "Guide"
+		var feathers := str(Pets.look(Pets.GUIDE).coat)
+		guide.picture = _pictures.stamp("guide") if feathers == "bluebird" else _pictures.accessory(Pets.GUIDE, "coat", feathers)
 		guide.set_meta(&"spoken", Pets.spoken_name(Pets.GUIDE))
 		guide.pressed.connect(func() -> void: go("pet", Pets.GUIDE))
 		top.add_child(guide)
@@ -275,7 +276,10 @@ func _all_page() -> void:
 		var home := Pets.is_home(k)
 		var word := tr(str(Pets.WORDS[k]))
 		var shown := (Pets.display_name(k) if Pets.is_named(k) else tr("Your %s") % word) if home else tr("Meet a %s") % word
-		var t := Tiles.PetTile.new(k, shown, home, Pets.walking() == k)
+		var look := Pets.look(k) if home else {}
+		var t := Tiles.PetTile.new(k, shown, home, Pets.walking() == k, _pictures.portrait(k, look.get("coat", "")))
+		if not str(look.get("extra", "")).is_empty():
+			t.accessory = _pictures.accessory(k, "extra", look.extra)
 		t.set_meta(&"spoken", Pets.spoken_name(k) if home else shown)
 		t.pressed.connect(func() -> void:
 			if Pets.is_home(k):
@@ -285,14 +289,15 @@ func _all_page() -> void:
 		grid.add_child(t)
 		_tiles[k] = t
 	_start = _tiles[kind if _tiles.has(kind) and Pets.is_home(kind) else "cat"]
-	_strip([], tr("Tap a pet to see it.") if Pets.home_kinds().size() == Pets.KINDS.size() else tr("Tap a pet. The grey ones are friends to meet."))
+	_strip([], tr("Tap a pet to see it.") if Pets.home_kinds().size() == Pets.KINDS.size() else tr("Tap a question mark to find a new friend."))
 	AudioService.narrate(tr("Here are your pets. Tap one to see it."))
-	_draw_pictures()
 
 
 ## Where to meet a kind that is not home yet, in words and pictures, on the
 ## page and aloud. It changes nothing.
 func _say_where(k: String) -> void:
+	for tile: Tiles.PetTile in _tiles.values():
+		tile.highlight(tile.kind == k)
 	AudioService.play("place")
 	var hint := tr(str(MEET[k][1]))
 	if k in ["foal", "calf", "piglet"] and not Roads.place_open("farmlands"):
@@ -329,25 +334,6 @@ func _strip(icons: Array[String], text: String) -> void:
 		slip.create_tween().tween_property(slip, "modulate:a", 1.0, 0.25)
 
 
-## The eight pictures come in one by one, once the cards know their size.
-func _draw_pictures() -> void:
-	await get_tree().process_frame
-	if page != "all" or _tiles.is_empty() or is_queued_for_deletion():
-		return
-	if _pictures == null:
-		_pictures = Pictures.new()
-		add_child(_pictures)
-		_pictures.placed.connect(func(k: String) -> void:
-			var t: Tiles.PetTile = _tiles.get(k)
-			if t:
-				t.show_picture(_pictures.texture(), _pictures.region(k), Settings.get_value("reduced_motion")))
-	var first := Pets.home_kinds()
-	for k: String in Pets.KINDS:
-		if not k in first:
-			first.append(k)
-	_pictures.ask(first, (_tiles["cat"] as Tiles.PetTile).picture_rect().size, Preview.sharpness(self))
-
-
 # --- A pet's own page --------------------------------------------------------
 
 func _pet_page(from: String) -> void:
@@ -356,7 +342,7 @@ func _pet_page(from: String) -> void:
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_right.add_child(box)
 	if Pets.may_walk() and kind != Pets.GUIDE:
-		var walk := Tiles.WalkButton.new(kind, Pets.walking() == kind)
+		var walk := Tiles.WalkButton.new(Pets.walking() == kind, _pictures.stamp("boots"))
 		walk.size_flags_stretch_ratio = 0.8
 		walk.set_meta(&"spoken", walk.words())
 		walk.pressed.connect(func() -> void:
@@ -371,12 +357,10 @@ func _pet_page(from: String) -> void:
 	row.add_theme_constant_override("separation", 16)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(row)
-	var pic := Pets.picture_name(kind)
-	var name_door := Tiles.Doorway.new("board_letters" if pic.is_empty() else "board_name_" + pic, tr("Name"))
-	name_door.picture = _name_picture(pic)
+	var name_door := Tiles.Doorway.new(_pictures.stamp("name"), tr("Name"))
 	name_door.pressed.connect(func() -> void: go("name"))
 	row.add_child(name_door)
-	var looks_door := Tiles.Doorway.new("looks", tr("Looks"))
+	var looks_door := Tiles.Doorway.new(_pictures.stamp("looks"), tr("Looks"))
 	looks_door.pressed.connect(func() -> void: go("looks"))
 	row.add_child(looks_door)
 	if from == "looks":
@@ -546,6 +530,11 @@ func _looks_page() -> void:
 			var value := str(o[0])
 			var word := tr(str({"bunny": "No ribbon", Pets.GUIDE: "No scarf"}.get(kind, o[1]))) if value.is_empty() else tr(str(o[1]))
 			var t := Tiles.Choice.new(_look_icon(part, value), word)
+			if part == "coat" and kind != Pets.GUIDE:
+				t.portrait = _pictures.portrait(kind, value)
+			elif part != "marks":
+				t.picture = _pictures.accessory(kind, part, value)
+				t.crossed_out = value.is_empty()
 			t.two_lines = parts.size() > 1
 			t.part = 0.9 if parts.size() == 1 else 0.8
 			t.button_group = group

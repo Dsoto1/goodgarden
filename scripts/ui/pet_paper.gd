@@ -7,6 +7,19 @@ const CHOSEN := Color("dcebc4")
 const EDGE := Color("d8bd8c")
 
 
+## Repeat the leather stitching down a tall card without stretching it.
+static func stitch(b: Button, toggle := false) -> void:
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var active := toggle and state.ends_with("pressed")
+		var base := b.get_theme_stylebox("normal", "PrimaryButton") if active else b.get_theme_stylebox(state)
+		if base is StyleBoxTexture:
+			var patch := base.duplicate() as StyleBoxTexture
+			patch.texture_margin_top = 26
+			patch.texture_margin_bottom = 26
+			patch.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+			b.add_theme_stylebox_override(state, patch)
+
+
 ## Cream paper that turns leaf green while the button is pressed in.
 static func plain(b: Button, fill := CREAM, edge := EDGE) -> void:
 	for look: Array in [["normal", fill, edge, 3], ["hover", fill.lightened(0.4), edge.darkened(0.12), 3], ["pressed", fill.darkened(0.06), edge.darkened(0.15), 3], ["hover_pressed", fill.darkened(0.04), edge.darkened(0.15), 3]]:
@@ -90,13 +103,22 @@ static func letters(ci: Control, variation := "Label", part := 1.0) -> int:
 	return roundi(ci.get_theme_font_size("font_size", variation) * part / 2.0) * 2
 
 
+## A small enamel pin for the child's chosen accessory or picture name.
+static func pin(ci: Control, at: Vector2, r: float, picture: Texture2D) -> void:
+	ci.draw_circle(at + Vector2.DOWN * 2.0, r + 1.0, Color(0.18, 0.1, 0.03, 0.25), true, -1.0, true)
+	ci.draw_circle(at, r, Color("e2ac56"), true, -1.0, true)
+	ci.draw_circle(at, r - 2.0, CREAM, true, -1.0, true)
+	var half := Vector2.ONE * (r * 0.74)
+	ci.draw_texture_rect(picture, Rect2(at - half, 2.0 * half), false)
+
+
 ## A round badge on a picture's corner: green footprints for the pet that
 ## walks along, a tick for what is chosen, a question mark for one to meet.
 static func badge(ci: Control, at: Vector2, r: float, kind: String) -> void:
 	var green_one := kind != "?"
 	ci.draw_circle(at + Vector2(0, 2), r, Color(0, 0, 0, 0.16), true, -1.0, true)
 	ci.draw_circle(at, r, CREAM, true, -1.0, true)
-	ci.draw_circle(at, r * 0.88, UiStyle.LEAF_DARK if green_one else Color("b9a27a"), true, -1.0, true)
+	ci.draw_circle(at, r * 0.88, UiStyle.LEAF_DARK if green_one else Color("924621"), true, -1.0, true)
 	if kind == "?":
 		var font := ci.get_theme_font("font", "Label")
 		var px := roundi(r * 0.75) * 2
