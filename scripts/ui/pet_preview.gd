@@ -6,7 +6,13 @@ extends Control
 const Figures := preload("res://scripts/ui/pet_figures.gd")
 const Paper := preload("res://scripts/ui/pet_paper.gd")
 ## How much larger than life each kind stands, so all eight fill their picture.
-const FIT := {"cat": 1.32, "bunny": 1.48, "bird": 3.1, "lamb": 1.28, "puppy": 1.46, "piglet": 1.48, "calf": 1.17, "foal": 1.05, "guide": 2.77}
+const FIT := {"cat": 1.25, "bunny": 1.48, "bird": 3.1, "lamb": 1.28, "puppy": 1.4, "piglet": 1.36, "calf": 1.17, "foal": 1.05, "guide": 2.77}
+## The walking pivot is behind the shoulders. Bring the nose and the tail
+## equally close to the turntable edge without changing the walking rig.
+const CENTER := {"lamb": 0.027, "puppy": 0.038, "piglet": 0.05, "calf": 0.037, "foal": 0.036}
+const EYE := Vector3(0, 0.74, 1.9)
+const AIM := Vector3(0, 0.36, 0)
+const FIELD := 31.0
 ## The way each one faces at first: the child sees its face and its side.
 const TURN := {"cat": 3.50, "bunny": 3.48, "bird": 3.57, "lamb": 3.46, "puppy": 3.43, "piglet": 3.51, "calf": 3.46, "foal": 3.62, "guide": 2.76}
 const LOW := {"bird": 0.017, "guide": 0.012} # no feet to stand on: how far it hangs above the ground
@@ -52,9 +58,9 @@ func _init() -> void:
 	add_child(_viewport)
 	_viewport.add_child(_stage)
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
-	_camera.fov = 31.0
+	_camera.fov = FIELD
 	_viewport.add_child(_camera)
-	_camera.look_at_from_position(Vector3(0, 0.74, 1.9), Vector3(0, 0.36, 0))
+	_camera.look_at_from_position(EYE, AIM)
 	_picture.texture = _viewport.get_texture()
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -90,6 +96,8 @@ static func set_up(view: SubViewport) -> void:
 static func pose(kind: String, look: Dictionary) -> Node3D:
 	var model := PetModel.make(kind, look, true)
 	var fit := float(FIT[kind])
+	if CENTER.has(kind):
+		(model.get_node("Batched") as MeshInstance3D).position.z = CENTER[kind]
 	model.scale *= fit
 	model.rotation.y = TURN[kind]
 	model.position.y = -float(LOW.get(kind, 0.0)) * fit

@@ -6,6 +6,7 @@ extends RefCounted
 ## restores every fact it touches.
 
 const PetTiles := preload("res://scripts/ui/pet_tiles.gd")
+const Preview := preload("res://scripts/ui/pet_preview.gd")
 const PAGES := ["pet", "name", "letters", "looks"]
 const LONG := "Wigglemaggie" # twelve letters
 
@@ -60,7 +61,8 @@ static func _live_portraits(suite: Node) -> void:
 		if kind == Pets.GUIDE: # the guide's choices survive clearing the pen
 			for part: String in look:
 				look[part] = Pets.choices(kind, part)[0][0]
-		var pet := PetModel.make(kind, look, true)
+		var pet := Preview.pose(kind, look)
+		var framed := true
 		var surfaces := 0
 		var painted := true
 		var eyes := false
@@ -75,6 +77,7 @@ static func _live_portraits(suite: Node) -> void:
 						or not mat.get_shader_parameter("fleece") is Texture2D or mat.get_shader_parameter("stays_whole") != true:
 					painted = false
 				var arrays := piece.mesh.surface_get_arrays(surface)
+				framed = framed and _turn_fits(pet, piece, arrays[Mesh.ARRAY_VERTEX])
 				var indices: Variant = arrays[Mesh.ARRAY_INDEX]
 				var corners: int = arrays[Mesh.ARRAY_VERTEX].size() if indices == null else indices.size()
 				triangles += corners / 3
@@ -84,12 +87,32 @@ static func _live_portraits(suite: Node) -> void:
 						coat = coat or (tag.x >= 11.0 and tag.x <= 14.0)
 						if eyes and coat:
 							break
+		suite.check(framed, "%s has room for both nose and tail through a full turn" % kind)
 		suite.eq(surfaces, 3 if kind == Pets.GUIDE else 1, "%s stays within its surface budget" % kind)
 		suite.check(painted and surfaces > 0, "%s wears the coat shader and fleece texture and stays whole" % kind)
 		suite.check(eyes, "%s has eyes marked in the merged mesh" % kind)
 		suite.check(coat, "%s has coat or feather markings in the merged mesh" % kind)
 		pet.free()
 	suite.check(triangles <= 31430, "nine default pets fit the original 31,430 triangles (%d)" % triangles)
+
+
+## A turning vertex traces a circle. Compare its radius to the distance
+## from its centre to the side of the camera frustum at that height. Use
+## only 94% of the view, leaving a small border at either edge.
+static func _turn_fits(pet: Node3D, piece: MeshInstance3D, points: PackedVector3Array) -> bool:
+	var place := piece.transform
+	var parent := piece.get_parent()
+	while parent != pet:
+		place = (parent as Node3D).transform * place
+		parent = parent.get_parent()
+	var back := Preview.AIM.direction_to(Preview.EYE)
+	var slope := 0.94 * tan(deg_to_rad(Preview.FIELD * 0.5))
+	var factor := slope / sqrt(1.0 + slope * slope * back.z * back.z)
+	for point: Vector3 in pet.transform * place * points:
+		var depth := back.dot(Preview.EYE - Vector3.UP * point.y)
+		if Vector2(point.x, point.z).length() > depth * factor:
+			return false
+	return true
 
 
 ## Opens it as the backpack does (or as a first pat does, with a kind).
