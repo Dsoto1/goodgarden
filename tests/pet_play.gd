@@ -28,6 +28,8 @@ static func run(suite: Node, main: Main) -> void:
 	await suite.frames(2)
 	w.appear_behind(true)
 	var initial := Interaction._all.size()
+	var board := (world.regions.home as Region).to_global(preload("res://scripts/world/cottage_garden.gd").SIGN)
+	var clear := true
 	for k: String in Pets.KINDS:
 		Settings.set_value("reduced_motion", k in ["bird", "bunny", "foal"])
 		w.play_with(k)
@@ -38,6 +40,7 @@ static func run(suite: Node, main: Main) -> void:
 		var aligned := play._places.size() == 2
 		for i in play._places.size():
 			var aim := play._places[i].global_position + Vector3.UP * .15
+			clear = clear and aim.distance_squared_to(board) > 1.0
 			var at := player.camera.unproject_position(aim)
 			aligned = aligned and player._thing_at(at) == play._targets[i]
 		suite.check(aligned, "both places are visible and tappable for " + k)
@@ -66,6 +69,7 @@ static func run(suite: Node, main: Main) -> void:
 		Interaction.leave_play()
 		await suite.frames(2)
 		suite.check(not Interaction.playing() and not w._play and w.kind == "cat" and not player.in_hand.is_valid() and Interaction._all.size() == initial, "Stop clears the toys, hands and taps for " + k)
+	suite.check(clear, "the flowers and paw marks miss the garden sign")
 	Settings.set_value("reduced_motion", false)
 	Pets.set_walking("lamb")
 	w.play_with("lamb")

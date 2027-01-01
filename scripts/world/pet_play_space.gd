@@ -24,6 +24,7 @@ var _camera: Camera3D
 var _nav: RID
 var _query := PhysicsShapeQueryParameters3D.new()
 var _ray := PhysicsRayQueryParameters3D.new()
+var _patch := PhysicsShapeQueryParameters3D.new()
 
 
 func places(world: World, pet: Vector3, kind: String, far: bool) -> Array[Lane]:
@@ -38,6 +39,11 @@ func places(world: World, pet: Vector3, kind: String, far: bool) -> Array[Lane]:
 	shape.radius = .235
 	_query.shape = shape
 	_query.collision_mask = WALL
+	var circle := SphereShape3D.new()
+	circle.radius = .8
+	_patch.shape = circle
+	_patch.collide_with_areas = true
+	_patch.collision_mask = MeshKit.LAYER_INTERACTABLE | MeshKit.LAYER_OBSTACLE
 	var right := _camera.global_basis.x.slide(Vector3.UP).normalized()
 	var front := Vector3.UP.cross(right)
 	# Try the two sides first, then shorten a throw in a small yard.
@@ -106,10 +112,17 @@ func _test(child: Vector3, pet: Vector3, wish: Vector3, kind: String) -> Lane:
 		return null
 	if not _clear(child, at) or not _clear(start, at):
 		return null
-	# No aiming through a fence, hedge, roof or building.
+	# Signs, plants and other touchable scenery sometimes let the child
+	# walk right through them. Leave the whole drawing clear of them.
+	var patch := start.lerp(at, .70) if kind == "lamb" else at
+	_patch.transform = Transform3D(Basis.IDENTITY, patch + Vector3.UP * .36)
+	if not _space.intersect_shape(_patch, 1).is_empty():
+		return null
+	# Also check what sits between the camera and the child's choice.
 	_ray.from = _camera.global_position
-	_ray.to = at + Vector3.UP * .16
-	_ray.collision_mask = MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_ROOF
+	_ray.to = patch + Vector3.UP * .16
+	_ray.collide_with_areas = true
+	_ray.collision_mask = MeshKit.LAYER_OBSTACLE | MeshKit.LAYER_ROOF | MeshKit.LAYER_INTERACTABLE | MeshKit.LAYER_FRONT | MeshKit.LAYER_LEAVES
 	if not _space.intersect_ray(_ray).is_empty():
 		return null
 	var choice := Lane.new()
