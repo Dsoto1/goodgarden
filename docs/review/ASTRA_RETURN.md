@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 2 January 2027 (UTC) after the garden release.
+Updated on 2 January 2027 (UTC) after the illustrated lessons release.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `4ce7bec` (10,926 checks including the guard, 0 failures). [Garden play and Farm Road](LITTLE_GARDEN.md) follow [pet games and the mirror](PLAY_WITH_ME.md), [animal friendships](KINDRED_ANIMALS.md), [the 3D pets](LIVING_PETS.md), [the pet album](PET_PORTRAITS.md), [tablet play](TABLET_PLAY.md), [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
+| Live on ToshiroPlay | `6b15963` (10,961 checks including the guard, 0 failures). [Illustrated lessons](ILLUSTRATED_LESSONS.md) follow [garden play and Farm Road](LITTLE_GARDEN.md), [pet games and the mirror](PLAY_WITH_ME.md), [animal friendships](KINDRED_ANIMALS.md), [the 3D pets](LIVING_PETS.md), [the pet album](PET_PORTRAITS.md), [tablet play](TABLET_PLAY.md), [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A repeat on a physical iPad in Safari with Apple Pencil. See [the short test](TABLET_PLAY.md). |
 

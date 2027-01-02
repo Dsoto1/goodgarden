@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**The illustrated worktables, 2 January 2027** — [Before and after, play and tests](docs/review/ILLUSTRATED_LESSONS.md). In `6b15963` the child can tap a drop and a leaf, or drag between them. The plant stands up when it has enough. Block towers still use the lesson's exact number of units. The pictured vessels and scales follow the story. Keep `ActivityWorkspace.Board.for_lesson` shared with the preview and keep the new paintings off the startup path. The test minimum is 10,960 before the guard. Next art candidates are the nine shape puzzles, then animal homes and pattern boards.
+
 **A little garden, 2 January 2027** — [Pictures, play and tests](docs/review/LITTLE_GARDEN.md). In `4ce7bec`, tap an empty bed, choose a flower and tap the planted bed to water. Tap once more after the pour begins to play with roots, sunshine or a bee. The discovery is optional. Water alone advances a plant after sleep. Keep the eight plot numbers stable. The Farm sign now waits south of both gardens from day 8. Follow the wheel tracks to reach it. Keep the porch corner clear. The test minimum is 10,925 before the count guard.
 
 **Play with me, 1 January 2027** — [Pet games and the cottage mirror](docs/review/PLAY_WITH_ME.md). Live game `fffce33`. Tap a familiar puppy when it brings a stick, or go outside and pick **Backpack → My pets → a friend → Play**. Keep Play separate from Walk. On Stop or walking away, return the original walker and both hands. Keep throws clear of scenery and the bedroom mirror facing the rug. The suite minimum is 10,867 before the guard. Check a quick double tap, a second throw and Stop on iPad Safari.
