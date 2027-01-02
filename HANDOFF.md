@@ -7,6 +7,8 @@ intent lives in `docs/design/`, starting with `AGENT_START_HERE.md`.
 
 ## Start here, Claude
 
+**Little builders and animal homes, 2 January 2027** — [The crossing in motion, pictures and checks](docs/review/LITTLE_BUILDERS.md). In `bcae9ec`, Mending the Footbridge saves the work on the last plank. Give the hedgehog time to cross afterward. With reduced motion, show the far bank straight away. All nine shape puzzles accept taps or drags. Check the size as well as the shape when suggesting a piece. In the animal lessons keep both the animal and its container tappable. The test minimum is 11,082 before the guard.
+
 **The illustrated worktables, 2 January 2027** — [Before and after, play and tests](docs/review/ILLUSTRATED_LESSONS.md). In `6b15963` the child can tap a drop and a leaf, or drag between them. The plant stands up when it has enough. Block towers still use the lesson's exact number of units. The pictured vessels and scales follow the story. Keep `ActivityWorkspace.Board.for_lesson` shared with the preview and keep the new paintings off the startup path. The test minimum is 10,960 before the guard. Next art candidates are the nine shape puzzles, then animal homes and pattern boards.
 
 **A little garden, 2 January 2027** — [Pictures, play and tests](docs/review/LITTLE_GARDEN.md). In `4ce7bec`, tap an empty bed, choose a flower and tap the planted bed to water. Tap once more after the pour begins to play with roots, sunshine or a bee. The discovery is optional. Water alone advances a plant after sleep. Keep the eight plot numbers stable. The Farm sign now waits south of both gardens from day 8. Follow the wheel tracks to reach it. Keep the porch corner clear. The test minimum is 10,925 before the count guard.

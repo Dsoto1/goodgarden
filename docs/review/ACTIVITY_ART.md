@@ -1,5 +1,7 @@
 # The activity table
 
+[Little builders and animal homes](LITTLE_BUILDERS.md) shows a hedgehog crossing the finished bridge, the new workbench and animal groups at play.
+
 See [The potting bench and the pantry](ILLUSTRATED_LESSONS.md) for the 2 January watering, planting, measuring, pouring and weighing update. The earlier gallery below records the previous boards.
 
 Godot 4.3 captures at 1024 × 768, with reduced motion on. These are the game boards in a separate activity workspace. In the village the world is behind the board.
