@@ -57,6 +57,7 @@ static func _build(suite: Node, id: String, level: String, cfg: Dictionary) -> v
 		if p.placed_in != slot:
 			break
 	suite.check(step.is_done, "%s %s can be built by tapping and turning, including paired triangles" % [id, level])
+	suite.check(step.pieces.all(func(piece: DragPiece) -> bool: return piece.get_index() < step.visitor.get_index() and piece.z_index == 0), "%s %s visitor stays above every touched piece" % [id, level])
 	step.free()
 
 

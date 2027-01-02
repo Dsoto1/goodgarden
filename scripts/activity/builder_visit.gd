@@ -12,6 +12,9 @@ var split_wall := false
 
 
 func celebrate(reduced: bool) -> void:
+	# A press raises a piece among its siblings. Reclaim the front only
+	# after the final release, before showing any of the visitors.
+	move_to_front()
 	if reduced:
 		_advance(1.0)
 		return
