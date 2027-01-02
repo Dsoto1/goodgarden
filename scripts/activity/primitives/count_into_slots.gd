@@ -26,6 +26,8 @@ extends ActivityStep
 ## fifteen"); "{Each}" and the rest start a sentence. "write" asks for the sum.
 ## Result: {"slots": int, "per_slot": int, "pieces": int} (+ "counts" when given)
 
+const Garden := preload("res://scripts/activity/garden_table.gd")
+
 var holes: Array[DropSlot] = []
 var pieces: Array[DragPiece] = []
 var _per_slot := 3
@@ -36,10 +38,18 @@ var _to := 940.0
 var _bowl := Vector2(500, 470)
 var _hint_slot: DropSlot
 var _rejected := {}
+var _watering := false
+var _pots := false
+var _wheat := false
+var _tray := false
 
 
 func _build() -> void:
 	_per_slot = int(config.get("per_slot", 3))
+	_watering = config.get("piece") == "water_drop"
+	_pots = context.get("activity_id") == "abbey_sow_pots"
+	_wheat = _container() == "plant" and config.get("piece") == "sheaf"
+	_tray = _wheat or _pots or context.get("activity_id", "") in ["garden_bean_row", "spring_bean_row", "grove_acorns"]
 	var positions: Array = []
 	if config.has("slots_from"):
 		var prior: Dictionary = context.get(str(config["slots_from"]), {})
@@ -57,6 +67,12 @@ func _build() -> void:
 		hole.capacity = _counts[i]
 		hole.show_outline = false
 		hole.set_center(Vector2(lerpf(_from, _to, float(f)), _row_y))
+		if _watering:
+			hole.label_area = Rect2(hole.center() + Vector2(-81, -235), Vector2(162, 293))
+		elif _wheat:
+			hole.label_area = Rect2(hole.center() + Vector2(-68, -58), Vector2(136, 102))
+		elif _pots:
+			hole.label_area = Rect2(hole.center() + Vector2(-57, -45), Vector2(114, 110))
 		add_child(hole)
 		holes.append(hole)
 	var total := _needed() + int(config.get("spare", 2))
@@ -64,7 +80,18 @@ func _build() -> void:
 	for i in total:
 		# Rolls and hay bundles are a little bigger than seeds and drops.
 		var p := DragPiece.create(kind, Vector2(40, 30) if _baskets() else Vector2(30, 22), {"plain": _counts.max() > 5})
-		p.home = _bowl + _bowl_offset(i, total) - p.size / 2.0
+		if _watering:
+			p.reshape(Vector2(46, 55))
+			p.data["plain"] = true
+			p.home = Garden.tray_home(i, total, 565., 75.) - p.size * .5
+		elif _tray:
+			p.reshape(Vector2(48, 57) if _wheat else Vector2(42, 41))
+			p.data["plain"] = true
+			if _wheat:
+				p.data["painting"] = "tied_sheaf"
+			p.home = Garden.tray_home(i, total, 576., 62. if _wheat else 52.) - p.size * .5
+		else:
+			p.home = _bowl + _bowl_offset(i, total) - p.size * .5
 		p.position = p.home
 		p.dropped.connect(_on_dropped)
 		p.grabbed.connect(_on_grabbed)
@@ -95,8 +122,8 @@ func _count_of(h: DropSlot) -> int:
 
 
 func _bowl_offset(i: int, total: int) -> Vector2:
-	# Spread beans or drops in a golden-angle spiral across the whole dish.
-	if config.get("piece", "bean_seed") in ["bean_seed", "water_drop"]:
+	# Spread beans in a golden-angle spiral across the whole dish.
+	if config.get("piece", "bean_seed") == "bean_seed":
 		var angle := i * 2.4
 		return Vector2.from_angle(angle) * 49.0 * sqrt(float(i) / maxf(total - 1, 1))
 	var ring := i % 7
@@ -112,6 +139,11 @@ func reset_step() -> void:
 	for p in pieces:
 		p.placed_in = null
 		p.draggable = true
+		if _watering:
+			p.mouse_filter = Control.MOUSE_FILTER_STOP
+			p.reshape(Vector2(46, 55))
+		elif _tray:
+			p.reshape(Vector2(48, 57) if _wheat else Vector2(42, 41))
 		p.show()
 		tween_to(p, p.home)
 	prompt_changed.emit(tr(str(config.get("prompt", ""))))
@@ -133,6 +165,8 @@ func _on_grabbed(p: DragPiece) -> void:
 	if p.placed_in is DropSlot:
 		(p.placed_in as DropSlot).take(p)
 		_layout_hole_contents()
+	if _tray:
+		p.reshape(Vector2(48, 57) if _wheat else Vector2(42, 41))
 	queue_redraw()
 
 
@@ -156,6 +190,16 @@ func _on_dropped(p: DragPiece) -> void:
 		_rejected.erase(p)
 		observed.emit("self_correction", {"step": config.get("id", "")})
 	target.put(p)
+	if _watering:
+		# A drink stays with its plant. A tap on this very drop can
+		# still give the next drink to a thirsty plant.
+		p.draggable = false
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.reshape(Vector2(29, 32))
+		if target.is_full() and not reduced_motion:
+			Sparkle.burst(self, target.center() + Vector2(0, -172))
+	elif _tray:
+		p.reshape(Vector2(37, 41) if _wheat else Vector2(30, 24))
 	AudioService.play("place")
 	# Count along out loud: "one", "two", "three"...
 	AudioService.narrate(count_word(target.contents.size()))
@@ -175,6 +219,14 @@ func _layout_hole_contents() -> void:
 ## Where the i-th of n pieces sits in a place: round a small circle, or in
 ## two rows across a basket.
 func _dimple(i: int, n: int) -> Vector2:
+	if _watering:
+		return Vector2((i - (n - 1) * .5) * 34., 1.)
+	if _wheat:
+		if n == 3:
+			return Vector2((i - 1) * 38, -7.)
+		return Vector2(26 * (1 if i % 2 else -1), -29 if i < 2 else 13)
+	if _pots:
+		return Vector2((i - (n - 1) * .5) * 27., 1.)
 	if _baskets():
 		var per_row := ceili(n / 2.0)
 		var row := i / per_row
@@ -287,16 +339,28 @@ func _draw() -> void:
 			if h == _hint_slot:
 				draw_arc(c, 74, 0, TAU, 32, Color(1, 0.95, 0.7), 4.0)
 	else:
-		BoardArt.soil_row(self, Rect2(_from, _row_y - 40, _to - _from, 80))
+		if not (_watering or _pots or _wheat):
+			BoardArt.soil_row(self, Rect2(_from, _row_y - 40, _to - _from, 80))
 		for h in holes:
 			var c := h.center()
-			if _container() == "plant":
-				_bean_plant(c, h.contents.size() >= _count_of(h))
-			_hollow(c)
+			if _watering:
+				Garden.water_plant(self, c, h.contents.size(), _count_of(h))
+			elif _pots:
+				Garden.sowing_pot(self, c)
+			elif _wheat:
+				Garden.wheat(self, c)
+			else:
+				_hollow(c)
 			if config.get("show_dimples", true) and _cover < 0.3:
 				for i in _count_of(h):
 					var filled := i < h.contents.size()
-					draw_arc(c + _dimple(i, _count_of(h)), 9, 0, TAU, 14, Color("f3e6d2", 0.25 if filled else 0.7), 2.0)
+					var point := c + _dimple(i, _count_of(h))
+					if _watering:
+						if not filled:
+							draw_circle(point, 11, Color("fff5d6"), true, -1., true)
+							draw_circle(point, 14, Color("f8d98a"), false, 1.5, true)
+					else:
+						draw_arc(point, 9, 0, TAU, 14, Color("f3e6d2", 0.25 if filled else 0.7), 2.0)
 			if h == _hint_slot:
 				draw_arc(c, 42, 0, TAU, 32, Color(1, 0.95, 0.7), 4.0)
 			if _cover > 0.0:
@@ -305,10 +369,14 @@ func _draw() -> void:
 	if sum:
 		return
 	# The supply: a bowl of seeds, or a cloth-lined bread tray.
+	if _tray:
+		Garden.nursery_tray(self, tr(str(config.get("supply_label", "seeds"))), pieces.size(), _wheat)
+		return
 	if config.get("piece", "bean_seed") == "bean_seed" and not config.has("supply_color"):
 		_seed_bowl()
-	elif _container() == "plant" and config.get("piece") == "water_drop":
-		_watering_can()
+	elif _watering:
+		Garden.watering_can(self, tr(str(config.get("supply_label", "watering can"))), pieces.size())
+		return
 	else:
 		BoardArt.bowl(self, _bowl, 74, Color(str(config.get("supply_color", "f3e6d2" if _baskets() else "a8774f"))))
 	# The bowl reaches the lower edge of the board. Place the name beside it
@@ -359,55 +427,6 @@ func _mound(c: Vector2, t: float) -> void:
 	draw_arc(c + Vector2(0, 22), 40 * maxf(t, 0.01), PI * 1.2, PI * 1.8, 12, Color("c49a6c", t), 4.0)
 	for k in 5:
 		draw_circle(c + Vector2(-24 + k * 12, 22 - (14 + (k % 2) * 8) * t), 2.5, Color("5a3a26", t * 0.8))
-
-
-## A bean plant rising from its hole; it perks up once it has had its water.
-func _bean_plant(c: Vector2, watered: bool) -> void:
-	# Thirsty leaves sag off a bent stem. After watering, even the silhouette changes.
-	var tip := c + (Vector2(-5, -173) if watered else Vector2(24, -146))
-	var stem := PackedVector2Array()
-	for i in 17:
-		var t := i / 16.0
-		stem.append((c + Vector2(0, -22)).lerp(tip, t) + Vector2(sin(t * TAU) * 5, 0))
-	draw_polyline(stem, Color("395430"), 8.0, true)
-	draw_polyline(stem, Color("adc864" if watered else "c8b46c"), 4.0, true)
-	for k in 3:
-		for side: float in [-1.0, 1.0]:
-			var start := stem[5 + k * 5 + (1 if side > 0 else 0)]
-			var span := Vector2(side * (57 - k * 8), -30 if watered else 18)
-			var midrib := PackedVector2Array()
-			var top := PackedVector2Array()
-			var bottom := PackedVector2Array()
-			for i in 13:
-				var t := i / 12.0
-				var mid := start + span * t - Vector2(0, 11 * sin(t * PI))
-				var wide := Vector2(0, sin(t * PI) * (16 - k * 2))
-				midrib.append(mid)
-				top.append(mid - wide)
-				bottom.insert(0, mid + wide)
-			BoardArt._fill(self, top + bottom.slice(1, -1), Color("60983d" if watered else "949344"), 2.0)
-			draw_colored_polygon(top, Color("a4ce51" if watered else "c2b961"))
-			draw_polyline(midrib, Color("e6eb96"), 1.8, true)
-
-
-## The open top of a watering can, with a wide handle and a flared spout.
-func _watering_can() -> void:
-	var metal := Color("5d999f")
-	var handle := _bowl + Vector2(70, 0)
-	draw_arc(handle, 45, -PI / 2, PI / 2, 20, Color("214751"), 15.0, true)
-	draw_arc(handle, 45, -PI / 2, PI / 2, 20, metal, 9.0, true)
-	var spout := PackedVector2Array()
-	for p: Vector2 in [Vector2(-55, -29), Vector2(-145, -51), Vector2(-155, -69), Vector2(-169, -23), Vector2(-149, -35), Vector2(-55, 17)]:
-		spout.append(_bowl + p)
-	BoardArt._fill(self, spout, metal)
-	draw_line(_bowl + Vector2(-145, -46), _bowl + Vector2(-65, -24), Color("a0d9d1"), 4.0, true)
-	draw_line(_bowl + Vector2(-155, -69), _bowl + Vector2(-169, -23), Color("eab455"), 7.0, true)
-	draw_circle(_bowl + Vector2(3, 5), 78, Color("24474f"), true, -1, true)
-	draw_circle(_bowl, 76, metal, true, -1, true)
-	draw_circle(_bowl, 64, Color("27596c"), true, -1, true)
-	draw_circle(_bowl + Vector2(0, 3), 60, Color(str(config.get("supply_color", "7fb0d0"))), true, -1, true)
-	draw_arc(_bowl, 72, PI, PI * 1.6, 24, Color("a9ddcf"), 3.0, true)
-	draw_arc(_bowl, 54, PI * 1.12, PI * 1.5, 20, Color("c0eeff"), 2.5, true)
 
 
 func _basket(c: Vector2) -> void:

@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 10925 # excludes the check of this count itself
+const MIN_CHECKS := 10960 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -773,6 +773,7 @@ func test_measure_with_units() -> void:
 
 
 func test_pour_to_line() -> void:
+	preload("res://tests/pour_art.gd").run(self)
 	var step := _make_step("pour_to_line", {"id": "p", "lines": [0.5, 0.5], "rate": 1.0, "tolerance": 0.06})
 	eq(step.glasses.size(), 2, "a glass for each line")
 	# Hold the jug over the first glass: the water rises while it pours.
@@ -1408,6 +1409,8 @@ func test_large_text_fits() -> void:
 
 func test_board_review() -> void:
 	await preload("res://tests/board_review.gd").run(self)
+	await preload("res://tests/garden_art_touch.gd").run(self)
+	await preload("res://tests/scales_art.gd").run(self)
 
 
 func test_chores_review() -> void:

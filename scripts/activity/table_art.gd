@@ -159,22 +159,3 @@ static func linen(ci: CanvasItem, r: Rect2, tray := false) -> void:
 			for n in 3:
 				var stem := c + Vector2((13 + n * 10) * side, -n * 0.5)
 				ci.draw_line(stem, stem + Vector2(7 * side, -5 if n % 2 == 0 else 5), Color("6c9165"), 3, true)
-
-
-## The spout at (10, 20) is also where the pouring board checks for a glass.
-static func pitcher(ci: CanvasItem, size: Vector2, outline: bool) -> void:
-	var body := PackedVector2Array()
-	for p: Vector2 in [Vector2(5, 16), Vector2(22, 18), Vector2(34, 13), Vector2(74, 13), Vector2(85, 19), Vector2(79, 48), Vector2(85, 69), Vector2(93, 87), Vector2(94, 109), Vector2(87, 126), Vector2(76, 137), Vector2(33, 137), Vector2(21, 127), Vector2(14, 110), Vector2(14, 90), Vector2(28, 48), Vector2(23, 32)]:
-		body.append(p * size / Vector2(120, 150))
-	var handle := size * Vector2(0.66, 0.46)
-	ci.draw_arc(handle, size.x * 0.26, -1.68, 1.57, 28, STITCH if outline else BLUE, 14, true)
-	_piece(ci, body, outline, Color("86b8d1"), BLUE)
-	if outline:
-		return
-	ci.draw_arc(handle, size.x * 0.26, -1.35, 1.08, 28, Color("cce8e8"), 6, true)
-	ci.draw_colored_polygon(BoardArt._ellipse(size * Vector2(0.45, 0.643), size * Vector2(0.308, 0.239)), MILK)
-	ci.draw_colored_polygon(BoardArt._ellipse(size * Vector2(0.45, 0.135), size * Vector2(0.248, 0.051)), BLUE)
-	ci.draw_line(size * Vector2(0.21, 0.22), size * Vector2(0.67, 0.22), MILK, 4, true)
-	ci.draw_line(size * Vector2(0.27, 0.9), size * Vector2(0.64, 0.9), BLUE, 5, true)
-	ci.draw_arc(size * Vector2(0.45, 0.643), size.x * 0.27, 0.0, TAU, 40, BLUE, 2, true)
-	_flower(ci, size * Vector2(0.45, 0.643), size.x * 0.17, BLUE)

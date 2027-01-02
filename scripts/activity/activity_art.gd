@@ -34,6 +34,30 @@ const SHEETS := {
 		"mountain", "castle", "bridge", "boat",
 	],
 }
+# Tight bounds in the 1254px originals. Keep the lip of a jug, the
+# top of a plant and all four edges of a measuring block in their cells.
+const TABLES := {
+	"bean_patch": {
+		"thirsty_bean": Rect2(10, 43, 284, 265), "standing_bean": Rect2(322, 13, 285, 297),
+		"oak_sapling": Rect2(622, 4, 318, 308), "sunflower_stalk": Rect2(949, 0, 298, 314),
+		"daisy_can": Rect2(1, 328, 342, 280), "water_drop": Rect2(374, 340, 210, 276),
+		"unit_block": Rect2(652, 344, 259, 256), "clay_pot": Rect2(942, 344, 303, 265),
+		"young_seedling": Rect2(27, 626, 261, 296), "golden_sun": Rect2(315, 623, 302, 299),
+		"earth": Rect2(622, 687, 311, 186), "water_dish": Rect2(937, 664, 317, 224),
+		"tied_sheaf": Rect2(8, 923, 294, 330), "bean_heart": Rect2(321, 931, 272, 316),
+		"trowel": Rect2(601, 922, 317, 330), "garden_gloves": Rect2(928, 919, 318, 328),
+	},
+	"pantry_tools": {
+		"blue_pitcher": Rect2(14, 32, 292, 291), "milk_pitcher": Rect2(325, 43, 294, 279),
+		"tin_pail": Rect2(634, 35, 282, 288), "seed_jug": Rect2(944, 34, 306, 291),
+		"honey_pot": Rect2(10, 359, 313, 278), "milk_churn": Rect2(332, 331, 268, 308),
+		"porridge": Rect2(607, 362, 325, 271), "candle_pot": Rect2(934, 372, 320, 252),
+		"plum_basket": Rect2(0, 650, 318, 299), "cargo": Rect2(320, 640, 290, 307),
+		"scale_weight": Rect2(648, 665, 223, 282), "flour_scoop_art": Rect2(898, 697, 356, 235),
+		"oat_scoop": Rect2(0, 989, 313, 203), "wheat_scoop": Rect2(316, 987, 308, 202),
+		"sugar_scoop": Rect2(626, 985, 311, 208), "wax_scoop": Rect2(939, 982, 315, 214),
+	}
+}
 const SCENES := ["pond", "meadow", "sky", "bean_leaf"]
 # Keep the hand-painted edges of adjacent objects apart. Coordinates on
 # the original 1254px sheets scale with the import cap, including on web.
@@ -54,6 +78,14 @@ static func picture(kind: String) -> AtlasTexture:
 	if _pictures.has(kind):
 		return _pictures[kind]
 	var crop: AtlasTexture
+	for sheet in TABLES:
+		if kind in TABLES[sheet]:
+			crop = Book.cell(sheet, 0, 1, 1)
+			var px := crop.atlas.get_width() / 1254.0
+			var region: Rect2 = TABLES[sheet][kind]
+			crop.region = Rect2(region.position * px, region.size * px)
+			_pictures[kind] = crop
+			return crop
 	if kind in SCENES or kind in ["wood_table", "soil_bed"]:
 		# Bleed the full-colour paintings just beyond the cropped edge.
 		if kind in SCENES:

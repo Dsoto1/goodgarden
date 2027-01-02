@@ -20,6 +20,7 @@ extends ActivityStep
 ## "all_good"; "{n}" becomes a count.
 ## Result: {"heights": [int], "tallest": int (index), "difference": int}
 
+const Garden := preload("res://scripts/activity/garden_table.gd")
 const BASE_Y := 450.0
 const BOX_WIDTH := 166.0
 
@@ -43,8 +44,8 @@ func _build() -> void:
 		var x := 60.0 + spread * (i + 0.5)
 		# The plant, tappable once it is time to compare.
 		var plant := Control.new()
-		plant.position = Vector2(x - 50, BASE_Y - heights[i] * _unit - 30)
-		plant.size = Vector2(70, heights[i] * _unit + 30)
+		plant.position = Vector2(x - 78, BASE_Y - heights[i] * _unit - 30)
+		plant.size = Vector2(104, heights[i] * _unit + 30)
 		plant.mouse_filter = Control.MOUSE_FILTER_STOP
 		var index := i
 		plant.gui_input.connect(func(e: InputEvent) -> void:
@@ -59,6 +60,7 @@ func _build() -> void:
 		col.capacity = heights[i]
 		col.show_outline = false
 		col.position = Vector2(x + 26, BASE_Y - heights[i] * _unit)
+		col.label_area = Rect2(plant.position, plant.size)
 		add_child(col)
 		columns.append(col)
 	var total := 0
@@ -72,7 +74,7 @@ func _build() -> void:
 	var box_height := ceili(float(total) / per_row) * (_unit + 4) + 24
 	_box = Rect2(810, BASE_Y - box_height, BOX_WIDTH, box_height)
 	for i in total:
-		var b := DragPiece.create("unit_block", Vector2(_unit, _unit))
+		var b := DragPiece.create("unit_block", Vector2(_unit, _unit), {"plain": true})
 		b.home = _box.position + Vector2(margin + (i % per_row) * (_unit + 6), _box.size.y - 14 - _unit - (i / per_row) * (_unit + 4))
 		b.position = b.home
 		b.dropped.connect(_on_dropped)
@@ -163,6 +165,7 @@ func _all_measured() -> void:
 	measured = true
 	for b in blocks:
 		b.draggable = false
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_redraw()
 	if str(config.get("question", "tallest")) == "tallest":
 		prompt_changed.emit(tr(str(config.get("ask_tallest", "Every plant is measured. Which one is the tallest? Tap it."))))
@@ -230,45 +233,12 @@ func _count_word(n: int) -> String:
 
 
 func _draw() -> void:
-	BoardArt.soil_row(self, Rect2(30, BASE_Y - 6, 770, 60))
-	BoardArt.wood_box(self, _box)
-	var font := UiStyle.font()
+	var picture: String = {
+		"abbey_seedlings": "young_seedling", "abbey_sunflowers": "golden_sun",
+		"wild_saplings": "oak_sapling",
+	}.get(context.get("activity_id", ""), "standing_bean")
+	Garden.block_tray(self, _box)
 	for i in heights.size():
 		var col := columns[i]
-		var x := col.position.x - 26
-		_bean_plant(Vector2(x, BASE_Y), heights[i] * _unit)
-		# Where the stack goes: a faint dashed column beside the plant.
-		if not col.is_full():
-			var r := Rect2(col.position + Vector2(2, 0), Vector2(_unit, col.size.y))
-			var y := r.position.y
-			while y < r.end.y:
-				for edge: float in [r.position.x, r.end.x]:
-					draw_line(Vector2(edge, y), Vector2(edge, minf(y + 8, r.end.y)), Color(0.25, 0.18, 0.12, 0.35), 2.0)
-				y += 14
-			draw_line(Vector2(r.position.x, BASE_Y), Vector2(r.end.x, BASE_Y), Color(0.25, 0.18, 0.12, 0.5), 2.0)
-		if col.is_full():
-			var tag := Vector2(col.position.x + col.size.x / 2.0, BASE_Y - heights[i] * _unit - 22)
-			draw_circle(tag, 18, Color("fbf5e8"))
-			draw_arc(tag, 18, 0, TAU, 24, Color("8a5a3a"), 2.0)
-			draw_string(font, tag + Vector2(-18, 9), str(heights[i]), HORIZONTAL_ALIGNMENT_CENTER, 36, 26, Color("3b3430"))
-
-
-## A bean plant of height `h` (board units) climbing a cane from the soil.
-func _bean_plant(base: Vector2, h: float) -> void:
-	var top := base + Vector2(0, -h)
-	draw_line(base + Vector2(-6, 0), top + Vector2(-6, -4), Color("b08a5a"), 4.0)
-	var stem := PackedVector2Array()
-	for k in 13:
-		var t := k / 12.0
-		stem.append(base.lerp(top, t) + Vector2(sin(t * 9.0) * 6.0, 0))
-	draw_polyline(stem, Color("5f8a3f"), 5.0)
-	var leaves := int(h / 34.0) + 1
-	for k in leaves:
-		var at := base.lerp(top, (k + 0.6) / (leaves + 0.4))
-		var side := -1.0 if k % 2 == 0 else 1.0
-		var leaf := PackedVector2Array()
-		for j in 9:
-			var a := TAU * j / 9.0
-			leaf.append(at + Vector2(side * 16 + cos(a) * 15, sin(a) * 8))
-		draw_colored_polygon(leaf, Color("7fb04a"))
-	draw_circle(top, 5, Color("7fb04a"))
+		var base := Vector2(col.position.x - 52, BASE_Y)
+		Garden.measure(self, picture, base, col, _unit)

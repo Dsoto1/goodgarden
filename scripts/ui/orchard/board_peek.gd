@@ -24,7 +24,7 @@ static func of(activity: String, level: String, wide := WIDE) -> Control:
 func _ready() -> void:
 	var def: ActivityDefinition = get_meta(&"lesson")
 	_board = ActivityWorkspace.Board.new()
-	_board.kind = def.surface
+	_board.kind = ActivityWorkspace.Board.for_lesson(def)
 	_board.size = ActivityStep.BOARD_SIZE
 	_board.scale = custom_minimum_size / ActivityStep.BOARD_SIZE
 	add_child(_board)

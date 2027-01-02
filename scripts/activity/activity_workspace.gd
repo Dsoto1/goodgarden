@@ -176,7 +176,7 @@ func _build_layout() -> void:
 	_board_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_board_holder.resized.connect(_fit_board)
 	_board = Board.new()
-	_board.kind = definition.surface
+	_board.kind = Board.for_lesson(definition)
 	_board.size = ActivityStep.BOARD_SIZE
 	_board_holder.add_child(_board)
 	var left: BoxContainer
@@ -523,10 +523,21 @@ class Board:
 	var kind: String
 	var surface: Texture2D
 
+	static func for_lesson(lesson: ActivityDefinition) -> String:
+		if lesson.id in [
+			"garden_water", "garden_measure", "garden_measure_again", "abbey_sunflowers", "wild_saplings",
+			"abbey_seedlings", "abbey_sow_pots", "garden_rain_gauge", "grove_bird_feeders", "farm_sheaves",
+			"feast_milk", "farm_milk", "abbey_honey", "harvest_jugs",
+		]:
+			return "meadow_bench"
+		return lesson.surface
+
 	func _ready() -> void:
 		# Resolve paintings on opening the board, after the editor has imported assets.
 		if kind == "atrium_felt":
 			surface = load("res://assets/boards/felt.svg")
+		elif kind == "meadow_bench":
+			surface = preload("res://scripts/ui/storybook.gd").art(kind)
 		else:
 			surface = Paint.picture("soil_bed" if kind == "soil_bed" else "wood_table")
 		mouse_filter = Control.MOUSE_FILTER_PASS

@@ -20,10 +20,11 @@ extends ActivityStep
 ## Feedback keys: "too_full", "just_right", "all_good".
 ## Result: {"glasses": int, "pour_backs": int}
 
+const PourArt := preload("res://scripts/activity/pour_art.gd")
 const GLASS := Vector2(90, 150)
 const BASE_Y := 420.0
 
-var glasses: Array[Control] = []
+var glasses: Array[PourArt] = []
 var levels: Array[float] = []
 var lines: Array[float] = []
 var jug: DragPiece
@@ -31,15 +32,28 @@ var pour_backs := 0
 var _pouring_into := -1
 var _held_glass := -1
 var _jug_home := Vector2(780, 250)
+var _source: String
+var _vessel: String
 
 
 func _build() -> void:
 	for l: Variant in config.get("lines", [0.6, 0.6, 0.6]):
 		lines.append(float(l))
+	var activity := str(context.get("activity_id", ""))
+	var setting: Array = PourArt.TABLES.get(activity, PourArt.TABLES.home_pour_water)
+	_source = tr(setting[2])
+	_vessel = tr("glass") if setting[1] == "bell" else tr(setting[1])
+	var liquid := "honey" if activity == "abbey_honey" else str(config.get("liquid", "water"))
+	var labels: Array = config.get("labels", [])
+	var tray := Control.new()
+	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray.draw.connect(PourArt.tray.bind(tray, BASE_Y, setting[0]))
+	add_child(tray)
 	var n := lines.size()
 	var spread := 620.0 / n
 	for i in n:
-		var g := Control.new()
+		var label := tr(str(labels[i])) if i < labels.size() else ""
+		var g := PourArt.new(setting[1], liquid, lines[i], label)
 		g.size = GLASS
 		g.position = Vector2(60 + spread * (i + 0.5) - GLASS.x / 2.0, BASE_Y - GLASS.y)
 		g.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -50,7 +64,7 @@ func _build() -> void:
 		add_child(g)
 		glasses.append(g)
 		levels.append(_start_level(i))
-	jug = DragPiece.create("jug", Vector2(120, 150))
+	jug = DragPiece.create("jug", Vector2(120, 150), {"painting": setting[0]})
 	jug.home = _jug_home
 	jug.position = jug.home
 	jug.pivot_offset = Vector2(60, 75)
@@ -61,7 +75,7 @@ func _build() -> void:
 			return
 		_pick(jug)
 		if _picked:
-			prompt_changed.emit(tr("Hold a glass to pour. Watch for the tick!"))
+			prompt_changed.emit(tr("Hold a %s to pour. Watch for the tick!") % _vessel)
 		else:
 			prompt_changed.emit(_initial_prompt()))
 	jug.grabbed.connect(_cancel_pick)
@@ -80,7 +94,8 @@ func _glass_press(index: int, down: bool) -> void:
 			clear_pick()
 			jug.stop_move()
 			_held_glass = index
-			jug.position = glasses[index].position + Vector2(GLASS.x * .5 - 10, -125)
+			# Leave the handle on a feeder and the fill mark in view.
+			jug.position = glasses[index].position + Vector2(GLASS.x * .5 - 10, -185)
 		else:
 			if _picked:
 				clear_pick()
@@ -93,15 +108,6 @@ func _glass_press(index: int, down: bool) -> void:
 func _place_at(_point: Vector2) -> void:
 	clear_pick()
 	prompt_changed.emit(_initial_prompt())
-
-
-func _liquid_color() -> Color:
-	match str(config.get("liquid", "water")):
-		"milk":
-			return Color("f6f1e4")
-		"grain":
-			return Color("e0b45a")
-	return Color(0.45, 0.68, 0.86, 0.85)
 
 
 func _process(delta: float) -> void:
@@ -142,7 +148,7 @@ func _notification(what: int) -> void:
 
 func _stop_pouring() -> void:
 	if _held_glass >= 0:
-		prompt_changed.emit(tr("Tap the jug, then hold a glass to pour."))
+		prompt_changed.emit(tr("Tap the %s, then hold a %s to pour.") % [_source, _vessel])
 	_held_glass = -1
 	_pouring_into = -1
 	jug.rotation = 0.0
@@ -214,9 +220,9 @@ func show_hint() -> void:
 	for i in glasses.size():
 		if not is_right(i):
 			if levels[i] > lines[i]:
-				prompt_changed.emit(tr("This glass is too full. Tap it to pour it back."))
+				prompt_changed.emit(tr("This one is too full. Tap it to pour it back."))
 			else:
-				prompt_changed.emit(tr("Tap the jug, then hold this glass. Watch for the tick!"))
+				prompt_changed.emit(tr("Tap the %s, then hold this %s. Watch for the tick!") % [_source, _vessel])
 			Sparkle.burst(self, glasses[i].position + Vector2(GLASS.x / 2.0, GLASS.y * (1.0 - lines[i])))
 			return
 
@@ -226,44 +232,27 @@ func supports_hint() -> bool:
 
 
 func _draw() -> void:
-	# A tray under the glasses catches drips.
-	BoardArt._fill(self, BoardArt._round_rect(Rect2(40, BASE_Y - 4, 680, 29), 10), Color("925835"))
-	draw_line(Vector2(52, BASE_Y + 3), Vector2(708, BASE_Y + 3), Color("f3bf78"), 5.0, true)
-	draw_line(Vector2(57, BASE_Y + 15), Vector2(703, BASE_Y + 15), Color("cd8c56"), 2.0, true)
-	var font := UiStyle.font()
-	var labels: Array = config.get("labels", [])
 	for i in glasses.size():
-		var r := Rect2(glasses[i].position, GLASS)
-		# The rim and edge lines remain visible on both pale wood and dark liquid.
-		var rim := Vector2(r.get_center().x, r.position.y)
-		var edge := Color("355763")
-		draw_colored_polygon(BoardArt._ellipse(Vector2(rim.x + 6, r.end.y - 2), Vector2(55, 7)), Color("522d1c45"))
-		BoardArt._fill(self, BoardArt._round_rect(Rect2(r.position + Vector2(4, 0), r.size - Vector2(8, 0)), 6), Color("dff4f795"), 2.5)
-		draw_polyline(PackedVector2Array([r.position + Vector2(4, 0), Vector2(r.position.x + 4, r.end.y), r.end - Vector2(4, 0), Vector2(r.end.x - 4, r.position.y)]), edge, 3.5, true)
-		# The liquid, then the glass over it.
-		var h := r.size.y * levels[i]
-		if h > 0.0:
-			draw_rect(Rect2(r.position.x + 6, r.end.y - h, r.size.x - 12, h), _liquid_color())
-			draw_line(Vector2(r.position.x + 6, r.end.y - h), Vector2(r.end.x - 6, r.end.y - h), _liquid_color().darkened(0.33), 3, true)
-		draw_line(r.position + Vector2(13, 15), Vector2(r.position.x + 13, r.end.y - 12), Color("ffffffa6"), 5, true)
-		draw_line(r.position + Vector2(20, 15), r.position + Vector2(20, 48), Color("ffffffbf"), 2.5, true)
-		BoardArt._fill(self, BoardArt._ellipse(rim, Vector2(42, 6), 36), Color("cdedf6"), 2)
-		if i == _pouring_into and levels[i] < 1.0:
-			var tip := jug.get_transform() * Vector2(10, 20)
-			if tip.y < rim.y:
-				var stream := PackedVector2Array([tip, Vector2(lerpf(tip.x, rim.x, 0.7), lerpf(tip.y, rim.y, 0.4)), rim])
-				draw_polyline(stream, _liquid_color().darkened(0.3), 10, true)
-				draw_polyline(stream, _liquid_color(), 6, true)
-		# The line to fill to: a painted mark, green once the level is right.
-		var ly := r.end.y - r.size.y * lines[i]
-		draw_line(Vector2(r.position.x - 6, ly), Vector2(r.end.x + 6, ly), Color("276038") if is_right(i) else Color("a83124"), 5.0, true)
-		if is_right(i):
-			var at := Vector2(r.end.x + 8, ly)
-			draw_circle(at, 14, Color("276038"), true, -1.0, true)
-			draw_polyline(PackedVector2Array([at + Vector2(-7, 0), at + Vector2(-2, 5), at + Vector2(7, -6)]), Color.WHITE, 3.5, true)
-		if levels[i] > lines[i] + _tol():
-			# Too full: drips over the side.
-			for k in 3:
-				draw_circle(Vector2(r.end.x + 2, r.position.y + 20 + k * 22), 4, _liquid_color())
-		if i < labels.size():
-			draw_string(font, Vector2(r.position.x - 20, r.end.y + 48), tr(str(labels[i])), HORIZONTAL_ALIGNMENT_CENTER, r.size.x + 40, 22, Color("3b3430"))
+		glasses[i].display(levels[i], is_right(i))
+	if _pouring_into < 0:
+		return
+	var g := glasses[_pouring_into]
+	var rim := g.position + Vector2(g.size.x * .5, 0)
+	var lip: Vector2 = PourArt.LIPS[jug.data.painting]
+	var tip := jug.get_transform() * lip
+	if tip.y < rim.y:
+		var stream := PackedVector2Array([tip, Vector2(lerpf(tip.x, rim.x, .7), lerpf(tip.y, rim.y, .4)), rim])
+		var ink: Color = PourArt.FLUID.get(g.liquid, PourArt.FLUID.water)
+		if g.liquid == "grain":
+			# Separate seeds along the arc. Follow the rise of the feed,
+			# so there is no timer or extra animation to run while idle.
+			var progress := 0. if reduced_motion else fmod(levels[_pouring_into] * 15., 1.)
+			for i in 9:
+				var t := (i + progress) / 9.
+				var at := tip.bezier_interpolate(stream[1], stream[1], rim, t)
+				at.x += 2. if i % 2 else -2.
+				draw_circle(at, 5., ink.darkened(.48), true, -1., true)
+				draw_circle(at, 3., PourArt.CREAM if i % 2 else ink, true, -1., true)
+		else:
+			draw_polyline(stream, ink.darkened(.45 if g.liquid == "milk" else .3), 10., true)
+			draw_polyline(stream, ink, 6., true)

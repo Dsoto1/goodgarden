@@ -37,17 +37,27 @@ static func sprite(kind: String) -> Texture2D:
 		return null
 	if SUBJECTS.has(kind):
 		return LiteracyArt.illustration(SUBJECTS[kind])
+	if kind == "jug":
+		return Paint.picture("blue_pitcher")
+	if kind in ["flour_scoop", "flour_scoop_big"]:
+		return Paint.picture("flour_scoop_art")
 	return Paint.picture(kind)
 
 
 static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, data: Dictionary = {}) -> void:
 	var c := size / 2.0
-	var tex := sprite(kind)
+	var tex := sprite(str(data.get("painting", kind)))
 	if tex:
 		# Keep both sizes distinct, including on the sorting tags.
 		var scale := 0.61 if kind == "stone_small" else 1.0
 		var rect := Rect2(c - size * scale * .5, size * scale)
 		Paint.paint(ci, tex, rect, OUTLINE if outline else Color.WHITE)
+		if not outline and kind in ["flour_scoop", "flour_scoop_big"]:
+			var n := 2 if kind == "flour_scoop_big" else 1
+			for j in n:
+				var dot := c + Vector2((j - n * .5 + .37) * size.x * .24, .09 * size.y)
+				ci.draw_circle(dot, size.x * .118, Color("fff7dd"), true, -1., true)
+				ci.draw_circle(dot, size.x * .088, Color("125548"), true, -1., true)
 		return
 	if kind.begins_with("figure:"):
 		_figure(ci, size, outline, data, kind.trim_prefix("figure:"))
@@ -141,17 +151,6 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 				ci.draw_colored_polygon(handle, Color("8a5a3a"))
 				ci.draw_arc(rc, rr + 3, 0, TAU, 48, Color("b8913a"), 9.0)
 				ci.draw_arc(rc, rr - 4, PI * 1.1, PI * 1.45, 10, Color(1, 1, 1, 0.6), 4.0)
-		"jug":
-			TableArt.pitcher(ci, size, outline)
-		"unit_block":
-			# A plain wooden cube: every one the same size, for measuring.
-			var r := Rect2(Vector2(1, 1), size - Vector2(2, 2))
-			if outline:
-				_dashed(ci, _rect(r))
-			else:
-				ci.draw_rect(r, Color("e0b77a"))
-				ci.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.2)), Color("eccb95"))
-				ci.draw_rect(r, Color("9c7049"), false, 2.0)
 		"card_seed", "card_sprout", "card_sapling", "card_blossom", "card_apples":
 			_growth_card(ci, kind, size, outline, str(data.get("label", "")))
 		"heart":
@@ -160,24 +159,6 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 				var t := TAU * i / 24.0
 				hp.append(c + Vector2(16 * pow(sin(t), 3), -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t))) * size.x / 40.0)
 			_shape(ci, hp, Color("d8584a"), outline)
-		"water_drop":
-			var drop := PackedVector2Array()
-			for i in 17:
-				var a := PI * 0.15 + (PI * 1.7) * i / 16.0
-				drop.append(c + Vector2(sin(a) * size.y * 0.36, -cos(a) * size.y * 0.36 + size.y * 0.1))
-			drop.append(c + Vector2(0, -size.y * 0.48))
-			_shape(ci, drop, Color("5f9fd0"), outline)
-			if not outline:
-				ci.draw_circle(c + Vector2(-size.y * 0.1, size.y * 0.05), size.y * 0.08, Color("d6ecf8"))
-		"flour_scoop", "flour_scoop_big":
-			# A little wooden scoop heaped with flour.
-			_shape(ci, PackedVector2Array([c + Vector2(-size.x * 0.4, -size.y * 0.05), c + Vector2(size.x * 0.4, -size.y * 0.05), c + Vector2(size.x * 0.3, size.y * 0.4), c + Vector2(-size.x * 0.3, size.y * 0.4)]), Color("b07a4f"), outline)
-			_shape(ci, _ellipse(c + Vector2(0, -size.y * 0.08), Vector2(size.x * 0.4, size.y * 0.24), 14), Color("f8f3e8"), outline)
-			if not outline:
-				# One dot per small scoop it weighs, to match the dots on the stone.
-				var dots := 2 if kind == "flour_scoop_big" else 1
-				for i in dots:
-					ci.draw_circle(c + Vector2((i - (dots - 1) / 2.0) * size.x * 0.22, size.y * 0.2), size.y * 0.08, Color("f3e6d2"))
 		"marker_peg":
 			# A whittled stake, wrapped with a folded saffron pennant.
 			var peg := PackedVector2Array()

@@ -8,28 +8,16 @@ const Literacy := preload("res://scripts/activity/literacy_art.gd")
 static func run(suite: Node) -> void:
 	var seen := {}
 	var wrong := []
-	var pixels := 0
-	for sheet: String in Paint.SHEETS:
-		var atlas := Book.art(sheet)
-		pixels += atlas.get_width() * atlas.get_height()
-		var regions: Array[Rect2] = []
-		for kind: String in Paint.SHEETS[sheet]:
-			var art := Paint.picture(kind)
-			if not art or art.atlas != atlas or seen.has(kind) or not art.filter_clip or art != Paint.picture(kind):
-				wrong.append(kind)
-				continue
-			if not Rect2(Vector2.ZERO, atlas.get_size()).grow(.01).encloses(art.region) or not art.region.has_area():
-				wrong.append(kind)
-			for previous in regions:
-				if previous.intersects(art.region.grow(-.1)):
-					wrong.append(kind)
-			regions.append(art.region)
-			seen[kind] = true
+	var pixels := _atlas(Paint.SHEETS, seen, wrong)
 	suite.check(seen.size() == 80 and wrong.is_empty(), "individual activity pictures are cached and separated %s" % [wrong])
 	for sheet in ["habitats", "worktops", "hearth"]:
 		var texture := Book.art(sheet)
 		pixels += texture.get_width() * texture.get_height()
 	suite.check(pixels <= 3_500_000, "all eight paintings together fit the tablet texture budget (%d pixels)" % pixels)
+	var bench := Book.art("meadow_bench")
+	var extra := _atlas(Paint.TABLES, seen, wrong) + bench.get_width() * bench.get_height()
+	suite.check(seen.size() == 112 and wrong.is_empty(), "garden and kitchen pictures have independent regions %s" % [wrong])
+	suite.check(extra <= 1_200_000 and not Book.EVERYDAY.has("bean_patch") and not Book.EVERYDAY.has("pantry_tools") and not Book.EVERYDAY.has("meadow_bench"), "new worktables stay below 1.2M pixels off the startup path (%d)" % extra)
 	suite.check(Paint.picture("wood_table").atlas == Paint.picture("soil_bed").atlas and Paint.picture("pond").atlas == Paint.picture("bean_leaf").atlas, "backgrounds share their sheets")
 	suite.check(PieceArt.sprite("rabbit") == Literacy.illustration("bunny") and PieceArt.sprite("ladybird") == Literacy.illustration("bug"), "the same animals on the board and spelling cards")
 	suite.check(PieceArt.sprite("loaf_long").get_size().aspect() > 1.5 and PieceArt.sprite("loaf_round").get_size().aspect() < 1.1, "the long and round loaves read differently")
@@ -75,3 +63,24 @@ static func _ovens(suite: Node) -> void:
 				errors.append([id, level, "unfinished"])
 			step.queue_free()
 	suite.check(errors.is_empty() and baked >= 8, "all bakery puzzles fit the stone and can be tapped to completion %s" % [errors])
+
+
+static func _atlas(sheets: Dictionary, seen: Dictionary, wrong: Array) -> int:
+	var pixels := 0
+	for sheet: String in sheets:
+		var atlas := Book.art(sheet)
+		pixels += atlas.get_width() * atlas.get_height()
+		var regions: Array[Rect2] = []
+		for kind: String in sheets[sheet]:
+			var art := Paint.picture(kind)
+			if not art or art.atlas != atlas or seen.has(kind) or not art.filter_clip or art != Paint.picture(kind):
+				wrong.append(kind)
+				continue
+			if not Rect2(Vector2.ZERO, atlas.get_size()).grow(.01).encloses(art.region) or not art.region.has_area():
+				wrong.append(kind)
+			for previous in regions:
+				if previous.intersects(art.region.grow(-.1)):
+					wrong.append(kind)
+			regions.append(art.region)
+			seen[kind] = true
+	return pixels
