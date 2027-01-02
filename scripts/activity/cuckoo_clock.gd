@@ -5,7 +5,7 @@ const Art := preload("res://scripts/activity/builder_art.gd")
 const Paper := preload("res://scripts/activity/literacy_art.gd")
 const INK := Color("552c1d")
 const GOLD := Color("ffcf70")
-const CHERRY := Color("ad3829")
+const Dials := preload("res://scripts/activity/dials.gd")
 const PINE := Color("145953")
 const PERCH := Vector2(0, -223)
 const STAMPS := {
@@ -19,37 +19,8 @@ const STAMPS := {
 var progress := 0.0
 
 
-static func casework(ci: CanvasItem, middle: Vector2, face: float) -> void:
-	# The crest and two eaves sit behind the dial. Keep the entire ring
-	# of numbers and minute marks clear, even with both shutters open.
-	ci.draw_set_transform(middle)
-	var gable := PackedVector2Array([Vector2(-217, -194), Vector2(0, -298),
-			Vector2(217, -194), Vector2(217, 24), Vector2(-217, 24)])
-	BoardArt._fill(ci, gable, Color("a3592f"), 5)
-	for i in range(-4, 5):
-		var x := 45 * i
-		var top := -285.0 + absf(x) * .48
-		ci.draw_line(Vector2(x, top), Vector2(x, -50), Color("723e21"), 3, true)
-		ci.draw_line(Vector2(x + 3, top), Vector2(x + 3, -50), Color("dc8d52"), 2, true)
-	var roof := PackedVector2Array([Vector2(-236, -185), Vector2(0, -295), Vector2(236, -185)])
-	ci.draw_polyline(roof, INK, 33, true)
-	ci.draw_polyline(roof, CHERRY, 25, true)
-	ci.draw_polyline(Transform2D(0, Vector2(0, -7)) * roof, Color("f9995a"), 4, true)
-	ci.draw_polyline(Transform2D(0, Vector2(0, 9)) * roof, Color("791c1a"), 5, true)
-	for side: int in [-1, 1]:
-		Art.stud(ci, Vector2(side * 222, -191), 8)
-		Art.icon(ci, "bluebells", side * 163, -155, 105, 113)
-	ci.draw_circle(Vector2(0, 4), face + 28, Color("421c0e58"), true, -1, true)
-	ci.draw_circle(Vector2.ZERO, face + 28, INK, true, -1, true)
-	ci.draw_circle(Vector2.ZERO, face + 24, GOLD, true, -1, true)
-	ci.draw_circle(Vector2.ZERO, face + 21, PINE, true, -1, true)
-	ci.draw_circle(Vector2.ZERO, face + 6, GOLD, true, -1, true)
-	ci.draw_circle(Vector2.ZERO, face + 3, INK, true, -1, true)
-	ci.draw_circle(Vector2.ZERO, face, Paper.PAPER, true, -1, true)
-	ci.draw_arc(Vector2.ZERO, face - 74, 0, TAU, 96, Color("ead5a0"), 2, true)
-	for hour in range(1, 12):
-		Art.stud(ci, Vector2.UP.rotated(hour * TAU / 12) * (face + 13), 6)
-	ci.draw_set_transform(Vector2.ZERO)
+static func casework(ci: CanvasItem, middle: Vector2) -> void:
+	Dials.print_at(ci, Rect2(0, 0, 508, 560), middle - Vector2(254, 313))
 
 
 static func invitation(ci: CanvasItem, page: Rect2, activity: String, compact: bool) -> void:
@@ -88,9 +59,7 @@ func _draw() -> void:
 	var spread := smoothstep(0., .4, progress)
 	for side: int in [-1, 1]:
 		var x := side * (21 + 43 * spread)
-		Paper.panel(self, Rect2(x - 21, -74, 42, 72), 8, PINE, INK, 3)
-		Paper.panel(self, Rect2(x - 16, -69, 32, 61), 6, Color("26776a"), Color("7dbf95"), 2)
-		Art.stud(self, Vector2(x - 11 * side, -33), 6)
+		Dials.print_at(self, Rect2(616 + side * 36, 255, 48, 80), Vector2(x - 24, -78))
 	Paper.panel(self, Rect2(-58, -8, 116, 12), 5, GOLD, INK, 3)
 	if progress > .27:
 		var up := smoothstep(.27, .75, progress)

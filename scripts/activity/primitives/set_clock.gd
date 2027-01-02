@@ -319,7 +319,7 @@ func show_hint() -> void:
 func _draw() -> void:
 	# The printed face and painted case stay cached while a child turns
 	# the hands. No new drawing or tween is needed while the clock rests.
-	Cuckoo.casework(self, MIDDLE, FACE)
+	Cuckoo.casework(self, MIDDLE)
 	_draw_page()
 	var font := UiStyle.font()
 	for i in 60:

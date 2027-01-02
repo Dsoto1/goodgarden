@@ -4,6 +4,7 @@ extends RefCounted
 const Paint := preload("res://scripts/activity/activity_art.gd")
 const Letter := preload("res://scripts/activity/literacy_art.gd")
 const Book := preload("res://scripts/ui/storybook.gd")
+const Dials := preload("res://scripts/activity/dials.gd")
 const Story := preload("res://scripts/activity/story_paint.gd")
 
 const CENTER := Vector2(368, 280)
@@ -104,36 +105,12 @@ static func traveller(piece: DragPiece, sea: bool) -> void:
 
 
 static func compass(ci: CanvasItem) -> void:
-	# A brass bezel with a two-tone enamel needle. Never give away the
-	# requested direction on a reading map, even when the voice is on.
-	ci.draw_circle(DIAL + Vector2(3, 6), 113, Color("401e1966"), true, -1., true)
-	ci.draw_circle(DIAL, 112, OAK, true, -1., true)
-	ci.draw_circle(DIAL, 109, GOLD, true, -1., true)
-	ci.draw_circle(DIAL, 103, LIGHT, true, -1., true)
-	ci.draw_circle(DIAL, 101, TEAL, true, -1., true)
-	for offset in 4:
-		var point := DIAL + Vector2.UP.rotated((offset + .5) * PI * .5) * 82.
-		ci.draw_circle(point, 4., GOLD, true, -1., true)
-	ci.draw_circle(DIAL, 61, GOLD, true, -1., true)
-	ci.draw_circle(DIAL, 58, LIGHT, true, -1., true)
-	Icon.dashes(ci, DIAL, 54, 32, .13, [OAK], 5)
-	for i in 8:
-		var d := Vector2.UP.rotated(i * TAU / 8.)
-		var w := d.orthogonal() * (11 if i % 2 == 0 else 6)
-		var tip := DIAL + d * (54 if i % 2 == 0 else 38)
-		var tint := Color("cd3d2c") if i == 0 else (TEAL if i % 2 == 0 else GOLD)
-		for sign_x: int in [-1, 1]:
-			ci.draw_colored_polygon(PackedVector2Array([DIAL, DIAL + w * sign_x, tip]), tint if sign_x > 0 else tint.lightened(.3))
-		if i % 2 == 0:
-			var mark := DIAL + d * 81 - Vector2(18, -10)
-			ci.draw_string(UiStyle.font(), mark, "NESW"[i / 2], HORIZONTAL_ALIGNMENT_CENTER, 36, 30, LIGHT)
-	ci.draw_circle(DIAL, 10, OAK, true, -1., true)
-	ci.draw_circle(DIAL, 7, GOLD, true, -1., true)
-	ci.draw_circle(DIAL - Vector2(2, 2), 3, LIGHT, true, -1., true)
+	# The brass compass always points north. Keep word-only routes independent.
+	Dials.print_at(ci, Rect2(516, 4, 248, 248), DIAL - Vector2(124, 124))
 
 
 static func instruction(ci: CanvasItem, d: Vector2, n: int) -> void:
-	Letter.bevel(ci, Rect2(CARD - Vector2(104, 96), Vector2(208, 198)), GOLD, 5., 16.)
+	Dials.print_at(ci, Rect2(531, 344, 218, 211), CARD - Vector2(109, 101))
 	var center := CARD - Vector2(0, 28)
 	var wing := d.orthogonal()
 	var arrow := PackedVector2Array([
