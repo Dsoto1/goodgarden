@@ -4,15 +4,17 @@
 
 **To try the walk today**, open **Parent Academy → Try a day → Creation & Home → Mon 8 → Morning → Open day 8**. This opens a sample garden. The child’s garden stays where they left it. Farm Road opens on the second Monday even if the child missed a letter.
 
+[Updated 2 January 2027](LITTLE_GARDEN.md) · The sign now waits south of both gardens. The original tour and checks below predate the move.
+
 ## At the cottage
 
 Hannah asks, “Can you spot the windmill?” Tap **Walk there** and the child walks out of the cottage, round the beds and up the lane. **Go by map** takes the quick way. **Later** leaves the morning open.
 
-| Hannah’s letter | A red barn beside the porch |
+| Hannah’s letter | A red barn past both gardens |
 | --- | --- |
-| ![Hannah’s invitation with three choices](farm-road/letter.jpg) | ![The Farm sign to the right of the blue front door](farm-road/porch.jpg) |
+| ![Hannah’s invitation with three choices](farm-road/letter.jpg) | ![The Farm sign at the bend beyond both gardens](little-garden/south.webp) |
 
-Outside, tap the **red barn on the Farm sign** or follow the tracks with short taps. A tap on the ground replaces the rest of a sign walk. It’s fine to change your mind, stop for the sheep or go home early.
+Outside, follow the wheel tracks south between the gardens. At the bend, tap the **red barn on the Farm sign** or follow the tracks with short taps. A tap on the ground replaces the rest of a sign walk. It’s fine to change your mind, stop for the sheep or go home early.
 
 ## Up the hill
 
@@ -50,7 +52,7 @@ The wheels leave grooves in snow. Turning off motion keeps the sails still. This
 - Walk the lane with one finger on a physical tablet. Check the return at the bottom of the screen, the two signs, the bank near the drover and the approach to the cottage after rain.
 - Keep the lane open for fingers. The warm-weather flowers share a MultiMesh. The wheel marks use the existing terrain shader and road data. Only the sails of the existing mill turn, gated by visibility and reduced motion. No new background simulation or save format.
 
-## Checks
+## Original checks for `144f6c5`
 
 Godot 4.3 ran **10,579 checks including the count guard, 0 failures**. Content validation covered 226 activities, 253 days and 10 dialogues. [Branch checks](https://github.com/Dsoto1/goodgarden/actions/runs/53027731227) · [Main checks and web build](https://github.com/Dsoto1/goodgarden/actions/runs/53028552753) · [Playtest publication](https://github.com/Dsoto1/toshiroplay/actions/runs/53029190145).
 

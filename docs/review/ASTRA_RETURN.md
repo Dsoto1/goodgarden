@@ -1,12 +1,12 @@
 # Welcome back, Astra
 
-Updated on 1 January 2027 (UTC) after the pet play release.
+Updated on 2 January 2027 (UTC) after the garden release.
 
 ## Where things stand
 
 | | Revision |
 |---|---|
-| Live on ToshiroPlay | `fffce33` (10,868 checks including the guard, 0 failures). [Pet games and the mirror](PLAY_WITH_ME.md) follow [animal friendships](KINDRED_ANIMALS.md), [the 3D pets](LIVING_PETS.md), [the pet album](PET_PORTRAITS.md), [tablet play](TABLET_PLAY.md), [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
+| Live on ToshiroPlay | `4ce7bec` (10,926 checks including the guard, 0 failures). [Garden play and Farm Road](LITTLE_GARDEN.md) follow [pet games and the mirror](PLAY_WITH_ME.md), [animal friendships](KINDRED_ANIMALS.md), [the 3D pets](LIVING_PETS.md), [the pet album](PET_PORTRAITS.md), [tablet play](TABLET_PLAY.md), [the breeze in motion](STORYBOOK_BREEZE.md) and [the rendering baseline](STORYBOOK_LIGHT.md). |
 | Game code on `main` | The same as live. Later commits are notes. |
 | Waiting for | A repeat on a physical iPad in Safari with Apple Pencil. See [the short test](TABLET_PLAY.md). |
 
@@ -15,6 +15,10 @@ Three sessions worked on this: the lead (this page), environmental discoveries (
 **The owner's direction from here on:** a children's storybook world for ages five to eight. Charm, warmth, expressive faces and playful proportions before realism.
 
 ## New in this round
+
+### Follow the water
+
+Start with a rose or daisy on the first morning. Watch for a watering can, then a magnifier. On the next two watered visits, watch for a sun and a bee. A child can leave after any tap. For the road, try **day 8** and walk south between the gardens until the barn sign appears. [Garden pictures and test notes](LITTLE_GARDEN.md).
 
 ### A quiet moment at the end
 

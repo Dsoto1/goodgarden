@@ -29,6 +29,14 @@ Less motion version; read-aloud never speaks a name the child typed.
 
 ---
 
+## A child’s own garden
+
+[Playable from 2 January 2027](../review/LITTLE_GARDEN.md). The first tap on a thirsty bed does the useful work. The earth darkens, the plant nods under the drops and the picture changes. Leave it there, or tap again to see what is happening underground. With Less Motion the can holds a pouring pose.
+
+Use the three little mounds for three touches. The child can count them in any order. Every touch does something and finished spots stay finished. Once all three answer, one short line explains what changed. A new day brings the next discovery after watering. No streak or score. If the child spends a week feeding the hens, the plants wait. At harvest a bouquet goes into the child’s hands, and beans, strawberries or a pumpkin appear on the supper table that day.
+
+Let the gardens have their own space. Leave the corner open, let wheel tracks suggest a walk south and save the barn sign for the other side of both gardens.
+
 ## 1. My pets
 
 ### A stick on the path
