@@ -7,6 +7,8 @@ extends Node3D
 ## a sprout, a leafy plant, then in bloom. Flowers go into the child's bunch
 ## (to give away); beans, strawberries and pumpkins are for supper.
 
+const Feedback := preload("res://scripts/world/plot_feedback.gd")
+const PEEK := ["Tap again to see the roots.", "Tap again to find the sunshine.", "Tap again to meet a bee."]
 ## kind: [name, where its pouch waits (anchor, offset), what it gives, colour].
 const KINDS := {
 	"sunflower": ["sunflowers", "monastery_arrive", Vector3(3.7, 0, 1.4), "flowers", "flower_yellow"],
@@ -21,8 +23,8 @@ const KINDS := {
 ## Gardeners can begin on the first morning without collecting a pouch.
 ## These are home varieties, separate from the eight finds in the journal.
 const HOME_FLOWERS := {
-	"daisy": ["daisies", "flower", "flower_white"],
-	"rose": ["pink roses", "bouquet", "flower_pink"],
+	"daisy": ["daisies", "daisy", "flower_white"],
+	"rose": ["pink roses", "rose", "flower_pink"],
 }
 const BACK := 8.64
 const FRONT := 10.98
@@ -163,22 +165,26 @@ func _use(k: int) -> void:
 			WorldState.set_fact(_fact(k, "planted_day"), Days.current_day)
 			WorldState.set_fact(_fact(k, "watered_day"), -1)
 			AudioService.play("place")
-			_say(tr("You planted %s. Water them every day, and see them grow!") % tr(crop_name(chosen)))
-			sync())
+			sync()
+			Feedback.plant(_plots[k])
+			_say(tr("You planted %s! Tap the soil to water them.") % tr(crop_name(chosen))))
 		return
 	if stage(k) >= 3:
 		_harvest(k, kind)
 		return
 	if int(WorldState.get_fact(_fact(k, "watered_day"), -1)) == Days.current_day:
-		_say(tr("You've watered it today. Come back tomorrow to see it grow!"))
+		# A quick second tap belongs to the pour. Another deliberate
+		# visit opens the cutaway, without consuming a day or more water.
+		if Time.get_ticks_msec() >= int(_plots[k].get_meta(&"peek_after", 0)):
+			get_tree().call_group("main", "open_garden_window", kind, stage(k))
 		return
 	WorldState.set_fact(_fact(k, "watered_day"), Days.current_day)
 	WorldState.set_fact(_fact(k, "waters"), int(WorldState.get_fact(_fact(k, "waters"), 0)) + 1)
 	AudioService.play("place")
-	if not Settings.get_value("reduced_motion"):
-		preload("res://scripts/world/friendship_garden.gd").sprinkle(_plots[k])
-	_say(tr("Drip, drip. The %s drink it up. Come back tomorrow!") % tr(crop_name(kind)))
 	sync()
+	_plots[k].set_meta(&"peek_after", Time.get_ticks_msec() + 420)
+	Feedback.water(_plots[k])
+	_say(tr("Watered!") + " " + tr(PEEK[stage(k)]))
 
 
 ## The potting shed borrows a bloom, never a flower from the child's hands.
@@ -210,13 +216,15 @@ func _harvest(k: int, kind: String) -> void:
 		_visits.follow_bunch()
 		_say(tr("You picked a bunch of %s! Who will you give them to?") % tr(crop_name(kind)))
 	else:
-		_say(tr("You picked %s! They're for supper tonight.") % tr({"pumpkin": "a big pumpkin", "beans": "a basket of beans", "strawberries": "a bowl of strawberries"}[gives]), 4.5)
+		WorldState.set_fact("home.harvest." + gives, Days.current_day)
+		_say(tr("You picked %s! Look on the table at home.") % tr({"pumpkin": "a big pumpkin", "beans": "a basket of beans", "strawberries": "a bowl of strawberries"}[gives]), 4.5)
 	AudioService.play("pet")
 	var ref := "grew_" + kind
 	if not Journal.has_entry("found", ref):
 		Journal.add("found", tr("I grew %s in my garden at home.") % tr(crop_name(kind)), ref)
 	WorldState.set_fact(_fact(k, "kind"), "")
 	sync()
+	Feedback.picked(_plots[k])
 
 
 ## Shows each bed as it is: empty soil, seeds, a sprout, a leafy plant, or in bloom.
@@ -231,23 +239,27 @@ func sync() -> void:
 		var kind := _planted(k)
 		var s := stage(k)
 		var wet := not kind.is_empty() and int(WorldState.get_fact(_fact(k, "watered_day"), -1)) == Days.current_day
-		var target := it.get_node("PlantTap") as CollisionShape3D
-		target.set_deferred("disabled",kind.is_empty())
-		var top := 1.77 if s==3 and kind=="sunflower" else (1.27 if s==3 else (.49 if s==1 else .97))
-		target.position.y = top*.5
-		(target.shape as BoxShape3D).size.y = top
+		var previous := it.prompt
 		if kind.is_empty():
 			it.prompt = "Plant a seed"
 			it.icon = "seedling"
+		elif s == 3:
+			it.prompt = tr("Pick %s") % tr(crop_name(kind))
+			it.icon = icon(kind)
+		elif wet:
+			it.prompt = tr(["Find the roots", "Find the sun", "Help a bee"][s])
+			it.icon = ["lens", "sun", "bee"][s]
 		else:
-			var action := "Pick %s" if s == 3 else ("Look at %s" if wet else "Water %s")
-			it.prompt = tr(action) % tr(crop_name(kind))
-			it.icon = icon(kind) if s == 3 or wet else "water"
+			it.prompt = tr("Water %s") % tr(crop_name(kind))
+			it.icon = "water"
+		if it == Interaction.focused and it.prompt != previous:
+			Interaction.focus_changed.emit(it)
 		var soil := root.get_node("Soil") as MeshInstance3D
 		soil.material_override = Palette.mat("soil_dark" if wet else "soil")
 		# Watering one seed shouldn't rebuild its neighbours.
 		var growth := kind + str(s)
 		if plant.get_meta("growth", "") != growth:
+			preload("res://scripts/world/plot_touch.gd").fit(it, kind, s)
 			for c in plant.get_children():
 				c.free()
 			plant.set_meta("growth", growth)

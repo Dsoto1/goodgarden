@@ -2,12 +2,17 @@ extends Node3D
 ## A little result of today's kitchen work. Recreate it from the same
 ## calendar and daily facts as the activity, including after a reload.
 
+const HARVEST := ["pumpkin", "beans", "strawberries"]
 var _last := Vector4i(-1, 0, 0, 0)
 
 
 func sync(table_set: bool, eggs_collected: bool) -> void:
 	var extra_roll := int(WorldState.get_fact("home.three_rolls_day", -1)) == Days.current_day
-	var state := Vector4i(Days.current_day, int(table_set), int(eggs_collected), int(extra_roll))
+	var bowl := 0
+	for i in HARVEST.size():
+		if int(WorldState.get_fact("home.harvest." + HARVEST[i], -1)) == Days.current_day:
+			bowl |= 1 << i
+	var state := Vector4i(Days.current_day, int(table_set), int(eggs_collected), int(extra_roll) | (bowl << 1))
 	if state == _last:
 		return
 	_last = state
@@ -17,6 +22,8 @@ func sync(table_set: bool, eggs_collected: bool) -> void:
 		_serve("home_set_table", extra_roll)
 	if eggs_collected:
 		_serve("home_eggs")
+	if bowl:
+		_from_garden(bowl)
 
 
 func _serve(job: String, extra_roll := false) -> void:
@@ -92,3 +99,37 @@ func _cake(parent: Node3D, at: Vector3) -> void:
 		MeshKit.sphere(parent, 0.019, slice, "awning_red", Vector3(1, 0.52, 2.1)).rotation.y = a
 		MeshKit.sphere(parent, 0.016, slice - radial * 0.006 + Vector3.UP * 0.005, "dough", Vector3(1, 0.51, 2.15)).rotation.y = a
 	MeshKit.sphere(parent, 0.024, at + Vector3.UP * 0.126, "awning_red")
+
+
+## Behind the three glasses, clear of the vase and the bread plate.
+## One shallow bowl for the day, even after picking several beds.
+func _from_garden(crops: int) -> void:
+	var bowl := get_node_or_null("Harvest") as Node3D
+	if bowl:
+		bowl.show()
+		if bowl.get_meta("crops") == crops:
+			return
+		bowl.free()
+	bowl = Node3D.new()
+	bowl.name = "Harvest"
+	bowl.position = Vector3(1.60, .865, -1.766)
+	bowl.set_meta("crops", crops)
+	add_child(bowl)
+	MeshKit.cylinder(bowl, .139, .086, .071, Vector3.UP * .036, "cloth_blue", 18)
+	MeshKit.cylinder(bowl, .143, .141, .014, Vector3.UP * .076, "cloth_cream", 18)
+	if crops & 1:
+		var c := Vector3(-.035, .127, 0)
+		for j in 8:
+			var a := j * TAU / 8
+			MeshKit.sphere(bowl, .045, c + Vector3(cos(a),0,sin(a)) * .039, "cloth_gold", Vector3(1,1.45,1), 7, 4)
+		MeshKit.cylinder(bowl, .011, .015, .05, c + Vector3.UP * .077, "pine", 6)
+	if crops & 2:
+		for j in 3:
+			var spot := Vector3(-.055 + j * .042, .121, -.061)
+			MeshKit.capsule(bowl, .021, .159, spot, "leaf_light").rotation.z = -.85 + j * .16
+	if crops & 4:
+		for j in 4:
+			var c := Vector3(.073 + (j % 2) * .031, .103 + (j % 2) * .039, -.05 + j * .037)
+			MeshKit.sphere(bowl, .039, c, "cloth_red", Vector3(1,1.14,1), 8, 4)
+			MeshKit.sphere(bowl, .028, c + Vector3.UP * .037, "leaf", Vector3(1,.35,1), 6, 3)
+	StaticBatch.bake_accessories(bowl)

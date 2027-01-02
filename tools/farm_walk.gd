@@ -68,6 +68,16 @@ func _ready() -> void:
 	measure = true
 	await _shot("porch")
 	if "--signs" in args:
+		# The sign is a discovery past both gardens. From the door the
+		# only way to see it is to follow the cart tracks first.
+		await _go(Vector3(3.25, 0, 5.19))
+		await _go(Vector3(5.67, 0, 5.4))
+		await _shot("corner")
+		await _go(Vector3(6.28, 0, 8.1))
+		await _go(Vector3(6.25, 0, 11.5))
+		await _shot("gardens")
+		await _go(Vector3(5.30, 0, 13.3))
+		await _shot("bend")
 		await _post("Signpost_farmlands", "farmlands_arrive")
 		if not failed:
 			await _shot("lane")

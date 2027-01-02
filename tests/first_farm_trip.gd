@@ -28,6 +28,8 @@ static func run(suite: Node, main: Main) -> void:
 	Days.start_day(8)
 	await suite.frames(3)
 	suite.check(Discovery.map_unlocked() and farm.visible and Roads.place_open("farmhouse"), "Monday opens the farm, the kitchen and a way back even after a quiet week")
+	var sign := barn.find_children("*", "Interactable", false, false)[0] as Interactable
+	suite.check(barn.visible and sign.is_available() and not sign.is_in_group(HappeningHints.GROUP), "on Monday the wheel tracks invite a discovery without an edge arrow")
 	suite.check(nest.is_visible_in_tree() and feed.is_visible_in_tree() and not wheat.is_visible_in_tree(), "a hen and the cows come first")
 	var path := NavigationServer3D.map_get_path(world.get_world_3d().navigation_map, world.anchor("home_door").global_position, entry, true)
 	suite.check(path.size() > 1 and path[-1].distance_to(entry) < 1.0, "Farm Road connects the home doorstep to the farm on the first morning")
@@ -108,9 +110,32 @@ static func run(suite: Node, main: Main) -> void:
 		map.close()
 	await suite.wait(.45)
 	suite.check(world.player.global_position.distance_to(world.anchor("home_door").global_position) < 1, "one tap returns to the cottage")
+	await _find_sign(suite, world, barn)
 	await _by_sign(suite, world, barn, entry)
 	await _by_sign(suite, world, cottage, world.anchor("home_door").global_position)
 	Settings.set_value("reduced_motion", calm)
+
+
+## A sign that sits past the beds can be reached with short ground taps.
+static func _find_sign(suite: Node, world: World, barn: Node3D) -> void:
+	var child := world.player
+	var camera := world.rig.camera
+	var miriam := world.regions.garden as GardenRegion
+	var south := maxf(SeedGarden.FRONT, miriam.global_position.z + GardenRegion.SOUTH)
+	suite.check(barn.global_position.z > south + 3.0 and not camera.is_position_in_frustum(barn.global_position + Vector3.UP * 1.49), "the barn sign waits south of both gardens, out of the doorway view")
+	var clear := true
+	for mark: Vector2 in [Vector2(3.25, 5.19), Vector2(5.67, 5.4), Vector2(6.28, 8.1), Vector2(6.25, 11.5), Vector2(5.30, 13.3)]:
+		var point := Vector3(mark.x, Terrain.height(mark.x, mark.y), mark.y)
+		var pos := camera.unproject_position(point)
+		clear = clear and camera.is_position_in_frustum(point) and not child._thing_at(pos)
+		child._pointer_at(pos)
+		for frame in 160:
+			await child.get_tree().physics_frame
+			if child.walk_goal() == null:
+				break
+		await suite.frames(12)
+		clear = clear and child.global_position.distance_to(point) < .72
+	suite.check(clear, "the path between the two gardens takes taps all the way to the bend")
 
 
 static func _by_sign(suite: Node, world: World, post: Node3D, end: Vector3) -> void:
@@ -121,18 +146,22 @@ static func _by_sign(suite: Node, world: World, post: Node3D, end: Vector3) -> v
 	var pick := child._thing_at(tap)
 	suite.check(camera.is_position_in_frustum(point) and pick and pick.get_parent() == post, "the painted board answers from the path at " + post.name)
 	child._pointer_at(tap)
+	var south := child.global_position.z
 	var crossed := false
 	var jump := 0.
 	var last := camera.global_rotation.y
 	for i in 1740:
 		await child.get_tree().physics_frame
 		var p := child.global_position
+		south = minf(south, p.z)
 		if p.z > 33. and p.z < 34. and absf(p.x - 2.) < .8:
 			crossed = true
 		jump = maxf(jump, absf(wrapf(camera.global_rotation.y - last, -PI, PI)))
 		last = camera.global_rotation.y
 		if child.walk_goal() == null:
 			break
+	if post.name == "Signpost_farmlands":
+		suite.check(south > SeedGarden.FRONT, "the barn sign takes the child straight up the hill without walking back to the porch")
 	suite.check(crossed and rad_to_deg(jump) < 3., "the child follows the bend without a camera flip at " + post.name)
 	suite.check(child.global_position.distance_to(end) < .65 and GameState.is_exploring(), "the walk finishes without a map or conversation from " + post.name)
 	await suite.frames(8)

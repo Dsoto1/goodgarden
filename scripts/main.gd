@@ -738,6 +738,14 @@ func open_rose_window() -> void:
 	p.show_workshop()
 
 
+func open_garden_window(kind: String, stage: int) -> void:
+	if not GameState.is_exploring():
+		return
+	var view := preload("res://scripts/ui/garden_window.gd").new()
+	_overlay_root.add_child(view)
+	view.begin(kind, stage, tr(SeedGarden.crop_name(kind)), SeedGarden.icon(kind))
+
+
 func open_seed_picker(kinds: Array, on_pick: Callable) -> void:
 	var p := SeedPickerPanel.new()
 	_overlay_root.add_child(p)

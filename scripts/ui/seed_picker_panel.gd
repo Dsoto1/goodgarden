@@ -16,7 +16,7 @@ func show_seeds(kinds: Array, on_pick: Callable) -> void:
 		var b := Icon.Tile.new(SeedGarden.icon(kind), words)
 		b.set_meta(&"spoken", words)
 		b.caption_inset = 15.0
-		b.custom_minimum_size = Vector2(202, 130 if kinds.size() > 8 else 176)
+		b.custom_minimum_size = Vector2(272, 252) if kinds.size() <= 3 else Vector2(202, 130 if kinds.size() > 8 else 176)
 		b.pressed.connect(func() -> void:
 			close()
 			on_pick.call(kind))

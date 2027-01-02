@@ -134,7 +134,10 @@ func _say(text: String) -> void:
 ## A signpost where the road leaves the valley (or the road it branches from).
 func _signpost(i: int) -> void:
 	if i == FARM:
-		_signs["farmlands"] = Fingerposts.place(self, Vector3(4.46,0,3.32), true)
+		# Let the wheel tracks lead south between the gardens. The barn
+		# appears on the east verge only after the last beds.
+		var bend := spot(FARM, 4.85, -BESIDE)
+		_signs["farmlands"] = Fingerposts.place(self, bend.pos, true)
 		var back := Fingerposts.place(self, Vector3(-17.25,Terrain.site_level("farmlands"),71.3), false)
 		_along.append([back, FARM, 0.0])
 		var edges := Node3D.new()
@@ -195,9 +198,10 @@ func sync_ways() -> void:
 	for place: String in _signs:
 		var post: Node3D = _signs[place]
 		post.visible = Roads.place_open(place)
-		# A new way out is worth a look on its first day (HappeningHints).
+		# Hannah's letter offers a guided walk. For a child who chooses
+		# to explore, the cart tracks are enough without a screen arrow.
 		var sign: Interactable = post.find_children("*", "Interactable", false, false)[0]
-		if _opened_today(place):
+		if place != "farmlands" and _opened_today(place):
 			HappeningHints.register(sign, "road")
 		else:
 			sign.remove_from_group(HappeningHints.GROUP)

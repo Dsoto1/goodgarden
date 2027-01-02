@@ -171,6 +171,10 @@ func _on_fact_changed(key: String, _value: Variant) -> void:
 	# them. A smile should never rebuild the orchard and the child's beds.
 	if key.begins_with("bond.") or key.begins_with("friendship.heard.") or key.begins_with(VillageStories.SAID) or key == "valley.free_play":
 		return
+	# SeedGarden draws its own beds after the last fact in a planting
+	# or watering. None of the regions or jobs use these private keys.
+	if key.begins_with("garden.plot"):
+		return
 	# Activity counters and personal history can unlock jobs, but only
 	# the associated world effects (a bed, a sign, etc.) change scenery.
 	if key.get_slice(".", 0) not in ["activity", "npc", "player", "play", "discovery", "stars", "invitation"]:

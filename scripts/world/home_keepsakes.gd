@@ -66,7 +66,7 @@ func build() -> void:
 		_frames[catches[i]] = frame
 	Days.day_started.connect(func(_d: int) -> void: sync())
 	WorldState.fact_changed.connect(func(key: String, _v: Variant) -> void:
-		if key.begins_with("fish.") or key.begins_with("eggs.found.") or key.begins_with("garden."):
+		if key.begins_with("fish.") or key.begins_with("eggs.found."):
 			sync())
 	Journal.entry_added.connect(func(_e: Dictionary) -> void: sync())
 	sync()

@@ -31,7 +31,10 @@ static func place(holder: Node3D, at: Vector3, barn: bool) -> Node3D:
 	var it := Interactable.create(post, Vector3.ZERO, prompt, func() -> void:
 		var world := holder.get_parent() as World
 		if world and Roads.place_open("farmlands"):
-			world.player.walk_along(route(world, barn))
+			var lane := route(world, barn)
+			# The sign stands beyond the beds. Join at the foot of
+			# the hill, without doubling back to the cottage.
+			world.player.walk_along(lane.slice(Roads.CART_TURN.size()) if barn else lane)
 	, .21, 1.68)
 	it.leaves_room = true
 	it.icon = "cow" if barn else "home"
@@ -50,7 +53,7 @@ static func route(world: World, to_farm: bool) -> PackedVector3Array:
 	lane.append(world.anchor("farmlands_arrive").global_position)
 	if not to_farm:
 		lane.reverse()
-	# Skip our own doorstep, already just beside the sign.
+	# Omit the starting doorstep. The letter leads there first.
 	return lane.slice(1)
 
 
