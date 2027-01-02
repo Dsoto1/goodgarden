@@ -18,21 +18,28 @@ extends ActivityStep
 ## Feedback keys: "turn_it", "wrong_shape", "all_good".
 ## Result: {"shapes": int, "turns": int}
 
-const TRAY_Y := 470.0
+const Workshop := preload("res://scripts/activity/builder_art.gd")
+const Visit := preload("res://scripts/activity/builder_visit.gd")
+const TRAY_Y := 450.0
+const PIECE_SCALE := 0.98
 ## How many quarter turns bring each shape back to looking the same.
 const SYMMETRY := {"shape_square": 1, "shape_circle": 1, "shape_rect": 2, "shape_triangle": 4, "shape_semicircle": 4}
 
 var outlines: Array[DropSlot] = []
 var pieces: Array[DragPiece] = []
 var turns := 0
+var subject := ""
+var visitor: Visit
 
 
 func _build() -> void:
+	subject = str(context.get("activity_id", ""))
 	var default_size := vec(config.get("size"), Vector2(100, 100))
 	for spec: Dictionary in config.get("shapes", []):
 		var kind := str(spec["kind"])
 		var s := vec(spec.get("size"), default_size)
 		var slot := DropSlot.create(kind, s, {"turn": int(spec.get("turn", 0)) % 4})
+		slot.data["project"] = subject
 		slot.pivot_offset = s / 2.0
 		slot.rotation = PI / 2.0 * int(slot.data["turn"])
 		slot.set_center(vec(spec.get("pos")))
@@ -45,20 +52,23 @@ func _build() -> void:
 		kinds.append({"kind": str(k), "size": default_size, "turn": 0})
 	# Each piece starts turned away from how it fits (a quarter turn or three,
 	# which never looks the same for a rectangle; squares and circles can't be
-	# turned wrong). Pieces sit side by side in the tray, by their real widths.
+	# turned wrong). Leave room for the long side in either
+	# orientation. Otherwise a turned table overlaps its neighbour.
 	var widths: Array[float] = []
 	var total := 0.0
 	for i in kinds.size():
 		var start := (int(kinds[i]["turn"]) + 1 + (i % 2) * 2) % 4
 		kinds[i]["start"] = start
 		var s: Vector2 = kinds[i]["size"]
-		widths.append(s.x if start % 2 == 0 else s.y)
+		widths.append(maxf(s.x, s.y))
 		total += widths[i]
 	var spacing := clampf((BOARD_SIZE.x - 100 - total) / maxf(kinds.size() - 1, 1), 4.0, 40.0)
 	var x := (BOARD_SIZE.x - total - spacing * (kinds.size() - 1)) / 2.0
 	for i in kinds.size():
 		var spec := kinds[i]
-		var p := DragPiece.create(str(spec["kind"]), spec["size"] * 0.98, {"turn": int(spec["start"])})
+		var p := DragPiece.create(str(spec["kind"]), spec["size"] * PIECE_SCALE, {"turn": int(spec["start"])})
+		p.data["project"] = subject
+		p.data["plain"] = true
 		p.pivot_offset = p.size / 2.0
 		p.rotation = PI / 2.0 * int(p.data["turn"])
 		p.home = Vector2(x + widths[i] / 2.0, TRAY_Y) - p.size / 2.0
@@ -70,6 +80,11 @@ func _build() -> void:
 		p.grabbed.connect(_cancel_pick)
 		add_child(p)
 		pieces.append(p)
+	if Workshop.PROJECTS.has(subject):
+		visitor = Visit.new()
+		visitor.subject = subject
+		visitor.split_wall = outlines.size() == 5
+		add_child(visitor)
 	queue_redraw()
 
 
@@ -94,9 +109,14 @@ func turn(p: DragPiece) -> void:
 		create_tween().tween_property(p, "rotation", goal, 0.15)
 
 
+## A table and a bench are rectangles, but one cannot fill the other's space.
+func _same_shape(p: DragPiece, slot: DropSlot) -> bool:
+	return p.kind == slot.accepts and p.size.is_equal_approx(slot.size * PIECE_SCALE)
+
+
 ## True when piece `p`, turned as it is, matches `slot`.
 func matches(p: DragPiece, slot: DropSlot) -> bool:
-	if p.kind != slot.accepts:
+	if not _same_shape(p, slot):
 		return false
 	var sym := int(SYMMETRY.get(p.kind, 4))
 	return int(p.data["turn"]) % sym == int(slot.data["turn"]) % sym
@@ -107,21 +127,38 @@ func _on_grabbed(p: DragPiece) -> void:
 		(p.placed_in as DropSlot).take(p)
 
 
+## Taps, dragging and highlights use the same rotated outline. In a square
+## divided into two triangles, prefer the one that matches the piece.
+func _meant(point: Vector2, piece: DragPiece, reach := TAP_REACH) -> DropSlot:
+	for tolerance: float in reach:
+		var best: DropSlot
+		var score := INF
+		for slot in outlines:
+			if slot.is_full():
+				continue
+			var span := slot.size if int(slot.data.turn) % 2 == 0 else Vector2(slot.size.y, slot.size.x)
+			var box := Rect2(slot.center() - span * .5, span)
+			if not box.grow(snap_tolerance * tolerance).has_point(point):
+				continue
+			var distance := slot.center().distance_squared_to(point)
+			if not matches(piece, slot):
+				distance += 1e9
+			if distance < score:
+				score = distance
+				best = slot
+		if best:
+			return best
+	return null
+
+
 func _on_dropped(p: DragPiece) -> void:
-	# The nearest empty outline it is over; where two outlines share a square
-	# (two triangles), the one it matches.
-	var target: DropSlot = null
-	for slot in outlines:
-		if not slot.contents.is_empty() or slot.center().distance_to(p.center()) >= maxf(slot.size.x, slot.size.y) * 0.5 + snap_tolerance * 0.5:
-			continue
-		if target == null or (matches(p, slot) and not matches(p, target)) or (matches(p, slot) == matches(p, target) and slot.center().distance_to(p.center()) < target.center().distance_to(p.center())):
-			target = slot
+	var target := _meant(p.center(), p, DROP_REACH)
 	if target == null:
 		tween_to(p, p.home)
 		return
 	if not matches(p, target):
 		observed.emit("mismatch", {"step": config.get("id", "")})
-		if p.kind == target.accepts:
+		if _same_shape(p, target):
 			say("turn_it", "The shape doesn't sit in the outline yet. Tap it to turn it until it matches.")
 		else:
 			say("wrong_shape", "That shape doesn't fit there. Look at the outline: which shape is the same?")
@@ -130,6 +167,8 @@ func _on_dropped(p: DragPiece) -> void:
 	target.put(p)
 	came_right(p)
 	p.draggable = false
+	# A fixed triangle must let taps through to the other half of its square.
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tween_to(p, target.center() - p.size / 2.0, 0.12)
 	AudioService.play("place")
 	for slot in outlines:
@@ -137,16 +176,22 @@ func _on_dropped(p: DragPiece) -> void:
 			return
 	say("all_good", "Every shape fits in its place.")
 	AudioService.play("step")
+	if visitor:
+		visitor.celebrate(reduced_motion)
+		if subject == "road_footbridge":
+			queue_redraw()
 	finish({"shapes": outlines.size(), "turns": turns})
 
 
 func reset_step() -> void:
+	clear_pick()
 	for slot in outlines:
 		slot.contents.clear()
 		slot.queue_redraw()
 	for p in pieces:
 		p.placed_in = null
 		p.draggable = true
+		p.mouse_filter = Control.MOUSE_FILTER_STOP
 		tween_to(p, p.home)
 	prompt_changed.emit(tr(str(config.get("prompt", ""))))
 
@@ -156,7 +201,7 @@ func show_hint() -> void:
 		if not slot.contents.is_empty():
 			continue
 		for p in pieces:
-			if p.kind == slot.accepts and p.placed_in == null:
+			if _same_shape(p, slot) and p.placed_in == null:
 				# Turn it the right way for the child, and show where it goes.
 				while not matches(p, slot):
 					turn(p)
@@ -169,7 +214,16 @@ func supports_hint() -> bool:
 	return true
 
 
+func result_hold() -> float:
+	if subject == "road_footbridge" and not reduced_motion:
+		return Visit.CROSS_TIME + .65
+	return super.result_hold()
+
+
 func _draw() -> void:
+	if Workshop.PROJECTS.has(subject):
+		Workshop.scene(self, subject, is_done)
+		return
 	# The frame the shapes go into, around the outlines.
 	var area := Rect2()
 	for i in outlines.size():
@@ -186,4 +240,4 @@ func _draw() -> void:
 			# A window frame: thick wood round a pale sky.
 			BoardArt._fill(self, BoardArt._round_rect(area.grow(14), 8), Color("8a5a3a"))
 			BoardArt._fill(self, BoardArt._round_rect(area, 4), Color("dbe9f2"))
-	BoardArt.wood_box(self, Rect2(40, TRAY_Y - 70, BOARD_SIZE.x - 80, 140))
+	BoardArt.wood_box(self, Rect2(40, TRAY_Y - 104, BOARD_SIZE.x - 80, 208))

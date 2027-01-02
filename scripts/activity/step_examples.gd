@@ -66,7 +66,7 @@ static func path(step: ActivityStep) -> PackedVector2Array:
 			for shape: DragPiece in step.pieces:
 				if shape.placed_in == null and shape.kind not in ["shape_square", "shape_circle"]:
 					for frame: DropSlot in step.outlines:
-						if frame.fits(shape) and not frame.is_full() and not step.matches(shape, frame):
+						if step._same_shape(shape, frame) and not frame.is_full() and not step.matches(shape, frame):
 							return [shape.center()]
 		"pour_to_line":
 			for i in step.glasses.size():

@@ -101,7 +101,7 @@ func _fill(step: ActivityStep, part: float) -> void:
 		for i in int(step.outlines.size() * part + 0.5):
 			var slot: DropSlot = step.outlines[i]
 			for p: DragPiece in step.pieces:
-				if p.kind == slot.accepts and p.placed_in == null:
+				if step._same_shape(p, slot) and p.placed_in == null:
 					while not step.matches(p, slot):
 						step.turn(p)
 					_place(p, slot.center())

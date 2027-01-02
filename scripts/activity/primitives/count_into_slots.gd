@@ -27,6 +27,7 @@ extends ActivityStep
 ## Result: {"slots": int, "per_slot": int, "pieces": int} (+ "counts" when given)
 
 const Garden := preload("res://scripts/activity/garden_table.gd")
+const Flock := preload("res://scripts/activity/flock_table.gd")
 
 var holes: Array[DropSlot] = []
 var pieces: Array[DragPiece] = []
@@ -42,6 +43,7 @@ var _watering := false
 var _pots := false
 var _wheat := false
 var _tray := false
+var _flock: Flock
 
 
 func _build() -> void:
@@ -61,13 +63,19 @@ func _build() -> void:
 	for i in positions.size():
 		var given: Array = config.get("counts", [])
 		_counts.append(int(given[i]) if i < given.size() else _per_slot)
+	var total := _needed() + int(config.get("spare", 2))
+	var kind := str(config.get("piece", "bean_seed"))
+	if context.get("activity_id", "") in Flock.LESSONS:
+		_flock = Flock.new(kind, positions.size(), _per_slot, total)
 	for i in positions.size():
 		var f: float = positions[i]
 		var hole := DropSlot.create("hole", Vector2(70, 70) if not _baskets() else Vector2(130, 100))
 		hole.capacity = _counts[i]
 		hole.show_outline = false
 		hole.set_center(Vector2(lerpf(_from, _to, float(f)), _row_y))
-		if _watering:
+		if _flock:
+			_flock.prepare(hole, i)
+		elif _watering:
 			hole.label_area = Rect2(hole.center() + Vector2(-81, -235), Vector2(162, 293))
 		elif _wheat:
 			hole.label_area = Rect2(hole.center() + Vector2(-68, -58), Vector2(136, 102))
@@ -75,12 +83,12 @@ func _build() -> void:
 			hole.label_area = Rect2(hole.center() + Vector2(-57, -45), Vector2(114, 110))
 		add_child(hole)
 		holes.append(hole)
-	var total := _needed() + int(config.get("spare", 2))
-	var kind := str(config.get("piece", "bean_seed"))
 	for i in total:
 		# Rolls and hay bundles are a little bigger than seeds and drops.
 		var p := DragPiece.create(kind, Vector2(40, 30) if _baskets() else Vector2(30, 22), {"plain": _counts.max() > 5})
-		if _watering:
+		if _flock:
+			_flock.supply(p, i, total)
+		elif _watering:
 			p.reshape(Vector2(46, 55))
 			p.data["plain"] = true
 			p.home = Garden.tray_home(i, total, 565., 75.) - p.size * .5
@@ -132,6 +140,8 @@ func _bowl_offset(i: int, total: int) -> Vector2:
 
 
 func reset_step() -> void:
+	clear_pick()
+	_hint_slot = null
 	clear_sum()
 	for h in holes:
 		h.contents.clear()
@@ -139,7 +149,10 @@ func reset_step() -> void:
 	for p in pieces:
 		p.placed_in = null
 		p.draggable = true
-		if _watering:
+		if _flock:
+			p.mouse_filter = Control.MOUSE_FILTER_STOP
+			_flock.unplace(p)
+		elif _watering:
 			p.mouse_filter = Control.MOUSE_FILTER_STOP
 			p.reshape(Vector2(46, 55))
 		elif _tray:
@@ -163,8 +176,11 @@ func show_hint() -> void:
 
 func _on_grabbed(p: DragPiece) -> void:
 	if p.placed_in is DropSlot:
-		(p.placed_in as DropSlot).take(p)
-		_layout_hole_contents()
+		var previous := p.placed_in as DropSlot
+		previous.take(p)
+		_layout_hole_contents(previous)
+		if _flock:
+			_flock.unplace(p)
 	if _tray:
 		p.reshape(Vector2(48, 57) if _wheat else Vector2(42, 41))
 	queue_redraw()
@@ -174,8 +190,11 @@ func _on_dropped(p: DragPiece) -> void:
 	var target: DropSlot = null
 	for h in holes:
 		if h.near(p.center(), snap_tolerance * 0.6):
-			target = h
-			break
+			# Neighbouring pens can share a finger's reach on a small tablet.
+			if not target or p.center().distance_squared_to(h.center()) < p.center().distance_squared_to(target.center()):
+				target = h
+			if not _flock:
+				break
 	if target == null:
 		tween_to(p, p.home)
 		return
@@ -190,7 +209,9 @@ func _on_dropped(p: DragPiece) -> void:
 		_rejected.erase(p)
 		observed.emit("self_correction", {"step": config.get("id", "")})
 	target.put(p)
-	if _watering:
+	if _flock:
+		_flock.put(target, reduced_motion)
+	elif _watering:
 		# A drink stays with its plant. A tap on this very drop can
 		# still give the next drink to a thirsty plant.
 		p.draggable = false
@@ -204,21 +225,25 @@ func _on_dropped(p: DragPiece) -> void:
 	# Count along out loud: "one", "two", "three"...
 	AudioService.narrate(count_word(target.contents.size()))
 	_hint_slot = null
-	_layout_hole_contents()
+	_layout_hole_contents(target, target.contents.size() - 1)
 	queue_redraw()
 	_check()
 
 
-func _layout_hole_contents() -> void:
-	for h in holes:
-		for i in h.contents.size():
-			var spot := h.center() + _dimple(i, _count_of(h))
-			tween_to(h.contents[i], spot - h.contents[i].size / 2.0, 0.15)
+## Never restart the tweens for the whole flock when one lamb settles.
+func _layout_hole_contents(h: DropSlot, start := 0) -> void:
+	for i in range(start, h.contents.size()):
+		var at := _dimple(i, _count_of(h))
+		if _flock:
+			_flock.settle(h.contents[i], i, h.capacity, at)
+		tween_to(h.contents[i], h.center() + at - h.contents[i].size / 2.0, 0.15)
 
 
 ## Where the i-th of n pieces sits in a place: round a small circle, or in
 ## two rows across a basket.
 func _dimple(i: int, n: int) -> Vector2:
+	if _flock:
+		return _flock.dimple(i, n)
 	if _watering:
 		return Vector2((i - (n - 1) * .5) * 34., 1.)
 	if _wheat:
@@ -284,8 +309,8 @@ func _ask() -> void:
 	match str(config.ask):
 		"sum": parts = [" + ".join(numbers) + " =", _needed()]
 		"times": parts = ["%d × %d =" % [_counts.size(), _per_slot], _needed()]
-	# Watered beans stand tall: there the paper lies below them.
-	var tall := _container() == "plant"
+	# Leave all the faces and the child's groups visible above the sum.
+	var tall := _container() == "plant" or _flock != null
 	ask_sum(parts, Rect2(170, 352, 660, 84) if tall else Rect2(170, 8, 660, 92), Rect2(36, 444, 928, 112) if tall else Rect2(36, 410, 928, 134), "How many are there altogether? Write it on the paper.", \
 		tr("Count on, one after the other: %s…") % ", ".join(on), _finish)
 
@@ -314,6 +339,13 @@ func tuck_in() -> void:
 
 
 func _draw() -> void:
+	if _flock:
+		_flock.homes(self, holes, config.get("show_dimples", true), _hint_slot)
+		if sum:
+			draw_sum()
+		else:
+			_flock.tray(self, tr(str(config["supply_label"])))
+		return
 	var font := UiStyle.font()
 	if _baskets():
 		# A plain shelf with a woven basket for each household, its number on a tag.

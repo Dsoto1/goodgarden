@@ -58,6 +58,28 @@ const TABLES := {
 		"sugar_scoop": Rect2(626, 985, 311, 208), "wax_scoop": Rect2(939, 982, 315, 214),
 	}
 }
+const FRIENDS := {
+	"farm_friends": {
+		"calf_honey": Rect2(6, 30, 310, 275), "calf_freckles": Rect2(318, 15, 306, 289),
+		"calf_cocoa": Rect2(634, 19, 302, 284), "lamb_friend": Rect2(938, 40, 312, 264),
+		"pen_lamb": Rect2(8, 320, 304, 302), "swallow_friend": Rect2(325, 321, 292, 288),
+		"woven_nest": Rect2(627, 369, 311, 209), "hay_bale": Rect2(951, 366, 295, 204),
+		"happy_hen": Rect2(14, 629, 271, 297), "minnow_friend": Rect2(315, 689, 308, 159),
+		"swallow_perch": Rect2(628, 646, 296, 263), "chick_friend": Rect2(977, 634, 226, 291),
+		"red_pippin": Rect2(32, 955, 262, 281), "cornflowers": Rect2(328, 940, 287, 296),
+		"speckled_egg": Rect2(671, 963, 218, 273), "daisies": Rect2(943, 953, 303, 285),
+	},
+	"little_builders": {
+		"hedge_wait": Rect2(22, 11, 251, 295), "hedge_step": Rect2(338, 13, 262, 292),
+		"hedge_smile": Rect2(659, 7, 237, 299), "nest_flight": Rect2(940, 9, 304, 274),
+		"golden_bee": Rect2(17, 328, 271, 273), "nest_bluebird": Rect2(318, 331, 296, 283),
+		"ginger_nap": Rect2(628, 355, 339, 240), "lantern_glow": Rect2(989, 318, 212, 294),
+		"fern_rock": Rect2(1, 631, 313, 282), "lupins": Rect2(329, 623, 279, 288),
+		"copper_leaf": Rect2(644, 634, 281, 274), "bluebells": Rect2(946, 637, 305, 275),
+		"joiner_mallet": Rect2(8, 941, 277, 305), "geranium": Rect2(319, 938, 297, 310),
+		"wild_vase": Rect2(639, 939, 291, 309), "little_rosette": Rect2(976, 942, 239, 304),
+	},
+}
 const SCENES := ["pond", "meadow", "sky", "bean_leaf"]
 # Keep the hand-painted edges of adjacent objects apart. Coordinates on
 # the original 1254px sheets scale with the import cap, including on web.
@@ -78,11 +100,13 @@ static func picture(kind: String) -> AtlasTexture:
 	if _pictures.has(kind):
 		return _pictures[kind]
 	var crop: AtlasTexture
-	for sheet in TABLES:
-		if kind in TABLES[sheet]:
+	for group: Dictionary in [TABLES, FRIENDS]:
+		for sheet: String in group:
+			if not group[sheet].has(kind):
+				continue
 			crop = Book.cell(sheet, 0, 1, 1)
 			var px := crop.atlas.get_width() / 1254.0
-			var region: Rect2 = TABLES[sheet][kind]
+			var region: Rect2 = group[sheet][kind]
 			crop.region = Rect2(region.position * px, region.size * px)
 			_pictures[kind] = crop
 			return crop

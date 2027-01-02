@@ -20,6 +20,15 @@ extends ActivityStep
 ## Result: {"left": int}
 
 const Tiles := preload("res://scripts/activity/number_tiles.gd")
+const Paint := preload("res://scripts/activity/activity_art.gd")
+const BADGES := {
+	"road_footbridge": "bridge", "workshop_birdhouse": "nest_bluebird",
+	"abbey_bee_house": "golden_bee", "wild_saplings": "oak_sapling",
+	"garden_measure_again": "standing_bean", "winter_sled": "little_rosette",
+	"farm_fence_posts": "calf_honey", "mend_fence": "lamb_friend",
+}
+const TEAL := Color("205351")
+const BRASS := Color("edbe70")
 const Harvest := preload("res://scripts/activity/harvest_art.gd")
 const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
 const RULER := Rect2(60, 330, 880, 58)
@@ -108,8 +117,8 @@ func _move(x: float) -> void:
 	if to != at:
 		at = to
 		AudioService.play("foot_wood")
+		# Only the saw moves. The wood grain and ruler stay cached until a cut.
 		_place_saw()
-		queue_redraw()
 
 
 ## The button. The next piece comes off, if it is one that is needed.
@@ -218,7 +227,11 @@ func _blanks_at() -> float:
 
 func _draw() -> void:
 	var font := UiStyle.font()
-	LiteracyArt.panel(self, PAPER, 8, Color("fbf3dc"), Color("cdb68a"), 2.0)
+	LiteracyArt.panel(self, PAPER.grow(5), 23, TEAL, Color("603519"), 3.0)
+	LiteracyArt.panel(self, PAPER, 19, Color("fff6df"), BRASS, 3.0)
+	var badge: String = BADGES.get(context.get("activity_id", ""), "hammer")
+	Paint.paint(self, Paint.picture(badge), Rect2(72, 24, 94, 94))
+	Paint.paint(self, Paint.picture("joiner_mallet"), Rect2(834, 24, 94, 94))
 	if _writing:
 		draw_string(font, Vector2(_blanks_at() - font.get_string_size(_sum(), HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x - 16, PAPER.get_center().y + 16), _sum(), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, PieceArt.INK)
 	else:
@@ -234,20 +247,25 @@ func _draw() -> void:
 func _draw_orders() -> void:
 	var font := UiStyle.font()
 	var names: Array = config.get("names", [])
-	var wide := PAPER.size.x / _all.size()
+	var wide := (PAPER.size.x - 204.0) / _all.size()
 	var cut_off := done.duplicate()
 	for i in _all.size():
-		var r := Rect2(PAPER.position.x + wide * i, PAPER.position.y, wide, PAPER.size.y)
+		var r := Rect2(PAPER.position.x + 102.0 + wide * i, PAPER.position.y, wide, PAPER.size.y)
 		var ready := _all[i] in cut_off
 		if ready:
 			cut_off.erase(_all[i])
 		var name := tr(str(names[i])) if i < names.size() else ""
-		var ink := Color("2c6442") if ready else PieceArt.INK
+		var ink := Color("276246") if ready else PieceArt.INK
+		if ready:
+			LiteracyArt.panel(self, r.grow(-6), 14, Color("e1efd5"), Color("a1bf79"))
 		if not name.is_empty():
-			draw_string(font, r.position + Vector2(6, 36), name, HORIZONTAL_ALIGNMENT_CENTER, wide - 12, 24, Color(ink, .85))
+			var px := 26
+			while px > 16 and font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > wide - 20:
+				px -= 1
+			draw_string(font, r.position + Vector2(6, 37), name, HORIZONTAL_ALIGNMENT_CENTER, wide - 12, px, TEAL)
 		draw_string(font, r.position + Vector2(6, 84 if not name.is_empty() else 74), "%d %s" % [_all[i], unit()], HORIZONTAL_ALIGNMENT_CENTER, wide - 12, 40, ink)
 		if ready:
-			var c := Vector2(r.get_center().x, r.end.y - 14)
+			var c := Vector2(r.get_center().x, r.end.y - 18)
 			draw_polyline(PackedVector2Array([c + Vector2(-9, -3), c + Vector2(-2, 5), c + Vector2(11, -9)]), Color("3f8a55"), 4.5, true)
 		if i > 0:
 			draw_line(r.position + Vector2(0, 14), Vector2(r.position.x, r.end.y - 14), Color("cdb68a"), 2.0)
@@ -258,14 +276,12 @@ func _draw_timber(r: Rect2) -> void:
 	if r.size.x < 4.0:
 		return
 	draw_rect(Rect2(r.position + Vector2(4, 8), r.size), Color(0, 0, 0, .2))
-	draw_rect(r, Color("d09a5c"))
-	draw_rect(Rect2(r.position, Vector2(r.size.x, 9)), Color("e8bd84"))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 31
+	draw_rect(r, Color("e3a665"))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 9)), Color("ffdb94"))
 	for i in 7:
 		var y := r.position.y + 18 + i * 10.5
 		var pts := PackedVector2Array()
-		var shift := rng.randf() * 9.0
+		var shift := i * 1.73
 		var x := 0.0
 		while x <= r.size.x:
 			pts.append(Vector2(r.position.x + x, y + sin(x * .013 + shift) * 3.0))
@@ -275,39 +291,51 @@ func _draw_timber(r: Rect2) -> void:
 	for knot: float in [.17, .43, .78]:
 		var c := Vector2(RULER.position.x + RULER.size.x * knot, r.position.y + 30 + 40 * fposmod(knot * 7.0, 1.0))
 		if c.x < r.end.x - 20:
+			draw_colored_polygon(BoardArt._ellipse(c, Vector2(32, 11)), Color("ffcd89"))
+			draw_colored_polygon(BoardArt._ellipse(c, Vector2(21, 8)), Color("bb763c"))
+			draw_colored_polygon(BoardArt._ellipse(c, Vector2(17, 7)), Color("efac65"))
 			draw_colored_polygon(BoardArt._ellipse(c, Vector2(13, 7)), Color("9b642f"))
 			draw_colored_polygon(BoardArt._ellipse(c, Vector2(7, 3.6)), Color("7a4a20"))
-	draw_rect(Rect2(r.end.x - 7, r.position.y, 7, r.size.y), Color("f1d3a2"))
+	draw_rect(Rect2(r.position.x, r.end.y - 7, r.size.x, 7), Color("bc7136"))
+	draw_rect(Rect2(r.end.x - 7, r.position.y, 7, r.size.y), Color("ffe0a6"))
 	draw_rect(r, Color("7c4d25"), false, 2.5)
 
 
 func _draw_ruler() -> void:
 	var font := UiStyle.font()
 	draw_rect(Rect2(RULER.position + Vector2(3, 6), RULER.size).grow_individual(14, 0, 14, 0), Color(0, 0, 0, .16))
-	draw_rect(RULER.grow_individual(14, 0, 14, 0), Color("f3dc9a"))
-	draw_rect(RULER.grow_individual(14, 0, 14, 0), Color("9a7432"), false, 2.0)
+	LiteracyArt.panel(self, RULER.grow_individual(24, 0, 24, 0), 9, Color("ffedb8"), Color("8c5428"), 2.5)
 	var tick := int(config.get("tick", 10))
 	var snap := int(config.get("snap", 5))
 	for n in range(0, length + 1, snap):
 		var big := n % tick == 0
 		draw_line(Vector2(_x(n), RULER.position.y), Vector2(_x(n), RULER.position.y + (22 if big else 12)), PieceArt.INK, 3.0 if big else 1.8)
 		if big:
-			draw_string(font, Vector2(_x(n) - 30, RULER.position.y + 49), str(n), HORIZONTAL_ALIGNMENT_CENTER, 60, 25, PieceArt.INK)
-	if at > 0 and not _writing:
-		draw_line(Vector2(_x(at), RULER.position.y), Vector2(_x(at), RULER.end.y), Color("c8453a"), 4.0)
+			draw_string(font, Vector2(_x(n) - 30, RULER.position.y + 49), str(n), HORIZONTAL_ALIGNMENT_CENTER, 60, 28, PieceArt.INK)
 
 
 ## The pieces that are ready lie on the bench below.
 func _draw_bench() -> void:
-	BoardArt.cloth(self, BENCH)
+	LiteracyArt.panel(self, BENCH, 20, TEAL, Color("683e22"), 4.0)
+	var rim := BoardArt._round_rect(BENCH.grow(-7), 14)
+	rim.append(rim[0])
+	draw_polyline(rim, BRASS, 2.0, true)
+	# The joiner's twine leaves room for the sawn planks on the left.
+	Paint.paint(self, Paint.picture("rope"), Rect2(813, 420, 126, 112))
+	Harvest.turned(self, "nail", Vector2(773, 481), Vector2(61, 61), .2)
+	Harvest.turned(self, "nail", Vector2(795, 468), Vector2(62, 62), -.3)
 	var x := BENCH.position.x + 22.0
 	for n: int in done:
 		var wide := minf(RULER.size.x * n / length, 300.0)
 		var r := Rect2(x, BENCH.get_center().y - 30, wide, 60)
 		draw_rect(Rect2(r.position + Vector2(3, 6), r.size), Color(0, 0, 0, .18))
-		draw_rect(r, Color("d8a567"))
+		draw_rect(r, Color("edb36f"))
 		draw_rect(Rect2(r.position, Vector2(r.size.x, 7)), Color("edc891"))
 		draw_rect(r, Color("7c4d25"), false, 2.5)
+		draw_rect(Rect2(x, r.end.y - 6, wide, 6), Color("ba713c"))
+		for end: float in [x + 16, r.end.x - 16]:
+			draw_circle(Vector2(end, r.get_center().y), 5, Color("93512b"))
+			draw_circle(Vector2(end, r.get_center().y - 1), 3, BRASS)
 		draw_string(UiStyle.font(), Vector2(x, r.get_center().y + 11), str(n), HORIZONTAL_ALIGNMENT_CENTER, wide, 30, Color("4a2c12"))
 		x += wide + 18.0
 
@@ -315,10 +343,14 @@ func _draw_bench() -> void:
 ## The saw stands on its teeth right over the mark.
 func _draw_saw() -> void:
 	var mid := _saw.size.x / 2.0
-	Harvest.turned(_saw, "saw", Vector2(mid, 66), Vector2(130, 130), PI * .25)
-	_saw.draw_line(Vector2(mid, 118), Vector2(mid, 162), Color("c8453a"), 3.0, true)
+	# Keep the tip precisely on the mark, even at the two outer edges.
+	var x := clampf(_x(at), 98, BOARD_SIZE.x - 98) - _saw.position.x
+	Harvest.turned(_saw, "saw", Vector2(x, 46), Vector2(142, 142), PI * .25)
+	var red := Color("ad352e")
+	_saw.draw_line(Vector2(mid, 73), Vector2(mid, 159), Color("ffebc0"), 8.0, true)
+	_saw.draw_line(Vector2(mid, 73), Vector2(mid, 159), red, 4.0, true)
+	_saw.draw_colored_polygon(PackedVector2Array([Vector2(mid - 11, 153), Vector2(mid + 11, 153), Vector2(mid, 174)]), red)
 	if at > 0 and config.get("show_mark", true):
-		var tag := Rect2(mid + 18, 126, 58, 36)
-		_saw.draw_rect(tag, Color("fff6df"))
-		_saw.draw_rect(tag, Color("8a6446"), false, 2.0)
-		_saw.draw_string(UiStyle.font(), tag.position + Vector2(0, 27), str(at), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 27, PieceArt.INK)
+		var tag := Rect2(mid - 36, 102, 72, 46)
+		LiteracyArt.panel(_saw, tag, 13, TEAL, BRASS, 3.0)
+		_saw.draw_string(UiStyle.font(), tag.position + Vector2(0, 34), str(at), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 33, Color("fffbeb"))

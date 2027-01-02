@@ -4,6 +4,7 @@ extends RefCounted
 ## Keep geometry for measurements, countable markings and precise fittings.
 
 const Paint := preload("res://scripts/activity/activity_art.gd")
+const Workshop := preload("res://scripts/activity/builder_art.gd")
 const Harvest := preload("res://scripts/activity/harvest_art.gd")
 const OUTLINE := Color(0.25, 0.18, 0.12, 0.55)
 const INK := Color("3b3430")
@@ -51,7 +52,12 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 		# Keep both sizes distinct, including on the sorting tags.
 		var scale := 0.61 if kind == "stone_small" else 1.0
 		var rect := Rect2(c - size * scale * .5, size * scale)
+		# Perched pairs turn towards one another without flipping their hit areas.
+		if data.get("flip", false):
+			ci.draw_set_transform(Vector2(size.x, 0), 0, Vector2(-1, 1))
 		Paint.paint(ci, tex, rect, OUTLINE if outline else Color.WHITE)
+		if data.get("flip", false):
+			ci.draw_set_transform(Vector2.ZERO)
 		if not outline and kind in ["flour_scoop", "flour_scoop_big"]:
 			var n := 2 if kind == "flour_scoop_big" else 1
 			for j in n:
@@ -132,6 +138,9 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 					pts = _ellipse(c, c - Vector2(2, 2), 24)
 				_:
 					pts = _rect(Rect2(Vector2(2, 2), size - Vector2(4, 4)))
+			if Workshop.PROJECTS.has(data.get("project", "")):
+				Workshop.inset(ci, str(data.project), kind, pts, size, outline)
+				return
 			_shape(ci, pts, fill, outline)
 			if not outline:
 				var mid := Vector2.ZERO

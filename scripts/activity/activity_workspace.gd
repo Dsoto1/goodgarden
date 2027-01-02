@@ -25,7 +25,7 @@ var step_index := -1
 ## Gamepad pointer; idle until a stick or the grab button is used.
 var cursor: VirtualCursor
 
-var _board: Control
+var _board: Board
 var _board_holder: Control
 var _speaker: Label
 var _prompt: Control
@@ -310,6 +310,9 @@ func _next_step() -> void:
 		step = null
 	step_index += 1
 	var cfg: Dictionary = definition.steps[step_index]
+	var surface := Board.for_lesson(definition, step_index)
+	if _board.kind != surface:
+		_board.set_surface(surface)
 	step = PrimitiveRegistry.create(str(cfg["primitive"]))
 	step.reduced_motion = Settings.get_value("reduced_motion")
 	step.snap_tolerance = Settings.get_value("snap_tolerance") / board_scale()
@@ -350,7 +353,7 @@ func _on_step_completed(result: Dictionary) -> void:
 			if definition.outro.any(func(line: Dictionary) -> bool: return line.get("board") == "tuck_in"):
 				step.tuck_in()
 	_update_controls()
-	await get_tree().create_timer(1.4).timeout
+	await get_tree().create_timer(step.result_hold()).timeout
 	# Let the "well done" words finish before the next step speaks over them.
 	var waited := 0.0
 	while is_inside_tree() and AudioService.is_speaking() and waited < 8.0:
@@ -523,8 +526,17 @@ class Board:
 	var kind: String
 	var surface: Texture2D
 
-	static func for_lesson(lesson: ActivityDefinition) -> String:
+	static func for_lesson(lesson: ActivityDefinition, index := 0) -> String:
+		if index < lesson.steps.size() and lesson.steps[index].primitive == "cut_timber":
+			return "wood_table"
+		if lesson.id == "road_footbridge":
+			return "brook_crossing"
+		if lesson.id == "farm_egg_boxes" and lesson.steps[0].primitive == "count_into_slots":
+			return "meadow_bench"
 		if lesson.id in [
+			"farm_feed", "winter_hay", "winter_flock", "lake_swallows", "sheepfold_hay",
+			"mountain_lambs", "mtn_flock_down", "road_drovers", "coast_nets",
+			"abbey_bee_house", "workshop_birdhouse", "patch_roof",
 			"garden_water", "garden_measure", "garden_measure_again", "abbey_sunflowers", "wild_saplings",
 			"abbey_seedlings", "abbey_sow_pots", "garden_rain_gauge", "grove_bird_feeders", "farm_sheaves",
 			"feast_milk", "farm_milk", "abbey_honey", "harvest_jugs",
@@ -533,15 +545,20 @@ class Board:
 		return lesson.surface
 
 	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_PASS
+		clip_contents = false
+		set_surface(kind)
+
+	func set_surface(next_kind: String) -> void:
+		kind = next_kind
 		# Resolve paintings on opening the board, after the editor has imported assets.
 		if kind == "atrium_felt":
 			surface = load("res://assets/boards/felt.svg")
-		elif kind == "meadow_bench":
+		elif kind in ["meadow_bench", "brook_crossing"]:
 			surface = preload("res://scripts/ui/storybook.gd").art(kind)
 		else:
 			surface = Paint.picture("soil_bed" if kind == "soil_bed" else "wood_table")
-		mouse_filter = Control.MOUSE_FILTER_PASS
-		clip_contents = false
+		queue_redraw()
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)

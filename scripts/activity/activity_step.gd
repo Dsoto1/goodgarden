@@ -306,6 +306,11 @@ func clear_sum() -> void:
 	sum = null
 
 
+## Seconds to admire the completed board. Progress is already committed.
+func result_hold() -> float:
+	return 1.4
+
+
 func finish(result: Dictionary = {}) -> void:
 	if is_done:
 		return
