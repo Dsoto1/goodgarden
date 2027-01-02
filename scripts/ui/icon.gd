@@ -39,7 +39,10 @@ static var _stamps := {}
 
 static func stamp(kind: String) -> Texture2D:
 	if kind == "rose":
-		return preload("res://assets/storybook/rose.svg")
+		# As with the endpaper, import the SVG before its first use.
+		if not _stamps.has(kind):
+			_stamps[kind] = load("res://assets/storybook/rose.svg")
+		return _stamps[kind]
 	if kind == "daisy" or kind == "bee":
 		return preload("res://scripts/activity/activity_art.gd").picture("pressed_daisy" if kind == "daisy" else kind)
 	if not _stamps.has(kind):
