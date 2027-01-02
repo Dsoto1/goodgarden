@@ -22,12 +22,15 @@ extends ActivityStep
 ## pieces as they lie on the board, first to last (KeptPattern puts it out in
 ## the world).
 
-const PLACE := Vector2(74, 74)
+const Visit := preload("res://scripts/activity/pattern_visit.gd")
+const Art := preload("res://scripts/activity/pattern_art.gd")
 
 var unit: Array[String] = []
 var places: Array[DropSlot] = []
 var pieces: Array[DragPiece] = []
-var _row_y := 220.0
+var ending: Visit
+var _style: String
+var _piece_size: Vector2
 var _given := 0
 
 
@@ -36,22 +39,32 @@ func _build() -> void:
 		unit.append(str(k))
 	var length := int(config.get("length", 10))
 	_given = int(config.get("given", unit.size()))
-	var gap := minf(PLACE.x + 14, (BOARD_SIZE.x - 60) / length)
+	_style = str(config.get("look", "border"))
+	var lesson := str(context.get("activity_id", ""))
+	if lesson in ["book_border", "harvest_garland", "sea_signal_flags"]:
+		_style = lesson
+	var span := 868. if _style == "path" else 956.
+	var gap := minf(91., span / length)
+	var tray_gap := minf(92., 912. / (length - _given + unit.size()))
+	_piece_size = Vector2.ONE * minf(75., minf(gap - 5., tray_gap - 4.))
 	var x0 := (BOARD_SIZE.x - gap * length) / 2.0 + gap / 2.0
 	for i in length:
 		var kind := kind_at(i)
-		var place := DropSlot.create(kind, PLACE, {"index": i})
+		var place := DropSlot.create(kind, Vector2(minf(gap, 80.), 82.), {"index": i})
 		place.show_outline = false
-		place.set_center(Vector2(x0 + i * gap, _row_y))
+		var x := x0 + i * gap
+		place.set_center(Vector2(x, Art.height(_style, x)))
 		add_child(place)
 		places.append(place)
 		if i < _given:
-			var fixed := DragPiece.create(kind, PLACE * 0.8)
+			var fixed := _piece(kind)
 			fixed.draggable = false
 			fixed.set_center(place.center())
 			fixed.tapped.connect(func(p: DragPiece) -> void: AudioService.narrate(name_of(p.kind), true))
 			add_child(fixed)
-			place.put(fixed)
+			# Quiet examples. Only pieces the child places get the settling animation.
+			place.contents.append(fixed)
+			fixed.placed_in = place
 	# Enough of each kind for the rest of the row, and one spare of each.
 	var supply: Array[String] = []
 	for i in range(_given, length):
@@ -59,18 +72,47 @@ func _build() -> void:
 	for k in unit:
 		supply.append(k)
 	supply.sort()
-	var tray_gap := minf(PLACE.x * 0.8 + 12, (BOARD_SIZE.x - 120) / supply.size())
 	var tx0 := (BOARD_SIZE.x - tray_gap * supply.size()) / 2.0 + tray_gap / 2.0
 	for i in supply.size():
-		var p := DragPiece.create(supply[i], PLACE * 0.8)
-		p.home = Vector2(tx0 + i * tray_gap, 440) - p.size / 2.0
+		var p := _piece(supply[i])
+		p.home = Vector2(tx0 + i * tray_gap, 465) - p.size / 2.0
 		p.position = p.home
 		p.dropped.connect(_on_dropped)
 		p.grabbed.connect(_on_grabbed)
 		p.tapped.connect(func(q: DragPiece) -> void: AudioService.narrate(name_of(q.kind), true))
 		add_child(p)
 		pieces.append(p)
+	ending = Visit.new()
+	ending.style = _style
+	ending.subject = lesson
+	ending.width = _piece_size.x
+	ending.stops = places.map(func(slot: DropSlot) -> Vector2: return slot.center())
+	add_child(ending)
 	queue_redraw()
+
+
+func _piece(kind: String) -> DragPiece:
+	return DragPiece.create(kind, _piece_size, {"plain": true, "flat": _style == "path" or kind.begins_with("flag_")})
+
+
+# At tablet scale a fixed piece's extra touch margin can reach the next
+# empty space. While carrying a choice, let the row handle that tap.
+func _pick(piece: DragPiece) -> void:
+	super._pick(piece)
+	if _picked:
+		_fixed_taps(false)
+
+
+func clear_pick() -> void:
+	if _picked:
+		_fixed_taps(true)
+	super.clear_pick()
+
+
+func _fixed_taps(enabled: bool) -> void:
+	for slot in places:
+		if slot.is_full():
+			slot.contents[0].mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
 
 
 func kind_at(i: int) -> String:
@@ -90,6 +132,8 @@ func say_pattern(upto: int) -> String:
 
 
 func reset_step() -> void:
+	clear_pick()
+	queue_redraw()
 	for i in range(_given, places.size()):
 		places[i].contents.clear()
 	for p in pieces:
@@ -118,6 +162,8 @@ func _on_grabbed(p: DragPiece) -> void:
 
 
 func _on_dropped(p: DragPiece) -> void:
+	if is_done or not p.draggable:
+		return
 	var target := _meant(p.center(), p, DROP_REACH)
 	if target == null:
 		tween_to(p, p.home)
@@ -133,6 +179,7 @@ func _on_dropped(p: DragPiece) -> void:
 		reject(p, p.home)
 		return
 	target.put(p)
+	queue_redraw()
 	came_right(p)
 	p.draggable = false
 	tween_to(p, target.center() - p.size / 2.0, 0.12)
@@ -143,23 +190,18 @@ func _on_dropped(p: DragPiece) -> void:
 			return
 	say("all_good", "The pattern goes all the way along. Beautiful!")
 	AudioService.play("step")
+	for extra in pieces:
+		if extra.placed_in == null:
+			extra.hide()
+	ending.celebrate(reduced_motion)
 	finish({"unit": unit.duplicate(), "length": places.size(), "row": places.map(func(p: DropSlot) -> String: return (p.contents[0] as DragPiece).kind)})
 
 
+func result_hold() -> float:
+	if reduced_motion:
+		return super.result_hold()
+	return maxf(super.result_hold(), ending.duration() + .54)
+
+
 func _draw() -> void:
-	match str(config.get("look", "border")):
-		"path":
-			BoardArt._fill(self, BoardArt._round_rect(Rect2(20, _row_y - 56, BOARD_SIZE.x - 40, 112), 40), Color("c9a774"))
-		"plank":
-			BoardArt._fill(self, BoardArt._round_rect(Rect2(20, _row_y - 50, BOARD_SIZE.x - 40, 100), 8), Color("c79a62"))
-			for k in 3:
-				draw_line(Vector2(40, _row_y - 30 + k * 30), Vector2(BOARD_SIZE.x - 40, _row_y - 26 + k * 30), Color(0.45, 0.3, 0.18, 0.3), 2.0)
-		"bunting":
-			draw_line(Vector2(20, _row_y - 34), Vector2(BOARD_SIZE.x - 20, _row_y - 34), Color("8a6446"), 4.0)
-		_:
-			BoardArt.soil_row(self, Rect2(20, _row_y - 50, BOARD_SIZE.x - 40, 100))
-	BoardArt.wood_box(self, Rect2(60, 390, BOARD_SIZE.x - 120, 100))
-	for place in places:
-		if place.contents.is_empty():
-			draw_circle(place.center(), PLACE.x * 0.36, Color(1, 1, 1, 0.12))
-			draw_arc(place.center(), PLACE.x * 0.36, 0, TAU, 24, Color(0.25, 0.18, 0.12, 0.5), 2.0)
+	Art.board(self, _style, places, _piece_size.x, is_done)

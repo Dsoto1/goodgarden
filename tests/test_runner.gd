@@ -11,7 +11,7 @@ extends Node
 const SAVE_PATH := "user://test_saves/test_garden.json"
 const AcademyFamily := preload("res://scripts/academy/academy_family.gd")
 ## Raise this as tests are added; fewer checks means some never ran.
-const MIN_CHECKS := 11082 # excludes the check of this count itself
+const MIN_CHECKS := 11246 # excludes the check of this count itself
 
 var _failures := 0
 var _checks := 0
@@ -1414,6 +1414,10 @@ func test_board_review() -> void:
 	await preload("res://tests/builder_touch.gd").run(self)
 	await preload("res://tests/feed_table.gd").run(self)
 	await preload("res://tests/flock_table.gd").run(self)
+	await preload("res://tests/pattern_ends.gd").run(self)
+	preload("res://tests/story_maps.gd").run(self)
+	preload("res://tests/story_clock.gd").run(self)
+	preload("res://tests/fresh_bread.gd").run(self)
 
 
 func test_chores_review() -> void:

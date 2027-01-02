@@ -19,9 +19,13 @@ extends ActivityStep
 ## is the landmark where the walk ends.
 ## Result: {"steps": int, "end": [c, r]}
 
+const Chart := preload("res://scripts/activity/map_art.gd")
+const Arrival := preload("res://scripts/activity/map_arrival.gd")
 const CELL := 80.0
 const DIRS := {"north": Vector2i(0, -1), "south": Vector2i(0, 1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
 
+var voyage := false
+var arrival: Arrival
 var grid := Vector2i(8, 5)
 var origin := Vector2.ZERO
 var walker: DragPiece
@@ -34,18 +38,33 @@ var _trail: Array[Vector2i] = []
 func _build() -> void:
 	var g: Array = config.get("grid", [8, 5])
 	grid = Vector2i(int(g[0]), int(g[1]))
-	origin = Vector2(maxf(30.0, (BOARD_SIZE.x - grid.x * CELL) / 2.0 - 100), 40)
+	origin = Chart.CENTER - Vector2(grid) * CELL * .5
+	var subject := str(context.get("activity_id", ""))
+	voyage = subject in ["lake_regatta", "coast_chart"]
 	steps = config.get("steps", [])
 	var s: Array = config.get("start", [0, 0])
 	at = Vector2i(int(s[0]), int(s[1]))
 	_trail.append(at)
-	walker = DragPiece.create("figure:child", Vector2(44, 58), {"shape": "child", "color": "cloth_red"})
+	walker = DragPiece.create("boat" if voyage else "figure:child", Vector2(68, 68))
+	# The whole square belongs to the traveller. Even on a small tablet,
+	# neighbouring squares must still accept taps for one-step directions.
+	walker.illustrated_hit = _on_traveller
+	walker.draw.connect(Chart.traveller.bind(walker, voyage))
 	walker.position = cell_center(at) - walker.size / 2.0
 	walker.home = walker.position
+	walker.grabbed.connect(func(_p: DragPiece) -> void: queue_redraw())
+	walker.drag_canceled.connect(queue_redraw)
 	walker.dropped.connect(_on_dropped)
 	walker.tapped.connect(func(_p: DragPiece) -> void: _say_step(true))
 	add_child(walker)
+	arrival = Arrival.new()
+	add_child(arrival)
+	arrival.subject = subject
 	_next_step()
+
+
+func _on_traveller(point: Vector2) -> bool:
+	return Rect2(walker.center() - Vector2.ONE * CELL * .5, Vector2.ONE * CELL).has_point(point)
 
 
 func cell_center(c: Vector2i) -> Vector2:
@@ -89,6 +108,7 @@ func _next_step() -> void:
 		prompt_changed.emit(tr(str(config.get("feedback", {}).get("all_good", "You followed every direction. You're at the {place}!"))).replace("{place}", place))
 		AudioService.play("step")
 		walker.draggable = false
+		arrival.greet(cell_center(at), _landmark(), reduced_motion)
 		finish({"steps": steps.size(), "end": [at.x, at.y]})
 		return
 	_say_step()
@@ -100,7 +120,7 @@ func _say_step(asked := false) -> void:
 	if step_index >= steps.size():
 		return
 	var text := direction_text(step_index)
-	prompt_changed.emit(text + " " + tr("Tap a square or move the walker."))
+	prompt_changed.emit(text + " " + (tr("Tap a square or move the boat.") if voyage else tr("Tap a square or move the walker.")))
 	if AudioService.narrate(text, asked):
 		was_spoken(text)
 
@@ -135,12 +155,14 @@ func _meant_square(point: Vector2) -> Vector2i:
 
 
 func _on_dropped(p: DragPiece) -> void:
+	queue_redraw()
 	var c := _meant_square(p.center())
 	var goal := target()
 	if c == goal:
 		at = c
+		walker.home = cell_center(at) - walker.size / 2.0
 		_trail.append(at)
-		tween_to(p, cell_center(at) - p.size / 2.0, 0.12)
+		tween_to(p, walker.home, 0.12)
 		AudioService.play("place")
 		var place := place_at(at)
 		if not place.is_empty() and step_index < steps.size() - 1:
@@ -164,7 +186,9 @@ func reset_step() -> void:
 	_trail = [at]
 	step_index = -1
 	walker.draggable = true
-	walker.position = cell_center(at) - walker.size / 2.0
+	walker.stop_move()
+	walker.home = cell_center(at) - walker.size / 2.0
+	walker.position = walker.home
 	_next_step()
 
 
@@ -178,35 +202,25 @@ func supports_hint() -> bool:
 	return true
 
 
+func _landmark() -> String:
+	for place: Dictionary in config.get("places", []):
+		if Vector2i(place.at[0], place.at[1]) == at:
+			return str(place.icon)
+	return ""
+
+
 func _draw() -> void:
-	# The parchment map and its squares.
-	var map := Rect2(origin, Vector2(grid) * CELL)
-	BoardArt._fill(self, BoardArt._round_rect(map.grow(16), 10), Color("efe2c2"))
-	for x in grid.x + 1:
-		draw_line(origin + Vector2(x * CELL, 0), origin + Vector2(x * CELL, map.size.y), Color(0.55, 0.42, 0.25, 0.35), 1.5)
-	for y in grid.y + 1:
-		draw_line(origin + Vector2(0, y * CELL), origin + Vector2(map.size.x, y * CELL), Color(0.55, 0.42, 0.25, 0.35), 1.5)
-	# The way walked so far, as footprints.
+	Chart.page(self, Rect2(origin, Vector2(grid) * CELL), grid, CELL, voyage, arrival.subject)
 	for i in range(1, _trail.size()):
-		draw_line(cell_center(_trail[i - 1]), cell_center(_trail[i]), Color("8a5a3a"), 4.0)
-	var font := UiStyle.font()
-	for p: Dictionary in config.get("places", []):
-		var c := Vector2i(int(p["at"][0]), int(p["at"][1]))
-		var r := Rect2(origin + Vector2(c) * CELL + Vector2(14, 4), Vector2(CELL - 28, CELL - 28))
-		preload("res://scripts/activity/literacy_art.gd").stamp(self, str(p["icon"]), r)
-		draw_string(font, origin + Vector2(c) * CELL + Vector2(-6, CELL - 6), tr(str(p.get("name", ""))), HORIZONTAL_ALIGNMENT_CENTER, CELL + 12, 16, Color("5a3d28"))
-	# A compass rose: north is always up.
-	var rose := Vector2(map.end.x + 100, origin.y + 80)
-	for k: Array in [["N", Vector2(0, -1)], ["S", Vector2(0, 1)], ["E", Vector2(1, 0)], ["W", Vector2(-1, 0)]]:
-		var v: Vector2 = k[1]
-		draw_colored_polygon(PackedVector2Array([rose + v * 46, rose + v.orthogonal() * 9, rose - v.orthogonal() * 9]), Color("b8392f") if k[0] == "N" else Color("8a5a3a"))
-		draw_string(font, rose + v * 66 + Vector2(-10, 9), str(k[0]), HORIZONTAL_ALIGNMENT_CENTER, 20, 24, Color("3b3430"))
-	# The direction now: an arrow and a dot for each square (younger).
-	if step_index >= 0 and step_index < steps.size() and config.get("arrows", true):
+		Chart.route(self, cell_center(_trail[i - 1]), cell_center(_trail[i]))
+	for place: Dictionary in config.get("places", []):
+		var c := Vector2i(place.at[0], place.at[1])
+		Chart.landmark(self, cell_center(c), place, c == at and not walker.dragging)
+	Chart.compass(self)
+	if step_index >= steps.size():
+		Chart.arrived(self, _landmark())
+	elif step_index >= 0 and config.get("arrows", true):
 		var st: Dictionary = steps[step_index]
-		var d := Vector2(DIRS[str(st["dir"])])
-		var box := Vector2(map.end.x + 100, origin.y + 250)
-		draw_colored_polygon(PackedVector2Array([box + d * 40, box + d.orthogonal() * 24 - d * 6, box - d.orthogonal() * 24 - d * 6]), Color("4f7a3a"))
-		draw_line(box - d * 40, box, Color("4f7a3a"), 12.0)
-		for k in int(st["n"]):
-			draw_circle(Vector2(box.x - 60 + (k % 5) * 30, box.y + 70 + (k / 5) * 26), 9, Color("b8392f"))
+		Chart.instruction(self, Vector2(DIRS[str(st.dir)]), int(st.n))
+	else:
+		Chart.journal(self, voyage)

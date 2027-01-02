@@ -529,6 +529,21 @@ class Board:
 	static func for_lesson(lesson: ActivityDefinition, index := 0) -> String:
 		if index < lesson.steps.size() and lesson.steps[index].primitive == "cut_timber":
 			return "wood_table"
+		if index < lesson.steps.size() and lesson.steps[index].primitive == "continue_pattern":
+			match lesson.id:
+				"book_border":
+					return "wood_table"
+				"harvest_garland", "paint_tables":
+					return "lantern_square"
+				"sea_signal_flags":
+					return "home_port"
+			match lesson.steps[index].get("look", "border"):
+				"path":
+					return "stepping_pool"
+				"bunting":
+					return "lantern_square"
+				_:
+					return "garden_gate"
 		if lesson.id == "road_footbridge":
 			return "brook_crossing"
 		if lesson.id == "farm_egg_boxes" and lesson.steps[0].primitive == "count_into_slots":
@@ -554,6 +569,8 @@ class Board:
 		# Resolve paintings on opening the board, after the editor has imported assets.
 		if kind == "atrium_felt":
 			surface = load("res://assets/boards/felt.svg")
+		elif kind in Paint.VIEWS:
+			surface = Paint.picture(kind)
 		elif kind in ["meadow_bench", "brook_crossing"]:
 			surface = preload("res://scripts/ui/storybook.gd").art(kind)
 		else:

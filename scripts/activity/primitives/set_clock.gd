@@ -1,5 +1,5 @@
 extends ActivityStep
-## The clock with brass hands on a wooden face. The long hand takes the short
+## The clock with blue and red hands on an ivory face. The long hand takes the short
 ## one with it, as in a real clock, so a child sees that half past three is
 ## half way from three to four.
 ##
@@ -30,13 +30,14 @@ extends ActivityStep
 
 const Words := preload("res://scripts/activity/clock_words.gd")
 const LiteracyArt := preload("res://scripts/activity/literacy_art.gd")
-const MIDDLE := Vector2(286, 282)
+const Cuckoo := preload("res://scripts/activity/cuckoo_clock.gd")
+const MIDDLE := Vector2(275, 313)
 const FACE := 214.0
 const LONG_HAND := 150.0
 const SHORT_HAND := 96.0
 const INNER := 118.0 # nearer the middle than this a finger means the hours
-const PAGE := Rect2(566, 40, 402, 480)
-const CARD := Vector2(330, 66)
+const PAGE := Rect2(544, 28, 428, 504)
+const CARD := Vector2(360, 72)
 
 var mode := "set"
 var now := 0 # minutes that the hands have been turned to, never wrapped
@@ -51,6 +52,8 @@ var _last_angle := 0.0
 var _loose := 0.0 # what a finger has turned since the last rest
 var _was_wrong := false
 var _glide: Tween
+var _hands: Node2D
+var bird: Cuckoo
 
 
 func _build() -> void:
@@ -73,6 +76,12 @@ func _build() -> void:
 	now = began
 	_shown = now
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_hands = Node2D.new()
+	_hands.draw.connect(_draw_hands)
+	add_child(_hands)
+	bird = Cuckoo.new()
+	bird.position = MIDDLE
+	add_child(bird)
 	if mode in ["read", "long"]:
 		_lay_cards()
 	_offer()
@@ -88,8 +97,8 @@ func _offer() -> void:
 
 func _lay_cards() -> void:
 	var choices: Array = config.get("choices", [])
-	var high := CARD.y + 14.0
-	var top := PAGE.get_center().y + 52.0 - high * choices.size() / 2.0
+	var high := CARD.y + 10.0
+	var top := PAGE.get_center().y + 61.0 - high * choices.size() / 2.0
 	for i in choices.size():
 		var card := Control.new()
 		card.size = CARD
@@ -176,7 +185,7 @@ func _gui_input(event: InputEvent) -> void:
 				_go_to(_last_angle)
 			_turning = ""
 			AudioService.narrate(Words.say(now))
-			queue_redraw()
+			_hands.queue_redraw()
 		accept_event()
 	elif event is InputEventMouseMotion and not _turning.is_empty():
 		var angle := _angle(event.position - MIDDLE)
@@ -231,12 +240,12 @@ func _turn_to(minutes: int, at_once := false) -> void:
 	else:
 		_glide = create_tween()
 		_glide.tween_method(_draw_at, _shown, float(now), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	queue_redraw()
+	_hands.queue_redraw()
 
 
 func _draw_at(minutes: float) -> void:
 	_shown = minutes
-	queue_redraw()
+	_hands.queue_redraw()
 
 
 ## The Done button.
@@ -258,12 +267,19 @@ func check() -> void:
 
 
 func _finish() -> void:
+	# Children can work out a duration without turning the hands. Show the
+	# same end time and elapsed ribbon when they do, even after a guess.
+	if mode == "long":
+		if _glide:
+			_glide.kill()
+		now = goal
+		_draw_at(now)
 	if _was_wrong:
 		observed.emit("self_correction", {"step": config.get("id", "")})
 	say_time("all_good", {"later": "{time}. That is {long} later.", "long": "{long}, from {start} until {end}."}.get(mode, "Yes, {time}."), goal)
 	AudioService.play("step")
 	AudioService.narrate(Words.say(goal))
-	Sparkle.burst(self, MIDDLE)
+	bird.greet(reduced_motion)
 	actions_changed.emit([])
 	finish({"time": Words.figures(goal), "minutes": goal - began})
 
@@ -274,7 +290,7 @@ func reset_step() -> void:
 	for card in cards:
 		card.modulate.a = 1.0
 	prompt_changed.emit(_initial_prompt())
-	queue_redraw()
+	_hands.queue_redraw()
 
 
 func supports_hint() -> bool:
@@ -301,20 +317,10 @@ func show_hint() -> void:
 # --- Drawing ---------------------------------------------------------------------------------
 
 func _draw() -> void:
-	_draw_clock()
+	# The printed face and painted case stay cached while a child turns
+	# the hands. No new drawing or tween is needed while the clock rests.
+	Cuckoo.casework(self, MIDDLE, FACE)
 	_draw_page()
-
-
-func _draw_clock() -> void:
-	draw_circle(MIDDLE + Vector2(6, 11), FACE + 30, Color(0, 0, 0, .16), true, -1, true)
-	draw_circle(MIDDLE, FACE + 28, Color("7c4b28"), true, -1, true)
-	draw_circle(MIDDLE - Vector2(0, 2), FACE + 23, Color("b9793f"), true, -1, true)
-	draw_arc(MIDDLE, FACE + 24, PI * 1.08, PI * 1.62, 40, Color("f0c286"), 4.0, true)
-	draw_circle(MIDDLE, FACE + 8, Color("8a5a30"), true, -1, true)
-	draw_circle(MIDDLE, FACE + 4, Color("f7ecd0"), true, -1, true)
-	var passed := int(_shown) - began
-	if mode in ["later", "long"] and passed > 0:
-		_draw_passed(passed)
 	var font := UiStyle.font()
 	for i in 60:
 		var way := Vector2.UP.rotated(TAU * i / 60.0)
@@ -324,19 +330,29 @@ func _draw_clock() -> void:
 	for h in range(1, 13):
 		var at := MIDDLE + Vector2.UP.rotated(TAU * h / 12.0) * (FACE - 44)
 		draw_string(font, at + Vector2(-30, 15), str(h), HORIZONTAL_ALIGNMENT_CENTER, 60, 42, Color("3f2a1c"))
-	_draw_hand(TAU * _shown / 720.0, SHORT_HAND, 15.0, Color("a9782c"))
-	_draw_hand(TAU * fposmod(_shown, 60.0) / 60.0, LONG_HAND, 10.0, Color("c8963c"))
-	draw_circle(MIDDLE + Vector2(1, 2), 15, Color(0, 0, 0, .2), true, -1, true)
-	draw_circle(MIDDLE, 14, Color("8d6322"), true, -1, true)
-	draw_circle(MIDDLE - Vector2(1, 1), 10, Color("e3b95c"), true, -1, true)
 
 
-## What has gone by lies like a coloured ribbon round the edge.
+func _draw_hands() -> void:
+	if mode in ["later", "long"] and now > began:
+		if config.get("show_passed", true):
+			_hands.draw_string(UiStyle.font(), Vector2(PAGE.position.x + 14, PAGE.end.y - 37), tr("So far: %s") % Words.lasting(now - began), HORIZONTAL_ALIGNMENT_CENTER, PAGE.size.x - 28, 25, Color("285c39"))
+		var passed := int(_shown) - began
+		if passed > 0:
+			_draw_passed(passed)
+	_draw_hand(TAU * _shown / 720.0, SHORT_HAND, 21.0, Color("bf3728"))
+	_draw_hand(TAU * fposmod(_shown, 60.0) / 60.0, LONG_HAND, 12.0, Color("12657a"))
+	_hands.draw_circle(MIDDLE + Vector2(1, 2), 15, Color(0, 0, 0, .2), true, -1, true)
+	_hands.draw_circle(MIDDLE, 14, Color("704417"), true, -1, true)
+	_hands.draw_circle(MIDDLE - Vector2(1, 1), 10, Color("f9bc51"), true, -1, true)
+	_hands.draw_circle(MIDDLE - Vector2(3, 3), 5, Color("fff1bd"), true, -1, true)
+
+
+## What has gone by lies inside the numbers so a second turn never obscures a digit.
 func _draw_passed(minutes: int) -> void:
 	var from := TAU * began / 60.0 - PI / 2.0
 	for turn in ceili(minutes / 60.0):
 		var part := minf(60.0, minutes - turn * 60.0) / 60.0
-		draw_arc(MIDDLE, FACE - 6.0 - turn * 10.0, from, from + TAU * part, maxi(6, int(60 * part)), Color("7fae6a") if turn % 2 == 0 else Color("6fa3c4"), 8.0, true)
+		_hands.draw_arc(MIDDLE, FACE - 82.0 - turn * 10.0, from, from + TAU * part, maxi(6, int(60 * part)), Color("7fae6a") if turn % 2 == 0 else Color("6fa3c4"), 8.0, true)
 
 
 func _draw_hand(angle: float, long: float, wide: float, color: Color) -> void:
@@ -348,24 +364,24 @@ func _draw_hand(angle: float, long: float, wide: float, color: Color) -> void:
 	for p in pts:
 		shade.append(MIDDLE + p + Vector2(3, 6))
 		hand.append(MIDDLE + p)
-	draw_colored_polygon(shade, Color(0, 0, 0, .17))
-	draw_colored_polygon(hand, color)
-	draw_polyline(hand + PackedVector2Array([hand[0]]), color.darkened(.45), 2.0, true)
-	draw_line(MIDDLE - way * 20, MIDDLE + way * long * .76, color.lightened(.45), 2.5, true)
+	_hands.draw_colored_polygon(shade, Color(0, 0, 0, .17))
+	_hands.draw_colored_polygon(hand, color)
+	_hands.draw_polyline(hand + PackedVector2Array([hand[0]]), color.darkened(.45), 2.0, true)
+	_hands.draw_line(MIDDLE - way * 20, MIDDLE + way * long * .76, color.lightened(.45), 2.5, true)
 
 
 ## The paper beside the clock: what is asked, or what has been asked about.
 func _draw_page() -> void:
-	LiteracyArt.panel(self, PAGE, 10, Color("fbf3dc"), Color("cdb68a"), 2.0)
+	Cuckoo.invitation(self, PAGE, str(context.get("activity_id", "")), not cards.is_empty())
 	var font := UiStyle.font()
 	var ink := PieceArt.INK
 	var x := PAGE.position.x + 14
 	var wide := PAGE.size.x - 28
-	var y := PAGE.position.y + (62.0 if mode in ["read", "long"] else 172.0)
+	var y := PAGE.position.y + (109.0 if mode in ["read", "long"] else 206.0)
 	var about := tr(str(config.get("about", "")))
 	if not about.is_empty():
-		var high := font.get_multiline_string_size(about, HORIZONTAL_ALIGNMENT_CENTER, wide, 27).y
-		draw_multiline_string(font, Vector2(x, y - high + 26), about, HORIZONTAL_ALIGNMENT_CENTER, wide, 27, 4, Color(ink, .85))
+		var high := font.get_multiline_string_size(about, HORIZONTAL_ALIGNMENT_CENTER, wide, 29).y
+		draw_multiline_string(font, Vector2(x, y - high + 26), about, HORIZONTAL_ALIGNMENT_CENTER, wide, 29, 4, Color(ink, .85))
 	match mode:
 		"set":
 			_draw_time(goal, y + 90)
@@ -373,9 +389,7 @@ func _draw_page() -> void:
 			_draw_time(began, y + 74, 44)
 			draw_string(font, Vector2(x, y + 176), "+ " + Words.lasting(goal - began), HORIZONTAL_ALIGNMENT_CENTER, wide, 36, Color("2c6442"))
 		"long":
-			draw_string(font, Vector2(x, y + 54), "%s – %s" % [Words.figures(began), Words.figures(goal)], HORIZONTAL_ALIGNMENT_CENTER, wide, 44, ink)
-	if mode in ["later", "long"] and config.get("show_passed", true) and now > began:
-		draw_string(font, Vector2(x, PAGE.end.y - 22), tr("So far: %s") % Words.lasting(now - began), HORIZONTAL_ALIGNMENT_CENTER, wide, 24, Color("4f7d3f"))
+			draw_string(font, Vector2(x, y + 50), "%s – %s" % [Words.figures(began), Words.figures(goal)], HORIZONTAL_ALIGNMENT_CENTER, wide, 44, ink)
 
 
 func _draw_time(at: int, y: float, big := 62) -> void:

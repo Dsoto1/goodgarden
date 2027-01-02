@@ -116,12 +116,6 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, outline: bool, dat
 			Harvest.stalk(ci, size, outline)
 		"egg_tray":
 			Harvest.egg_tray(ci, size, outline)
-		"flag_red", "flag_yellow", "flag_blue", "flag_green":
-			# A bunting pennant hanging from its string.
-			var cloth: Color = {"flag_red": Color("d9473c"), "flag_yellow": Color("f2c14e"), "flag_blue": Color("5f8fd0"), "flag_green": Color("6fa84f")}[kind]
-			_shape(ci, PackedVector2Array([Vector2(size.x * 0.12, size.y * 0.16), Vector2(size.x * 0.88, size.y * 0.16), Vector2(c.x, size.y * 0.9)]), cloth, outline)
-			if not outline:
-				ci.draw_line(Vector2(0, size.y * 0.14), Vector2(size.x, size.y * 0.14), Color("8a6446"), 3.0)
 		"shape_square", "shape_rect", "shape_triangle", "shape_semicircle", "shape_circle":
 			# Wooden geometric insets, each its own colour, with a little knob.
 			var fill: Color = {"shape_square": Color("5f8fd0"), "shape_rect": Color("6fa84f"), "shape_triangle": Color("d9473c"), "shape_semicircle": Color("e0b64c"), "shape_circle": Color("d9733a")}[kind]

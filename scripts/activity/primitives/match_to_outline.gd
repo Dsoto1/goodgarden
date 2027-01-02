@@ -146,6 +146,12 @@ func _place(p: DragPiece, slot: DropSlot) -> void:
 			return
 	say("all_good", "Everything is in its place.")
 	AudioService.play("step")
+	if config.has("oven"):
+		var baked := preload("res://scripts/activity/fresh_bread.gd").new()
+		add_child(baked)
+		move_child(baked, 0) # above the stone, beneath every loaf
+		baked.rise(slots, reduced_motion)
+		queue_redraw()
 	finish({"placed": slots.size()})
 
 
@@ -171,6 +177,8 @@ func _draw() -> void:
 		var r := Rect2(b[0], b[1], b[2], b[3])
 		BoardArt.wood_box(self, r)
 		draw_string(ThemeDB.fallback_font, Vector2(r.position.x, r.end.y + 26), tr(str(config.get("box_label", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, Color("f3e6d2"))
+	if config.has("oven") and is_done:
+		return
 	if not config.has("box") and not config.get("pieces_from_previous", false):
 		if config.has("mats"):
 			TableArt.linen(self, _tray_rect().grow(11), true)

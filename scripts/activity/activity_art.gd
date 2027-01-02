@@ -80,6 +80,16 @@ const FRIENDS := {
 		"wild_vase": Rect2(639, 939, 291, 309), "little_rosette": Rect2(976, 942, 239, 304),
 	},
 }
+const FESTIVAL := {
+	"ribbon_friends": {
+		"bunny_wait": Rect2(25, 109, 391, 288), "bunny_leap": Rect2(420, 45, 414, 331),
+		"bunny_home": Rect2(904, 1, 323, 415), "flag_red": Rect2(6, 419, 402, 401),
+		"flag_blue": Rect2(427, 419, 402, 401), "flag_yellow": Rect2(841, 419, 404, 401),
+		"flag_green": Rect2(8, 836, 402, 410), "striped_sail": Rect2(411, 836, 421, 410),
+		"butterfly_rest": Rect2(852, 836, 401, 410),
+	}
+}
+const VIEWS := ["stepping_pool", "garden_gate", "lantern_square", "home_port"]
 const SCENES := ["pond", "meadow", "sky", "bean_leaf"]
 # Keep the hand-painted edges of adjacent objects apart. Coordinates on
 # the original 1254px sheets scale with the import cap, including on web.
@@ -100,7 +110,7 @@ static func picture(kind: String) -> AtlasTexture:
 	if _pictures.has(kind):
 		return _pictures[kind]
 	var crop: AtlasTexture
-	for group: Dictionary in [TABLES, FRIENDS]:
+	for group: Dictionary in [TABLES, FRIENDS, FESTIVAL]:
 		for sheet: String in group:
 			if not group[sheet].has(kind):
 				continue
@@ -110,7 +120,10 @@ static func picture(kind: String) -> AtlasTexture:
 			crop.region = Rect2(region.position * px, region.size * px)
 			_pictures[kind] = crop
 			return crop
-	if kind in SCENES or kind in ["wood_table", "soil_bed"]:
+	if kind in VIEWS:
+		crop = Book.cell("festival_views", VIEWS.find(kind), 2, 2)
+		crop.region = crop.region.grow(-2)
+	elif kind in SCENES or kind in ["wood_table", "soil_bed"]:
 		# Bleed the full-colour paintings just beyond the cropped edge.
 		if kind in SCENES:
 			crop = Book.cell("habitats", SCENES.find(kind), 2, 2)
